@@ -9,6 +9,9 @@ import '../../../app_providers.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/common.dart';
 import '../../../router.dart';
+import '../../cardio/data/cardio_engine_providers.dart';
+import '../../cardio/data/cardio_rewards.dart';
+import '../../cardio/presentation/engine_orb.dart';
 import '../../gamification/domain/achievements.dart';
 import '../../gamification/domain/streaks.dart';
 import '../../ranks/domain/ranks.dart';
@@ -17,6 +20,7 @@ import '../../ranks/presentation/rank_badge.dart';
 
 IconData achievementIcon(String name) => switch (name) {
       'fitness' => Icons.fitness_center_rounded,
+      'cardio' => Icons.local_fire_department_rounded,
       'trophy' => Icons.emoji_events_rounded,
       'shield' => Icons.shield_rounded,
       'bed' => Icons.bedtime_rounded,
@@ -35,6 +39,43 @@ IconData achievementIcon(String name) => switch (name) {
       'layers' => Icons.layers_rounded,
       _ => Icons.star_rounded,
     };
+
+/// The Strength badge and the Engine orb side by side; "Hybrid Athlete" when strength is Platinum+ and the Engine Blaze+.
+class _StrengthAndEngine extends ConsumerWidget {
+  const _StrengthAndEngine({required this.overall});
+  final RankScore? overall;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final engine = ref.watch(engineRankProvider);
+    final hybrid = ref.watch(hybridAthleteProvider);
+    return AppCard(
+      key: const ValueKey('profile-strength-engine'),
+      onTap: () => context.go(Routes.cardioEngine),
+      child: Column(children: [
+        Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
+          Column(children: [
+            RankBadge(score: overall, size: BadgeSize.small, width: 70, animate: false),
+            const SizedBox(height: 6),
+            Text('Strength', style: AppType.label.copyWith(color: AppColors.textSecondary)),
+            Text(overall?.label ?? 'Unranked', key: const ValueKey('profile-strength-name'), style: const TextStyle(fontWeight: FontWeight.w800)),
+          ]),
+          Container(width: 1, height: 90, color: AppColors.outline),
+          Column(children: [
+            engine == null ? const SizedBox(width: 70, height: 70, child: Icon(Icons.local_fire_department_outlined, size: 40, color: AppColors.textTertiary)) : EngineOrb(rank: engine, size: 84, gauge: false),
+            const SizedBox(height: 6),
+            Text('Engine', style: AppType.label.copyWith(color: AppColors.textSecondary)),
+            Text(engine?.name ?? 'No Engine yet', key: const ValueKey('profile-engine-name'), style: const TextStyle(fontWeight: FontWeight.w800)),
+          ]),
+        ]),
+        if (hybrid) ...[
+          const SizedBox(height: 10),
+          const Chip(key: ValueKey('hybrid-title'), avatar: Icon(Icons.workspace_premium_rounded, size: 18, color: AppColors.warning), label: Text('Hybrid Athlete')),
+        ],
+      ]),
+    );
+  }
+}
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -183,6 +224,8 @@ class ProfileScreen extends ConsumerWidget {
               ],
             ),
           ),
+          const SizedBox(height: 12),
+          _StrengthAndEngine(overall: overall),
           AsyncBody(
             value: achievements,
             loading: const Padding(padding: EdgeInsets.only(top: 22), child: Skeleton(height: 320, radius: Radii.card)),
@@ -291,6 +334,7 @@ Color achievementColor(AchievementDef d) => switch (d.level) {
           AchievementCategory.exploration => AppColors.accent,
           AchievementCategory.recovery => AppColors.green,
           AchievementCategory.program => AppColors.xp,
+          AchievementCategory.cardio => AppColors.warning,
         },
     };
 

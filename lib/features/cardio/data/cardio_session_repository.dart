@@ -114,6 +114,8 @@ class CardioSessionRepository {
         xpEarned: Value(xp),
       ));
 
+  Future<void> setXp(int id, int xp) => (_db.update(_db.cardioSessions)..where((t) => t.id.equals(id))).write(CardioSessionsCompanion(xpEarned: Value(xp)));
+
   Future<void> setRating(int id, SessionRating r) =>
       (_db.update(_db.cardioSessions)..where((t) => t.id.equals(id))).write(CardioSessionsCompanion(rating: Value(r.name)));
 

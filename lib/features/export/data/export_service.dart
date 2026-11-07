@@ -112,6 +112,7 @@ class ExportService {
     final freezes = await (_db.select(_db.egoFreezes)..orderBy([(t) => OrderingTerm.asc(t.startedAt)])).get();
     final xp = await (_db.select(_db.xpEvents)..orderBy([(t) => OrderingTerm.asc(t.at)])).get();
     final achievements = await _db.select(_db.achievementsUnlocked).get();
+    final cardio = await _cardioRows();
 
     return {
       'schema_version': exportSchemaVersion,
@@ -197,10 +198,59 @@ class ExportService {
         for (final x in xp)
           {'id': x.id, 'at': isoLocal(x.at), 'amount': x.amount, 'reason': x.reason, 'session_id': x.sessionId, 'week_start': x.weekStart},
       ],
+      'cardio_sessions': cardio,
       'achievements': [
         for (final a in achievements) {'key': a.key, 'unlocked_at': isoLocal(a.unlockedAt)},
       ],
     };
+  }
+
+  /// Finished cardio sessions, oldest first (same fields as the CSV, with the zone seconds and machine levels as objects).
+  Future<List<Map<String, Object?>>> _cardioRows() async {
+    final rows = await (_db.select(_db.cardioSessions)
+          ..where((t) => t.status.equals('finished'))
+          ..orderBy([(t) => OrderingTerm.asc(t.startedAt)]))
+        .get();
+    Object? decode(String? j) {
+      if (j == null || j.isEmpty) return null;
+      try {
+        return jsonDecode(j);
+      } catch (_) {
+        return null;
+      }
+    }
+
+    return [
+      for (final r in rows)
+        {
+          'id': r.id,
+          'plan_key': r.planKey,
+          'started_at': isoLocal(r.startedAt),
+          'ended_at': isoLocalOrNull(r.endedAt),
+          'duration_s': r.endedAt?.difference(r.startedAt).inSeconds,
+          'type': r.type,
+          'planned_modality': r.modality,
+          'modality': r.actualModality ?? r.modality,
+          'source': r.source,
+          'ladder_step': r.ladderStep,
+          'planned_s': r.plannedSeconds,
+          'planned_load': r.plannedLoad,
+          'completion_pct': r.completionPct,
+          'time_in_zone_pct': r.timeInZonePct,
+          'above_zone_pct': r.aboveZonePct,
+          'avg_hr_bpm': r.avgHr,
+          'max_hr_bpm': r.maxHr,
+          'hr_drift_pct': r.hrDriftPct,
+          'hr_recovery_1m_bpm': r.hrRecovery1m,
+          'load': r.load,
+          'distance_m': r.distanceM,
+          'rating': r.rating,
+          'is_goal_event': r.isGoalEvent,
+          'xp_earned': r.xpEarned,
+          'zone_seconds': decode(r.zoneSecondsJson),
+          'levels': decode(r.levelsJson),
+        },
+    ];
   }
 
   Future<File> writeJson(Directory dir, DateTime now) async {
@@ -248,6 +298,7 @@ class ExportService {
       await write('sessions', toCsv(sessionCsvColumns, sessions.map(_sessionMap))),
       await write('sets', toCsv(setCsvColumns, setRows)),
       await write('readiness-days', toCsv(readinessCsvColumns, (await _days()).map(_readinessMap))),
+      await write('cardio', toCsv(cardioCsvColumns, [for (final r in await _cardioRows()) {...r, 'zone_seconds': r['zone_seconds'] == null ? null : jsonEncode(r['zone_seconds']), 'levels': r['levels'] == null ? null : jsonEncode(r['levels'])}])),
     ];
   }
 

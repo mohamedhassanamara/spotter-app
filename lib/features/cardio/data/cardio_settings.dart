@@ -18,6 +18,8 @@ class CardioSettings {
     this.cueSound = true,
     this.cueHaptics = true,
     this.useWatch = false,
+    this.enginePeakPosition,
+    this.engineSeenPosition,
   });
   final int? manualMaxHr;
   final double bikeOffsetBpm;
@@ -42,6 +44,10 @@ class CardioSettings {
   /// Send sessions to the Apple Watch's Workout app (WorkoutKit) when starting.
   final bool useWatch;
 
+  /// Highest Engine position reached, and the one the user was last shown (for the rank-up moment).
+  final double? enginePeakPosition;
+  final double? engineSeenPosition;
+
   static const kManualMaxHr = 'cardio_max_hr_manual';
   static const kBikeOffset = 'cardio_bike_offset';
   static const kAge = 'cardio_age';
@@ -52,6 +58,8 @@ class CardioSettings {
   static const kCueSound = 'cardio_cue_sound';
   static const kCueHaptics = 'cardio_cue_haptics';
   static const kUseWatch = 'cardio_use_watch';
+  static const kEnginePeak = 'engine_peak_position';
+  static const kEngineSeen = 'engine_seen_position';
 
   static String dayKey(DateTime d) => '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
@@ -65,6 +73,8 @@ class CardioSettings {
         cueSound: m[kCueSound] != 'false',
         cueHaptics: m[kCueHaptics] != 'false',
         useWatch: m[kUseWatch] == 'true',
+        enginePeakPosition: double.tryParse(m[kEnginePeak] ?? ''),
+        engineSeenPosition: double.tryParse(m[kEngineSeen] ?? ''),
         sexOverride: m[kSex] == null ? null : BiologicalSex.values.where((s) => s.name == m[kSex]).firstOrNull,
       );
 }
@@ -93,6 +103,8 @@ class CardioSettingsController {
 
   Future<void> setCueSound(bool v) => _db.putSetting(CardioSettings.kCueSound, '$v');
   Future<void> setCueHaptics(bool v) => _db.putSetting(CardioSettings.kCueHaptics, '$v');
+  Future<void> setEnginePeak(double v) => _db.putSetting(CardioSettings.kEnginePeak, '$v');
+  Future<void> setEngineSeen(double v) => _db.putSetting(CardioSettings.kEngineSeen, '$v');
   Future<void> setUseWatch(bool v) => _db.putSetting(CardioSettings.kUseWatch, '$v');
 
   Future<void> setLegThreshold(double v) => _db.putSetting(CardioSettings.kLegThreshold, '${v.clamp(1, 40)}');

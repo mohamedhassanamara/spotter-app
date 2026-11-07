@@ -7,12 +7,14 @@ import 'core/motion.dart';
 import 'features/cardio/presentation/cardio_guide_screen.dart';
 import 'features/cardio/presentation/cardio_prep_screen.dart';
 import 'features/cardio/presentation/cardio_result_screen.dart';
+import 'features/cardio/presentation/engine_rank_up_screen.dart';
 import 'features/cardio/presentation/live_session_screen.dart';
 import 'features/cardio/presentation/cardio_screen.dart';
 import 'features/cardio/presentation/engine_screen.dart';
 import 'features/cardio/presentation/plan_screen.dart';
 import 'features/cardio/presentation/questionnaire_screen.dart';
 import 'features/debug/presentation/badge_gallery_screen.dart';
+import 'features/debug/presentation/engine_gallery_screen.dart';
 import 'features/debug/presentation/badge_sheet_screen.dart';
 import 'features/debug/presentation/debug_menu_screen.dart';
 import 'features/debug/presentation/exercise_audit_screen.dart';
@@ -53,6 +55,7 @@ abstract final class Routes {
   static const rankSequence = '/rank-sequence';
   static const badgeGallery = '/settings/debug/badges';
   static const badgeSheet = '/settings/debug/badge-sheet';
+  static const engineGallery = '/settings/debug/engine';
   static const mediaMatching = '/settings/debug/media';
   static const exerciseAudit = '/settings/debug/audit';
   static const pickExercise = '/pick-exercise';
@@ -69,6 +72,7 @@ abstract final class Routes {
   static const cardioEngine = '/cardio/engine';
   static const cardioPrep = '/cardio/prep';
   static const cardioSession = '/cardio/session';
+  static const cardioRankUp = '/cardio/rank-up';
   static String cardioResult(int id) => '/cardio/result/$id';
 
   static String routine(int id) => '/routine/$id';
@@ -105,6 +109,11 @@ GoRouter buildRouter(ValueListenable<bool> onboarded) {
               GoRoute(path: 'engine', builder: (_, _) => const EngineScreen()),
               GoRoute(path: 'prep', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const CardioPrepScreen()),
               GoRoute(path: 'session', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const LiveSessionScreen()),
+              GoRoute(
+                path: 'rank-up',
+                parentNavigatorKey: rootNavigatorKey,
+                pageBuilder: (context, _) => CustomTransitionPage<void>(child: const EngineRankUpScreen(), transitionsBuilder: (_, a, _, child) => FadeTransition(opacity: a, child: child)),
+              ),
               GoRoute(path: 'result/:id', parentNavigatorKey: rootNavigatorKey, builder: (_, s) => CardioResultScreen(id: int.parse(s.pathParameters['id']!))),
             ]),
           ]),
@@ -196,6 +205,7 @@ GoRouter buildRouter(ValueListenable<bool> onboarded) {
               routes: [
                 GoRoute(path: 'badges', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const BadgeGalleryScreen()),
                 GoRoute(path: 'badge-sheet', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const BadgeSheetScreen()),
+                GoRoute(path: 'engine', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const EngineGalleryScreen()),
                 GoRoute(path: 'media', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const MediaMatchingScreen()),
                 GoRoute(path: 'audit', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const ExerciseAuditScreen()),
                 GoRoute(path: 'summary-preview', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const SummaryPreviewScreen()),

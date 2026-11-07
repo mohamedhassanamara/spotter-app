@@ -174,6 +174,13 @@ class _DebugMenuScreenState extends ConsumerState<DebugMenuScreen> {
                 onTap: () => context.push(Routes.badgeGallery),
               ),
               ListTile(
+                key: const ValueKey('engine-gallery-tile'),
+                leading: const Icon(Icons.local_fire_department_rounded),
+                title: const Text('Engine forms'),
+                subtitle: const Text('All seven Engine orbs and the three levels'),
+                onTap: () => context.push(Routes.engineGallery),
+              ),
+              ListTile(
                 key: const ValueKey('badge-sheet-tile'),
                 leading: const Icon(Icons.grid_view_rounded),
                 title: const Text('Badge sheet'),

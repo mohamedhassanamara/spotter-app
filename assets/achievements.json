@@ -540,6 +540,130 @@
    "category": "program",
    "family": "Level",
    "level": "gold"
+  },
+  {
+   "key": "run_10",
+   "title": "First 10",
+   "description": "Run 10 minutes without stopping.",
+   "icon": "cardio",
+   "type": "cardioRunMinutes",
+   "threshold": 10,
+   "category": "cardio",
+   "family": "Continuous run",
+   "level": "bronze"
+  },
+  {
+   "key": "run_20",
+   "title": "Twenty Without Stopping",
+   "description": "Run 20 minutes without stopping.",
+   "icon": "cardio",
+   "type": "cardioRunMinutes",
+   "threshold": 20,
+   "category": "cardio",
+   "family": "Continuous run",
+   "level": "silver"
+  },
+  {
+   "key": "run_30",
+   "title": "Half an Hour",
+   "description": "Run 30 minutes without stopping.",
+   "icon": "cardio",
+   "type": "cardioRunMinutes",
+   "threshold": 30,
+   "category": "cardio",
+   "family": "Continuous run",
+   "level": "gold"
+  },
+  {
+   "key": "first_5k",
+   "title": "First 5K",
+   "description": "Cover 5 km in one session.",
+   "icon": "cardio",
+   "type": "cardioBestKm",
+   "threshold": 5,
+   "category": "cardio"
+  },
+  {
+   "key": "zone2_5",
+   "title": "Easy Hours",
+   "description": "Spend 5 hours at an easy heart rate.",
+   "icon": "cardio",
+   "type": "zone2Hours",
+   "threshold": 5,
+   "category": "cardio",
+   "family": "Easy hours",
+   "level": "bronze"
+  },
+  {
+   "key": "zone2_25",
+   "title": "Deep Base",
+   "description": "Spend 25 hours at an easy heart rate.",
+   "icon": "cardio",
+   "type": "zone2Hours",
+   "threshold": 25,
+   "category": "cardio",
+   "family": "Easy hours",
+   "level": "silver"
+  },
+  {
+   "key": "zone2_100",
+   "title": "Engine Builder",
+   "description": "Spend 100 hours at an easy heart rate.",
+   "icon": "cardio",
+   "type": "zone2Hours",
+   "threshold": 100,
+   "category": "cardio",
+   "family": "Easy hours",
+   "level": "gold"
+  },
+  {
+   "key": "vo2_plus2",
+   "title": "Fitter",
+   "description": "Raise your VO2 max by 2 points.",
+   "icon": "cardio",
+   "type": "vo2Gain",
+   "threshold": 2,
+   "category": "cardio",
+   "family": "VO2 max",
+   "level": "bronze"
+  },
+  {
+   "key": "vo2_plus5",
+   "title": "Bigger Engine",
+   "description": "Raise your VO2 max by 5 points.",
+   "icon": "cardio",
+   "type": "vo2Gain",
+   "threshold": 5,
+   "category": "cardio",
+   "family": "VO2 max",
+   "level": "silver"
+  },
+  {
+   "key": "phase_done",
+   "title": "Phase Complete",
+   "description": "Complete a full phase of your cardio plan.",
+   "icon": "cardio",
+   "type": "phasesCompleted",
+   "threshold": 1,
+   "category": "cardio"
+  },
+  {
+   "key": "goal_done",
+   "title": "Goal Reached",
+   "description": "Finish your goal event.",
+   "icon": "cardio",
+   "type": "goalsCompleted",
+   "threshold": 1,
+   "category": "cardio"
+  },
+  {
+   "key": "hybrid_athlete",
+   "title": "Hybrid Athlete",
+   "description": "Strength Platinum or above, and Engine Blaze or above.",
+   "icon": "cardio",
+   "type": "hybridAthlete",
+   "threshold": 1,
+   "category": "cardio"
   }
  ]
 }

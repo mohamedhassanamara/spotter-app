@@ -98,6 +98,8 @@ class _NoPlan extends StatelessWidget {
             FilledButton(key: const ValueKey('cardio-setup'), onPressed: () => context.push(Routes.cardioSetup), child: const Text('Get started')),
           ]),
         ),
+        const SectionHeader('Engine'),
+        const _EngineCard(),
       ]);
 }
 

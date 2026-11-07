@@ -17,6 +17,8 @@ import 'core/live_activity/live_activity_service.dart';
 import 'core/notifications/notification_service.dart';
 import 'core/providers.dart';
 import 'features/cardio/data/cardio_history_providers.dart';
+import 'features/cardio/data/cardio_rewards.dart';
+import 'features/cardio/data/cardio_session_repository.dart';
 import 'core/domain/gym.dart';
 import 'core/domain/weight_step.dart';
 import 'features/coach/data/gym_repository.dart';
@@ -405,6 +407,12 @@ class DayTickNotifier extends Notifier<int> {
 
 final dayTickProvider = NotifierProvider<DayTickNotifier, int>(DayTickNotifier.new);
 
+/// Finished cardio sessions count for the streak like lifting sessions do (the same rules: today counts once a session is finished).
+List<DateTime> _cardioStarts(Ref ref) => [
+      for (final r in ref.watch(finishedCardioRecordsProvider).value ?? const <CardioRecord>[])
+        if ((r.row.completionPct ?? 0) >= 50) r.row.startedAt,
+    ];
+
 /// Liftoff-style day streak: today counts once a workout is finished, a rest day counts at midnight,
 /// and it is lost when a 3rd day in a row ends without a workout.
 final dayStreakProvider = Provider<DayStreak?>((ref) {
@@ -412,7 +420,7 @@ final dayStreakProvider = Provider<DayStreak?>((ref) {
   final history = ref.watch(historyProvider).value;
   if (history == null) return null;
   return const DayStreakCalculator().compute(
-    workoutStarts: streakWorkoutStarts(history),
+    workoutStarts: [...streakWorkoutStarts(history), ..._cardioStarts(ref)],
     now: ref.watch(clockProvider)(),
     offset: ref.watch(streakOffsetProvider).value,
   );
@@ -424,7 +432,7 @@ final streakMarksProvider = Provider<Map<DateTime, StreakDayMark>>((ref) {
   final history = ref.watch(historyProvider).value;
   if (history == null) return const {};
   return streakDayMarks(
-    workoutStarts: streakWorkoutStarts(history),
+    workoutStarts: [...streakWorkoutStarts(history), ..._cardioStarts(ref)],
     now: ref.watch(clockProvider)(),
     offset: ref.watch(streakOffsetProvider).value,
   );
@@ -507,6 +515,7 @@ final achievementStatsProvider = FutureProvider<AchievementStats>((ref) async {
   final bwIds = await ref.watch(bodyweightLoadedIdsProvider.future);
   final bw = ref.watch(latestBodyWeightProvider).value?.kg ?? 0;
   final routines = await ref.watch(routinesProvider.future);
+  final cardio = await ref.watch(cardioAchievementStatsProvider.future);
   return buildAchievementStats(
     history: history,
     longestStreakDays: ref.watch(dayStreakProvider)?.longestDays ?? 0,
@@ -515,6 +524,14 @@ final achievementStatsProvider = FutureProvider<AchievementStats>((ref) async {
     ranks: ranks,
     sleepMinutesByDay: sleepByDay(ref.watch(dailyMetricsProvider).value ?? const <DailyMetric>[]),
     routineIds: {for (final r in routines) r.routine.id},
+  ).withCardio(
+    runMinutes: cardio.runMinutes,
+    bestKm: cardio.bestKm,
+    zone2: cardio.zone2Hours,
+    vo2: cardio.vo2Gain,
+    phases: cardio.phases,
+    goals: cardio.goals,
+    hybrid: ref.watch(hybridAthleteProvider),
   );
 });
 

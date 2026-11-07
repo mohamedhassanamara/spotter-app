@@ -38,6 +38,7 @@ Start an export from **Settings → Export**. The files go to the iOS share shee
 | `readiness_days` | array | |
 | `custom_exercises` | array | user-created exercises |
 | `ego_freezes` | array | progression freezes caused by ego flags |
+| `cardio_sessions` | array | finished cardio sessions (additive field, schema stays `1`); see below |
 | `xp_events` | array | XP ledger |
 | `achievements` | array | unlocked achievements |
 
@@ -185,3 +186,23 @@ Booleans are `true` or `false`. Nulls are empty fields. Column names match the J
   `session_id, session_started_at, session_exercise_id, exercise_id, exercise_name, exercise_position, rep_min, rep_max, target_rir, suggestion_kind, set_id, position, is_warmup, weight_kg, reps, rpe, rir, completed, completed_at, suggested_weight_kg, suggested_reps, is_override, override_reason, e1rm_kg, set_type, is_ego_set`
 - `spotter-readiness-days-<stamp>.csv`, one row per day:
   `date, hrv_ms, resting_hr_bpm, sleep_minutes, active_energy_kcal, readiness_score, readiness_band, calibrating, explanation`
+
+## Cardio sessions (additive)
+
+`cardio_sessions` in the JSON, and `spotter-cardio-<stamp>.csv` (one row per finished cardio session, oldest first).
+Columns (CSV) / fields (JSON): `id, plan_key, started_at, ended_at, duration_s, type, planned_modality, modality, source, ladder_step, planned_s, planned_load, completion_pct, time_in_zone_pct, above_zone_pct, avg_hr_bpm, max_hr_bpm, hr_drift_pct, hr_recovery_1m_bpm, load, distance_m, rating, is_goal_event, xp_earned, zone_seconds, levels`
+
+| Field | Meaning |
+|---|---|
+| `plan_key` | The planned session this fulfils (`w<week>-d<day offset>`), null for ad-hoc sessions |
+| `type` | `runWalk, easy, longEasy, recovery, tempo, intervals, steadyMachine, machineIntervals, sprints` |
+| `planned_modality` / `modality` | `outdoorRun, treadmill, bike, stairMachine, elliptical`: planned, and what was used |
+| `source` | `phone` or `watch` |
+| `ladder_step` | Run-walk ladder step 1–10 when the session was a walk-run |
+| `completion_pct` | % of the planned time done |
+| `time_in_zone_pct`, `above_zone_pct` | % of the time in the target zone, and above it (null without heart rate or for sprints, which go by effort) |
+| `hr_drift_pct` | Steady sessions ≥ 20 min: heart-rate rise between the first and second half at the same effort |
+| `load` | Σ minutes in zone × zone weight (Z1…Z5 = 1…5) |
+| `rating` | `easy, justRight, hard, couldntFinish` or null |
+| `zone_seconds` | JSON object zone → seconds (CSV: the JSON as text) |
+| `levels` | JSON list of `{level, avgHr, min, speed?, incline?}` stretches used for level learning |

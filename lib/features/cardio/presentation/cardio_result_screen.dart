@@ -9,6 +9,9 @@ import '../../../core/widgets/common.dart';
 import '../../../router.dart';
 import '../data/cardio_history_providers.dart';
 import '../data/cardio_message_provider.dart';
+import '../../gamification/domain/achievements.dart' show AchievementDef;
+import '../data/cardio_rewards.dart';
+import 'engine_rank_up_screen.dart';
 import '../data/cardio_session_repository.dart';
 import '../domain/adaptation.dart';
 import '../domain/session_results.dart';
@@ -28,6 +31,8 @@ class _CardioResultScreenState extends ConsumerState<CardioResultScreen> {
   var _loaded = false;
   SessionRating? _msgRating;
   String? _msg;
+  RewardsOutcome? _rewards;
+  var _rewarding = false;
 
   @override
   Widget build(BuildContext context) {
@@ -42,6 +47,22 @@ class _CardioResultScreenState extends ConsumerState<CardioResultScreen> {
         });
       }
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+    // XP, new achievements and the Engine rank-up are settled once the session is on screen.
+    if (!_rewarding) {
+      _rewarding = true;
+      final rewards = ref.read(cardioRewardsProvider);
+      final router = GoRouter.of(context);
+      final pending = ref.read(pendingEngineRankUpProvider.notifier);
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        final out = await rewards.process(widget.id);
+        if (!mounted) return;
+        setState(() => _rewards = out);
+        if (out.rankUp != null) {
+          pending.set(out.rankUp);
+          router.push(Routes.cardioRankUp);
+        }
+      });
     }
     final row = r.row;
     final finished = ref.watch(finishedCardioProvider);
@@ -80,6 +101,13 @@ class _CardioResultScreenState extends ConsumerState<CardioResultScreen> {
               ),
               if (row.avgHr == null)
                 const Padding(padding: EdgeInsets.only(top: 8), child: Text('No heart rate was recorded. Wear your Watch (or a heart-rate monitor) next time for in-range results.', style: TextStyle(color: AppColors.textSecondary, fontSize: 13))),
+              if ((_rewards?.xp ?? row.xpEarned) > 0 || (_rewards?.achievements.isNotEmpty ?? false)) ...[
+                const SizedBox(height: 8),
+                Wrap(spacing: 8, runSpacing: 8, children: [
+                  if ((_rewards?.xp ?? row.xpEarned) > 0) Chip(key: const ValueKey('result-xp'), avatar: const Icon(Icons.bolt_rounded, size: 18, color: AppColors.xp), label: Text('+${_rewards?.xp ?? row.xpEarned} XP')),
+                  for (final a in _rewards?.achievements ?? const <AchievementDef>[]) Chip(key: ValueKey('result-ach-${a.key}'), avatar: const Icon(Icons.military_tech_rounded, size: 18), label: Text(a.title)),
+                ]),
+              ],
               const SectionHeader('How did it feel?'),
               Wrap(spacing: 8, runSpacing: 8, children: [
                 for (final rating in SessionRating.values)
