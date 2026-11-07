@@ -6,11 +6,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app_providers.dart';
 import '../domain/level_learning.dart';
 import '../domain/live_session.dart';
+import '../domain/session_text.dart';
 import '../domain/plan_models.dart';
 import '../domain/schedule.dart';
 import '../domain/session_results.dart';
 import '../domain/zones.dart';
 import 'cardio_health_source.dart';
+import 'cardio_live_activity.dart';
 import 'cardio_history_providers.dart';
 import 'cardio_providers.dart';
 import 'cardio_session_repository.dart';
@@ -103,11 +105,24 @@ class LiveSessionController extends Notifier<LiveSession?> {
 
   DateTime _now() => ref.read(clockProvider)();
 
+  var _lastActivityKey = '';
+
+  /// Keeps the Live Activity (lock screen, Dynamic Island) on the current step. The countdown itself is drawn by the system from
+  /// dates, so this only runs when the step or the pause state changes.
+  void _syncActivity(LiveSession s, {bool force = false}) {
+    final step = s.step;
+    final key = '${step.index}|${s.paused}|${s.finished}';
+    if (!force && key == _lastActivityKey) return;
+    _lastActivityKey = key;
+    ref.read(liveActivityProvider).sync(cardioActivity(title: sessionTitle(s.session), step: step, zones: s.zones, startedAt: s.startedAt, now: _now(), paused: s.paused));
+  }
+
   Future<void> start(PlannedSession session, HrZones zones, {bool watch = false}) async {
     _timer?.cancel();
     final now = _now();
     final id = await ref.read(cardioSessionRepositoryProvider).start(planned: session, at: now, source: watch ? 'watch' : 'phone');
     state = LiveSession(session: session, zones: zones, recordId: id, startedAt: now, watch: watch, marks: const []);
+    _syncActivity(state!, force: true);
     _timer = Timer.periodic(const Duration(seconds: 1), (_) => tick());
   }
 
@@ -123,20 +138,26 @@ class LiveSessionController extends Notifier<LiveSession?> {
         ref.read(cueSinkProvider)(c, settings.cueSound, settings.cueHaptics);
       }
     }
-    state = s.copyWith(elapsed: elapsed, finished: elapsed >= s.session.seconds);
+    final next = s.copyWith(elapsed: elapsed, finished: elapsed >= s.session.seconds);
+    state = next;
+    _syncActivity(next);
   }
 
   void pause() {
     final s = state;
     if (s == null || s.paused) return;
-    state = s.copyWith(paused: true, pausedAt: _now());
+    final p = s.copyWith(paused: true, pausedAt: _now());
+    state = p;
+    _syncActivity(p);
   }
 
   void resume() {
     final s = state;
     if (s == null || !s.paused) return;
     final extra = s.pausedAt == null ? 0 : _now().difference(s.pausedAt!).inMilliseconds;
-    state = s.copyWith(paused: false, pausedMs: s.pausedMs + extra, clearPausedAt: true);
+    final r = s.copyWith(paused: false, pausedMs: s.pausedMs + extra, clearPausedAt: true);
+    state = r;
+    _syncActivity(r, force: true);
   }
 
   /// The user set the machine to [level] (speed for running machines).
@@ -150,6 +171,7 @@ class LiveSessionController extends Notifier<LiveSession?> {
   Future<int> finish({CardioHealthSource? source}) async {
     final s = state!;
     _timer?.cancel();
+    ref.read(liveActivityProvider).end();
     final end = _now();
     final CardioHealthSource src = source ?? ref.read(cardioHealthSourceProvider);
     final samples = await src.heartRateSamples(s.startedAt, end.add(const Duration(seconds: 75)));
@@ -184,6 +206,7 @@ class LiveSessionController extends Notifier<LiveSession?> {
     final s = state;
     _timer?.cancel();
     state = null;
+    ref.read(liveActivityProvider).end();
     if (s != null) await ref.read(cardioSessionRepositoryProvider).discard(s.recordId);
   }
 }

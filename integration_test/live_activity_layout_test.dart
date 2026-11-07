@@ -50,6 +50,11 @@ void main() {
     'rest-long-name': activity(phase: 'rest', exercise: long, setLabel: 'Set 2 of 3', next: 'Next: working set 125.5 kg × 12', rest: true),
     'rest-with-chips': activity(phase: 'rest', exercise: long, setLabel: 'Warm-up 4 of 4', next: 'Next: working set 65 kg × 6', rest: true, warmups: warmups4, more: 2),
     'done': activity(phase: 'working', exercise: 'Workout', setLabel: '', next: 'Last set done. Finish when ready.'),
+    // Cardio: step name, a big countdown, the target in bpm, a "Next:" line. Same fixed-size rules.
+    'cardio-run': WorkoutActivity(phase: 'cardio', workoutName: '26 min easy walk-run', exerciseName: 'Run', nextTarget: 'Next: Walk 1:30', setLabel: 'Easy · 138–151 bpm', workoutStart: start, restStart: restStart, restEnd: restStart.add(const Duration(seconds: 90))),
+    'cardio-long-name': WorkoutActivity(phase: 'cardio', workoutName: '45 min long easy session', exerciseName: 'Steady effort between the lamp posts on the long hill by the river', nextTarget: 'Next: Slower 2:00 and then a much longer description', setLabel: 'Moderate · 151–164 bpm · talking gets choppy', workoutStart: start, restStart: restStart, restEnd: restStart.add(const Duration(seconds: 300))),
+    'cardio-sprint': WorkoutActivity(phase: 'cardio', workoutName: '28 min sprints', exerciseName: 'SPRINT', nextTarget: 'Next: Recover 2:30', setLabel: 'All-out: effort, not heart rate', workoutStart: start, restStart: restStart, restEnd: restStart.add(const Duration(seconds: 15))),
+    'cardio-paused': WorkoutActivity(phase: 'cardio', workoutName: '26 min easy walk-run', exerciseName: 'Paused', nextTarget: 'Paused: resume in Spotter', setLabel: 'Easy · 138–151 bpm', workoutStart: start, restStart: restStart, restEnd: restStart),
   };
 
   testWidgets('every phase of the Live Activity fits the lock screen (≈160 pt) and renders', (tester) async {

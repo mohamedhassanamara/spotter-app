@@ -18,6 +18,7 @@ typealias ActivityState = WorkoutActivityAttributes.ContentState
 func phaseIcon(_ phase: String) -> String {
     switch phase {
     case "warmup": return "flame.fill"
+    case "cardio": return "figure.run"
     case "rest": return "timer"
     case "done": return "checkmark.circle.fill"
     default: return "figure.strengthtraining.traditional"
@@ -26,7 +27,7 @@ func phaseIcon(_ phase: String) -> String {
 
 func phaseTint(_ phase: String) -> Color {
     switch phase {
-    case "warmup": return activityWarm
+    case "warmup", "cardio": return activityWarm
     case "rest": return activityAccent
     default: return activityGreen
     }
@@ -35,20 +36,22 @@ func phaseTint(_ phase: String) -> Color {
 func phaseTitle(_ phase: String) -> String {
     switch phase {
     case "warmup": return "WARM-UP"
+    case "cardio": return "CARDIO"
     case "rest": return "REST"
     case "done": return "DONE"
     default: return "WORKING"
     }
 }
 
-/// The one big number: the rest countdown while resting, otherwise the workout's elapsed time. Both are system timers.
+/// The one big number: the rest countdown while resting, the step countdown during cardio, otherwise the workout's elapsed time.
+/// All are system timers.
 struct ActivityTimer: View {
     let state: ActivityState
     var size: CGFloat = 44
 
     var body: some View {
         Group {
-            if state.phase == "rest", let start = state.restStart, let end = state.restEnd {
+            if state.phase == "rest" || state.phase == "cardio", let start = state.restStart, let end = state.restEnd {
                 Text(timerInterval: start...max(end, start.addingTimeInterval(1)), pauseTime: nil, countsDown: true, showsHours: false)
             } else {
                 Text(state.workoutStart, style: .timer)
@@ -142,10 +145,10 @@ struct ActivityLockScreen: View {
             if showChips { WarmupChips(state: state) }
             Text(state.nextTarget)
                 .font(.system(size: 14, weight: .semibold))
-                .foregroundStyle(state.phase == "rest" || state.phase == "warmup" ? Color.white : activitySecondary)
+                .foregroundStyle(state.phase == "rest" || state.phase == "warmup" || state.phase == "cardio" ? Color.white : activitySecondary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
-            if state.phase == "rest" { RestBar(state: state, staticFraction: staticFraction) }
+            if state.phase == "rest" || state.phase == "cardio" { RestBar(state: state, staticFraction: staticFraction) }
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)

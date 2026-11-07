@@ -1,0 +1,72 @@
+[
+ {
+  "name": "Outdoor run",
+  "location": "outdoor",
+  "customWorkout": true,
+  "heartRateZoneAlert": true,
+  "heartRateRangeAlert": true
+ },
+ {
+  "name": "Treadmill (indoor run)",
+  "location": "indoor",
+  "customWorkout": true,
+  "heartRateZoneAlert": true,
+  "heartRateRangeAlert": true
+ },
+ {
+  "name": "Indoor bike",
+  "location": "indoor",
+  "customWorkout": true,
+  "heartRateZoneAlert": true,
+  "heartRateRangeAlert": true
+ },
+ {
+  "name": "Stair machine (stair climbing)",
+  "location": "indoor",
+  "customWorkout": true,
+  "heartRateZoneAlert": true,
+  "heartRateRangeAlert": true
+ },
+ {
+  "name": "Stairs (stair stepper)",
+  "location": "indoor",
+  "customWorkout": true,
+  "heartRateZoneAlert": true,
+  "heartRateRangeAlert": true
+ },
+ {
+  "name": "Elliptical",
+  "location": "indoor",
+  "customWorkout": true,
+  "heartRateZoneAlert": true,
+  "heartRateRangeAlert": true
+ },
+ {
+  "name": "Walking (outdoor)",
+  "location": "outdoor",
+  "customWorkout": true,
+  "heartRateZoneAlert": true,
+  "heartRateRangeAlert": true
+ },
+ {
+  "name": "Walking (indoor)",
+  "location": "indoor",
+  "customWorkout": true,
+  "heartRateZoneAlert": true,
+  "heartRateRangeAlert": true
+ },
+ {
+  "name": "Mixed cardio",
+  "location": "indoor",
+  "customWorkout": true,
+  "heartRateZoneAlert": true,
+  "heartRateRangeAlert": true
+ },
+ {
+  "name": "High-intensity intervals",
+  "location": "indoor",
+  "customWorkout": true,
+  "heartRateZoneAlert": true,
+  "heartRateRangeAlert": true
+ }
+]

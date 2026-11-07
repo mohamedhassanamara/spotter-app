@@ -97,6 +97,8 @@ final class WorkoutKitBridge {
   /// A step: {seconds, kind: work|recovery|warmup|cooldown, hrLow?, hrHigh?, label}. A block: {reps, steps}.
   @available(iOS 17.0, *)
   private static func schedule(_ a: [String: Any]) async throws -> Bool {
+    // Without Watch authorization (or a paired Watch) nothing can be scheduled: say so instead of pretending.
+    guard await WorkoutScheduler.shared.authorizationState == .authorized else { return false }
     let name = a["name"] as? String ?? "Spotter cardio"
     let act = activity(a["activity"] as? String ?? "")
     let location: HKWorkoutSessionLocationType = (a["indoor"] as? Bool ?? true) ? .indoor : .outdoor
