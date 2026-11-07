@@ -13,6 +13,7 @@ import '../../../router.dart';
 import '../../coach/domain/suggestion_engine.dart' show formatKg;
 import '../../export/data/export_service.dart';
 import '../../program/data/program_repository.dart';
+import 'cardio_settings_card.dart';
 import 'gym_equipment_card.dart';
 
 class SettingsScreen extends ConsumerWidget {
@@ -79,6 +80,8 @@ class SettingsScreen extends ConsumerWidget {
             ]),
           ),
           const SectionHeader('My gym equipment'),
+          const SectionHeader('Cardio'),
+          const CardioSettingsCard(),
           const GymEquipmentCard(),
           const SectionHeader('Body'),
           AppCard(

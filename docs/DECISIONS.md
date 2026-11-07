@@ -2166,3 +2166,33 @@ Valid sets: completed, working (no warm-up/drop/myo/hold), reps > 0, not an ego 
 Yes → completed sets move to the new row (they lead its sets). Rank row, PREV, warm-ups, weight step and rank follow the new id; the rest timer follows the new exercise's default when compound/isolation differs, else the prescription is inherited as before. The routine-template rule is untouched.
 Tests: `rank_follows_exercise_test` (in-memory DB: standards for the whole library, add → unranked/Bronze 1, first set creates the rank, uncheck, warm-up excluded, Finish persists + muscle ranking, swap both answers, manual off), `rank_row_text_test`, `rank_row_layout_test`, integration `rank_follows_flow_test` (simulator).
 Existing tests changed: `rank_policy_test`/`rank_policy_flow_test` (a running workout now counts at once), `active_workout_test` and `max_load_test` (the keypad steps by its label, not by the grid).
+
+# Cardio coach
+
+Principles: no AI/LLM calls anywhere; every session and change has a visible "why"; intensity is heart-rate zones × time (never pace or machine level); every constant lives in `lib/features/cardio/domain/cardio_config.dart` (and the plan config added in Phase 2).
+
+## Phase 1: health data, starting level, zones
+
+**Health reads.** The `health` plugin has no VO2 max, heart-rate recovery, date of birth or biological sex, so `ios/Runner/CardioHealthBridge.swift` (channel `spotter/cardio_health`, read-only) reads VO2 max, resting HR, walking HR average, HR recovery (1 min, iOS 16+), cardio workouts with their HR samples and the two profile characteristics. `CardioHealthSource` abstracts it (real channel source, deterministic fake for tests and debug). HRV and resting HR keep using the existing readiness source. If Health has no date of birth / sex the questionnaire asks (`ageOverride` / `sexOverride`).
+
+**Max HR** (`max_hr.dart`). Priority: manual edit > observed > Tanaka.
+- Tanaka, Monahan & Seals (2001): `HRmax = 208 − 0.7 × age`.
+- Observed: for each workout in the last 183 days take the *sustained peak* = the maximum over every run of 5 consecutive samples (≤ 45 s apart, 100–225 bpm) of the run's minimum. A single-sample optical spike can never win. The highest peak is used when ≥ 3 workouts have HR data **and** it reaches ≥ 92 % of Tanaka (otherwise the user never pushed and Tanaka is the safer number); it is capped at Tanaka + 20.
+- Recomputed whenever the snapshot refreshes (new workouts arrive). Settings → Cardio shows value and source, editable; "Use automatic" clears the override.
+
+**Zones** (`zones.dart`). Karvonen heart-rate reserve: `bound = RHR + pct × (maxHR − RHR)`, Z1 50–60 %, Z2 60–70, Z3 70–80, Z4 80–90, Z5 90–100. RHR = mean of the last 7 days of Health resting-HR samples (default 65 when none); zones recompute weekly. Indoor bike: both bounds of every zone shift down by 7 bpm (editable, 0–20). Stair machine and elliptical use the running zones.
+
+**VO2 max percentile** (`vo2_norms.dart`). Cooper Institute norms as reprinted in ACSM guidance (via Garmin's published tables), anchors at the 40/60/80/95th percentile for ages 20–29 … 60–69, men and women. Linear interpolation between anchors, extrapolation along the nearest segment outside them, clamped 1–99.9. Ages < 20 use the 20–29 row, > 69 the 60–69 row. Anchor values are unit-tested.
+
+**Starting level 1–10** (`starting_level.dart`). Points:
+
+| Signal | Points |
+|---|---|
+| Continuous running now: none / <5 / 5–15 / 15–30 / 30+ min | 0 / 2 / 4 / 7 / 10 |
+| Time since regular cardio: <1 mo / 1–3 / 3–6 / 6+ or never | 3 / 2 / 1 / 0 |
+| Smoking: never / quit recently / current | 2 / 1 / 0 |
+| VO2 max percentile: <20 / 20–40 / 40–60 / 60–80 / 80+ | 0 / 1 / 2 / 3 / 4 |
+| Resting HR: ≤55 / 56–65 / 66–75 / >75 | 3 / 2 / 1 / 0 |
+| Cardio last 8 weeks (avg min/week): 0 / ≤60 / ≤150 / ≤300 / >300 | 0 / 1 / 2 / 3 / 4 |
+
+`level = 1 + floor(9 × points / maxPoints)`; `maxPoints` counts only signals that are known, so missing Health data is neutral. The level is then **capped by running ability** (none ≤ 2, <5 ≤ 3, 5–15 ≤ 5, 15–30 ≤ 8): points never override what the body can do today. Level n = ladder step n (Phase 2).
