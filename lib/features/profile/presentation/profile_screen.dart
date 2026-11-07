@@ -47,6 +47,7 @@ class _StrengthAndEngine extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (!TickerMode.valuesOf(context).enabled) return const SizedBox(height: 150);
     final engine = ref.watch(engineRankProvider);
     final hybrid = ref.watch(hybridAthleteProvider);
     return AppCard(

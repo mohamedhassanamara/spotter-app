@@ -9,7 +9,7 @@ import 'cardio_plan_repository.dart';
 import 'cardio_lift_providers.dart';
 
 /// The session scheduled for today, if any.
-final todaySessionProvider = Provider<ScheduledSession?>((ref) {
+final todaySessionProvider = Provider.autoDispose<ScheduledSession?>((ref) {
   final today = dateOnly(ref.watch(clockProvider)());
   for (final s in ref.watch(scheduledSessionsProvider)) {
     if (s.date == today) return s;
@@ -18,7 +18,7 @@ final todaySessionProvider = Provider<ScheduledSession?>((ref) {
 });
 
 /// Today and the next six days.
-final weekAheadProvider = Provider<List<ScheduledSession>>((ref) {
+final weekAheadProvider = Provider.autoDispose<List<ScheduledSession>>((ref) {
   final today = dateOnly(ref.watch(clockProvider)());
   final end = today.add(const Duration(days: 7));
   return [
@@ -45,7 +45,7 @@ class TodayView {
   final bool alreadyDone;
 }
 
-final todayViewProvider = Provider<TodayView>((ref) {
+final todayViewProvider = Provider.autoDispose<TodayView>((ref) {
   final now = dateOnly(ref.watch(clockProvider)());
   final spec = ref.watch(cardioPlanSpecProvider).value;
   final lifts = ref.watch(predictedLiftsProvider);

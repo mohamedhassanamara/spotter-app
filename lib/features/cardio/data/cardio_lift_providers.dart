@@ -11,7 +11,7 @@ import 'cardio_providers.dart';
 import 'cardio_settings.dart';
 
 /// Every routine in rotation order with its weighted leg-set count.
-final routineLegInfoProvider = Provider<List<RotationRoutine>>((ref) {
+final routineLegInfoProvider = Provider.autoDispose<List<RotationRoutine>>((ref) {
   final routines = ref.watch(routinesProvider).value ?? const [];
   final catalog = ref.watch(catalogProvider).value ?? const {};
   final threshold = ref.watch(currentCardioSettingsProvider).legThreshold;
@@ -28,7 +28,7 @@ final routineLegInfoProvider = Provider<List<RotationRoutine>>((ref) {
 });
 
 /// Finished lifting sessions, each tied to a routine (by id, else by name for imported sessions).
-final pastLiftsProvider = Provider<List<PastLift>>((ref) {
+final pastLiftsProvider = Provider.autoDispose<List<PastLift>>((ref) {
   final history = ref.watch(historyProvider).value;
   final rotation = ref.watch(routineLegInfoProvider);
   if (history == null) return const [];
@@ -42,7 +42,7 @@ final pastLiftsProvider = Provider<List<PastLift>>((ref) {
 });
 
 /// The lifting days the app expects: the rotation order and the user's habits, then the user's one-tap corrections.
-final predictedLiftsProvider = Provider<List<PredictedLift>>((ref) {
+final predictedLiftsProvider = Provider.autoDispose<List<PredictedLift>>((ref) {
   final rotation = ref.watch(routineLegInfoProvider);
   final now = dateOnly(ref.watch(clockProvider)());
   final settings = ref.watch(currentCardioSettingsProvider);
@@ -69,7 +69,7 @@ final predictedLiftsProvider = Provider<List<PredictedLift>>((ref) {
 String _key(DateTime d) => CardioSettings.dayKey(d);
 
 /// Whether today already is a leg day for real: a leg routine finished today, or one in progress.
-final liftedLegsTodayProvider = Provider<bool>((ref) {
+final liftedLegsTodayProvider = Provider.autoDispose<bool>((ref) {
   final rotation = ref.watch(routineLegInfoProvider);
   final now = dateOnly(ref.watch(clockProvider)());
   bool leg(int? id) => rotation.where((r) => r.id == id).firstOrNull?.isLeg ?? false;
@@ -79,7 +79,7 @@ final liftedLegsTodayProvider = Provider<bool>((ref) {
 });
 
 /// Leg days (no cardio) and the days before them (no sprints) for the scheduler.
-final schedulingRulesProvider = Provider<SchedulingRules>((ref) {
+final schedulingRulesProvider = Provider.autoDispose<SchedulingRules>((ref) {
   final now = dateOnly(ref.watch(clockProvider)());
   final lifts = ref.watch(predictedLiftsProvider);
   final legs = <DateTime>{for (final l in lifts) if (l.isLeg) l.date};
@@ -89,7 +89,7 @@ final schedulingRulesProvider = Provider<SchedulingRules>((ref) {
 });
 
 /// Every planned session on its real date: leg days are rest days, the rest of the week is rebalanced around them.
-final scheduledSessionsProvider = Provider<List<ScheduledSession>>((ref) {
+final scheduledSessionsProvider = Provider.autoDispose<List<ScheduledSession>>((ref) {
   final plan = ref.watch(cardioPlanProvider);
   if (plan == null) return const [];
   return scheduleSessions(plan, today: ref.watch(clockProvider)(), rules: ref.watch(schedulingRulesProvider), completed: ref.watch(completedKeysProvider));

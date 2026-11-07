@@ -13,7 +13,7 @@ import 'cardio_providers.dart';
 import 'cardio_session_repository.dart';
 
 /// Strength Platinum or above and Engine Blaze or above.
-final hybridAthleteProvider = Provider<bool>((ref) {
+final hybridAthleteProvider = Provider.autoDispose<bool>((ref) {
   final strength = ref.watch(ranksProvider).value?.overall?.tier.index ?? -1;
   final engine = ref.watch(engineRankProvider);
   return strength >= 4 && engine != null && engine.tier.index >= EngineTier.blaze.index;
@@ -44,9 +44,15 @@ final cardioAchievementStatsProvider = FutureProvider<CardioAchievementStats>((r
     final actual = r.zoneSeconds;
     z2 += (actual.isNotEmpty ? (actual[2] ?? 0) : (r.planned.zoneMinutes[2] ?? 0) * 60 * c / 100) / 3600;
   }
-  final samples = await ref.watch(cardioHealthSourceProvider).vo2Max(now.subtract(const Duration(days: 730)), now);
-  final gain = samples.length < 2 ? 0.0 : (samples.last.value - samples.first.value);
   final plan = ref.watch(cardioPlanProvider);
+  // Only for people using the cardio coach: lifting-only users never wait on a Health read here (the rank migration awaits these stats).
+  var gain = 0.0;
+  if (plan != null || rows.isNotEmpty) {
+    try {
+      final samples = await ref.watch(cardioHealthSourceProvider).vo2Max(now.subtract(const Duration(days: 730)), now).timeout(const Duration(seconds: 3), onTimeout: () => const []);
+      if (samples.length >= 2) gain = samples.last.value - samples.first.value;
+    } catch (_) {}
+  }
   final phases = plan == null
       ? 0
       : phasesCompleted(phases: plan.phases, plan: plan, doneKeys: ref.watch(completedKeysProvider).keys.toSet(), today: dateOnly(now));

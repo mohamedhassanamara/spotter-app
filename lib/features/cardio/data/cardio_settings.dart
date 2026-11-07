@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show mapEquals;
+
 import '../../../core/db/database.dart';
 import '../domain/leg_days.dart';
 import '../domain/cardio_config.dart';
@@ -60,6 +62,27 @@ class CardioSettings {
   static const kUseWatch = 'cardio_use_watch';
   static const kEnginePeak = 'engine_peak_position';
   static const kEngineSeen = 'engine_seen_position';
+
+  /// Value equality: an unrelated settings row changing must not look like a new CardioSettings (it would restart every provider
+  /// built on it: the zones, the plan, today's card).
+  @override
+  bool operator ==(Object other) =>
+      other is CardioSettings &&
+      other.manualMaxHr == manualMaxHr &&
+      other.bikeOffsetBpm == bikeOffsetBpm &&
+      other.ageOverride == ageOverride &&
+      other.sexOverride == sexOverride &&
+      other.guideSeen == guideSeen &&
+      other.legThreshold == legThreshold &&
+      mapEquals(other.legOverrides, legOverrides) &&
+      other.cueSound == cueSound &&
+      other.cueHaptics == cueHaptics &&
+      other.useWatch == useWatch &&
+      other.enginePeakPosition == enginePeakPosition &&
+      other.engineSeenPosition == engineSeenPosition;
+
+  @override
+  int get hashCode => Object.hash(manualMaxHr, bikeOffsetBpm, ageOverride, sexOverride, guideSeen, legThreshold, Object.hashAll(legOverrides.entries.map((e) => Object.hash(e.key, e.value))), cueSound, cueHaptics, useWatch, enginePeakPosition, engineSeenPosition);
 
   static String dayKey(DateTime d) => '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 

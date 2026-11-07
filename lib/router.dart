@@ -15,6 +15,7 @@ import 'features/cardio/presentation/plan_screen.dart';
 import 'features/cardio/presentation/questionnaire_screen.dart';
 import 'features/debug/presentation/badge_gallery_screen.dart';
 import 'features/debug/presentation/engine_gallery_screen.dart';
+import 'features/debug/presentation/prediction_check_screen.dart';
 import 'features/debug/presentation/badge_sheet_screen.dart';
 import 'features/debug/presentation/debug_menu_screen.dart';
 import 'features/debug/presentation/exercise_audit_screen.dart';
@@ -46,6 +47,7 @@ abstract final class Routes {
   static const onboarding = '/onboarding';
   static const home = '/home';
   static const train = '/train';
+  /// The Library lives in Train now; old links still land there.
   static const library = '/library';
   static const progress = '/progress';
   static const profile = '/profile';
@@ -56,6 +58,7 @@ abstract final class Routes {
   static const badgeGallery = '/settings/debug/badges';
   static const badgeSheet = '/settings/debug/badge-sheet';
   static const engineGallery = '/settings/debug/engine';
+  static const predictionCheck = '/settings/debug/prediction';
   static const mediaMatching = '/settings/debug/media';
   static const exerciseAudit = '/settings/debug/audit';
   static const pickExercise = '/pick-exercise';
@@ -95,6 +98,7 @@ GoRouter buildRouter(ValueListenable<bool> onboarded) {
     },
     routes: [
       GoRoute(path: Routes.onboarding, builder: (_, _) => const OnboardingScreen()),
+      GoRoute(path: Routes.library, redirect: (_, _) => Routes.train),
       StatefulShellRoute(
         builder: (context, state, shell) => _Shell(shell: shell),
         navigatorContainerBuilder: (context, shell, children) => FadeBranches(currentIndex: shell.currentIndex, children: children),
@@ -206,6 +210,7 @@ GoRouter buildRouter(ValueListenable<bool> onboarded) {
                 GoRoute(path: 'badges', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const BadgeGalleryScreen()),
                 GoRoute(path: 'badge-sheet', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const BadgeSheetScreen()),
                 GoRoute(path: 'engine', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const EngineGalleryScreen()),
+                GoRoute(path: 'prediction', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const PredictionCheckScreen()),
                 GoRoute(path: 'media', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const MediaMatchingScreen()),
                 GoRoute(path: 'audit', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const ExerciseAuditScreen()),
                 GoRoute(path: 'summary-preview', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const SummaryPreviewScreen()),

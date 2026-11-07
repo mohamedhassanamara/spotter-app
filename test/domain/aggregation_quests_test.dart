@@ -224,8 +224,8 @@ void main() {
     final raw = jsonDecode(File('assets/achievements.json').readAsStringSync()) as Map<String, dynamic>;
     final defs = (raw['achievements'] as List<dynamic>).map((e) => AchievementDef.fromJson(e as Map<String, dynamic>)).toList();
 
-    test('around 50 achievements, unique keys, in the six categories', () {
-      expect(defs.length, inInclusiveRange(48, 60));
+    test('around 60 achievements, unique keys, in the seven categories (cardio included)', () {
+      expect(defs.length, inInclusiveRange(48, 75));
       expect({for (final d in defs) d.key}.length, defs.length);
       expect({for (final d in defs) d.category}, AchievementCategory.values.toSet());
     });

@@ -23,6 +23,17 @@ class CardioPlanSpec {
   /// Weekly re-plans applied so far (oldest first).
   final List<ReplanEvent> events;
 
+  @override
+  bool operator ==(Object other) =>
+      other is CardioPlanSpec &&
+      other.level == level &&
+      other.start == start &&
+      other.questionnaire.encode() == questionnaire.encode() &&
+      jsonEncode([for (final e in other.events) e.toJson()]) == jsonEncode([for (final e in events) e.toJson()]);
+
+  @override
+  int get hashCode => Object.hash(level, start, questionnaire.encode(), events.length);
+
   static const kQuestionnaire = 'cardio_questionnaire';
   static const kLevel = 'cardio_level';
   static const kStart = 'cardio_plan_start';
@@ -79,7 +90,7 @@ final cardioPlanSpecProvider = StreamProvider<CardioPlanSpec?>(
 final cardioBlockedWeekdaysProvider = Provider<Set<int>>((ref) => const {});
 
 /// The plan input for the stored questionnaire (the base the weekly re-plans are applied to).
-final cardioPlanInputProvider = Provider<PlanInput?>((ref) {
+final cardioPlanInputProvider = Provider.autoDispose<PlanInput?>((ref) {
   final spec = ref.watch(cardioPlanSpecProvider).value;
   if (spec == null) return null;
   return PlanInput(
@@ -93,7 +104,7 @@ final cardioPlanInputProvider = Provider<PlanInput?>((ref) {
 });
 
 /// An aerobic base exists: Engine Flame or higher, or four weeks in a row with finished cardio.
-final cardioBaseReadyProvider = Provider<bool>((ref) {
+final cardioBaseReadyProvider = Provider.autoDispose<bool>((ref) {
   final pct = ref.watch(cardioSnapshotProvider).value?.vo2Percentile;
   if (pct != null && pct >= 40) return true;
   final rows = ref.watch(finishedCardioRecordsProvider).value ?? const [];
@@ -104,7 +115,7 @@ final cardioBaseReadyProvider = Provider<bool>((ref) {
   return false;
 });
 
-final cardioPlanProvider = Provider<CardioPlan?>((ref) {
+final cardioPlanProvider = Provider.autoDispose<CardioPlan?>((ref) {
   final input = ref.watch(cardioPlanInputProvider);
   final spec = ref.watch(cardioPlanSpecProvider).value;
   if (input == null || spec == null) return null;

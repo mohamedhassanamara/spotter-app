@@ -2222,3 +2222,62 @@ Everything is deterministic and rule-based (`lib/features/cardio/domain/plan_gen
 **Screening.** Chest pain / heart condition / dizziness "yes" → recommendation banner (questionnaire review and plan notes), never blocking. Joint problems → low-impact bias.
 
 **Not yet captured:** per-machine level scales (treadmill speed/incline, bike watts, stair/elliptical level counts). The questionnaire records only which machines exist; levels are learned from sessions in Phase 4 (level learning), so nobody has to configure a scale.
+
+## Cardio round 2: corrections, new goals, navigation, clarity
+
+**Part A.**
+1. *Load rule.* `max(+10 %, +15 load points)`, but the +15 allowance only when last week's planned sessions were all completed and none rated "hard". Otherwise strict +10 % (`PlanInput.strictLoadWeeks`; the weekly re-plan sets it). A projected (future) week assumes a clean previous week. Property test covers both the allowance and strict mode.
+2. *Ladder pace and plan length.* When the last two sessions were easy / just right with ≥ 70 % in zone (`fastWeeks`), the top session advances one step a week even if the load cap alone would hold it; earlier sessions of that week are eased down as far as needed to stay inside the rule. Plan length is a range: *fast* (every week adapts well) to *nominal*; "ready" per goal is ladder step 5 (3K), 7 (5K), 9 (10K and longer), plus build weeks 2/3/8/14/22. The detrained 5K persona: **about 12–17 weeks**. The range is recomputed every week from the step actually reached.
+3. *Goal event.* Every distance plan ends with an explicit goal-event session after the taper (on the target date when it falls in the last week), flagged `isGoalEvent`, excluded from the weekly load and from the hard-day rules (tested). Duration estimate: target time, else 7 min/km. After it: a celebration screen (time, average HR, "Goal completed" achievement, +150 XP) and the next distance is offered.
+5. *Health goals with running.* If the user owns outdoor running or a treadmill and has no joint problems, one run day a week (two at 4+ sessions) is the run-walk ladder (step from the starting level, +1 every other normal week, every week when adapting well); the other days rotate over the non-running machines. The 100 kg rule no longer excludes running; it adds a note instead.
+
+**Part B.** *Increase stamina:* weekly Zone 2 target 240 min, long session = 2 × the steady session (max 90 min), a tempo session from week 5. *Explosiveness:* the goal text says it mostly comes from lifting and jumping. Sprints unlock after 4 weeks of easy cardio (week 5) or at once with `baseReady` (Engine ≥ Flame, or four weeks in a row with finished cardio). Sprint sessions are guided by time and effort (`byEffort` steps: "all-out sprint", "easy spin, full recovery"); only the recovery has a heart-rate gate ("start the next sprint when HR is below the top of Zone 2"). Ladder (one lever at a time): 6→7→8→10 sprints of 10 s, then 15 s, 20 s, then rest 180→150→120→90 s. Sprints are hard sessions (never two hard days in a row), never on a leg day or the day before one (`noHardWeekdays`, scheduler, tested), and cost heavy leg fatigue (0.8 units per sprint on the recovery model).
+
+**Part C.** Tabs Home · Train · **Cardio** · Progress · Profile. The Library moved into Train ("Routines | Library" segment, both kept alive so the search survives). All cardio routes are children of the Cardio branch (`/cardio`, `/cardio/setup`, `/cardio/plan`, `/cardio/guide`, `/cardio/engine`) so the tab bar and back button work; the session screens (`prep`, `session`, `result/:id`, `rank-up`) are full-screen routes on the root navigator, and every one ends with `go(/cardio)`. Navigation map: docs/cardio/NAVIGATION.md.
+
+**Part D.** Plain language: "30 min easy walk-run", zones as "Easy (142–154 bpm)" with an effort cue ("you can still talk"), "Push / ease" is "Faster / slower", load and zone numbers only in the session details. Today's card answers what / how hard / how long, then Start. A one-time three-card "How your plan works" (also behind the ⓘ).
+
+## Phase 3: scheduling around lifting
+
+- **Leg days** (`leg_days.dart`): weighted leg sets = Σ over a routine's exercises of `sets × Σ(weights of quads, hamstrings, glutes, calves, adductors, abductors)`; leg day when ≥ 8 (editable in Settings → Cardio, which lists every routine: "Lower: 14.4 leg sets ≥ 8"). The owner's program: Upper 0, **Lower 14.4**, Push 1.0, Pull 2.6, Arms 0 (docs/cardio/MY_ROUTINES_LEG_SETS.md).
+- **Prediction** (`lift_prediction.dart`): habits from the last 42 days: sessions/week → typical gap `round(7 / perWeek)` and the weekday frequencies. Next lifting day = last day + gap ±1 day, the most-trained weekday wins, never before today (an overdue session lands on the best day from today on), today itself when not yet lifted. Routine = the next one in rotation order after the last completed routine (imported sessions are matched by name). Re-predicted automatically whenever history or routines change.
+- **Scheduler** (`schedule.dart`): per plan week, finished sessions keep their day; the rest go on the free, non-leg-day dates (today or later) closest to the plan's days, evenly spread, never two on a day, never two hard days in a row; overflow spills to the next free non-leg day; a hard session with no safe day becomes an easy one. Leg days come from the prediction, a leg routine lifted or running today, and the user's one-tap corrections ("Doing legs today?" / "Not doing legs today?"). A "Plan updated: <reason>" note appears when a move happens.
+- **Readiness and legs** (`adjustments.dart`): red readiness → a hard session becomes easy (same time); readiness ≤ 30 → rest day for hard sessions, recovery for easy ones. Legs (quads, hamstrings, glutes, calves) below 60 % recovered → running/stairs move to the bike or elliptical (same time), else hard → easy. Cardio on a leg day anyway → a 30 min very easy spin on the lowest-impact machine. Load lost to an easier session can be made up in the rest of the week only up to the 10 % budget and +25 % per session (`rebalanceLoad`).
+- **Cardio fatigue in the recovery model** (`RecoveryConfig`): units per minute by zone (Z1 0.01 … Z5 0.25) × the machine's muscle weights (run: quads 1, hamstrings 0.8, calves 1, glutes 0.8; bike: quads 0.9 …; stairs: glutes 1, quads 0.9 …; elliptical lighter), sprints 0.8 each. Same half-lives as sets.
+
+## Phase 4: before and during a session
+
+- **Machine picker** (`conversion.dart`): distance plans offer outdoor ↔ treadmill only; health plans every owned machine. A walk-run on a machine becomes "faster / slower" with identical timings; steady stays steady; hard sessions keep their structure; a note says what changes ("Bike: lower impact, same aerobic goal"). Zones for the chosen machine (bike −7 bpm).
+- **Level learning** (`level_learning.dart`): per machine, level → typical HR (minutes-weighted, last 5 stretches per level, ≥ 4 min, first 2 min skipped); "Last time Level 7 kept you at about 148 bpm". The level held at Zone 2 heart rate (scaled to the zone middle) over the last 8 weeks is the **efficiency** trend.
+- **Phone screen** (`live_session.dart`, `live_session_controller.dart`): elapsed time comes from the clock minus pauses (correct in the background); step name, countdown, target in bpm, live HR from Health (polled every 5 s, shown with its age and a "Health is a little behind" note), what is next, level +/−, pause, sound/haptic cues (step change, 10 s heads-up, end). Works with timers alone.
+- **Apple Watch / WorkoutKit** (`WorkoutKitBridge.swift`): custom workout with warm-up, work/recovery steps with heart-rate range alerts, cool-down; scheduled to the Workout app. Support table (asked from the OS, docs/cardio/WORKOUTKIT_SUPPORT.json).
+- **Live Activity**: phase `cardio` on the existing activity: step name, big system countdown, target ("Easy · 138–151 bpm"), "Next:" line; same fixed three rows (≤ 120 pt measured).
+
+## Phase 5: results and adaptation
+
+- **Results** (`session_results.dart`): completion %, time in target %, time above, average and max HR (sustained peak, no spikes), HR drift on steady blocks ≥ 20 min (second half vs first half, first 5 min skipped), 1-minute recovery from the samples after the end, load from the zones actually reached (planned load × completion without HR). Zone-1 steps are met below Zone 2; Zone 2 run steps accept Zone 3 on ladder steps 1–4; sprints are effort-only.
+- **Adaptation** (`adaptation.dart`, tested row by row):
+
+| Signal | Decision |
+|---|---|
+| "Easy" twice in a row, ≥ 70 % in zone both | Up one step |
+| "Just right" | Keep the planned progression |
+| "Hard", or HR above the zone > 50 % of target time | Repeat the session |
+| "Couldn't finish" once | Repeat; twice in a row → down one step |
+| Missed sessions | Rescheduled within the week by the scheduler, never two on a day |
+| 7+ days without cardio | Re-entry week, one step lower, budget × 0.8 |
+| VO2 max rising (+0.3) and resting HR falling (−1) over 3 weeks | Slightly faster progression (`fast`) |
+| VO2 max falling (−0.5) or resting HR rising (+2) | Strict +10 %, no step up |
+| Last week not fully done, or a session hard | Strict +10 % (no allowance) |
+
+  One lever at a time: run segments longer → session longer → (much later) intensity (`nextLever`).
+- **Weekly re-plan** (`replan.dart`, `cardio_replan_runner.dart`): the first time a new plan week is open, the weeks from it on are regenerated from the state reached (ladder step, load actually done, long-run/steady minutes, hard-session counters); the event and its "What changed and why" notes are stored (`cardio_replans`) and the plan is always rebuilt as questionnaire + events. Phases and week numbers stay global.
+- **Messages**: `assets/cardio_messages.json`, 79 messages in 26 category × session type × trend groups (≥ 3 variants each), placeholders filled, never the same variant twice in a row for a group, specific-to-generic fallback. No AI anywhere.
+
+## Phase 6: XP, streak, Engine
+
+- **XP:** minutes in each zone × (Z1 3, Z2 5, Z3 8, Z4 10, Z5 12) per minute; goal event +150. **Streak:** a finished cardio session (≥ 50 % done) counts as a workout day with exactly the lifting rules (feeds the streak, the calendar marks and the reminder).
+- **Engine rank** (`engine_rank.dart`): position = tier × 3 + position inside the tier's percentile band, plus the efficiency bonus (the best machine's improvement over 8 weeks ÷ 20 % × 0.5 level, capped at **half a level**). Bands: Spark < 20, Ember 20–40, Flame 40–60, Blaze 60–75, Inferno 75–90, Nova 90–97, Supernova 97+; levels I/II/III split a band evenly; Supernova has no levels. Heat = progress inside the level, 0–100°. The rank can drop quietly (no animation); the peak is stored (`engine_peak_position`) and shown next to it. The VO2 percentile comes from the Cooper Institute norms (Phase 1).
+- **Orb** (`engine_orb.dart`): original CustomPainter art for each tier; Reduce Motion gives a calm static picture. **Rank-up moment**: darken → collapse to a point → stillness + haptic → burst with shockwave → name. All seven forms: debug menu → Engine forms.
+- **Achievements** (category Cardio): continuous run 10/20/30 min, first 5K, easy hours 5/25/100, VO2 +2/+5, a plan phase completed, goal reached, **Hybrid Athlete** (strength Platinum+ and Engine Blaze+; also a title on the Profile card).
+- **Storage and export:** `cardio_sessions` (schema v13, migration tested); JSON `cardio_sessions` and `spotter-cardio-*.csv` (docs/export_schema.md).

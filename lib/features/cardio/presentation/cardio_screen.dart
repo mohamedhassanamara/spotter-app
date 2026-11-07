@@ -38,6 +38,8 @@ class _CardioScreenState extends ConsumerState<CardioScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Another tab is showing: subscribe to nothing (see the Home card).
+    if (!TickerMode.valuesOf(context).enabled) return const SizedBox.shrink();
     final spec = ref.watch(cardioPlanSpecProvider);
     final plan = ref.watch(cardioPlanProvider);
     final settings = ref.watch(currentCardioSettingsProvider);

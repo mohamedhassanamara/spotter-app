@@ -249,7 +249,7 @@ void main() {
     debugPrint('STEP replace Machine Chest Fly via the program substitutions');
     await h.tap(_inBlock('Machine Chest Fly', find.byTooltip('Exercise menu')));
     await h.tap(find.text('Replace'));
-    await h.waitFor(find.text('FROM THE PROGRAM'));
+    await h.waitFor(find.text('PROGRAM SUBSTITUTION'));
     await h.tap(find.text('DB Flye'));
     await h.waitFor(find.text('Dumbbell Flyes'), reason: 'replaced exercise');
     expect(find.text('Machine Chest Fly'), findsNothing);

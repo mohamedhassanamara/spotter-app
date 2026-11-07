@@ -623,9 +623,7 @@
    "icon": "cardio",
    "type": "vo2Gain",
    "threshold": 2,
-   "category": "cardio",
-   "family": "VO2 max",
-   "level": "bronze"
+   "category": "cardio"
   },
   {
    "key": "vo2_plus5",
@@ -634,9 +632,7 @@
    "icon": "cardio",
    "type": "vo2Gain",
    "threshold": 5,
-   "category": "cardio",
-   "family": "VO2 max",
-   "level": "silver"
+   "category": "cardio"
   },
   {
    "key": "phase_done",

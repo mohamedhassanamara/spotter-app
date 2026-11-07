@@ -174,6 +174,13 @@ class _DebugMenuScreenState extends ConsumerState<DebugMenuScreen> {
                 onTap: () => context.push(Routes.badgeGallery),
               ),
               ListTile(
+                key: const ValueKey('prediction-check-tile'),
+                leading: const Icon(Icons.fact_check_rounded),
+                title: const Text('Leg-day prediction check'),
+                subtitle: const Text('Predicted vs actual leg days over the last 3 weeks of your history'),
+                onTap: () => context.push(Routes.predictionCheck),
+              ),
+              ListTile(
                 key: const ValueKey('engine-gallery-tile'),
                 leading: const Icon(Icons.local_fire_department_rounded),
                 title: const Text('Engine forms'),

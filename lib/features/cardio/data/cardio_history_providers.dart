@@ -15,7 +15,7 @@ final finishedCardioRecordsProvider = StreamProvider<List<CardioRecord>>((ref) =
 final activeCardioProvider = StreamProvider<CardioRecord?>((ref) => ref.watch(cardioSessionRepositoryProvider).watchActive());
 
 /// Finished sessions in the shape the adaptation rules read (oldest first).
-final finishedCardioProvider = Provider<List<FinishedCardio>>((ref) {
+final finishedCardioProvider = Provider.autoDispose<List<FinishedCardio>>((ref) {
   final rows = ref.watch(finishedCardioRecordsProvider).value ?? const [];
   return [
     for (final r in rows)
@@ -37,7 +37,7 @@ final finishedCardioProvider = Provider<List<FinishedCardio>>((ref) {
 });
 
 /// plan key → the day it was done.
-final completedKeysProvider = Provider<Map<String, DateTime>>((ref) {
+final completedKeysProvider = Provider.autoDispose<Map<String, DateTime>>((ref) {
   final rows = ref.watch(finishedCardioRecordsProvider).value ?? const [];
   return {
     for (final r in rows)
@@ -46,7 +46,7 @@ final completedKeysProvider = Provider<Map<String, DateTime>>((ref) {
 });
 
 /// Machine levels held, for level learning and the efficiency trend.
-final levelObservationsProvider = Provider<List<LevelObservation>>((ref) {
+final levelObservationsProvider = Provider.autoDispose<List<LevelObservation>>((ref) {
   final rows = ref.watch(finishedCardioRecordsProvider).value ?? const [];
   return [
     for (final r in rows)
@@ -55,10 +55,10 @@ final levelObservationsProvider = Provider<List<LevelObservation>>((ref) {
   ];
 });
 
-final levelTableProvider = Provider<LevelTable>((ref) => LevelTable(ref.watch(levelObservationsProvider)));
+final levelTableProvider = Provider.autoDispose<LevelTable>((ref) => LevelTable(ref.watch(levelObservationsProvider)));
 
 /// Cardio's fatigue on the legs, for the recovery model.
-final cardioFatigueProvider = Provider<List<CardioFatigueInput>>((ref) {
+final cardioFatigueProvider = Provider.autoDispose<List<CardioFatigueInput>>((ref) {
   final rows = ref.watch(finishedCardioRecordsProvider).value ?? const [];
   return [
     for (final r in rows)

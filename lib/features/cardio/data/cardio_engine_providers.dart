@@ -12,7 +12,7 @@ import 'cardio_providers.dart';
 import 'cardio_session_repository.dart';
 
 /// Efficiency trend per machine over the last 8 weeks.
-final efficiencyTrendsProvider = Provider<List<EfficiencyTrend>>((ref) {
+final efficiencyTrendsProvider = Provider.autoDispose<List<EfficiencyTrend>>((ref) {
   final snap = ref.watch(cardioSnapshotProvider).value;
   if (snap == null) return const [];
   final s = ref.watch(currentCardioSettingsProvider);
@@ -24,14 +24,14 @@ final efficiencyTrendsProvider = Provider<List<EfficiencyTrend>>((ref) {
 });
 
 /// The Engine rank now: VO2 max percentile for age and sex (the main part) plus the efficiency bonus (at most half a level).
-final engineRankProvider = Provider<EngineRank?>((ref) {
+final engineRankProvider = Provider.autoDispose<EngineRank?>((ref) {
   final pct = ref.watch(cardioSnapshotProvider).value?.vo2Percentile;
   if (pct == null) return null;
   return engineRankFromPercentile(pct, bonusLevels: engineBonusLevels(ref.watch(efficiencyTrendsProvider)));
 });
 
 /// The highest rank ever reached (the rank itself may drop quietly when VO2 max drops).
-final enginePeakProvider = Provider<EngineRank?>((ref) {
+final enginePeakProvider = Provider.autoDispose<EngineRank?>((ref) {
   final cur = ref.watch(engineRankProvider);
   final stored = ref.watch(cardioSettingsProvider).value?.enginePeakPosition;
   if (cur == null && stored == null) return null;
@@ -93,7 +93,7 @@ final rhrTrendProvider = FutureProvider<BodyTrend>((ref) async {
 });
 
 /// Hours at an easy heart rate (Zone 2) in the last 30 days, from finished sessions.
-final zone2HoursMonthProvider = Provider<double>((ref) {
+final zone2HoursMonthProvider = Provider.autoDispose<double>((ref) {
   final now = ref.watch(clockProvider)();
   final from = now.subtract(const Duration(days: 30));
   var sec = 0.0;

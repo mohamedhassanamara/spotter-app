@@ -71,7 +71,7 @@ void main() {
       await h.tap(find.byKey(const ValueKey('guide-next')));
     }
     await h.waitFor(find.byKey(const ValueKey('cardio-today')), reason: 'Cardio tab');
-    expect(find.byKey(const ValueKey('cardio-myplan')), findsOneWidget);
+    await h.waitFor(find.byKey(const ValueKey('cardio-myplan')), reason: 'My plan card (further down the tab)');
     expect(find.byIcon(Icons.home_outlined), findsOneWidget, reason: 'all tabs reachable');
     await h.shot('cardio-tab');
     await h.tap(find.byKey(const ValueKey('cardio-full-plan')));

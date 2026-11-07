@@ -410,6 +410,9 @@ class _CardioCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Offstage (another tab is showing): subscribe to nothing. A paused subscription on this deep provider chain would be
+    // resumed in the middle of a build and Riverpod could not refresh it there.
+    if (!TickerMode.valuesOf(context).enabled) return const SizedBox.shrink();
     final spec = ref.watch(cardioPlanSpecProvider);
     if (!spec.hasValue) return const SizedBox.shrink();
     final plan = ref.watch(cardioPlanProvider);
