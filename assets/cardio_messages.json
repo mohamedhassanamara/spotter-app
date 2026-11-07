@@ -1,0 +1,479 @@
+{
+ "version": 1,
+ "messages": [
+  {
+   "category": "completed_in_zone",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "Solid. {zone_pct}% of your time in your target range. {next_change}"
+  },
+  {
+   "category": "completed_in_zone",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "Nicely done: {zone_pct}% in range. {next_change}"
+  },
+  {
+   "category": "completed_in_zone",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "That's the way. {zone_pct}% of the session where it should be. {next_change}"
+  },
+  {
+   "category": "completed_in_zone",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "Right on target: {zone_pct}% in range. {next_change}"
+  },
+  {
+   "category": "completed_in_zone",
+   "sessionType": "runWalk",
+   "trend": "any",
+   "text": "Walk-run done, {zone_pct}% in range. {next_change}"
+  },
+  {
+   "category": "completed_in_zone",
+   "sessionType": "runWalk",
+   "trend": "any",
+   "text": "Every run segment counts: {zone_pct}% in range. {next_change}"
+  },
+  {
+   "category": "completed_in_zone",
+   "sessionType": "runWalk",
+   "trend": "any",
+   "text": "Steady work. {zone_pct}% in range on the walk-run. {next_change}"
+  },
+  {
+   "category": "completed_in_zone",
+   "sessionType": "steady",
+   "trend": "any",
+   "text": "Easy minutes banked: {zone_pct}% in range. That's how the engine grows. {next_change}"
+  },
+  {
+   "category": "completed_in_zone",
+   "sessionType": "steady",
+   "trend": "any",
+   "text": "Smooth and steady, {zone_pct}% in range. {next_change}"
+  },
+  {
+   "category": "completed_in_zone",
+   "sessionType": "steady",
+   "trend": "any",
+   "text": "Exactly the easy effort it should be: {zone_pct}% in range. {next_change}"
+  },
+  {
+   "category": "completed_in_zone",
+   "sessionType": "hardSession",
+   "trend": "any",
+   "text": "Hard work done and you hit the effort. {next_change}"
+  },
+  {
+   "category": "completed_in_zone",
+   "sessionType": "hardSession",
+   "trend": "any",
+   "text": "You went there and came back. {next_change}"
+  },
+  {
+   "category": "completed_in_zone",
+   "sessionType": "hardSession",
+   "trend": "any",
+   "text": "Strong session. {next_change}"
+  },
+  {
+   "category": "completed_in_zone",
+   "sessionType": "sprints",
+   "trend": "any",
+   "text": "Sprints done. Short, sharp, and over. {next_change}"
+  },
+  {
+   "category": "completed_in_zone",
+   "sessionType": "sprints",
+   "trend": "any",
+   "text": "Every sprint all-out, every recovery full: well done. {next_change}"
+  },
+  {
+   "category": "completed_in_zone",
+   "sessionType": "sprints",
+   "trend": "any",
+   "text": "Power work in the bank. {next_change}"
+  },
+  {
+   "category": "easy_once",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "That felt easy, and that's useful. One more like it and the plan moves up. {next_change}"
+  },
+  {
+   "category": "easy_once",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "Easy is a good sign. Do it once more and we step it up. {next_change}"
+  },
+  {
+   "category": "easy_once",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "Comfortable today. If the next one is too, the plan moves up. {next_change}"
+  },
+  {
+   "category": "easy_twice",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "Two easy ones in a row with {zone_pct}% in range: you're ready for more. {next_change}"
+  },
+  {
+   "category": "easy_twice",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "Easy twice, right on target. Time to move up. {next_change}"
+  },
+  {
+   "category": "easy_twice",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "You've outgrown this step. {next_change}"
+  },
+  {
+   "category": "hard",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "That felt tough, and that's useful information. We'll repeat this session before moving on."
+  },
+  {
+   "category": "hard",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "Hard days happen. We'll repeat this one so it can feel better next time."
+  },
+  {
+   "category": "hard",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "Thanks for being honest about it. Same session again before anything gets harder."
+  },
+  {
+   "category": "above_zone",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "Your heart rate sat above the target most of the time. Next time slow down until it settles: easier is the point."
+  },
+  {
+   "category": "above_zone",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "A bit too fast for the target. Same session next time, a gentler pace."
+  },
+  {
+   "category": "above_zone",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "Heart rate ran high. Walk or ease off sooner next time; we'll repeat this one."
+  },
+  {
+   "category": "couldnt_finish",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "Stopping is allowed. We'll bring this session back before anything gets harder."
+  },
+  {
+   "category": "couldnt_finish",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "No problem: you showed up. Same session again, a little more patient."
+  },
+  {
+   "category": "couldnt_finish",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "Not every day is a finishing day. We'll repeat it."
+  },
+  {
+   "category": "couldnt_finish_twice",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "Two tough sessions in a row: the next one goes one step back so you can build on it again. {next_change}"
+  },
+  {
+   "category": "couldnt_finish_twice",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "Let's take a small step back. It's how you get further. {next_change}"
+  },
+  {
+   "category": "couldnt_finish_twice",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "A step back now makes the next steps stick. {next_change}"
+  },
+  {
+   "category": "completed_short",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "You did {minutes} min of it, and that counts. {next_change}"
+  },
+  {
+   "category": "completed_short",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "Part of a session is still a session. {next_change}"
+  },
+  {
+   "category": "completed_short",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "Cut short, still progress. {next_change}"
+  },
+  {
+   "category": "efficiency_up",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "Your {machine} level at an easy effort went from {level_old} to {level_new}. Your engine is growing."
+  },
+  {
+   "category": "efficiency_up",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "Same easy heart rate, a higher level: {level_old} to {level_new} on the {machine}. That's fitness."
+  },
+  {
+   "category": "efficiency_up",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "Level {level_old} to {level_new} at the same easy effort. Nicely done."
+  },
+  {
+   "category": "efficiency_flat",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "Holding steady at level {level_new} on the {machine}. Consistency is what moves it."
+  },
+  {
+   "category": "efficiency_flat",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "Same level, same easy effort: you're consolidating."
+  },
+  {
+   "category": "efficiency_flat",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "No change in level, and that's fine. It builds quietly."
+  },
+  {
+   "category": "vo2_up",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "Your VO2 max went up to {vo2}. Your heart and lungs are getting stronger."
+  },
+  {
+   "category": "vo2_up",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "VO2 max {vo2}, up from before. That's the work showing."
+  },
+  {
+   "category": "vo2_up",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "A higher VO2 max: {vo2}. Keep going."
+  },
+  {
+   "category": "vo2_down",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "Your VO2 max dipped a little. It moves with sleep, stress and weather, so keep the habit and rest well."
+  },
+  {
+   "category": "vo2_down",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "VO2 max is a bit lower right now. That's normal noise; the trend is what matters."
+  },
+  {
+   "category": "vo2_down",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "A small dip in VO2 max. Easy days and good sleep bring it back."
+  },
+  {
+   "category": "returning_after_break",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "Welcome back. This week eases in one step lower, so your body can catch up. {next_change}"
+  },
+  {
+   "category": "returning_after_break",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "Good to see you. We start gently after the break. {next_change}"
+  },
+  {
+   "category": "returning_after_break",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "Back at it. A softer week first, then we build. {next_change}"
+  },
+  {
+   "category": "rank_up",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "Your Engine reached {rank}. The fire is growing."
+  },
+  {
+   "category": "rank_up",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "{rank}: your Engine just got stronger."
+  },
+  {
+   "category": "rank_up",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "Engine up: {rank}. That's your fitness, visible."
+  },
+  {
+   "category": "rank_up_tier",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "A new form: {rank}. Your Engine has changed."
+  },
+  {
+   "category": "rank_up_tier",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "You've become {rank}. That's a real step."
+  },
+  {
+   "category": "rank_up_tier",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "{rank}. Your Engine burns differently now."
+  },
+  {
+   "category": "week_summary",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "This week: {sessions} sessions, {minutes} min. {next_change}"
+  },
+  {
+   "category": "week_summary",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "{sessions} sessions and {minutes} minutes this week. {next_change}"
+  },
+  {
+   "category": "week_summary",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "A solid week: {sessions} sessions, {minutes} min. {next_change}"
+  },
+  {
+   "category": "week_summary_missed",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "This week had {sessions} session(s). That's fine: we'll keep next week realistic. {next_change}"
+  },
+  {
+   "category": "week_summary_missed",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "A lighter week ({sessions} session(s)). {next_change}"
+  },
+  {
+   "category": "week_summary_missed",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "Life happens. {sessions} session(s) done; next week picks up gently. {next_change}"
+  },
+  {
+   "category": "goal_event_complete",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "{goal} complete in {time}, average heart rate {avg_hr}. You did what you set out to do."
+  },
+  {
+   "category": "goal_event_complete",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "You finished your {goal}: {time}. That's months of work paying off."
+  },
+  {
+   "category": "goal_event_complete",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "{goal} done. {time}, {avg_hr} bpm on average. Well earned."
+  },
+  {
+   "category": "first_session",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "First one done. That's the hardest part."
+  },
+  {
+   "category": "first_session",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "You started. Everything else builds on this."
+  },
+  {
+   "category": "first_session",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "Session one is in the books."
+  },
+  {
+   "category": "plan_changed",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "Your plan updated: {next_change}"
+  },
+  {
+   "category": "plan_changed",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "A small change to your week: {next_change}"
+  },
+  {
+   "category": "plan_changed",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "We adjusted the plan: {next_change}"
+  },
+  {
+   "category": "streak_cardio",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "{sessions} cardio days in a row. The habit is forming."
+  },
+  {
+   "category": "streak_cardio",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "Streak alive: {sessions} days. Keep it easy."
+  },
+  {
+   "category": "streak_cardio",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "{sessions} days straight. Nicely consistent."
+  },
+  {
+   "category": "ladder_step_up",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "Next time: {next_change}"
+  },
+  {
+   "category": "ladder_step_up",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "Up one step: {next_change}"
+  },
+  {
+   "category": "ladder_step_up",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "You've earned it: {next_change}"
+  }
+ ]
+}

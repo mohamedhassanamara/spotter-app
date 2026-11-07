@@ -51,7 +51,7 @@ void main() {
     expect(find.textContaining('today counts when you finish a workout'), findsOneWidget);
 
     debugPrint('STEP finish a workout: the celebration ticks 1 → 2');
-    await h.goTab(Icons.fitness_center_outlined);
+    await h.goTrain();
     await h.waitFor(find.text('Start empty workout'));
     await h.scrollToTop();
     await h.tap(find.text('Start').at(0));
@@ -87,7 +87,7 @@ void main() {
     expect(find.text('Safe: trained today'), findsOneWidget);
 
     debugPrint('STEP a second workout the same day: no celebration');
-    await h.goTab(Icons.fitness_center_outlined);
+    await h.goTrain();
     await h.scrollToTop();
     await h.waitFor(find.text('Start'));
     await h.tap(find.text('Start').at(1));

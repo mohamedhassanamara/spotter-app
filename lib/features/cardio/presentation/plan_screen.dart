@@ -9,6 +9,9 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/common.dart';
 import '../../../router.dart';
 import '../data/cardio_plan_repository.dart';
+import '../data/cardio_providers.dart';
+import '../data/cardio_zones.dart';
+import '../domain/session_text.dart';
 import '../domain/plan_models.dart';
 
 /// Phase outline for the whole plan, then a week-by-week calendar with each session's why.
@@ -242,21 +245,19 @@ class _WeekCard extends StatelessWidget {
   }
 }
 
-class _SessionTile extends StatelessWidget {
-  const _SessionTile({
-    required this.plan,
-    required this.session,
-    required this.keyId,
-  });
+class _SessionTile extends ConsumerWidget {
+  const _SessionTile({required this.plan, required this.session, required this.keyId});
   final CardioPlan plan;
   final PlannedSession session;
   final String keyId;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final s = session;
-    final zones = s.zoneMinutes.entries.toList()
-      ..sort((a, b) => a.key.compareTo(b.key));
+    final snap = ref.watch(cardioSnapshotProvider).value;
+    final settings = ref.watch(currentCardioSettingsProvider);
+    final zones = snap == null ? null : zonesFor(snap, settings, s.modality);
+    final zm = s.zoneMinutes.entries.toList()..sort((a, b) => a.key.compareTo(b.key));
     return Padding(
       padding: const EdgeInsets.only(top: 6),
       child: Material(
@@ -270,34 +271,18 @@ class _SessionTile extends StatelessWidget {
             tilePadding: const EdgeInsets.symmetric(horizontal: 12),
             childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
             expandedCrossAxisAlignment: CrossAxisAlignment.start,
-            title: Text(
-              '${DateFormat('EEE d MMM').format(plan.dateOf(s))} · ${s.title ?? s.type.label}',
-              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
-            ),
-            subtitle: Text(
-              '${s.modality.label} · ${s.minutes} min · load ${s.load.round()}',
-              style: const TextStyle(fontSize: 12),
-            ),
+            title: Text('${DateFormat('EEE d MMM').format(plan.dateOf(s))} · ${sessionTitle(s)}', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
+            subtitle: Text('${s.modality.label} · ${s.shortWhy}', key: ValueKey('$keyId-short'), style: const TextStyle(fontSize: 12)),
             children: [
-              Text(s.structure, style: const TextStyle(fontSize: 13)),
+              Text(sessionInstruction(s), key: ValueKey('$keyId-what'), style: const TextStyle(fontSize: 14)),
               const SizedBox(height: 6),
-              Text(
-                'Zone minutes: ${zones.map((e) => 'Z${e.key} ${e.value.toStringAsFixed(e.value % 1 == 0 ? 0 : 1)}').join(' · ')}',
-                style: const TextStyle(
-                  fontSize: 12,
-                  color: AppColors.textSecondary,
-                ),
-              ),
+              if (zones != null) Text('How hard: ${howHard(s, zones)}', style: const TextStyle(fontSize: 13)),
+              const SizedBox(height: 6),
+              Text('Why', style: AppType.label.copyWith(color: AppColors.textSecondary)),
+              Text(s.why, key: ValueKey('$keyId-why'), style: const TextStyle(fontSize: 13)),
               const SizedBox(height: 8),
-              Text(
-                'Why',
-                style: AppType.label.copyWith(color: AppColors.textSecondary),
-              ),
-              Text(
-                s.why,
-                key: ValueKey('$keyId-why'),
-                style: const TextStyle(fontSize: 13),
-              ),
+              Text('Details: ${sessionStructure(s)}', style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+              Text('Zone minutes: ${zm.map((e) => 'Z${e.key} ${e.value.toStringAsFixed(e.value % 1 == 0 ? 0 : 1)}').join(' · ')} · load ${s.load.round()}', style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
             ],
           ),
         ),

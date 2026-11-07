@@ -25,6 +25,8 @@ void main() {
     await h.onboard();
     await h.waitFor(find.byKey(const ValueKey('home-cardio')), reason: 'cardio card on Home');
     await h.tap(find.byKey(const ValueKey('home-cardio')));
+    await h.waitFor(find.byKey(const ValueKey('cardio-setup')), reason: 'Cardio tab without a plan');
+    await h.tap(find.byKey(const ValueKey('cardio-setup')));
 
     // 1 goal
     expect(tester.widget<FilledButton>(find.byKey(const ValueKey('q-next'))).onPressed, isNull, reason: 'a goal is required');
@@ -62,6 +64,17 @@ void main() {
     await h.shot('cardio-review');
     await h.tap(find.byKey(const ValueKey('q-create')));
 
+    // Ends inside the Cardio tab (not a dead end); the one-time explainer opens first.
+    await h.waitFor(find.byKey(const ValueKey('guide-pages')), reason: 'one-time explainer');
+    await h.shot('cardio-guide');
+    for (var i = 0; i < 3; i++) {
+      await h.tap(find.byKey(const ValueKey('guide-next')));
+    }
+    await h.waitFor(find.byKey(const ValueKey('cardio-today')), reason: 'Cardio tab');
+    expect(find.byKey(const ValueKey('cardio-myplan')), findsOneWidget);
+    expect(find.byIcon(Icons.home_outlined), findsOneWidget, reason: 'all tabs reachable');
+    await h.shot('cardio-tab');
+    await h.tap(find.byKey(const ValueKey('cardio-full-plan')));
     await h.waitFor(find.byKey(const ValueKey('plan-title')), reason: 'plan screen');
     expect(find.textContaining('5K plan'), findsOneWidget);
     expect(find.byKey(const ValueKey('plan-phases')), findsOneWidget);
@@ -69,7 +82,14 @@ void main() {
     await h.shot('cardio-plan');
     await h.tap(find.byKey(const ValueKey('plan-session-1-0')));
     expect(find.byKey(const ValueKey('plan-session-1-0-why')), findsOneWidget);
-    expect((tester.widget(find.byKey(const ValueKey('plan-session-1-0-why'))) as Text).data, contains('Run-walk step 1'));
+    expect((tester.widget(find.byKey(const ValueKey('plan-session-1-0-why'))) as Text).data, contains('Walk-run'));
+    // Normal back behaviour: plan → Cardio tab → Home tab.
+    await tester.pageBack();
+    await h.settle();
+    await h.scrollToTop();
+    await h.waitFor(find.byKey(const ValueKey('cardio-today')), reason: 'back to the Cardio tab');
+    await h.tap(find.byIcon(Icons.home_outlined));
+    await h.waitFor(find.byKey(const ValueKey('home-cardio')), reason: 'Home reachable');
     await h.expectNoLoggedErrors();
     await h.dispose();
   });
@@ -79,6 +99,7 @@ void main() {
     await h.launchFresh(overrides: [cardioHealthSourceProvider.overrideWithValue(_detrained(profile: false))]);
     await h.onboard();
     await h.tap(find.byKey(const ValueKey('home-cardio')));
+    await h.tap(find.byKey(const ValueKey('cardio-setup')));
     await h.tap(find.byKey(const ValueKey('q-goal-distance')));
     await h.tap(find.byKey(const ValueKey('q-race-r10k')));
     // Target date: 5 weeks away.
@@ -100,11 +121,13 @@ void main() {
     await h.tap(find.byKey(const ValueKey('q-use-proposed')));
     expect(find.text('Your date works'), findsOneWidget);
     await h.tap(find.byKey(const ValueKey('q-create')));
-    await h.waitFor(find.byKey(const ValueKey('plan-title')), reason: 'plan');
-    expect(find.textContaining('10K plan'), findsOneWidget);
+    await h.waitFor(find.byKey(const ValueKey('guide-pages')), reason: 'explainer');
+    await h.tap(find.byKey(const ValueKey('guide-close')));
+    await h.waitFor(find.byKey(const ValueKey('cardio-myplan')), reason: 'Cardio tab');
+    expect(find.textContaining('10K'), findsWidgets);
 
-    // Edit from Settings: regenerating asks for confirmation; cancelling keeps the plan.
-    await h.tap(find.byKey(const ValueKey('plan-edit')));
+    // Edit: regenerating asks for confirmation; cancelling keeps the plan.
+    await h.tap(find.byKey(const ValueKey('cardio-edit')));
     for (var i = 0; i < 5; i++) {
       await next(h);
     }
@@ -117,7 +140,7 @@ void main() {
     expect(spec, isNotNull);
     await h.tap(find.byKey(const ValueKey('q-create')));
     await h.tap(find.byKey(const ValueKey('q-confirm-regenerate')));
-    await h.waitFor(find.byKey(const ValueKey('plan-title')), reason: 'plan after regenerate');
+    await h.waitFor(find.byKey(const ValueKey('cardio-myplan')), reason: 'Cardio tab after regenerate');
     await h.expectNoLoggedErrors();
     await h.dispose();
   });

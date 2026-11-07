@@ -22,7 +22,7 @@ void main() {
     await h.onboard();
 
     expect(_anyWeekText(), isFalse, reason: 'Home');
-    await h.goTab(Icons.fitness_center_outlined);
+    await h.goTrain();
     await h.waitFor(find.text('Start empty workout'));
     for (final (i, name) in ['Upper', 'Lower', 'Push', 'Pull', 'Arms'].indexed) {
       debugPrint('STEP start $name');
@@ -44,7 +44,7 @@ void main() {
       await h.scrollToTop();
       await h.tap(find.text('Discard workout'));
       await h.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Discard')));
-      await h.goTab(Icons.fitness_center_outlined);
+      await h.goTrain();
       await h.scrollToTop();
       await h.waitFor(find.text('Start empty workout'), scroll: false);
     }

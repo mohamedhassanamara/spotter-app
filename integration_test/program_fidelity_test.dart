@@ -96,7 +96,7 @@ void main() {
     for (final (ri, routine) in (mine['routines'] as List).cast<Map<String, dynamic>>().indexed) {
       final name = routine['name'] as String;
       debugPrint('STEP $name');
-      await h.goTab(Icons.fitness_center_outlined);
+      await h.goTrain();
       await h.scrollToTop();
       await h.tap(find.text('Start').at(ri));
       await h.waitFor(find.text('Finish'), scroll: false);

@@ -174,6 +174,22 @@ class AppHarness {
 
   Future<void> goTab(IconData icon) => tap(find.byIcon(icon));
 
+  /// The Train tab on its Routines segment (also when Train is already the current tab).
+  Future<void> goTrain() async {
+    if (find.byIcon(Icons.fitness_center_outlined).evaluate().isNotEmpty) {
+      await tap(find.byIcon(Icons.fitness_center_outlined));
+    }
+    final seg = find.byKey(const ValueKey('train-seg-routines'));
+    if (seg.evaluate().isNotEmpty) await tap(seg);
+  }
+
+  /// The Library lives inside Train (a "Routines | Library" segment).
+  Future<void> goLibrary() async {
+    // The selected tab shows the filled icon: tap only when we are elsewhere.
+    if (find.byIcon(Icons.fitness_center_outlined).evaluate().isNotEmpty) await tap(find.byIcon(Icons.fitness_center_outlined));
+    await tap(find.byKey(const ValueKey('train-seg-library')));
+  }
+
   /// Saves what's on screen as [name].png in `--dart-define=SHOTS_DIR=<host folder>` (simulator runs
   /// can write there), else in the app's Documents/screenshots.
   Future<void> shot(String name) async {

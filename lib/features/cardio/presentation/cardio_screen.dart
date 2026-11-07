@@ -1,0 +1,246 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
+
+import '../../../core/domain/dates.dart';
+import '../../../core/providers.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/common.dart';
+import '../../../router.dart';
+import '../data/cardio_plan_repository.dart';
+import '../data/cardio_providers.dart';
+import '../data/cardio_schedule_providers.dart';
+import '../data/cardio_zones.dart';
+import '../domain/engine_rank.dart';
+import '../domain/plan_generator.dart';
+import '../domain/plan_models.dart';
+import '../domain/schedule.dart';
+import '../domain/session_text.dart';
+import 'engine_orb.dart';
+
+/// The Cardio tab: Today, This week, Engine, My plan.
+class CardioScreen extends ConsumerStatefulWidget {
+  const CardioScreen({super.key});
+
+  @override
+  ConsumerState<CardioScreen> createState() => _CardioScreenState();
+}
+
+class _CardioScreenState extends ConsumerState<CardioScreen> {
+  var _guideShown = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final spec = ref.watch(cardioPlanSpecProvider);
+    final plan = ref.watch(cardioPlanProvider);
+    final settings = ref.watch(currentCardioSettingsProvider);
+    final settingsLoaded = ref.watch(cardioSettingsProvider).hasValue;
+    // The one-time explainer, the first time the tab shows a plan.
+    if (plan != null && settingsLoaded && !settings.guideSeen && !_guideShown) {
+      _guideShown = true;
+      final router = GoRouter.of(context);
+      final controller = ref.read(cardioSettingsControllerProvider);
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        if (!mounted) return;
+        await controller.setGuideSeen();
+        if (mounted) router.push(Routes.cardioGuide);
+      });
+    }
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Cardio'),
+        actions: [
+          IconButton(key: const ValueKey('cardio-info'), tooltip: 'How your plan works', icon: const Icon(Icons.info_outline_rounded), onPressed: () => context.push(Routes.cardioGuide)),
+          const SizedBox(width: 4),
+        ],
+      ),
+      body: !spec.hasValue
+          ? const SizedBox.shrink()
+          : plan == null
+              ? _NoPlan()
+              : ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 28), children: [
+                  const SectionHeader('Today'),
+                  const _TodayCard(),
+                  const SectionHeader('This week'),
+                  const _WeekRows(),
+                  const SectionHeader('Engine'),
+                  const _EngineCard(),
+                  const SectionHeader('My plan'),
+                  _MyPlanCard(plan: plan),
+                ]),
+    );
+  }
+}
+
+class _NoPlan extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => ListView(padding: const EdgeInsets.all(16), children: [
+        GameCard(
+          accent: AppColors.warning,
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Text('Build your cardio plan', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 20)),
+            const SizedBox(height: 6),
+            const Text('A few questions, then a plan that tells you exactly what to do each day and adapts to how you get on.', style: TextStyle(color: AppColors.textSecondary)),
+            const SizedBox(height: 12),
+            FilledButton(key: const ValueKey('cardio-setup'), onPressed: () => context.push(Routes.cardioSetup), child: const Text('Get started')),
+          ]),
+        ),
+      ]);
+}
+
+class _TodayCard extends ConsumerWidget {
+  const _TodayCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final today = ref.watch(todaySessionProvider);
+    final snap = ref.watch(cardioSnapshotProvider).value;
+    final settings = ref.watch(currentCardioSettingsProvider);
+    final now = dateOnly(ref.watch(clockProvider)());
+    if (today == null) {
+      final lift = ref.watch(predictedLiftsProvider).where((l) => l.date == now).firstOrNull;
+      final next = ref.watch(weekAheadProvider).firstOrNull ?? ref.watch(scheduledSessionsProvider).where((s) => s.date.isAfter(now)).firstOrNull;
+      return GameCard(
+        key: const ValueKey('cardio-today'),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(lift != null && lift.isLeg ? 'Rest day: ${lift.routineName} is likely today' : 'No cardio today', key: const ValueKey('cardio-today-title'), style: AppType.titleL),
+          if (next != null) ...[
+            const SizedBox(height: 6),
+            Text('Next: ${DateFormat('EEEE').format(next.date)} · ${sessionTitle(next.session)}', style: const TextStyle(color: AppColors.textSecondary)),
+          ],
+        ]),
+      );
+    }
+    final s = today.session;
+    final zones = snap == null ? null : zonesFor(snap, settings, s.modality);
+    return GameCard(
+      key: const ValueKey('cardio-today'),
+      accent: AppColors.warning,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(sessionTitle(s), key: const ValueKey('cardio-today-title'), style: AppType.titleL),
+        Text(s.modality.label + (today.moved ? ' · moved: ${today.reason}' : ''), style: const TextStyle(color: AppColors.textSecondary)),
+        const SizedBox(height: 10),
+        _Line(Icons.directions_run_rounded, 'What', sessionInstruction(s)),
+        _Line(Icons.speed_rounded, 'How hard', zones == null ? 'Reading your heart-rate ranges…' : howHard(s, zones), key: const ValueKey('cardio-today-hard')),
+        _Line(Icons.timer_outlined, 'How long', '${s.minutes} min including warm-up and cool-down'),
+        const SizedBox(height: 6),
+        Text(s.shortWhy, style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+        const SizedBox(height: 12),
+        SizedBox(width: double.infinity, child: FilledButton(key: const ValueKey('cardio-start'), onPressed: () => startCardioSession(context, ref, today), child: const Text('Start'))),
+      ]),
+    );
+  }
+}
+
+/// Wired to the session screen in Phase 4.
+void Function(BuildContext, WidgetRef, ScheduledSession) startCardioSession = (context, ref, s) {};
+
+class _Line extends StatelessWidget {
+  const _Line(this.icon, this.label, this.text, {super.key});
+  final IconData icon;
+  final String label;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(top: 6),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Icon(icon, size: 18, color: AppColors.textSecondary),
+          const SizedBox(width: 8),
+          Expanded(child: Text.rich(TextSpan(children: [TextSpan(text: '$label  ', style: const TextStyle(fontWeight: FontWeight.w800)), TextSpan(text: text)]))),
+        ]),
+      );
+}
+
+class _WeekRows extends ConsumerWidget {
+  const _WeekRows();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final now = dateOnly(ref.watch(clockProvider)());
+    final rows = <({DateTime date, IconData icon, String text, String? sub, bool lift})>[
+      for (final s in ref.watch(weekAheadProvider))
+        if (s.date != now) (date: s.date, icon: Icons.directions_run_rounded, text: sessionTitle(s.session), sub: s.moved ? s.reason : s.session.shortWhy, lift: false),
+      for (final l in ref.watch(predictedLiftsProvider))
+        if (l.date != now) (date: l.date, icon: Icons.fitness_center_rounded, text: 'Likely: ${l.routineName}${l.isLeg ? ' (leg day)' : ''}', sub: l.isLeg ? 'No cardio on this day' : null, lift: true),
+    ]..sort((a, b) => a.date.compareTo(b.date));
+    if (rows.isEmpty) return const AppCard(child: Text('Nothing else planned in the next 7 days.', key: ValueKey('cardio-week-empty')));
+    return AppCard(
+      key: const ValueKey('cardio-week'),
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Column(children: [
+        for (final r in rows)
+          ListTile(
+            dense: true,
+            leading: Icon(r.icon, color: r.lift ? AppColors.accent : AppColors.warning),
+            title: Text(r.text),
+            subtitle: r.sub == null ? null : Text(r.sub!),
+            trailing: Text(DateFormat('EEE d').format(r.date), style: const TextStyle(color: AppColors.textSecondary)),
+          ),
+      ]),
+    );
+  }
+}
+
+class _EngineCard extends ConsumerWidget {
+  const _EngineCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final pct = ref.watch(cardioSnapshotProvider).value?.vo2Percentile;
+    final rank = pct == null ? null : engineRankFromPercentile(pct);
+    return GameCard(
+      key: const ValueKey('cardio-engine'),
+      onTap: () => context.push(Routes.cardioEngine),
+      child: Row(children: [
+        if (rank != null) EngineOrbPlaceholder(rank: rank) else const SizedBox(width: 72, height: 72, child: Icon(Icons.local_fire_department_outlined, size: 40, color: AppColors.textTertiary)),
+        const SizedBox(width: 16),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(rank?.name ?? 'No Engine yet', key: const ValueKey('cardio-engine-name'), style: AppType.titleL),
+            Text(rank == null ? 'Needs a VO2 max in Apple Health' : '${rank.heat.round()}° / 100° to the next level', style: const TextStyle(color: AppColors.textSecondary)),
+          ]),
+        ),
+        const Icon(Icons.chevron_right_rounded),
+      ]),
+    );
+  }
+}
+
+class _MyPlanCard extends ConsumerWidget {
+  const _MyPlanCard({required this.plan});
+  final CardioPlan plan;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final now = dateOnly(ref.watch(clockProvider)());
+    final spec = ref.watch(cardioPlanSpecProvider).value;
+    final q = spec?.questionnaire;
+    final week = (now.difference(plan.start).inDays ~/ 7 + 1).clamp(1, plan.weeks.length);
+    final range = q != null && q.raceGoal != null ? planLengthRange(q.raceGoal!, plan.startLevel, q.runAbility, q.sessionsPerWeek) : null;
+    final lengthText = range == null
+        ? '${plan.weeks.length}-week cycle'
+        : range.lo == range.hi
+            ? 'About ${range.lo} weeks'
+            : 'About ${range.lo}–${range.hi} weeks, depending on how you adapt';
+    return GameCard(
+      key: const ValueKey('cardio-myplan'),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(plan.title.split(' · ').first, style: AppType.titleL),
+        const SizedBox(height: 4),
+        Text(lengthText, key: const ValueKey('cardio-length'), style: const TextStyle(color: AppColors.textSecondary)),
+        const SizedBox(height: 10),
+        LinearProgressIndicator(value: (week - 1) / plan.weeks.length, minHeight: 6, borderRadius: BorderRadius.circular(3)),
+        const SizedBox(height: 4),
+        Text('Week $week of ${plan.weeks.length}', style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+        const SizedBox(height: 10),
+        Row(children: [
+          OutlinedButton(key: const ValueKey('cardio-full-plan'), onPressed: () => context.push(Routes.cardioPlan), child: const Text('Full plan')),
+          const SizedBox(width: 8),
+          TextButton(key: const ValueKey('cardio-edit'), onPressed: () => context.push(Routes.cardioSetup), child: const Text('Edit goal / regenerate')),
+        ]),
+      ]),
+    );
+  }
+}

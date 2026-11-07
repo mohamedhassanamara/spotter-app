@@ -161,7 +161,7 @@ class _PlanGenerator {
       if (s.needsClearance) 'You answered yes to a heart or dizziness question: please get medical clearance before you start. The plan stays available; you decide.',
       if (s.hasJointProblems) 'Joint problems (${s.joints.map((j) => j.label.toLowerCase()).join(', ')}): the plan prefers low-impact machines.',
       if (input.blockedWeekdays.isNotEmpty && weekdays.length < q.sessionsPerWeek) 'Only ${weekdays.length} days are free of rest-day rules, so the plan has ${weekdays.length} sessions a week.',
-      'Every session has a 5 min easy warm-up and a 5 min cool-down. Intensity is heart-rate zones × time, so a session means the same on every machine.',
+      'Every session has a 5 min easy warm-up and a 5 min cool-down. Effort is set by your heart rate and time, so a session means the same on every machine.',
     ];
   }
 
@@ -189,7 +189,7 @@ class _PlanGenerator {
     }
 
     final startsOnLadder = step0 < readyLadderStep;
-    add('Base', base, startsOnLadder ? 'Build easy Zone 2 running time and the run-walk habit. No hard sessions until you can run 20–30 minutes continuously.' : 'Easy Zone 2 running volume: a solid aerobic base before any hard work.');
+    add('Base', base, startsOnLadder ? 'Build easy running time and the walk-run habit. No hard sessions until you can run 20–30 minutes continuously.' : 'Easy running volume: a solid aerobic base before any hard work.');
     add('Build', build, 'Longer long runs and the first quality session each week (tempo, intervals) once you are ready for them.');
     add('Peak', peak, 'Your biggest weeks: the longest long run and sharpest quality sessions.');
     add('Taper', taper, 'Load drops while intensity stays, so you arrive fresh for your ${goal.label}.');
@@ -379,11 +379,13 @@ class _PlanGenerator {
 
   String _ladderWhy(int w, String phase, int step, bool progressed, bool easy) {
     final s = ladderStep(step);
+    String t(int x) => x >= 60 && x % 60 == 0 ? '${x ~/ 60} min' : '$x s';
+    final what = s.continuous ? 'run ${s.runSec ~/ 60} min without stopping' : 'run ${t(s.runSec)}, walk ${t(s.walkSec)}, ${s.reps} times';
     final lead = easy
-        ? 'Easy week: dropping to run-walk step $step (${s.pattern}) so your body can absorb the last weeks.'
+        ? 'Easy week: a gentler walk-run ($what) so your body can absorb the last weeks.'
         : progressed
-            ? 'Step up to run-walk step $step (${s.pattern}): ${s.totalRunMin} min of running in total, the next small increase.'
-            : 'Run-walk step $step (${s.pattern}): ${s.totalRunMin} min of running. Repeating a step builds the habit before it gets longer.';
+            ? 'A small step up: $what, ${s.totalRunMin} min of running in total.'
+            : 'Walk-run: $what, ${s.totalRunMin} min of running in total. Repeating a step builds the habit before it gets longer.';
     final String tail;
     if (step <= 4) {
       tail = ' Run segments target Zone 2 (Zone 3 is tolerated at this stage); if your heart rate goes above the target, walk until it drops back.';
@@ -429,19 +431,19 @@ class _PlanGenerator {
     for (var i = 0; i < slots.length; i++) {
       final s = slots[i];
       if (s == 'long') {
-        out.add(_session(w, i, SessionType.longEasy, m, _steady(L), 'Long easy run: the key session for your ${goal.label}. $L min in Zone 2 builds endurance and fat-burning without hard effort.${isEasy ? ' Shorter this week (easy week).' : ''}', title: null));
+        out.add(_session(w, i, SessionType.longEasy, m, _steady(L), 'Your long easy run is the key session for your ${goal.label}. $L min at an easy effort (Zone 2) builds endurance without hard effort.${isEasy ? ' Shorter this week (easy week).' : ''}', title: null));
       } else if (s == 'recovery') {
-        out.add(_session(w, i, SessionType.recovery, m, _steady(20, zone: 1, label: 'very easy'), 'Recovery (Zone 1): 20 min of very easy movement. It adds almost no fatigue and keeps the habit going between harder days.'));
+        out.add(_session(w, i, SessionType.recovery, m, _steady(20, zone: 1, label: 'very easy'), 'A very easy 20 minutes adds almost no fatigue and keeps the habit going between harder days (Zone 1).'));
       } else if (s == 'easy') {
-        out.add(_session(w, i, SessionType.easy, m, _steady(easyMin), 'Easy run in Zone 2, $easyMin min: the aerobic base of every plan. If you can speak in full sentences you are in the right zone.'));
+        out.add(_session(w, i, SessionType.easy, m, _steady(easyMin), 'Easy run, $easyMin min: the aerobic base of every plan. If you can speak in full sentences you are in the right zone (Zone 2).'));
       } else {
         final t = qType(s);
         final idx = t == SessionType.tempo ? tempoI : intervalI;
         final b = _quality(t, idx);
         out.add(_session(w, i, t, m, b,
             t == SessionType.tempo
-                ? 'Tempo (Zone 3): comfortably hard blocks that raise the pace you can hold. Unlocked because you now run 20+ minutes continuously.'
-                : 'Intervals (Zone 4–5): short hard efforts with easy recovery to lift your top-end fitness. Unlocked because you now run 20+ minutes continuously.'));
+                ? 'Steady-effort blocks raise the pace you can hold (Zone 3). Unlocked because you now run 20+ minutes continuously.'
+                : 'Short hard efforts with easy recovery lift your top-end fitness (Zone 4–5). Unlocked because you now run 20+ minutes continuously.'));
       }
     }
     return out;
@@ -663,13 +665,13 @@ class _PlanGenerator {
         case 'run':
           if (rw >= readyLadderStep) {
             final m = _runModality;
-            out.add(_session(w, i, SessionType.easy, m, _steady(D), 'An easy run of $D min keeps your running fitness growing. $phaseWhy', title: walkJog ? 'Zone 2 walk / jog' : null));
+            out.add(_session(w, i, SessionType.easy, m, _steady(D), 'An easy run of $D min keeps your running fitness growing. $phaseWhy', title: walkJog ? 'Easy walk / jog' : null));
           } else {
             out.add(_session(w, i, SessionType.runWalk, _runModality, _runWalk(ladderStep(rw)), _ladderWhy(w, phase, rw, false, isEasy), ladder: rw));
           }
         case 'long':
           final m = _nextMachine();
-          final title = m.isRunning && walkJog ? 'Long Zone 2 walk / jog' : null;
+          final title = m.isRunning && walkJog ? 'Long easy walk / jog' : null;
           out.add(_session(w, i, SessionType.longEasy, m, _steady(longMin), 'Your longest session of the week: $longMin min at an easy effort on the ${m.label.toLowerCase()}. $phaseWhy${stamina ? ' Stamina comes from time on your feet.' : ''}', title: title));
         case 'recovery':
           out.add(_session(w, i, SessionType.recovery, _nextMachine(), _steady(20, zone: 1, label: 'very easy'), 'A very easy 20 minutes adds almost no fatigue and keeps the habit going.'));
@@ -679,7 +681,7 @@ class _PlanGenerator {
           final m = _nextMachine();
           final running = m.isRunning;
           out.add(_session(w, i, running ? SessionType.easy : SessionType.steadyMachine, m, _steady(D),
-              'Steady easy cardio for $D min on the ${m.label.toLowerCase()}. $phaseWhy', title: running && walkJog ? 'Zone 2 walk / jog' : null));
+              'Steady easy cardio for $D min on the ${m.label.toLowerCase()}. $phaseWhy', title: running && walkJog ? 'Easy walk / jog' : null));
       }
     }
     return out;

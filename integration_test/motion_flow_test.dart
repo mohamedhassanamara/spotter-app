@@ -13,14 +13,14 @@ void main() {
     await h.onboard();
 
     debugPrint('STEP tab switches: Library, then Train, then back to Library keeps the search');
-    await h.goTab(Icons.menu_book_outlined);
+    await h.goLibrary();
     await h.waitFor(find.byType(TextField), scroll: false);
     await tester.enterText(find.byType(TextField).first, 'Leverage Chest Press');
     await h.settle(8);
-    await h.goTab(Icons.fitness_center_outlined);
+    await h.goTrain();
     await h.waitFor(find.text('Start'), reason: 'Train tab');
     expect(find.byType(TextField), findsNothing, reason: 'only the current tab is shown (the Library search is hidden)');
-    await h.goTab(Icons.menu_book_outlined);
+    await h.goLibrary();
     await h.settle(10);
     expect(find.text('Leverage Chest Press'), findsWidgets, reason: 'the Library tab kept its search');
 

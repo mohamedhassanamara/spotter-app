@@ -15,9 +15,12 @@ import '../domain/muscle_mapping.dart';
 
 /// Exercise catalogue: search, filter, favorites. In [pickMode] tapping an exercise returns its id.
 class LibraryScreen extends ConsumerStatefulWidget {
-  const LibraryScreen({super.key, this.pickMode = false});
+  const LibraryScreen({super.key, this.pickMode = false, this.embedded = false});
 
   final bool pickMode;
+
+  /// Shown inside Train's "Library" segment: no app bar of its own.
+  final bool embedded;
 
   @override
   ConsumerState<LibraryScreen> createState() => _LibraryScreenState();
@@ -66,7 +69,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
   Widget build(BuildContext context) {
     final catalog = ref.watch(catalogProvider);
     return Scaffold(
-      appBar: AppBar(title: Text(widget.pickMode ? 'Add exercise' : 'Library')),
+      appBar: widget.embedded ? null : AppBar(title: Text(widget.pickMode ? 'Add exercise' : 'Library')),
       floatingActionButton: FloatingActionButton.extended(
         heroTag: widget.pickMode ? 'pick-custom' : 'library-custom',
         onPressed: () => context.push(Routes.newExercise),

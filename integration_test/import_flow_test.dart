@@ -90,7 +90,7 @@ void main() {
     await h.settle();
 
     debugPrint('STEP start Upper: Chest Press suggestion comes from the imported sessions');
-    await h.goTab(Icons.fitness_center_outlined);
+    await h.goTrain();
     await h.waitFor(find.text('Upper'));
     await h.tap(find.text('Start'));
     await h.waitFor(find.text('Chest Press'));

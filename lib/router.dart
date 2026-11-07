@@ -4,6 +4,9 @@ import 'package:go_router/go_router.dart';
 
 
 import 'core/motion.dart';
+import 'features/cardio/presentation/cardio_guide_screen.dart';
+import 'features/cardio/presentation/cardio_screen.dart';
+import 'features/cardio/presentation/engine_screen.dart';
 import 'features/cardio/presentation/plan_screen.dart';
 import 'features/cardio/presentation/questionnaire_screen.dart';
 import 'features/debug/presentation/badge_gallery_screen.dart';
@@ -56,8 +59,11 @@ abstract final class Routes {
   static const debug = '/settings/debug';
   static const errorLog = '/settings/errors';
   static const importLiftoff = '/settings/import-liftoff';
+  static const cardio = '/cardio';
   static const cardioSetup = '/cardio/setup';
   static const cardioPlan = '/cardio/plan';
+  static const cardioGuide = '/cardio/guide';
+  static const cardioEngine = '/cardio/engine';
 
   static String routine(int id) => '/routine/$id';
   static String exercise(String id) => '/exercise/${Uri.encodeComponent(id)}';
@@ -79,15 +85,20 @@ GoRouter buildRouter(ValueListenable<bool> onboarded) {
     },
     routes: [
       GoRoute(path: Routes.onboarding, builder: (_, _) => const OnboardingScreen()),
-      GoRoute(path: Routes.cardioSetup, parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const QuestionnaireScreen()),
-      GoRoute(path: Routes.cardioPlan, parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const CardioPlanScreen()),
       StatefulShellRoute(
         builder: (context, state, shell) => _Shell(shell: shell),
         navigatorContainerBuilder: (context, shell, children) => FadeBranches(currentIndex: shell.currentIndex, children: children),
         branches: [
           StatefulShellBranch(routes: [GoRoute(path: Routes.home, builder: (_, _) => const HomeScreen())]),
           StatefulShellBranch(routes: [GoRoute(path: Routes.train, builder: (_, _) => const TrainScreen())]),
-          StatefulShellBranch(routes: [GoRoute(path: Routes.library, builder: (_, _) => const LibraryScreen())]),
+          StatefulShellBranch(routes: [
+            GoRoute(path: Routes.cardio, builder: (_, _) => const CardioScreen(), routes: [
+              GoRoute(path: 'setup', builder: (_, _) => const QuestionnaireScreen()),
+              GoRoute(path: 'plan', builder: (_, _) => const CardioPlanScreen()),
+              GoRoute(path: 'guide', builder: (_, _) => const CardioGuideScreen()),
+              GoRoute(path: 'engine', builder: (_, _) => const EngineScreen()),
+            ]),
+          ]),
           StatefulShellBranch(routes: [GoRoute(path: Routes.progress, builder: (_, s) => ProgressScreen.fromQuery(s.uri.queryParameters))]),
           StatefulShellBranch(routes: [GoRoute(path: Routes.profile, builder: (_, _) => const ProfileScreen())]),
         ],
@@ -216,7 +227,7 @@ class _Shell extends StatelessWidget {
             destinations: const [
               NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home_rounded), label: 'Home'),
               NavigationDestination(icon: Icon(Icons.fitness_center_outlined), selectedIcon: Icon(Icons.fitness_center), label: 'Train'),
-              NavigationDestination(icon: Icon(Icons.menu_book_outlined), selectedIcon: Icon(Icons.menu_book_rounded), label: 'Library'),
+              NavigationDestination(icon: Icon(Icons.local_fire_department_outlined), selectedIcon: Icon(Icons.local_fire_department_rounded), label: 'Cardio'),
               NavigationDestination(icon: Icon(Icons.insights_outlined), selectedIcon: Icon(Icons.insights_rounded), label: 'Progress'),
               NavigationDestination(icon: Icon(Icons.person_outline_rounded), selectedIcon: Icon(Icons.person_rounded), label: 'Profile'),
             ],

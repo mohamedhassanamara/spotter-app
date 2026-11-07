@@ -17,7 +17,7 @@ void main() {
     await h.onboard();
 
     debugPrint('STEP Library search: tap the field, the keyboard (focus) is there');
-    await h.goTab(Icons.menu_book_outlined);
+    await h.goLibrary();
     final search = find.byType(TextField).first;
     await h.waitFor(search, scroll: false);
     await tester.tap(search);
@@ -53,7 +53,7 @@ void main() {
     await h.shot('keyboard-dismissed-library');
 
     debugPrint('STEP workout keypad: a tap outside the set table closes it, a tap inside does not');
-    await h.goTab(Icons.fitness_center_outlined);
+    await h.goTrain();
     await h.waitFor(find.text('Start empty workout'));
     await h.scrollToTop();
     await h.tap(find.text('Start').at(0));

@@ -349,7 +349,7 @@ class _QuestionnaireScreenState extends ConsumerState<QuestionnaireScreen> {
     final start = dateOnly(ref.read(clockProvider)());
     await ref.read(cardioPlanControllerProvider).save(CardioPlanSpec(questionnaire: _q, level: level.level, start: start));
     if (!mounted) return;
-    context.go(Routes.cardioPlan);
+    context.go(Routes.cardio);
   }
 }
 

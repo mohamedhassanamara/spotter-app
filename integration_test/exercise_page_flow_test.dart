@@ -8,7 +8,7 @@ void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   Future<void> openFromLibrary(AppHarness h, WidgetTester tester, String query, String name) async {
-    if (find.byType(TextField).evaluate().isEmpty) await h.goTab(Icons.menu_book_outlined);
+    if (find.byType(TextField).evaluate().isEmpty) await h.goLibrary();
     await h.waitFor(find.byType(TextField), scroll: false);
     await tester.tap(find.byType(TextField).first);
     await tester.enterText(find.byType(TextField).first, query);

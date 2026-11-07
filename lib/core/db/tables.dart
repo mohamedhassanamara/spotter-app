@@ -299,3 +299,56 @@ class EdbV2Maps extends Table {
   @override
   Set<Column<Object>> get primaryKey => {exerciseId};
 }
+
+
+/// A cardio session the user started (v13). The plan lives in settings (regenerated from the
+/// questionnaire); this table holds what actually happened, which is what adaptation, XP, the
+/// streak, level learning and the Engine rank read.
+class CardioSessions extends Table {
+  IntColumn get id => integer().autoIncrement()();
+
+  /// Plan key ("w3-d2") of the planned session this one fulfils; null for an ad-hoc session.
+  TextColumn get planKey => text().nullable()();
+  IntColumn get week => integer().nullable()();
+  DateTimeColumn get startedAt => dateTime()();
+  DateTimeColumn get endedAt => dateTime().nullable()();
+
+  /// active | finished
+  TextColumn get status => text().withDefault(const Constant('active'))();
+
+  /// SessionType.name and CardioModality.name (planned, then what was actually used).
+  TextColumn get type => text()();
+  TextColumn get modality => text()();
+  TextColumn get actualModality => text().nullable()();
+  IntColumn get ladderStep => integer().nullable()();
+
+  /// The planned steps (JSON) so the session can be shown and judged later.
+  TextColumn get stepsJson => text().withDefault(const Constant('[]'))();
+  IntColumn get plannedSeconds => integer().withDefault(const Constant(0))();
+  RealColumn get plannedLoad => real().withDefault(const Constant(0))();
+  BoolColumn get isGoalEvent => boolean().withDefault(const Constant(false))();
+
+  /// phone | watch
+  TextColumn get source => text().withDefault(const Constant('phone'))();
+  TextColumn get healthWorkoutId => text().nullable()();
+
+  // Results (null until the session finished / when Health had no heart rate).
+  RealColumn get completionPct => real().nullable()();
+  RealColumn get timeInZonePct => real().nullable()();
+  RealColumn get aboveZonePct => real().nullable()();
+  RealColumn get avgHr => real().nullable()();
+  RealColumn get maxHr => real().nullable()();
+  RealColumn get hrDriftPct => real().nullable()();
+  RealColumn get hrRecovery1m => real().nullable()();
+  RealColumn get load => real().nullable()();
+  RealColumn get distanceM => real().nullable()();
+  TextColumn get zoneSecondsJson => text().nullable()();
+
+  /// Machine levels held (JSON list of {atSec, level, speed?, incline?}) for level learning.
+  TextColumn get levelsJson => text().nullable()();
+
+  /// easy | justRight | hard | couldntFinish
+  TextColumn get rating => text().nullable()();
+  TextColumn get notes => text().withDefault(const Constant(''))();
+  IntColumn get xpEarned => integer().withDefault(const Constant(0))();
+}

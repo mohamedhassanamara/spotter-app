@@ -19,7 +19,7 @@ void main() {
     final first = rows.first;
 
     debugPrint('STEP Train tab preview: the name is plain text, a tap opens the routine, not the exercise page');
-    await h.goTab(Icons.fitness_center_outlined);
+    await h.goTrain();
     await h.scrollToTop();
     final previewName = find.byKey(ValueKey('preview-${push.id}-${first.exerciseId}'));
     await h.waitFor(previewName, reason: 'preview entry');

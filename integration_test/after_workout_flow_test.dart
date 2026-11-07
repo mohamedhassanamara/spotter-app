@@ -10,7 +10,7 @@ void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   Future<void> startUpperAndTick(AppHarness h, {int start = 0}) async {
-    await h.goTab(Icons.fitness_center_outlined);
+    await h.goTrain();
     await h.scrollToTop();
     await h.waitFor(find.text('Start'));
     await h.tap(find.text('Start').at(start));

@@ -40,7 +40,7 @@ void main() {
     debugPrint('photo-only exercise: ${photoOnly.name}');
 
     debugPrint('STEP library: GIF still for ${withGif.name}');
-    await h.goTab(Icons.menu_book_outlined);
+    await h.goLibrary();
     await tester.enterText(find.byType(TextField).first, withGif.name);
     await h.settle(6);
     await h.waitFor(find.byKey(ValueKey('thumb-gif-${withGif.id}')), timeout: const Duration(seconds: 40), reason: 'GIF first frame', scroll: false);
@@ -62,7 +62,7 @@ void main() {
     await h.settle();
 
     debugPrint('STEP logger and routine editor thumbnails');
-    await h.goTab(Icons.fitness_center_outlined);
+    await h.goTrain();
     await h.tap(find.text('Push'));
     await h.waitFor(find.byType(ExerciseThumb));
     _expectNoPhotoThumbs();

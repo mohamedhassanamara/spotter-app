@@ -91,7 +91,7 @@ class SettingsScreen extends ConsumerWidget {
                 title: const Text('Cardio plan'),
                 subtitle: Text(ref.watch(cardioPlanSpecProvider).value == null ? 'Set up your adaptive cardio plan' : 'View your plan'),
                 trailing: const Icon(Icons.chevron_right_rounded),
-                onTap: () => context.push(ref.read(cardioPlanSpecProvider).value == null ? Routes.cardioSetup : Routes.cardioPlan),
+                onTap: () => context.go(ref.read(cardioPlanSpecProvider).value == null ? Routes.cardioSetup : Routes.cardio),
               ),
               if (ref.watch(cardioPlanSpecProvider).value != null)
                 ListTile(
@@ -100,7 +100,7 @@ class SettingsScreen extends ConsumerWidget {
                   title: const Text('Edit questionnaire'),
                   subtitle: const Text('Regenerating asks for confirmation'),
                   trailing: const Icon(Icons.chevron_right_rounded),
-                  onTap: () => context.push(Routes.cardioSetup),
+                  onTap: () => context.go(Routes.cardioSetup),
                 ),
             ]),
           ),

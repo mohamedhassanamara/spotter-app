@@ -16,7 +16,7 @@ void main() {
     final native = ChannelLiveActivityService();
     Future<int> active() async => (await tester.runAsync(native.activeCount))!;
 
-    await h.goTab(Icons.fitness_center_outlined);
+    await h.goTrain();
     await h.waitFor(find.text('Start empty workout'));
     await h.scrollToTop();
     await h.tap(find.text('Start').at(0));

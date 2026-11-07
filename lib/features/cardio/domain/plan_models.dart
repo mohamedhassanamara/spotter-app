@@ -65,6 +65,7 @@ class PlannedSession {
     this.ladderStep,
     this.title,
     this.isGoalEvent = false,
+    this.adjustment,
   });
 
   /// 1-based plan week and the day within it (0–6 from the plan start).
@@ -80,6 +81,37 @@ class PlannedSession {
 
   /// The goal itself (the 5K, the 10K…): excluded from the weekly load rule.
   final bool isGoalEvent;
+
+  /// Why this session differs from the plan ("Made easy: your readiness is red"), when it does.
+  final String? adjustment;
+
+  /// Stable id within a plan.
+  String get key => 'w$week-d$dayOffset';
+
+  PlannedSession copyWith({
+    int? dayOffset,
+    int? weekday,
+    SessionType? type,
+    CardioModality? modality,
+    List<StepBlock>? blocks,
+    String? why,
+    String? title,
+    bool clearTitle = false,
+    String? adjustment,
+  }) =>
+      PlannedSession(
+        week: week,
+        dayOffset: dayOffset ?? this.dayOffset,
+        weekday: weekday ?? this.weekday,
+        type: type ?? this.type,
+        modality: modality ?? this.modality,
+        blocks: blocks ?? this.blocks,
+        why: why ?? this.why,
+        ladderStep: ladderStep,
+        title: clearTitle ? null : title ?? this.title,
+        isGoalEvent: isGoalEvent,
+        adjustment: adjustment ?? this.adjustment,
+      );
 
   /// First sentence of [why]: the one-line reason shown in lists; the full text is the details.
   String get shortWhy {

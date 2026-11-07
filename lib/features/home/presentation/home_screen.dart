@@ -414,7 +414,7 @@ class _CardioCard extends ConsumerWidget {
     return GameCard(
       key: const ValueKey('home-cardio'),
       accent: AppColors.warning,
-      onTap: () => context.push(plan == null ? Routes.cardioSetup : Routes.cardioPlan),
+      onTap: () => context.go(Routes.cardio),
       child: Row(children: [
         const Icon(Icons.local_fire_department_rounded, color: AppColors.warning),
         const SizedBox(width: 12),

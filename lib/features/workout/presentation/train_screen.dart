@@ -9,24 +9,55 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/common.dart';
 import '../../../router.dart';
 import '../data/routine_repository.dart';
+import '../../library/presentation/library_screen.dart';
 import 'workout_actions.dart';
 
-class TrainScreen extends ConsumerWidget {
+class TrainScreen extends ConsumerStatefulWidget {
   const TrainScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<TrainScreen> createState() => _TrainScreenState();
+}
+
+class _TrainScreenState extends ConsumerState<TrainScreen> {
+  /// 0 = Routines, 1 = Library.
+  var _segment = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final ref = this.ref;
     final routines = ref.watch(routinesProvider);
     final active = ref.watch(activeSessionProvider).value;
     final catalog = ref.watch(catalogProvider).value ?? const {};
     return Scaffold(
-      appBar: AppBar(title: const Text('Train')),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _newRoutine(context, ref),
-        icon: const Icon(Icons.add_rounded),
-        label: const Text('Routine'),
+      appBar: AppBar(
+        title: const Text('Train'),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(52),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            child: SegmentedButton<int>(
+              showSelectedIcon: false,
+              segments: const [
+                ButtonSegment(value: 0, label: Text('Routines', key: ValueKey('train-seg-routines'))),
+                ButtonSegment(value: 1, label: Text('Library', key: ValueKey('train-seg-library'))),
+              ],
+              selected: {_segment},
+              onSelectionChanged: (s) => setState(() => _segment = s.first),
+            ),
+          ),
+        ),
       ),
-      body: AsyncBody(
+      floatingActionButton: _segment == 1
+          ? null
+          : FloatingActionButton.extended(
+              onPressed: () => _newRoutine(context, ref),
+              icon: const Icon(Icons.add_rounded),
+              label: const Text('Routine'),
+            ),
+      // Both segments stay alive: the Library keeps its search and filters while you look at routines.
+      body: IndexedStack(index: _segment, children: [
+      AsyncBody(
         value: routines,
         builder: (list) => ListView(
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
@@ -86,6 +117,8 @@ class TrainScreen extends ConsumerWidget {
           ],
         ),
       ),
+      const LibraryScreen(embedded: true),
+      ]),
     );
   }
 

@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spotter/features/cardio/domain/cardio_goal.dart';
 import 'package:spotter/features/cardio/domain/feasibility.dart';
-import 'package:spotter/features/cardio/domain/modality.dart';
 import 'package:spotter/features/cardio/domain/personas.dart';
 import 'package:spotter/features/cardio/domain/plan_config.dart';
 import 'package:spotter/features/cardio/domain/plan_generator.dart';

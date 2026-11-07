@@ -15,7 +15,7 @@ void main() {
     await h.onboard();
 
     debugPrint('STEP library size after the merge');
-    await h.goTab(Icons.menu_book_outlined);
+    await h.goLibrary();
     final all = await tester.runAsync(() => h.db!.select(h.db!.exercises).get());
     expect(all!.length, greaterThan(2300));
     await h.waitFor(find.textContaining('Search ${all.length}'), reason: 'search hint counts the merged library', scroll: false);

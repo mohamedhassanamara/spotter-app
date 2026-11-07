@@ -48,7 +48,7 @@ void main() {
     final container = ProviderScope.containerOf(tester.element(find.byType(SpotterApp)));
     int praised() => container.read(praiseProvider).values.fold<int>(0, (n, s) => n + s.count);
 
-    await h.goTab(Icons.fitness_center_outlined);
+    await h.goTrain();
     await h.waitFor(find.text('Start empty workout'));
     await h.scrollToTop();
     await h.tap(find.text('Start').at(0));

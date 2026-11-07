@@ -25,6 +25,7 @@ part 'database.g.dart';
     MediaMatches,
     PinnedVideos,
     EdbV2Maps,
+    CardioSessions,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -34,7 +35,7 @@ class AppDatabase extends _$AppDatabase {
   factory AppDatabase.open() => AppDatabase(driftDatabase(name: 'spotter'));
 
   @override
-  int get schemaVersion => 12;
+  int get schemaVersion => 13;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -46,6 +47,7 @@ class AppDatabase extends _$AppDatabase {
           await customStatement('CREATE INDEX idx_sets_session_ex ON workout_sets (session_exercise_id)');
           await customStatement('CREATE INDEX idx_routine_ex_routine ON routine_exercises (routine_id)');
           await customStatement(_externalIdIndex);
+          await customStatement('CREATE INDEX idx_cardio_started ON cardio_sessions (started_at)');
         },
         onUpgrade: (m, from, to) async {
           // Step by step, so any older install reaches the current version.
@@ -106,6 +108,10 @@ class AppDatabase extends _$AppDatabase {
           }
           if (from < 12) {
             await m.addColumn(workoutSets, workoutSets.restSeconds);
+          }
+          if (from < 13) {
+            await m.createTable(cardioSessions);
+            await customStatement('CREATE INDEX IF NOT EXISTS idx_cardio_started ON cardio_sessions (started_at)');
           }
         },
         beforeOpen: (details) async {

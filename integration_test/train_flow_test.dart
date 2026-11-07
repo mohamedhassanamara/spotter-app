@@ -87,7 +87,7 @@ void main() {
     await h.pumpApp();
 
     debugPrint('STEP Train → Push');
-    await h.goTab(Icons.fitness_center_outlined);
+    await h.goTrain();
     await h.waitFor(find.text('Push'));
     await h.tap(find.text('Start').at(2));
     await h.waitFor(find.text('High-to-Low Cable Fly'), reason: 'Push opened');
@@ -164,7 +164,7 @@ void main() {
     await h.scrollToTop();
     await h.tap(find.byTooltip('Minimize workout'));
     await h.waitFor(find.byKey(const ValueKey('mini-workout-bar')), reason: 'mini bar over the tabs');
-    await h.goTab(Icons.menu_book_outlined);
+    await h.goLibrary();
     expect(find.byKey(const ValueKey('mini-workout-bar')), findsOneWidget, reason: 'visible on other tabs');
     await h.tap(find.byKey(const ValueKey('mini-workout-bar')));
     await h.waitFor(find.text('High-to-Low Cable Fly'), reason: 'resumed');
@@ -186,7 +186,7 @@ void main() {
     await h.launchFresh();
     await h.onboard();
 
-    await h.goTab(Icons.fitness_center_outlined);
+    await h.goTrain();
     await h.waitFor(find.text('Pull'));
     await h.tap(find.text('Start').at(3));
     await h.waitFor(find.text('Assisted Pull-Ups'));
@@ -224,7 +224,7 @@ void main() {
     await h.launchFresh();
     await h.onboard();
 
-    await h.goTab(Icons.fitness_center_outlined);
+    await h.goTrain();
     await h.waitFor(find.text('Upper'));
     await h.tap(find.text('Start'));
     await h.waitFor(find.text('Chest Press'), reason: 'workout opened with my names');
