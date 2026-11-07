@@ -143,6 +143,11 @@ class _QuestionnaireScreenState extends ConsumerState<QuestionnaireScreen> {
               onSelected: (on) => setState(() => _q = _q.copyWith(healthGoals: {..._q.healthGoals.where((x) => x != g), if (on) g})),
             ),
         ]),
+        for (final g in _q.healthGoals)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text('${g.label}: ${g.blurb}', key: ValueKey('q-blurb-${g.name}'), style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+          ),
       ],
     ]);
   }

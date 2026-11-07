@@ -1,11 +1,19 @@
 import 'cardio_goal.dart';
-import 'plan_generator.dart' show minWeeksFor;
+import 'plan_generator.dart' show minWeeksFor, planLengthRange;
 import 'starting_level.dart';
 
 class Feasibility {
-  const Feasibility({required this.feasible, required this.minWeeks, required this.weeksAvailable, required this.message, this.proposedDate, this.intermediateGoal});
+  const Feasibility({required this.feasible, required this.minWeeks, required this.maxWeeks, required this.weeksAvailable, required this.message, this.proposedDate, this.intermediateGoal, this.tight = false});
   final bool feasible;
+
+  /// Best case (every week goes well) and nominal length.
   final int minWeeks;
+  final int maxWeeks;
+
+  /// Feasible only if you adapt well every week.
+  final bool tight;
+
+  String get lengthText => minWeeks == maxWeeks ? 'about $minWeeks weeks' : 'about $minWeeks–$maxWeeks weeks, depending on how you adapt';
 
   /// Null when there is no target date.
   final int? weeksAvailable;
@@ -26,30 +34,42 @@ Feasibility checkFeasibility({
   required DateTime start,
   DateTime? targetDate,
 }) {
-  final min = minWeeksFor(goal, level, runAbility, sessionsPerWeek);
+  final r = planLengthRange(goal, level, runAbility, sessionsPerWeek);
+  final lo = r.lo, hi = r.hi;
   if (targetDate == null) {
-    return Feasibility(feasible: true, minWeeks: min, weeksAvailable: null, message: 'No date set: the plan takes $min weeks from your level.');
+    return Feasibility(feasible: true, minWeeks: lo, maxWeeks: hi, weeksAvailable: null, message: 'No date set: from your level the plan takes ${lo == hi ? 'about $lo weeks' : 'about $lo–$hi weeks, depending on how you adapt'}.');
   }
   final available = (DateTime(targetDate.year, targetDate.month, targetDate.day).difference(DateTime(start.year, start.month, start.day)).inDays / 7).ceil();
-  if (available >= min) {
-    return Feasibility(feasible: true, minWeeks: min, weeksAvailable: available, message: '$available weeks is enough: your level needs at least $min for the ${goal.label}.');
+  if (available >= lo) {
+    final tight = available < hi;
+    return Feasibility(
+      feasible: true,
+      tight: tight,
+      minWeeks: lo,
+      maxWeeks: hi,
+      weeksAvailable: available,
+      message: tight
+          ? '$available weeks is possible but tight: your level needs about $lo–$hi for the ${goal.label}, so every week has to go well.'
+          : '$available weeks is enough: your level needs about $lo–$hi for the ${goal.label}.',
+    );
   }
   RaceGoal? alt;
   for (final g in RaceGoal.values.reversed) {
     if (g.index >= goal.index) continue;
-    if (minWeeksFor(g, level, runAbility, sessionsPerWeek) <= available) {
+    if (minWeeksFor(g, level, runAbility, sessionsPerWeek, fast: true) <= available) {
       alt = g;
       break;
     }
   }
-  final proposed = DateTime(start.year, start.month, start.day + min * 7);
+  final proposed = DateTime(start.year, start.month, start.day + hi * 7);
   return Feasibility(
     feasible: false,
-    minWeeks: min,
+    minWeeks: lo,
+    maxWeeks: hi,
     weeksAvailable: available,
     proposedDate: proposed,
     intermediateGoal: alt,
-    message: 'From your current level the ${goal.label} needs at least $min weeks of safe progression, and you have $available. '
+    message: 'From your current level the ${goal.label} needs about $lo–$hi weeks of safe progression, and you have $available. '
         '${alt == null ? '' : 'The ${alt.label} fits in that time. '}'
         'A realistic date for the ${goal.label} is the week of ${_d(proposed)}.',
   );

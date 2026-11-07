@@ -9,7 +9,8 @@ enum SessionType {
   tempo('Tempo (Zone 3)'),
   intervals('Intervals (Zone 4–5)'),
   steadyMachine('Steady Zone 2'),
-  machineIntervals('Push / ease intervals');
+  machineIntervals('Faster / slower intervals'),
+  sprints('Sprints');
 
   const SessionType(this.label);
   final String label;
@@ -19,13 +20,19 @@ enum StepKind { warmup, work, recovery, steady, cooldown }
 
 /// One timed step: a warm-up, a run or push segment, a walk or ease segment, a steady block.
 class SessionStep {
-  const SessionStep(this.kind, this.seconds, this.zone, this.label);
+  const SessionStep(this.kind, this.seconds, this.zone, this.label, {this.byEffort = false, this.gateZone});
   final StepKind kind;
   final int seconds;
 
   /// Target zone 1–5.
   final int zone;
   final String label;
+
+  /// Sprint work is guided by time and effort ("all-out"), not heart rate.
+  final bool byEffort;
+
+  /// Recovery after a sprint: start the next one when HR is below the top of this zone.
+  final int? gateZone;
 }
 
 /// Steps repeated [reps] times (the compact form shown in the plan).
@@ -40,7 +47,8 @@ class StepBlock {
       return '$t ${s.label} Z${s.zone}';
     }
 
-    final inner = steps.map(d).join(' / ');
+    String eff(SessionStep s) => s.byEffort && s.kind == StepKind.work ? '${s.seconds} s ${s.label}' : d(s);
+    final inner = steps.map(eff).join(' / ');
     return reps == 1 ? inner : '$reps × ($inner)';
   }
 }
@@ -56,6 +64,7 @@ class PlannedSession {
     required this.why,
     this.ladderStep,
     this.title,
+    this.isGoalEvent = false,
   });
 
   /// 1-based plan week and the day within it (0–6 from the plan start).
@@ -68,6 +77,15 @@ class PlannedSession {
   final String why;
   final int? ladderStep;
   final String? title;
+
+  /// The goal itself (the 5K, the 10K…): excluded from the weekly load rule.
+  final bool isGoalEvent;
+
+  /// First sentence of [why]: the one-line reason shown in lists; the full text is the details.
+  String get shortWhy {
+    final i = why.indexOf(RegExp(r'[.!?](\s|$)'));
+    return i < 0 ? why : why.substring(0, i + 1);
+  }
 
   List<SessionStep> get steps => [
         for (final b in blocks)
@@ -89,7 +107,9 @@ class PlannedSession {
   double get load => zoneMinutes.entries.fold(0.0, (s, e) => s + e.value * PlanConfig.zoneWeight[e.key]!);
 
   /// Hard = any work step at or above Zone 3.
-  bool get isHard => steps.any((s) => s.kind == StepKind.work && s.zone >= 3);
+  bool get isHard => !isGoalEvent && steps.any((s) => s.kind == StepKind.work && s.zone >= 3);
+
+  bool get isSprint => type == SessionType.sprints;
 
   String get structure => blocks.map((b) => b.description).join(' · ');
 }
@@ -110,7 +130,7 @@ class PlanWeek {
   final bool isEasy;
   final List<PlannedSession> sessions;
   final String? note;
-  double get load => sessions.fold(0.0, (s, x) => s + x.load);
+  double get load => sessions.where((x) => !x.isGoalEvent).fold(0.0, (s, x) => s + x.load);
   int get minutes => sessions.fold(0, (s, x) => s + x.minutes);
 }
 

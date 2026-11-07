@@ -16,6 +16,11 @@ class PlanInput {
     this.bodyKg,
     this.blockedWeekdays = const {},
     this.weeks,
+    this.strictLoadWeeks = const {},
+    this.fastWeeks = const {},
+    this.allFast = false,
+    this.noHardWeekdays = const {},
+    this.baseReady = false,
   });
   final Questionnaire questionnaire;
   final int level;
@@ -27,6 +32,21 @@ class PlanInput {
 
   /// Overrides the computed plan length (tests).
   final int? weeks;
+
+  /// Weeks where the +15-point allowance is off (strict +10 %): the previous week was not fully
+  /// completed or had a session rated "hard". Unknown future weeks assume a clean previous week.
+  final Set<int> strictLoadWeeks;
+
+  /// Weeks where the last two sessions were easy / just right with ≥ 70 % in zone: the run-walk
+  /// ladder may advance one step. [allFast] is the optimistic projection used for the length range.
+  final Set<int> fastWeeks;
+  final bool allFast;
+
+  /// Weekdays where no hard session may be placed (the day before a leg day).
+  final Set<int> noHardWeekdays;
+
+  /// An aerobic base already exists (Engine ≥ Flame or 4 completed Zone 2 weeks): sprints unlock at once.
+  final bool baseReady;
 }
 
 /// Deterministic, rule-based plan generation. No randomness, no network, no LLM.
@@ -72,7 +92,13 @@ class _PlanGenerator {
   late List<int> weekdays; // matching weekdays
   var _rot = 0;
 
-  double _allowed(double? ref) => ref == null ? double.infinity : math.max(ref * (1 + PlanConfig.loadGrowthCap), ref + PlanConfig.lowVolumeAllowance);
+  double _allowed(double? ref, int week) {
+    if (ref == null) return double.infinity;
+    final strict = ref * (1 + PlanConfig.loadGrowthCap);
+    return input.strictLoadWeeks.contains(week) ? strict : math.max(strict, ref + PlanConfig.lowVolumeAllowance);
+  }
+
+  bool _fast(int week) => input.allFast || input.fastWeeks.contains(week);
 
   // ── building blocks ──────────────────────────────────────────────────
   static const _wu = SessionStep(StepKind.warmup, PlanConfig.warmupMin * 60, 1, 'easy warm-up');
@@ -108,7 +134,7 @@ class _PlanGenerator {
       default:
         final (r, w, rec) = PlanConfig.pushEaseLadder[math.min(i, PlanConfig.pushEaseLadder.length - 1)];
         return _wrap([
-          StepBlock([SessionStep(StepKind.work, w * 60, 3, 'push'), SessionStep(StepKind.recovery, rec * 60, 1, 'ease')], reps: r),
+          StepBlock([SessionStep(StepKind.work, w * 60, 3, 'faster'), SessionStep(StepKind.recovery, rec * 60, 1, 'slower')], reps: r),
         ]);
     }
   }
@@ -187,7 +213,7 @@ class _PlanGenerator {
       final isTaper = phase == 'Taper';
       final isEasy = w % PlanConfig.easyWeekEvery == 0 && !isTaper && w != total;
       final lighten = isEasy || isTaper;
-      final budget = _allowed(ref);
+      final budget = _allowed(ref, w);
       List<PlannedSession> sessions;
       String? note;
 
@@ -208,6 +234,17 @@ class _PlanGenerator {
           // Level up: always raise the lowest session (the last of the lowest group, so the steps
           // stay non-decreasing), never past one step above last week's top step.
           final top = math.min(10, cur + PlanConfig.maxLadderStepsPerWeek);
+          if (_fast(w) && cur < 10) {
+            // Adapting well (last two sessions easy / just right, ≥ 70 % in zone): the top session
+            // advances one step even if the cap alone would hold it; the rest of the week is eased
+            // down as far as needed to stay within the load rule.
+            v[n - 1] = math.max(v[n - 1], cur + 1);
+            for (var i = 0; i < n - 1 && _ladderLoad(v) > budget; i++) {
+              while (v[i] > 1 && _ladderLoad(v) > budget) {
+                v[i]--;
+              }
+            }
+          }
           while (true) {
             final low = v.reduce(math.min);
             if (low >= top) break;
@@ -238,7 +275,7 @@ class _PlanGenerator {
         double upper;
         if (isTaper) {
           upper = peakLoad * taperF[math.min(w - phases.firstWhere((p) => p.name == 'Taper').firstWeek, taperF.length - 1)];
-          note = w == total ? 'Goal week: run your ${goal.label} when you are ready. Keep these sessions short and easy.' : 'Taper: less volume, same sharpness.';
+          note = w == total ? 'Goal week: short easy sessions, then your ${goal.label} on the last day.' : 'Taper: less volume, same sharpness.';
         } else if (isEasy) {
           upper = (ref ?? double.infinity) * 0.75;
           note = 'Easy week: about 30% less load to absorb the work.';
@@ -283,6 +320,8 @@ class _PlanGenerator {
       weeks.add(PlanWeek(index: w, phase: phase, isEasy: isEasy, sessions: sessions, note: note));
     }
 
+    _addGoalEvent(weeks, goal, runMod, total);
+
     return CardioPlan(
       start: input.start,
       title: '${goal.label} plan · $total weeks',
@@ -295,6 +334,40 @@ class _PlanGenerator {
       ],
       startLevel: input.level,
     );
+  }
+
+  /// The goal itself, an explicit final session after the taper. Not part of the weekly load rule.
+  void _addGoalEvent(List<PlanWeek> weeks, RaceGoal goal, CardioModality m, int total) {
+    final last = weeks.last;
+    final used = {for (final s in last.sessions) s.dayOffset};
+    int wdOf(int o) => ((input.start.weekday - 1 + o) % 7) + 1;
+    int? off;
+    final td = q.targetDate;
+    if (td != null) {
+      final o = DateTime(td.year, td.month, td.day).difference(DateTime(input.start.year, input.start.month, input.start.day)).inDays - 7 * (total - 1);
+      if (o >= 0 && o <= 6 && !used.contains(o) && !input.blockedWeekdays.contains(wdOf(o))) off = o;
+    }
+    final lastOff = last.sessions.last.dayOffset;
+    for (final o in [lastOff + 2, lastOff + 1]) {
+      if (off == null && o <= 6 && !used.contains(o) && !input.blockedWeekdays.contains(wdOf(o))) off = o;
+    }
+    final est = q.targetTime?.inMinutes ?? (goal.km * 7).round();
+    final event = PlannedSession(
+      week: last.index,
+      dayOffset: off ?? lastOff,
+      weekday: wdOf(off ?? lastOff),
+      type: SessionType.easy,
+      modality: m,
+      title: 'Goal event: your ${goal.label}',
+      isGoalEvent: true,
+      blocks: _wrap([StepBlock([SessionStep(StepKind.steady, est * 60, 3, 'goal effort')])]),
+      why: 'The day you have been training for. Start easy, settle into a steady effort, and finish strong. About $est min at your own pace.',
+    );
+    if (off == null) {
+      last.sessions[last.sessions.length - 1] = event;
+    } else {
+      last.sessions.add(event);
+    }
   }
 
   double _ladderLoad(List<int> steps) => steps.fold(0.0, (s, st) => s + _runWalkLoad(ladderStep(st)));
@@ -375,29 +448,48 @@ class _PlanGenerator {
   }
 
   // ── health goals ─────────────────────────────────────────────────────
-  bool _heavyEarly(int week) => (input.bodyKg ?? 0) >= PlanConfig.heavyBodyKg && week <= 4;
-  bool _restricted(int week) => q.screening.hasJointProblems || _heavyEarly(week);
-
-  /// Modalities for a health-goal session. Joint problems → low-impact machines (bike, elliptical)
-  /// when the user has them; heavy early weeks → no outdoor running.
-  List<CardioModality> _allowedModalities(int week) {
+  /// Machine-day modalities. Running modalities are kept for run-walk days when the user owns any
+  /// other machine. Joint problems → low-impact machines (bike, elliptical) when available, and no
+  /// stair machine for knees / ankles.
+  List<CardioModality> _machineModalities() {
     final avail = q.equipment.available;
     final s = q.screening;
     var list = [...avail];
+    if (list.any((m) => !m.isRunning)) list.removeWhere((m) => m.isRunning);
     if (s.joints.contains(JointProblem.knees) || s.joints.contains(JointProblem.ankles)) {
       list.removeWhere((m) => m == CardioModality.stairMachine);
     }
-    if (s.hasJointProblems && list.any((m) => m.lowImpact)) {
-      list = [for (final m in list) if (m.lowImpact) m];
-    } else if (_restricted(week)) {
-      list.removeWhere((m) => m == CardioModality.outdoorRun);
+    if (s.hasJointProblems) {
+      final low = [for (final m in avail) if (m.lowImpact) m];
+      if (low.isNotEmpty) list = low;
     }
     return list.isEmpty ? avail : list;
   }
 
-  CardioModality _nextModality(int week) {
-    final l = _allowedModalities(week);
+  CardioModality _nextMachine() {
+    final l = _machineModalities();
     return l[_rot++ % l.length];
+  }
+
+  CardioModality get _runModality => q.equipment.outdoor ? CardioModality.outdoorRun : CardioModality.treadmill;
+
+  /// Sprints: bike or stair machine first; runners sprint on a hill / treadmill.
+  CardioModality _sprintModality() {
+    final l = _machineModalities();
+    for (final m in [CardioModality.bike, CardioModality.stairMachine, CardioModality.elliptical, CardioModality.treadmill, CardioModality.outdoorRun]) {
+      if (l.contains(m)) return m;
+    }
+    return l.first;
+  }
+
+  /// Slot (0-based among non-long slots) for the week's hard session, avoiding forbidden weekdays for sprints.
+  int? _pickQSlot(int n, {required bool sprint}) {
+    final order = switch (n) { 2 => [0], 3 => [1, 0], 4 => [1, 2, 0], 5 => [1, 2, 3], _ => [2, 3, 1, 4] };
+    for (final i in order) {
+      if (sprint && input.noHardWeekdays.contains(weekdays[i])) continue;
+      return i;
+    }
+    return null;
   }
 
   CardioPlan _health() {
@@ -405,64 +497,124 @@ class _PlanGenerator {
     final total = input.weeks ?? PlanConfig.healthCycleWeeks;
     final n = weekdays.length;
     final target = goals.map((g) => PlanConfig.weeklyTargetMin[g]!).reduce(math.max);
-    final dPeak = math.min(60, (target / (n + 0.3)).round());
+    final stamina = goals.contains(HealthGoal.stamina);
+    final vo2 = goals.contains(HealthGoal.vo2Max);
+    final explosive = goals.contains(HealthGoal.explosiveness);
+    final dPeak = math.min(stamina ? 75 : 60, (target / (n + (stamina ? 0.6 : 0.3))).round());
     final band = PlanConfig.levelBand(input.level);
     final d0 = math.min(PlanConfig.startSteadyMin[band], dPeak);
-    final vo2 = goals.contains(HealthGoal.vo2Max);
+    final canRun = q.equipment.canRun && !q.screening.hasJointProblems;
+    final runDays = !canRun ? 0 : (n >= 4 ? 2 : 1);
+    var rw = q.runAbility == RunAbility.thirtyPlus ? 10 : input.level.clamp(1, 8);
+    // Quality kinds in rotation: the chosen goals decide what the one hard session a week is.
+    final kinds = <SessionType>[
+      if (vo2) SessionType.intervals,
+      if (explosive) SessionType.sprints,
+      if (stamina) SessionType.tempo,
+      if (!vo2 && !explosive && !stamina) SessionType.machineIntervals,
+    ];
 
     final phases = [
-      PlanPhase('Base', 1, math.min(4, total), 'Four weeks of consistent Zone 2: the aerobic foundation. No hard sessions yet.'),
-      if (total > 4) PlanPhase('Build', 5, math.min(8, total), vo2 ? 'Adds one interval session a week (Zone 4) to lift VO2 max, on top of steady Zone 2.' : 'Adds one push / ease session a week and grows your Zone 2 time.'),
-      if (total > 8) PlanPhase('Maintain', 9, total, 'Hold the load you built, keep the quality session, and let the gains settle. Then the cycle repeats.'),
+      PlanPhase('Base', 1, math.min(4, total), 'Four weeks of easy, consistent cardio: the foundation. No hard sessions yet.'),
+      if (total > 4)
+        PlanPhase('Build', 5, math.min(8, total), explosive
+            ? 'Short all-out sprints join the easy cardio now that your base is in place.'
+            : vo2
+                ? 'Adds one interval session a week to lift your fitness ceiling, on top of easy cardio.'
+                : stamina
+                    ? 'Longer easy sessions, plus a steady-effort session once a week.'
+                    : 'Adds one faster / slower session a week and grows your easy time.'),
+      if (total > 8) PlanPhase('Maintain', 9, total, 'Hold the load you built, keep the harder session, and let the gains settle. Then the cycle repeats.'),
     ];
     String phaseOf(int w) => w <= 4 ? 'Base' : w <= 8 ? 'Build' : 'Maintain';
 
     final weeks = <PlanWeek>[];
     double? ref;
     var d = d0;
-    var qi = 0;
+    var qCount = 0, intervalI = 0, tempoI = 0, sprintI = 0, pushI = 0, normalWeeks = 0;
     for (var w = 1; w <= total; w++) {
       final phase = phaseOf(w);
       final isEasy = w % PlanConfig.easyWeekEvery == 0;
-      final hardOk = w >= PlanConfig.healthHardUnlockWeek && !isEasy;
-      final budget = _allowed(ref);
+      final kind = kinds[qCount % kinds.length];
+      final unlocked = kind == SessionType.sprints
+          ? (input.baseReady || w >= PlanConfig.sprintUnlockWeek)
+          : w >= PlanConfig.healthHardUnlockWeek;
+      var withQ = unlocked && !isEasy;
+      final qSlot = withQ ? _pickQSlot(n, sprint: kind == SessionType.sprints) : null;
+      if (withQ && qSlot == null) withQ = false;
+      // Run-walk progression: one step every other normal week, or every normal week when adapting well.
+      if (!isEasy && w > 1) {
+        normalWeeks++;
+        if (_fast(w) || normalWeeks.isEven) rw = math.min(10, rw + 1);
+      }
+      final rwUse = isEasy ? math.max(1, rw - 1) : rw;
+      final budget = _allowed(ref, w);
       final upper = isEasy ? (ref ?? double.infinity) * 0.75 : budget;
       final rotSave = _rot;
-      List<PlannedSession> mk(int D, bool withQ) {
+      List<PlannedSession> mk(int D, bool q2, int rws) {
         _rot = rotSave;
-        return _healthWeek(w, phase, D, withQ, vo2, qi, isEasy);
+        return _healthWeek(
+          w, phase, D, q2 ? kind : null, q2 ? qSlot : null, rws, runDays, stamina, isEasy,
+          idx: switch (kind) { SessionType.intervals => intervalI, SessionType.sprints => sprintI, SessionType.tempo => tempoI, _ => pushI },
+        );
       }
 
       final dCap = phase == 'Maintain' ? d : math.max(d, dPeak);
-      final startQ = hardOk;
-      var withQ = startQ;
-      var D = d0;
+      var D = d0, rwFinal = rwUse;
       if (ref != null) {
         var found = false;
-        for (var attempt = 0; attempt < 2 && !found; attempt++) {
-          for (var c = isEasy ? d : dCap; c >= 10; c--) {
-            if (_load(mk(c, withQ)) <= upper) {
-              D = c;
-              found = true;
-              break;
+        outer:
+        for (var attempt = 0; attempt < 2; attempt++) {
+          for (var r = rwUse; r >= 1; r--) {
+            for (var c = isEasy ? d : dCap; c >= 10; c--) {
+              if (_load(mk(c, withQ, r)) <= upper) {
+                D = c;
+                rwFinal = r;
+                found = true;
+                break outer;
+              }
             }
           }
-          if (!found) withQ = false;
+          withQ = false;
         }
-        if (!found) D = 10;
+        if (!found) {
+          D = 10;
+          rwFinal = 1;
+        }
       }
-      final sessions = mk(D, withQ);
-      if (withQ) qi++;
+      final sessions = mk(D, withQ, rwFinal);
+      if (withQ) {
+        switch (kind) {
+          case SessionType.intervals:
+            intervalI++;
+          case SessionType.sprints:
+            sprintI++;
+          case SessionType.tempo:
+            tempoI++;
+          default:
+            pushI++;
+        }
+        qCount++;
+      } else if (!isEasy && w >= PlanConfig.healthHardUnlockWeek) {
+        qCount++; // keep the rotation moving when a hard slot could not be used
+      }
       if (!isEasy) {
         d = D;
         ref = _load(sessions);
+        rw = math.max(rw, rwFinal);
       }
       weeks.add(PlanWeek(
         index: w,
         phase: phase,
         isEasy: isEasy,
         sessions: sessions,
-        note: isEasy ? 'Easy week: about 30% less load.' : (w == PlanConfig.healthHardUnlockWeek ? 'First hard session: unlocked after four weeks of consistent Zone 2.' : null),
+        note: isEasy
+            ? 'Easy week: about 30% less load.'
+            : explosive && !withQ && kinds.length == 1 && !unlocked
+                ? 'Building your aerobic base. Sprints unlock after four weeks of easy cardio, or at Engine Flame.'
+                : (withQ && w == (input.baseReady ? 1 : PlanConfig.sprintUnlockWeek) && kind == SessionType.sprints
+                    ? 'First sprints: short, all-out, with long easy recoveries.'
+                    : (w == PlanConfig.healthHardUnlockWeek && withQ ? 'First harder session: unlocked after four weeks of easy cardio.' : null)),
       ));
     }
 
@@ -474,55 +626,88 @@ class _PlanGenerator {
       weeks: weeks,
       notes: [
         ..._notes(),
-        if ((input.bodyKg ?? 0) >= PlanConfig.heavyBodyKg) 'Your body weight means the first four weeks avoid running to protect your joints: bike, elliptical, stairs and incline walking build the same aerobic base.',
+        if (explosive)
+          input.baseReady
+              ? 'Explosiveness mostly comes from lifting and jumping. Your aerobic base is already there, so sprint work starts right away to support it.'
+              : 'Explosiveness mostly comes from lifting and jumping. This plan supports it with sprints, which unlock after an aerobic base exists (four weeks of easy cardio, or Engine Flame). Until then it builds that base.',
+        if (runDays > 0 && (input.bodyKg ?? 0) >= PlanConfig.heavyBodyKg)
+          'At your body weight the walk-run days start at the gentlest step; walk whenever your joints complain. The machine days carry most of the volume.',
         'This plan covers one ${PlanConfig.healthCycleWeeks}-week cycle (base → build → maintain). Continue and the next cycle is re-planned from how you did.',
       ],
       startLevel: input.level,
     );
   }
 
-  List<PlannedSession> _healthWeek(int w, String phase, int D, bool withQ, bool vo2, int qi, bool isEasy) {
+  List<PlannedSession> _healthWeek(int w, String phase, int D, SessionType? qKind, int? qSlot, int rw, int runDays, bool stamina, bool isEasy, {required int idx}) {
     final n = weekdays.length;
-    final longMin = math.min(PlanConfig.maxSessionMainMin, (D * 1.3).round());
+    final longFactor = stamina ? PlanConfig.staminaLongFactor : 1.3;
+    final longMin = math.min(stamina ? PlanConfig.staminaMaxMainMin : PlanConfig.maxSessionMainMin, (D * longFactor).round());
     final slots = <String>[
-      ...switch (n) {
-        2 => [withQ ? 'q' : 'steady'],
-        3 => ['steady', withQ ? 'q' : 'steady'],
-        4 => ['steady', withQ ? 'q' : 'steady', 'steady'],
-        5 => ['steady', withQ ? 'q' : 'steady', 'steady', 'steady'],
-        _ => ['recovery', 'steady', withQ ? 'q' : 'steady', 'steady', 'steady'],
-      },
+      for (var i = 0; i < n - 1; i++) (n >= 6 && i == 0) ? 'recovery' : 'steady',
       'long',
     ];
-    final out = <PlannedSession>[];
+    if (qKind != null && qSlot != null) slots[qSlot] = 'q';
+    var assigned = 0;
+    for (final i in [0, 2, 4]) {
+      if (assigned < runDays && i < n - 1 && slots[i] == 'steady') {
+        slots[i] = 'run';
+        assigned++;
+      }
+    }
     final walkJog = q.runAbility.index < RunAbility.fiveTo15.index;
+    final out = <PlannedSession>[];
     for (var i = 0; i < slots.length; i++) {
       final s = slots[i];
-      final m = _nextModality(w);
-      final running = m.isRunning;
-      final SessionType steadyType = running ? SessionType.easy : SessionType.steadyMachine;
-      final title = !running ? null : (_restricted(w) ? 'Zone 2 incline walk' : (walkJog ? 'Zone 2 walk / jog' : null));
-      final where = m.label.toLowerCase();
-      final phaseWhy = phase == 'Base' ? 'Base phase: consistent Zone 2 is what builds the aerobic engine.' : phase == 'Build' ? 'Build phase: more Zone 2 time on top of the quality session.' : 'Maintain phase: holding the load you built.';
-      final lowImpact = q.screening.hasJointProblems || (input.bodyKg ?? 0) >= PlanConfig.heavyBodyKg && w <= 4
-          ? ' ${m.label} is low impact, kind to your joints.'
-          : '';
+      final phaseWhy = phase == 'Base' ? 'Easy, consistent cardio is what builds your aerobic engine.' : phase == 'Build' ? 'More easy time on top of your harder session.' : 'Holding the load you built.';
       switch (s) {
+        case 'run':
+          if (rw >= readyLadderStep) {
+            final m = _runModality;
+            out.add(_session(w, i, SessionType.easy, m, _steady(D), 'An easy run of $D min keeps your running fitness growing. $phaseWhy', title: walkJog ? 'Zone 2 walk / jog' : null));
+          } else {
+            out.add(_session(w, i, SessionType.runWalk, _runModality, _runWalk(ladderStep(rw)), _ladderWhy(w, phase, rw, false, isEasy), ladder: rw));
+          }
         case 'long':
-          out.add(_session(w, i, SessionType.longEasy, m, _steady(longMin), 'Longest session of the week: $longMin min in Zone 2 on the $where. $phaseWhy$lowImpact', title: title == null ? null : 'Long $title'));
+          final m = _nextMachine();
+          final title = m.isRunning && walkJog ? 'Long Zone 2 walk / jog' : null;
+          out.add(_session(w, i, SessionType.longEasy, m, _steady(longMin), 'Your longest session of the week: $longMin min at an easy effort on the ${m.label.toLowerCase()}. $phaseWhy${stamina ? ' Stamina comes from time on your feet.' : ''}', title: title));
         case 'recovery':
-          out.add(_session(w, i, SessionType.recovery, m, _steady(20, zone: 1, label: 'very easy'), 'Recovery (Zone 1): 20 easy minutes that add almost no fatigue and keep your streak and habit going.'));
+          out.add(_session(w, i, SessionType.recovery, _nextMachine(), _steady(20, zone: 1, label: 'very easy'), 'A very easy 20 minutes adds almost no fatigue and keeps the habit going.'));
         case 'q':
-          final t = vo2 ? SessionType.intervals : SessionType.machineIntervals;
-          out.add(_session(w, i, t, m, _quality(t, qi),
-              vo2
-                  ? 'Intervals (Zone 4): short hard efforts with easy recovery are the strongest known way to raise VO2 max. Unlocked after four weeks of Zone 2.'
-                  : 'Push / ease: alternating a Zone 3 push with an easy ease. It teaches your body to recover while moving. Unlocked after four weeks of Zone 2.'));
+          out.add(_hardSession(w, i, qKind!, idx));
         default:
-          out.add(_session(w, i, steadyType, m, _steady(D), 'Steady Zone 2 for $D min on the $where. $phaseWhy$lowImpact', title: title));
+          final m = _nextMachine();
+          final running = m.isRunning;
+          out.add(_session(w, i, running ? SessionType.easy : SessionType.steadyMachine, m, _steady(D),
+              'Steady easy cardio for $D min on the ${m.label.toLowerCase()}. $phaseWhy', title: running && walkJog ? 'Zone 2 walk / jog' : null));
       }
     }
     return out;
+  }
+
+  PlannedSession _hardSession(int w, int slot, SessionType kind, int idx) {
+    switch (kind) {
+      case SessionType.sprints:
+        final (reps, sec, rest) = PlanConfig.sprintLadder[math.min(idx, PlanConfig.sprintLadder.length - 1)];
+        final m = _sprintModality();
+        final prev = idx == 0 ? null : PlanConfig.sprintLadder[math.min(idx - 1, PlanConfig.sprintLadder.length - 1)];
+        final lever = prev == null ? 'First sprint session.' : reps != prev.$1 ? 'One more sprint than last time.' : sec != prev.$2 ? 'Each sprint is a little longer.' : rest != prev.$3 ? 'A little less rest.' : 'Same as last time: own it.';
+        return _session(w, slot, SessionType.sprints, m, [
+          const StepBlock([_wu]),
+          StepBlock([
+            SessionStep(StepKind.work, sec, 5, 'all-out sprint', byEffort: true),
+            SessionStep(StepKind.recovery, rest, 1, 'easy spin, full recovery', byEffort: true, gateZone: 2),
+          ], reps: reps),
+          const StepBlock([_cd]),
+        ], 'Short, all-out sprints build the power your lifting and jumping rely on. $lever $reps × $sec s with ${rest ~/ 60 == rest / 60 ? '${rest ~/ 60}' : (rest / 60).toStringAsFixed(1)} min rest: go all-out, then recover fully before the next one.');
+      case SessionType.intervals:
+        return _session(w, slot, kind, _nextMachine(), _quality(kind, idx), 'Short hard efforts with easy recovery are the strongest known way to raise your fitness ceiling (VO2 max). Unlocked after four weeks of easy cardio.');
+      case SessionType.tempo:
+        return _session(w, slot, kind, _nextMachine(), _quality(kind, idx), 'Steady, comfortably hard blocks teach your body to hold a stronger effort for longer. Unlocked after four weeks of easy cardio.');
+      default:
+        return _session(w, slot, SessionType.machineIntervals, _nextMachine(), _quality(SessionType.machineIntervals, idx),
+            'Alternating faster and slower minutes teaches your body to recover while moving. Unlocked after four weeks of easy cardio.');
+    }
   }
 }
 
@@ -532,24 +717,33 @@ extension on PlanPhase {
 
 final _readyMemo = <String, int>{};
 
-/// Weeks until the user runs 20+ minutes continuously (ladder step 9), under the weekly load rule.
-/// Simulated with the generator itself so the feasibility check and the plans always agree.
-int weeksUntilReady(int level, RunAbility run, int sessionsPerWeek) {
-  if (run == RunAbility.thirtyPlus || level >= readyLadderStep) return 0;
-  return _readyMemo.putIfAbsent('$level-$sessionsPerWeek', () {
+/// Weeks until the user reaches ladder step [target], under the weekly load rule. Simulated with
+/// the generator itself so the feasibility check and the plans always agree. [fast] = the user
+/// adapts well every week (see [PlanInput.fastWeeks]).
+int weeksUntilStep(int target, int level, RunAbility run, int sessionsPerWeek, {bool fast = false}) {
+  final start = run == RunAbility.thirtyPlus ? 10 : level;
+  if (start >= target) return 0;
+  return _readyMemo.putIfAbsent('$target-$level-$sessionsPerWeek-$fast', () {
     final plan = generatePlan(PlanInput(
       questionnaire: Questionnaire(raceGoal: RaceGoal.r5k, runAbility: run, sessionsPerWeek: sessionsPerWeek),
       level: level,
       start: DateTime(2026, 1, 5),
       weeks: 80,
+      allFast: fast,
     ));
     for (final w in plan.weeks) {
-      if (w.sessions.any((s) => (s.ladderStep ?? 0) >= readyLadderStep)) return w.index;
+      if (w.sessions.any((s) => (s.ladderStep ?? 0) >= target)) return w.index;
     }
     return 80;
   });
 }
 
-/// Minimum plan length for [goal]: weeks to continuous running + the goal's build weeks.
-int minWeeksFor(RaceGoal goal, int level, RunAbility run, int sessionsPerWeek) =>
-    weeksUntilReady(level, run, sessionsPerWeek) + PlanConfig.buildWeeksAfterReady[goal]!;
+/// Minimum plan length for [goal]; [fast] = the best case where every week goes well.
+int minWeeksFor(RaceGoal goal, int level, RunAbility run, int sessionsPerWeek, {bool fast = false}) =>
+    weeksUntilStep(PlanConfig.goalReadyStep[goal]!, level, run, sessionsPerWeek, fast: fast) + PlanConfig.buildWeeksAfterReady[goal]!;
+
+/// "About lo–hi weeks, depending on how you adapt."
+({int lo, int hi}) planLengthRange(RaceGoal goal, int level, RunAbility run, int sessionsPerWeek) => (
+      lo: minWeeksFor(goal, level, run, sessionsPerWeek, fast: true),
+      hi: minWeeksFor(goal, level, run, sessionsPerWeek),
+    );

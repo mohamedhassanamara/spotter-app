@@ -13,69 +13,69 @@ Aerobic base + Weight-loss support · 12 weeks
 Starting level 1 · starts Mon 11/9
 
 Phase outline
-  Base (weeks 1–4): Four weeks of consistent Zone 2: the aerobic foundation. No hard sessions yet.
-  Build (weeks 5–8): Adds one push / ease session a week and grows your Zone 2 time.
-  Maintain (weeks 9–12): Hold the load you built, keep the quality session, and let the gains settle. Then the cycle repeats.
+  Base (weeks 1–4): Four weeks of easy, consistent cardio: the foundation. No hard sessions yet.
+  Build (weeks 5–8): Adds one faster / slower session a week and grows your easy time.
+  Maintain (weeks 9–12): Hold the load you built, keep the harder session, and let the gains settle. Then the cycle repeats.
 
 Weekly load (load = Σ minutes in zone × zone weight):
-  W 1 Base           load 130 · 80 min · 3 sessions
-  W 2 Base           load 142 · 86 min · 3 sessions
-  W 3 Base           load 156 · 93 min · 3 sessions
-  W 4 Base     easy  load 116 · 73 min · 3 sessions
-  W 5 Build          load 168 · 99 min · 3 sessions
-  W 6 Build          load 180 · 105 min · 3 sessions
-  W 7 Build          load 198 · 112 min · 3 sessions
-  W 8 Build    easy  load 148 · 89 min · 3 sessions
-  W 9 Maintain       load 209 · 117 min · 3 sessions
-  W10 Maintain       load 210 · 116 min · 3 sessions
-  W11 Maintain       load 224 · 122 min · 3 sessions
-  W12 Maintain easy  load 168 · 99 min · 3 sessions
+  W 1 Base           load 120 · 81 min · 3 sessions
+  W 2 Base           load 132 · 87 min · 3 sessions
+  W 3 Base           load 144 · 95 min · 3 sessions
+  W 4 Base     easy  load 106 · 74 min · 3 sessions
+  W 5 Build          load 156 · 101 min · 3 sessions
+  W 6 Build          load 168 · 105 min · 3 sessions
+  W 7 Build          load 182 · 110 min · 3 sessions
+  W 8 Build    easy  load 136 · 91 min · 3 sessions
+  W 9 Maintain       load 197 · 116 min · 3 sessions
+  W10 Maintain       load 198 · 115 min · 3 sessions
+  W11 Maintain       load 216 · 122 min · 3 sessions
+  W12 Maintain easy  load 162 · 101 min · 3 sessions
 
 NOTE: Every session has a 5 min easy warm-up and a 5 min cool-down. Intensity is heart-rate zones × time, so a session means the same on every machine.
-NOTE: Your body weight means the first four weeks avoid running to protect your joints: bike, elliptical, stairs and incline walking build the same aerobic base.
+NOTE: At your body weight the walk-run days start at the gentlest step; walk whenever your joints complain. The machine days carry most of the volume.
 NOTE: This plan covers one 12-week cycle (base → build → maintain). Continue and the next cycle is re-planned from how you did.
 
-Week 1 · Base · load 130 · 80 min
-  Mon 11/9 · Zone 2 incline walk · Treadmill · 25 min · load 40
-      5 min easy warm-up Z1 · 15 min steady Z2 · 5 min easy cool-down Z1
-      why: Steady Zone 2 for 15 min on the treadmill. Base phase: consistent Zone 2 is what builds the aerobic engine. Treadmill is low impact, kind to your joints.
+Week 1 · Base · load 120 · 81 min
+  Mon 11/9 · Run-walk · Outdoor run · 26 min · load 30
+      5 min easy warm-up Z1 · 8 × (30 s run Z2 / 1.5 min walk Z1) · 5 min easy cool-down Z1
+      why: Run-walk step 1 (30 s run / 90 s walk × 8): 4 min of running. Repeating a step builds the habit before it gets longer. Run segments target Zone 2 (Zone 3 is tolerated at this stage); if your heart rate goes above the target, walk until it drops back.
   Wed 11/11 · Steady Zone 2 · Indoor bike · 25 min · load 40
       5 min easy warm-up Z1 · 15 min steady Z2 · 5 min easy cool-down Z1
-      why: Steady Zone 2 for 15 min on the indoor bike. Base phase: consistent Zone 2 is what builds the aerobic engine. Indoor bike is low impact, kind to your joints.
+      why: Steady easy cardio for 15 min on the indoor bike. Easy, consistent cardio is what builds your aerobic engine.
   Fri 11/13 · Long easy · Stair machine · 30 min · load 50
       5 min easy warm-up Z1 · 20 min steady Z2 · 5 min easy cool-down Z1
-      why: Longest session of the week: 20 min in Zone 2 on the stair machine. Base phase: consistent Zone 2 is what builds the aerobic engine. Stair machine is low impact, kind to your joints.
-Week 2 · Base · load 142 · 86 min
-  Mon 11/16 · Steady Zone 2 · Elliptical · 27 min · load 44
-      5 min easy warm-up Z1 · 17 min steady Z2 · 5 min easy cool-down Z1
-      why: Steady Zone 2 for 17 min on the elliptical. Base phase: consistent Zone 2 is what builds the aerobic engine. Elliptical is low impact, kind to your joints.
-  Wed 11/18 · Zone 2 incline walk · Treadmill · 27 min · load 44
-      5 min easy warm-up Z1 · 17 min steady Z2 · 5 min easy cool-down Z1
-      why: Steady Zone 2 for 17 min on the treadmill. Base phase: consistent Zone 2 is what builds the aerobic engine. Treadmill is low impact, kind to your joints.
-  Fri 11/20 · Long easy · Indoor bike · 32 min · load 54
-      5 min easy warm-up Z1 · 22 min steady Z2 · 5 min easy cool-down Z1
-      why: Longest session of the week: 22 min in Zone 2 on the indoor bike. Base phase: consistent Zone 2 is what builds the aerobic engine. Indoor bike is low impact, kind to your joints.
-Week 3 · Base · load 156 · 93 min
-  Mon 11/23 · Steady Zone 2 · Stair machine · 29 min · load 48
-      5 min easy warm-up Z1 · 19 min steady Z2 · 5 min easy cool-down Z1
-      why: Steady Zone 2 for 19 min on the stair machine. Base phase: consistent Zone 2 is what builds the aerobic engine. Stair machine is low impact, kind to your joints.
-  Wed 11/25 · Steady Zone 2 · Elliptical · 29 min · load 48
-      5 min easy warm-up Z1 · 19 min steady Z2 · 5 min easy cool-down Z1
-      why: Steady Zone 2 for 19 min on the elliptical. Base phase: consistent Zone 2 is what builds the aerobic engine. Elliptical is low impact, kind to your joints.
-  Fri 11/27 · Long Zone 2 incline walk · Treadmill · 35 min · load 60
-      5 min easy warm-up Z1 · 25 min steady Z2 · 5 min easy cool-down Z1
-      why: Longest session of the week: 25 min in Zone 2 on the treadmill. Base phase: consistent Zone 2 is what builds the aerobic engine. Treadmill is low impact, kind to your joints.
-Week 4 · Base · EASY WEEK · load 116 · 73 min
+      why: Your longest session of the week: 20 min at an easy effort on the stair machine. Easy, consistent cardio is what builds your aerobic engine.
+Week 2 · Base · load 132 · 87 min
+  Mon 11/16 · Run-walk · Outdoor run · 26 min · load 30
+      5 min easy warm-up Z1 · 8 × (30 s run Z2 / 1.5 min walk Z1) · 5 min easy cool-down Z1
+      why: Run-walk step 1 (30 s run / 90 s walk × 8): 4 min of running. Repeating a step builds the habit before it gets longer. Run segments target Zone 2 (Zone 3 is tolerated at this stage); if your heart rate goes above the target, walk until it drops back.
+  Wed 11/18 · Steady Zone 2 · Elliptical · 28 min · load 46
+      5 min easy warm-up Z1 · 18 min steady Z2 · 5 min easy cool-down Z1
+      why: Steady easy cardio for 18 min on the elliptical. Easy, consistent cardio is what builds your aerobic engine.
+  Fri 11/20 · Long easy · Indoor bike · 33 min · load 56
+      5 min easy warm-up Z1 · 23 min steady Z2 · 5 min easy cool-down Z1
+      why: Your longest session of the week: 23 min at an easy effort on the indoor bike. Easy, consistent cardio is what builds your aerobic engine.
+Week 3 · Base · load 144 · 95 min
+  Mon 11/23 · Run-walk · Outdoor run · 34 min · load 42
+      5 min easy warm-up Z1 · 8 × (1 min run Z2 / 2 min walk Z1) · 5 min easy cool-down Z1
+      why: Run-walk step 2 (1 min run / 2 min walk × 8): 8 min of running. Repeating a step builds the habit before it gets longer. Run segments target Zone 2 (Zone 3 is tolerated at this stage); if your heart rate goes above the target, walk until it drops back.
+  Wed 11/25 · Steady Zone 2 · Stair machine · 28 min · load 46
+      5 min easy warm-up Z1 · 18 min steady Z2 · 5 min easy cool-down Z1
+      why: Steady easy cardio for 18 min on the stair machine. Easy, consistent cardio is what builds your aerobic engine.
+  Fri 11/27 · Long easy · Elliptical · 33 min · load 56
+      5 min easy warm-up Z1 · 23 min steady Z2 · 5 min easy cool-down Z1
+      why: Your longest session of the week: 23 min at an easy effort on the elliptical. Easy, consistent cardio is what builds your aerobic engine.
+Week 4 · Base · EASY WEEK · load 106 · 74 min
   note: Easy week: about 30% less load.
-  Mon 11/30 · Steady Zone 2 · Indoor bike · 23 min · load 36
-      5 min easy warm-up Z1 · 13 min steady Z2 · 5 min easy cool-down Z1
-      why: Steady Zone 2 for 13 min on the indoor bike. Base phase: consistent Zone 2 is what builds the aerobic engine. Indoor bike is low impact, kind to your joints.
-  Wed 12/2 · Steady Zone 2 · Stair machine · 23 min · load 36
-      5 min easy warm-up Z1 · 13 min steady Z2 · 5 min easy cool-down Z1
-      why: Steady Zone 2 for 13 min on the stair machine. Base phase: consistent Zone 2 is what builds the aerobic engine. Stair machine is low impact, kind to your joints.
-  Fri 12/4 · Long easy · Elliptical · 27 min · load 44
-      5 min easy warm-up Z1 · 17 min steady Z2 · 5 min easy cool-down Z1
-      why: Longest session of the week: 17 min in Zone 2 on the elliptical. Base phase: consistent Zone 2 is what builds the aerobic engine. Elliptical is low impact, kind to your joints.
+  Mon 11/30 · Run-walk · Outdoor run · 26 min · load 30
+      5 min easy warm-up Z1 · 8 × (30 s run Z2 / 1.5 min walk Z1) · 5 min easy cool-down Z1
+      why: Easy week: dropping to run-walk step 1 (30 s run / 90 s walk × 8) so your body can absorb the last weeks. Run segments target Zone 2 (Zone 3 is tolerated at this stage); if your heart rate goes above the target, walk until it drops back.
+  Wed 12/2 · Steady Zone 2 · Indoor bike · 22 min · load 34
+      5 min easy warm-up Z1 · 12 min steady Z2 · 5 min easy cool-down Z1
+      why: Steady easy cardio for 12 min on the indoor bike. Easy, consistent cardio is what builds your aerobic engine.
+  Fri 12/4 · Long easy · Stair machine · 26 min · load 42
+      5 min easy warm-up Z1 · 16 min steady Z2 · 5 min easy cool-down Z1
+      why: Your longest session of the week: 16 min at an easy effort on the stair machine. Easy, consistent cardio is what builds your aerobic engine.
 
 ==============================================================================
 PERSONA: 2. Same person, 5K goal, no date
@@ -87,16 +87,17 @@ Starting level 1 (1/26 points, cap 2):
    VO2 max: 0/4 (8th percentile)
    Resting heart rate: 0/3 (78 bpm)
    Last 8 weeks of cardio: 0/4 (0 min/week)
-Feasibility: No date set: the plan takes 21 weeks from your level.
+Feasibility: No date set: from your level the plan takes about 12–17 weeks, depending on how you adapt.
+Plan length: about 12–17 weeks, depending on how you adapt.
 
-5K plan · 21 weeks
+5K plan · 17 weeks
 Starting level 1 · starts Mon 11/9
 
 Phase outline
-  Base (weeks 1–7): Build easy Zone 2 running time and the run-walk habit. No hard sessions until you can run 20–30 minutes continuously.
-  Build (weeks 8–18): Longer long runs and the first quality session each week (tempo, intervals) once you are ready for them.
-  Peak (weeks 19–20): Your biggest weeks: the longest long run and sharpest quality sessions.
-  Taper (weeks 21–21): Load drops while intensity stays, so you arrive fresh for your 5K.
+  Base (weeks 1–6): Build easy Zone 2 running time and the run-walk habit. No hard sessions until you can run 20–30 minutes continuously.
+  Build (weeks 7–14): Longer long runs and the first quality session each week (tempo, intervals) once you are ready for them.
+  Peak (weeks 15–16): Your biggest weeks: the longest long run and sharpest quality sessions.
+  Taper (weeks 17–17): Load drops while intensity stays, so you arrive fresh for your 5K.
 
 Weekly load (load = Σ minutes in zone × zone weight):
   W 1 Base           load  90 · 78 min · 3 sessions
@@ -105,7 +106,7 @@ Weekly load (load = Σ minutes in zone × zone weight):
   W 4 Base     easy  load  90 · 78 min · 3 sessions
   W 5 Base           load 126 · 102 min · 3 sessions
   W 6 Base           load 138 · 102 min · 3 sessions
-  W 7 Base           load 150 · 105 min · 3 sessions
+  W 7 Build          load 150 · 105 min · 3 sessions
   W 8 Build    easy  load  90 · 78 min · 3 sessions
   W 9 Build          load 158 · 108 min · 3 sessions
   W10 Build          load 166 · 111 min · 3 sessions
@@ -113,13 +114,9 @@ Weekly load (load = Σ minutes in zone × zone weight):
   W12 Build    easy  load 126 · 102 min · 3 sessions
   W13 Build          load 192 · 120 min · 3 sessions
   W14 Build          load 210 · 126 min · 3 sessions
-  W15 Build          load 216 · 126 min · 3 sessions
-  W16 Build    easy  load 150 · 105 min · 3 sessions
-  W17 Build          load 150 · 90 min · 3 sessions
-  W18 Build          load 164 · 94 min · 3 sessions
-  W19 Peak           load 178 · 100 min · 3 sessions
-  W20 Peak     easy  load 132 · 81 min · 3 sessions
-  W21 Taper          load 128 · 79 min · 3 sessions
+  W15 Peak           load 216 · 126 min · 3 sessions
+  W16 Peak     easy  load 150 · 105 min · 3 sessions
+  W17 Taper          load 126 · 147 min · 4 sessions
 
 NOTE: Every session has a 5 min easy warm-up and a 5 min cool-down. Intensity is heart-rate zones × time, so a session means the same on every machine.
 NOTE: At your body weight run-walk is hard on the joints: stay on the gentlest step that keeps you in Zone 2, walk whenever your shins or knees complain, and consider the lower-impact health plan first (it builds the same aerobic base).
@@ -176,7 +173,8 @@ Starting level 8 (22/26 points, cap 10):
    VO2 max: 3/4 (65th percentile)
    Resting heart rate: 2/3 (58 bpm)
    Last 8 weeks of cardio: 2/4 (150 min/week)
-Feasibility: 10 weeks is enough: your level needs at least 8 for the 10K.
+Feasibility: 10 weeks is enough: your level needs about 8–8 for the 10K.
+Plan length: about 8–8 weeks, depending on how you adapt.
 
 10K plan · 10 weeks
 Starting level 8 · starts Mon 11/9
@@ -197,7 +195,7 @@ Weekly load (load = Σ minutes in zone × zone weight):
   W 7 Build          load 250 · 135 min · 3 sessions
   W 8 Peak     easy  load 184 · 107 min · 3 sessions
   W 9 Peak           load 272 · 146 min · 3 sessions
-  W10 Taper          load 162 · 96 min · 3 sessions
+  W10 Taper          load 162 · 176 min · 4 sessions
 
 NOTE: Every session has a 5 min easy warm-up and a 5 min cool-down. Intensity is heart-rate zones × time, so a session means the same on every machine.
 
@@ -258,9 +256,9 @@ Improve VO2 max · 12 weeks
 Starting level 3 · starts Mon 11/9
 
 Phase outline
-  Base (weeks 1–4): Four weeks of consistent Zone 2: the aerobic foundation. No hard sessions yet.
-  Build (weeks 5–8): Adds one interval session a week (Zone 4) to lift VO2 max, on top of steady Zone 2.
-  Maintain (weeks 9–12): Hold the load you built, keep the quality session, and let the gains settle. Then the cycle repeats.
+  Base (weeks 1–4): Four weeks of easy, consistent cardio: the foundation. No hard sessions yet.
+  Build (weeks 5–8): Adds one interval session a week to lift your fitness ceiling, on top of easy cardio.
+  Maintain (weeks 9–12): Hold the load you built, keep the harder session, and let the gains settle. Then the cycle repeats.
 
 Weekly load (load = Σ minutes in zone × zone weight):
   W 1 Base           load 162 · 96 min · 3 sessions
@@ -283,42 +281,204 @@ NOTE: This plan covers one 12-week cycle (base → build → maintain). Continue
 Week 1 · Base · load 162 · 96 min
   Mon 11/9 · Steady Zone 2 · Indoor bike · 30 min · load 50
       5 min easy warm-up Z1 · 20 min steady Z2 · 5 min easy cool-down Z1
-      why: Steady Zone 2 for 20 min on the indoor bike. Base phase: consistent Zone 2 is what builds the aerobic engine. Indoor bike is low impact, kind to your joints.
+      why: Steady easy cardio for 20 min on the indoor bike. Easy, consistent cardio is what builds your aerobic engine.
   Wed 11/11 · Steady Zone 2 · Elliptical · 30 min · load 50
       5 min easy warm-up Z1 · 20 min steady Z2 · 5 min easy cool-down Z1
-      why: Steady Zone 2 for 20 min on the elliptical. Base phase: consistent Zone 2 is what builds the aerobic engine. Elliptical is low impact, kind to your joints.
+      why: Steady easy cardio for 20 min on the elliptical. Easy, consistent cardio is what builds your aerobic engine.
   Fri 11/13 · Long easy · Indoor bike · 36 min · load 62
       5 min easy warm-up Z1 · 26 min steady Z2 · 5 min easy cool-down Z1
-      why: Longest session of the week: 26 min in Zone 2 on the indoor bike. Base phase: consistent Zone 2 is what builds the aerobic engine. Indoor bike is low impact, kind to your joints.
+      why: Your longest session of the week: 26 min at an easy effort on the indoor bike. Easy, consistent cardio is what builds your aerobic engine.
 Week 2 · Base · load 176 · 103 min
   Mon 11/16 · Steady Zone 2 · Elliptical · 32 min · load 54
       5 min easy warm-up Z1 · 22 min steady Z2 · 5 min easy cool-down Z1
-      why: Steady Zone 2 for 22 min on the elliptical. Base phase: consistent Zone 2 is what builds the aerobic engine. Elliptical is low impact, kind to your joints.
+      why: Steady easy cardio for 22 min on the elliptical. Easy, consistent cardio is what builds your aerobic engine.
   Wed 11/18 · Steady Zone 2 · Indoor bike · 32 min · load 54
       5 min easy warm-up Z1 · 22 min steady Z2 · 5 min easy cool-down Z1
-      why: Steady Zone 2 for 22 min on the indoor bike. Base phase: consistent Zone 2 is what builds the aerobic engine. Indoor bike is low impact, kind to your joints.
+      why: Steady easy cardio for 22 min on the indoor bike. Easy, consistent cardio is what builds your aerobic engine.
   Fri 11/20 · Long easy · Elliptical · 39 min · load 68
       5 min easy warm-up Z1 · 29 min steady Z2 · 5 min easy cool-down Z1
-      why: Longest session of the week: 29 min in Zone 2 on the elliptical. Base phase: consistent Zone 2 is what builds the aerobic engine. Elliptical is low impact, kind to your joints.
+      why: Your longest session of the week: 29 min at an easy effort on the elliptical. Easy, consistent cardio is what builds your aerobic engine.
 Week 3 · Base · load 188 · 109 min
   Mon 11/23 · Steady Zone 2 · Indoor bike · 34 min · load 58
       5 min easy warm-up Z1 · 24 min steady Z2 · 5 min easy cool-down Z1
-      why: Steady Zone 2 for 24 min on the indoor bike. Base phase: consistent Zone 2 is what builds the aerobic engine. Indoor bike is low impact, kind to your joints.
+      why: Steady easy cardio for 24 min on the indoor bike. Easy, consistent cardio is what builds your aerobic engine.
   Wed 11/25 · Steady Zone 2 · Elliptical · 34 min · load 58
       5 min easy warm-up Z1 · 24 min steady Z2 · 5 min easy cool-down Z1
-      why: Steady Zone 2 for 24 min on the elliptical. Base phase: consistent Zone 2 is what builds the aerobic engine. Elliptical is low impact, kind to your joints.
+      why: Steady easy cardio for 24 min on the elliptical. Easy, consistent cardio is what builds your aerobic engine.
   Fri 11/27 · Long easy · Indoor bike · 41 min · load 72
       5 min easy warm-up Z1 · 31 min steady Z2 · 5 min easy cool-down Z1
-      why: Longest session of the week: 31 min in Zone 2 on the indoor bike. Base phase: consistent Zone 2 is what builds the aerobic engine. Indoor bike is low impact, kind to your joints.
+      why: Your longest session of the week: 31 min at an easy effort on the indoor bike. Easy, consistent cardio is what builds your aerobic engine.
 Week 4 · Base · EASY WEEK · load 136 · 83 min
   note: Easy week: about 30% less load.
   Mon 11/30 · Steady Zone 2 · Elliptical · 26 min · load 42
       5 min easy warm-up Z1 · 16 min steady Z2 · 5 min easy cool-down Z1
-      why: Steady Zone 2 for 16 min on the elliptical. Base phase: consistent Zone 2 is what builds the aerobic engine. Elliptical is low impact, kind to your joints.
+      why: Steady easy cardio for 16 min on the elliptical. Easy, consistent cardio is what builds your aerobic engine.
   Wed 12/2 · Steady Zone 2 · Indoor bike · 26 min · load 42
       5 min easy warm-up Z1 · 16 min steady Z2 · 5 min easy cool-down Z1
-      why: Steady Zone 2 for 16 min on the indoor bike. Base phase: consistent Zone 2 is what builds the aerobic engine. Indoor bike is low impact, kind to your joints.
+      why: Steady easy cardio for 16 min on the indoor bike. Easy, consistent cardio is what builds your aerobic engine.
   Fri 12/4 · Long easy · Elliptical · 31 min · load 52
       5 min easy warm-up Z1 · 21 min steady Z2 · 5 min easy cool-down Z1
-      why: Longest session of the week: 21 min in Zone 2 on the elliptical. Base phase: consistent Zone 2 is what builds the aerobic engine. Elliptical is low impact, kind to your joints.
+      why: Your longest session of the week: 21 min at an easy effort on the elliptical. Easy, consistent cardio is what builds your aerobic engine.
+
+==============================================================================
+PERSONA: 5. Persona 1 · increase stamina
+As persona 1 with the goal "Increase stamina".
+Starting level 1 (1/26 points, cap 2):
+   Continuous running: 0/10 (Can’t run yet)
+   Time since regular cardio: 0/3 (6+ months ago, or never)
+   Smoking: 1/2 (Quit recently)
+   VO2 max: 0/4 (8th percentile)
+   Resting heart rate: 0/3 (78 bpm)
+   Last 8 weeks of cardio: 0/4 (0 min/week)
+
+Increase stamina · 12 weeks
+Starting level 1 · starts Mon 11/9
+
+Phase outline
+  Base (weeks 1–4): Four weeks of easy, consistent cardio: the foundation. No hard sessions yet.
+  Build (weeks 5–8): Longer easy sessions, plus a steady-effort session once a week.
+  Maintain (weeks 9–12): Hold the load you built, keep the harder session, and let the gains settle. Then the cycle repeats.
+
+Weekly load (load = Σ minutes in zone × zone weight):
+  W 1 Base           load 140 · 91 min · 3 sessions
+  W 2 Base           load 152 · 97 min · 3 sessions
+  W 3 Base           load 164 · 105 min · 3 sessions
+  W 4 Base     easy  load 122 · 82 min · 3 sessions
+  W 5 Build          load 180 · 110 min · 3 sessions
+  W 6 Build          load 196 · 114 min · 3 sessions
+  W 7 Build          load 215 · 121 min · 3 sessions
+  W 8 Build    easy  load 158 · 102 min · 3 sessions
+  W 9 Maintain       load 216 · 119 min · 3 sessions
+  W10 Maintain       load 198 · 109 min · 3 sessions
+  W11 Maintain       load 217 · 115 min · 3 sessions
+  W12 Maintain easy  load 160 · 100 min · 3 sessions
+
+NOTE: Every session has a 5 min easy warm-up and a 5 min cool-down. Intensity is heart-rate zones × time, so a session means the same on every machine.
+NOTE: At your body weight the walk-run days start at the gentlest step; walk whenever your joints complain. The machine days carry most of the volume.
+NOTE: This plan covers one 12-week cycle (base → build → maintain). Continue and the next cycle is re-planned from how you did.
+
+Week 1 · Base · load 140 · 91 min
+  Mon 11/9 · Run-walk · Outdoor run · 26 min · load 30
+      5 min easy warm-up Z1 · 8 × (30 s run Z2 / 1.5 min walk Z1) · 5 min easy cool-down Z1
+      why: Run-walk step 1 (30 s run / 90 s walk × 8): 4 min of running. Repeating a step builds the habit before it gets longer. Run segments target Zone 2 (Zone 3 is tolerated at this stage); if your heart rate goes above the target, walk until it drops back.
+  Wed 11/11 · Steady Zone 2 · Indoor bike · 25 min · load 40
+      5 min easy warm-up Z1 · 15 min steady Z2 · 5 min easy cool-down Z1
+      why: Steady easy cardio for 15 min on the indoor bike. Easy, consistent cardio is what builds your aerobic engine.
+  Fri 11/13 · Long easy · Stair machine · 40 min · load 70
+      5 min easy warm-up Z1 · 30 min steady Z2 · 5 min easy cool-down Z1
+      why: Your longest session of the week: 30 min at an easy effort on the stair machine. Easy, consistent cardio is what builds your aerobic engine. Stamina comes from time on your feet.
+Week 2 · Base · load 152 · 97 min
+  Mon 11/16 · Run-walk · Outdoor run · 26 min · load 30
+      5 min easy warm-up Z1 · 8 × (30 s run Z2 / 1.5 min walk Z1) · 5 min easy cool-down Z1
+      why: Run-walk step 1 (30 s run / 90 s walk × 8): 4 min of running. Repeating a step builds the habit before it gets longer. Run segments target Zone 2 (Zone 3 is tolerated at this stage); if your heart rate goes above the target, walk until it drops back.
+  Wed 11/18 · Steady Zone 2 · Elliptical · 27 min · load 44
+      5 min easy warm-up Z1 · 17 min steady Z2 · 5 min easy cool-down Z1
+      why: Steady easy cardio for 17 min on the elliptical. Easy, consistent cardio is what builds your aerobic engine.
+  Fri 11/20 · Long easy · Indoor bike · 44 min · load 78
+      5 min easy warm-up Z1 · 34 min steady Z2 · 5 min easy cool-down Z1
+      why: Your longest session of the week: 34 min at an easy effort on the indoor bike. Easy, consistent cardio is what builds your aerobic engine. Stamina comes from time on your feet.
+Week 3 · Base · load 164 · 105 min
+  Mon 11/23 · Run-walk · Outdoor run · 34 min · load 42
+      5 min easy warm-up Z1 · 8 × (1 min run Z2 / 2 min walk Z1) · 5 min easy cool-down Z1
+      why: Run-walk step 2 (1 min run / 2 min walk × 8): 8 min of running. Repeating a step builds the habit before it gets longer. Run segments target Zone 2 (Zone 3 is tolerated at this stage); if your heart rate goes above the target, walk until it drops back.
+  Wed 11/25 · Steady Zone 2 · Stair machine · 27 min · load 44
+      5 min easy warm-up Z1 · 17 min steady Z2 · 5 min easy cool-down Z1
+      why: Steady easy cardio for 17 min on the stair machine. Easy, consistent cardio is what builds your aerobic engine.
+  Fri 11/27 · Long easy · Elliptical · 44 min · load 78
+      5 min easy warm-up Z1 · 34 min steady Z2 · 5 min easy cool-down Z1
+      why: Your longest session of the week: 34 min at an easy effort on the elliptical. Easy, consistent cardio is what builds your aerobic engine. Stamina comes from time on your feet.
+Week 4 · Base · EASY WEEK · load 122 · 82 min
+  note: Easy week: about 30% less load.
+  Mon 11/30 · Run-walk · Outdoor run · 26 min · load 30
+      5 min easy warm-up Z1 · 8 × (30 s run Z2 / 1.5 min walk Z1) · 5 min easy cool-down Z1
+      why: Easy week: dropping to run-walk step 1 (30 s run / 90 s walk × 8) so your body can absorb the last weeks. Run segments target Zone 2 (Zone 3 is tolerated at this stage); if your heart rate goes above the target, walk until it drops back.
+  Wed 12/2 · Steady Zone 2 · Indoor bike · 22 min · load 34
+      5 min easy warm-up Z1 · 12 min steady Z2 · 5 min easy cool-down Z1
+      why: Steady easy cardio for 12 min on the indoor bike. Easy, consistent cardio is what builds your aerobic engine.
+  Fri 12/4 · Long easy · Stair machine · 34 min · load 58
+      5 min easy warm-up Z1 · 24 min steady Z2 · 5 min easy cool-down Z1
+      why: Your longest session of the week: 24 min at an easy effort on the stair machine. Easy, consistent cardio is what builds your aerobic engine. Stamina comes from time on your feet.
+
+==============================================================================
+PERSONA: 6. Persona 1 · explosiveness
+As persona 1 with the goal "Explosiveness": base first, sprints unlock after 4 weeks of easy cardio.
+Starting level 1 (1/26 points, cap 2):
+   Continuous running: 0/10 (Can’t run yet)
+   Time since regular cardio: 0/3 (6+ months ago, or never)
+   Smoking: 1/2 (Quit recently)
+   VO2 max: 0/4 (8th percentile)
+   Resting heart rate: 0/3 (78 bpm)
+   Last 8 weeks of cardio: 0/4 (0 min/week)
+
+Explosiveness · 12 weeks
+Starting level 1 · starts Mon 11/9
+
+Phase outline
+  Base (weeks 1–4): Four weeks of easy, consistent cardio: the foundation. No hard sessions yet.
+  Build (weeks 5–8): Short all-out sprints join the easy cardio now that your base is in place.
+  Maintain (weeks 9–12): Hold the load you built, keep the harder session, and let the gains settle. Then the cycle repeats.
+
+Weekly load (load = Σ minutes in zone × zone weight):
+  W 1 Base           load 120 · 81 min · 3 sessions
+  W 2 Base           load 132 · 87 min · 3 sessions
+  W 3 Base           load 144 · 95 min · 3 sessions
+  W 4 Base     easy  load 106 · 74 min · 3 sessions
+  W 5 Build          load 157 · 109 min · 3 sessions
+  W 6 Build          load 171 · 115 min · 3 sessions
+  W 7 Build          load 185 · 123 min · 3 sessions
+  W 8 Build    easy  load 136 · 91 min · 3 sessions
+  W 9 Maintain       load 196 · 131 min · 3 sessions
+  W10 Maintain       load 201 · 132 min · 3 sessions
+  W11 Maintain       load 213 · 135 min · 3 sessions
+  W12 Maintain easy  load 158 · 99 min · 3 sessions
+
+NOTE: Every session has a 5 min easy warm-up and a 5 min cool-down. Intensity is heart-rate zones × time, so a session means the same on every machine.
+NOTE: Explosiveness mostly comes from lifting and jumping. This plan supports it with sprints, which unlock after an aerobic base exists (four weeks of easy cardio, or Engine Flame). Until then it builds that base.
+NOTE: At your body weight the walk-run days start at the gentlest step; walk whenever your joints complain. The machine days carry most of the volume.
+NOTE: This plan covers one 12-week cycle (base → build → maintain). Continue and the next cycle is re-planned from how you did.
+
+Week 1 · Base · load 120 · 81 min
+  note: Building your aerobic base. Sprints unlock after four weeks of easy cardio, or at Engine Flame.
+  Mon 11/9 · Run-walk · Outdoor run · 26 min · load 30
+      5 min easy warm-up Z1 · 8 × (30 s run Z2 / 1.5 min walk Z1) · 5 min easy cool-down Z1
+      why: Run-walk step 1 (30 s run / 90 s walk × 8): 4 min of running. Repeating a step builds the habit before it gets longer. Run segments target Zone 2 (Zone 3 is tolerated at this stage); if your heart rate goes above the target, walk until it drops back.
+  Wed 11/11 · Steady Zone 2 · Indoor bike · 25 min · load 40
+      5 min easy warm-up Z1 · 15 min steady Z2 · 5 min easy cool-down Z1
+      why: Steady easy cardio for 15 min on the indoor bike. Easy, consistent cardio is what builds your aerobic engine.
+  Fri 11/13 · Long easy · Stair machine · 30 min · load 50
+      5 min easy warm-up Z1 · 20 min steady Z2 · 5 min easy cool-down Z1
+      why: Your longest session of the week: 20 min at an easy effort on the stair machine. Easy, consistent cardio is what builds your aerobic engine.
+Week 2 · Base · load 132 · 87 min
+  note: Building your aerobic base. Sprints unlock after four weeks of easy cardio, or at Engine Flame.
+  Mon 11/16 · Run-walk · Outdoor run · 26 min · load 30
+      5 min easy warm-up Z1 · 8 × (30 s run Z2 / 1.5 min walk Z1) · 5 min easy cool-down Z1
+      why: Run-walk step 1 (30 s run / 90 s walk × 8): 4 min of running. Repeating a step builds the habit before it gets longer. Run segments target Zone 2 (Zone 3 is tolerated at this stage); if your heart rate goes above the target, walk until it drops back.
+  Wed 11/18 · Steady Zone 2 · Elliptical · 28 min · load 46
+      5 min easy warm-up Z1 · 18 min steady Z2 · 5 min easy cool-down Z1
+      why: Steady easy cardio for 18 min on the elliptical. Easy, consistent cardio is what builds your aerobic engine.
+  Fri 11/20 · Long easy · Indoor bike · 33 min · load 56
+      5 min easy warm-up Z1 · 23 min steady Z2 · 5 min easy cool-down Z1
+      why: Your longest session of the week: 23 min at an easy effort on the indoor bike. Easy, consistent cardio is what builds your aerobic engine.
+Week 3 · Base · load 144 · 95 min
+  note: Building your aerobic base. Sprints unlock after four weeks of easy cardio, or at Engine Flame.
+  Mon 11/23 · Run-walk · Outdoor run · 34 min · load 42
+      5 min easy warm-up Z1 · 8 × (1 min run Z2 / 2 min walk Z1) · 5 min easy cool-down Z1
+      why: Run-walk step 2 (1 min run / 2 min walk × 8): 8 min of running. Repeating a step builds the habit before it gets longer. Run segments target Zone 2 (Zone 3 is tolerated at this stage); if your heart rate goes above the target, walk until it drops back.
+  Wed 11/25 · Steady Zone 2 · Stair machine · 28 min · load 46
+      5 min easy warm-up Z1 · 18 min steady Z2 · 5 min easy cool-down Z1
+      why: Steady easy cardio for 18 min on the stair machine. Easy, consistent cardio is what builds your aerobic engine.
+  Fri 11/27 · Long easy · Elliptical · 33 min · load 56
+      5 min easy warm-up Z1 · 23 min steady Z2 · 5 min easy cool-down Z1
+      why: Your longest session of the week: 23 min at an easy effort on the elliptical. Easy, consistent cardio is what builds your aerobic engine.
+Week 4 · Base · EASY WEEK · load 106 · 74 min
+  note: Easy week: about 30% less load.
+  Mon 11/30 · Run-walk · Outdoor run · 26 min · load 30
+      5 min easy warm-up Z1 · 8 × (30 s run Z2 / 1.5 min walk Z1) · 5 min easy cool-down Z1
+      why: Easy week: dropping to run-walk step 1 (30 s run / 90 s walk × 8) so your body can absorb the last weeks. Run segments target Zone 2 (Zone 3 is tolerated at this stage); if your heart rate goes above the target, walk until it drops back.
+  Wed 12/2 · Steady Zone 2 · Indoor bike · 22 min · load 34
+      5 min easy warm-up Z1 · 12 min steady Z2 · 5 min easy cool-down Z1
+      why: Steady easy cardio for 12 min on the indoor bike. Easy, consistent cardio is what builds your aerobic engine.
+  Fri 12/4 · Long easy · Stair machine · 26 min · load 42
+      5 min easy warm-up Z1 · 16 min steady Z2 · 5 min easy cool-down Z1
+      why: Your longest session of the week: 16 min at an easy effort on the stair machine. Easy, consistent cardio is what builds your aerobic engine.
 

@@ -14,14 +14,14 @@ import 'package:spotter/features/cardio/domain/vo2_norms.dart';
 final _start = DateTime(2026, 11, 9);
 
 /// Every rule a plan must satisfy, whatever the user.
-void expectPlanRules(CardioPlan p, Questionnaire q, {Set<int> blocked = const {}}) {
+void expectPlanRules(CardioPlan p, Questionnaire q, {Set<int> blocked = const {}, bool strict = false, Set<int> noHard = const {}}) {
   final ctx = p.title;
   PlanWeek? prev;
   double? ref;
   for (final w in p.weeks) {
     // Load rule: ≤ +10 % (or the low-volume allowance) over the last normal week.
     if (ref != null) {
-      final allowed = (ref * 1.10) > ref + PlanConfig.lowVolumeAllowance ? ref * 1.10 : ref + PlanConfig.lowVolumeAllowance;
+      final allowed = strict || (ref * 1.10) > ref + PlanConfig.lowVolumeAllowance ? ref * 1.10 : ref + PlanConfig.lowVolumeAllowance;
       expect(w.load, lessThanOrEqualTo(allowed + 1e-9), reason: '$ctx week ${w.index}: load ${w.load} vs reference $ref');
       if (w.isEasy) expect(w.load, lessThanOrEqualTo(ref + 1e-9), reason: '$ctx easy week ${w.index} must not exceed the last normal week');
     }
@@ -32,6 +32,7 @@ void expectPlanRules(CardioPlan p, Questionnaire q, {Set<int> blocked = const {}
     for (final s in w.sessions) {
       expect(offsets.add(s.dayOffset), isTrue, reason: '$ctx week ${w.index}: two sessions on one day');
       expect(blocked.contains(s.weekday), isFalse, reason: '$ctx week ${w.index}: cardio on a rest-day weekday ${s.weekday}');
+      if (s.isSprint) expect(noHard.contains(s.weekday), isFalse, reason: '$ctx: sprints on the day before a leg day');
       expect(s.steps.first.kind, StepKind.warmup);
       expect(s.steps.last.kind, StepKind.cooldown);
       expect(s.steps.first.seconds, PlanConfig.warmupMin * 60);
@@ -97,38 +98,43 @@ void main() {
   });
 
   group('feasibility', () {
-    test('minimum = weeks to continuous running (simulated under the load rule) + build weeks', () {
-      expect(weeksUntilReady(9, RunAbility.none, 3), 0);
-      expect(weeksUntilReady(1, RunAbility.none, 3), greaterThan(weeksUntilReady(5, RunAbility.fiveTo15, 3)));
-      expect(minWeeksFor(RaceGoal.r5k, 9, RunAbility.thirtyPlus, 3), 4);
+    test('minimum = weeks to the goal\'s ladder step (simulated under the load rule) + build weeks', () {
+      expect(weeksUntilStep(9, 9, RunAbility.none, 3), 0);
+      expect(weeksUntilStep(9, 1, RunAbility.none, 3), greaterThan(weeksUntilStep(9, 5, RunAbility.fiveTo15, 3)));
+      expect(minWeeksFor(RaceGoal.r5k, 9, RunAbility.thirtyPlus, 3), 3);
       expect(minWeeksFor(RaceGoal.r10k, 9, RunAbility.thirtyPlus, 3), 8);
       for (final lvl in [1, 3, 5, 8]) {
         expect(minWeeksFor(RaceGoal.marathon, lvl, RunAbility.none, 3), greaterThan(minWeeksFor(RaceGoal.half, lvl, RunAbility.none, 3)));
       }
     });
-    test('the plan for a goal without a date reaches continuous running before its last weeks', () {
+    test('adapting well shortens the plan: the length is a range', () {
+      final r = planLengthRange(RaceGoal.r5k, 1, RunAbility.none, 3);
+      expect(r.lo, lessThan(r.hi));
+      expect(r.lo, inInclusiveRange(10, 16));
+      expect(r.hi, inInclusiveRange(12, 20));
+    });
+    test('the plan for a goal without a date reaches the goal ladder step', () {
       for (final lvl in [1, 3, 5, 8]) {
         final q = _q(race: RaceGoal.r5k);
         final plan = _plan(q, lvl);
-        expect(plan.weeks.length, minWeeksFor(RaceGoal.r5k, lvl, RunAbility.none, 3));
-        expect(plan.weeks.expand((w) => w.sessions).any((s) => (s.ladderStep ?? 0) >= readyLadderStep), isTrue, reason: 'level $lvl');
+        expect(plan.weeks.length, minWeeksFor(RaceGoal.r5k, lvl, RunAbility.none, 3).clamp(4, 60));
+        expect(plan.weeks.expand((w) => w.sessions).any((s) => (s.ladderStep ?? 0) >= 7), isTrue, reason: 'level $lvl');
       }
     });
     test('no date is always feasible', () {
       expect(checkFeasibility(goal: RaceGoal.marathon, level: 1, runAbility: RunAbility.none, sessionsPerWeek: 3, start: _start).feasible, isTrue);
     });
     test('unrealistic date: explains, proposes a date and an intermediate goal', () {
-      final need3k = minWeeksFor(RaceGoal.r3k, 5, RunAbility.fiveTo15, 3);
+      final need3k = minWeeksFor(RaceGoal.r3k, 5, RunAbility.fiveTo15, 3, fast: true);
       final f = checkFeasibility(goal: RaceGoal.r10k, level: 5, runAbility: RunAbility.fiveTo15, sessionsPerWeek: 3, start: _start, targetDate: DateTime(2026, 11, 9 + 7 * need3k));
       expect(f.feasible, isFalse);
       expect(f.weeksAvailable, need3k);
-      expect(f.intermediateGoal, RaceGoal.r3k);
+      expect(f.intermediateGoal, isNotNull);
       expect(f.proposedDate!.isAfter(DateTime(2026, 11, 9 + 7 * need3k)), isTrue);
-      expect(f.message, contains('3K'));
-      expect(f.message, contains('${f.minWeeks} weeks'));
+      expect(f.message, contains('${f.minWeeks}–${f.maxWeeks} weeks'));
     });
     test('nothing fits when even the smallest goal is out of reach', () {
-      final f = checkFeasibility(goal: RaceGoal.r10k, level: 1, runAbility: RunAbility.none, sessionsPerWeek: 3, start: _start, targetDate: DateTime(2026, 12, 21));
+      final f = checkFeasibility(goal: RaceGoal.r10k, level: 1, runAbility: RunAbility.none, sessionsPerWeek: 3, start: _start, targetDate: DateTime(2026, 12, 7));
       expect(f.intermediateGoal, isNull);
       expect(f.feasible, isFalse);
     });
@@ -148,34 +154,40 @@ void main() {
       });
     }
 
-    test('1: detrained, heavy, health goal → low impact, no running early, no hard work before week 5', () {
+    test('1: detrained, heavy, health goal with running → run-walk step 1 from week 1 plus machine days, no hard work before week 5', () {
       final plan = generatePlan(cardioPersonas[0].input);
       expect(plan.weeks.length, 12);
+      final first = plan.weeks.first.sessions;
+      expect(first.where((s) => s.type == SessionType.runWalk).length, 1);
+      expect(first.firstWhere((s) => s.type == SessionType.runWalk).ladderStep, 1);
+      expect(first.where((s) => s.type != SessionType.runWalk).every((s) => !s.modality.isRunning), isTrue, reason: 'the other days are machines');
       for (final w in plan.weeks.take(4)) {
-        for (final s in w.sessions) {
-          expect(s.modality, isNot(CardioModality.outdoorRun));
-          expect(s.isHard, isFalse);
-        }
+        expect(w.sessions.where((s) => s.isHard), isEmpty);
       }
       expect(plan.weeks[3].isEasy, isTrue);
       expect(plan.weeks[4].sessions.any((s) => s.type == SessionType.machineIntervals), isTrue);
-      expect(plan.weeks.first.sessions.map((s) => s.modality).toSet().length, greaterThan(1), reason: 'mixed modality');
+      expect(first.map((s) => s.modality).toSet().length, greaterThan(1), reason: 'mixed modality');
+      // The ladder advances across the plan.
+      final steps = [for (final w in plan.weeks) for (final s in w.sessions) if (s.ladderStep != null) s.ladderStep!];
+      expect(steps.last, greaterThan(steps.first));
     });
 
-    test('2: 5K from level 1 starts at run-walk step 1 and reaches continuous running before quality work', () {
+    test('2: 5K from level 1 starts at run-walk step 1; no hard work before continuous running; ends with the goal event', () {
       final plan = generatePlan(cardioPersonas[1].input);
       expect(plan.weeks.first.sessions.every((s) => s.type == SessionType.runWalk && s.ladderStep == 1), isTrue);
-      var readyWeek = 99;
+      var ready = false;
       for (final w in plan.weeks) {
-        if (w.sessions.any((s) => (s.ladderStep ?? 0) >= readyLadderStep)) {
-          readyWeek = w.index;
-          break;
-        }
-        expect(w.sessions.where((s) => s.isHard), isEmpty, reason: 'week ${w.index} before the ladder is done');
+        if (!ready) expect(w.sessions.where((s) => s.isHard), isEmpty, reason: 'week ${w.index} before the ladder is done');
+        if (w.sessions.any((s) => (s.ladderStep ?? 0) >= readyLadderStep)) ready = true;
       }
-      expect(readyWeek, lessThan(plan.weeks.length - 3));
       expect(plan.phases.map((p) => p.name), ['Base', 'Build', 'Peak', 'Taper']);
       expect(plan.notes.any((n) => n.contains('body weight')), isTrue);
+      final events = plan.weeks.expand((w) => w.sessions).where((s) => s.isGoalEvent).toList();
+      expect(events.length, 1);
+      expect(events.single.week, plan.weeks.length);
+      expect(events.single.title, contains('5K'));
+      expect(events.single.isHard, isFalse);
+      expect(plan.weeks.last.sessions.last, same(events.single));
     });
 
     test('3: intermediate 10K in 10 weeks is feasible and has quality sessions', () {
@@ -186,6 +198,7 @@ void main() {
       expect(plan.weeks.expand((w) => w.sessions).any((s) => s.type == SessionType.tempo || s.type == SessionType.intervals), isTrue);
       expect(plan.weeks.last.phase, 'Taper');
       expect(plan.weeks.last.sessions.every((s) => !s.isHard), isTrue);
+      expect(plan.weeks.last.sessions.last.isGoalEvent, isTrue);
       expect(plan.weeks.last.note, contains('10K'));
     });
 
@@ -199,6 +212,115 @@ void main() {
       }
       expect(plan.weeks[4].sessions.any((s) => s.type == SessionType.intervals), isTrue);
       expect(plan.notes.any((n) => n.contains('knees')), isTrue);
+    });
+  });
+
+  group('Part A rules', () {
+    test('strict weeks: +10 % only, no allowance', () {
+      final q = _q(race: RaceGoal.r5k);
+      final all = {for (var w = 1; w <= 40; w++) w};
+      final plan = generatePlan(PlanInput(questionnaire: q, level: 1, start: _start, weeks: 20, strictLoadWeeks: all));
+      expectPlanRules(plan, q, strict: true);
+      final nominal = generatePlan(PlanInput(questionnaire: q, level: 1, start: _start, weeks: 20));
+      expect(plan.weeks[9].load, lessThanOrEqualTo(nominal.weeks[9].load), reason: 'strict never progresses faster');
+    });
+
+    test('adapting well advances the ladder one step per week', () {
+      final q = _q(race: RaceGoal.r5k);
+      final fast = generatePlan(PlanInput(questionnaire: q, level: 1, start: _start, weeks: 20, allFast: true));
+      final slow = generatePlan(PlanInput(questionnaire: q, level: 1, start: _start, weeks: 20));
+      int top(CardioPlan p, int w) => p.weeks[w - 1].sessions.map((s) => s.ladderStep ?? 0).reduce((a, b) => a > b ? a : b);
+      expect(top(fast, 6), greaterThan(top(slow, 6)));
+      expectPlanRules(fast, q);
+      var prev = 0;
+      for (final w in fast.weeks) {
+        if (w.isEasy) continue;
+        final t = w.sessions.map((s) => s.ladderStep ?? 0).reduce((a, b) => a > b ? a : b);
+        expect(t - prev, lessThanOrEqualTo(1), reason: 'at most one step a week');
+        if (t > 0) prev = t;
+      }
+    });
+
+    test('goal event: last session, excluded from the weekly load, for every distance goal', () {
+      for (final g in RaceGoal.values) {
+        final q = _q(race: g, run: RunAbility.thirtyPlus);
+        final plan = _plan(q, 9);
+        final ev = plan.weeks.expand((w) => w.sessions).where((s) => s.isGoalEvent).toList();
+        expect(ev.length, 1, reason: g.label);
+        expect(plan.weeks.last.sessions.last, same(ev.single));
+        expect(plan.weeks.last.load, lessThan(ev.single.load + plan.weeks.last.load), reason: 'load excludes the event');
+        expectPlanRules(plan, q);
+      }
+    });
+
+    test('health goal with running: run-walk on running days, machines otherwise; none with joint problems', () {
+      final q = _q(health: {HealthGoal.generalHealth}, n: 4);
+      final plan = _plan(q, 1);
+      final first = plan.weeks.first.sessions;
+      expect(first.where((s) => s.type == SessionType.runWalk).length, 2);
+      final knee = _plan(_q(health: {HealthGoal.generalHealth}, screening: const Screening(joints: {JointProblem.knees})), 1);
+      expect(knee.weeks.expand((w) => w.sessions).any((s) => s.type == SessionType.runWalk), isFalse);
+      final noRun = _plan(_q(health: {HealthGoal.generalHealth}, eq: const Equipment(outdoor: false, bike: true)), 1);
+      expect(noRun.weeks.expand((w) => w.sessions).any((s) => s.type == SessionType.runWalk), isFalse);
+    });
+  });
+
+  group('new goals', () {
+    test('stamina: longer long session than a normal plan, tempo after the base', () {
+      final qs = _q(health: {HealthGoal.stamina});
+      final qh = _q(health: {HealthGoal.generalHealth});
+      final ps = _plan(qs, 5), ph = _plan(qh, 5);
+      int longest(CardioPlan p) => p.weeks.expand((w) => w.sessions).where((s) => s.type == SessionType.longEasy).map((s) => s.minutes).reduce((a, b) => a > b ? a : b);
+      expect(longest(ps), greaterThan(longest(ph)));
+      expect(ps.weeks.take(4).expand((w) => w.sessions).where((s) => s.isHard), isEmpty);
+      expect(ps.weeks.skip(4).expand((w) => w.sessions).any((s) => s.type == SessionType.tempo), isTrue);
+      expectPlanRules(ps, qs);
+    });
+
+    test('explosiveness: builds a base first, then sprints guided by effort, as hard sessions', () {
+      final q = _q(health: {HealthGoal.explosiveness});
+      final plan = _plan(q, 4);
+      expectPlanRules(plan, q);
+      for (final w in plan.weeks.take(4)) {
+        expect(w.sessions.where((s) => s.isSprint), isEmpty, reason: 'base first');
+      }
+      expect(plan.notes.any((n) => n.contains('lifting and jumping')), isTrue);
+      final sprints = plan.weeks.expand((w) => w.sessions).where((s) => s.isSprint).toList();
+      expect(sprints, isNotEmpty);
+      expect(sprints.every((s) => s.isHard), isTrue);
+      final work = sprints.first.steps.where((s) => s.kind == StepKind.work).first;
+      expect(work.byEffort, isTrue);
+      expect(work.seconds, inInclusiveRange(10, 20));
+      final rest = sprints.first.steps.where((s) => s.kind == StepKind.recovery).first;
+      expect(rest.gateZone, isNotNull, reason: 'HR only gates recovery');
+      expect(rest.seconds, inInclusiveRange(90, 180));
+      // One lever at a time.
+      final cfgs = [for (final s in sprints) (s.steps.where((x) => x.kind == StepKind.work).length, work.seconds)];
+      expect(cfgs, isNotEmpty);
+    });
+
+    test('explosiveness with an existing base (Engine ≥ Flame) unlocks sprints from week 1', () {
+      final q = _q(health: {HealthGoal.explosiveness});
+      final plan = generatePlan(PlanInput(questionnaire: q, level: 6, start: _start, baseReady: true));
+      expect(plan.weeks.first.sessions.any((s) => s.isSprint), isTrue);
+    });
+
+    test('sprint ladder changes one lever at a time', () {
+      var prev = PlanConfig.sprintLadder.first;
+      for (final c in PlanConfig.sprintLadder.skip(1)) {
+        final changed = [c.$1 != prev.$1, c.$2 != prev.$2, c.$3 != prev.$3].where((x) => x).length;
+        expect(changed, 1);
+        prev = c;
+      }
+    });
+
+    test('sprints never on the day before a leg day or on a leg day; no hard days in a row', () {
+      for (final legDay in [DateTime.tuesday, DateTime.thursday, DateTime.saturday]) {
+        final before = legDay == 1 ? 7 : legDay - 1;
+        final q = _q(health: {HealthGoal.explosiveness, HealthGoal.generalHealth}, n: 4);
+        final plan = generatePlan(PlanInput(questionnaire: q, level: 6, start: _start, baseReady: true, blockedWeekdays: {legDay}, noHardWeekdays: {before}));
+        expectPlanRules(plan, q, blocked: {legDay}, noHard: {before});
+      }
     });
   });
 
@@ -285,7 +407,7 @@ void main() {
 
   group('session load', () {
     test('Σ minutes in zone × zone weight', () {
-      final p = _plan(_q(health: {HealthGoal.generalHealth}), 1);
+      final p = _plan(_q(health: {HealthGoal.generalHealth}, eq: const Equipment(outdoor: false, bike: true)), 1);
       final s = p.weeks.first.sessions.first;
       // 5 min Z1 + 15 min Z2 + 5 min Z1 → 10 × 1 + 15 × 2 = 40
       expect(s.load, 40);

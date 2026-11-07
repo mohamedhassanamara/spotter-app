@@ -44,12 +44,23 @@ abstract final class PlanConfig {
   };
   static const int peakWeeks = 2;
 
-  /// Distance goals need: weeks until the user runs 20+ minutes continuously (simulated by the
-  /// generator, because the 10 % load rule decides how fast the ladder can be climbed) plus these
-  /// build/peak/taper weeks on top.
+  /// A distance goal needs the user to reach this ladder step (the running they must be able to
+  /// do before the goal's own build starts): 3K = 20 min of run-walk (step 5), 5K = 30 min of
+  /// run-walk (step 7), longer goals = continuous running (step 9).
+  static const Map<RaceGoal, int> goalReadyStep = {
+    RaceGoal.r3k: 5,
+    RaceGoal.r5k: 7,
+    RaceGoal.r10k: 9,
+    RaceGoal.half: 9,
+    RaceGoal.marathon: 9,
+  };
+
+  /// Minimum weeks = weeks to reach [goalReadyStep] (simulated by the generator under the load
+  /// rule) + these build / peak / taper weeks. The shortest plan assumes the user adapts well
+  /// every week; the longest assumes the nominal progression.
   static const Map<RaceGoal, int> buildWeeksAfterReady = {
-    RaceGoal.r3k: 3,
-    RaceGoal.r5k: 4,
+    RaceGoal.r3k: 2,
+    RaceGoal.r5k: 3,
     RaceGoal.r10k: 8,
     RaceGoal.half: 14,
     RaceGoal.marathon: 22,
@@ -64,6 +75,8 @@ abstract final class PlanConfig {
     HealthGoal.vo2Max: 150,
     HealthGoal.aerobicBase: 200,
     HealthGoal.weightLoss: 225,
+    HealthGoal.stamina: 240,
+    HealthGoal.explosiveness: 150,
   };
   static const int maxSessionMainMin = 75;
 
@@ -73,5 +86,18 @@ abstract final class PlanConfig {
   /// Quality ladders: (reps, work minutes, recovery minutes).
   static const List<(int, int, int)> tempoLadder = [(2, 6, 3), (2, 8, 3), (3, 8, 3), (2, 12, 3), (1, 20, 0), (1, 25, 0)];
   static const List<(int, int, int)> intervalLadder = [(4, 2, 2), (5, 2, 2), (5, 3, 3), (6, 3, 3), (4, 4, 3), (5, 4, 3)];
+  /// Sprint progression, one lever at a time: more sprints → longer sprints → shorter rest.
+  /// (reps, sprint seconds, rest seconds)
+  static const List<(int, int, int)> sprintLadder = [
+    (6, 10, 180), (7, 10, 180), (8, 10, 180), (10, 10, 180), (10, 15, 180), (10, 20, 180), (10, 20, 150), (10, 20, 120), (10, 20, 90),
+  ];
+
+  /// Sprints unlock after this many weeks of Zone 2 base (or at once when the Engine is Flame or higher).
+  static const int sprintUnlockWeek = 5;
+
+  /// Stamina plans stretch the weekly long session further.
+  static const double staminaLongFactor = 2.0;
+  static const int staminaMaxMainMin = 90;
+
   static const List<(int, int, int)> pushEaseLadder = [(4, 2, 2), (5, 2, 2), (4, 3, 2), (5, 3, 2), (4, 4, 2), (5, 4, 2)];
 }

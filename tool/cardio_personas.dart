@@ -6,7 +6,7 @@ import 'package:spotter/features/cardio/domain/plan_generator.dart';
 import 'package:spotter/features/cardio/domain/plan_text.dart';
 
 void main() {
-  for (final p in cardioPersonas) {
+  for (final p in [...cardioPersonas, ...cardioGoalPersonas]) {
     stdout.writeln('=' * 78);
     stdout.writeln('PERSONA: ${p.name}');
     stdout.writeln(p.description);
@@ -16,6 +16,10 @@ void main() {
     }
     final fz = p.feasibility;
     if (fz != null) stdout.writeln('Feasibility: ${fz.message}');
+    if (p.questionnaire.raceGoal != null) {
+      final r = planLengthRange(p.questionnaire.raceGoal!, p.level.level, p.questionnaire.runAbility, p.questionnaire.sessionsPerWeek);
+      stdout.writeln('Plan length: about ${r.lo}–${r.hi} weeks, depending on how you adapt.');
+    }
     final plan = generatePlan(p.input);
     stdout.writeln('');
     stdout.writeln(planOutline(plan));

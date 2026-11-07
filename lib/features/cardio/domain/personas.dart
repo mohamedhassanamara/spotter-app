@@ -119,6 +119,31 @@ final List<CardioPersona> cardioPersonas = [
   ),
 ];
 
+final List<CardioPersona> cardioGoalPersonas = [
+  for (final (name, goal, desc) in [
+    ('5. Persona 1 · increase stamina', HealthGoal.stamina, 'As persona 1 with the goal "Increase stamina".'),
+    ('6. Persona 1 · explosiveness', HealthGoal.explosiveness, 'As persona 1 with the goal "Explosiveness": base first, sprints unlock after 4 weeks of easy cardio.'),
+  ])
+    CardioPersona(
+      name: name,
+      description: desc,
+      questionnaire: const Questionnaire(
+        runAbility: RunAbility.none,
+        recency: CardioRecency.overSix,
+        smoking: Smoking.quitRecently,
+        sessionsPerWeek: 3,
+        equipment: _allEquipment,
+        age: 25,
+        sex: BiologicalSex.male,
+      ).copyWith(healthGoals: {goal}),
+      vo2Pct: 8,
+      rhr: 78,
+      weeklyMin: 0,
+      start: _monday,
+      bodyKg: 106,
+    ),
+];
+
 abstract final class CardioPersonaDates {
   static Questionnaire tenK(DateTime start) => Questionnaire(
         raceGoal: RaceGoal.r10k,
