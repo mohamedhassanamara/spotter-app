@@ -8,6 +8,7 @@ import '../../../core/domain/dates.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/common.dart';
 import '../../../router.dart';
+import '../../cardio/data/cardio_plan_repository.dart';
 import '../../coach/domain/suggestion_engine.dart';
 import '../../gamification/domain/streaks.dart';
 import '../../ranks/presentation/progress_screen.dart' show enterBodyweight;
@@ -63,6 +64,8 @@ class HomeScreen extends ConsumerWidget {
               ),
             ],
             const SizedBox(height: 16),
+            const _CardioCard(),
+            const SizedBox(height: 12),
             const _PrimaryAction(),
             const _EgoFlags(),
             const _Quests(),
@@ -394,6 +397,35 @@ class _StreakState extends ConsumerState<_Streak> {
           ),
         ),
       ],
+    );
+  }
+}
+
+
+/// Cardio entry on Home: set up the plan the first time, then jump to it.
+class _CardioCard extends ConsumerWidget {
+  const _CardioCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final spec = ref.watch(cardioPlanSpecProvider);
+    if (!spec.hasValue) return const SizedBox.shrink();
+    final plan = ref.watch(cardioPlanProvider);
+    return GameCard(
+      key: const ValueKey('home-cardio'),
+      accent: AppColors.warning,
+      onTap: () => context.push(plan == null ? Routes.cardioSetup : Routes.cardioPlan),
+      child: Row(children: [
+        const Icon(Icons.local_fire_department_rounded, color: AppColors.warning),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(plan == null ? 'Build your cardio plan' : plan.title, style: const TextStyle(fontWeight: FontWeight.w800)),
+            Text(plan == null ? 'A few questions, then an adaptive plan built on heart-rate zones.' : 'Tap to see your week and why each session is there.', style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+          ]),
+        ),
+        const Icon(Icons.chevron_right_rounded),
+      ]),
     );
   }
 }

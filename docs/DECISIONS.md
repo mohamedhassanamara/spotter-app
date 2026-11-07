@@ -2196,3 +2196,29 @@ Principles: no AI/LLM calls anywhere; every session and change has a visible "wh
 | Cardio last 8 weeks (avg min/week): 0 / ≤60 / ≤150 / ≤300 / >300 | 0 / 1 / 2 / 3 / 4 |
 
 `level = 1 + floor(9 × points / maxPoints)`; `maxPoints` counts only signals that are known, so missing Health data is neutral. The level is then **capped by running ability** (none ≤ 2, <5 ≤ 3, 5–15 ≤ 5, 15–30 ≤ 8): points never override what the body can do today. Level n = ladder step n (Phase 2).
+
+## Phase 2: questionnaire and plan generator
+
+Everything is deterministic and rule-based (`lib/features/cardio/domain/plan_generator.dart`, constants in `plan_config.dart`). The stored state is the questionnaire + starting level + start date; the plan is regenerated from them. Same input → same plan (tested).
+
+**Plan structure.** Distance goals: base → build → peak → taper (taper 1 week for ≤ 10K, 2 for the half, 3 for the marathon; peak 2 weeks when the plan has ≥ 8 weeks; base ≈ 40 % of the rest, ≥ 2). Health goals: one 12-week cycle base (1–4) → build (5–8) → maintain (9–12), after which the cycle is re-planned (Phase 5). **Every 4th week is easy** (load ≈ 70 %, no hard sessions) except taper weeks and the final week.
+
+**Session types** run-walk, easy (Z2), long easy, recovery (Z1), tempo (Z3), intervals (Z4–5), steady machine Z2, machine intervals (push/ease). *Hard* = any work step at or above Zone 3. Every session has a 5 min Z1 warm-up and cool-down. Weekly templates by sessions/week put the long session last and a hard session never first or last, so two hard days can never touch, even across week boundaries (property-tested).
+
+**Hard-session unlock.** Distance: only after the run-walk ladder reaches step 9 (20 min continuous). Health: from plan week 5 (after 4 weeks of consistent Zone 2). Tested for every goal / level / sessions-per-week combination.
+
+**Load.** Session load = Σ minutes in zone × zone weight (Z1…Z5 = 1…5; simplified Edwards TRIMP, Edwards 1993). Weekly load may rise by at most **10 % over the last normal (non-easy) week**.
+- **Decision to confirm:** below ~150 load points a week, 10 % is smaller than a single ladder step (30 → 42 for one session), which would freeze the ladder forever. So the cap is `max(+10 %, +15 points)` (`PlanConfig.lowVolumeAllowance`). For every week at or above 150 points this is exactly 10 %. The property test uses the same formula. Set the allowance to 0 for a strict 10 % rule (progress becomes much slower at the start).
+- Easy weeks never exceed the last normal week and land near 70 % (the ladder weeks drop to the largest step whose load ≤ 75 %).
+
+**Run-walk ladder** (`run_walk_ladder.dart`, exactly the 10 steps of the brief). Run segments Z2, walks Z1. Per week: start from last week's steps, then repeatedly raise the *lowest* session by one step while the weekly budget allows; no session more than one step above last week's top step. After an easy week the next week's budget is relative to the last normal week. The week after step 9 is first reached, the plan switches to runner weeks.
+
+**Runner weeks** (distance goals, ready to run continuously). A single variable, the long-run minutes L, scales the week: the largest L (≤ the goal's peak long run: 3K 30 · 5K 45 · 10K 70 · half 110 · marathon 165 min) whose weekly load fits the budget; easy runs = 60 % of L. Quality (build/peak/taper): tempo blocks 2×6 → … → 25 min continuous at Z3; intervals 4×2 min → 5×4 min at Z4/Z5; long-distance goals lead with tempo, short ones alternate. If a quality session does not fit the budget it is replaced by an easy run. Taper loads are the peak load × [0.6] / [0.75, 0.55] / [0.8, 0.6, 0.45]. Peak weeks add a second quality session at 5+ sessions/week.
+
+**Health weeks.** A steady session's main minutes D scale the same way (start 15/20/25/30 min by level band, built toward a weekly Zone 2 target: general health 150, VO2 max 150, aerobic base 200, weight loss 225 min; the largest of the chosen goals). Long = 1.3 × D (max 75). From week 5 one quality session: VO2-max goal → intervals at Z4/Z5; otherwise push / ease at Z3. Modalities rotate across what the user owns. Joint problems → low-impact machines (bike, elliptical) when available, and no stair machine for knees/ankles; a user at or above **100 kg** gets no outdoor running in the first four weeks (impact load) and treadmill sessions are labelled incline walks. Health plans use the machines' "easy / steady" sessions rather than run-walk; running modalities are Zone 2 walk/jog.
+
+**Feasibility** (`feasibility.dart`). Minimum weeks for a goal = weeks until the user runs 20 min continuously (**simulated by the generator itself** under the load rule, so the check and the plans always agree) + build weeks after ready (3K 3 · 5K 4 · 10K 8 · half 14 · marathon 22). If the target date is sooner: the message says why and offers a realistic date, the largest smaller goal that does fit (e.g. 5K before 10K) or "keep my date anyway". No date: the plan length is the minimum.
+
+**Screening.** Chest pain / heart condition / dizziness "yes" → recommendation banner (questionnaire review and plan notes), never blocking. Joint problems → low-impact bias.
+
+**Not yet captured:** per-machine level scales (treadmill speed/incline, bike watts, stair/elliptical level counts). The questionnaire records only which machines exist; levels are learned from sessions in Phase 4 (level learning), so nobody has to configure a scale.

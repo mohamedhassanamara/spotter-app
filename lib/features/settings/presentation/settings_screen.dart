@@ -13,6 +13,7 @@ import '../../../router.dart';
 import '../../coach/domain/suggestion_engine.dart' show formatKg;
 import '../../export/data/export_service.dart';
 import '../../program/data/program_repository.dart';
+import '../../cardio/data/cardio_plan_repository.dart';
 import 'cardio_settings_card.dart';
 import 'gym_equipment_card.dart';
 
@@ -81,6 +82,29 @@ class SettingsScreen extends ConsumerWidget {
           ),
           const SectionHeader('My gym equipment'),
           const SectionHeader('Cardio'),
+          AppCard(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Column(children: [
+              ListTile(
+                key: const ValueKey('settings-cardio-plan'),
+                leading: const Icon(Icons.local_fire_department_outlined),
+                title: const Text('Cardio plan'),
+                subtitle: Text(ref.watch(cardioPlanSpecProvider).value == null ? 'Set up your adaptive cardio plan' : 'View your plan'),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => context.push(ref.read(cardioPlanSpecProvider).value == null ? Routes.cardioSetup : Routes.cardioPlan),
+              ),
+              if (ref.watch(cardioPlanSpecProvider).value != null)
+                ListTile(
+                  key: const ValueKey('settings-cardio-questionnaire'),
+                  leading: const Icon(Icons.tune_rounded),
+                  title: const Text('Edit questionnaire'),
+                  subtitle: const Text('Regenerating asks for confirmation'),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => context.push(Routes.cardioSetup),
+                ),
+            ]),
+          ),
+          const SizedBox(height: 8),
           const CardioSettingsCard(),
           const GymEquipmentCard(),
           const SectionHeader('Body'),

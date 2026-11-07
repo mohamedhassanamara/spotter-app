@@ -2,6 +2,8 @@ import '../data/cardio_health_source.dart';
 import '../domain/cardio_config.dart';
 import '../domain/max_hr.dart';
 import '../domain/vo2_norms.dart';
+import '../domain/questionnaire.dart';
+import '../domain/starting_level.dart';
 import '../domain/zones.dart';
 
 /// Everything the cardio coach knows about the user's body right now, derived from Health.
@@ -69,3 +71,18 @@ Future<CardioSnapshot> readSnapshot(
   );
 }
 
+
+/// The starting level for [q] given what Health knows. Age and sex come from Health, else from the answers.
+StartingLevel levelFromSnapshot(Questionnaire q, CardioSnapshot s) {
+  final age = s.age ?? q.age;
+  final sex = s.sex ?? q.sex;
+  final pct = (s.vo2Max != null && age != null && sex != null) ? vo2Percentile(vo2: s.vo2Max!, age: age, sex: sex) : s.vo2Percentile;
+  return startingLevel(
+    run: q.runAbility,
+    recency: q.recency,
+    smoking: q.smoking,
+    vo2Percentile: pct,
+    restingHr: s.restingHrKnown ? s.restingHr : null,
+    weeklyMinutes: s.weeklyMinutes,
+  );
+}

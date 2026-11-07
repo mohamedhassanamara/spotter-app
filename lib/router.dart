@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 
 
 import 'core/motion.dart';
+import 'features/cardio/presentation/plan_screen.dart';
+import 'features/cardio/presentation/questionnaire_screen.dart';
 import 'features/debug/presentation/badge_gallery_screen.dart';
 import 'features/debug/presentation/badge_sheet_screen.dart';
 import 'features/debug/presentation/debug_menu_screen.dart';
@@ -54,6 +56,8 @@ abstract final class Routes {
   static const debug = '/settings/debug';
   static const errorLog = '/settings/errors';
   static const importLiftoff = '/settings/import-liftoff';
+  static const cardioSetup = '/cardio/setup';
+  static const cardioPlan = '/cardio/plan';
 
   static String routine(int id) => '/routine/$id';
   static String exercise(String id) => '/exercise/${Uri.encodeComponent(id)}';
@@ -75,6 +79,8 @@ GoRouter buildRouter(ValueListenable<bool> onboarded) {
     },
     routes: [
       GoRoute(path: Routes.onboarding, builder: (_, _) => const OnboardingScreen()),
+      GoRoute(path: Routes.cardioSetup, parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const QuestionnaireScreen()),
+      GoRoute(path: Routes.cardioPlan, parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const CardioPlanScreen()),
       StatefulShellRoute(
         builder: (context, state, shell) => _Shell(shell: shell),
         navigatorContainerBuilder: (context, shell, children) => FadeBranches(currentIndex: shell.currentIndex, children: children),
