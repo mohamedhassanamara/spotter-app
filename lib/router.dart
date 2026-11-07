@@ -5,6 +5,9 @@ import 'package:go_router/go_router.dart';
 
 import 'core/motion.dart';
 import 'features/cardio/presentation/cardio_guide_screen.dart';
+import 'features/cardio/presentation/cardio_prep_screen.dart';
+import 'features/cardio/presentation/cardio_result_screen.dart';
+import 'features/cardio/presentation/live_session_screen.dart';
 import 'features/cardio/presentation/cardio_screen.dart';
 import 'features/cardio/presentation/engine_screen.dart';
 import 'features/cardio/presentation/plan_screen.dart';
@@ -64,6 +67,9 @@ abstract final class Routes {
   static const cardioPlan = '/cardio/plan';
   static const cardioGuide = '/cardio/guide';
   static const cardioEngine = '/cardio/engine';
+  static const cardioPrep = '/cardio/prep';
+  static const cardioSession = '/cardio/session';
+  static String cardioResult(int id) => '/cardio/result/$id';
 
   static String routine(int id) => '/routine/$id';
   static String exercise(String id) => '/exercise/${Uri.encodeComponent(id)}';
@@ -97,6 +103,9 @@ GoRouter buildRouter(ValueListenable<bool> onboarded) {
               GoRoute(path: 'plan', builder: (_, _) => const CardioPlanScreen()),
               GoRoute(path: 'guide', builder: (_, _) => const CardioGuideScreen()),
               GoRoute(path: 'engine', builder: (_, _) => const EngineScreen()),
+              GoRoute(path: 'prep', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const CardioPrepScreen()),
+              GoRoute(path: 'session', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const LiveSessionScreen()),
+              GoRoute(path: 'result/:id', parentNavigatorKey: rootNavigatorKey, builder: (_, s) => CardioResultScreen(id: int.parse(s.pathParameters['id']!))),
             ]),
           ]),
           StatefulShellBranch(routes: [GoRoute(path: Routes.progress, builder: (_, s) => ProgressScreen.fromQuery(s.uri.queryParameters))]),

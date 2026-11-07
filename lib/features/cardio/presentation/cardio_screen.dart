@@ -13,6 +13,7 @@ import '../data/cardio_providers.dart';
 import '../data/cardio_lift_providers.dart';
 import '../data/cardio_schedule_providers.dart';
 import '../data/cardio_zones.dart';
+import '../data/live_session_controller.dart';
 import '../domain/engine_rank.dart';
 import '../domain/plan_generator.dart';
 import '../domain/plan_models.dart';
@@ -167,8 +168,11 @@ class _TodayCard extends ConsumerWidget {
   }
 }
 
-/// Wired to the session screen in Phase 4.
-void Function(BuildContext, WidgetRef, ScheduledSession) startCardioSession = (context, ref, s) {};
+/// Opens the prep screen (machine picker) for [s].
+void startCardioSession(BuildContext context, WidgetRef ref, ScheduledSession s) {
+  ref.read(cardioDraftProvider.notifier).set(s);
+  context.push(Routes.cardioPrep);
+}
 
 class _Line extends StatelessWidget {
   const _Line(this.icon, this.label, this.text, {super.key});

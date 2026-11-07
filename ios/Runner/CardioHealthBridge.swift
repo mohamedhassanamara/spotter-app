@@ -48,6 +48,19 @@ final class CardioHealthBridge {
         DispatchQueue.main.async { result(rows) }
       }
       store.execute(q)
+    case "hrSamples":
+      // Heart-rate samples in a window, oldest first: [[ms, bpm], …]. Used live (latency: the Watch writes to Health every few seconds)
+      // and after a session for the results.
+      guard let from = args["from"] as? Double, let to = args["to"] as? Double,
+            let hrType = HKQuantityType.quantityType(forIdentifier: .heartRate) else { result([]); return }
+      let pred = HKQuery.predicateForSamples(withStart: Date(timeIntervalSince1970: from / 1000), end: Date(timeIntervalSince1970: to / 1000))
+      let q = HKSampleQuery(sampleType: hrType, predicate: pred, limit: HKObjectQueryNoLimit,
+                            sortDescriptors: [NSSortDescriptor(key: HKSampleSortIdentifierStartDate, ascending: true)]) { _, hs, _ in
+        let unit = HKUnit.count().unitDivided(by: .minute())
+        let rows = (hs as? [HKQuantitySample] ?? []).map { [$0.startDate.timeIntervalSince1970 * 1000, $0.quantity.doubleValue(for: unit)] }
+        DispatchQueue.main.async { result(rows) }
+      }
+      store.execute(q)
     case "workouts":
       guard let from = args["from"] as? Double, let to = args["to"] as? Double else { result([]); return }
       let withHr = args["withHr"] as? Bool ?? false

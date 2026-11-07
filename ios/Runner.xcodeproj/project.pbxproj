@@ -27,6 +27,7 @@
 		B0D5CB9B7838B2255148E5EF /* WorkoutActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44E67856AC614D2B86740FA1 /* WorkoutActivityAttributes.swift */; };
 		CC529BCCE5D715CC19422C2E /* LiveActivityBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2780BFA469E29CFA597A3DF1 /* LiveActivityBridge.swift */; };
 		CA2D10000000000000000001 /* CardioHealthBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA2D10000000000000000002 /* CardioHealthBridge.swift */; };
+		CA2D10000000000000000003 /* WorkoutKitBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA2D10000000000000000004 /* WorkoutKitBridge.swift */; };
 		D3110497FDEE3EE2CF93C554 /* WorkoutActivityViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57FFFD60B006203018C39821 /* WorkoutActivityViews.swift */; };
 		FAC2058639327E03C1C83F8C /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D1A4CE0D88E50199DC587802 /* WidgetKit.framework */; };
 		FC24E45EA9A4BE8B684CBBB0 /* WorkoutActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44E67856AC614D2B86740FA1 /* WorkoutActivityAttributes.swift */; };
@@ -81,6 +82,7 @@
 		25B473FBC8138BE012CB2555 /* ActivityKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = ActivityKit.framework; path = System/Library/Frameworks/ActivityKit.framework; sourceTree = SDKROOT; };
 		2780BFA469E29CFA597A3DF1 /* LiveActivityBridge.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LiveActivityBridge.swift; sourceTree = "<group>"; };
 		CA2D10000000000000000002 /* CardioHealthBridge.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CardioHealthBridge.swift; sourceTree = "<group>"; };
+		CA2D10000000000000000004 /* WorkoutKitBridge.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WorkoutKitBridge.swift; sourceTree = "<group>"; };
 		331C807B294A618700263BE5 /* RunnerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunnerTests.swift; sourceTree = "<group>"; };
 		331C8081294A63A400263BE5 /* RunnerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RunnerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = AppFrameworkInfo.plist; path = Flutter/AppFrameworkInfo.plist; sourceTree = "<group>"; };
@@ -210,6 +212,7 @@
 				74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */,
 				2780BFA469E29CFA597A3DF1 /* LiveActivityBridge.swift */,
 				CA2D10000000000000000002 /* CardioHealthBridge.swift */,
+				CA2D10000000000000000004 /* WorkoutKitBridge.swift */,
 			);
 			path = Runner;
 			sourceTree = "<group>";
@@ -418,6 +421,7 @@
 				FC24E45EA9A4BE8B684CBBB0 /* WorkoutActivityAttributes.swift in Sources */,
 				CC529BCCE5D715CC19422C2E /* LiveActivityBridge.swift in Sources */,
 				CA2D10000000000000000001 /* CardioHealthBridge.swift in Sources */,
+				CA2D10000000000000000003 /* WorkoutKitBridge.swift in Sources */,
 				D3110497FDEE3EE2CF93C554 /* WorkoutActivityViews.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

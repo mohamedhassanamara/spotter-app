@@ -137,3 +137,42 @@ double engineBonusLevels(List<EfficiencyTrend> trends) {
   if (best <= 0) return 0;
   return (best / LevelLearningConfig.improvementForMaxBonus * 0.5).clamp(0.0, 0.5);
 }
+
+/// The user set the machine to [level] at [atSecond] of the session.
+class LevelMark {
+  const LevelMark(this.atSecond, this.level, {this.speed, this.incline});
+  final int atSecond;
+  final double level;
+  final double? speed;
+  final double? incline;
+}
+
+class LevelStretchResult {
+  const LevelStretchResult({required this.level, required this.avgHr, required this.minutes, this.speed, this.incline});
+  final double level;
+  final double avgHr;
+  final double minutes;
+  final double? speed;
+  final double? incline;
+}
+
+/// Turns level marks and heart-rate samples into stretches for learning: each stretch between two marks (the
+/// last runs to [endSecond]) of at least [LevelLearningConfig.minMinutes], with the first [settleSeconds] skipped
+/// because heart rate needs time to settle after a change. Only stretches with HR readings count.
+List<LevelStretchResult> levelStretches({
+  required List<LevelMark> marks,
+  required List<({int sec, double bpm})> hr,
+  required int endSecond,
+  int settleSeconds = 120,
+}) {
+  final m = [...marks]..sort((a, b) => a.atSecond.compareTo(b.atSecond));
+  final out = <LevelStretchResult>[];
+  for (var i = 0; i < m.length; i++) {
+    final from = m[i].atSecond, to = i + 1 < m.length ? m[i + 1].atSecond : endSecond;
+    if ((to - from) / 60 < LevelLearningConfig.minMinutes) continue;
+    final v = [for (final s in hr) if (s.sec >= from + settleSeconds && s.sec < to) s.bpm];
+    if (v.isEmpty) continue;
+    out.add(LevelStretchResult(level: m[i].level, avgHr: v.reduce((a, b) => a + b) / v.length, minutes: (to - from) / 60, speed: m[i].speed, incline: m[i].incline));
+  }
+  return out;
+}

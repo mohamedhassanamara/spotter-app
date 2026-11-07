@@ -22,6 +22,7 @@ PlannedSession _runWalk() => PlannedSession(
     );
 
 void main() {
+  levelStretchTests();
   group('level learning', () {
     test('typical HR per level is the minutes-weighted mean; short stretches are ignored', () {
       final t = LevelTable([_o(7, 146, 3), _o(7, 150, 6), _o(7, 190, 1, minutes: 2), _o(9, 165, 2)]);
@@ -184,6 +185,26 @@ void main() {
     test('ordinal for peak comparisons', () {
       expect(engineRankFromPercentile(1).ordinal, 0);
       expect(engineRankFromPercentile(99).ordinal, greaterThan(engineRankFromPercentile(50).ordinal));
+    });
+  });
+}
+
+void levelStretchTests() {
+  group('level stretches', () {
+    List<({int sec, double bpm})> hr(int to, double Function(int) f) => [for (var s = 0; s < to; s += 5) (sec: s, bpm: f(s))];
+    test('a stretch per level change, settling time skipped, short stretches ignored', () {
+      final stretches = levelStretches(
+        marks: const [LevelMark(300, 6), LevelMark(900, 7), LevelMark(1020, 8)],
+        hr: hr(1500, (s) => s < 420 ? 120 : s < 900 ? 140 : 160),
+        endSecond: 1500,
+      );
+      expect(stretches.map((x) => x.level), [6, 8], reason: 'level 7 lasted 2 min: ignored');
+      expect(stretches.first.avgHr, 140);
+      expect(stretches.first.minutes, 10);
+      expect(stretches.last.minutes, 8);
+    });
+    test('no heart rate, no learning', () {
+      expect(levelStretches(marks: const [LevelMark(0, 6)], hr: const [], endSecond: 1200), isEmpty);
     });
   });
 }

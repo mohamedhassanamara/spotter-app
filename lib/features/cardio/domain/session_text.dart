@@ -108,3 +108,33 @@ String howHard(PlannedSession s, HrZones zones) {
 }
 
 String whereText(PlannedSession s) => _onMachine(s.modality);
+
+/// A short, plain name for a step on the live screen.
+String stepName(SessionStep s) {
+  switch (s.label) {
+    case 'easy warm-up':
+      return 'Warm up';
+    case 'easy cool-down':
+      return 'Cool down';
+    case 'run':
+      return 'Run';
+    case 'walk':
+      return 'Walk';
+    case 'faster':
+      return 'Faster';
+    case 'slower':
+      return 'Slower';
+    case 'hard':
+      return 'Hard';
+    case 'easy':
+      return 'Easy';
+    case 'tempo':
+      return 'Steady effort';
+    case 'all-out sprint':
+      return 'SPRINT';
+    case 'goal effort':
+      return 'Goal effort';
+  }
+  if (s.kind == StepKind.recovery) return 'Recover';
+  return switch (s.zone) { 1 => 'Very easy', 2 => 'Easy', 3 => 'Steady effort', 4 => 'Hard', _ => 'Very hard' };
+}

@@ -49,6 +49,9 @@ abstract interface class CardioHealthSource {
   Future<List<TimedValue>> walkingHrAverage(DateTime from, DateTime to);
   Future<List<TimedValue>> hrRecovery1Min(DateTime from, DateTime to);
   Future<List<CardioWorkout>> workouts(DateTime from, DateTime to, {bool withHr = false});
+
+  /// Heart-rate samples in a window, oldest first. Live use is delayed: the Watch writes to Health every few seconds.
+  Future<List<HrSample>> heartRateSamples(DateTime from, DateTime to);
 }
 
 class ChannelCardioHealthSource implements CardioHealthSource {
@@ -107,6 +110,12 @@ class ChannelCardioHealthSource implements CardioHealthSource {
   Future<List<TimedValue>> hrRecovery1Min(DateTime from, DateTime to) => _q('hrRecovery', from, to);
 
   @override
+  Future<List<HrSample>> heartRateSamples(DateTime from, DateTime to) async {
+    final rows = await _list('hrSamples', {'from': from.millisecondsSinceEpoch.toDouble(), 'to': to.millisecondsSinceEpoch.toDouble()});
+    return [for (final r in rows.cast<List<Object?>>()) HrSample(_t(r[0]), (r[1]! as num).toDouble())];
+  }
+
+  @override
   Future<List<CardioWorkout>> workouts(DateTime from, DateTime to, {bool withHr = false}) async {
     final rows = await _list('workouts', {'from': from.millisecondsSinceEpoch.toDouble(), 'to': to.millisecondsSinceEpoch.toDouble(), 'withHr': withHr});
     return [
@@ -134,12 +143,16 @@ class FakeCardioHealthSource implements CardioHealthSource {
     this.rhr = 62,
     this.workoutList = const [],
     this.hrr,
+    this.hrSource,
   });
   final CardioProfile profileValue;
   final double? vo2;
   final double? rhr;
   final double? hrr;
   final List<CardioWorkout> workoutList;
+
+  /// Synthetic heart rate for a window (tests, debug); empty by default.
+  final List<HrSample> Function(DateTime from, DateTime to)? hrSource;
 
   @override
   Future<bool> requestPermissions() async => true;
@@ -169,4 +182,7 @@ class FakeCardioHealthSource implements CardioHealthSource {
         for (final w in workoutList)
           if (!w.start.isBefore(from) && !w.start.isAfter(to)) w,
       ];
+
+  @override
+  Future<List<HrSample>> heartRateSamples(DateTime from, DateTime to) async => hrSource?.call(from, to) ?? const [];
 }

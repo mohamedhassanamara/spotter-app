@@ -15,6 +15,9 @@ class CardioSettings {
     this.guideSeen = false,
     this.legThreshold = defaultLegSetThreshold,
     this.legOverrides = const {},
+    this.cueSound = true,
+    this.cueHaptics = true,
+    this.useWatch = false,
   });
   final int? manualMaxHr;
   final double bikeOffsetBpm;
@@ -32,6 +35,13 @@ class CardioSettings {
   /// One-tap corrections: 'yyyy-MM-dd' → true ("doing legs") / false ("not doing legs").
   final Map<String, bool> legOverrides;
 
+  /// Audio cues and haptics for step changes (the live screen).
+  final bool cueSound;
+  final bool cueHaptics;
+
+  /// Send sessions to the Apple Watch's Workout app (WorkoutKit) when starting.
+  final bool useWatch;
+
   static const kManualMaxHr = 'cardio_max_hr_manual';
   static const kBikeOffset = 'cardio_bike_offset';
   static const kAge = 'cardio_age';
@@ -39,6 +49,9 @@ class CardioSettings {
   static const kGuideSeen = 'cardio_guide_seen';
   static const kLegThreshold = 'cardio_leg_threshold';
   static const kLegOverrides = 'cardio_leg_overrides';
+  static const kCueSound = 'cardio_cue_sound';
+  static const kCueHaptics = 'cardio_cue_haptics';
+  static const kUseWatch = 'cardio_use_watch';
 
   static String dayKey(DateTime d) => '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
@@ -49,6 +62,9 @@ class CardioSettings {
         guideSeen: m[kGuideSeen] == 'true',
         legThreshold: double.tryParse(m[kLegThreshold] ?? '') ?? defaultLegSetThreshold,
         legOverrides: _decodeOverrides(m[kLegOverrides]),
+        cueSound: m[kCueSound] != 'false',
+        cueHaptics: m[kCueHaptics] != 'false',
+        useWatch: m[kUseWatch] == 'true',
         sexOverride: m[kSex] == null ? null : BiologicalSex.values.where((s) => s.name == m[kSex]).firstOrNull,
       );
 }
@@ -74,6 +90,10 @@ class CardioSettingsController {
   Future<void> setAge(int age) => _db.putSetting(CardioSettings.kAge, '$age');
   Future<void> setSex(BiologicalSex s) => _db.putSetting(CardioSettings.kSex, s.name);
   Future<void> setGuideSeen() => _db.putSetting(CardioSettings.kGuideSeen, 'true');
+
+  Future<void> setCueSound(bool v) => _db.putSetting(CardioSettings.kCueSound, '$v');
+  Future<void> setCueHaptics(bool v) => _db.putSetting(CardioSettings.kCueHaptics, '$v');
+  Future<void> setUseWatch(bool v) => _db.putSetting(CardioSettings.kUseWatch, '$v');
 
   Future<void> setLegThreshold(double v) => _db.putSetting(CardioSettings.kLegThreshold, '${v.clamp(1, 40)}');
 

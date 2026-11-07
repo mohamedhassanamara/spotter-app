@@ -48,11 +48,15 @@ final class WorkoutKitBridge {
     ("High-intensity intervals", .highIntensityIntervalTraining, .indoor),
   ]
 
+  /// Heart rate as WorkoutKit wants it: a frequency (beats per minute).
+  @available(iOS 17.0, *)
+  private static func bpm(_ v: Double) -> Measurement<UnitFrequency> { Measurement(value: v, unit: WorkoutAlertMetric.countPerMinute) }
+
   @available(iOS 17.0, *)
   private static func supportTable() -> [[String: Any]] {
     candidates.map { c in
       let zone = HeartRateZoneAlert(zone: 2)
-      let range = HeartRateRangeAlert(target: 120...140)
+      let range = HeartRateRangeAlert(target: Self.bpm(120)...Self.bpm(140))
       return [
         "name": c.name,
         "activity": c.activity.rawValue,
@@ -99,11 +103,13 @@ final class WorkoutKitBridge {
 
     func alert(_ s: [String: Any]) -> (any WorkoutAlert)? {
       guard let lo = s["hrLow"] as? Double, let hi = s["hrHigh"] as? Double, hi > lo else { return nil }
-      let r = HeartRateRangeAlert(target: lo...hi)
+      let r = HeartRateRangeAlert(target: bpm(lo)...bpm(hi))
       return CustomWorkout.supportsAlert(r, activity: act, location: location) ? r : nil
     }
     func step(_ s: [String: Any]) -> WorkoutStep {
-      WorkoutStep(goal: .time(s["seconds"] as? Double ?? 60, .seconds), alert: alert(s), displayName: s["label"] as? String)
+      let goal = WorkoutGoal.time((s["seconds"] as? Double) ?? 60, .seconds)
+      if #available(iOS 18.0, *) { return WorkoutStep(goal: goal, alert: alert(s), displayName: s["label"] as? String) }
+      return WorkoutStep(goal: goal, alert: alert(s))
     }
 
     var warmup: WorkoutStep?
@@ -111,12 +117,17 @@ final class WorkoutKitBridge {
     if let w = a["warmup"] as? [String: Any] { warmup = step(w) }
     if let c = a["cooldown"] as? [String: Any] { cooldown = step(c) }
     var blocks: [IntervalBlock] = []
-    for b in (a["blocks"] as? [[String: Any]] ?? []) {
-      let steps = (b["steps"] as? [[String: Any]] ?? []).map { s -> IntervalStep in
-        let purpose: IntervalStep.Purpose = (s["kind"] as? String) == "recovery" ? .recovery : .work
-        return IntervalStep(purpose, goal: .time(s["seconds"] as? Double ?? 60, .seconds), alert: alert(s), displayName: s["label"] as? String)
+    let blockDicts: [[String: Any]] = (a["blocks"] as? [[String: Any]]) ?? []
+    for blockDict in blockDicts {
+      let stepDicts: [[String: Any]] = (blockDict["steps"] as? [[String: Any]]) ?? []
+      var steps: [IntervalStep] = []
+      for sd in stepDicts {
+        let purpose: IntervalStep.Purpose = (sd["kind"] as? String) == "recovery" ? .recovery : .work
+        let secs = (sd["seconds"] as? Double) ?? 60
+        steps.append(IntervalStep(purpose, goal: .time(secs, .seconds), alert: alert(sd)))
       }
-      blocks.append(IntervalBlock(steps: steps, iterations: b["reps"] as? Int ?? 1))
+      let reps = (blockDict["reps"] as? Int) ?? 1
+      blocks.append(IntervalBlock(steps: steps, iterations: reps))
     }
     let workout = CustomWorkout(activity: act, location: location, displayName: name, warmup: warmup, blocks: blocks, cooldown: cooldown)
     let plan = WorkoutPlan(.custom(workout))
