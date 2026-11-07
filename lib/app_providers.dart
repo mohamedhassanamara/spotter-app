@@ -16,6 +16,7 @@ import 'core/health/healthkit_data_source.dart';
 import 'core/live_activity/live_activity_service.dart';
 import 'core/notifications/notification_service.dart';
 import 'core/providers.dart';
+import 'features/cardio/data/cardio_history_providers.dart';
 import 'core/domain/gym.dart';
 import 'core/domain/weight_step.dart';
 import 'features/coach/data/gym_repository.dart';
@@ -620,7 +621,7 @@ final recoveryProvider = Provider<RecoveryState?>((ref) {
   final history = ref.watch(historyProvider).value;
   if (history == null) return null;
   final r = ref.watch(todayReadinessProvider);
-  return computeRecovery(history, now: ref.watch(clockProvider)(), readinessBand: r == null || r.calibrating ? null : r.band.name);
+  return computeRecovery(history, now: ref.watch(clockProvider)(), readinessBand: r == null || r.calibrating ? null : r.band.name, cardio: ref.watch(cardioFatigueProvider));
 });
 
 // ---------------------------------------------------------------------------

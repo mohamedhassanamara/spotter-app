@@ -15,6 +15,7 @@ import '../../export/data/export_service.dart';
 import '../../program/data/program_repository.dart';
 import '../../cardio/data/cardio_plan_repository.dart';
 import 'cardio_settings_card.dart';
+import 'leg_days_card.dart';
 import 'gym_equipment_card.dart';
 
 class SettingsScreen extends ConsumerWidget {
@@ -106,6 +107,8 @@ class SettingsScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 8),
           const CardioSettingsCard(),
+          const SizedBox(height: 8),
+          const LegDaysCard(),
           const GymEquipmentCard(),
           const SectionHeader('Body'),
           AppCard(

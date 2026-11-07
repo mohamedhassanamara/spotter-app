@@ -10,11 +10,13 @@ import '../../../core/widgets/common.dart';
 import '../../../router.dart';
 import '../data/cardio_plan_repository.dart';
 import '../data/cardio_providers.dart';
+import '../data/cardio_lift_providers.dart';
 import '../data/cardio_schedule_providers.dart';
 import '../data/cardio_zones.dart';
 import '../domain/engine_rank.dart';
 import '../domain/plan_generator.dart';
 import '../domain/plan_models.dart';
+import '../domain/adjustments.dart';
 import '../domain/schedule.dart';
 import '../domain/session_text.dart';
 import 'engine_orb.dart';
@@ -63,6 +65,7 @@ class _CardioScreenState extends ConsumerState<CardioScreen> {
                   const SectionHeader('Today'),
                   const _TodayCard(),
                   const SectionHeader('This week'),
+                  const _PlanUpdateNote(),
                   const _WeekRows(),
                   const SectionHeader('Engine'),
                   const _EngineCard(),
@@ -94,32 +97,62 @@ class _TodayCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final today = ref.watch(todaySessionProvider);
+    final view = ref.watch(todayViewProvider);
     final snap = ref.watch(cardioSnapshotProvider).value;
     final settings = ref.watch(currentCardioSettingsProvider);
+    final ctrl = ref.read(cardioSettingsControllerProvider);
     final now = dateOnly(ref.watch(clockProvider)());
-    if (today == null) {
-      final lift = ref.watch(predictedLiftsProvider).where((l) => l.date == now).firstOrNull;
-      final next = ref.watch(weekAheadProvider).firstOrNull ?? ref.watch(scheduledSessionsProvider).where((s) => s.date.isAfter(now)).firstOrNull;
+    final spec = ref.watch(cardioPlanSpecProvider).value;
+
+    Widget legCorrection({required bool doingLegs}) => Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton(
+            key: ValueKey(doingLegs ? 'cardio-doing-legs' : 'cardio-not-legs'),
+            onPressed: () => ctrl.setLegOverride(now, doingLegs ? true : false),
+            child: Text(doingLegs ? 'Doing legs today?' : 'Not doing legs today?'),
+          ),
+        );
+
+    if (view.alreadyDone) {
+      return const GameCard(key: ValueKey('cardio-today'), child: Text('Cardio done for today. Nice work.', key: ValueKey('cardio-today-title')));
+    }
+    final s = view.session;
+    if (s == null) {
+      final next = ref.watch(scheduledSessionsProvider).where((x) => x.date.isAfter(now) && !x.done).firstOrNull;
+      final title = view.rest
+          ? 'Rest day'
+          : view.isLegDay
+              ? 'Rest day: ${view.lift?.routineName ?? 'Legs'} is likely today'
+              : 'No cardio today';
       return GameCard(
         key: const ValueKey('cardio-today'),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(lift != null && lift.isLeg ? 'Rest day: ${lift.routineName} is likely today' : 'No cardio today', key: const ValueKey('cardio-today-title'), style: AppType.titleL),
+          Text(title, key: const ValueKey('cardio-today-title'), style: AppType.titleL),
+          if (view.rest && view.adjustment != null) Padding(padding: const EdgeInsets.only(top: 4), child: Text(view.adjustment!, style: const TextStyle(color: AppColors.textSecondary))),
+          if (view.isLegDay) const Padding(padding: EdgeInsets.only(top: 4), child: Text('Leg days are cardio rest days: your legs need the recovery.', style: TextStyle(color: AppColors.textSecondary))),
           if (next != null) ...[
             const SizedBox(height: 6),
             Text('Next: ${DateFormat('EEEE').format(next.date)} · ${sessionTitle(next.session)}', style: const TextStyle(color: AppColors.textSecondary)),
           ],
+          if (view.isLegDay) legCorrection(doingLegs: false) else legCorrection(doingLegs: true),
+          if (view.isLegDay && next != null && spec != null)
+            OutlinedButton(
+              key: const ValueKey('cardio-legday-spin'),
+              onPressed: () => startCardioSession(context, ref, ScheduledSession(session: legDaySuggestion(next.session, spec.questionnaire), date: now, nominal: now, moved: true, reason: 'Leg day: a short, very easy spin.')),
+              child: const Text('Short easy spin anyway'),
+            ),
         ]),
       );
     }
-    final s = today.session;
     final zones = snap == null ? null : zonesFor(snap, settings, s.modality);
     return GameCard(
       key: const ValueKey('cardio-today'),
       accent: AppColors.warning,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(sessionTitle(s), key: const ValueKey('cardio-today-title'), style: AppType.titleL),
-        Text(s.modality.label + (today.moved ? ' · moved: ${today.reason}' : ''), style: const TextStyle(color: AppColors.textSecondary)),
+        Text(s.modality.label, style: const TextStyle(color: AppColors.textSecondary)),
+        if (view.adjustment != null)
+          Padding(padding: const EdgeInsets.only(top: 6), child: Text(view.adjustment!, key: const ValueKey('cardio-today-adjustment'), style: const TextStyle(color: AppColors.warning, fontSize: 13))),
         const SizedBox(height: 10),
         _Line(Icons.directions_run_rounded, 'What', sessionInstruction(s)),
         _Line(Icons.speed_rounded, 'How hard', zones == null ? 'Reading your heart-rate ranges…' : howHard(s, zones), key: const ValueKey('cardio-today-hard')),
@@ -127,7 +160,8 @@ class _TodayCard extends ConsumerWidget {
         const SizedBox(height: 6),
         Text(s.shortWhy, style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
         const SizedBox(height: 12),
-        SizedBox(width: double.infinity, child: FilledButton(key: const ValueKey('cardio-start'), onPressed: () => startCardioSession(context, ref, today), child: const Text('Start'))),
+        SizedBox(width: double.infinity, child: FilledButton(key: const ValueKey('cardio-start'), onPressed: () => startCardioSession(context, ref, ScheduledSession(session: s, date: now, nominal: view.scheduled!.nominal, moved: view.scheduled!.moved, reason: view.scheduled!.reason)), child: const Text('Start'))),
+        if (!view.isLegDay) legCorrection(doingLegs: true),
       ]),
     );
   }
@@ -151,6 +185,30 @@ class _Line extends StatelessWidget {
           Expanded(child: Text.rich(TextSpan(children: [TextSpan(text: '$label  ', style: const TextStyle(fontWeight: FontWeight.w800)), TextSpan(text: text)]))),
         ]),
       );
+}
+
+class _PlanUpdateNote extends ConsumerWidget {
+  const _PlanUpdateNote();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final note = ref.watch(planUpdateNoteProvider);
+    if (note == null) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: GameCard(
+        key: const ValueKey('cardio-plan-updated'),
+        accent: AppColors.accent,
+        padding: const EdgeInsets.fromLTRB(14, 10, 4, 10),
+        child: Row(children: [
+          const Icon(Icons.sync_rounded, color: AppColors.accent, size: 20),
+          const SizedBox(width: 10),
+          Expanded(child: Text(note, style: const TextStyle(fontSize: 13))),
+          IconButton(key: const ValueKey('cardio-plan-updated-dismiss'), icon: const Icon(Icons.close_rounded, size: 18), onPressed: () => ref.read(planUpdateNoteProvider.notifier).clear()),
+        ]),
+      ),
+    );
+  }
 }
 
 class _WeekRows extends ConsumerWidget {

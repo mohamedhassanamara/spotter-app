@@ -9,6 +9,8 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/common.dart';
 import '../../../router.dart';
 import '../../cardio/data/cardio_plan_repository.dart';
+import '../../cardio/data/cardio_schedule_providers.dart';
+import '../../cardio/domain/session_text.dart';
 import '../../coach/domain/suggestion_engine.dart';
 import '../../gamification/domain/streaks.dart';
 import '../../ranks/presentation/progress_screen.dart' show enterBodyweight;
@@ -402,7 +404,7 @@ class _StreakState extends ConsumerState<_Streak> {
 }
 
 
-/// Cardio entry on Home: set up the plan the first time, then jump to it.
+/// Cardio on Home: today's session with a one-line why, and the lifting prediction; or the setup prompt.
 class _CardioCard extends ConsumerWidget {
   const _CardioCard();
 
@@ -411,6 +413,26 @@ class _CardioCard extends ConsumerWidget {
     final spec = ref.watch(cardioPlanSpecProvider);
     if (!spec.hasValue) return const SizedBox.shrink();
     final plan = ref.watch(cardioPlanProvider);
+    final view = ref.watch(todayViewProvider);
+    final s = view.session;
+    final lift = view.lift;
+    String title, sub;
+    if (plan == null) {
+      title = 'Build your cardio plan';
+      sub = 'A few questions, then an adaptive plan built on heart-rate zones.';
+    } else if (view.alreadyDone) {
+      title = 'Cardio done today';
+      sub = 'Nice work.';
+    } else if (s != null) {
+      title = 'Today: ${sessionTitle(s)}';
+      sub = s.shortWhy;
+    } else if (view.isLegDay) {
+      title = 'Rest day: ${lift?.routineName ?? 'Legs'} is likely today';
+      sub = 'Leg days are cardio rest days.';
+    } else {
+      title = 'No cardio today';
+      sub = lift == null ? 'Tap to see your week.' : 'Likely lifting: ${lift.routineName}.';
+    }
     return GameCard(
       key: const ValueKey('home-cardio'),
       accent: AppColors.warning,
@@ -420,8 +442,8 @@ class _CardioCard extends ConsumerWidget {
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(plan == null ? 'Build your cardio plan' : plan.title, style: const TextStyle(fontWeight: FontWeight.w800)),
-            Text(plan == null ? 'A few questions, then an adaptive plan built on heart-rate zones.' : 'Tap to see your week and why each session is there.', style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+            Text(title, key: const ValueKey('home-cardio-title'), style: const TextStyle(fontWeight: FontWeight.w800)),
+            Text(sub, style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
           ]),
         ),
         const Icon(Icons.chevron_right_rounded),

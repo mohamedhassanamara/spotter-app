@@ -1,4 +1,7 @@
+import 'dart:convert';
+
 import '../../../core/db/database.dart';
+import '../domain/leg_days.dart';
 import '../domain/cardio_config.dart';
 import '../domain/vo2_norms.dart';
 
@@ -10,6 +13,8 @@ class CardioSettings {
     this.ageOverride,
     this.sexOverride,
     this.guideSeen = false,
+    this.legThreshold = defaultLegSetThreshold,
+    this.legOverrides = const {},
   });
   final int? manualMaxHr;
   final double bikeOffsetBpm;
@@ -21,19 +26,40 @@ class CardioSettings {
   /// The one-time "How your plan works" explainer has been shown.
   final bool guideSeen;
 
+  /// A routine with at least this many weighted leg sets is a leg day (editable in Settings).
+  final double legThreshold;
+
+  /// One-tap corrections: 'yyyy-MM-dd' → true ("doing legs") / false ("not doing legs").
+  final Map<String, bool> legOverrides;
+
   static const kManualMaxHr = 'cardio_max_hr_manual';
   static const kBikeOffset = 'cardio_bike_offset';
   static const kAge = 'cardio_age';
   static const kSex = 'cardio_sex';
   static const kGuideSeen = 'cardio_guide_seen';
+  static const kLegThreshold = 'cardio_leg_threshold';
+  static const kLegOverrides = 'cardio_leg_overrides';
+
+  static String dayKey(DateTime d) => '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
   factory CardioSettings.fromMap(Map<String, String> m) => CardioSettings(
         manualMaxHr: int.tryParse(m[kManualMaxHr] ?? ''),
         bikeOffsetBpm: double.tryParse(m[kBikeOffset] ?? '') ?? CardioConfig.defaultBikeOffsetBpm,
         ageOverride: int.tryParse(m[kAge] ?? ''),
         guideSeen: m[kGuideSeen] == 'true',
+        legThreshold: double.tryParse(m[kLegThreshold] ?? '') ?? defaultLegSetThreshold,
+        legOverrides: _decodeOverrides(m[kLegOverrides]),
         sexOverride: m[kSex] == null ? null : BiologicalSex.values.where((s) => s.name == m[kSex]).firstOrNull,
       );
+}
+
+Map<String, bool> _decodeOverrides(String? raw) {
+  if (raw == null || raw.isEmpty) return const {};
+  try {
+    return {for (final e in (jsonDecode(raw) as Map<String, Object?>).entries) e.key: e.value == true};
+  } catch (_) {
+    return const {};
+  }
 }
 
 class CardioSettingsController {
@@ -48,4 +74,21 @@ class CardioSettingsController {
   Future<void> setAge(int age) => _db.putSetting(CardioSettings.kAge, '$age');
   Future<void> setSex(BiologicalSex s) => _db.putSetting(CardioSettings.kSex, s.name);
   Future<void> setGuideSeen() => _db.putSetting(CardioSettings.kGuideSeen, 'true');
+
+  Future<void> setLegThreshold(double v) => _db.putSetting(CardioSettings.kLegThreshold, '${v.clamp(1, 40)}');
+
+  /// [isLeg] null clears the correction for [day].
+  Future<void> setLegOverride(DateTime day, bool? isLeg) async {
+    final cur = {..._decodeOverrides(await _db.getSetting(CardioSettings.kLegOverrides))};
+    final key = CardioSettings.dayKey(day);
+    if (isLeg == null) {
+      cur.remove(key);
+    } else {
+      cur[key] = isLeg;
+    }
+    // Keep it small: corrections older than two weeks are of no use.
+    final cutoff = CardioSettings.dayKey(day.subtract(const Duration(days: 14)));
+    cur.removeWhere((k, _) => k.compareTo(cutoff) < 0);
+    await _db.putSetting(CardioSettings.kLegOverrides, jsonEncode(cur));
+  }
 }
