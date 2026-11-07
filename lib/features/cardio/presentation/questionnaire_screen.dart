@@ -8,6 +8,7 @@ import '../../../core/providers.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/common.dart';
 import '../../../router.dart';
+import '../data/cardio_history_providers.dart';
 import '../data/cardio_plan_repository.dart';
 import '../data/cardio_providers.dart';
 import '../data/cardio_snapshot.dart';
@@ -43,6 +44,12 @@ class _QuestionnaireScreenState extends ConsumerState<QuestionnaireScreen> {
       if (existing != null) {
         _q = existing;
         _distance = existing.isDistance;
+        // The goal event is done: offer the next distance.
+        final done = (ref.read(finishedCardioRecordsProvider).value ?? const []).any((r) => r.row.isGoalEvent);
+        if (done && existing.raceGoal != null) {
+          final next = RaceGoal.values[(existing.raceGoal!.index + 1).clamp(0, RaceGoal.values.length - 1)];
+          _q = existing.copyWith(raceGoal: next, clearTargetDate: true, clearTargetTime: true);
+        }
       }
     }
     final snap = ref.watch(cardioSnapshotProvider).value;

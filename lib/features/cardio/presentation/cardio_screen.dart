@@ -8,7 +8,9 @@ import '../../../core/providers.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/common.dart';
 import '../../../router.dart';
+import '../data/cardio_history_providers.dart';
 import '../data/cardio_plan_repository.dart';
+import '../data/cardio_replan_runner.dart';
 import '../data/cardio_providers.dart';
 import '../data/cardio_lift_providers.dart';
 import '../data/cardio_schedule_providers.dart';
@@ -32,6 +34,7 @@ class CardioScreen extends ConsumerStatefulWidget {
 
 class _CardioScreenState extends ConsumerState<CardioScreen> {
   var _guideShown = false;
+  var _replanChecked = false;
 
   @override
   Widget build(BuildContext context) {
@@ -49,6 +52,11 @@ class _CardioScreenState extends ConsumerState<CardioScreen> {
         await controller.setGuideSeen();
         if (mounted) router.push(Routes.cardioGuide);
       });
+    }
+    if (plan != null && !_replanChecked && ref.watch(finishedCardioRecordsProvider).hasValue) {
+      _replanChecked = true;
+      final runner = ref.read(cardioReplanRunnerProvider);
+      WidgetsBinding.instance.addPostFrameCallback((_) => runner.run());
     }
     return Scaffold(
       appBar: AppBar(
@@ -280,12 +288,19 @@ class _MyPlanCard extends ConsumerWidget {
     final spec = ref.watch(cardioPlanSpecProvider).value;
     final q = spec?.questionnaire;
     final week = (now.difference(plan.start).inDays ~/ 7 + 1).clamp(1, plan.weeks.length);
-    final range = q != null && q.raceGoal != null ? planLengthRange(q.raceGoal!, plan.startLevel, q.runAbility, q.sessionsPerWeek) : null;
+    // The length range is recalculated every week from the step actually reached.
+    final events = spec?.events ?? const [];
+    final reachedStep = events.isEmpty ? plan.startLevel : (events.last.seedStep ?? plan.startLevel);
+    final done = week - 1;
+    final remaining = q != null && q.raceGoal != null ? planLengthRange(q.raceGoal!, reachedStep, q.runAbility, q.sessionsPerWeek) : null;
+    final range = remaining == null ? null : (lo: done + remaining.lo, hi: done + remaining.hi);
     final lengthText = range == null
         ? '${plan.weeks.length}-week cycle'
         : range.lo == range.hi
             ? 'About ${range.lo} weeks'
             : 'About ${range.lo}–${range.hi} weeks, depending on how you adapt';
+    final changed = [for (final e in events.where((e) => e.fromWeek == week)) ...e.notes];
+    final goalDone = (ref.watch(finishedCardioRecordsProvider).value ?? const []).any((r) => r.row.isGoalEvent);
     return GameCard(
       key: const ValueKey('cardio-myplan'),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -296,6 +311,17 @@ class _MyPlanCard extends ConsumerWidget {
         LinearProgressIndicator(value: (week - 1) / plan.weeks.length, minHeight: 6, borderRadius: BorderRadius.circular(3)),
         const SizedBox(height: 4),
         Text('Week $week of ${plan.weeks.length}', style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+        if (changed.isNotEmpty) ...[
+          const SizedBox(height: 10),
+          Text('What changed this week', style: AppType.label.copyWith(color: AppColors.textSecondary)),
+          for (final n in changed) Padding(padding: const EdgeInsets.only(top: 2), child: Text('• $n', key: const ValueKey('cardio-what-changed'), style: const TextStyle(fontSize: 13))),
+        ],
+        if (goalDone) ...[
+          const SizedBox(height: 10),
+          const Text('Goal complete. What\'s next?', key: ValueKey('cardio-goal-done'), style: TextStyle(fontWeight: FontWeight.w800)),
+          const SizedBox(height: 6),
+          FilledButton(key: const ValueKey('cardio-next-goal'), onPressed: () => context.push(Routes.cardioSetup), child: const Text('Choose your next goal')),
+        ],
         const SizedBox(height: 10),
         Row(children: [
           OutlinedButton(key: const ValueKey('cardio-full-plan'), onPressed: () => context.push(Routes.cardioPlan), child: const Text('Full plan')),

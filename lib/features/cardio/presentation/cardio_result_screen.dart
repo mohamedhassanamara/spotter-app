@@ -61,6 +61,10 @@ class _CardioResultScreenState extends ConsumerState<CardioResultScreen> {
         child: Column(children: [
           Expanded(
             child: ListView(padding: const EdgeInsets.all(16), children: [
+              if (r.planned.isGoalEvent) ...[
+                _GoalCelebration(record: r),
+                const SizedBox(height: 12),
+              ],
               Text(sessionTitle(r.planned), key: const ValueKey('result-title'), style: AppType.titleL),
               const SizedBox(height: 12),
               GameCard(
@@ -110,6 +114,34 @@ class _CardioResultScreenState extends ConsumerState<CardioResultScreen> {
           ),
         ]),
       ),
+    );
+  }
+}
+
+/// The goal event (the 5K, the 10K…) is its own moment.
+class _GoalCelebration extends StatelessWidget {
+  const _GoalCelebration({required this.record});
+  final CardioRecord record;
+
+  @override
+  Widget build(BuildContext context) {
+    final goal = (record.planned.title ?? 'Goal event').replaceFirst('Goal event: your ', '');
+    final secs = (record.row.endedAt ?? record.row.startedAt).difference(record.row.startedAt).inSeconds;
+    final time = '${secs ~/ 3600 > 0 ? '${secs ~/ 3600}:' : ''}${((secs % 3600) ~/ 60).toString().padLeft(secs ~/ 3600 > 0 ? 2 : 1, '0')}:${(secs % 60).toString().padLeft(2, '0')}';
+    return GameCard(
+      key: const ValueKey('goal-celebration'),
+      accent: AppColors.warning,
+      glow: true,
+      child: Column(children: [
+        const Icon(Icons.emoji_events_rounded, size: 56, color: AppColors.warning),
+        const SizedBox(height: 8),
+        Text('$goal complete', key: const ValueKey('goal-title'), textAlign: TextAlign.center, style: AppType.titleL.copyWith(fontSize: 28)),
+        const SizedBox(height: 4),
+        Text(time, key: const ValueKey('goal-time'), style: const TextStyle(fontFamily: 'Oxanium', fontSize: 40, fontWeight: FontWeight.w800)),
+        if (record.row.avgHr != null) Text('Average heart rate ${record.row.avgHr!.round()} bpm', key: const ValueKey('goal-hr'), style: const TextStyle(color: AppColors.textSecondary)),
+        const SizedBox(height: 8),
+        const Chip(key: ValueKey('goal-achievement'), avatar: Icon(Icons.military_tech_rounded, size: 18), label: Text('Goal completed')),
+      ]),
     );
   }
 }

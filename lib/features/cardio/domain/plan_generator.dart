@@ -21,6 +21,18 @@ class PlanInput {
     this.allFast = false,
     this.noHardWeekdays = const {},
     this.baseReady = false,
+    this.fromWeek = 1,
+    this.seedStep,
+    this.seedRef,
+    this.seedLongMin,
+    this.seedD,
+    this.seedPeakLoad,
+    this.seedTempo = 0,
+    this.seedIntervals = 0,
+    this.seedSprints = 0,
+    this.seedPush = 0,
+    this.seedHardWeeks = 0,
+    this.holdWeeks = const {},
   });
   final Questionnaire questionnaire;
   final int level;
@@ -47,6 +59,19 @@ class PlanInput {
 
   /// An aerobic base already exists (Engine ≥ Flame or 4 completed Zone 2 weeks): sprints unlock at once.
   final bool baseReady;
+
+  /// Weekly re-plan: generate only the weeks from [fromWeek] on, continuing from the state the user actually reached.
+  /// (Phases, easy weeks and the length keep their original, global week numbers.)
+  final int fromWeek;
+  final int? seedStep;
+  final double? seedRef;
+  final int? seedLongMin;
+  final int? seedD;
+  final double? seedPeakLoad;
+  final int seedTempo, seedIntervals, seedSprints, seedPush, seedHardWeeks;
+
+  /// Weeks where nothing progresses (the last session was hard or not finished: repeat it).
+  final Set<int> holdWeeks;
 }
 
 /// Deterministic, rule-based plan generation. No randomness, no network, no LLM.
@@ -198,18 +223,33 @@ class _PlanGenerator {
     final runMod = q.equipment.outdoor ? CardioModality.outdoorRun : CardioModality.treadmill;
     final weeks = <PlanWeek>[];
 
-    var step = step0;
+    var step = (input.seedStep ?? step0).clamp(1, 10);
     var ready = step >= readyLadderStep;
-    double? ref; // last non-easy week load
-    var peakLoad = 0.0;
-    var tempoI = 0, intervalI = 0, qCount = 0;
-    var longMin = 30;
+    double? ref = input.seedRef; // last non-easy week load
+    var peakLoad = input.seedPeakLoad ?? input.seedRef ?? 0.0;
+    var tempoI = input.seedTempo, intervalI = input.seedIntervals, qCount = input.seedHardWeeks;
+    var longMin = input.seedLongMin ?? 30;
     final longCap = PlanConfig.peakLongRunMin[goal]!;
     final n = weekdays.length;
     var prevVec = List.filled(n, step);
+    // Re-planning: "last week's steps" must be consistent with the load the user actually did, so lower the earliest
+    // sessions until the vector's load fits it.
+    if (ref != null) {
+      // The top session keeps the step reached; the earlier ones come down first.
+      for (var i = 0; i < n - 1 && _ladderLoad(prevVec) > ref; i++) {
+        while (prevVec[i] > 1 && _ladderLoad(prevVec) > ref) {
+          prevVec[i]--;
+        }
+      }
+      while (prevVec.last > 1 && _ladderLoad(prevVec) > ref) {
+        prevVec[n - 1]--;
+      }
+      step = prevVec.last;
+    }
 
-    for (var w = 1; w <= total; w++) {
+    for (var w = input.fromWeek; w <= total; w++) {
       final phase = phaseOf(w);
+      final hold = input.holdWeeks.contains(w);
       final isTaper = phase == 'Taper';
       final isEasy = w % PlanConfig.easyWeekEvery == 0 && !isTaper && w != total;
       final lighten = isEasy || isTaper;
@@ -230,7 +270,7 @@ class _PlanGenerator {
           }
           v = List.filled(n, s);
           note = isTaper ? 'Taper: a gentler step so you arrive fresh.' : 'Easy week: the same run-walk at a gentler step, about 30% less load.';
-        } else if (ref != null) {
+        } else if (ref != null && !hold) {
           // Level up: always raise the lowest session (the last of the lowest group, so the steps
           // stay non-decreasing), never past one step above last week's top step.
           final top = math.min(10, cur + PlanConfig.maxLadderStepsPerWeek);
@@ -291,7 +331,7 @@ class _PlanGenerator {
             found = true;
             break;
           }
-          final cap = (isEasy || isTaper) ? longMin : longCap;
+          final cap = (isEasy || isTaper || hold) ? longMin : longCap;
           for (var c = cap; c >= 15; c--) {
             if (_load(mk(c, withQ)) <= upper) {
               L = c;
@@ -507,7 +547,7 @@ class _PlanGenerator {
     final d0 = math.min(PlanConfig.startSteadyMin[band], dPeak);
     final canRun = q.equipment.canRun && !q.screening.hasJointProblems;
     final runDays = !canRun ? 0 : (n >= 4 ? 2 : 1);
-    var rw = q.runAbility == RunAbility.thirtyPlus ? 10 : input.level.clamp(1, 8);
+    var rw = (input.seedStep ?? (q.runAbility == RunAbility.thirtyPlus ? 10 : input.level.clamp(1, 8))).clamp(1, 10);
     // Quality kinds in rotation: the chosen goals decide what the one hard session a week is.
     final kinds = <SessionType>[
       if (vo2) SessionType.intervals,
@@ -531,10 +571,11 @@ class _PlanGenerator {
     String phaseOf(int w) => w <= 4 ? 'Base' : w <= 8 ? 'Build' : 'Maintain';
 
     final weeks = <PlanWeek>[];
-    double? ref;
-    var d = d0;
-    var qCount = 0, intervalI = 0, tempoI = 0, sprintI = 0, pushI = 0, normalWeeks = 0;
-    for (var w = 1; w <= total; w++) {
+    double? ref = input.seedRef;
+    var d = input.seedD ?? d0;
+    var qCount = input.seedHardWeeks, intervalI = input.seedIntervals, tempoI = input.seedTempo, sprintI = input.seedSprints, pushI = input.seedPush, normalWeeks = input.fromWeek ~/ 2;
+    for (var w = input.fromWeek; w <= total; w++) {
+      final hold = input.holdWeeks.contains(w);
       final phase = phaseOf(w);
       final isEasy = w % PlanConfig.easyWeekEvery == 0;
       final kind = kinds[qCount % kinds.length];
@@ -547,7 +588,7 @@ class _PlanGenerator {
       // Run-walk progression: one step every other normal week, or every normal week when adapting well.
       if (!isEasy && w > 1) {
         normalWeeks++;
-        if (_fast(w) || normalWeeks.isEven) rw = math.min(10, rw + 1);
+        if (!hold && (_fast(w) || normalWeeks.isEven)) rw = math.min(10, rw + 1);
       }
       final rwUse = isEasy ? math.max(1, rw - 1) : rw;
       final budget = _allowed(ref, w);
@@ -561,7 +602,7 @@ class _PlanGenerator {
         );
       }
 
-      final dCap = phase == 'Maintain' ? d : math.max(d, dPeak);
+      final dCap = (phase == 'Maintain' || hold) ? d : math.max(d, dPeak);
       var D = d0, rwFinal = rwUse;
       if (ref != null) {
         var found = false;
