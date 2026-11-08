@@ -15,6 +15,14 @@ enum SessionRating {
   const SessionRating(this.label);
   final String label;
 
+  /// The face on the rating buttons, in plan history and in session details.
+  String get emoji => switch (this) {
+        SessionRating.easy => '😌',
+        SessionRating.justRight => '🙂',
+        SessionRating.hard => '😮‍💨',
+        SessionRating.couldntFinish => '😵',
+      };
+
   static SessionRating? fromName(String? n) {
     for (final r in values) {
       if (r.name == n) return r;

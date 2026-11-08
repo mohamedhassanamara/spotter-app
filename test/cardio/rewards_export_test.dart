@@ -33,10 +33,24 @@ void main() {
 
   group('cardio XP', () {
     test('minutes × a per-zone rate, with a bonus for the goal event', () {
-      expect(cardioXp({2: 30}), 150);
-      expect(cardioXp({1: 10, 2: 20, 4: 10}), 10 * 3 + 20 * 5 + 10 * 10);
-      expect(cardioXp({2: 30}, goalEvent: true), 150 + goalEventXp);
+      expect(cardioXp({2: 30}), 210);
+      expect(cardioXp({1: 10, 2: 20, 4: 10}), 10 * 4 + 20 * 7 + 10 * 13);
+      expect(cardioXp({2: 30}, goalEvent: true), 210 + goalEventXp);
       expect(cardioXp(const {}), 0);
+    });
+
+    test('a typical 30–45 min cardio session earns roughly what a typical lifting session does (10 XP per working set)', () {
+      // 5 min warm-up + main + 5 min cool-down, easy (Zone 2) main block.
+      int session(int totalMin) => cardioXp({1: 10, 2: totalMin - 10});
+      final lifting = [for (final sets in [15, 20, 25]) sets * 10]; // 150 / 200 / 250
+      for (final min in [30, 35, 40, 45]) {
+        final x = session(min);
+        expect(x, inInclusiveRange(lifting.first, lifting.last + 50), reason: '$min min easy = $x XP vs lifting ${lifting.first}–${lifting.last}');
+      }
+      expect(session(30), greaterThanOrEqualTo(lifting.first));
+      expect(session(45) / lifting[1], inInclusiveRange(0.8, 1.6), reason: 'neither is clearly lower');
+      // A hard interval session (20 min of Zone 4 work in 40 min) earns more than an easy one of the same length.
+      expect(cardioXp({1: 20, 4: 20}), greaterThan(session(40) - 40));
     });
   });
 

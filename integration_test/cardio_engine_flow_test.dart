@@ -8,6 +8,7 @@ import 'package:spotter/features/cardio/data/cardio_engine_providers.dart';
 import 'package:spotter/features/cardio/data/cardio_health_source.dart';
 import 'package:spotter/features/cardio/data/cardio_providers.dart';
 import 'package:spotter/features/cardio/data/cardio_session_repository.dart';
+import 'package:spotter/features/cardio/domain/cardio_rewards.dart';
 import 'package:spotter/features/cardio/domain/modality.dart';
 import 'package:spotter/features/cardio/domain/plan_models.dart';
 import 'package:spotter/features/cardio/domain/session_results.dart';
@@ -72,7 +73,7 @@ void main() {
     expect((tester.widget(find.byKey(const ValueKey('rankup-name'))) as Text).data, rank.name);
     await h.tap(find.byKey(const ValueKey('rankup-continue')));
     await h.waitFor(find.byKey(const ValueKey('result-xp')), reason: 'XP chip', scroll: false);
-    expect((tester.widget(find.descendant(of: find.byKey(const ValueKey('result-xp')), matching: find.byType(Text))) as Text).data, '+${30 * 5 + 10 * 3} XP');
+    expect((tester.widget(find.descendant(of: find.byKey(const ValueKey('result-xp')), matching: find.byType(Text))) as Text).data, '+${cardioXp({1: 10, 2: 30})} XP');
     expect(find.byKey(const ValueKey('result-ach-run_30')), findsOneWidget, reason: 'first 30 min continuous run');
     expect(find.byKey(const ValueKey('result-ach-zone2_5')), findsNothing);
 

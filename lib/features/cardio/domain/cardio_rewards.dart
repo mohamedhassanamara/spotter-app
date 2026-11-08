@@ -1,8 +1,9 @@
 import 'cardio_goal.dart';
 import 'plan_models.dart';
 
-/// XP for cardio: easy minutes count a little, hard minutes more (a 30 min easy session ≈ a 15-set lifting session's 150).
-const Map<int, int> cardioXpPerMinute = {1: 3, 2: 5, 3: 8, 4: 10, 5: 12};
+/// XP for cardio: easy minutes count a little, hard minutes more. Calibrated against lifting (10 XP per working set, a typical
+/// session 15–25 sets = 150–250 XP): a 30 min easy session earns 180 and a 45 min one 285, a hard 40 min session more.
+const Map<int, int> cardioXpPerMinute = {1: 4, 2: 7, 3: 10, 4: 13, 5: 16};
 
 /// Bonus for finishing the goal event.
 const int goalEventXp = 150;
