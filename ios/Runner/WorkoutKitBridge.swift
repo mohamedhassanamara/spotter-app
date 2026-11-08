@@ -28,6 +28,12 @@ final class WorkoutKitBridge {
         do { result(try await Self.schedule(args)) }
         catch { result(FlutterError(code: "schedule", message: "\(error)", details: nil)) }
       }
+    case "remove":
+      // Removes workouts Spotter scheduled, by plan id (and day). Unknown ids are ignored.
+      let ids = (call.arguments as? [String: Any])?["planIds"] as? [String] ?? []
+      Task { result(await Self.remove(ids)) }
+    case "scheduled":
+      Task { result(await Self.scheduledIds()) }
     default: result(FlutterMethodNotImplemented)
     }
   }
@@ -96,9 +102,10 @@ final class WorkoutKitBridge {
   /// Arguments: name, activity, indoor, steps (warmup / blocks / cooldown), date (ms).
   /// A step: {seconds, kind: work|recovery|warmup|cooldown, hrLow?, hrHigh?, label}. A block: {reps, steps}.
   @available(iOS 17.0, *)
-  private static func schedule(_ a: [String: Any]) async throws -> Bool {
+  /// Returns the scheduled plan's id (nil when nothing could be scheduled).
+  private static func schedule(_ a: [String: Any]) async throws -> String? {
     // Without Watch authorization (or a paired Watch) nothing can be scheduled: say so instead of pretending.
-    guard await WorkoutScheduler.shared.authorizationState == .authorized else { return false }
+    guard await WorkoutScheduler.shared.authorizationState == .authorized else { return nil }
     let name = a["name"] as? String ?? "Spotter cardio"
     let act = activity(a["activity"] as? String ?? "")
     let location: HKWorkoutSessionLocationType = (a["indoor"] as? Bool ?? true) ? .indoor : .outdoor
@@ -137,6 +144,24 @@ final class WorkoutKitBridge {
     let date = Date(timeIntervalSince1970: ms / 1000)
     let comps = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: date)
     await WorkoutScheduler.shared.schedule(plan, at: comps)
-    return true
+    return plan.id.uuidString
+  }
+
+  /// Plan ids currently scheduled in the Workout app.
+  @available(iOS 17.0, *)
+  private static func scheduledIds() async -> [String] {
+    await WorkoutScheduler.shared.scheduledWorkouts.map { $0.plan.id.uuidString }
+  }
+
+  /// Removes the scheduled workouts whose plan id is in [ids]; returns how many were removed.
+  @available(iOS 17.0, *)
+  private static func remove(_ ids: [String]) async -> Int {
+    guard !ids.isEmpty else { return 0 }
+    var removed = 0
+    for w in await WorkoutScheduler.shared.scheduledWorkouts where ids.contains(w.plan.id.uuidString) {
+      await WorkoutScheduler.shared.remove(w.plan, at: w.date)
+      removed += 1
+    }
+    return removed
   }
 }

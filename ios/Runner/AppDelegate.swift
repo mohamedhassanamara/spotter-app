@@ -7,6 +7,7 @@ import UserNotifications
   private var liveActivityBridge: LiveActivityBridge?
   private var cardioHealthBridge: CardioHealthBridge?
   private var workoutKitBridge: WorkoutKitBridge?
+  private var watchBridge: WatchBridge?
 
   override func application(
     _ application: UIApplication,
@@ -28,6 +29,10 @@ import UserNotifications
     }
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "WorkoutKitBridge") {
       workoutKitBridge = WorkoutKitBridge(messenger: registrar.messenger())
+    }
+    // The Spotter Watch app: start, plan, commands, live state.
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "WatchBridge") {
+      watchBridge = WatchBridge(messenger: registrar.messenger())
     }
   }
 }

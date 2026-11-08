@@ -6,6 +6,9 @@ import 'app_providers.dart';
 import 'core/diagnostics/error_log.dart';
 import 'core/theme/app_theme.dart';
 import 'core/widgets/keyboard_dismisser.dart';
+import 'features/cardio/data/cardio_history_providers.dart';
+import 'features/cardio/data/watch_session_controller.dart';
+import 'features/cardio/data/workoutkit_manager.dart';
 import 'features/tutorials/presentation/exercise_demo.dart';
 import 'features/workout/data/equipment_sync.dart';
 import 'features/workout/data/workout_activity_sync.dart';
@@ -59,6 +62,13 @@ class _SpotterAppState extends ConsumerState<SpotterApp> {
       _step(() => ref.read(notificationServiceProvider).init());
       _step(_refreshHealth);
       _step(() => ref.read(rankLadderMigrationProvider.future));
+      // A Watch session that kept running while the phone app was closed: reattach to it.
+      _step(() => ref.read(watchSessionProvider.notifier).recover());
+      // WorkoutKit leftovers (the fallback): scheduled workouts of other days or of sessions already done go.
+      _step(() async {
+        final done = {for (final r in await ref.read(finishedCardioRecordsProvider.future)) if (r.row.planKey != null) r.row.planKey!};
+        return ref.read(workoutKitManagerProvider).cleanupStale(ref.read(clockProvider)(), doneKeys: done);
+      });
     });
   }
 

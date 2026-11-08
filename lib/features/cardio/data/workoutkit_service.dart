@@ -83,13 +83,35 @@ class WorkoutKitService {
     };
   }
 
-  Future<bool> schedule(PlannedSession s, HrZones zones, DateTime when) async {
-    if (!Platform.isIOS) return false;
+  /// Schedules [s] and returns the scheduled plan's id (null when nothing was scheduled: no Watch, not authorized, an error).
+  Future<String?> schedule(PlannedSession s, HrZones zones, DateTime when) async {
+    if (!Platform.isIOS) return null;
     try {
-      return await _channel.invokeMethod<bool>('schedule', payload(s, zones, when)) ?? false;
+      return await _channel.invokeMethod<String>('schedule', payload(s, zones, when));
     } catch (e) {
       debugPrint('WorkoutKit schedule failed: $e');
-      return false;
+      return null;
+    }
+  }
+
+  /// Removes scheduled workouts by plan id; returns how many were removed.
+  Future<int> remove(List<String> planIds) async {
+    if (!Platform.isIOS || planIds.isEmpty) return 0;
+    try {
+      return await _channel.invokeMethod<int>('remove', {'planIds': planIds}) ?? 0;
+    } catch (e) {
+      debugPrint('WorkoutKit remove failed: $e');
+      return 0;
+    }
+  }
+
+  /// Plan ids currently scheduled in the Workout app.
+  Future<List<String>> scheduled() async {
+    if (!Platform.isIOS) return const [];
+    try {
+      return await _channel.invokeListMethod<String>('scheduled') ?? const [];
+    } catch (_) {
+      return const [];
     }
   }
 }

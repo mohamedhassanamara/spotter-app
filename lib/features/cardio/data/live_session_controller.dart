@@ -16,6 +16,11 @@ import 'cardio_live_activity.dart';
 import 'cardio_history_providers.dart';
 import 'cardio_providers.dart';
 import 'cardio_session_repository.dart';
+import '../domain/watch_messages.dart';
+import '../domain/watch_link.dart';
+import '../domain/watch_resync.dart';
+import 'watch_session_controller.dart';
+import 'workoutkit_manager.dart';
 import 'workoutkit_service.dart';
 
 /// The session chosen on the Cardio tab, waiting on the prep screen.
@@ -76,11 +81,11 @@ class LiveSession {
 
   LiveStep get step => liveStepAt(session, elapsed);
 
-  LiveSession copyWith({int? elapsed, bool? paused, int? pausedMs, DateTime? pausedAt, bool clearPausedAt = false, List<LevelMark>? marks, double? level, bool? finished}) => LiveSession(
+  LiveSession copyWith({int? elapsed, bool? paused, int? pausedMs, DateTime? pausedAt, bool clearPausedAt = false, List<LevelMark>? marks, double? level, bool? finished, DateTime? startedAt, bool? watch}) => LiveSession(
         session: session,
         zones: zones,
         recordId: recordId,
-        startedAt: startedAt,
+        startedAt: startedAt ?? this.startedAt,
         elapsed: elapsed ?? this.elapsed,
         paused: paused ?? this.paused,
         pausedMs: pausedMs ?? this.pausedMs,
@@ -88,7 +93,7 @@ class LiveSession {
         marks: marks ?? this.marks,
         level: level ?? this.level,
         finished: finished ?? this.finished,
-        watch: watch,
+        watch: watch ?? this.watch,
       );
 }
 
@@ -143,11 +148,58 @@ class LiveSessionController extends Notifier<LiveSession?> {
     _syncActivity(next);
   }
 
+  /// The session continues without the Watch (the person chose "phone only"): it is stored as a phone session.
+  void setWatch(bool watch) {
+    final s = state;
+    if (s != null) state = s.copyWith(watch: watch);
+  }
+
+  /// The Watch is the authority on the session (it kept recording while the link was down): the phone takes its elapsed time and pause state.
+  void applyWatch(WatchState snapshot) {
+    final s = state;
+    if (s == null || !s.watch) return;
+    final r = resyncWithWatch(plan: s.session, phoneElapsed: s.elapsed, phonePaused: s.paused, snapshot: snapshot, now: _now());
+    if (r.ended || (!r.adopted && r.paused == s.paused)) return;
+    final now = _now();
+    final next = s.copyWith(
+      elapsed: r.elapsed,
+      paused: r.paused,
+      pausedMs: 0,
+      pausedAt: r.paused ? now : null,
+      clearPausedAt: !r.paused,
+      startedAt: now.subtract(Duration(seconds: r.elapsed)),
+      finished: r.elapsed >= s.session.seconds,
+    );
+    state = next;
+    _syncActivity(next, force: true);
+  }
+
+  /// The phone app was killed and reopened while the Watch kept recording: the live session is rebuilt from the stored record and the Watch's state.
+  Future<void> recover(CardioRecord record, HrZones zones, WatchState snapshot) async {
+    _timer?.cancel();
+    final now = _now();
+    final r = resyncWithWatch(plan: record.planned, phoneElapsed: 0, phonePaused: false, snapshot: snapshot, now: now);
+    state = LiveSession(
+      session: record.planned,
+      zones: zones,
+      recordId: record.row.id,
+      startedAt: now.subtract(Duration(seconds: r.elapsed)),
+      elapsed: r.elapsed,
+      paused: r.paused,
+      pausedAt: r.paused ? now : null,
+      watch: true,
+      marks: const [],
+    );
+    _syncActivity(state!, force: true);
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) => tick());
+  }
+
   void pause() {
     final s = state;
     if (s == null || s.paused) return;
     final p = s.copyWith(paused: true, pausedAt: _now());
     state = p;
+    if (s.watch) ref.read(watchSessionProvider.notifier).pause();
     _syncActivity(p);
   }
 
@@ -157,6 +209,7 @@ class LiveSessionController extends Notifier<LiveSession?> {
     final extra = s.pausedAt == null ? 0 : _now().difference(s.pausedAt!).inMilliseconds;
     final r = s.copyWith(paused: false, pausedMs: s.pausedMs + extra, clearPausedAt: true);
     state = r;
+    if (s.watch) ref.read(watchSessionProvider.notifier).resume();
     _syncActivity(r, force: true);
   }
 
@@ -174,7 +227,11 @@ class LiveSessionController extends Notifier<LiveSession?> {
     ref.read(liveActivityProvider).end();
     final end = _now();
     final CardioHealthSource src = source ?? ref.read(cardioHealthSourceProvider);
-    final samples = await src.heartRateSamples(s.startedAt, end.add(const Duration(seconds: 75)));
+    var samples = await src.heartRateSamples(s.startedAt, end.add(const Duration(seconds: 75)));
+    // The Watch saves to Health when the session ends; if Health has nothing yet, the readings streamed live are the data.
+    if (samples.isEmpty && s.watch) {
+      samples = [for (final x in ref.read(watchSessionProvider.notifier).samples) if (!x.at.isBefore(s.startedAt) && !x.at.isAfter(end.add(const Duration(seconds: 75)))) x];
+    }
     final during = [for (final x in samples) if (!x.at.isAfter(end)) x];
     final result = computeResult(
       session: s.session,
@@ -198,6 +255,8 @@ class LiveSessionController extends Notifier<LiveSession?> {
           levels: [for (final l in stretches) LevelStretch(level: l.level, avgHr: l.avgHr, minutes: l.minutes, speed: l.speed, incline: l.incline)],
         );
     state = null;
+    // The session is done: whatever WorkoutKit left in the Watch's Workout app for it goes.
+    unawaited(ref.read(workoutKitManagerProvider).release(s.session.key));
     return s.recordId;
   }
 
@@ -207,7 +266,10 @@ class LiveSessionController extends Notifier<LiveSession?> {
     _timer?.cancel();
     state = null;
     ref.read(liveActivityProvider).end();
-    if (s != null) await ref.read(cardioSessionRepositoryProvider).discard(s.recordId);
+    if (s != null) {
+      unawaited(ref.read(workoutKitManagerProvider).release(s.session.key));
+      await ref.read(cardioSessionRepositoryProvider).discard(s.recordId);
+    }
   }
 }
 
@@ -216,9 +278,10 @@ final liveSessionProvider = NotifierProvider<LiveSessionController, LiveSession?
 /// The latest heart rate from Health (polled every 5 s) and how old it is. Honest about latency: the Watch writes to
 /// Health every few seconds, sometimes minutes.
 class LiveHr {
-  const LiveHr(this.bpm, this.age);
+  const LiveHr(this.bpm, this.age, {this.source = HrSource.health});
   final double? bpm;
   final Duration age;
+  final HrSource source;
   bool get fresh => bpm != null && age.inSeconds <= 90;
 }
 
@@ -238,3 +301,15 @@ final liveHrProvider = StreamProvider.autoDispose<LiveHr>((ref) async* {
 });
 
 final workoutKitServiceProvider = Provider((ref) => WorkoutKitService());
+
+/// The heart rate to show: live from the Watch while its link is up (a reading a few seconds old), else Health's (the Watch writes there every
+/// few seconds, sometimes minutes: the age says so).
+final bestHrProvider = Provider.autoDispose<LiveHr?>((ref) {
+  final w = ref.watch(watchSessionProvider);
+  final latest = w.latest;
+  if (w.link == WatchLinkState.live && latest?.hr != null) {
+    final age = latest!.hrAge(ref.watch(clockProvider)());
+    if (age != null && age.inSeconds <= 15) return LiveHr(latest.hr, age, source: HrSource.watch);
+  }
+  return ref.watch(liveHrProvider).value;
+});

@@ -8,6 +8,9 @@ import '../../../router.dart';
 import '../data/cardio_history_providers.dart';
 import '../data/cardio_providers.dart';
 import '../data/live_session_controller.dart';
+import '../data/watch_session_controller.dart';
+import '../domain/watch_messages.dart';
+import 'watch_status_card.dart';
 import '../domain/live_session.dart';
 import '../domain/modality.dart';
 import '../domain/plan_models.dart';
@@ -28,6 +31,7 @@ class _LiveSessionScreenState extends ConsumerState<LiveSessionScreen> with Sing
   /// The checkmark burst on the step indicator when a step ends.
   late final AnimationController _burst = AnimationController(vsync: this, duration: const Duration(milliseconds: 900));
   var _showStatic = false;
+  var _ending = false;
 
   @override
   void dispose() {
@@ -53,6 +57,10 @@ class _LiveSessionScreenState extends ConsumerState<LiveSessionScreen> with Sing
     ref.listen<int?>(liveSessionProvider.select((l) => l?.step.index), (prev, next) {
       if (prev != null && next != null && next != prev) _stepFinished();
     });
+    // The session ended on the Watch: the phone runs its after-workout flow with the Watch's data.
+    ref.listen<bool>(watchSessionProvider.select((w) => w.endedByWatch), (prev, next) {
+      if (next && !_ending) _finish(context, ref, early: false, byWatch: true);
+    });
     final live = ref.watch(liveSessionProvider);
     final settings = ref.watch(currentCardioSettingsProvider);
     final ctrl = ref.read(liveSessionProvider.notifier);
@@ -61,7 +69,8 @@ class _LiveSessionScreenState extends ConsumerState<LiveSessionScreen> with Sing
     }
     final step = live.step;
     final s = step.step;
-    final hr = ref.watch(liveHrProvider).value;
+    final hr = ref.watch(bestHrProvider);
+    final watchInfo = ref.watch(watchSessionProvider);
     final bpm = hr != null && hr.fresh ? hr.bpm : null;
     final g = guidance(step: s, zones: live.zones, bpm: bpm, ladderStep: live.session.ladderStep);
     final byEffort = s.byEffort;
@@ -103,6 +112,7 @@ class _LiveSessionScreenState extends ConsumerState<LiveSessionScreen> with Sing
             ),
             const SizedBox(height: 6),
             Text('${_mmss(step.totalLeft)} left in total${live.paused ? ' · paused' : ''}', key: const ValueKey('live-total-left'), style: AppType.caption.copyWith(color: AppColors.textSecondary)),
+            const WatchStatusCard(),
             const Spacer(),
             // The step indicator: the name, with a checkmark that bursts out of it when the step ends.
             Stack(alignment: Alignment.center, clipBehavior: Clip.none, children: [
@@ -148,7 +158,7 @@ class _LiveSessionScreenState extends ConsumerState<LiveSessionScreen> with Sing
                     const SizedBox(width: 6),
                     Text(bpm == null ? 'No heart rate yet' : '${bpm.round()} bpm', key: const ValueKey('live-hr'), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 20)),
                   ]),
-                  if (hr != null && hr.bpm != null) Text('${hr.age.inSeconds} s ago · Health is a little behind, so go by feel too', key: const ValueKey('live-hr-age'), style: const TextStyle(fontSize: 11, color: AppColors.textTertiary)),
+                  if (hr != null && hr.bpm != null) Text(hr.source == HrSource.watch ? 'from your Watch · ${hr.age.inSeconds} s ago${watchInfo.latency.inSeconds >= 3 ? ' (delayed ${watchInfo.latency.inSeconds} s)' : ''}' : '${hr.age.inSeconds} s ago · Health is a little behind, so go by feel too', key: const ValueKey('live-hr-age'), style: const TextStyle(fontSize: 11, color: AppColors.textTertiary)),
                   const SizedBox(height: 6),
                   Text(g.text, key: const ValueKey('live-guidance'), textAlign: TextAlign.center, style: TextStyle(color: hintColor)),
                 ]),
@@ -185,8 +195,10 @@ class _LiveSessionScreenState extends ConsumerState<LiveSessionScreen> with Sing
     );
   }
 
-  Future<void> _finish(BuildContext context, WidgetRef ref, {required bool early}) async {
+  Future<void> _finish(BuildContext context, WidgetRef ref, {required bool early, bool byWatch = false}) async {
+    if (_ending) return;
     final ctrl = ref.read(liveSessionProvider.notifier);
+    final watch = ref.read(watchSessionProvider.notifier);
     if (early) {
       final choice = await showDialog<String>(
         context: context,
@@ -201,11 +213,28 @@ class _LiveSessionScreenState extends ConsumerState<LiveSessionScreen> with Sing
         ),
       );
       if (choice == 'discard') {
+        _ending = true;
+        await watch.discard();
         await ctrl.discard();
         if (context.mounted) context.go(Routes.cardio);
         return;
       }
       if (choice != 'end') return;
+    }
+    _ending = true;
+    if (byWatch) {
+      await watch.waitUntilSaved();
+      // The Watch discarded the session: nothing to show here.
+      if (ref.read(watchSessionProvider).latest?.phase == WatchPhase.discarded) {
+        watch.finishFollowing();
+        await ctrl.discard();
+        if (context.mounted) context.go(Routes.cardio);
+        return;
+      }
+      watch.finishFollowing();
+    } else {
+      // Ending here: the Watch ends and saves too (once), and the phone waits a moment for it before reading the data.
+      await watch.endAndWait();
     }
     final id = await ctrl.finish();
     if (context.mounted) context.pushReplacement(Routes.cardioResult(id));
