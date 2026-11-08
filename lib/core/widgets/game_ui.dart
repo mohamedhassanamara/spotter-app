@@ -8,8 +8,10 @@ import 'package:flutter/services.dart';
 
 import '../../features/ranks/domain/ranks.dart' show Tier;
 import '../theme/app_theme.dart';
+import '../ui/skeleton.dart';
+import '../ui/surfaces.dart';
 
-/// Layered surface: subtle gradient, 1 px border, optional accent border + glow. See docs/DESIGN.md.
+/// The old card API on the new flat card ([SCard]).
 class GameCard extends StatelessWidget {
   const GameCard({
     super.key,
@@ -32,43 +34,8 @@ class GameCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final a = accent;
-    final radius = BorderRadius.circular(Radii.card);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: radius,
-        boxShadow: [
-          if (a != null && glow) BoxShadow(color: a.withValues(alpha: 0.18), blurRadius: 24, spreadRadius: -2),
-        ],
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: Ink(
-          decoration: BoxDecoration(
-            borderRadius: radius,
-            color: fill,
-            gradient: fill != null
-                ? null
-                : LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      Color.lerp(AppColors.surface, a ?? AppColors.surfaceHigh, a == null ? 0.35 : 0.07)!,
-                      AppColors.surface,
-                      Color.lerp(AppColors.surface, Colors.black, 0.18)!,
-                    ],
-                    stops: const [0, 0.55, 1],
-                  ),
-            border: Border.all(color: a == null ? AppColors.outline : a.withValues(alpha: 0.45), width: a == null ? 1 : 1.4),
-          ),
-          child: InkWell(
-            borderRadius: radius,
-            onTap: onTap,
-            child: Padding(padding: padding, child: child),
-          ),
-        ),
-      ),
-    );
+    // Flat Mint Dark card: borderless, no glow; [accent] and [glow] are kept for old call sites and ignored.
+    return SCard(onTap: onTap, padding: padding, color: fill, child: child);
   }
 }
 
@@ -114,10 +81,7 @@ class RrBar extends StatelessWidget {
           child: Container(
             height: height,
             decoration: BoxDecoration(
-              gradient: tier == null
-                  ? LinearGradient(colors: [Color.lerp(color, Colors.black, 0.25)!, color])
-                  : LinearGradient(colors: [tierGradients[tier!.index].$2, tierGradients[tier!.index].$1]),
-              boxShadow: [BoxShadow(color: color.withValues(alpha: 0.45), blurRadius: 8)],
+              color: color,
             ),
           ),
         ),
@@ -202,21 +166,22 @@ class DayDots extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Seven equal slots; the 26 pt dots shrink to fit a narrow card (half the screen). No LayoutBuilder: Home puts this in an IntrinsicHeight.
     return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         for (var i = 0; i < 7; i++)
-          Column(mainAxisSize: MainAxisSize.min, children: [
-            _dot(states[i]),
-            const SizedBox(height: 4),
-            Text(_labels[i], style: AppType.label.copyWith(fontSize: 10, color: AppColors.textTertiary, letterSpacing: 0)),
-          ]),
+          Expanded(
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              FittedBox(fit: BoxFit.scaleDown, child: _dot(states[i], 26)),
+              const SizedBox(height: 4),
+              Text(_labels[i], style: AppType.label.copyWith(fontSize: 10, color: AppColors.textTertiary, letterSpacing: 0)),
+            ]),
+          ),
       ],
     );
   }
 
-  Widget _dot(DayDotState s) {
-    const size = 26.0;
+  Widget _dot(DayDotState s, double size) {
     switch (s) {
       case DayDotState.trained:
         return Container(
@@ -225,16 +190,15 @@ class DayDots extends StatelessWidget {
           decoration: BoxDecoration(
             color: AppColors.primary,
             shape: BoxShape.circle,
-            boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: 0.45), blurRadius: 8)],
           ),
-          child: const Icon(workoutDayIcon, size: 15, color: Color(0xFF06210F)),
+          child: Icon(workoutDayIcon, size: size * 0.58, color: AppColors.onPrimary),
         );
       case DayDotState.rest:
         return Container(
           width: size,
           height: size,
-          decoration: BoxDecoration(color: AppColors.surfaceTop, shape: BoxShape.circle, border: Border.all(color: restDayColor.withValues(alpha: 0.5))),
-          child: const Icon(restDayIcon, size: 14, color: restDayColor),
+          decoration: const BoxDecoration(color: AppColors.surfaceTop, shape: BoxShape.circle),
+          child: Icon(restDayIcon, size: size * 0.54, color: restDayColor),
         );
       case DayDotState.today:
         return Container(
@@ -279,47 +243,17 @@ class StreakLegend extends StatelessWidget {
   }
 }
 
-/// Shimmering placeholder block.
-class Skeleton extends StatefulWidget {
+/// Shimmering placeholder block (old name of [SkeletonBox]).
+class Skeleton extends StatelessWidget {
   const Skeleton({super.key, this.height = 16, this.width, this.radius = 10});
   final double height;
   final double? width;
   final double radius;
 
   @override
-  State<Skeleton> createState() => _SkeletonState();
+  Widget build(BuildContext context) => SkeletonBox(height: height, width: width, radius: radius);
 }
 
-class _SkeletonState extends State<Skeleton> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1300))..repeat();
-
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _c,
-      builder: (_, _) => Container(
-        height: widget.height,
-        width: widget.width,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(widget.radius),
-          gradient: LinearGradient(
-            begin: Alignment(-1.6 + 3.2 * _c.value - 0.5, 0),
-            end: Alignment(-1.6 + 3.2 * _c.value + 0.5, 0),
-            colors: const [AppColors.surfaceHigh, AppColors.surfaceTop, AppColors.surfaceHigh],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// A screen-shaped skeleton: a few card-sized blocks.
 class SkeletonList extends StatelessWidget {
   const SkeletonList({super.key, this.items = 4, this.itemHeight = 92, this.padding = const EdgeInsets.all(16)});
   final int items;
@@ -376,15 +310,12 @@ class BigButton extends StatelessWidget {
     return SizedBox(
       height: 60,
       child: DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(Radii.control),
-          boxShadow: onPressed == null ? null : [BoxShadow(color: c.withValues(alpha: 0.35), blurRadius: 18, offset: const Offset(0, 6))],
-        ),
+        decoration: BoxDecoration(borderRadius: BorderRadius.circular(Radii.control)),
         child: FilledButton(
           onPressed: busy ? null : onPressed,
           style: FilledButton.styleFrom(backgroundColor: c, minimumSize: const Size.fromHeight(60)),
           child: busy
-              ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: Color(0xFF06210F)))
+              ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: AppColors.onPrimary))
               : Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                   if (icon != null) ...[Icon(icon, size: 24), const SizedBox(width: 8)],
                   Flexible(child: Text(label, overflow: TextOverflow.ellipsis)),

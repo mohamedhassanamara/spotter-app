@@ -349,16 +349,15 @@ class MuscleCallout extends StatelessWidget {
         decoration: BoxDecoration(
           color: AppColors.surfaceTop,
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: AppColors.outlineBright),
-          boxShadow: const [BoxShadow(color: Colors.black54, blurRadius: 8)],
+          boxShadow: const [BoxShadow(color: Colors.black54, blurRadius: 12)],
         ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           RankBadge(score: score, size: BadgeSize.small, width: 22, animate: false),
           const SizedBox(width: 6),
-          Text(muscle.label, style: AppType.bodyS.copyWith(fontWeight: FontWeight.w800, fontSize: 13)),
+          Flexible(child: Text(muscle.label, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppType.bodyS.copyWith(fontWeight: FontWeight.w700, fontSize: 13))),
           if (trailing != null) ...[
             const SizedBox(width: 6),
-            Text(trailing!, style: AppType.bodyS.copyWith(fontSize: 12, color: AppColors.textSecondary)),
+            Flexible(child: Text(trailing!, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppType.bodyS.copyWith(fontSize: 12, color: AppColors.textSecondary))),
           ],
         ]),
       );

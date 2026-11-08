@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 
 import 'core/motion.dart';
+import 'shell/app_shell.dart';
 import 'features/cardio/presentation/cardio_details_screen.dart';
 import 'features/cardio/presentation/cardio_guide_screen.dart';
 import 'features/cardio/presentation/cardio_prep_screen.dart';
@@ -15,6 +16,7 @@ import 'features/cardio/presentation/engine_screen.dart';
 import 'features/cardio/presentation/plan_screen.dart';
 import 'features/cardio/presentation/questionnaire_screen.dart';
 import 'features/debug/presentation/badge_gallery_screen.dart';
+import 'features/debug/presentation/component_gallery_screen.dart';
 import 'features/debug/presentation/engine_gallery_screen.dart';
 import 'features/debug/presentation/prediction_check_screen.dart';
 import 'features/debug/presentation/badge_sheet_screen.dart';
@@ -57,6 +59,7 @@ abstract final class Routes {
   static const streak = '/streak';
   static const rankSequence = '/rank-sequence';
   static const badgeGallery = '/settings/debug/badges';
+  static const gallery = '/settings/debug/gallery';
   static const badgeSheet = '/settings/debug/badge-sheet';
   static const engineGallery = '/settings/debug/engine';
   static const predictionCheck = '/settings/debug/prediction';
@@ -102,7 +105,7 @@ GoRouter buildRouter(ValueListenable<bool> onboarded) {
       GoRoute(path: Routes.onboarding, builder: (_, _) => const OnboardingScreen()),
       GoRoute(path: Routes.library, redirect: (_, _) => Routes.train),
       StatefulShellRoute(
-        builder: (context, state, shell) => _Shell(shell: shell),
+        builder: (context, state, shell) => AppShell(shell: shell),
         navigatorContainerBuilder: (context, shell, children) => FadeBranches(currentIndex: shell.currentIndex, children: children),
         branches: [
           StatefulShellBranch(routes: [GoRoute(path: Routes.home, builder: (_, _) => const HomeScreen())]),
@@ -211,6 +214,7 @@ GoRouter buildRouter(ValueListenable<bool> onboarded) {
               builder: (_, _) => const DebugMenuScreen(),
               routes: [
                 GoRoute(path: 'badges', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const BadgeGalleryScreen()),
+                GoRoute(path: 'gallery', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const ComponentGalleryScreen()),
                 GoRoute(path: 'badge-sheet', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const BadgeSheetScreen()),
                 GoRoute(path: 'engine', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const EngineGalleryScreen()),
                 GoRoute(path: 'prediction', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const PredictionCheckScreen()),
@@ -233,34 +237,4 @@ GoRouter buildRouter(ValueListenable<bool> onboarded) {
     ErrorLog.instance.currentRoute = router.routerDelegate.currentConfiguration.uri.toString();
   });
   return router;
-}
-
-class _Shell extends StatelessWidget {
-  const _Shell({required this.shell});
-  final StatefulNavigationShell shell;
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: shell,
-      bottomNavigationBar: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // A minimized workout stays one tap away from every tab.
-          const MiniWorkoutBar(),
-          NavigationBar(
-            selectedIndex: shell.currentIndex,
-            onDestinationSelected: (i) => shell.goBranch(i, initialLocation: i == shell.currentIndex),
-            destinations: const [
-              NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home_rounded), label: 'Home'),
-              NavigationDestination(icon: Icon(Icons.fitness_center_outlined), selectedIcon: Icon(Icons.fitness_center), label: 'Train'),
-              NavigationDestination(icon: Icon(Icons.local_fire_department_outlined), selectedIcon: Icon(Icons.local_fire_department_rounded), label: 'Cardio'),
-              NavigationDestination(icon: Icon(Icons.insights_outlined), selectedIcon: Icon(Icons.insights_rounded), label: 'Progress'),
-              NavigationDestination(icon: Icon(Icons.person_outline_rounded), selectedIcon: Icon(Icons.person_rounded), label: 'Profile'),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
 }

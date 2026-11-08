@@ -1,0 +1,248 @@
+import 'package:flutter/material.dart';
+
+import '../theme/app_theme.dart';
+import 'pressable.dart';
+
+/// The card: flat, borderless, 20 pt corners, generous padding, no shadow. Tappable cards press down a little.
+class SCard extends StatelessWidget {
+  const SCard({super.key, required this.child, this.onTap, this.padding, this.color, this.gradient, this.radius = Radii.card, this.haptic = false, this.semanticLabel});
+  final Widget child;
+  final VoidCallback? onTap;
+  final EdgeInsetsGeometry? padding;
+  final Color? color;
+  final Gradient? gradient;
+  final double radius;
+  final bool haptic;
+  final String? semanticLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    final shape = BorderRadius.circular(radius);
+    // A Material (not a DecoratedBox) when there is no gradient: ListTiles and ink inside the card need a Material ancestor.
+    final Widget card = gradient == null
+        ? Material(color: color ?? t.card, borderRadius: shape, child: Padding(padding: padding ?? t.cardPadding, child: child))
+        : DecoratedBox(decoration: BoxDecoration(gradient: gradient, borderRadius: shape), child: Padding(padding: padding ?? t.cardPadding, child: child));
+    return Pressable(onTap: onTap, haptic: haptic, semanticLabel: semanticLabel, child: card);
+  }
+}
+
+/// A round, tinted chip holding an icon: the top-right corner of stat cards, the lead of rows (a heart in a mint chip, a flame in an orange one).
+class IconChip extends StatelessWidget {
+  const IconChip({super.key, required this.icon, this.color = AppColors.primary, this.size = 36, this.iconSize});
+  final IconData icon;
+  final Color color;
+  final double size;
+  final double? iconSize;
+
+  @override
+  Widget build(BuildContext context) {
+    return ExcludeSemantics(
+      child: Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(color: color.withValues(alpha: 0.18), shape: BoxShape.circle),
+        child: Icon(icon, size: iconSize ?? size * 0.5, color: color),
+      ),
+    );
+  }
+}
+
+/// Small uppercase grey label ("NEXT WORKOUT").
+class SLabel extends StatelessWidget {
+  const SLabel(this.text, {super.key, this.color});
+  final String text;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) =>
+      Text(text.toUpperCase(), style: AppType.label.copyWith(color: color ?? context.tokens.textSecondary));
+}
+
+/// A section title between cards, with an optional trailing widget.
+class SectionTitle extends StatelessWidget {
+  const SectionTitle(this.text, {super.key, this.trailing, this.padding = const EdgeInsets.fromLTRB(4, 12, 4, 0)});
+  final String text;
+  final Widget? trailing;
+  final EdgeInsetsGeometry padding;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: padding,
+      child: Row(children: [
+        Expanded(child: Text(text, style: AppType.titleL.copyWith(fontSize: 22), semanticsLabel: text)),
+        ?trailing,
+      ]),
+    );
+  }
+}
+
+/// Stat card: a big tabular number, a label, small detail text and a round tinted icon chip in the top-right corner.
+class StatCard extends StatelessWidget {
+  const StatCard({
+    super.key,
+    required this.value,
+    required this.label,
+    this.detail,
+    this.chipIcon,
+    this.chipColor = AppColors.primary,
+    this.onTap,
+    this.footer,
+  });
+
+  /// Usually a [CountUpText] (or any widget in the number style).
+  final Widget value;
+  final String label;
+  final Widget? detail;
+  final IconData? chipIcon;
+  final Color chipColor;
+  final VoidCallback? onTap;
+
+  /// Extra content under the detail (the streak's week dots).
+  final Widget? footer;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    return SCard(
+      onTap: onTap,
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(child: DefaultTextStyle(style: AppType.displayXL.copyWith(color: t.text), child: value)),
+              if (chipIcon != null) IconChip(icon: chipIcon!, color: chipColor, size: 38),
+            ],
+          ),
+          const SizedBox(height: 2),
+          Text(label, style: AppType.title.copyWith(fontSize: 16, color: t.text)),
+          if (detail != null) ...[
+            const SizedBox(height: 4),
+            DefaultTextStyle(style: AppType.caption.copyWith(color: t.textSecondary), child: detail!),
+          ],
+          if (footer != null) ...[const SizedBox(height: 10), footer!],
+        ],
+      ),
+    );
+  }
+}
+
+/// A card of rows with hairline separators ([ListRow]s).
+class ListCard extends StatelessWidget {
+  const ListCard({super.key, required this.children, this.padding = EdgeInsets.zero});
+  final List<Widget> children;
+  final EdgeInsetsGeometry padding;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    return DecoratedBox(
+      decoration: BoxDecoration(color: t.card, borderRadius: BorderRadius.circular(t.cardRadius)),
+      child: Padding(
+        padding: padding,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(t.cardRadius),
+          child: Column(children: [
+            for (var i = 0; i < children.length; i++) ...[
+              if (i > 0) Divider(height: 0.5, thickness: 0.5, indent: 60, endIndent: 0, color: t.hairline),
+              children[i],
+            ],
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+/// One row of a [ListCard]: a leading icon, a title and grey subtitle, a trailing widget or chevron.
+class ListRow extends StatelessWidget {
+  const ListRow({
+    super.key,
+    this.icon,
+    this.leading,
+    this.iconColor,
+    required this.title,
+    this.subtitle,
+    this.trailing,
+    this.onTap,
+    this.chevron = true,
+    this.maxSubtitleLines = 1,
+  });
+
+  final IconData? icon;
+  final Widget? leading;
+  final Color? iconColor;
+  final Widget title;
+  final Widget? subtitle;
+  final Widget? trailing;
+  final VoidCallback? onTap;
+  final bool chevron;
+  final int maxSubtitleLines;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    final lead = leading ?? (icon == null ? null : Icon(icon, size: 26, color: iconColor ?? t.textSecondary));
+    return Pressable(
+      onTap: onTap,
+      scale: 0.98,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 60),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          child: Row(children: [
+            if (lead != null) ...[SizedBox(width: 30, child: Center(child: lead)), const SizedBox(width: 14)],
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                DefaultTextStyle(style: AppType.title.copyWith(color: t.text), child: title),
+                if (subtitle != null)
+                  DefaultTextStyle(
+                    style: AppType.caption.copyWith(color: t.textSecondary, fontSize: 13),
+                    maxLines: maxSubtitleLines,
+                    overflow: TextOverflow.ellipsis,
+                    child: Padding(padding: const EdgeInsets.only(top: 2), child: subtitle!),
+                  ),
+              ]),
+            ),
+            ?trailing,
+            if (chevron && onTap != null) ...[const SizedBox(width: 8), Icon(Icons.chevron_right_rounded, size: 22, color: t.textTertiary)],
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+/// Friendly empty state: an icon in a chip, one line of text and one clear action. No illustrations.
+class SEmptyState extends StatelessWidget {
+  const SEmptyState({super.key, required this.icon, required this.title, this.message, this.action});
+  final IconData icon;
+  final String title;
+  final String? message;
+  final Widget? action;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          IconChip(icon: icon, color: t.textSecondary, size: 64, iconSize: 30),
+          const SizedBox(height: 16),
+          Text(title, textAlign: TextAlign.center, style: AppType.titleL.copyWith(fontSize: 20)),
+          if (message != null) ...[
+            const SizedBox(height: 6),
+            Text(message!, textAlign: TextAlign.center, style: AppType.bodyS.copyWith(color: t.textSecondary)),
+          ],
+          if (action != null) ...[const SizedBox(height: 20), action!],
+        ]),
+      ),
+    );
+  }
+}

@@ -72,7 +72,7 @@ void main() {
     }
     await h.waitFor(find.byKey(const ValueKey('cardio-today')), reason: 'Cardio tab');
     await h.waitFor(find.byKey(const ValueKey('cardio-myplan')), reason: 'My plan card (further down the tab)');
-    expect(find.byIcon(Icons.home_outlined), findsOneWidget, reason: 'all tabs reachable');
+    expect(find.byKey(const ValueKey('tab-home')), findsOneWidget, reason: 'all tabs reachable');
     await h.shot('cardio-tab');
     await h.tap(find.byKey(const ValueKey('cardio-full-plan')));
     await h.waitFor(find.byKey(const ValueKey('plan-title')), reason: 'plan screen');
@@ -88,7 +88,7 @@ void main() {
     await h.settle();
     await h.scrollToTop();
     await h.waitFor(find.byKey(const ValueKey('cardio-today')), reason: 'back to the Cardio tab');
-    await h.tap(find.byIcon(Icons.home_outlined));
+    await h.tap(find.byKey(const ValueKey('tab-home')));
     await h.waitFor(find.byKey(const ValueKey('home-cardio')), reason: 'Home reachable');
     await h.expectNoLoggedErrors();
     await h.dispose();

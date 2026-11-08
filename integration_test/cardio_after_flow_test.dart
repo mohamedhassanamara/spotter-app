@@ -131,7 +131,7 @@ void main() {
     // The chosen emoji is on the session in the Cardio tab's recent list, the plan and the session details.
     final stored = (await tester.runAsync(() => h.db!.select(h.db!.cardioSessions).get()))!.single;
     expect(stored.rating, 'hard');
-    await h.tap(find.byIcon(Icons.local_fire_department_outlined));
+    await h.tap(find.byKey(const ValueKey('tab-cardio')));
     await h.waitFor(find.byKey(ValueKey('cardio-recent-emoji-${seeded.id}')), reason: 'recent sessions');
     expect((tester.widget(find.byKey(ValueKey('cardio-recent-emoji-${seeded.id}'))) as Text).data, '😮‍💨');
     await h.tap(find.byKey(ValueKey('cardio-recent-${seeded.id}')));

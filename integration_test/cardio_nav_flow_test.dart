@@ -20,12 +20,12 @@ void main() {
     await h.launchFresh(overrides: [cardioHealthSourceProvider.overrideWithValue(fake)]);
     await h.onboard();
     for (final label in ['Home', 'Train', 'Cardio', 'Progress', 'Profile']) {
-      expect(find.descendant(of: find.byType(NavigationBar), matching: find.text(label)), findsOneWidget, reason: label);
+      expect(find.descendant(of: find.byKey(const ValueKey('floating-tab-bar')), matching: find.text(label)), findsOneWidget, reason: label);
     }
-    expect(find.descendant(of: find.byType(NavigationBar), matching: find.text('Library')), findsNothing);
+    expect(find.descendant(of: find.byKey(const ValueKey('floating-tab-bar')), matching: find.text('Library')), findsNothing);
 
     // Library inside Train, with search.
-    await h.tap(find.byIcon(Icons.fitness_center_outlined));
+    await h.tap(find.byKey(const ValueKey('tab-train')));
     expect(find.byKey(const ValueKey('train-seg-routines')), findsOneWidget);
     await h.tap(find.byKey(const ValueKey('train-seg-library')));
     await h.waitFor(find.byType(TextField), reason: 'library search');
@@ -33,11 +33,11 @@ void main() {
     await h.waitFor(find.text('Routines').last, reason: 'routines again');
 
     // Cardio tab without a plan, setup is a push (back works), tabs stay reachable.
-    await h.tap(find.byIcon(Icons.local_fire_department_outlined));
+    await h.tap(find.byKey(const ValueKey('tab-cardio')));
     await h.waitFor(find.byKey(const ValueKey('cardio-setup')), reason: 'Cardio tab');
     await h.tap(find.byKey(const ValueKey('cardio-setup')));
     await h.waitFor(find.byKey(const ValueKey('q-goal-health')), reason: 'questionnaire');
-    expect(find.byIcon(Icons.home_outlined), findsOneWidget, reason: 'tabs visible inside the flow');
+    expect(find.byKey(const ValueKey('tab-home')), findsOneWidget, reason: 'tabs visible inside the flow');
     await tester.pageBack();
     await h.settle();
     await h.waitFor(find.byKey(const ValueKey('cardio-setup')), reason: 'back on the Cardio tab');

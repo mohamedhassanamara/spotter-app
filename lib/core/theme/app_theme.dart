@@ -1,23 +1,30 @@
-import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
+import 'package:animations/animations.dart';
 import 'package:flutter/material.dart';
 
 import '../motion.dart';
+import 'tokens.dart';
 
-/// Dark, layered, game-like palette. See docs/DESIGN.md.
+export '../motion.dart' show Motion;
+export 'tokens.dart';
+
+/// "Mint Dark": flat, calm, iOS-like. The one palette of the app (docs/redesign). Mint is only for primary actions, progress and the
+/// active navigation item; orange only for the streak; the tier colors only for rank things.
 abstract final class AppColors {
-  static const background = Color(0xFF090C12);
-  static const surface = Color(0xFF11161F);
-  static const surfaceHigh = Color(0xFF18202D);
-  static const surfaceTop = Color(0xFF212B3B);
-  static const outline = Color(0xFF263043);
-  static const outlineBright = Color(0xFF34405A);
-  static const primary = Color(0xFF7CF29C); // success + readiness Green
+  static const background = Color(0xFF0E0F12);
+  static const surface = Color(0xFF17191E); // cards
+  static const surfaceHigh = Color(0xFF1E2026); // raised: tab bar, chips, inputs
+  static const surfaceTop = Color(0xFF2A2D35); // tracks, wells
+  static const outline = Color(0xFF262930); // hairlines
+  static const outlineBright = Color(0xFF363A44);
+  static const primary = Color(0xFF7EF29A); // mint
+  static const onPrimary = Color(0xFF0E0F12); // dark text on mint and on tier cards
   static const accent = Color(0xFF5AB8FF);
   static const warning = Color(0xFFFFC145);
   static const danger = Color(0xFFFF5D6C);
-  static const textPrimary = Color(0xFFF2F5FA);
-  static const textSecondary = Color(0xFF9AA6BC);
-  static const textTertiary = Color(0xFF667189);
+  static const streak = Color(0xFFFF8A3D);
+  static const textPrimary = Color(0xFFFFFFFF);
+  static const textSecondary = Color(0xFF9AA0A6);
+  static const textTertiary = Color(0xFF8A9097); // >= 4.5:1 on the card color
   static const xp = Color(0xFFB98CFF);
   static const hold = Color(0xFF4FD8C4); // static-hold sets
 
@@ -32,21 +39,24 @@ abstract final class AppColors {
   static const bodyBase = Color(0xFF1C2230);
 }
 
-/// Type scale. Oxanium for numbers, ranks and headers (its digits are equal-width, so numbers are
-/// tabular); Barlow for UI text.
+/// Type scale (SF Pro: the iOS system font; Flutter resolves these names on iOS). One scale for the whole app: [AppType.largeTitle],
+/// [AppType.titleL] (page and section titles), [AppType.title] (row titles), [AppType.body] / [AppType.bodyS], [AppType.caption],
+/// [AppType.label] (small uppercase grey), and the tabular number styles [AppType.displayXL] / [AppType.displayL] / [AppType.number].
 abstract final class AppType {
-  static const display = 'Oxanium';
-  static const ui = 'Barlow';
+  static const display = '.SF Pro Display';
+  static const ui = '.SF Pro Text';
   static const tabular = [FontFeature.tabularFigures()];
 
-  static const displayXL = TextStyle(fontFamily: display, fontSize: 44, fontWeight: FontWeight.w800, height: 1.05);
-  static const displayL = TextStyle(fontFamily: display, fontSize: 32, fontWeight: FontWeight.w800, height: 1.1);
+  static const largeTitle = TextStyle(fontFamily: display, fontSize: 34, fontWeight: FontWeight.w700, height: 1.1, letterSpacing: 0.3);
+  static const displayXL = TextStyle(fontFamily: display, fontSize: 44, fontWeight: FontWeight.w700, height: 1.05, fontFeatures: tabular);
+  static const displayL = TextStyle(fontFamily: display, fontSize: 34, fontWeight: FontWeight.w700, height: 1.1, fontFeatures: tabular);
   static const titleL = TextStyle(fontFamily: display, fontSize: 24, fontWeight: FontWeight.w700, height: 1.15);
-  static const title = TextStyle(fontFamily: display, fontSize: 18, fontWeight: FontWeight.w700, height: 1.2);
-  static const number = TextStyle(fontFamily: display, fontSize: 22, fontWeight: FontWeight.w800, height: 1.1);
-  static const body = TextStyle(fontFamily: ui, fontSize: 16, fontWeight: FontWeight.w500, height: 1.35);
-  static const bodyS = TextStyle(fontFamily: ui, fontSize: 14, fontWeight: FontWeight.w500, height: 1.35);
-  static const label = TextStyle(fontFamily: ui, fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 1.2);
+  static const title = TextStyle(fontFamily: ui, fontSize: 17, fontWeight: FontWeight.w600, height: 1.2);
+  static const number = TextStyle(fontFamily: display, fontSize: 22, fontWeight: FontWeight.w700, height: 1.1, fontFeatures: tabular);
+  static const body = TextStyle(fontFamily: ui, fontSize: 16, fontWeight: FontWeight.w400, height: 1.35);
+  static const bodyS = TextStyle(fontFamily: ui, fontSize: 14, fontWeight: FontWeight.w400, height: 1.35);
+  static const caption = TextStyle(fontFamily: ui, fontSize: 12, fontWeight: FontWeight.w400, height: 1.3);
+  static const label = TextStyle(fontFamily: ui, fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 0.8, height: 1.2);
 }
 
 abstract final class Space {
@@ -54,15 +64,7 @@ abstract final class Space {
 }
 
 abstract final class Radii {
-  static const double chip = 10, control = 14, card = 20, sheet = 28;
-}
-
-abstract final class Motion {
-  static const fast = Duration(milliseconds: 150);
-  static const base = Duration(milliseconds: 250);
-  static const slow = Duration(milliseconds: 450);
-  static const enter = Curves.easeOutCubic;
-  static const pop = Curves.easeOutBack;
+  static const double chip = 12, control = 14, button = 16, card = 20, sheet = 28, pill = 999;
 }
 
 /// One colour per rank tier, Iron → Immortal: Valorant's own tier colours (the game's competitive-tier data, via
@@ -98,7 +100,7 @@ const List<(Color, Color)> tierGradients = [
 ThemeData buildAppTheme() {
   const scheme = ColorScheme.dark(
     primary: AppColors.primary,
-    onPrimary: Color(0xFF06210F),
+    onPrimary: AppColors.onPrimary,
     secondary: AppColors.accent,
     onSecondary: Color(0xFF04203A),
     surface: AppColors.surface,
@@ -112,26 +114,28 @@ ThemeData buildAppTheme() {
   );
   final base = ThemeData(useMaterial3: true, colorScheme: scheme, brightness: Brightness.dark, fontFamily: AppType.ui);
   final text = base.textTheme.apply(bodyColor: AppColors.textPrimary, displayColor: AppColors.textPrimary);
-  TextStyle? disp(TextStyle? s, double size, FontWeight w) =>
-      s?.copyWith(fontFamily: AppType.display, fontSize: size, fontWeight: w, letterSpacing: 0.2);
+  TextStyle? disp(TextStyle? s, double size, FontWeight w) => s?.copyWith(fontFamily: AppType.display, fontSize: size, fontWeight: w, letterSpacing: 0);
   return base.copyWith(
     scaffoldBackgroundColor: AppColors.background,
+    splashFactory: NoSplash.splashFactory, // flat: press feedback is a scale, not a ripple
+    highlightColor: Colors.transparent,
+    extensions: const [SpotterTokens.mintDark],
     textTheme: text.copyWith(
-      displayLarge: disp(text.displayLarge, 44, FontWeight.w800),
-      displayMedium: disp(text.displayMedium, 36, FontWeight.w800),
-      displaySmall: disp(text.displaySmall, 32, FontWeight.w800),
-      headlineLarge: disp(text.headlineLarge, 30, FontWeight.w800),
-      headlineMedium: disp(text.headlineMedium, 26, FontWeight.w800),
-      headlineSmall: disp(text.headlineSmall, 22, FontWeight.w700),
-      titleLarge: disp(text.titleLarge, 20, FontWeight.w700),
-      titleMedium: disp(text.titleMedium, 17, FontWeight.w700),
-      bodyLarge: text.bodyLarge?.copyWith(fontSize: 16, fontWeight: FontWeight.w500),
-      bodyMedium: text.bodyMedium?.copyWith(fontSize: 15, fontWeight: FontWeight.w500),
-      labelLarge: text.labelLarge?.copyWith(fontWeight: FontWeight.w700),
+      displayLarge: disp(text.displayLarge, 44, FontWeight.w700),
+      displayMedium: disp(text.displayMedium, 36, FontWeight.w700),
+      displaySmall: disp(text.displaySmall, 34, FontWeight.w700),
+      headlineLarge: disp(text.headlineLarge, 30, FontWeight.w700),
+      headlineMedium: disp(text.headlineMedium, 26, FontWeight.w700),
+      headlineSmall: disp(text.headlineSmall, 24, FontWeight.w700),
+      titleLarge: disp(text.titleLarge, 20, FontWeight.w600),
+      titleMedium: text.titleMedium?.copyWith(fontSize: 17, fontWeight: FontWeight.w600),
+      bodyLarge: text.bodyLarge?.copyWith(fontSize: 16, fontWeight: FontWeight.w400),
+      bodyMedium: text.bodyMedium?.copyWith(fontSize: 15, fontWeight: FontWeight.w400),
+      labelLarge: text.labelLarge?.copyWith(fontWeight: FontWeight.w600),
     ),
     pageTransitionsTheme: const PageTransitionsTheme(builders: {
-      TargetPlatform.iOS: ReduceMotionTransitions(CupertinoPageTransitionsBuilder()), // swipe-back for one-handed use
-      TargetPlatform.android: ReduceMotionTransitions(FadeForwardsPageTransitionsBuilder()),
+      TargetPlatform.iOS: SharedAxisIosTransitions(), // horizontal shared axis, keeps the edge swipe-back
+      TargetPlatform.android: ReduceMotionTransitions(SharedAxisPageTransitionsBuilder(transitionType: SharedAxisTransitionType.horizontal)),
     }),
     appBarTheme: const AppBarTheme(
       backgroundColor: AppColors.background,
@@ -139,58 +143,55 @@ ThemeData buildAppTheme() {
       elevation: 0,
       scrolledUnderElevation: 0,
       centerTitle: false,
-      titleTextStyle: TextStyle(fontFamily: AppType.display, fontSize: 24, fontWeight: FontWeight.w800, color: AppColors.textPrimary),
+      titleTextStyle: TextStyle(fontFamily: AppType.display, fontSize: 22, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
     ),
     cardTheme: CardThemeData(
       color: AppColors.surface,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       margin: EdgeInsets.zero,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(Radii.card),
-        side: const BorderSide(color: AppColors.outline),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.card)),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
-        minimumSize: const Size(64, 56),
-        textStyle: const TextStyle(fontFamily: AppType.display, fontSize: 17, fontWeight: FontWeight.w800, letterSpacing: 0.4),
+        minimumSize: const Size(64, 52),
+        textStyle: const TextStyle(fontFamily: AppType.ui, fontSize: 17, fontWeight: FontWeight.w600),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.control)),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
-        minimumSize: const Size(64, 52),
-        textStyle: const TextStyle(fontFamily: AppType.ui, fontSize: 16, fontWeight: FontWeight.w700),
-        side: const BorderSide(color: AppColors.outlineBright),
+        minimumSize: const Size(64, 48),
+        textStyle: const TextStyle(fontFamily: AppType.ui, fontSize: 16, fontWeight: FontWeight.w600),
+        side: BorderSide.none,
+        backgroundColor: AppColors.surfaceHigh,
+        foregroundColor: AppColors.textPrimary,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.control)),
       ),
     ),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
         minimumSize: const Size(48, 48),
-        textStyle: const TextStyle(fontFamily: AppType.ui, fontSize: 15, fontWeight: FontWeight.w700),
+        foregroundColor: AppColors.primary,
+        textStyle: const TextStyle(fontFamily: AppType.ui, fontSize: 15, fontWeight: FontWeight.w600),
       ),
     ),
     segmentedButtonTheme: SegmentedButtonThemeData(
       style: SegmentedButton.styleFrom(
-        minimumSize: const Size(48, 48),
+        minimumSize: const Size(48, 44),
         backgroundColor: AppColors.surfaceHigh,
-        selectedBackgroundColor: AppColors.primary.withValues(alpha: 0.18),
-        selectedForegroundColor: AppColors.primary,
+        selectedBackgroundColor: AppColors.primary,
+        selectedForegroundColor: AppColors.onPrimary,
         foregroundColor: AppColors.textSecondary,
-        side: const BorderSide(color: AppColors.outline),
-        textStyle: const TextStyle(fontFamily: AppType.ui, fontWeight: FontWeight.w700, fontSize: 15),
+        side: BorderSide.none,
+        textStyle: const TextStyle(fontFamily: AppType.ui, fontWeight: FontWeight.w600, fontSize: 14),
       ),
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: AppColors.surfaceHigh,
       border: OutlineInputBorder(borderRadius: BorderRadius.circular(Radii.control), borderSide: BorderSide.none),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(Radii.control),
-        borderSide: const BorderSide(color: AppColors.outline),
-      ),
+      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(Radii.control), borderSide: BorderSide.none),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(Radii.control),
         borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
@@ -198,50 +199,46 @@ ThemeData buildAppTheme() {
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
     ),
     navigationBarTheme: NavigationBarThemeData(
-      backgroundColor: AppColors.surface,
+      backgroundColor: AppColors.surfaceHigh,
       surfaceTintColor: Colors.transparent,
-      indicatorColor: AppColors.primary.withValues(alpha: 0.16),
-      height: 72,
-      labelTextStyle: WidgetStateProperty.resolveWith(
-        (s) => TextStyle(
-          fontFamily: AppType.ui,
-          fontSize: 12,
-          fontWeight: FontWeight.w700,
-          color: s.contains(WidgetState.selected) ? AppColors.primary : AppColors.textSecondary,
-        ),
-      ),
-      iconTheme: WidgetStateProperty.resolveWith(
-        (s) => IconThemeData(color: s.contains(WidgetState.selected) ? AppColors.primary : AppColors.textSecondary),
-      ),
+      indicatorColor: AppColors.primary,
     ),
     tabBarTheme: const TabBarThemeData(
       labelColor: AppColors.textPrimary,
       unselectedLabelColor: AppColors.textSecondary,
       indicatorColor: AppColors.primary,
       dividerColor: AppColors.outline,
-      labelStyle: TextStyle(fontFamily: AppType.display, fontWeight: FontWeight.w700, fontSize: 15),
-      unselectedLabelStyle: TextStyle(fontFamily: AppType.display, fontWeight: FontWeight.w600, fontSize: 15),
+      labelStyle: TextStyle(fontFamily: AppType.ui, fontWeight: FontWeight.w600, fontSize: 15),
+      unselectedLabelStyle: TextStyle(fontFamily: AppType.ui, fontWeight: FontWeight.w500, fontSize: 15),
     ),
     chipTheme: base.chipTheme.copyWith(
       backgroundColor: AppColors.surfaceHigh,
-      side: const BorderSide(color: AppColors.outline),
-      labelStyle: const TextStyle(fontFamily: AppType.ui, fontWeight: FontWeight.w600),
+      side: BorderSide.none,
+      labelStyle: const TextStyle(fontFamily: AppType.ui, fontWeight: FontWeight.w500),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.chip)),
     ),
     bottomSheetTheme: const BottomSheetThemeData(
       backgroundColor: AppColors.surface,
       surfaceTintColor: Colors.transparent,
       showDragHandle: true,
+      dragHandleColor: AppColors.outlineBright,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(Radii.sheet))),
     ),
-    dialogTheme: const DialogThemeData(
-      backgroundColor: AppColors.surface,
+    dialogTheme: DialogThemeData(
+      backgroundColor: AppColors.surfaceHigh,
       surfaceTintColor: Colors.transparent,
-      titleTextStyle: TextStyle(fontFamily: AppType.display, fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.card + 4)),
+      titleTextStyle: const TextStyle(fontFamily: AppType.display, fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
     ),
-    dividerTheme: const DividerThemeData(color: AppColors.outline, space: 1),
+    dividerTheme: const DividerThemeData(color: AppColors.outline, space: 1, thickness: 0.5),
     listTileTheme: const ListTileThemeData(minVerticalPadding: 12),
-    snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating),
+    snackBarTheme: SnackBarThemeData(
+      behavior: SnackBarBehavior.floating,
+      backgroundColor: AppColors.surfaceTop,
+      contentTextStyle: const TextStyle(fontFamily: AppType.ui, fontSize: 14, fontWeight: FontWeight.w500, color: AppColors.textPrimary),
+      actionTextColor: AppColors.primary,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.control)),
+    ),
     progressIndicatorTheme: const ProgressIndicatorThemeData(color: AppColors.primary),
   );
 }

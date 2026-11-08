@@ -41,11 +41,15 @@ void main() {
     expect(find.text('1'), findsOneWidget);
 
     await tester.pumpWidget(tabs(1));
-    await tester.pump(const Duration(milliseconds: 60));
-    final fading = tester.widget<FadeTransition>(find.ancestor(of: find.byKey(const ValueKey('b')), matching: find.byType(FadeTransition)).first);
-    expect(fading.opacity.value, inExclusiveRange(0, 1));
-    expect(find.text('1'), findsNothing, reason: 'tab a is hidden meanwhile');
+    // Fade-through: the old tab fades out first (it is still there at 30 ms), then the new one fades in.
+    await tester.pump(const Duration(milliseconds: 30));
+    FadeTransition fade(String k) => tester.widget<FadeTransition>(find.ancestor(of: find.byKey(ValueKey(k)), matching: find.byType(FadeTransition)).first);
+    expect(fade('a').opacity.value, inExclusiveRange(0, 1), reason: 'the old tab is fading out');
+    await tester.pump(const Duration(milliseconds: 120));
+    expect(fade('a').opacity.value, 0, reason: 'the old tab is gone before the new one is fully in');
+    expect(fade('b').opacity.value, inExclusiveRange(0, 1), reason: 'the new tab is fading in');
     await tester.pumpAndSettle();
+    expect(find.text('1'), findsNothing, reason: 'tab a is hidden afterwards');
 
     await tester.pumpWidget(tabs(0));
     await tester.pumpAndSettle();

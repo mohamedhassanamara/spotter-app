@@ -163,7 +163,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                         message: 'Try another search or clear the filters. You can also create a custom exercise.',
                       )
                     : ListView.builder(
-                        padding: const EdgeInsets.only(bottom: 96),
+                        padding: EdgeInsets.only(bottom: 16 + MediaQuery.paddingOf(context).bottom),
                         itemCount: results.length,
                         itemBuilder: (context, i) => FadeSlideIn(
                           index: i,

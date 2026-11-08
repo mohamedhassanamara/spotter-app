@@ -51,7 +51,7 @@ void main() {
       }
     });
 
-    await h.tap(find.byIcon(Icons.local_fire_department_outlined));
+    await h.tap(find.byKey(const ValueKey('tab-cardio')));
     await h.waitFor(find.byKey(const ValueKey('cardio-what-changed')), reason: 'what changed this week');
     final texts = find.byKey(const ValueKey('cardio-what-changed')).evaluate().map((e) => (e.widget as Text).data!).join(' | ');
     expect(texts, contains('Two easy sessions'), reason: 'the reason, in plain words');
@@ -113,7 +113,7 @@ void main() {
       await h.waitFor(find.byKey(const ValueKey('after-continue')), reason: 'continue', scroll: false, timeout: const Duration(seconds: 20));
     }
     await h.waitFor(find.byKey(const ValueKey('home-cardio')), reason: 'Home', scroll: false);
-    await h.tap(find.byIcon(Icons.local_fire_department_outlined));
+    await h.tap(find.byKey(const ValueKey('tab-cardio')));
     await h.waitFor(find.byKey(const ValueKey('cardio-goal-done')), reason: 'goal complete on the Cardio tab');
     await h.tap(find.byKey(const ValueKey('cardio-next-goal')));
     await h.waitFor(find.byKey(const ValueKey('q-race-r10k')), reason: 'questionnaire');

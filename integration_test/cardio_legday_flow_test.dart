@@ -43,7 +43,7 @@ void main() {
     await h.onboard();
     await _seedPlan(h, tester);
 
-    await h.tap(find.byIcon(Icons.local_fire_department_outlined));
+    await h.tap(find.byKey(const ValueKey('tab-cardio')));
     await h.waitFor(find.byKey(const ValueKey('cardio-today')), reason: 'Cardio tab');
     await h.waitFor(find.byKey(const ValueKey('cardio-start')), reason: 'a session today');
     final before = (tester.widget(find.byKey(const ValueKey('cardio-today-title'))) as Text).data!;
@@ -67,7 +67,7 @@ void main() {
     expect((tester.widget(find.byKey(const ValueKey('cardio-today-title'))) as Text).data, before);
 
     // Settings: weighted leg sets per routine, an editable threshold.
-    await h.tap(find.byIcon(Icons.home_outlined));
+    await h.tap(find.byKey(const ValueKey('tab-home')));
     await h.tap(find.byIcon(Icons.settings_outlined).first);
     await h.waitFor(find.byKey(const ValueKey('leg-threshold-value')), reason: 'leg days card');
     expect((tester.widget(find.byKey(const ValueKey('leg-threshold-value'))) as Text).data, '8');

@@ -66,7 +66,7 @@ class AppHarness {
     while (DateTime.now().isBefore(end)) {
       await settle(3);
       if (find.byKey(const ValueKey('streak-celebration')).evaluate().isNotEmpty) return;
-      if (find.byType(NavigationBar).evaluate().isNotEmpty) return; // Home
+      if (find.byKey(const ValueKey('floating-tab-bar')).evaluate().isNotEmpty) return; // Home
       if (find.text('RANK UP').evaluate().isNotEmpty) {
         await tester.tapAt(const Offset(200, 400));
       } else if (find.byKey(const ValueKey('rank-sequence')).evaluate().isNotEmpty) {
@@ -163,7 +163,7 @@ class AppHarness {
     await tap(find.text('Next'));
     await tap(find.text('Not now'));
     await tap(find.text("Let's lift"));
-    await waitFor(find.byIcon(Icons.fitness_center_outlined), reason: 'home after onboarding');
+    await waitFor(find.byKey(const ValueKey('tab-train')), reason: 'home after onboarding');
     // Program routines install right after the first frame.
     for (var i = 0; i < 30; i++) {
       final routines = await tester.runAsync(() => db!.select(db!.routines).get());
@@ -172,21 +172,30 @@ class AppHarness {
     }
   }
 
-  Future<void> goTab(IconData icon) => tap(find.byIcon(icon));
+  /// Taps a bottom tab, named by its (old) outlined icon; the tabs are custom-drawn now, so they are found by key.
+  Future<void> goTab(IconData icon) {
+    final key = switch (icon) {
+      Icons.home_outlined => 'tab-home',
+      Icons.fitness_center_outlined => 'tab-train',
+      Icons.local_fire_department_outlined => 'tab-cardio',
+      Icons.insights_outlined => 'tab-progress',
+      Icons.person_outline_rounded => 'tab-profile',
+      _ => throw ArgumentError('not a tab icon: $icon'),
+    };
+    return tap(find.byKey(ValueKey(key)));
+  }
 
   /// The Train tab on its Routines segment (also when Train is already the current tab).
   Future<void> goTrain() async {
-    if (find.byIcon(Icons.fitness_center_outlined).evaluate().isNotEmpty) {
-      await tap(find.byIcon(Icons.fitness_center_outlined));
-    }
+    if (find.byKey(const ValueKey('train-seg-routines')).evaluate().isEmpty) await tap(find.byKey(const ValueKey('tab-train')));
     final seg = find.byKey(const ValueKey('train-seg-routines'));
     if (seg.evaluate().isNotEmpty) await tap(seg);
   }
 
   /// The Library lives inside Train (a "Routines | Library" segment).
   Future<void> goLibrary() async {
-    // The selected tab shows the filled icon: tap only when we are elsewhere.
-    if (find.byIcon(Icons.fitness_center_outlined).evaluate().isNotEmpty) await tap(find.byIcon(Icons.fitness_center_outlined));
+    // Tap the tab only when we are elsewhere (tapping the current tab resets its stack).
+    if (find.byKey(const ValueKey('train-seg-library')).evaluate().isEmpty) await tap(find.byKey(const ValueKey('tab-train')));
     await tap(find.byKey(const ValueKey('train-seg-library')));
   }
 

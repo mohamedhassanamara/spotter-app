@@ -50,7 +50,7 @@ void main() {
     });
 
     // Cardio tab: the Engine card shows the current form.
-    await h.tap(find.byIcon(Icons.local_fire_department_outlined));
+    await h.tap(find.byKey(const ValueKey('tab-cardio')));
     final container = ProviderScope.containerOf(tester.element(find.byType(Scaffold).first));
     await h.settle(10);
     final rank = container.read(engineRankProvider)!;
@@ -93,7 +93,7 @@ void main() {
       if (find.byKey(const ValueKey('home-cardio')).evaluate().isNotEmpty) break;
     }
     await h.waitFor(find.byKey(const ValueKey('home-cardio')), reason: 'Home', scroll: false);
-    await h.tap(find.byIcon(Icons.local_fire_department_outlined));
+    await h.tap(find.byKey(const ValueKey('tab-cardio')));
 
     // The Engine screen.
     await h.scrollToTop();
@@ -124,7 +124,7 @@ void main() {
     await h.settle();
 
     // Profile: the Strength badge and the Engine orb side by side.
-    await h.tap(find.byIcon(Icons.person_outline_rounded));
+    await h.tap(find.byKey(const ValueKey('tab-profile')));
     await h.waitFor(find.byKey(const ValueKey('profile-strength-engine')), reason: 'profile card');
     expect((tester.widget(find.byKey(const ValueKey('profile-engine-name'))) as Text).data, startsWith('Inferno'));
     expect(find.byKey(const ValueKey('hybrid-title')), findsNothing, reason: 'strength is not Platinum yet');

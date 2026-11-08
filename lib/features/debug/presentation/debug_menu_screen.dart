@@ -169,6 +169,13 @@ class _DebugMenuScreenState extends ConsumerState<DebugMenuScreen> {
                 onTap: () => context.push(Routes.exerciseAudit),
               ),
               ListTile(
+                key: const ValueKey('component-gallery-tile'),
+                leading: const Icon(Icons.widgets_rounded),
+                title: const Text('Component gallery'),
+                subtitle: const Text('Every component of the redesign'),
+                onTap: () => context.push(Routes.gallery),
+              ),
+              ListTile(
                 leading: const Icon(Icons.shield_rounded),
                 title: const Text('Rank badges & rank-up preview'),
                 onTap: () => context.push(Routes.badgeGallery),

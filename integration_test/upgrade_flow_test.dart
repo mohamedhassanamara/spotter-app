@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'dart:io';
 
 import 'package:drift/drift.dart' show driftRuntimeOptions;
@@ -76,7 +77,7 @@ void main() {
     await h.expectNoLoggedErrors();
     expect(routines!.map((r) => r.name).toSet(), {'Upper', 'Lower', 'Push', 'Pull', 'Arms'});
 
-    await h.tap(find.text('Resume Push A'));
+    await h.tap(find.byKey(const ValueKey('home-primary-action')));
     await h.waitFor(find.text('Barbell Bench Press - Medium Grip'), reason: 'old in-progress exercise');
     // Finish the two remaining sets from the old build, then the workout.
     for (var i = 0; i < 2; i++) {

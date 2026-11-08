@@ -60,7 +60,7 @@ void main() {
     }
 
     // Today's card → Start opens the machine picker.
-    await h.tap(find.byIcon(Icons.local_fire_department_outlined));
+    await h.tap(find.byKey(const ValueKey('tab-cardio')));
     await h.waitFor(find.byKey(const ValueKey('cardio-start')), reason: 'a session today', scroll: false);
     await h.tap(find.byKey(const ValueKey('cardio-start')));
     await h.waitFor(find.byKey(const ValueKey('prep-title')), reason: 'prep screen');
@@ -149,7 +149,7 @@ void main() {
       if (find.byKey(const ValueKey('home-cardio')).evaluate().isNotEmpty) break;
     }
     await h.waitFor(find.byKey(const ValueKey('home-cardio')), reason: 'Home after the flow', scroll: false);
-    await h.tap(find.byIcon(Icons.local_fire_department_outlined));
+    await h.tap(find.byKey(const ValueKey('tab-cardio')));
     await h.scrollToTop();
     await h.waitFor(find.text('Cardio done for today. Nice work.'), reason: 'today is done', scroll: false);
     await h.expectNoLoggedErrors();

@@ -73,7 +73,7 @@ class _CardioScreenState extends ConsumerState<CardioScreen> {
           ? const SizedBox.shrink()
           : plan == null
               ? _NoPlan()
-              : ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 28), children: [
+              : ListView(padding: EdgeInsets.fromLTRB(16, 4, 16, 24 + MediaQuery.paddingOf(context).bottom), children: [
                   const SectionHeader('Today'),
                   const _TodayCard(),
                   const SectionHeader('This week'),
@@ -91,7 +91,7 @@ class _CardioScreenState extends ConsumerState<CardioScreen> {
 
 class _NoPlan extends StatelessWidget {
   @override
-  Widget build(BuildContext context) => ListView(padding: const EdgeInsets.all(16), children: [
+  Widget build(BuildContext context) => ListView(padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + MediaQuery.paddingOf(context).bottom), children: [
         GameCard(
           accent: AppColors.warning,
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

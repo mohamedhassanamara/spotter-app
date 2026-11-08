@@ -4,13 +4,52 @@ import 'package:intl/intl.dart';
 
 import '../../../app_providers.dart';
 import '../../../core/domain/dates.dart';
-import '../../../core/theme/app_theme.dart';
-import '../../../core/widgets/common.dart';
+import '../../../core/ui/ui.dart';
+import '../../../core/widgets/common.dart' show bandColor;
 import '../domain/readiness.dart';
 
-/// Home card: today's score and band, the three metrics vs. baseline, and a plain-English reason.
-class ReadinessCard extends ConsumerWidget {
-  const ReadinessCard({super.key});
+/// Home: today's readiness as a stat card (score, "Readiness", the three metrics in one line, a heart chip in the band's color).
+/// A tap opens [showReadinessSheet]: the reason, the metrics against baseline, warnings, the Health sync.
+class ReadinessStatCard extends ConsumerWidget {
+  const ReadinessStatCard({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final r = ref.watch(todayReadinessProvider);
+    final source = ref.watch(healthSourceProvider);
+    if (r == null) return const SkeletonCard(height: 132);
+    final none = r.missing.length == 3;
+    final color = none ? AppColors.textSecondary : (r.calibrating ? AppColors.accent : bandColor(r.band));
+    final parts = <String>[
+      if (r.hrv.value != null) 'HRV ${r.hrv.value!.round()}',
+      if (r.restingHr.value != null) 'RHR ${r.restingHr.value!.round()}',
+      if (r.sleep.value != null) 'Sleep ${formatSleep(r.sleep.value!)}',
+    ];
+    final detail = none
+        ? 'No recovery data from ${source.name}'
+        : r.calibrating
+            ? 'Calibrating (${r.baselineDays}/${ReadinessCalculator.calibrationDays} days)'
+            : [if (r.score != null) r.band.label, ...parts].join(' · ');
+    return StatCard(
+      key: const ValueKey('home-readiness'),
+      value: r.score == null ? const Text('—') : CountUpText(r.score!),
+      label: 'Readiness',
+      detail: Text(detail, maxLines: 2, overflow: TextOverflow.ellipsis),
+      chipIcon: Icons.favorite_rounded,
+      chipColor: color,
+      onTap: () => showReadinessSheet(context),
+    );
+  }
+}
+
+Future<void> showReadinessSheet(BuildContext context) => showAppSheet<void>(
+      context: context,
+      builder: (_) => const AppSheet(title: 'Readiness', children: [ReadinessDetails()]),
+    );
+
+/// The full readiness story (what the Home card used to show).
+class ReadinessDetails extends ConsumerWidget {
+  const ReadinessDetails({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -21,33 +60,19 @@ class ReadinessCard extends ConsumerWidget {
     final energy = _energyYesterday(ref);
     final body = ref.watch(energyProvider).describe();
     final bodyLine = Text(body, key: const ValueKey('nutrition-line'), style: const TextStyle(color: AppColors.textSecondary, fontSize: 12));
-
-    if (r == null) {
-      return const Skeleton(height: 210, radius: Radii.card);
-    }
-    // No recovery data at all: one compact line so the main action stays above the fold.
+    if (r == null) return const SkeletonCard(height: 160);
     if (r.missing.length == 3) {
-      return GameCard(
-        padding: const EdgeInsets.fromLTRB(16, 10, 8, 10),
-        child: Row(children: [
-          const Icon(Icons.favorite_border_rounded, color: AppColors.textSecondary),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(
-                'Readiness: no recovery data from ${source.name}. Suggestions use a neutral readiness.',
-                style: AppType.bodyS.copyWith(color: AppColors.textSecondary),
-              ),
-              if (body.isNotEmpty) ...[const SizedBox(height: 4), bodyLine],
-            ]),
-          ),
-          IconButton(
-            tooltip: 'Refresh from Health',
-            onPressed: sync.syncing ? null : () => ref.read(healthSyncProvider.notifier).sync(),
-            icon: const Icon(Icons.refresh_rounded),
-          ),
-        ]),
-      );
+      return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text('Readiness: no recovery data from ${source.name}. Suggestions use a neutral readiness.', style: AppType.bodyS.copyWith(color: AppColors.textSecondary)),
+        if (body.isNotEmpty) ...[const SizedBox(height: 8), bodyLine],
+        const SizedBox(height: 12),
+        SButton(
+          label: sync.syncing ? 'Syncing…' : 'Refresh from Health',
+          icon: Icons.refresh_rounded,
+          variant: SButtonVariant.secondary,
+          onPressed: sync.syncing ? null : () => ref.read(healthSyncProvider.notifier).sync(),
+        ),
+      ]);
     }
     final color = r.calibrating ? AppColors.accent : bandColor(r.band);
     final scoreText = r.score?.toString() ?? '—';
@@ -57,14 +82,12 @@ class ReadinessCard extends ConsumerWidget {
             ? 'No data · neutral'
             : r.band.label;
 
-    return GameCard(
-      accent: color,
-      child: Column(
+    return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              ProgressRing(
+              SRing(
                 value: (r.score ?? ReadinessCalculator.neutralScore) / 100,
                 color: color,
                 size: 88,
@@ -163,7 +186,6 @@ class ReadinessCard extends ConsumerWidget {
             ],
           ),
         ],
-      ),
     );
   }
 

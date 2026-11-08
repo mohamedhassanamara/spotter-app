@@ -167,11 +167,11 @@ class _WorkoutClockState extends ConsumerState<WorkoutClock> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
         decoration: resting
-            ? BoxDecoration(color: AppColors.accent.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(Radii.chip))
+            ? BoxDecoration(color: AppColors.primary.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(Radii.chip))
             : null,
         child: Text(
           text,
-          style: AppType.title.copyWith(fontSize: 18, color: resting ? AppColors.accent : AppColors.primary, fontFeatures: AppType.tabular),
+          style: AppType.title.copyWith(fontSize: 18, color: resting ? AppColors.primary : AppColors.textPrimary, fontFeatures: AppType.tabular),
         ),
       ),
     );

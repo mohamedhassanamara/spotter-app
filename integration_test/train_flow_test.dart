@@ -267,7 +267,7 @@ void main() {
 
     debugPrint('STEP cold restart: resume from Home');
     await h.pumpApp();
-    await h.tap(find.text('Resume Upper'));
+    await h.tap(find.byKey(const ValueKey('home-primary-action')));
     await h.waitFor(find.text('Chest Press'));
     final done = (await tester.runAsync(() => h.db!.select(h.db!.workoutSets).get()))!.where((s) => s.completed).length;
     expect(done, chest.length, reason: 'logged sets survived the restart');
@@ -280,7 +280,7 @@ void main() {
     await h.tap(find.text('History'));
     await h.waitFor(find.textContaining('Upper'), reason: 'session in history');
     await h.goTab(Icons.home_outlined);
-    await h.tap(find.text('Start Lower'));
+    await h.tap(find.byKey(const ValueKey('home-primary-action')));
     await h.waitFor(find.text('Lying Leg Curl'), reason: 'Lower started from Home');
 
     await h.expectNoLoggedErrors();

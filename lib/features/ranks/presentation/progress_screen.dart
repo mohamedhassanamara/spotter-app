@@ -181,7 +181,7 @@ class _BodyTabState extends ConsumerState<_BodyTab> {
                 },
               );
         return ListView(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+          padding: EdgeInsets.fromLTRB(16, 12, 16, 24 + MediaQuery.paddingOf(context).bottom),
           children: [
             if (bw.hasValue && bw.value == null) ...[const _BodyweightCard(), const SizedBox(height: 12)],
             _BodyRankHeader(score: summary.overall),
@@ -463,7 +463,7 @@ class _RanksTab extends ConsumerWidget {
         final lifts = [...summary.exercises]..sort((a, b) => b.score.value.compareTo(a.score.value));
         void open(Muscle m) => showMuscleSheet(context, group: m, mode: BodyGraphMode.ranks, summary: summary, volume: null);
         return ListView(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+          padding: EdgeInsets.fromLTRB(16, 16, 16, 24 + MediaQuery.paddingOf(context).bottom),
           children: [
             if (bw.hasValue && bw.value == null) ...[const _BodyweightCard(), const SizedBox(height: 12)],
             _OverallCard(score: summary.overall, rankedRegions: summary.rankedRegions),
@@ -711,7 +711,7 @@ class _LiftsTab extends ConsumerWidget {
         }
         final fmt = DateFormat('d MMM');
         return ListView.separated(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+          padding: EdgeInsets.fromLTRB(16, 16, 16, 24 + MediaQuery.paddingOf(context).bottom),
           itemCount: items.length,
           separatorBuilder: (_, _) => const SizedBox(height: 10),
           itemBuilder: (context, i) {
@@ -852,7 +852,7 @@ class _HistoryTabState extends ConsumerState<_HistoryTab> {
             history.sessions.where((s) => s.startedAt.year == _month.year && s.startedAt.month == _month.month).length;
 
         return ListView(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+          padding: EdgeInsets.fromLTRB(16, 12, 16, 24 + MediaQuery.paddingOf(context).bottom),
           children: [
             AppCard(
               padding: const EdgeInsets.fromLTRB(8, 8, 8, 14),

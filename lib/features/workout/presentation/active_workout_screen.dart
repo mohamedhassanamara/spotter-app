@@ -1023,39 +1023,6 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
   }
 }
 
-/// Shown over the tab bar while a workout runs minimized: name, clock or rest, tap to resume.
-class MiniWorkoutBar extends ConsumerWidget {
-  const MiniWorkoutBar({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final session = ref.watch(activeSessionProvider).value;
-    if (session == null) return const SizedBox.shrink();
-    return Material(
-      color: AppColors.surfaceHigh,
-      child: InkWell(
-        key: const ValueKey('mini-workout-bar'),
-        onTap: () => context.push(Routes.workout),
-        child: Container(
-          height: 56,
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          decoration: const BoxDecoration(border: Border(top: BorderSide(color: AppColors.outline))),
-          child: Row(children: [
-            const Icon(Icons.fitness_center_rounded, color: AppColors.primary),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(session.session.name, overflow: TextOverflow.ellipsis, style: AppType.body.copyWith(fontWeight: FontWeight.w800)),
-            ),
-            WorkoutClock(startedAt: session.session.startedAt),
-            const SizedBox(width: 6),
-            const Icon(Icons.keyboard_arrow_up_rounded, color: AppColors.textSecondary),
-          ]),
-        ),
-      ),
-    );
-  }
-}
-
 /// One line, informational only: primary muscles of this routine that are still Fatigued.
 class _FatigueHeadsUp extends ConsumerWidget {
   const _FatigueHeadsUp({required this.session, required this.catalog, required this.onDismiss});

@@ -60,7 +60,7 @@ class _TrainScreenState extends ConsumerState<TrainScreen> {
       AsyncBody(
         value: routines,
         builder: (list) => ListView(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
+          padding: EdgeInsets.fromLTRB(16, 4, 16, 16 + MediaQuery.paddingOf(context).bottom),
           children: [
             if (active != null)
               Padding(

@@ -51,6 +51,8 @@ void main() {
     final tiles = find.byWidgetPredicate((w) => w.key is ValueKey && (w.key! as ValueKey).value.toString().startsWith('muscle-tile-'));
     await h.waitFor(tiles, reason: 'muscle tiles');
     await h.shot('exercise-about-muscles');
+    await tester.ensureVisible(tiles.first);
+    await h.settle(3);
     await tester.tap(tiles.first);
     await h.settle(10);
     expect(find.byType(DraggableScrollableSheet), findsOneWidget, reason: "the muscle's rank sheet");
