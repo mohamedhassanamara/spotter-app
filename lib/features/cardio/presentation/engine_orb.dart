@@ -129,7 +129,7 @@ class EngineOrbPainter extends CustomPainter {
           final n = Offset(-math.sin(a), math.cos(a)) * w;
           canvas.drawPath(Path()..moveTo(c.dx + n.dx, c.dy + n.dy)..lineTo(tip.dx, tip.dy)..lineTo(c.dx - n.dx, c.dy - n.dy)..close(), Paint()..color = Colors.white.withValues(alpha: 0.55 * glow)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.2));
         }
-        canvas.drawCircle(c, r * 0.8, Paint()..shader = const RadialGradient(colors: [Colors.white, Color(0xFFCDEBFF), Color(0xFF5AB8FF)], stops: [0, 0.5, 1]).createShader(Rect.fromCircle(center: c, radius: r * 0.8)));
+        canvas.drawCircle(c, r * 0.8, Paint()..shader = const RadialGradient(colors: [Colors.white, Color(0xFFCDEBFF), Color(0xFF8CC8FF)], stops: [0, 0.5, 1]).createShader(Rect.fromCircle(center: c, radius: r * 0.8)));
       case EngineTier.supernova:
         // The expanding shockwave ring, looping.
         final ring = (t * 1.0) % 1.0;

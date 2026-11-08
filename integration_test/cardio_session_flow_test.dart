@@ -73,6 +73,7 @@ void main() {
     await h.tap(find.byKey(const ValueKey('prep-m-elliptical')));
     expect(find.byKey(const ValueKey('prep-conversion-note')), findsOneWidget);
     expect((tester.widget(find.byKey(const ValueKey('prep-conversion-note'))) as Text).data, contains('lower impact'));
+    await h.scrollToTop(); // the list scrolled to the chip: the title is built lazily
     expect((tester.widget(find.byKey(const ValueKey('prep-title'))) as Text).data, title, reason: 'same time and effort');
     expect(find.byKey(const ValueKey('prep-level-hint')), findsOneWidget, reason: 'machines with levels: adjust until HR is in the range');
 
@@ -109,6 +110,14 @@ void main() {
     await h.tap(find.byKey(const ValueKey('live-pause')));
     await tickSeconds();
     expect((tester.widget(find.byKey(const ValueKey('live-total-left'))) as Text).data!.split(' ').first, left.split(' ').first, reason: 'the pause did not count');
+
+    // Minimize: the session keeps running and the live workout bar brings it back.
+    await h.tap(find.byKey(const ValueKey('live-minimize')));
+    await h.waitFor(find.byKey(const ValueKey('mini-cardio-bar')), reason: 'live bar for the running session', scroll: false);
+    expect(find.byKey(const ValueKey('live-step-name')), findsNothing, reason: 'the live screen is closed');
+    await h.shot('cardio-session-minimized');
+    await h.tap(find.byKey(const ValueKey('mini-cardio-bar')));
+    await h.waitFor(find.byKey(const ValueKey('live-step-name')), reason: 'back in the session', scroll: false);
 
     // The machine level is recorded for level learning.
     await h.tap(find.byKey(const ValueKey('live-level-plus')));

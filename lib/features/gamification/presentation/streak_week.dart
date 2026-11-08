@@ -120,7 +120,7 @@ class _StreakWeekState extends State<StreakWeek> {
                       shape: BoxShape.circle,
                       boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: 0.5), blurRadius: 10)],
                     ),
-                    child: const Icon(workoutDayIcon, size: 18, color: Color(0xFF06210F)),
+                    child: const Icon(workoutDayIcon, size: 18, color: AppColors.onPrimary),
                   ),
                 ),
               ),
@@ -135,7 +135,7 @@ class _StreakWeekState extends State<StreakWeek> {
         width: size,
         height: size,
         decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
-        child: const Icon(workoutDayIcon, size: 17, color: Color(0xFF06210F)),
+        child: const Icon(workoutDayIcon, size: 17, color: AppColors.onPrimary),
       );
     } else if (mark == StreakDayMark.rest) {
       face = Container(

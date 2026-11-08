@@ -2,12 +2,12 @@ import 'dart:math' as math;
 
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import '../../../core/ui/ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../../app_providers.dart';
 import '../../../core/domain/muscles.dart';
-import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/common.dart';
 import '../domain/rank_history.dart';
 import '../domain/ranks.dart';
@@ -151,12 +151,11 @@ class _RankEvolutionCardState extends ConsumerState<RankEvolutionCard> {
   Widget _picker() {
     Widget chip(EvolutionSeries s) => Padding(
           padding: const EdgeInsets.only(right: 6),
-          child: ChoiceChip(
+          child: SChip(
             key: ValueKey('evolution-${s.id}'),
             label: Text(s.label),
             selected: _series.id == s.id,
             onSelected: (_) => setState(() => _series = s),
-            visualDensity: VisualDensity.compact,
           ),
         );
     return SizedBox(

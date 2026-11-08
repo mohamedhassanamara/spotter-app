@@ -51,12 +51,8 @@ void main() {
     await h.pumpApp();
 
     debugPrint('STEP Home: no nutrition data is said plainly');
-    await h.waitFor(find.byKey(const ValueKey('home-readiness')), reason: 'readiness card on Home');
-    await h.tap(find.byKey(const ValueKey('home-readiness'))); // the details (incl. the nutrition line) are in its sheet
-    await h.waitFor(find.byKey(const ValueKey('nutrition-line')), reason: 'readiness details nutrition line');
+    await h.waitFor(find.byKey(const ValueKey('nutrition-line')), reason: 'readiness card nutrition line');
     expect(find.textContaining('No nutrition data in Apple Health'), findsOneWidget);
-    await tester.tapAt(const Offset(200, 60)); // dismiss the sheet
-    await h.settle(6);
 
     debugPrint('STEP Settings → My gym equipment');
     await h.tap(find.byTooltip('Settings'));

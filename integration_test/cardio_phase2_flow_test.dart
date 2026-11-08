@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:spotter/core/ui/ui.dart';
 import 'package:spotter/features/cardio/data/cardio_health_source.dart';
 import 'package:spotter/features/cardio/data/cardio_plan_repository.dart';
 import 'package:spotter/features/cardio/data/cardio_providers.dart';
@@ -29,7 +30,7 @@ void main() {
     await h.tap(find.byKey(const ValueKey('cardio-setup')));
 
     // 1 goal
-    expect(tester.widget<FilledButton>(find.byKey(const ValueKey('q-next'))).onPressed, isNull, reason: 'a goal is required');
+    expect(tester.widget<SButton>(find.byKey(const ValueKey('q-next'))).onPressed, isNull, reason: 'a goal is required');
     await h.tap(find.byKey(const ValueKey('q-goal-distance')));
     await h.tap(find.byKey(const ValueKey('q-race-r5k')));
     await h.shot('cardio-questionnaire');
@@ -55,7 +56,7 @@ void main() {
     await h.tap(find.byKey(const ValueKey('q-eq-outdoorRun')));
     await h.tap(find.byKey(const ValueKey('q-eq-bike')));
     expect(find.byKey(const ValueKey('q-eq-warning')), findsOneWidget);
-    expect(tester.widget<FilledButton>(find.byKey(const ValueKey('q-next'))).onPressed, isNull);
+    expect(tester.widget<SButton>(find.byKey(const ValueKey('q-next'))).onPressed, isNull);
     await h.tap(find.byKey(const ValueKey('q-eq-outdoorRun')));
     await next(h);
     // 6 review

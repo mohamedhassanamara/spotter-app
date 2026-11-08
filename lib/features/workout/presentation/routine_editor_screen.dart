@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/ui/overlays.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -196,7 +197,7 @@ class RoutineEditorScreen extends ConsumerWidget {
   Future<void> _editTargets(BuildContext context, WidgetRef ref, RoutineExercise e) async {
     if (decodeSlots(e.programSlots).isNotEmpty) return _editProgramRow(context, ref, e);
     var min = e.repMin, max = e.repMax, sets = e.targetSets, rest = e.restSeconds, rir = e.targetRir;
-    final saved = await showModalBottomSheet<bool>(
+    final saved = await showAppSheet<bool>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
@@ -283,7 +284,7 @@ Future<void> _editProgramRow(BuildContext context, WidgetRef ref, RoutineExercis
   final slot = program.slot(decodeSlots(e.programSlots).first);
   final base = slot?.repRange ?? RepRange(e.repMin, e.repMax);
   var min = e.overrideRepMin ?? base.min, max = e.overrideRepMax ?? base.max, sets = e.targetSets, rest = e.restSeconds;
-  final action = await showModalBottomSheet<_ProgramEdit>(
+  final action = await showAppSheet<_ProgramEdit>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,

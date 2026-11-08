@@ -200,7 +200,7 @@ class _Pill extends StatelessWidget {
                 ? Icon(icon, color: Colors.white, size: 26)
                 : Text(label!,
                     style: TextStyle(
-                      color: active ? const Color(0xFF06210F) : Colors.white,
+                      color: active ? AppColors.onPrimary : Colors.white,
                       fontWeight: FontWeight.w800,
                       fontSize: 15,
                     )),
@@ -249,7 +249,7 @@ class _SkeletonState extends State<_Skeleton> with SingleTickerProviderStateMixi
           gradient: LinearGradient(
             begin: Alignment(-1 + 2 * _c.value - 0.6, 0),
             end: Alignment(-1 + 2 * _c.value + 0.6, 0),
-            colors: const [Color(0xFFE9ECF2), Color(0xFFF7F8FB), Color(0xFFE9ECF2)],
+            colors: const [AppColors.gifBackdrop, AppColors.gifBackdropHigh, AppColors.gifBackdrop],
           ),
         ),
       ),

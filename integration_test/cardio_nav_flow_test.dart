@@ -37,7 +37,7 @@ void main() {
     await h.waitFor(find.byKey(const ValueKey('cardio-setup')), reason: 'Cardio tab');
     await h.tap(find.byKey(const ValueKey('cardio-setup')));
     await h.waitFor(find.byKey(const ValueKey('q-goal-health')), reason: 'questionnaire');
-    expect(find.byKey(const ValueKey('tab-home')), findsOneWidget, reason: 'tabs visible inside the flow');
+    expect(find.byKey(const ValueKey('tab-home')), findsNothing, reason: 'the questionnaire is a full-screen flow: no tab bar');
     await tester.pageBack();
     await h.settle();
     await h.waitFor(find.byKey(const ValueKey('cardio-setup')), reason: 'back on the Cardio tab');

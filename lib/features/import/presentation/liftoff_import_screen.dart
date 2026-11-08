@@ -123,7 +123,7 @@ class _LiftoffImportScreenState extends ConsumerState<LiftoffImportScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('Import from Liftoff')),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(Space.l, Space.s, Space.l, Space.xxxl),
+        padding: EdgeInsets.fromLTRB(Space.l, Space.s, Space.l, Space.xxxl + MediaQuery.paddingOf(context).bottom),
         children: [
           if (r != null) ..._done(r) else if (p == null) ..._intro() else ..._previewView(p),
         ],

@@ -47,7 +47,7 @@ void main() {
     await tester.runAsync(() => onlyWorkout(db, 1));
     await h.pumpApp();
     await h.waitFor(find.byKey(const ValueKey('streak-card')), reason: 'Home streak card');
-    await h.waitFor(find.descendant(of: find.byKey(const ValueKey('day-streak')), matching: find.text('1')), scroll: false);
+    await h.waitFor(find.text('1-day streak'), scroll: false);
     expect(find.textContaining('today counts when you finish a workout'), findsOneWidget);
 
     debugPrint('STEP finish a workout: the celebration ticks 1 → 2');
@@ -83,7 +83,7 @@ void main() {
     debugPrint('STEP back on Home: 2-day streak, trained today');
     await h.waitFor(find.byKey(const ValueKey('after-continue')), timeout: const Duration(seconds: 10), scroll: false, reason: 'Continue after the flame');
     await h.tap(find.byKey(const ValueKey('after-continue')));
-    await h.waitFor(find.descendant(of: find.byKey(const ValueKey('day-streak')), matching: find.text('2')), scroll: false);
+    await h.waitFor(find.text('2-day streak'), scroll: false);
     expect(find.text('Safe: trained today'), findsOneWidget);
 
     debugPrint('STEP a second workout the same day: no celebration');

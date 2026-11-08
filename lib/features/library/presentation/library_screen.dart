@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
+import '../../../core/ui/ui.dart';
 
-import '../../../core/motion.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app_providers.dart';
-import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/common.dart';
 import '../../../router.dart';
 import '../domain/exercise_filter.dart';
@@ -37,7 +36,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
   }
 
   Future<void> _pickMuscle() async {
-    final picked = await showModalBottomSheet<String>(
+    final picked = await showAppSheet<String>(
       context: context,
       isScrollControlled: true,
       builder: (ctx) => _OptionSheet(
@@ -52,7 +51,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
 
   Future<void> _pickEquipment(Map<String, ExerciseInfo> catalog) async {
     final values = <String>{for (final e in catalog.values) e.equipment ?? ExerciseFilter.noEquipment}.toList()..sort();
-    final picked = await showModalBottomSheet<String>(
+    final picked = await showAppSheet<String>(
       context: context,
       isScrollControlled: true,
       builder: (ctx) => _OptionSheet(
@@ -109,20 +108,20 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                   scrollDirection: Axis.horizontal,
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   children: [
-                    FilterChip(
+                    SChip(
                       label: const Text('Favorites'),
                       avatar: const Icon(Icons.star_rounded, size: 18),
                       selected: _filter.favoritesOnly,
                       onSelected: (v) => setState(() => _filter = _filter.copyWith(favoritesOnly: v)),
                     ),
                     const SizedBox(width: 8),
-                    FilterChip(
+                    SChip(
                       label: Text(_filter.muscle == null ? 'Muscle' : _cap(_filter.muscle!)),
                       selected: _filter.muscle != null,
                       onSelected: (_) => _pickMuscle(),
                     ),
                     const SizedBox(width: 8),
-                    FilterChip(
+                    SChip(
                       label: Text(_filter.equipment == null
                           ? 'Equipment'
                           : _filter.equipment == ExerciseFilter.noEquipment
@@ -133,7 +132,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                     ),
                     if (_filter.isActive) ...[
                       const SizedBox(width: 8),
-                      ActionChip(
+                      SChip(
                         label: const Text('Clear'),
                         avatar: const Icon(Icons.filter_alt_off_rounded, size: 18),
                         onPressed: () {

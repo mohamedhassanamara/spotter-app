@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import '../../../core/ui/overlays.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -179,7 +180,7 @@ class _WorkoutClockState extends ConsumerState<WorkoutClock> {
 }
 
 /// Small sheet with the progress ring, −15 / +15 and Skip. Never full screen.
-Future<void> showRestSheet(BuildContext context) => showModalBottomSheet<void>(
+Future<void> showRestSheet(BuildContext context) => showAppSheet<void>(
       context: context,
       builder: (_) => const _RestSheet(),
     );

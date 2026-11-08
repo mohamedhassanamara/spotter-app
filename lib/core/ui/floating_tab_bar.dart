@@ -22,7 +22,7 @@ class FloatingTabBar extends StatelessWidget {
 
   static const double height = 64;
   static const double _pad = 8;
-  static const double _activeWidth = 104;
+  static const double _activeWidth = 108;
 
   @override
   Widget build(BuildContext context) {
@@ -50,7 +50,7 @@ class FloatingTabBar extends StatelessWidget {
                 top: _pad,
                 width: _activeWidth,
                 height: height - _pad * 2,
-                child: DecoratedBox(decoration: BoxDecoration(color: t.mint, borderRadius: BorderRadius.circular(height))),
+                child: DecoratedBox(key: const ValueKey('tab-pill'), decoration: BoxDecoration(color: t.mint, borderRadius: BorderRadius.circular(height))),
               ),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: _pad),
@@ -70,17 +70,17 @@ class FloatingTabBar extends StatelessWidget {
                             child: FittedBox(
                               fit: BoxFit.scaleDown,
                               child: Row(mainAxisSize: MainAxisSize.min, children: [
-                                TabIcon(tabs[j].glyph, color: Color.lerp(t.textSecondary, t.onMint, w[j])!),
+                                TabIcon(tabs[j].glyph, size: 24 - 3 * w[j], color: Color.lerp(t.textSecondary, t.onMint, w[j])!),
                                 ClipRect(
                                   child: Align(
                                     alignment: Alignment.centerLeft,
                                     widthFactor: w[j],
                                     child: Padding(
-                                      padding: const EdgeInsets.only(left: 6),
+                                      padding: const EdgeInsets.only(left: 5),
                                       child: Opacity(
                                         opacity: w[j],
                                         child: Text(tabs[j].label,
-                                            maxLines: 1, softWrap: false, style: AppType.bodyS.copyWith(fontWeight: FontWeight.w600, color: t.onMint)),
+                                            maxLines: 1, softWrap: false, style: AppType.bodyS.copyWith(fontSize: 13, fontWeight: FontWeight.w600, color: t.onMint)),
                                       ),
                                     ),
                                   ),

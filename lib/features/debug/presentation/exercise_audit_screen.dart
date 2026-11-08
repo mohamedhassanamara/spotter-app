@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
+import '../../../core/ui/ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app_providers.dart';
 import '../../../core/db/database.dart';
-import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/common.dart';
 import '../../ranks/data/rank_exclusions.dart';
 import '../../tutorials/data/media_repository.dart';
@@ -67,7 +67,7 @@ class _ExerciseAuditScreenState extends ConsumerState<ExerciseAuditScreen> {
                 for (final f in _Filter.values)
                   Padding(
                     padding: const EdgeInsets.only(right: 8),
-                    child: ChoiceChip(
+                    child: SChip(
                       key: ValueKey('audit-filter-${f.name}'),
                       label: Text(switch (f) {
                         _Filter.problems => 'To fix (${problems.length})',
@@ -96,7 +96,7 @@ class _ExerciseAuditScreenState extends ConsumerState<ExerciseAuditScreen> {
     );
   }
 
-  Future<void> _open(AuditRow row) => showModalBottomSheet<void>(
+  Future<void> _open(AuditRow row) => showAppSheet<void>(
         context: context,
         isScrollControlled: true,
         useSafeArea: true,

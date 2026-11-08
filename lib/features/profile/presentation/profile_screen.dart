@@ -330,8 +330,8 @@ Color achievementColor(AchievementDef d) => switch (d.level) {
           AchievementCategory.consistency => AppColors.primary,
           AchievementCategory.strength => d.type == AchievementType.bestExerciseTier || d.type == AchievementType.overallTier
               ? tierColors[(d.threshold.toInt()).clamp(0, Tier.values.length - 1)]
-              : const Color(0xFFFFC93C),
-          AchievementCategory.volume => const Color(0xFFFF7A45),
+              : AppColors.warning,
+          AchievementCategory.volume => AppColors.streak,
           AchievementCategory.exploration => AppColors.accent,
           AchievementCategory.recovery => AppColors.green,
           AchievementCategory.program => AppColors.xp,

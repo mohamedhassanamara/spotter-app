@@ -28,11 +28,11 @@ enum BodyGraphMode {
 /// Colour of a volume heatmap bucket.
 Color volumeColor(VolumeLevel level) => switch (level) {
       VolumeLevel.none => AppColors.unranked,
-      VolumeLevel.under => const Color(0xFF4C7DFF),
-      VolumeLevel.low => const Color(0xFF7FC8FF),
+      VolumeLevel.under => AppColors.volumeUnder,
+      VolumeLevel.low => AppColors.volumeLow,
       VolumeLevel.onTrack => AppColors.green,
-      VolumeLevel.high => const Color(0xFFFF7A45),
-      VolumeLevel.new_ => const Color(0xFFFFC145),
+      VolumeLevel.high => AppColors.streak,
+      VolumeLevel.new_ => AppColors.warning,
     };
 
 String volumeLabel(VolumeLevel level) => switch (level) {
@@ -177,7 +177,7 @@ class _AnatomyPainter extends CustomPainter {
   final Muscle? selected;
 
   static const _structure = AppColors.bodyBase;
-  static const _neutral = Color(0xFF2A3142);
+  static const _neutral = AppColors.surfaceTop;
 
   double _scale(Size size) => math.min(size.width / view.bounds.width, size.height / view.bounds.height);
 
@@ -323,8 +323,8 @@ class _ThumbPainter extends CustomPainter {
       final c = p.muscle == muscle
           ? color
           : switch (p.role) {
-              RegionRole.structure => const Color(0xFF232A3A),
-              _ => const Color(0xFF3A4255),
+              RegionRole.structure => AppColors.bodyStructure,
+              _ => AppColors.unranked,
             };
       canvas.drawPath(p.path, Paint()..color = c);
     }
@@ -410,10 +410,10 @@ class _ExerciseThumbPainter extends CustomPainter {
       final m = p.muscle;
       final w = m == null ? 0.0 : targets.weightFor(m);
       final c = m == null
-          ? const Color(0xFF2E3542)
+          ? AppColors.surfaceTop
           : w >= MuscleTargets.primaryThreshold
               ? AppColors.accent
-              : (w > 0 ? AppColors.accent.withValues(alpha: 0.45) : const Color(0xFF3A4252));
+              : (w > 0 ? AppColors.accent.withValues(alpha: 0.45) : AppColors.unranked);
       canvas.drawPath(p.path, Paint()..color = c);
     }
     canvas.restore();

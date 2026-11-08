@@ -26,7 +26,7 @@ class RankHeroCard extends StatelessWidget {
     final ink = o == null ? t.text : tierCardInk;
     final soft = o == null ? t.textSecondary : tierCardInkSoft;
     final nf = NumberFormat.decimalPattern();
-    final darkTrack = o == null ? t.track : const Color(0x730E0F12);
+    final darkTrack = o == null ? t.track : tierCardTrack;
     return SCard(
       key: const ValueKey('home-rank-hero'),
       onTap: onTap,
@@ -60,7 +60,7 @@ class RankHeroCard extends StatelessWidget {
               Text('${nf.format(xpInto)} / ${nf.format(xpForNext)} XP', style: AppType.caption.copyWith(color: soft, fontFeatures: AppType.tabular)),
             ]),
             const SizedBox(height: 4),
-            SProgressBar(value: levelProgress, color: t.mint, track: darkTrack == t.track ? t.track : const Color(0xE60E0F12), height: 4, semanticLabel: 'Level progress'),
+            SProgressBar(value: levelProgress, color: t.mint, track: darkTrack == t.track ? t.track : tierCardTrackDeep, height: 4, semanticLabel: 'Level progress'),
           ]),
         ),
       ]),

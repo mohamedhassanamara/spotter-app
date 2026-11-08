@@ -4,7 +4,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../../app_providers.dart';
 import '../../../core/domain/muscles.dart';
-import '../../../core/ui/ui.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/common.dart';
 import '../../../router.dart';
 import '../../ranks/presentation/anatomy_graph.dart' show recoveryColor;
 import '../domain/recovery.dart';
@@ -26,9 +27,9 @@ String muscleNames(Iterable<Muscle> ms) {
 }
 
 /// Home: "Ready: chest, triceps, front delt · Recovering: quadriceps, glutes". Ready lists muscles
-/// trained in the last two weeks that are back (listing all 20 fresh muscles would be noise). A row of the Home list card.
-class RecoveryRow extends ConsumerWidget {
-  const RecoveryRow({super.key});
+/// trained in the last two weeks that are back (listing all 20 fresh muscles would be noise).
+class RecoveryCard extends ConsumerWidget {
+  const RecoveryCard({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -38,28 +39,38 @@ class RecoveryRow extends ConsumerWidget {
     final ready = [for (final m in trained) if (r.of(m).band == RecoveryBand.ready) m];
     final recovering = r.inBand(RecoveryBand.recovering);
     final fatigued = r.inBand(RecoveryBand.fatigued);
-    Widget line(RecoveryBand b, List<Muscle> ms) => Text.rich(
-          TextSpan(children: [
-            TextSpan(text: '${b.label}: ', style: TextStyle(color: recoveryColor(b), fontWeight: FontWeight.w600)),
-            TextSpan(text: muscleNames(ms)),
-          ]),
-          key: ValueKey('recovery-${b.name}'),
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
+    Widget line(RecoveryBand b, List<Muscle> ms) => Padding(
+          padding: const EdgeInsets.only(top: 4),
+          child: Text.rich(
+            TextSpan(children: [
+              TextSpan(text: '${b.label}: ', style: TextStyle(color: recoveryColor(b), fontWeight: FontWeight.w800)),
+              TextSpan(text: muscleNames(ms)),
+            ]),
+            key: ValueKey('recovery-${b.name}'),
+            style: AppType.bodyS,
+          ),
         );
-    return ListRow(
+    return GameCard(
       key: const ValueKey('recovery-card'),
-      icon: Icons.accessibility_new_rounded,
-      iconColor: fatigued.isNotEmpty ? AppColors.red : (recovering.isNotEmpty ? AppColors.yellow : AppColors.green),
-      title: const Text('Recovery'),
-      subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        if (trained.isEmpty) const Text('Everything is fresh: nothing trained in the last two weeks.'),
-        if (ready.isNotEmpty) line(RecoveryBand.ready, ready),
-        if (recovering.isNotEmpty) line(RecoveryBand.recovering, recovering),
-        if (fatigued.isNotEmpty) line(RecoveryBand.fatigued, fatigued),
-      ]),
-      maxSubtitleLines: 8,
       onTap: () => context.go('${Routes.progress}?tab=body&mode=recovery'),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Icon(Icons.healing_rounded, color: fatigued.isNotEmpty ? AppColors.red : (recovering.isNotEmpty ? AppColors.yellow : AppColors.green)),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('MUSCLE RECOVERY', style: AppType.label.copyWith(color: AppColors.textSecondary)),
+            if (trained.isEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text('Everything is fresh: nothing trained in the last two weeks.', style: AppType.bodyS),
+              ),
+            if (ready.isNotEmpty) line(RecoveryBand.ready, ready),
+            if (recovering.isNotEmpty) line(RecoveryBand.recovering, recovering),
+            if (fatigued.isNotEmpty) line(RecoveryBand.fatigued, fatigued),
+          ]),
+        ),
+        const Icon(Icons.chevron_right_rounded, color: AppColors.textTertiary),
+      ]),
     );
   }
 }

@@ -112,7 +112,8 @@ GoRouter buildRouter(ValueListenable<bool> onboarded) {
           StatefulShellBranch(routes: [GoRoute(path: Routes.train, builder: (_, _) => const TrainScreen())]),
           StatefulShellBranch(routes: [
             GoRoute(path: Routes.cardio, builder: (_, _) => const CardioScreen(), routes: [
-              GoRoute(path: 'setup', builder: (_, _) => const QuestionnaireScreen()),
+              // A multi-step flow: full screen, without the tab bar.
+              GoRoute(path: 'setup', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const QuestionnaireScreen()),
               GoRoute(path: 'plan', builder: (_, _) => const CardioPlanScreen()),
               GoRoute(path: 'guide', builder: (_, _) => const CardioGuideScreen()),
               GoRoute(path: 'engine', builder: (_, _) => const EngineScreen()),

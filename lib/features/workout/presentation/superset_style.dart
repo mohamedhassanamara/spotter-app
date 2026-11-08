@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_theme.dart';
 
-const supersetColors = [AppColors.accent, AppColors.xp, AppColors.warning, Color(0xFFFF7A45)];
+const supersetColors = [AppColors.xp, AppColors.warning, AppColors.streak, AppColors.hold];
 
 /// "A1", "A2", "B1"… and the group's bar color, keyed by item id. Groups of one aren't supersets.
 Map<int, ({String label, Color color})> supersetLabels<T>(List<T> items, {required int Function(T) id, required int? Function(T) group}) {

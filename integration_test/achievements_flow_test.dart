@@ -36,7 +36,7 @@ void main() {
     await h.settle(20);
 
     debugPrint('STEP Home: three weekly challenges, none about following suggestions');
-    await h.waitFor(find.text('Weekly challenges'), reason: 'challenge section');
+    await h.waitFor(find.text('WEEKLY CHALLENGES'), reason: 'challenge section');
     final rows = await tester.runAsync(() => h.db!.select(h.db!.quests).get());
     expect(rows!.length, 3, reason: 'three challenges this week');
     expect(rows.map((r) => r.key).toSet().length, 3, reason: 'three different kinds');

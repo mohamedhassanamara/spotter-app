@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/ui/overlays.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -29,7 +30,7 @@ Future<void> showMuscleSheet(
   required GroupVolume? volume,
   MuscleRecovery? recovery,
 }) {
-  return showModalBottomSheet<void>(
+  return showAppSheet<void>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,

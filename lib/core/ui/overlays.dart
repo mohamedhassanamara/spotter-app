@@ -13,13 +13,14 @@ Future<T?> showAppSheet<T>({
   bool isDismissible = true,
   bool enableDrag = true,
   bool showDragHandle = true,
-  bool useRootNavigator = false,
+  // The root navigator: the sheet opens above the tab bar, never underneath it.
+  bool useRootNavigator = true,
   Color? backgroundColor,
   BoxConstraints? constraints,
 }) {
   return showModalBottomSheet<T>(
     context: context,
-    builder: builder,
+    builder: (ctx) => SafeArea(top: false, child: builder(ctx)),
     isScrollControlled: isScrollControlled,
     useSafeArea: useSafeArea,
     isDismissible: isDismissible,

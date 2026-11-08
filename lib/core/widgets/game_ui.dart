@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 
 import '../../features/ranks/domain/ranks.dart' show Tier;
 import '../theme/app_theme.dart';
+import '../ui/progress.dart';
 import '../ui/skeleton.dart';
 import '../ui/surfaces.dart';
 
@@ -60,7 +61,7 @@ class SectionLabel extends StatelessWidget {
 
 /// Tier-coloured progress bar with an optional RR readout.
 class RrBar extends StatelessWidget {
-  const RrBar({super.key, required this.progress, required this.color, this.tier, this.rr, this.height = 10, this.trailing});
+  const RrBar({super.key, required this.progress, required this.color, this.tier, this.rr, this.height = 8, this.trailing});
   final double progress;
   final Color color;
 
@@ -72,21 +73,7 @@ class RrBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bar = ClipRRect(
-      borderRadius: BorderRadius.circular(height),
-      child: Stack(children: [
-        Container(height: height, color: AppColors.surfaceTop),
-        FractionallySizedBox(
-          widthFactor: progress.clamp(0.0, 1.0),
-          child: Container(
-            height: height,
-            decoration: BoxDecoration(
-              color: color,
-            ),
-          ),
-        ),
-      ]),
-    );
+    final bar = SProgressBar(value: progress, color: color, height: height.clamp(6.0, 8.0));
     if (rr == null && trailing == null) return bar;
     return Row(children: [
       Expanded(child: bar),
@@ -155,7 +142,7 @@ enum DayDotState { empty, trained, rest, today, future }
 /// The calendar icons: a dumbbell on workout days, a moon on the rest days that kept the streak alive.
 const IconData workoutDayIcon = Icons.fitness_center_rounded;
 const IconData restDayIcon = Icons.bedtime_rounded;
-const Color restDayColor = Color(0xFF8FA3FF);
+const Color restDayColor = AppColors.textSecondary;
 
 /// Monday → Sunday dots: the days you trained this week.
 class DayDots extends StatelessWidget {

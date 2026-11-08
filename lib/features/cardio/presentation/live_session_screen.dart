@@ -3,9 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/motion.dart';
-import '../../../core/theme/app_theme.dart';
-import '../../../core/widgets/common.dart';
+import '../../../core/ui/ui.dart';
 import '../../../router.dart';
 import '../data/cardio_history_providers.dart';
 import '../data/cardio_providers.dart';
@@ -77,6 +75,15 @@ class _LiveSessionScreenState extends ConsumerState<LiveSessionScreen> with Sing
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
+        // Minimize: the session keeps running and the live workout bar shows it above the tab bar.
+        leading: SIconButton(
+          key: const ValueKey('live-minimize'),
+          icon: Icons.keyboard_arrow_down_rounded,
+          label: 'Minimize session',
+          filled: false,
+          size: 44,
+          onPressed: () => context.canPop() ? context.pop() : context.go(Routes.cardio),
+        ),
         title: Text(sessionTitle(live.session), maxLines: 1, overflow: TextOverflow.ellipsis),
         actions: [
           IconButton(key: const ValueKey('live-sound'), tooltip: 'Sound cues', icon: Icon(settings.cueSound ? Icons.volume_up_rounded : Icons.volume_off_rounded), onPressed: () => ref.read(cardioSettingsControllerProvider).setCueSound(!settings.cueSound)),
@@ -88,13 +95,14 @@ class _LiveSessionScreenState extends ConsumerState<LiveSessionScreen> with Sing
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             // The bar advances smoothly between the one-second ticks.
-            TweenAnimationBuilder<double>(
-              tween: Tween(end: live.session.seconds == 0 ? 0.0 : (live.elapsed / live.session.seconds).clamp(0.0, 1.0)),
-              duration: motion(context, const Duration(milliseconds: 900)),
-              builder: (context, v, _) => LinearProgressIndicator(key: const ValueKey('live-progress'), value: v, minHeight: 6, borderRadius: BorderRadius.circular(3)),
+            SProgressBar(
+              key: const ValueKey('live-progress'),
+              value: live.session.seconds == 0 ? 0.0 : (live.elapsed / live.session.seconds).clamp(0.0, 1.0),
+              height: 8,
+              semanticLabel: 'Session progress',
             ),
-            const SizedBox(height: 4),
-            Text('${_mmss(step.totalLeft)} left in total${live.paused ? ' · paused' : ''}', key: const ValueKey('live-total-left'), style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+            const SizedBox(height: 6),
+            Text('${_mmss(step.totalLeft)} left in total${live.paused ? ' · paused' : ''}', key: const ValueKey('live-total-left'), style: AppType.caption.copyWith(color: AppColors.textSecondary)),
             const Spacer(),
             // The step indicator: the name, with a checkmark that bursts out of it when the step ends.
             Stack(alignment: Alignment.center, clipBehavior: Clip.none, children: [
@@ -113,7 +121,7 @@ class _LiveSessionScreenState extends ConsumerState<LiveSessionScreen> with Sing
                       opacity: opacity.clamp(0.0, 1.0),
                       child: Transform.scale(
                         scale: scale,
-                        child: Container(key: const ValueKey('live-step-check'), width: 44, height: 44, decoration: const BoxDecoration(shape: BoxShape.circle, color: AppColors.primary), child: const Icon(Icons.check_rounded, color: Colors.black, size: 30)),
+                        child: Container(key: const ValueKey('live-step-check'), width: 44, height: 44, decoration: const BoxDecoration(shape: BoxShape.circle, color: AppColors.primary), child: const Icon(Icons.check_rounded, color: AppColors.onPrimary, size: 30)),
                       ),
                     ),
                   );
@@ -121,12 +129,17 @@ class _LiveSessionScreenState extends ConsumerState<LiveSessionScreen> with Sing
               ),
             ]),
             const SizedBox(height: 4),
-            Text(done ? '' : _mmss(step.secondsLeft), key: const ValueKey('live-step-timer'), textAlign: TextAlign.center, style: const TextStyle(fontFamily: 'Oxanium', fontSize: 84, fontWeight: FontWeight.w800, height: 1)),
+            Text(done ? '' : _mmss(step.secondsLeft), key: const ValueKey('live-step-timer'), textAlign: TextAlign.center, style: AppType.displayXL.copyWith(fontSize: 88, height: 1)),
             const SizedBox(height: 16),
             if (!done)
-              GameCard(
-                accent: hintColor,
+              SCard(
                 child: Column(children: [
+                  // The zone's color hint: a small colored band naming the zone.
+                  if (!byEffort)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: Pill('Zone ${s.zone}', color: AppColors.zone(s.zone)),
+                    ),
                   Text(byEffort ? (s.kind == StepKind.work ? 'All-out. Effort, not heart rate.' : 'Easy spin: recover fully') : '${zoneWord(s.zone)} · ${z.low}–${z.high} bpm', key: const ValueKey('live-target'), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18)),
                   if (!byEffort) Text(effortCue(s.zone), style: const TextStyle(color: AppColors.textSecondary)),
                   const SizedBox(height: 8),
@@ -156,13 +169,13 @@ class _LiveSessionScreenState extends ConsumerState<LiveSessionScreen> with Sing
             const Spacer(),
             Row(children: [
               if (!done)
-                Expanded(child: OutlinedButton.icon(key: const ValueKey('live-pause'), onPressed: live.paused ? ctrl.resume : ctrl.pause, icon: Icon(live.paused ? Icons.play_arrow_rounded : Icons.pause_rounded), label: Text(live.paused ? 'Resume' : 'Pause'))),
+                Expanded(child: SButton(key: const ValueKey('live-pause'), variant: SButtonVariant.secondary, onPressed: live.paused ? ctrl.resume : ctrl.pause, icon: live.paused ? Icons.play_arrow_rounded : Icons.pause_rounded, label: live.paused ? 'Resume' : 'Pause')),
               if (!done) const SizedBox(width: 12),
               Expanded(
-                child: FilledButton(
+                child: SButton(
                   key: const ValueKey('live-finish'),
                   onPressed: () => _finish(context, ref, early: !done),
-                  child: Text(done ? 'See results' : 'End session'),
+                  label: done ? 'See results' : 'End session',
                 ),
               ),
             ]),

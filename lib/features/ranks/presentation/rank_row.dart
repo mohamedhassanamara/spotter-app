@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/ui/overlays.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -156,7 +157,7 @@ class _RankRowState extends ConsumerState<RankRow> with SingleTickerProviderStat
 
   Future<void> _openDetail(ExerciseRankState st, RankScore? shown, RankRowText text, bool bodyweightMode) async {
     if (text.needsBodyweight) return enterBodyweight(context, ref);
-    await showModalBottomSheet<void>(
+    await showAppSheet<void>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,

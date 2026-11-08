@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
+import '../../../core/ui/ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app_providers.dart';
 import '../../../core/db/database.dart';
-import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/common.dart';
 import '../../library/domain/exercise_info.dart';
 import '../../tutorials/data/media_repository.dart';
@@ -93,7 +93,7 @@ class _MediaMatchingScreenState extends ConsumerState<MediaMatchingScreen> {
               for (final f in _Filter.values)
                 Padding(
                   padding: const EdgeInsets.only(right: 8),
-                  child: ChoiceChip(
+                  child: SChip(
                     label: Text(switch (f) {
                       _Filter.routines => 'In my routines',
                       _Filter.unmatched => 'Unmatched ($unmatched)',
@@ -142,7 +142,7 @@ class _MediaMatchingScreenState extends ConsumerState<MediaMatchingScreen> {
     final matcher = await MediaRepository.matcher();
     final result = matcher.match(MediaRepository.keyFor(info));
     if (!context.mounted) return;
-    await showModalBottomSheet<void>(
+    await showAppSheet<void>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,

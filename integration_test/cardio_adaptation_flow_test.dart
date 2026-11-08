@@ -12,6 +12,7 @@ import 'package:spotter/features/cardio/domain/questionnaire.dart';
 import 'package:spotter/features/cardio/domain/session_results.dart';
 import 'package:spotter/features/cardio/domain/starting_level.dart';
 import 'package:spotter/features/cardio/domain/vo2_norms.dart';
+import 'package:spotter/core/ui/ui.dart';
 import 'package:spotter/router.dart';
 
 import 'harness.dart';
@@ -117,7 +118,7 @@ void main() {
     await h.waitFor(find.byKey(const ValueKey('cardio-goal-done')), reason: 'goal complete on the Cardio tab');
     await h.tap(find.byKey(const ValueKey('cardio-next-goal')));
     await h.waitFor(find.byKey(const ValueKey('q-race-r10k')), reason: 'questionnaire');
-    expect(tester.widget<ChoiceChip>(find.byKey(const ValueKey('q-race-r10k'))).selected, isTrue, reason: 'the next distance is preselected');
+    expect(tester.widget<SOptionRow>(find.byKey(const ValueKey('q-race-r10k'))).selected, isTrue, reason: 'the next distance is preselected');
     await h.expectNoLoggedErrors();
     await h.dispose();
   });

@@ -8,6 +8,7 @@ import '../../features/ranks/domain/ranks.dart';
 import '../../features/ranks/presentation/rank_badge.dart';
 import '../../features/readiness/domain/readiness.dart';
 import '../theme/app_theme.dart';
+import '../ui/progress.dart';
 import 'game_ui.dart';
 
 /// Renders an [AsyncValue] with consistent loading and error states.
@@ -133,24 +134,15 @@ class TierBadge extends StatelessWidget {
   }
 }
 
+/// The old name of [SProgressBar] (one bar for the whole app: slim, fully rounded, animated fill).
 class ProgressBar extends StatelessWidget {
-  const ProgressBar({super.key, required this.value, this.color = AppColors.primary, this.height = 10});
+  const ProgressBar({super.key, required this.value, this.color = AppColors.primary, this.height = 8});
   final double value;
   final Color color;
   final double height;
 
   @override
-  Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(height),
-      child: LinearProgressIndicator(
-        value: value.clamp(0.0, 1.0),
-        minHeight: height,
-        backgroundColor: AppColors.surfaceHigh,
-        valueColor: AlwaysStoppedAnimation(color),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => SProgressBar(value: value, color: color, height: height.clamp(6.0, 8.0));
 }
 
 /// Small labelled number.

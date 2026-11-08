@@ -25,7 +25,15 @@ class AppShell extends StatelessWidget {
     final safeBottom = MediaQuery.viewPaddingOf(context).bottom;
     return Scaffold(
       extendBody: true,
-      body: shell,
+      // Snackbars raised from a tab float above the bars: the body's bottom padding is exactly the bars' height.
+      body: Builder(builder: (context) {
+        final theme = Theme.of(context);
+        final lift = MediaQuery.paddingOf(context).bottom + 8;
+        return Theme(
+          data: theme.copyWith(snackBarTheme: theme.snackBarTheme.copyWith(insetPadding: EdgeInsets.fromLTRB(16, 0, 16, lift))),
+          child: shell,
+        );
+      }),
       bottomNavigationBar: Padding(
         padding: EdgeInsets.fromLTRB(16, 0, 16, math.max(12, safeBottom - 10)),
         child: Column(mainAxisSize: MainAxisSize.min, children: [

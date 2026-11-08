@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
+import '../../../core/ui/ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/domain/dates.dart';
 import '../../../core/providers.dart';
-import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/common.dart';
 import '../../../router.dart';
 import '../data/cardio_history_providers.dart';
@@ -57,7 +57,7 @@ class _QuestionnaireScreenState extends ConsumerState<QuestionnaireScreen> {
       appBar: AppBar(title: Text(_titles[_step])),
       body: SafeArea(
         child: Column(children: [
-          LinearProgressIndicator(value: (_step + 1) / _titles.length, minHeight: 3),
+          Padding(padding: const EdgeInsets.fromLTRB(16, 8, 16, 0), child: SStepIndicator(current: _step, total: _titles.length)),
           Expanded(
             child: ListView(padding: const EdgeInsets.all(16), children: [
               switch (_step) {
@@ -74,10 +74,10 @@ class _QuestionnaireScreenState extends ConsumerState<QuestionnaireScreen> {
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
             child: Row(children: [
               if (_step > 0)
-                OutlinedButton(key: const ValueKey('q-back'), onPressed: () => setState(() => _step--), child: const Text('Back')),
+                SButton(key: const ValueKey('q-back'), expand: false, variant: SButtonVariant.secondary, onPressed: () => setState(() => _step--), label: 'Back'),
               const Spacer(),
               if (_step < _titles.length - 1)
-                FilledButton(key: const ValueKey('q-next'), onPressed: _canAdvance ? () => setState(() => _step++) : null, child: const Text('Next')),
+                SButton(key: const ValueKey('q-next'), expand: false, onPressed: _canAdvance ? () => setState(() => _step++) : null, label: 'Next'),
             ]),
           ),
         ]),
@@ -92,7 +92,16 @@ class _QuestionnaireScreenState extends ConsumerState<QuestionnaireScreen> {
   }
 
   Widget _chip<T>(String key, String label, bool selected, VoidCallback onTap) =>
-      ChoiceChip(key: ValueKey(key), label: Text(label), selected: selected, onSelected: (_) => onTap());
+      SChip(key: ValueKey(key), label: Text(label), selected: selected, onSelected: (_) => onTap());
+
+  /// Longer single-choice lists are rows with a radio on the right, not a wall of pills.
+  Widget _rows<T extends Enum>(String prefix, Iterable<(T, String)> options, T? current, void Function(T) pick) => Column(children: [
+        for (final (v, label) in options)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: SOptionRow(key: ValueKey('$prefix-${v.name}'), title: label, selected: current == v, onTap: () => pick(v)),
+          ),
+      ]);
 
   // ── 0 goal ───────────────────────────────────────────────────────────
   Widget _goal() {
@@ -112,9 +121,7 @@ class _QuestionnaireScreenState extends ConsumerState<QuestionnaireScreen> {
       if (_distance) ...[
         const Text('Distance goals are running only (outdoors or on a treadmill).', style: TextStyle(color: AppColors.textSecondary)),
         const SizedBox(height: 8),
-        Wrap(spacing: 8, children: [
-          for (final g in RaceGoal.values) _chip<RaceGoal>('q-race-${g.name}', g.label, _q.raceGoal == g, () => setState(() => _q = _q.copyWith(raceGoal: g))),
-        ]),
+        _rows<RaceGoal>('q-race', [for (final g in RaceGoal.values) (g, g.label)], _q.raceGoal, (g) => setState(() => _q = _q.copyWith(raceGoal: g))),
         const SizedBox(height: 16),
         ListTile(
           key: const ValueKey('q-target-date'),
@@ -141,15 +148,17 @@ class _QuestionnaireScreenState extends ConsumerState<QuestionnaireScreen> {
       ] else ...[
         const Text('Pick one or more. Health goals mix machines and running.', style: TextStyle(color: AppColors.textSecondary)),
         const SizedBox(height: 8),
-        Wrap(spacing: 8, children: [
-          for (final g in HealthGoal.values)
-            FilterChip(
+        for (final g in HealthGoal.values)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: SOptionRow(
               key: ValueKey('q-health-${g.name}'),
-              label: Text(g.label),
+              title: g.label,
+              multi: true,
               selected: _q.healthGoals.contains(g),
-              onSelected: (on) => setState(() => _q = _q.copyWith(healthGoals: {..._q.healthGoals.where((x) => x != g), if (on) g})),
+              onTap: () => setState(() => _q = _q.copyWith(healthGoals: {..._q.healthGoals.where((x) => x != g), if (!_q.healthGoals.contains(g)) g})),
             ),
-        ]),
+          ),
         for (final g in _q.healthGoals)
           Padding(
             padding: const EdgeInsets.only(top: 8),
@@ -165,11 +174,11 @@ class _QuestionnaireScreenState extends ConsumerState<QuestionnaireScreen> {
     final needSex = snap == null || snap.sex == null;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       const SectionHeader('How long can you run continuously now?'),
-      Wrap(spacing: 8, children: [for (final r in RunAbility.values) _chip<RunAbility>('q-run-${r.name}', r.label, _q.runAbility == r, () => setState(() => _q = _q.copyWith(runAbility: r)))]),
+      _rows<RunAbility>('q-run', [for (final r in RunAbility.values) (r, r.label)], _q.runAbility, (r) => setState(() => _q = _q.copyWith(runAbility: r))),
       const SectionHeader('Last time you did regular cardio'),
-      Wrap(spacing: 8, children: [for (final r in CardioRecency.values) _chip<CardioRecency>('q-recency-${r.name}', r.label, _q.recency == r, () => setState(() => _q = _q.copyWith(recency: r)))]),
+      _rows<CardioRecency>('q-recency', [for (final r in CardioRecency.values) (r, r.label)], _q.recency, (r) => setState(() => _q = _q.copyWith(recency: r))),
       const SectionHeader('Smoking'),
-      Wrap(spacing: 8, children: [for (final r in Smoking.values) _chip<Smoking>('q-smoking-${r.name}', r.label, _q.smoking == r, () => setState(() => _q = _q.copyWith(smoking: r)))]),
+      _rows<Smoking>('q-smoking', [for (final r in Smoking.values) (r, r.label)], _q.smoking, (r) => setState(() => _q = _q.copyWith(smoking: r))),
       if (needAge || needSex) ...[
         const SectionHeader('About you'),
         const Text('Apple Health has no date of birth or biological sex for you. They set your max heart rate and VO2 max percentile.', style: TextStyle(color: AppColors.textSecondary)),
@@ -202,7 +211,7 @@ class _QuestionnaireScreenState extends ConsumerState<QuestionnaireScreen> {
       const SectionHeader('Any joint problems?'),
       Wrap(spacing: 8, children: [
         for (final j in JointProblem.values)
-          FilterChip(
+          SChip(
             key: ValueKey('q-joint-${j.name}'),
             label: Text(j.label),
             selected: s.joints.contains(j),
@@ -241,7 +250,7 @@ class _QuestionnaireScreenState extends ConsumerState<QuestionnaireScreen> {
       const SectionHeader('Preferred days (optional)'),
       Wrap(spacing: 8, children: [
         for (var d = 1; d <= 7; d++)
-          FilterChip(
+          SChip(
             key: ValueKey('q-day-$d'),
             label: Text(names[d - 1]),
             selected: _q.preferredWeekdays.contains(d),

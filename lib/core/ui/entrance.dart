@@ -75,7 +75,10 @@ class CountUpText extends StatelessWidget {
 
 /// Fraction fill from 0 on first appearance, and between values afterwards. Used by the progress bar and the ring.
 class AnimatedFill extends StatelessWidget {
-  const AnimatedFill({super.key, required this.value, required this.builder, this.duration = Motion.slow});
+  const AnimatedFill({super.key, required this.value, required this.builder, this.duration = Motion.slow, this.animate = true});
+
+  /// False when the value is already animated by its owner (a ticking controller): then it is drawn as is.
+  final bool animate;
   final double value;
   final Widget Function(BuildContext context, double value) builder;
   final Duration duration;
@@ -83,7 +86,7 @@ class AnimatedFill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final v = value.isNaN ? 0.0 : math.min(1.0, math.max(0.0, value));
-    if (reduceMotion(context)) return builder(context, v);
+    if (!animate || reduceMotion(context)) return builder(context, v);
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: v),
       duration: duration,

@@ -126,7 +126,7 @@ class _SwipeSetRowState extends State<SwipeSetRow> with SingleTickerProviderStat
                         width: dx,
                         margin: const EdgeInsets.symmetric(vertical: 2),
                         decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(8)),
-                        child: const ClipRect(child: OverflowBox(alignment: Alignment.center, minWidth: 0, maxWidth: 40, child: Icon(Icons.check_rounded, color: Color(0xFF06210F)))),
+                        child: const ClipRect(child: OverflowBox(alignment: Alignment.center, minWidth: 0, maxWidth: 40, child: Icon(Icons.check_rounded, color: AppColors.onPrimary))),
                       ),
                     ),
                   ),

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
+import '../../../core/ui/ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/providers.dart';
-import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/common.dart';
 import '../../../router.dart';
 import '../data/cardio_history_providers.dart';
@@ -62,7 +62,7 @@ class _CardioPrepScreenState extends ConsumerState<CardioPrepScreen> {
               const SectionHeader('Where'),
               Wrap(spacing: 8, runSpacing: 8, children: [
                 for (final m in options)
-                  ChoiceChip(key: ValueKey('prep-m-${m.name}'), label: Text(m.label), selected: chosen == m, onSelected: (_) => setState(() => _choice = m)),
+                  SChip(key: ValueKey('prep-m-${m.name}'), label: Text(m.label), selected: chosen == m, onSelected: (_) => setState(() => _choice = m)),
               ]),
               if (conversionNote(planned.modality, chosen) != null)
                 Padding(padding: const EdgeInsets.only(top: 8), child: Text(conversionNote(planned.modality, chosen)!, key: const ValueKey('prep-conversion-note'), style: const TextStyle(color: AppColors.accent))),

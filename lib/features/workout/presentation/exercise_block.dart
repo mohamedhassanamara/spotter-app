@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/ui/ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -6,7 +7,6 @@ import '../../../app_providers.dart';
 import '../../../core/db/database.dart';
 import '../../../core/domain/equipment.dart';
 import '../../../core/domain/training.dart';
-import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/common.dart';
 import '../../../router.dart';
 import '../../coach/domain/suggestion_engine.dart';
@@ -190,7 +190,7 @@ class _ExerciseBlockState extends ConsumerState<ExerciseBlock> {
           if (ex.suggestion?.lighterOption != null && !ex.sets.any((s) => s.completed))
             Align(
               alignment: Alignment.centerLeft,
-              child: ActionChip(
+              child: SChip(
                 key: ValueKey('lighter-option-${ex.row.id}'),
                 avatar: const Icon(Icons.remove_circle_outline_rounded, size: 18),
                 label: Text('Lighter option: ${formatKg(ex.suggestion!.lighterOption!)} kg'),
@@ -200,7 +200,7 @@ class _ExerciseBlockState extends ConsumerState<ExerciseBlock> {
           if (ex.suggestion?.formResetHint != null && !ex.sets.any((s) => s.completed))
             Align(
               alignment: Alignment.centerLeft,
-              child: ActionChip(
+              child: SChip(
                 key: ValueKey('form-reset-hint-${ex.row.id}'),
                 avatar: const Icon(Icons.restart_alt_rounded, size: 18),
                 label: Text('Form reset at ${formatKg(ex.suggestion!.formResetHint!)} kg?'),
@@ -308,7 +308,6 @@ class _ExerciseBlockState extends ConsumerState<ExerciseBlock> {
       ),
       IconButton(
         tooltip: _collapsed ? 'Expand' : 'Collapse',
-        visualDensity: VisualDensity.compact,
         onPressed: () async {
           // A typed value must never go down with a hidden cell.
           await ctx.onCommit();
@@ -376,7 +375,7 @@ class _ExerciseBlockState extends ConsumerState<ExerciseBlock> {
 
   Future<void> _editRest() async {
     const options = [30, 60, 90, 120, 150, 180, 240, 300];
-    final picked = await showModalBottomSheet<int>(
+    final picked = await showAppSheet<int>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
@@ -385,7 +384,7 @@ class _ExerciseBlockState extends ConsumerState<ExerciseBlock> {
         children: [
           Wrap(spacing: 8, runSpacing: 8, children: [
             for (final o in options)
-              ChoiceChip(
+              SChip(
                 label: Text(formatClock(Duration(seconds: o))),
                 selected: o == ex.row.restSeconds,
                 onSelected: (_) => Navigator.of(ctx).pop(o),
@@ -506,7 +505,7 @@ class _ExerciseBlockState extends ConsumerState<ExerciseBlock> {
   Future<void> _setMenu(WorkoutSet s) async {
     final techniques = ref.read(programProvider).value?.techniques ?? const {};
     final canFollow = !s.isWarmup;
-    final picked = await showModalBottomSheet<String>(
+    final picked = await showAppSheet<String>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
@@ -829,7 +828,7 @@ class _SetRow extends ConsumerWidget {
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
                     decoration: BoxDecoration(color: AppColors.green, borderRadius: BorderRadius.circular(6)),
-                    child: Text('+$overridePct%', key: ValueKey('good-override-${s.id}'), style: AppType.label.copyWith(fontSize: 9, color: const Color(0xFF06210F), letterSpacing: 0)),
+                    child: Text('+$overridePct%', key: ValueKey('good-override-${s.id}'), style: AppType.label.copyWith(fontSize: 9, color: AppColors.onPrimary, letterSpacing: 0)),
                   ),
                 ),
               if (amber)
@@ -841,7 +840,7 @@ class _SetRow extends ConsumerWidget {
                     decoration: BoxDecoration(color: AppColors.warning, borderRadius: BorderRadius.circular(6)),
                     child: Text('+$overridePct%',
                         key: ValueKey('override-${s.id}'),
-                        style: AppType.label.copyWith(fontSize: 9, color: const Color(0xFF2A1A00), letterSpacing: 0)),
+                        style: AppType.label.copyWith(fontSize: 9, color: AppColors.onPrimary, letterSpacing: 0)),
                   ),
                 ),
             ]),
@@ -963,7 +962,7 @@ class _SetRow extends ConsumerWidget {
               onPressed: () => ctx.onComplete(s),
               style: IconButton.styleFrom(
                 backgroundColor: s.completed ? AppColors.primary : AppColors.surfaceTop,
-                foregroundColor: s.completed ? const Color(0xFF06210F) : AppColors.textSecondary,
+                foregroundColor: s.completed ? AppColors.onPrimary : AppColors.textSecondary,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
               ),
               icon: const Icon(Icons.check_rounded, size: 22),

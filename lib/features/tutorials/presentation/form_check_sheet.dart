@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/ui/overlays.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -12,7 +13,7 @@ import 'exercise_demo.dart';
 
 /// In-workout (i): Jeff's demo for program exercises, else the GIF or photos, plus the first cues.
 Future<void> showFormCheckSheet(BuildContext context, String exerciseId) {
-  return showModalBottomSheet<void>(
+  return showAppSheet<void>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,

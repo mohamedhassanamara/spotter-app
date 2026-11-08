@@ -18,7 +18,8 @@ abstract final class AppColors {
   static const outlineBright = Color(0xFF363A44);
   static const primary = Color(0xFF7EF29A); // mint
   static const onPrimary = Color(0xFF0E0F12); // dark text on mint and on tier cards
-  static const accent = Color(0xFF5AB8FF);
+  /// The old blue is gone: what used it is mint now.
+  static const accent = primary;
   static const warning = Color(0xFFFFC145);
   static const danger = Color(0xFFFF5D6C);
   static const streak = Color(0xFFFF8A3D);
@@ -28,9 +29,24 @@ abstract final class AppColors {
   static const xp = Color(0xFFB98CFF);
   static const hold = Color(0xFF4FD8C4); // static-hold sets
 
+  /// Volume levels of the body map, cool → warm (no blue): under-trained → high.
+  static const volumeUnder = Color(0xFF7A6BDC);
+  static const volumeLow = Color(0xFFB7A8FF);
+
+  /// The light backdrop of exercise GIFs and its shimmer highlight.
+  static const gifBackdrop = Color(0xFFE9ECF2);
+  static const gifBackdropHigh = Color(0xFFF7F8FB);
+
+  /// Body-map silhouette parts that are not muscles.
+  static const bodyStructure = Color(0xFF232A3A);
+
   static const green = Color(0xFF3DDC84);
   static const yellow = Color(0xFFFFC145);
   static const red = Color(0xFFFF5D6C);
+
+  /// Heart-rate zone hints (Z1 → Z5): calm grey, mint, yellow, orange, red.
+  static const zones = [Color(0xFF9AA0A6), Color(0xFF7EF29A), Color(0xFFFFC145), Color(0xFFFF8A3D), Color(0xFFFF5D6C)];
+  static Color zone(int z) => zones[(z - 1).clamp(0, 4)];
 
   /// Unranked muscles: a dark slate, clearly darker than any tier color.
   static const unranked = Color(0xFF3A4255);

@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
+import '../../../core/ui/ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/domain/dates.dart';
 import '../../../core/providers.dart';
-import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/common.dart';
 import '../../../router.dart';
 import '../data/cardio_history_providers.dart';
@@ -344,7 +344,7 @@ class _MyPlanCard extends ConsumerWidget {
         const SizedBox(height: 4),
         Text(lengthText, key: const ValueKey('cardio-length'), style: const TextStyle(color: AppColors.textSecondary)),
         const SizedBox(height: 10),
-        LinearProgressIndicator(value: (week - 1) / plan.weeks.length, minHeight: 6, borderRadius: BorderRadius.circular(3)),
+        SProgressBar(value: (week - 1) / plan.weeks.length, height: 6, semanticLabel: 'Plan progress'),
         const SizedBox(height: 4),
         Text('Week $week of ${plan.weeks.length}', style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
         if (changed.isNotEmpty) ...[

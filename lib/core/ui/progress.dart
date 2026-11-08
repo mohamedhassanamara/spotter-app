@@ -15,10 +15,14 @@ class SProgressBar extends StatelessWidget {
     this.height = 6,
     this.track = AppColors.surfaceTop,
     this.semanticLabel,
+    this.animate = true,
   });
 
   final double value;
   final Color color;
+
+  /// False when the caller already animates [value] every frame.
+  final bool animate;
 
   /// Replaces [color] with a two-color fill (rank bars).
   final (Color, Color)? gradient;
@@ -38,6 +42,7 @@ class SProgressBar extends StatelessWidget {
           height: height,
           child: AnimatedFill(
             value: value,
+            animate: animate,
             builder: (_, v) => Stack(children: [
               Positioned.fill(child: ColoredBox(color: track)),
               Positioned.fill(

@@ -3,6 +3,7 @@ library;
 
 export '../motion.dart';
 export '../theme/app_theme.dart';
+export 'choices.dart';
 export 'controls.dart';
 export 'entrance.dart';
 export 'floating_tab_bar.dart';

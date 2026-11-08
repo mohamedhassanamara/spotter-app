@@ -177,7 +177,7 @@ class _XpCard extends StatelessWidget {
                   boxShadow: [BoxShadow(color: AppColors.xp.withValues(alpha: 0.5), blurRadius: 14)],
                 ),
                 child: Text('LEVEL UP → ${s.levelAfter}',
-                    style: AppType.bodyS.copyWith(fontFamily: AppType.display, fontWeight: FontWeight.w800, color: const Color(0xFF1B0B33))),
+                    style: AppType.bodyS.copyWith(fontFamily: AppType.display, fontWeight: FontWeight.w800, color: AppColors.onPrimary)),
               ),
             ),
         ],
@@ -219,7 +219,7 @@ class _StatsRow extends StatelessWidget {
           const SizedBox(height: 14),
           Row(children: [
             stat('Volume', formatVolume(s.volume), key: 'stat-volume'),
-            stat('PRs', '${s.prs.length}', key: 'stat-prs', color: s.prs.isEmpty ? null : const Color(0xFFFFC93C)),
+            stat('PRs', '${s.prs.length}', key: 'stat-prs', color: s.prs.isEmpty ? null : AppColors.warning),
           ]),
         ],
       ),
@@ -250,7 +250,7 @@ class _PrSectionState extends State<_PrSection> {
 
   @override
   Widget build(BuildContext context) {
-    const gold = Color(0xFFFFC93C);
+    const gold = AppColors.warning;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:spotter/core/theme/app_theme.dart';
 import 'package:spotter/features/gamification/presentation/fire_streak.dart';
+import 'package:spotter/core/ui/ui.dart';
 import 'package:spotter/features/workout/presentation/calculating_results.dart';
 
 void main() {
@@ -9,7 +9,7 @@ void main() {
     await tester.pumpWidget(MaterialApp(theme: buildAppTheme(), home: const CalculatingResults()));
     expect(find.textContaining('Calculating your results'), findsOneWidget);
     await tester.pump(const Duration(milliseconds: 900));
-    final bar = tester.widget<LinearProgressIndicator>(find.byType(LinearProgressIndicator));
+    final bar = tester.widget<SProgressBar>(find.byType(SProgressBar));
     expect(bar.value, inExclusiveRange(0.3, 0.7), reason: 'the bar fills over the 1.8 s');
     await tester.pump(const Duration(seconds: 2));
   });

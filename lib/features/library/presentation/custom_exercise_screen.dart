@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
+import '../../../core/ui/ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app_providers.dart';
-import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/common.dart';
 import '../../ranks/domain/fallback_standards.dart';
 import '../domain/muscle_mapping.dart';
@@ -114,7 +114,7 @@ class _CustomExerciseScreenState extends ConsumerState<CustomExerciseScreen> {
         runSpacing: 8,
         children: [
           for (final m in datasetMuscles)
-            FilterChip(
+            SChip(
               label: Text(m[0].toUpperCase() + m.substring(1)),
               selected: selected.contains(m),
               onSelected: disabled.contains(m)

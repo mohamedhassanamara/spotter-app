@@ -122,3 +122,7 @@ extension SpotterTokensX on BuildContext {
 /// Dark text on a tier card: primary and secondary ink.
 const Color tierCardInk = AppColors.onPrimary;
 const Color tierCardInkSoft = Color(0xE60E0F12);
+
+/// Dark translucent tracks of bars on a tier card.
+const Color tierCardTrack = Color(0x730E0F12);
+const Color tierCardTrackDeep = Color(0xE60E0F12);

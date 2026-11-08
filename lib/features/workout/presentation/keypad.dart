@@ -134,14 +134,14 @@ class WorkoutKeypad extends StatelessWidget {
                   height: 48,
                   child: Center(
                     child: icon != null
-                        ? Icon(icon, color: accent ? const Color(0xFF06210F) : AppColors.textPrimary)
+                        ? Icon(icon, color: accent ? AppColors.onPrimary : AppColors.textPrimary)
                         : Text(
                             label,
                             style: TextStyle(
                               fontFamily: AppType.display,
                               fontWeight: FontWeight.w700,
                               fontSize: label.length > 2 ? 15 : 22,
-                              color: onTap == null ? AppColors.textTertiary : (accent ? const Color(0xFF06210F) : AppColors.textPrimary),
+                              color: onTap == null ? AppColors.textTertiary : (accent ? AppColors.onPrimary : AppColors.textPrimary),
                             ),
                           ),
                   ),

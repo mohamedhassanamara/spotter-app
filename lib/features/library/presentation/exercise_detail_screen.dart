@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/ui/overlays.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -278,7 +279,7 @@ class _AboutTab extends ConsumerWidget {
     );
   }
 
-  Future<void> _openVideo(BuildContext context, ProgramVideo video) => showModalBottomSheet<void>(
+  Future<void> _openVideo(BuildContext context, ProgramVideo video) => showAppSheet<void>(
         context: context,
         isScrollControlled: true,
         useSafeArea: true,
@@ -306,7 +307,7 @@ class _AboutTab extends ConsumerWidget {
       barWeight: gym.barWeight,
       bodyweightLoaded: extraBodyweightExerciseIds.contains(info.id),
     );
-    return showModalBottomSheet<void>(
+    return showAppSheet<void>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,

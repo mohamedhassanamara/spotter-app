@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import '../../../core/ui/overlays.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -607,7 +608,7 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
     );
   }
 
-  Future<OverrideReason?> _askReason(WorkoutSet s) => showModalBottomSheet<OverrideReason>(
+  Future<OverrideReason?> _askReason(WorkoutSet s) => showAppSheet<OverrideReason>(
         context: context,
         isScrollControlled: true,
         useSafeArea: true,
@@ -647,7 +648,7 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
           return;
         }
         final others = session.exercises.where((e) => e.row.id != ex.row.id).toList();
-        final picked = await showModalBottomSheet<ActiveExercise>(
+        final picked = await showAppSheet<ActiveExercise>(
           context: context,
           isScrollControlled: true,
           useSafeArea: true,
@@ -716,7 +717,7 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
   /// Target reps for this exercise's working sets, this workout only (offered to the routine at Finish).
   Future<void> _targetReps(ActiveExercise ex, Map<String, ExerciseInfo> catalog) async {
     var min = ex.row.repMin, max = ex.row.repMax;
-    final ok = await showModalBottomSheet<bool>(
+    final ok = await showAppSheet<bool>(
       context: context,
       useSafeArea: true,
       builder: (ctx) => StatefulBuilder(
@@ -785,7 +786,7 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
   /// Drag to reorder every exercise of the workout at once.
   Future<void> _reorderSheet(ActiveSession session, Map<String, ExerciseInfo> catalog) async {
     final order = [...session.exercises];
-    final done = await showModalBottomSheet<bool>(
+    final done = await showAppSheet<bool>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,

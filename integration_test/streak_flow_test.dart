@@ -69,7 +69,7 @@ void main() {
       await showStreakCard(h);
       final want = (await tester.runAsync(() => expected(h)))!;
       expect(want.days, daysAgo == 0 ? 1 : daysAgo, reason: 'today counts only once earned; rest days count at midnight');
-      await h.waitFor(find.descendant(of: find.byKey(const ValueKey('day-streak')), matching: find.text('${want.days}')), reason: 'days on Home', scroll: false);
+      await h.waitFor(find.text('${want.days}-day streak'), reason: 'days on Home', scroll: false);
       expect(find.descendant(of: find.byKey(const ValueKey('streak-safety')), matching: find.text(text), matchRoot: true), findsOneWidget);
       final card = find.byKey(const ValueKey('streak-card'));
       if (daysAgo == 0) {
@@ -85,7 +85,7 @@ void main() {
     debugPrint('STEP the 3rd rest day ended → reset to 0, with the lost message');
     await tester.runAsync(() => onlyWorkout(db, 4));
     await showStreakCard(h);
-    await h.waitFor(find.descendant(of: find.byKey(const ValueKey('day-streak')), matching: find.text('0')), scroll: false);
+    await h.waitFor(find.text('0-day streak'), scroll: false);
     expect(find.text(DayStreak.lostMessage), findsWidgets, reason: 'the card says it, and a snackbar announced it once');
     await h.shot('streak-lost');
 
@@ -104,7 +104,7 @@ void main() {
     expect(want.days, 177);
     expect(want.longestDays, greaterThanOrEqualTo(177));
     await showStreakCard(h);
-    await h.waitFor(find.descendant(of: find.byKey(const ValueKey('day-streak')), matching: find.text('177')), reason: 'carried-over streak on Home', scroll: false);
+    await h.waitFor(find.text('177-day streak'), reason: 'carried-over streak on Home', scroll: false);
 
     debugPrint('STEP Settings: no weekly goal; Carried-over streak → 200; reminder toggle');
     await h.scrollToTop();
@@ -125,7 +125,7 @@ void main() {
     await h.settle();
     want = (await tester.runAsync(() => expected(h)))!;
     expect(want.days, 200);
-    await h.waitFor(find.descendant(of: find.byKey(const ValueKey('day-streak')), matching: find.text('200')), reason: 'Home follows the new offset');
+    await h.waitFor(find.text('200-day streak'), reason: 'Home follows the new offset');
 
     debugPrint('STEP Profile: streak in days and sessions this week (display only)');
     await h.goTab(Icons.person_outline_rounded);
