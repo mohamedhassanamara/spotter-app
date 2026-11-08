@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:spotter/core/settings/app_settings.dart';
 import 'package:spotter/core/ui/ui.dart';
 import 'package:spotter/features/import/data/liftoff_import_service.dart';
 import 'package:spotter/features/library/data/exercise_repository.dart';
+import 'package:spotter/router.dart';
 
 import 'harness.dart';
 
@@ -59,7 +61,7 @@ void main() {
     }
 
     /// The lowest text inside the main scrollable must end above the tab bar, and be reachable (a tap there lands on the text).
-    Future<void> checkLastElement(String name) async {
+    Future<void> checkLastElement(String name, {bool bar = true}) async {
       await scrollToEnd();
       final viewport = find
           .byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down)
@@ -95,7 +97,8 @@ void main() {
         problems.add('$name: no visible text');
         return;
       }
-      final top = barTop();
+      // On a root page there is no tab bar: the limit is the bottom safe area.
+      final top = bar ? barTop() : screenH - safeBottom + 2;
       if (last.bottom > top - 2) problems.add('$name: the last element ("${(lastEl!.widget as Text).data}") ends at ${last.bottom.toStringAsFixed(0)}, under the tab bar (top $top)');
       final hit = tester.hitTestOnBinding(last.center);
       if (!hit.path.any((e) => e.target == lastEl!.renderObject)) problems.add('$name: a tap on the last element ("${(lastEl!.widget as Text).data}" at $last) does not reach it');
@@ -125,6 +128,22 @@ void main() {
     }
     await goTab('tab-profile');
     await checkLastElement('Profile');
+
+    debugPrint('STEP pages pushed inside a tab: Cardio → Engine (in the tab, above the bar) and Progress → ladder (a root page)');
+    await goTab('tab-cardio');
+    final router = GoRouter.of(tester.element(find.byType(Scaffold).last));
+    router.push(Routes.cardioEngine);
+    await h.settle(12);
+    if (find.byKey(const ValueKey('floating-tab-bar')).evaluate().isEmpty) problems.add('Engine: the tab bar is not showing (it is a page inside the tab)');
+    await checkLastElement('Cardio / Engine');
+    router.pop();
+    await h.settle(6);
+    await goTab('tab-progress');
+    GoRouter.of(tester.element(find.byType(Scaffold).last)).push(Routes.ladder);
+    await h.settle(12);
+    await checkLastElement('Progress / Ladder', bar: false);
+    GoRouter.of(tester.element(find.byType(Scaffold).last)).pop();
+    await h.settle(6);
 
     debugPrint('STEP sheets open above the tab bar and clear the bottom safe area');
     for (final tab in ['tab-home', 'tab-train', 'tab-cardio', 'tab-progress', 'tab-profile']) {

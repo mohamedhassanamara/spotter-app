@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import 'core/motion.dart';
 import 'shell/app_shell.dart';
+import 'shell/in_tab_page.dart';
 import 'features/cardio/presentation/cardio_details_screen.dart';
 import 'features/cardio/presentation/cardio_guide_screen.dart';
 import 'features/cardio/presentation/cardio_prep_screen.dart';
@@ -114,10 +115,10 @@ GoRouter buildRouter(ValueListenable<bool> onboarded) {
             GoRoute(path: Routes.cardio, builder: (_, _) => const CardioScreen(), routes: [
               // A multi-step flow: full screen, without the tab bar.
               GoRoute(path: 'setup', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const QuestionnaireScreen()),
-              GoRoute(path: 'plan', builder: (_, _) => const CardioPlanScreen()),
-              GoRoute(path: 'guide', builder: (_, _) => const CardioGuideScreen()),
-              GoRoute(path: 'engine', builder: (_, _) => const EngineScreen()),
-              GoRoute(path: 'details/:id', builder: (_, s) => CardioDetailsScreen(id: int.parse(s.pathParameters['id']!))),
+              GoRoute(path: 'plan', builder: (_, _) => const InTabPage(child: CardioPlanScreen())),
+              GoRoute(path: 'guide', builder: (_, _) => const InTabPage(child: CardioGuideScreen())),
+              GoRoute(path: 'engine', builder: (_, _) => const InTabPage(child: EngineScreen())),
+              GoRoute(path: 'details/:id', builder: (_, s) => InTabPage(child: CardioDetailsScreen(id: int.parse(s.pathParameters['id']!)))),
               GoRoute(path: 'prep', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const CardioPrepScreen()),
               GoRoute(path: 'session', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const LiveSessionScreen()),
               GoRoute(
