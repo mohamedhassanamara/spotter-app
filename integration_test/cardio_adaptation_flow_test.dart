@@ -89,14 +89,31 @@ void main() {
 
     final ctx = tester.element(find.byType(Scaffold).first);
     GoRouter.of(ctx).go(Routes.cardioResult(id));
+    // Complete → rating → Engine → the goal celebration.
+    await h.waitFor(find.byKey(const ValueKey('after-continue')), reason: 'complete', scroll: false, timeout: const Duration(seconds: 20));
+    await h.tap(find.byKey(const ValueKey('after-continue')));
+    await h.tap(find.byKey(const ValueKey('rate-justRight')));
+    await h.waitFor(find.byKey(const ValueKey('after-continue')), reason: 'continue after rating', scroll: false);
+    await h.tap(find.byKey(const ValueKey('after-continue')));
+    for (var i = 0; i < 3 && find.byKey(const ValueKey('goal-celebration')).evaluate().isEmpty; i++) {
+      await h.waitFor(find.byKey(const ValueKey('after-continue')), reason: 'continue to the goal', scroll: false, timeout: const Duration(seconds: 20));
+      await h.tap(find.byKey(const ValueKey('after-continue')));
+      await h.settle(4);
+    }
     await h.waitFor(find.byKey(const ValueKey('goal-celebration')), reason: 'goal celebration', scroll: false);
     expect((tester.widget(find.byKey(const ValueKey('goal-title'))) as Text).data, '5K complete');
     expect((tester.widget(find.byKey(const ValueKey('goal-time'))) as Text).data, '31:20');
     expect((tester.widget(find.byKey(const ValueKey('goal-hr'))) as Text).data, contains('162'));
     expect(find.byKey(const ValueKey('goal-achievement')), findsOneWidget);
     await h.shot('cardio-goal-complete');
-    await h.tap(find.byKey(const ValueKey('result-done')));
-
+    for (var i = 0; i < 2; i++) {
+      await h.tap(find.byKey(const ValueKey('after-continue')));
+      await h.settle(6);
+      if (find.byKey(const ValueKey('home-cardio')).evaluate().isNotEmpty) break;
+      await h.waitFor(find.byKey(const ValueKey('after-continue')), reason: 'continue', scroll: false, timeout: const Duration(seconds: 20));
+    }
+    await h.waitFor(find.byKey(const ValueKey('home-cardio')), reason: 'Home', scroll: false);
+    await h.tap(find.byIcon(Icons.local_fire_department_outlined));
     await h.waitFor(find.byKey(const ValueKey('cardio-goal-done')), reason: 'goal complete on the Cardio tab');
     await h.tap(find.byKey(const ValueKey('cardio-next-goal')));
     await h.waitFor(find.byKey(const ValueKey('q-race-r10k')), reason: 'questionnaire');

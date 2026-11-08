@@ -88,8 +88,14 @@ void main() {
     expect((tester.widget(find.byKey(const ValueKey('live-step-timer'))) as Text).data, '05:00');
     await h.shot('cardio-session-warmup');
     now = now.add(const Duration(minutes: 6));
-    await tickSeconds();
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 1300)));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(find.byKey(const ValueKey('live-step-check')), findsOneWidget, reason: 'a checkmark bursts on the step indicator when the warm-up ends');
+    await h.shot('cardio-session-step-check');
+    await h.settle(6);
     expect((tester.widget(find.byKey(const ValueKey('live-step-name'))) as Text).data, 'Easy');
+    expect(find.byKey(const ValueKey('live-progress')), findsOneWidget);
     expect(cues.any((c) => c.kind == CueKind.stepStart), isTrue, reason: 'a cue at the step change');
     expect((tester.widget(find.byKey(const ValueKey('live-target'))) as Text).data, contains('bpm'));
     expect(find.byKey(const ValueKey('live-hr')), findsOneWidget);
@@ -114,15 +120,17 @@ void main() {
     await h.waitFor(find.text('Done!'), reason: 'planned time is up', scroll: false);
     await h.tap(find.byKey(const ValueKey('live-finish')));
 
-    // Results, then a one-tap rating.
-    await h.waitFor(find.byKey(const ValueKey('result-stats')), reason: 'results');
-    expect(find.byKey(const ValueKey('result-in-zone')), findsOneWidget);
-    await h.shot('cardio-result');
+    // The after-session flow: Calculating → Session complete → How did it feel → Engine → (Streak) → Home.
+    await h.waitFor(find.byKey(const ValueKey('complete-title')), reason: 'session complete', scroll: false);
+    await h.waitFor(find.byKey(const ValueKey('after-continue')), reason: 'the complete show is over', scroll: false, timeout: const Duration(seconds: 15));
+    expect(find.byKey(const ValueKey('complete-pct')), findsOneWidget);
+    await h.tap(find.byKey(const ValueKey('after-continue')));
+    await h.waitFor(find.byKey(const ValueKey('rating-title')), reason: 'rating', scroll: false);
     expect(find.byKey(const ValueKey('result-adaptation')), findsNothing, reason: 'shown after rating');
     await h.tap(find.byKey(const ValueKey('rate-easy')));
-    await h.waitFor(find.byKey(const ValueKey('result-adaptation')), reason: 'adaptation after rating');
-    final reason = (tester.widget(find.byKey(const ValueKey('result-reason'))) as Text).data!;
-    expect(reason, contains('easy'));
+    await h.waitFor(find.byKey(const ValueKey('result-adaptation')), reason: 'adaptation after rating', scroll: false);
+    final why = find.byKey(const ValueKey('result-reason')).evaluate().isNotEmpty ? find.byKey(const ValueKey('result-reason')) : find.byKey(const ValueKey('result-message'));
+    expect((tester.widget(why) as Text).data!.toLowerCase(), contains('easy'));
     expect((tester.widget(find.byKey(const ValueKey('result-message'))) as Text).data, isNotEmpty);
     await h.shot('cardio-result-adaptation');
 
@@ -133,9 +141,16 @@ void main() {
     expect(rows.single.actualModality, 'elliptical');
     expect(rows.single.avgHr, closeTo(145, 1));
 
-    await h.tap(find.byKey(const ValueKey('result-done')));
+    // Through the remaining steps to Home.
+    for (var i = 0; i < 4; i++) {
+      await h.waitFor(find.byKey(const ValueKey('after-continue')), reason: 'continue', scroll: false, timeout: const Duration(seconds: 20));
+      await h.tap(find.byKey(const ValueKey('after-continue')));
+      await h.settle(6);
+      if (find.byKey(const ValueKey('home-cardio')).evaluate().isNotEmpty) break;
+    }
+    await h.waitFor(find.byKey(const ValueKey('home-cardio')), reason: 'Home after the flow', scroll: false);
+    await h.tap(find.byIcon(Icons.local_fire_department_outlined));
     await h.scrollToTop();
-    await h.waitFor(find.byKey(const ValueKey('cardio-today')), reason: 'back on the Cardio tab', scroll: false);
     await h.waitFor(find.text('Cardio done for today. Nice work.'), reason: 'today is done', scroll: false);
     await h.expectNoLoggedErrors();
     await h.dispose();

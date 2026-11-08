@@ -66,6 +66,7 @@ class _CardioResultScreenState extends ConsumerState<CardioResultScreen> {
     final minimum = Future<void>.delayed(motion(context, CalculatingResults.minimum));
     final rec = await repo.byId(widget.id);
     if (rec == null) return;
+    await ref.read(messageLibraryProvider.future); // the coaching text is ready before the rating step
     final outcome = await ref.read(cardioRewardsProvider).process(widget.id);
     final end = rec.row.endedAt ?? rec.row.startedAt;
     final samples = await ref.read(cardioHealthSourceProvider).heartRateSamples(rec.row.startedAt, end);
@@ -324,7 +325,7 @@ class _RatingStepState extends ConsumerState<_RatingStep> {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(_msg ?? decision.reason, key: const ValueKey('result-message'), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
             const SizedBox(height: 6),
-            Text(decision.reason, key: const ValueKey('result-reason'), style: const TextStyle(color: AppColors.textSecondary)),
+            if ((_msg ?? decision.reason) != decision.reason) Text(decision.reason, key: const ValueKey('result-reason'), style: const TextStyle(color: AppColors.textSecondary)),
             const SizedBox(height: 6),
             Text('${decision.action.label}${decision.ladderDelta == 0 ? '' : decision.ladderDelta > 0 ? ' (+1 step)' : ' (−1 step)'}', key: const ValueKey('result-action'), style: const TextStyle(fontSize: 12, color: AppColors.textTertiary)),
           ]),
