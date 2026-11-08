@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app_providers.dart';
 import '../../../core/domain/dates.dart';
 import '../../gamification/domain/achievements.dart';
+import '../../gamification/domain/streaks.dart';
 import '../../gamification/data/gamification_repository.dart';
 import '../domain/cardio_rewards.dart';
 import '../domain/engine_rank.dart';
@@ -60,8 +61,12 @@ final cardioAchievementStatsProvider = FutureProvider<CardioAchievementStats>((r
 });
 
 class RewardsOutcome {
-  const RewardsOutcome({this.xp = 0, this.achievements = const [], this.rankUp});
+  const RewardsOutcome({this.xp = 0, this.achievements = const [], this.rankUp, this.engineBefore, this.engineAfter});
   final int xp;
+
+  /// The Engine as last shown to the user, and now (null without a VO2 max).
+  final EngineRank? engineBefore;
+  final EngineRank? engineAfter;
   final List<AchievementDef> achievements;
 
   /// (from, to) when the Engine reached a new tier or level.
@@ -94,6 +99,7 @@ class CardioRewards {
 
     // The Engine: a new tier or level is a moment; a drop is quiet.
     (EngineRank, EngineRank)? up;
+    EngineRank? seenRank;
     final rank = _ref.read(engineRankProvider);
     final s = _ref.read(currentCardioSettingsProvider);
     final ctl = _ref.read(cardioSettingsControllerProvider);
@@ -101,12 +107,13 @@ class CardioRewards {
       final seen = s.engineSeenPosition;
       if (seen != null) {
         final before = engineRankFromPercentile(_percentileOf(seen));
+        seenRank = before;
         if (rank.ordinal > before.ordinal) up = (before, rank);
       }
       await ctl.setEngineSeen(rank.position);
       if (s.enginePeakPosition == null || rank.position > s.enginePeakPosition!) await ctl.setEnginePeak(rank.position);
     }
-    return RewardsOutcome(xp: xp, achievements: fresh, rankUp: up);
+    return RewardsOutcome(xp: xp, achievements: fresh, rankUp: up, engineBefore: seenRank ?? rank, engineAfter: rank);
   }
 
   double _percentileOf(double pos) {
@@ -117,3 +124,11 @@ class CardioRewards {
 }
 
 final cardioRewardsProvider = Provider((ref) => CardioRewards(ref));
+
+/// The day streak before and after one cardio session: a session that falls on a new day grows it.
+({int before, int after}) cardioStreakChange({required Iterable<DateTime> otherStarts, required DateTime sessionStart, required DateTime now, StreakOffset? offset}) {
+  const calc = DayStreakCalculator();
+  final before = calc.compute(workoutStarts: otherStarts, now: now, offset: offset).days;
+  final after = calc.compute(workoutStarts: [...otherStarts, sessionStart], now: now, offset: offset).days;
+  return (before: before, after: after);
+}

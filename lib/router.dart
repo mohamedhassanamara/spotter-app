@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 
 import 'core/motion.dart';
+import 'features/cardio/presentation/cardio_details_screen.dart';
 import 'features/cardio/presentation/cardio_guide_screen.dart';
 import 'features/cardio/presentation/cardio_prep_screen.dart';
 import 'features/cardio/presentation/cardio_result_screen.dart';
@@ -77,6 +78,7 @@ abstract final class Routes {
   static const cardioSession = '/cardio/session';
   static const cardioRankUp = '/cardio/rank-up';
   static String cardioResult(int id) => '/cardio/result/$id';
+  static String cardioDetails(int id) => '/cardio/details/$id';
 
   static String routine(int id) => '/routine/$id';
   static String exercise(String id) => '/exercise/${Uri.encodeComponent(id)}';
@@ -111,6 +113,7 @@ GoRouter buildRouter(ValueListenable<bool> onboarded) {
               GoRoute(path: 'plan', builder: (_, _) => const CardioPlanScreen()),
               GoRoute(path: 'guide', builder: (_, _) => const CardioGuideScreen()),
               GoRoute(path: 'engine', builder: (_, _) => const EngineScreen()),
+              GoRoute(path: 'details/:id', builder: (_, s) => CardioDetailsScreen(id: int.parse(s.pathParameters['id']!))),
               GoRoute(path: 'prep', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const CardioPrepScreen()),
               GoRoute(path: 'session', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const LiveSessionScreen()),
               GoRoute(

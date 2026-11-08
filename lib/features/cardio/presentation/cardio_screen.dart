@@ -11,6 +11,7 @@ import '../../../router.dart';
 import '../data/cardio_history_providers.dart';
 import '../data/cardio_plan_repository.dart';
 import '../data/cardio_replan_runner.dart';
+import '../data/cardio_session_repository.dart';
 import '../data/cardio_providers.dart';
 import '../data/cardio_lift_providers.dart';
 import '../data/cardio_schedule_providers.dart';
@@ -82,6 +83,7 @@ class _CardioScreenState extends ConsumerState<CardioScreen> {
                   const _EngineCard(),
                   const SectionHeader('My plan'),
                   _MyPlanCard(plan: plan),
+                  const _RecentSessions(),
                 ]),
     );
   }
@@ -201,6 +203,36 @@ class _Line extends StatelessWidget {
           Expanded(child: Text.rich(TextSpan(children: [TextSpan(text: '$label  ', style: const TextStyle(fontWeight: FontWeight.w800)), TextSpan(text: text)]))),
         ]),
       );
+}
+
+/// The last few finished sessions, each with the emoji it was rated with.
+class _RecentSessions extends ConsumerWidget {
+  const _RecentSessions();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final rows = [...(ref.watch(finishedCardioRecordsProvider).value ?? const <CardioRecord>[])].reversed.take(3).toList();
+    if (rows.isEmpty) return const SizedBox.shrink();
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      const SectionHeader('Recent'),
+      AppCard(
+        key: const ValueKey('cardio-recent'),
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Column(children: [
+          for (final r in rows)
+            ListTile(
+              key: ValueKey('cardio-recent-${r.row.id}'),
+              dense: true,
+              leading: Text(r.rating?.emoji ?? '·', key: ValueKey('cardio-recent-emoji-${r.row.id}'), style: const TextStyle(fontSize: 26)),
+              title: Text(sessionTitle(r.planned)),
+              subtitle: Text(DateFormat('EEE d MMM').format(r.row.startedAt)),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => context.push(Routes.cardioDetails(r.row.id)),
+            ),
+        ]),
+      ),
+    ]);
+  }
 }
 
 class _PlanUpdateNote extends ConsumerWidget {

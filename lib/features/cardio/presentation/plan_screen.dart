@@ -8,6 +8,7 @@ import '../../../core/providers.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/common.dart';
 import '../../../router.dart';
+import '../data/cardio_history_providers.dart';
 import '../data/cardio_plan_repository.dart';
 import '../data/cardio_providers.dart';
 import '../data/cardio_zones.dart';
@@ -258,6 +259,8 @@ class _SessionTile extends ConsumerWidget {
     final settings = ref.watch(currentCardioSettingsProvider);
     final zones = snap == null ? null : zonesFor(snap, settings, s.modality);
     final zm = s.zoneMinutes.entries.toList()..sort((a, b) => a.key.compareTo(b.key));
+    // A finished session shows the face it was rated with.
+    final done = (ref.watch(finishedCardioRecordsProvider).value ?? const []).where((r) => r.row.planKey == s.key).lastOrNull;
     return Padding(
       padding: const EdgeInsets.only(top: 6),
       child: Material(
@@ -273,11 +276,21 @@ class _SessionTile extends ConsumerWidget {
             expandedCrossAxisAlignment: CrossAxisAlignment.start,
             title: Text('${DateFormat('EEE d MMM').format(plan.dateOf(s))} · ${sessionTitle(s)}', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
             subtitle: Text('${s.modality.label} · ${s.shortWhy}', key: ValueKey('$keyId-short'), style: const TextStyle(fontSize: 12)),
+            trailing: done == null ? null : Text(done.rating?.emoji ?? '✓', key: ValueKey('plan-rating-${s.key}'), style: const TextStyle(fontSize: 24)),
             children: [
               Text(sessionInstruction(s), key: ValueKey('$keyId-what'), style: const TextStyle(fontSize: 14)),
               const SizedBox(height: 6),
               if (zones != null) Text('How hard: ${howHard(s, zones)}', style: const TextStyle(fontSize: 13)),
               const SizedBox(height: 6),
+              if (done != null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: InkWell(
+                    key: ValueKey('plan-done-${s.key}'),
+                    onTap: () => context.push(Routes.cardioDetails(done.row.id)),
+                    child: Text('Done · ${done.rating == null ? 'not rated' : '${done.rating!.emoji} ${done.rating!.label}'} · tap for details', style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.primary)),
+                  ),
+                ),
               Text('Why', style: AppType.label.copyWith(color: AppColors.textSecondary)),
               Text(s.why, key: ValueKey('$keyId-why'), style: const TextStyle(fontSize: 13)),
               const SizedBox(height: 8),

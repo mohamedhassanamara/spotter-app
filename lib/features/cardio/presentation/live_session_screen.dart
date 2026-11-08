@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/motion.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/common.dart';
 import '../../../router.dart';
@@ -17,11 +19,42 @@ String _mmss(int s) => '${(s ~/ 60).toString().padLeft(2, '0')}:${(s % 60).toStr
 
 /// The phone guide: the current step, its timer, the target in bpm, live heart rate when available, what is next. Works
 /// with timers alone (no Watch, no heart rate).
-class LiveSessionScreen extends ConsumerWidget {
+class LiveSessionScreen extends ConsumerStatefulWidget {
   const LiveSessionScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<LiveSessionScreen> createState() => _LiveSessionScreenState();
+}
+
+class _LiveSessionScreenState extends ConsumerState<LiveSessionScreen> with SingleTickerProviderStateMixin {
+  /// The checkmark burst on the step indicator when a step ends.
+  late final AnimationController _burst = AnimationController(vsync: this, duration: const Duration(milliseconds: 900));
+  var _showStatic = false;
+
+  @override
+  void dispose() {
+    _burst.dispose();
+    super.dispose();
+  }
+
+  void _stepFinished() {
+    if (ref.read(currentCardioSettingsProvider).cueHaptics) HapticFeedback.mediumImpact();
+    if (reduceMotion(context)) {
+      // Reduce Motion: the checkmark simply appears for a moment.
+      setState(() => _showStatic = true);
+      Future<void>.delayed(const Duration(milliseconds: 900), () {
+        if (mounted) setState(() => _showStatic = false);
+      });
+    } else {
+      _burst.forward(from: 0);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    ref.listen<int?>(liveSessionProvider.select((l) => l?.step.index), (prev, next) {
+      if (prev != null && next != null && next != prev) _stepFinished();
+    });
     final live = ref.watch(liveSessionProvider);
     final settings = ref.watch(currentCardioSettingsProvider);
     final ctrl = ref.read(liveSessionProvider.notifier);
@@ -54,11 +87,39 @@ class LiveSessionScreen extends ConsumerWidget {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            LinearProgressIndicator(value: live.session.seconds == 0 ? 0 : (live.elapsed / live.session.seconds).clamp(0.0, 1.0), minHeight: 6, borderRadius: BorderRadius.circular(3)),
+            // The bar advances smoothly between the one-second ticks.
+            TweenAnimationBuilder<double>(
+              tween: Tween(end: live.session.seconds == 0 ? 0.0 : (live.elapsed / live.session.seconds).clamp(0.0, 1.0)),
+              duration: motion(context, const Duration(milliseconds: 900)),
+              builder: (context, v, _) => LinearProgressIndicator(key: const ValueKey('live-progress'), value: v, minHeight: 6, borderRadius: BorderRadius.circular(3)),
+            ),
             const SizedBox(height: 4),
             Text('${_mmss(step.totalLeft)} left in total${live.paused ? ' · paused' : ''}', key: const ValueKey('live-total-left'), style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
             const Spacer(),
-            Text(done ? 'Done!' : stepName(s), key: const ValueKey('live-step-name'), textAlign: TextAlign.center, style: AppType.titleL.copyWith(fontSize: 34)),
+            // The step indicator: the name, with a checkmark that bursts out of it when the step ends.
+            Stack(alignment: Alignment.center, clipBehavior: Clip.none, children: [
+              Text(done ? 'Done!' : stepName(s), key: const ValueKey('live-step-name'), textAlign: TextAlign.center, style: AppType.titleL.copyWith(fontSize: 34)),
+              AnimatedBuilder(
+                animation: _burst,
+                builder: (context, _) {
+                  final v = _burst.value;
+                  final visible = _showStatic || (v > 0 && v < 1);
+                  if (!visible) return const SizedBox.shrink();
+                  final scale = _showStatic ? 1.0 : (v < 0.35 ? 0.4 + 1.0 * (v / 0.35) : 1.4 - 0.4 * ((v - 0.35) / 0.65));
+                  final opacity = _showStatic ? 1.0 : (v < 0.6 ? 1.0 : 1 - (v - 0.6) / 0.4);
+                  return Positioned(
+                    right: 0,
+                    child: Opacity(
+                      opacity: opacity.clamp(0.0, 1.0),
+                      child: Transform.scale(
+                        scale: scale,
+                        child: Container(key: const ValueKey('live-step-check'), width: 44, height: 44, decoration: const BoxDecoration(shape: BoxShape.circle, color: AppColors.primary), child: const Icon(Icons.check_rounded, color: Colors.black, size: 30)),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ]),
             const SizedBox(height: 4),
             Text(done ? '' : _mmss(step.secondsLeft), key: const ValueKey('live-step-timer'), textAlign: TextAlign.center, style: const TextStyle(fontFamily: 'Oxanium', fontSize: 84, fontWeight: FontWeight.w800, height: 1)),
             const SizedBox(height: 16),
