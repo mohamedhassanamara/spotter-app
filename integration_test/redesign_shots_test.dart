@@ -284,10 +284,9 @@ void main() {
     await step('after workout', () async {
       await h.scrollToTop();
       await h.tap(find.text('Finish'));
-      if (find.text('Finish workout?').evaluate().isNotEmpty) {
-        await snap('37-finish-dialog');
-        await h.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Finish')));
-      }
+      await h.waitFor(find.byKey(const ValueKey('finish-confirm')), scroll: false);
+      await snap('37-finish-sheet');
+      await h.confirmFinish();
       await h.waitForSummary();
       await snap('38-after-complete');
       await go('/settings/debug/rank-up-preview');

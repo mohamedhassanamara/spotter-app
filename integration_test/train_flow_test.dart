@@ -49,9 +49,8 @@ Future<List<(SessionExercise, WorkoutSet)>> _activeSets(AppHarness h) async {
 Future<void> _finish(AppHarness h) async {
   await h.scrollToTop();
   await h.tap(find.text('Finish'));
-  if (find.text('Finish workout?').evaluate().isNotEmpty) {
-    await h.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Finish')));
-  }
+ await h.confirmFinish();
+  await h.confirmFinish();
   await h.settle(6);
   // Edited sessions offer to update the routine (covered by routine_edit_flow_test).
   if (find.text('Update routine?').evaluate().isNotEmpty) await h.tap(find.byKey(const ValueKey('keep-routine')));

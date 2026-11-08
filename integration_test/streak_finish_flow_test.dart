@@ -25,9 +25,8 @@ Future<void> onlyWorkout(AppDatabase db, int daysAgo) async {
 Future<void> finishWorkout(AppHarness h) async {
   await h.scrollToTop();
   await h.tap(find.text('Finish'));
-  if (find.text('Finish workout?').evaluate().isNotEmpty) {
-    await h.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Finish')));
-  }
+ await h.confirmFinish();
+  await h.confirmFinish();
   await h.settle(6);
   if (find.text('Update routine?').evaluate().isNotEmpty) await h.tap(find.byKey(const ValueKey('keep-routine')));
   await h.waitForSummary(reason: 'summary');

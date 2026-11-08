@@ -55,6 +55,15 @@ class AppHarness {
     await db?.close();
   }
 
+  /// The Finish confirmation sheet (a quick summary): confirms it when it is showing.
+  Future<void> confirmFinish() async {
+    final confirm = find.byKey(const ValueKey('finish-confirm'));
+    for (var i = 0; i < 10 && confirm.evaluate().isEmpty; i++) {
+      await settle(2);
+    }
+    if (confirm.evaluate().isNotEmpty) await tap(confirm);
+  }
+
   /// After Finish: waits for the first after-workout screen (Congratulations).
   Future<void> waitForSummary({String? reason}) =>
       waitFor(find.text('WORKOUT COMPLETE'), timeout: const Duration(seconds: 45), reason: reason ?? 'summary', scroll: false);

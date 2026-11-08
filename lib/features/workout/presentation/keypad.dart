@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import '../../../core/ui/ui.dart';
 
-import '../../../core/theme/app_theme.dart';
 import '../../../core/domain/weight_step.dart';
 
 enum KeypadField { kg, reps }
@@ -114,42 +113,36 @@ class WorkoutKeypad extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget key(String label, VoidCallback? onTap, {Key? k, bool accent = false, IconData? icon, bool dim = false, VoidCallback? onLong}) => Expanded(
-          child: Padding(
-            padding: const EdgeInsets.all(3),
-            child: Material(
-              color: accent ? AppColors.primary : (dim ? AppColors.surfaceHigh : AppColors.surfaceTop),
-              borderRadius: BorderRadius.circular(10),
-              child: InkWell(
-                key: k,
-                borderRadius: BorderRadius.circular(10),
-                onLongPress: onLong,
-                onTap: onTap == null
-                    ? null
-                    : () {
-                        HapticFeedback.selectionClick();
-                        onTap();
-                      },
-                child: SizedBox(
-                  height: 48,
-                  child: Center(
-                    child: icon != null
-                        ? Icon(icon, color: accent ? AppColors.onPrimary : AppColors.textPrimary)
-                        : Text(
-                            label,
-                            style: TextStyle(
-                              fontFamily: AppType.display,
-                              fontWeight: FontWeight.w700,
-                              fontSize: label.length > 2 ? 15 : 22,
-                              color: onTap == null ? AppColors.textTertiary : (accent ? AppColors.onPrimary : AppColors.textPrimary),
-                            ),
-                          ),
-                  ),
-                ),
+    // Large rounded keys on the raised surface; every press scales down and gives a light haptic.
+    // [style]: normal (raised), pill (± increments), secondary (Copy, +/−), accent (NEXT, mint).
+    Widget key(String label, VoidCallback? onTap, {Key? k, bool accent = false, IconData? icon, bool dim = false, bool pill = false, VoidCallback? onLong}) {
+      final t = context.tokens;
+      final fg = onTap == null ? t.textTertiary : (accent ? t.onMint : (dim ? t.textSecondary : t.text));
+      return Expanded(
+        child: Padding(
+          padding: const EdgeInsets.all(3),
+          child: Pressable(
+            key: k,
+            onTap: onTap,
+            onLongPress: onLong,
+            haptic: onTap != null,
+            semanticLabel: label.isEmpty ? null : label,
+            child: Container(
+              height: 54,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: accent ? t.mint : (dim ? t.track : t.raised),
+                borderRadius: BorderRadius.circular(pill ? 27 : 16),
               ),
+              child: icon != null
+                  ? Icon(icon, color: fg)
+                  : Text(label, style: AppType.number.copyWith(fontWeight: FontWeight.w700, fontSize: label.length > 2 ? 15 : 24, color: fg)),
             ),
           ),
-        );
+        ),
+      );
+    }
+
     Widget digit(String d) => key(d, () => onDigit(d), k: ValueKey('key-$d'));
 
     return TapRegion(
@@ -157,7 +150,7 @@ class WorkoutKeypad extends StatelessWidget {
       child: Container(
       key: const ValueKey('workout-keypad'),
       color: AppColors.surface,
-      padding: const EdgeInsets.fromLTRB(6, 6, 6, 4),
+      padding: const EdgeInsets.fromLTRB(8, 8, 8, 4),
       child: SafeArea(
         top: false,
         child: Row(
@@ -181,16 +174,16 @@ class WorkoutKeypad extends StatelessWidget {
               child: Column(children: [
                 Row(children: [
                   key(field == KeypadField.kg ? stepLabel(increment, -1, unit: unit) : '−1', () => onStep(-1),
-                      k: const ValueKey('key-minus-inc'), dim: true, onLong: field == KeypadField.kg ? onStepLongPress : null),
+                      k: const ValueKey('key-minus-inc'), pill: true, onLong: field == KeypadField.kg ? onStepLongPress : null),
                   key(field == KeypadField.kg ? stepLabel(increment, 1, unit: unit) : '+1', () => onStep(1),
-                      k: const ValueKey('key-plus-inc'), dim: true, onLong: field == KeypadField.kg ? onStepLongPress : null),
+                      k: const ValueKey('key-plus-inc'), pill: true, onLong: field == KeypadField.kg ? onStepLongPress : null),
                 ]),
                 Row(children: [
                   key('Copy', onCopy, k: const ValueKey('key-copy'), dim: true),
                   key('+/−', signToggle && field == KeypadField.kg ? onSign : null, k: const ValueKey('key-sign'), dim: true),
                 ]),
                 Row(children: [key('NEXT', onNext, k: const ValueKey('key-next'), accent: true)]),
-                Row(children: [key('', onHide, icon: Icons.keyboard_hide_rounded, k: const ValueKey('key-hide'), dim: true)]),
+                Row(children: [key('', onHide, icon: Icons.keyboard_hide_rounded, k: const ValueKey('key-hide'))]),
               ]),
             ),
           ],

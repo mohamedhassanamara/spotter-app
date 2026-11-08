@@ -102,6 +102,15 @@ void main() {
       await h.scrollToTop();
     });
 
+    await step('finish with sets left', () async {
+      await h.scrollToTop();
+      await h.tap(find.text('Finish'));
+      await h.settle(10);
+      await h.deviceShot('7-finish-sets-left');
+      await tester.tapAt(const Offset(200, 40)); // the barrier: keep going
+      await h.settle(8);
+    });
+
     await step('all done', () async {
       for (var round = 0; round < 3; round++) {
         final all = await activeSets(h);
@@ -119,14 +128,14 @@ void main() {
         }
       }
       await h.scrollToTop();
-      await h.deviceShot('7-all-done');
+      await h.deviceShot('8-all-done');
     });
 
     await step('finish', () async {
       await h.scrollToTop();
       await h.tap(find.text('Finish'));
-      await h.settle(8);
-      await h.deviceShot('8-finish');
+      await h.settle(10);
+      await h.deviceShot('9-finish-all-done');
     });
 
     debugPrint('MISSING (${missing.length}):\n${missing.join('\n')}');

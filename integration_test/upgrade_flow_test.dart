@@ -84,6 +84,7 @@ void main() {
       if (find.text('Skip').evaluate().isNotEmpty) await h.tap(find.text('Skip'));
     }
     await h.tap(find.text('Finish'));
+    await h.confirmFinish();
     await h.waitForSummary(reason: 'summary after upgrade');
     await h.leaveSummary();
 

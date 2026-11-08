@@ -207,7 +207,7 @@ class _RankRowState extends ConsumerState<RankRow> with SingleTickerProviderStat
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           softWrap: false,
-                          style: AppType.bodyS.copyWith(fontSize: 12, fontWeight: FontWeight.w800, color: color)),
+                          style: AppType.bodyS.copyWith(fontSize: 12, fontWeight: FontWeight.w700, color: s == null ? AppColors.textTertiary : AppColors.textPrimary)),
                     ),
                     const SizedBox(width: 8),
                     Expanded(child: RrBar(key: ValueKey('rank-strip-lp-$id'), progress: s?.divisionProgress ?? 0, color: color, tier: s?.tier ?? Tier.iron, height: 5)),

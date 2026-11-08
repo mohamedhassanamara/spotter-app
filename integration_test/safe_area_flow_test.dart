@@ -204,9 +204,8 @@ void main() {
     await go(Routes.workout);
     await h.scrollToTop();
     await h.tap(find.text('Finish'));
-    if (find.text('Finish workout?').evaluate().isNotEmpty) {
-      await h.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Finish')));
-    }
+   await h.confirmFinish();
+    await h.confirmFinish();
     await h.waitForSummary();
     await audit('23-summary');
     await go('/settings/debug/rank-up-preview');

@@ -71,9 +71,8 @@ void main() {
     debugPrint('STEP the first completed set created the rank record; it persists after Finish');
     await h.scrollToTop();
     await h.tap(find.text('Finish'));
-    if (find.text('Finish workout?').evaluate().isNotEmpty) {
-      await h.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Finish')));
-    }
+   await h.confirmFinish();
+    await h.confirmFinish();
     await h.waitFor(find.text('Keep routine as is'), scroll: false);
     await h.tap(find.text('Keep routine as is'));
     await h.waitForSummary();

@@ -57,9 +57,8 @@ Future<void> _completeFirstOpenSet(AppHarness h) async {
 Future<void> _finishTo(AppHarness h, {required bool expectRoutineDialog, bool update = true}) async {
   await h.scrollToTop();
   await h.tap(find.text('Finish'));
-  if (find.text('Finish workout?').evaluate().isNotEmpty) {
-    await h.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Finish')));
-  }
+ await h.confirmFinish();
+  await h.confirmFinish();
   if (expectRoutineDialog) {
     await h.waitFor(find.text('Update routine?'), scroll: false, reason: 'session differs from the routine');
     await h.shot('routine-update-dialog');

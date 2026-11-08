@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import '../../../core/ui/overlays.dart';
+import '../../../core/ui/ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -11,7 +11,6 @@ import '../../../core/db/database.dart';
 import '../../../core/diagnostics/error_log.dart';
 import '../../../core/domain/equipment.dart';
 import '../../../core/domain/training.dart';
-import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/common.dart';
 import '../../../router.dart';
 import '../../coach/data/coach_context.dart' show loadTypeOf;
@@ -31,6 +30,7 @@ import '../domain/superset_rounds.dart';
 import '../data/finish_service.dart';
 import 'calculating_results.dart';
 import 'exercise_block.dart';
+import 'exercise_navigator.dart';
 import 'keypad.dart';
 import 'step_picker.dart';
 import '../../../core/domain/weight_step.dart';
@@ -60,6 +60,7 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
   KeypadBuffer? _buffer;
   final Set<KeypadTarget> _edited = {};
   final Map<KeypadTarget, GlobalKey> _cellKeys = {};
+  final Map<int, GlobalKey> _exerciseKeys = {};
   final _notes = TextEditingController();
   final _notesFocus = FocusNode();
   bool _notesLoaded = false;
@@ -132,12 +133,24 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
       }
     }
     final labels = supersetLabels(session.exercises, id: (e) => e.row.id, group: (e) => e.row.supersetGroup);
+    final t = context.tokens;
+
+    // Which exercise and which set the person is on: the one being typed into, else the first with sets left.
+    final current = _currentIndex(session, targetEx);
+    final settings = ref.watch(currentSettingsProvider);
+    final now = ref.watch(clockProvider)();
+    final resting = settings.restEndsAt != null && settings.restEndsAt!.isAfter(now);
+    final activeSetId = target?.setId ?? (current < 0 ? null : _activeSet(session.exercises[current]));
+    final upNextSetId = resting ? _upNext(session) : null;
+    final bottomInset = target == null ? MediaQuery.viewPaddingOf(context).bottom : 0.0;
 
     return Scaffold(
       appBar: AppBar(
-        leading: IconButton(
-          tooltip: 'Minimize workout',
-          icon: const Icon(Icons.keyboard_arrow_down_rounded, size: 32),
+        leading: SIconButton(
+          icon: Icons.keyboard_arrow_down_rounded,
+          label: 'Minimize workout',
+          filled: false,
+          size: 44,
           onPressed: _minimize,
         ),
         titleSpacing: 0,
@@ -148,39 +161,53 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
               child: Text(session.session.name, overflow: TextOverflow.ellipsis, style: AppType.title.copyWith(fontSize: 18)),
             ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 10),
           WorkoutClock(startedAt: session.session.startedAt),
         ]),
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: 12),
-            child: FilledButton(
+            child: SButton(
+              label: 'Finish',
+              compact: true,
+              expand: false,
+              busy: _finishing,
               onPressed: _finishing ? null : () => _finish(session, catalog),
-              style: FilledButton.styleFrom(minimumSize: const Size(84, 40)),
-              child: _finishing
-                  ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                  : const Text('Finish'),
             ),
           ),
         ],
       ),
       body: Column(children: [
+        if (session.exercises.length > 1)
+          ExerciseNavigator(
+            exercises: session.exercises,
+            catalog: catalog,
+            currentIndex: current < 0 ? 0 : current,
+            onTap: (i) => _jumpTo(session.exercises[i].row.id),
+          ),
         Expanded(
           child: GestureDetector(
             behavior: HitTestBehavior.translucent,
             onTap: () => FocusScope.of(context).unfocus(),
-            child: ListView(
-              // Clear of the home indicator at the end of the list (the keypad's own SafeArea covers it while open).
-              padding: EdgeInsets.fromLTRB(10, 4, 10, 32 + (target == null ? MediaQuery.viewPaddingOf(context).bottom : 0)),
-              children: [
-                if (session.session.routineId != null && !_headsUpDismissed)
-                  _FatigueHeadsUp(
-                    session: session,
-                    catalog: catalog,
-                    onDismiss: () => setState(() => _headsUpDismissed = true),
+            child: CustomScrollView(
+              slivers: [
+                SliverPadding(
+                  padding: EdgeInsets.fromLTRB(t.screenMargin, 4, t.screenMargin, 0),
+                  sliver: SliverList(
+                    delegate: SliverChildListDelegate([
+                      if (session.session.routineId != null && !_headsUpDismissed)
+                        _FatigueHeadsUp(
+                          session: session,
+                          catalog: catalog,
+                          onDismiss: () => setState(() => _headsUpDismissed = true),
+                        ),
+                      _notesField(),
+                    ]),
                   ),
-                _notesField(),
-                for (final e in session.exercises)
+                ),
+                for (final e in session.exercises) ...[
+                  // A zero-height anchor above each exercise: the navigator scrolls to it.
+                  SliverToBoxAdapter(child: SizedBox(key: _exerciseKeys.putIfAbsent(e.row.id, GlobalKey.new), height: 0)),
                   ExerciseBlock(
                     key: ValueKey('exercise-${e.row.id}'),
                     exercise: e,
@@ -201,20 +228,31 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
                       supersetRestNote: _supersetRestNote(session, e, labels),
                       supersetColor: labels[e.row.id]?.color,
                       onMenu: (a) => _exerciseMenu(session, e, catalog, a),
+                      activeSetId: activeSetId,
+                      upNextSetId: upNextSetId,
                     ),
                   ),
-                if (session.exercises.isEmpty)
-                  const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 24),
-                    child: Text('Empty workout. Add your first exercise.', textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
+                ],
+                SliverPadding(
+                  // Clear of the home indicator at the end of the list (the keypad's own SafeArea covers it while open).
+                  padding: EdgeInsets.fromLTRB(t.screenMargin, 0, t.screenMargin, 32 + bottomInset),
+                  sliver: SliverList(
+                    delegate: SliverChildListDelegate([
+                      if (session.exercises.isEmpty)
+                        const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 24),
+                          child: Text('Empty workout. Add your first exercise.', textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
+                        ),
+                      OutlinedButton.icon(onPressed: () => _addExercise(session), icon: const Icon(Icons.add_rounded), label: const Text('Add exercise')),
+                      const SizedBox(height: 8),
+                      TextButton.icon(
+                        style: TextButton.styleFrom(foregroundColor: AppColors.danger),
+                        onPressed: () => _discard(session),
+                        icon: const Icon(Icons.delete_forever_outlined),
+                        label: const Text('Discard workout'),
+                      ),
+                    ]),
                   ),
-                OutlinedButton.icon(onPressed: () => _addExercise(session), icon: const Icon(Icons.add_rounded), label: const Text('Add exercise')),
-                const SizedBox(height: 8),
-                TextButton.icon(
-                  style: TextButton.styleFrom(foregroundColor: AppColors.danger),
-                  onPressed: () => _discard(session),
-                  icon: const Icon(Icons.delete_forever_outlined),
-                  label: const Text('Discard workout'),
                 ),
               ],
             ),
@@ -244,6 +282,46 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
     );
   }
 
+  /// The exercise the person is on: the one being typed into, else the first with a working set left, else the last. -1 when empty.
+  int _currentIndex(ActiveSession session, ActiveExercise? typing) {
+    if (session.exercises.isEmpty) return -1;
+    if (typing != null) return session.exercises.indexWhere((e) => e.row.id == typing.row.id);
+    final i = session.exercises.indexWhere((e) => !exerciseDone(e));
+    return i >= 0 ? i : session.exercises.length - 1;
+  }
+
+  /// The set to do now: the first one left after the last one ticked (skipped warm-ups do not hold the highlight back), else the first one left.
+  int? _activeSet(ActiveExercise e) {
+    final lastDone = e.sets.lastIndexWhere((s) => s.completed);
+    final after = e.sets.skip(lastDone + 1).where((s) => !s.completed).firstOrNull;
+    return (after ?? e.sets.where((s) => !s.completed).firstOrNull)?.id;
+  }
+
+  /// While resting: the set that comes after the one ticked last.
+  int? _upNext(ActiveSession session) {
+    WorkoutSet? last;
+    ActiveExercise? lastEx;
+    for (final e in session.exercises) {
+      for (final s in e.sets) {
+        if (s.completed && s.completedAt != null && (last == null || s.completedAt!.isAfter(last.completedAt!))) {
+          last = s;
+          lastEx = e;
+        }
+      }
+    }
+    if (last == null || lastEx == null) return null;
+    return nextSetAfter(session, lastEx, last)?.set.id;
+  }
+
+  /// Navigator tap: the typed value is saved, then the list scrolls so that exercise's header is at the top.
+  Future<void> _jumpTo(int sessionExerciseId) async {
+    final duration = motion(context, Motion.slow);
+    await _closeKeypad();
+    final c = _exerciseKeys[sessionExerciseId]?.currentContext;
+    if (!mounted || c == null || !c.mounted) return;
+    await Scrollable.ensureVisible(c, alignment: 0, duration: duration, curve: Motion.enter);
+  }
+
   Widget _notesField() {
     final open = _notesFocus.hasFocus;
     return Padding(
@@ -256,11 +334,13 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
         maxLines: open ? 4 : 1,
         textCapitalization: TextCapitalization.sentences,
         onTap: () => _closeKeypad(),
+        style: AppType.bodyS,
         decoration: const InputDecoration(
           isDense: true,
-          prefixIcon: Icon(Icons.sticky_note_2_outlined, size: 20),
+          contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          prefixIcon: Icon(Icons.sticky_note_2_outlined, size: 18),
+          prefixIconConstraints: BoxConstraints(minWidth: 40, minHeight: 36),
           hintText: 'Workout notes',
-          border: InputBorder.none,
         ),
       ),
     );
@@ -820,6 +900,56 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
   }
 
   /// If the workout started from a routine and was changed, offers to carry the changes over.
+  Future<bool> _confirmFinish(ActiveSession current, Map<String, ExerciseInfo> catalog) async {
+    String nameOf(ActiveExercise e) => e.row.displayName ?? catalog[e.row.exerciseId]?.name ?? e.row.exerciseId;
+    final done = current.completedWorkingSets;
+    final open = [
+      for (final e in current.exercises)
+        (name: nameOf(e), count: e.sets.where((s) => !s.completed).length),
+    ].where((x) => x.count > 0).toList();
+    final pending = open.fold<int>(0, (a, x) => a + x.count);
+    final elapsed = ref.read(clockProvider)().difference(current.session.startedAt);
+    final ok = await showAppSheet<bool>(
+      context: context,
+      builder: (ctx) => AppSheet(
+        title: 'Finish workout?',
+        children: [
+          Row(children: [
+            Expanded(child: _FinishStat(key: const ValueKey('finish-sets'), value: '$done', label: 'sets done')),
+            const SizedBox(width: 10),
+            Expanded(child: _FinishStat(value: '${current.exercises.length}', label: 'exercises')),
+            const SizedBox(width: 10),
+            Expanded(child: _FinishStat(value: formatClock(elapsed), label: 'time')),
+          ]),
+          const SizedBox(height: 14),
+          if (pending > 0)
+            Container(
+              key: const ValueKey('finish-pending'),
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(color: AppColors.warning.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(Radii.control)),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Row(children: [
+                  const Icon(Icons.info_outline_rounded, size: 18, color: AppColors.warning),
+                  const SizedBox(width: 8),
+                  Expanded(child: Text('$pending set${pending == 1 ? '' : 's'} not completed will be dropped', style: AppType.body.copyWith(fontWeight: FontWeight.w600))),
+                ]),
+                const SizedBox(height: 6),
+                for (final x in open.take(6)) Text('${x.name}: ${x.count}', style: AppType.bodyS.copyWith(color: AppColors.textSecondary)),
+                if (open.length > 6) Text('and ${open.length - 6} more', style: AppType.bodyS.copyWith(color: AppColors.textSecondary)),
+              ]),
+            )
+          else
+            Text('Every set is done.', style: AppType.body.copyWith(color: AppColors.textSecondary)),
+          const SizedBox(height: 18),
+          SButton(key: const ValueKey('finish-confirm'), label: 'Finish workout', onPressed: () => Navigator.of(ctx).pop(true)),
+          const SizedBox(height: 8),
+          SButton(key: const ValueKey('finish-keep-going'), label: 'Keep going', variant: SButtonVariant.secondary, onPressed: () => Navigator.of(ctx).pop(false)),
+        ],
+      ),
+    );
+    return ok ?? false;
+  }
+
   Future<bool> _offerRoutineUpdate(ActiveSession session, Map<String, ExerciseInfo> catalog) async {
     final routineId = session.session.routineId;
     if (routineId == null) return true;
@@ -990,12 +1120,9 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
       if (discard) await _discard(current);
       return;
     }
-    final pending = current.exercises.expand((e) => e.sets).where((s) => !s.completed).length;
-    if (pending > 0) {
-      final ok = await confirm(context,
-          title: 'Finish workout?', message: '$pending set${pending == 1 ? '' : 's'} not completed will be dropped.', action: 'Finish');
-      if (!ok) return;
-    }
+    // A confirmation sheet with a quick summary: sets done, and any sets that were not completed (they are dropped).
+    if (!await _confirmFinish(current, catalog)) return;
+    if (!mounted) return;
     if (!await _offerRoutineUpdate(current, catalog) || !mounted) return;
     setState(() => _finishing = true);
     try {
@@ -1021,6 +1148,24 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not finish: $e')));
       }
     }
+  }
+}
+
+class _FinishStat extends StatelessWidget {
+  const _FinishStat({super.key, required this.value, required this.label});
+  final String value, label;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      decoration: BoxDecoration(color: t.raised, borderRadius: BorderRadius.circular(Radii.control)),
+      child: Column(children: [
+        Text(value, style: AppType.number.copyWith(fontSize: 24)),
+        Text(label, style: AppType.caption.copyWith(color: t.textSecondary)),
+      ]),
+    );
   }
 }
 

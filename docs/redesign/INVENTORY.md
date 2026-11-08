@@ -13,8 +13,8 @@ Legend: `[ ]` still in the old style · `[x]` redesigned.
 - [x] Component gallery (debug) · `/settings/debug/gallery`
 
 ## Home
-- [x] Home (rank hero, workout card, readiness + streak, cardio/recovery list, weekly challenges) · `01-home`, `01b-home-scrolled`
-- [x] Readiness detail sheet (new: the details the compact card no longer shows) · (no shot)
+- [~] Home: reverted to the previous design on request (new floating bar and live bar only); the redesigned version is in commit 95aa9f4, to be revisited later · `01-home`
+- [ ] Readiness detail sheet (part of the redesigned Home, not in use now)
 - [x] Streak lost snackbar · (no shot)
 
 ## Train
@@ -26,14 +26,14 @@ Legend: `[ ]` still in the old style · `[x]` redesigned.
 - [ ] Sheets: replace exercise, from-the-program replace, routine program edit, rep-range, step picker, form check, program video
 
 ## Workout logger
-- [ ] Active workout · `30-workout`, `32-workout-set-done`
-- [ ] Keypad · `31-workout-keypad`
-- [ ] Rest timer sheet · `33-rest-sheet`
-- [ ] Exercise menu sheet · `34-exercise-menu`
+- [x] Active workout · `after/logger/1-active-set`, `8-all-done`
+- [x] Keypad · `after/logger/2-keypad-open`
+- [x] Rest timer sheet + header pill · `after/logger/3-set-done-resting`
+- [x] Exercise menu (popup, themed) · `34-exercise-menu`
 - [ ] Add exercise · `35-add-exercise`
-- [ ] Finish dialog · `37-finish-dialog`
+- [x] Finish confirmation sheet · `after/logger/7-finish-sets-left`, `9-finish-all-done`
 - [ ] Override-reason sheet, adjustment explanation dialog, discard/cancel dialogs · (no shot)
-- [ ] Live workout bar · `36-mini-workout-bar`
+- [x] Live workout bar · `36-mini-workout-bar`
 
 ## Exercise page
 - [ ] About · `05-exercise-about`
@@ -44,11 +44,11 @@ Legend: `[ ]` still in the old style · `[x]` redesigned.
 
 ## Cardio
 - [ ] Cardio tab (Today, This week, Engine card, My plan) · `11-cardio-tab`, `11b-cardio-tab-scrolled`
-- [ ] Questionnaire · `16-cardio-questionnaire`
+- [x] Questionnaire (step indicator, option rows, chips; full screen) · `16-cardio-questionnaire`
 - [ ] Plan view · `12-cardio-plan`
 - [ ] Guide · `13-cardio-guide`
-- [ ] Machine picker / prep · `18-cardio-prep`
-- [ ] Live session screen (+ stop / switch dialog) · (no shot: needs a running session; covered by `cardio_session_flow_test`)
+- [~] Machine picker / prep (chips restyled) · `18-cardio-prep`
+- [x] Live session screen (tokens, zone card, SProgressBar, minimize) · (no shot: needs a running session; covered by `cardio_session_flow_test`)
 - [ ] Session details · `17-cardio-details`
 - [ ] Engine screen · `14-cardio-engine`
 - [ ] Engine ladder · `15-ladder`

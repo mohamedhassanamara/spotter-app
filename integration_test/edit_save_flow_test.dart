@@ -100,9 +100,8 @@ void main() {
     await typeOnKeypad(h, '22.5');
     await h.scrollToTop();
     await h.tap(find.text('Finish'));
-    if (find.text('Finish workout?').evaluate().isNotEmpty) {
-      await h.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Finish')));
-    }
+   await h.confirmFinish();
+    await h.confirmFinish();
     await h.waitForSummary(reason: 'summary');
 
     final saved = (await tester.runAsync(() => (h.db!.select(h.db!.workoutSets)..where((t) => t.completed.equals(true))).get()))!;

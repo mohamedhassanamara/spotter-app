@@ -68,12 +68,15 @@ class SProgressBar extends StatelessWidget {
 
 /// Circular progress with a centered child; the arc grows from 0 when it first appears.
 class SRing extends StatelessWidget {
-  const SRing({super.key, required this.value, this.color = AppColors.primary, this.size = 56, this.stroke = 6, this.track = AppColors.surfaceTop, this.child});
+  const SRing({super.key, required this.value, this.color = AppColors.primary, this.size = 56, this.stroke = 6, this.track = AppColors.surfaceTop, this.child, this.animate = true});
   final double value;
   final Color color;
   final double size, stroke;
   final Color track;
   final Widget? child;
+
+  /// False when the caller already animates [value] every frame (a ticking timer).
+  final bool animate;
 
   @override
   Widget build(BuildContext context) {
@@ -82,6 +85,7 @@ class SRing extends StatelessWidget {
       height: size,
       child: AnimatedFill(
         value: value,
+        animate: animate,
         builder: (_, v) => CustomPaint(painter: _RingPainter(v, color, track, stroke), child: Center(child: child)),
       ),
     );

@@ -39,6 +39,8 @@ class BlockContext {
     this.supersetRestNote,
     required this.supersetColor,
     required this.onMenu,
+    this.activeSetId,
+    this.upNextSetId,
   });
 
   final KeypadTarget? focused;
@@ -67,6 +69,12 @@ class BlockContext {
   final String? supersetRestNote;
   final Color? supersetColor;
   final Future<void> Function(String action) onMenu;
+
+  /// The set being worked on: highlighted (mint accent, larger inputs).
+  final int? activeSetId;
+
+  /// While resting: the set that comes next, labelled "Up next".
+  final int? upNextSetId;
 }
 
 /// Previous session's sets of an exercise, matched by kind and order (warm-up i ↔ warm-up i,
@@ -156,10 +164,13 @@ class _ExerciseBlockState extends ConsumerState<ExerciseBlock> {
       if (s.isWorkingSet) numbers[s.id] = ++number;
     }
 
+    final t = context.tokens;
+    final working = [for (final x in ex.sets) if (!x.isWarmup) x];
+    final doneCount = working.where((x) => x.completed).length;
+
     final body = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _header(name),
         if (!_collapsed) ...[
           _restRow(),
           RankRow(
@@ -173,9 +184,9 @@ class _ExerciseBlockState extends ConsumerState<ExerciseBlock> {
             Padding(
               padding: const EdgeInsets.only(bottom: 4),
               child: Row(children: [
-                const Icon(Icons.vertical_align_top_rounded, size: 16, color: AppColors.accent),
+                Icon(Icons.vertical_align_top_rounded, size: 16, color: t.mint),
                 const SizedBox(width: 6),
-                Expanded(child: Text(maxReachedMessage, key: ValueKey('max-reached-${ex.row.id}'), style: AppType.bodyS.copyWith(color: AppColors.accent))),
+                Expanded(child: Text(maxReachedMessage, key: ValueKey('max-reached-${ex.row.id}'), style: AppType.bodyS.copyWith(color: t.mint))),
               ]),
             ),
           if (ex.suggestion?.downNote != null)
@@ -215,96 +226,122 @@ class _ExerciseBlockState extends ConsumerState<ExerciseBlock> {
               if (ctx.focused != null) ctx.onTapOutside();
             },
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          const _TableHeader(),
-          if (ctx.hideWarmups && warmups > 0)
-            _MutedLine(text: '$warmups warm-up${warmups == 1 ? '' : 's'} hidden', onTap: ctx.onToggleWarmups),
-          for (final (i, s) in visible.indexed) ...[
-            if (s.completed && s.restSeconds != null && i > 0) _RestMarker(set: s),
-            _SetRow(
-              key: ValueKey('set-${s.id}'),
-              set: s,
-              above: i > 0 ? visible[i - 1] : null,
-              number: numbers[s.id],
-              higherRep: firstRange != null && s.isWorkingSet && _rangeOf(s) != firstRange ? _rangeOf(s) : null,
-              prev: prev.forSet(s, ex.sets),
-              exerciseRir: ex.row.targetRir,
-              assisted: isAssisted(ex.row.exerciseId),
-              ctx: ctx,
-              onSetMenu: () => _setMenu(s),
-            ),
-            // End of a drop / myo chain: one tap for another drop or cycle.
-            if ((s.kind == SetKind.drop || s.kind == SetKind.myo) && s.completed && (i + 1 == visible.length || visible[i + 1].kind != s.kind))
-              _MoreFollowUp(
-                buttonKey: ValueKey('more-${s.kind.id}-${s.id}'),
-                kind: s.kind,
-                onTap: () => _addFollowUp(s, s.kind),
-              ),
-          ],
-          Row(children: [
-            Expanded(
-              child: TextButton.icon(
-                key: ValueKey('add-set-${ex.row.id}'),
-                onPressed: () => ref.read(sessionRepositoryProvider).addSet(ex),
-                icon: const Icon(Icons.add_rounded, size: 20),
-                label: const Text('ADD SET'),
-              ),
-            ),
-            if (warmups > 0)
-              TextButton(
-                onPressed: ctx.onToggleWarmups,
-                child: Text(ctx.hideWarmups ? 'Show warm-ups' : 'Hide warm-ups', style: const TextStyle(color: AppColors.textSecondary)),
-              ),
-          ]),
+              const _TableHeader(),
+              if (ctx.hideWarmups && warmups > 0)
+                _MutedLine(text: '$warmups warm-up${warmups == 1 ? '' : 's'} hidden', onTap: ctx.onToggleWarmups),
+              for (final (i, s) in visible.indexed) ...[
+                if (s.completed && s.restSeconds != null && i > 0) _RestMarker(set: s),
+                _SetRow(
+                  key: ValueKey('set-${s.id}'),
+                  set: s,
+                  above: i > 0 ? visible[i - 1] : null,
+                  number: numbers[s.id],
+                  higherRep: firstRange != null && s.isWorkingSet && _rangeOf(s) != firstRange ? _rangeOf(s) : null,
+                  prev: prev.forSet(s, ex.sets),
+                  exerciseRir: ex.row.targetRir,
+                  assisted: isAssisted(ex.row.exerciseId),
+                  ctx: ctx,
+                  onSetMenu: () => _setMenu(s),
+                ),
+                // End of a drop / myo chain: one tap for another drop or cycle.
+                if ((s.kind == SetKind.drop || s.kind == SetKind.myo) && s.completed && (i + 1 == visible.length || visible[i + 1].kind != s.kind))
+                  _MoreFollowUp(
+                    buttonKey: ValueKey('more-${s.kind.id}-${s.id}'),
+                    kind: s.kind,
+                    onTap: () => _addFollowUp(s, s.kind),
+                  ),
+              ],
+              Row(children: [
+                Expanded(
+                  child: TextButton.icon(
+                    key: ValueKey('add-set-${ex.row.id}'),
+                    onPressed: () => ref.read(sessionRepositoryProvider).addSet(ex),
+                    icon: const Icon(Icons.add_rounded, size: 20),
+                    label: const Text('ADD SET'),
+                  ),
+                ),
+                if (warmups > 0)
+                  TextButton(
+                    onPressed: ctx.onToggleWarmups,
+                    child: Text(ctx.hideWarmups ? 'Show warm-ups' : 'Hide warm-ups', style: TextStyle(color: t.textSecondary)),
+                  ),
+              ]),
             ]),
           ),
-        ],
+        ] else
+          const SizedBox(height: 8),
       ],
     );
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(Radii.card),
-        border: Border.all(color: AppColors.outline),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Stack(children: [
-        Padding(padding: EdgeInsets.fromLTRB(ctx.supersetColor != null ? 14 : 10, 6, 6, 2), child: body),
-        if (ctx.supersetColor != null)
-          Positioned(left: 0, top: 0, bottom: 0, width: 5, child: ColoredBox(key: ValueKey('superset-bar-${ex.row.id}'), color: ctx.supersetColor!)),
+    // One exercise = one pinned header (stays visible while its sets scroll) and the card body under it.
+    final accent = ctx.supersetColor;
+    return SliverPadding(
+      padding: EdgeInsets.fromLTRB(t.screenMargin, 0, t.screenMargin, 12),
+      sliver: SliverMainAxisGroup(slivers: [
+        SliverPersistentHeader(
+          pinned: true,
+          delegate: _PinnedHeader(
+            height: _headerHeight,
+            child: Stack(children: [
+              Padding(padding: EdgeInsets.fromLTRB(accent != null ? 14 : 12, 0, 4, 0), child: _header(name, doneCount, working.length)),
+              if (accent != null) Positioned(left: 0, top: 0, bottom: 0, width: 5, child: ColoredBox(color: accent)),
+            ]),
+          ),
+        ),
+        SliverToBoxAdapter(
+          child: Container(
+            decoration: BoxDecoration(color: t.card, borderRadius: const BorderRadius.vertical(bottom: Radius.circular(Radii.card))),
+            clipBehavior: Clip.antiAlias,
+            child: Stack(children: [
+              Padding(padding: EdgeInsets.fromLTRB(accent != null ? 16 : 12, 0, 8, 4), child: body),
+              if (accent != null) Positioned(left: 0, top: 0, bottom: 0, width: 5, child: ColoredBox(key: ValueKey('superset-bar-${ex.row.id}'), color: accent)),
+            ]),
+          ),
+        ),
       ]),
     );
   }
 
+  static const double _headerHeight = 68;
+
   static RepRange? _rangeOf(WorkoutSet s) =>
       s.targetRepMin == null || s.targetRepMax == null ? null : RepRange(s.targetRepMin!, s.targetRepMax!);
 
-  Widget _header(String name) {
+  Widget _header(String name, int done, int total) {
+    final t = context.tokens;
     return Row(children: [
       if (widget.info != null)
-        GestureDetector(
+        Pressable(
           key: ValueKey('exercise-thumb-${ex.row.id}'),
-          behavior: HitTestBehavior.opaque,
           onTap: _openExercise,
-          child: ExerciseThumb(exercise: widget.info!, size: 40, radius: 10),
+          semanticLabel: 'Open $name',
+          child: ExerciseThumb(exercise: widget.info!, size: 44, radius: 12),
         )
       else
-        const SizedBox(width: 40, height: 40),
-      const SizedBox(width: 10),
+        const SizedBox(width: 44, height: 44),
+      const SizedBox(width: 12),
       if (ctx.supersetLabel != null)
         Container(
-          margin: const EdgeInsets.only(right: 6),
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-          decoration: BoxDecoration(color: ctx.supersetColor!.withValues(alpha: 0.2), borderRadius: BorderRadius.circular(6)),
+          margin: const EdgeInsets.only(right: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+          decoration: BoxDecoration(color: ctx.supersetColor!.withValues(alpha: 0.2), borderRadius: BorderRadius.circular(7)),
           child: Text(ctx.supersetLabel!, key: ValueKey('superset-label-${ex.row.id}'), style: AppType.label.copyWith(color: ctx.supersetColor, letterSpacing: 0.5)),
         ),
       Expanded(
-        child: InkWell(
-          key: ValueKey('exercise-name-tap-${ex.row.id}'),
-          onTap: _openExercise,
-          child: Text(name, key: ValueKey('exercise-name-${ex.row.id}'), maxLines: 2, overflow: TextOverflow.ellipsis, style: AppType.title.copyWith(fontSize: 17)),
-        ),
+        child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          InkWell(
+            key: ValueKey('exercise-name-tap-${ex.row.id}'),
+            onTap: _openExercise,
+            child: Text(name, key: ValueKey('exercise-name-${ex.row.id}'), maxLines: 1, overflow: TextOverflow.ellipsis, style: AppType.title.copyWith(fontSize: 17, color: t.text)),
+          ),
+          const SizedBox(height: 4),
+          Row(children: [
+            Text('$done / $total sets', key: ValueKey('exercise-progress-${ex.row.id}'), style: AppType.caption.copyWith(color: done == total && total > 0 ? t.mint : t.textSecondary, fontFeatures: AppType.tabular)),
+            const SizedBox(width: 8),
+            Expanded(child: SProgressBar(value: total == 0 ? 0 : done / total, height: 4, semanticLabel: 'Sets done')),
+            const SizedBox(width: 6),
+          ]),
+        ]),
       ),
       IconButton(
         tooltip: _collapsed ? 'Expand' : 'Collapse',
@@ -313,12 +350,14 @@ class _ExerciseBlockState extends ConsumerState<ExerciseBlock> {
           await ctx.onCommit();
           if (mounted) setState(() => _collapsed = !_collapsed);
         },
-        icon: Icon(_collapsed ? Icons.expand_more_rounded : Icons.expand_less_rounded),
+        icon: Icon(_collapsed ? Icons.expand_more_rounded : Icons.expand_less_rounded, color: t.textSecondary),
       ),
       PopupMenuButton<String>(
         key: ValueKey('menu-${ex.row.id}'),
         tooltip: 'Exercise menu',
-        icon: const Icon(Icons.more_vert_rounded),
+        color: t.raised,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.control)),
+        icon: Icon(Icons.more_vert_rounded, color: t.textSecondary),
         onSelected: ctx.onMenu,
         itemBuilder: (_) => [
           const PopupMenuItem(value: 'replace', child: Text('Replace')),
@@ -363,7 +402,7 @@ class _ExerciseBlockState extends ConsumerState<ExerciseBlock> {
       ),
       const Spacer(),
       Transform.scale(
-        scale: 0.8,
+        scale: 0.72,
         child: Switch(
           key: ValueKey('rest-switch-${ex.row.id}'),
           value: on,
@@ -607,6 +646,34 @@ class _ExerciseBlockState extends ConsumerState<ExerciseBlock> {
   }
 }
 
+/// The pinned header of one exercise: card colored with rounded top corners; a hairline appears once sets scroll under it.
+class _PinnedHeader extends SliverPersistentHeaderDelegate {
+  _PinnedHeader({required this.height, required this.child});
+  final double height;
+  final Widget child;
+
+  @override
+  double get minExtent => height;
+  @override
+  double get maxExtent => height;
+
+  @override
+  Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
+    final t = context.tokens;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: t.card,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(Radii.card)),
+        border: Border(bottom: BorderSide(color: overlapsContent ? t.hairline : Colors.transparent, width: 0.5)),
+      ),
+      child: ClipRRect(borderRadius: const BorderRadius.vertical(top: Radius.circular(Radii.card)), child: child),
+    );
+  }
+
+  @override
+  bool shouldRebuild(_PinnedHeader old) => true;
+}
+
 /// The letter of a set type, in its color.
 class _KindLetter extends StatelessWidget {
   const _KindLetter(this.kind);
@@ -776,38 +843,47 @@ class _SetRow extends ConsumerWidget {
       SetKind.hold => 'HOLD',
       _ => s.technique != null ? techniqueTag(s.technique!) : (higherRep != null ? '×$higherRep' : null),
     };
-    final bg = s.completed ? AppColors.primary.withValues(alpha: 0.14) : Colors.transparent;
+    final t = context.tokens;
+    final done = s.completed;
+    final warm = s.isWarmup;
+    final active = ctx.activeSetId == s.id && !done;
+    final upNext = ctx.upNextSetId == s.id && !done;
+    // Sizes: the active set gets larger inputs, warm-ups are compact.
+    final cellH = active ? 48.0 : (warm ? 32.0 : 38.0);
+    final fontSize = active ? 21.0 : (warm ? 14.0 : 17.0);
+    final bg = done ? t.mint.withValues(alpha: 0.10) : (active ? t.raised : Colors.transparent);
+    // Upcoming sets are dimmed; the active set, done sets and the one being typed into are not.
+    final dim = !done && !active && ctx.focused?.setId != s.id;
 
     Widget cell(KeypadField f) {
-      final t = KeypadTarget(s.id, f);
-      final focused = ctx.focused == t;
+      final target = KeypadTarget(s.id, f);
+      final focused = ctx.focused == target;
       final value = f == KeypadField.kg ? loadText(s.weight) : (kind == SetKind.hold ? '${s.reps}s' : '${s.reps}');
       final entered = s.completed ||
-          ctx.edited.contains(t) ||
+          ctx.edited.contains(target) ||
           (f == KeypadField.kg ? (s.suggestedWeight != null && s.weight != s.suggestedWeight) : (s.suggestedReps != null && s.reps != s.suggestedReps));
       final buffer = focused ? ctx.buffer : null;
       final text = buffer != null && !buffer.isEmpty ? buffer.text : value;
+      // The coach's suggestion shows as a placeholder (grey) until it is changed or the set is done.
       final grey = buffer == null || buffer.isEmpty ? !entered : false;
       final good = s.completed && overridePct != null && loggedSetFromRow(s, rir: exerciseRir).isGoodOverride;
       final amber = f == KeypadField.kg && overridePct != null && !good;
       return Expanded(
         flex: 3,
         child: GestureDetector(
-          key: ctx.cellKey(t),
+          key: ctx.cellKey(target),
           behavior: HitTestBehavior.opaque,
-          onTap: s.completed ? null : () => ctx.onFocus(t),
-          child: Container(
+          onTap: s.completed ? null : () => ctx.onFocus(target),
+          child: AnimatedContainer(
             key: ValueKey('cell-${f.name}-${s.id}'),
-            height: 34,
+            duration: motion(context, Motion.fast),
+            height: cellH,
             margin: const EdgeInsets.symmetric(horizontal: 3),
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: focused ? AppColors.surfaceTop : AppColors.surfaceHigh,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(
-                color: focused ? AppColors.accent : (amber ? AppColors.warning : Colors.transparent),
-                width: focused ? 1.5 : 1,
-              ),
+              color: focused ? t.track : (done ? Colors.transparent : (active ? t.track : t.raised)),
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: focused ? t.mint : (amber ? AppColors.warning : Colors.transparent), width: focused ? 1.5 : 1),
             ),
             child: Stack(clipBehavior: Clip.none, alignment: Alignment.center, children: [
               Text(
@@ -815,18 +891,14 @@ class _SetRow extends ConsumerWidget {
                 maxLines: 1,
                 overflow: TextOverflow.fade,
                 softWrap: false,
-                style: AppType.body.copyWith(
-                  fontWeight: FontWeight.w700,
-                  fontFeatures: AppType.tabular,
-                  color: grey ? AppColors.textTertiary : AppColors.textPrimary,
-                ),
+                style: AppType.number.copyWith(fontSize: fontSize, fontWeight: FontWeight.w700, color: grey ? t.textSecondary : t.text),
               ),
               if (good && f == KeypadField.kg)
                 Positioned(
                   right: -4,
                   top: -9,
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                    padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                     decoration: BoxDecoration(color: AppColors.green, borderRadius: BorderRadius.circular(6)),
                     child: Text('+$overridePct%', key: ValueKey('good-override-${s.id}'), style: AppType.label.copyWith(fontSize: 9, color: AppColors.onPrimary, letterSpacing: 0)),
                   ),
@@ -836,11 +908,9 @@ class _SetRow extends ConsumerWidget {
                   right: -4,
                   top: -9,
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                    padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                     decoration: BoxDecoration(color: AppColors.warning, borderRadius: BorderRadius.circular(6)),
-                    child: Text('+$overridePct%',
-                        key: ValueKey('override-${s.id}'),
-                        style: AppType.label.copyWith(fontSize: 9, color: AppColors.onPrimary, letterSpacing: 0)),
+                    child: Text('+$overridePct%', key: ValueKey('override-${s.id}'), style: AppType.label.copyWith(fontSize: 9, color: AppColors.onPrimary, letterSpacing: 0)),
                   ),
                 ),
             ]),
@@ -849,143 +919,219 @@ class _SetRow extends ConsumerWidget {
       );
     }
 
+    final labelColor = done ? t.mint : kindColor(kind);
     return SwipeSetRow(
       id: s.id,
       onDelete: () => deleteSetWithUndo(context, ref, ctx, s),
       onSwipeRight: s.completed ? null : () => ctx.onComplete(s),
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Opacity(
-      opacity: s.isWarmup && !s.completed ? 0.6 : 1,
-      child: Container(
-        margin: const EdgeInsets.symmetric(vertical: 2),
-        padding: EdgeInsets.only(left: follow ? 10 : 0),
-        decoration: BoxDecoration(
-          color: bg,
-          borderRadius: BorderRadius.circular(8),
-          // Follow-ups hang under their set: a colored rail on the left.
-          border: follow ? Border(left: BorderSide(color: kindColor(kind), width: 3)) : null,
-        ),
-        child: Row(children: [
-          Stack(clipBehavior: Clip.none, children: [
-          InkWell(
-            key: ValueKey('set-label-${s.id}'),
-            onTap: s.completed ? null : onSetMenu,
-            child: SizedBox(
-              width: follow ? 30 : 40,
-              height: 38,
-              child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                Text(label,
-                    style: AppType.body.copyWith(
-                      fontFamily: AppType.display,
-                      fontWeight: FontWeight.w800,
-                      color: kindColor(kind),
-                    )),
-                if (sub != null)
-                  Text(sub,
-                      maxLines: 1,
-                      style: AppType.label.copyWith(fontSize: 9, color: follow ? kindColor(kind) : AppColors.xp, letterSpacing: 0)),
-              ]),
-            ),
+        // While resting: the next set says so.
+        if (upNext)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 4, 0, 0),
+            child: Text('UP NEXT', key: ValueKey('up-next-${s.id}'), style: AppType.label.copyWith(fontSize: 10, color: t.mint)),
           ),
-          // The target changed: a dot on the set number (never on the KG / REPS cells, which stay fully tappable).
-          if (s.adjustReason != null)
-            Positioned(
-              right: 0,
-              top: 0,
-              child: GestureDetector(
-                key: ValueKey('adjusted-${s.id}'),
-                behavior: HitTestBehavior.opaque,
-                onTap: () => _explainAdjustment(context, s),
-                child: const SizedBox(
-                  width: 18,
-                  height: 18,
-                  child: Center(child: SizedBox(width: 8, height: 8, child: DecoratedBox(decoration: BoxDecoration(color: AppColors.accent, shape: BoxShape.circle)))),
+        AnimatedOpacity(
+          duration: motion(context, Motion.fast),
+          opacity: dim ? (warm ? 0.5 : 0.7) : 1,
+          child: AnimatedContainer(
+            duration: motion(context, Motion.medium),
+            curve: Motion.enter,
+            margin: const EdgeInsets.symmetric(vertical: 2),
+            padding: EdgeInsets.only(left: follow ? 10 : 0),
+            decoration: BoxDecoration(
+              color: bg,
+              borderRadius: BorderRadius.circular(12),
+              // Follow-ups hang under their set: a colored rail on the left.
+              border: follow ? Border(left: BorderSide(color: kindColor(kind), width: 3)) : null,
+            ),
+            child: Stack(children: [
+              // The active set: a mint accent on the left edge.
+              Positioned(
+                left: 0,
+                top: 6,
+                bottom: 6,
+                child: AnimatedContainer(
+                  key: ValueKey('active-accent-${s.id}'),
+                  duration: motion(context, Motion.fast),
+                  width: active ? 3 : 0,
+                  decoration: BoxDecoration(color: t.mint, borderRadius: BorderRadius.circular(2)),
                 ),
               ),
-            ),
-          ]),
-          Expanded(
-            flex: 4,
-            child: InkWell(
-              key: ValueKey('prev-${s.id}'),
-              onTap: prev == null || s.completed ? null : () => _copyPrev(ref),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                child: Text(
-                  prev == null ? '—' : '${prev!.weight < 0 ? formatKg(prev!.weight) : loadText(prev!.weight)} × ${prev!.reps}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppType.bodyS.copyWith(fontSize: 13, color: AppColors.textSecondary, fontFeatures: AppType.tabular),
-                ),
-              ),
-            ),
-          ),
-          cell(KeypadField.kg),
-          cell(KeypadField.reps),
-          SizedBox(
-            width: 46,
-            child: Center(
-              child: effort == null
-                  ? const Text('—', style: TextStyle(color: AppColors.textTertiary))
-                  : InkWell(
-                      key: ValueKey('effort-${s.id}'),
-                      borderRadius: BorderRadius.circular(8),
-                      onTap: s.completed ? null : () => repo.updateSet(s.id, rpe: () => effort.next.rpe),
-                      // Long-press: "+ partials" (also in the SET menu).
-                      onLongPress: () => repo.setPartials(s.id, !s.partials),
-                      child: Container(
-                        width: 36,
-                        height: 28,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: effort == Effort.failure ? AppColors.danger.withValues(alpha: 0.16) : AppColors.surfaceTop,
-                          borderRadius: BorderRadius.circular(8),
+              Row(children: [
+                Stack(clipBehavior: Clip.none, children: [
+                  InkWell(
+                    key: ValueKey('set-label-${s.id}'),
+                    onTap: s.completed ? null : onSetMenu,
+                    child: SizedBox(
+                      width: follow ? 30 : 40,
+                      height: cellH < 40 ? 40 : cellH,
+                      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                        Text(label, style: AppType.number.copyWith(fontSize: warm ? 14 : 17, fontWeight: FontWeight.w700, color: labelColor)),
+                        if (sub != null) Text(sub, maxLines: 1, style: AppType.label.copyWith(fontSize: 9, color: follow ? kindColor(kind) : AppColors.xp, letterSpacing: 0)),
+                      ]),
+                    ),
+                  ),
+                  // The target changed: a dot on the set number (never on the KG / REPS cells, which stay fully tappable).
+                  if (s.adjustReason != null)
+                    Positioned(
+                      right: 0,
+                      top: 0,
+                      child: GestureDetector(
+                        key: ValueKey('adjusted-${s.id}'),
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () => _explainAdjustment(context, s),
+                        child: SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: Center(child: SizedBox(width: 8, height: 8, child: DecoratedBox(decoration: BoxDecoration(color: t.mint, shape: BoxShape.circle)))),
                         ),
-                        child: Text(s.partials ? '${effort.label}+P' : effort.label,
-                            key: ValueKey('effort-label-${s.id}'),
-                            maxLines: 1,
-                            style: AppType.bodyS.copyWith(
-                                fontSize: s.partials ? 11 : null,
-                                fontFamily: AppType.display,
-                                fontWeight: FontWeight.w800,
-                                color: effort == Effort.failure ? AppColors.danger : AppColors.textPrimary)),
                       ),
                     ),
-            ),
-          ),
-          SizedBox(
-            width: 44,
-            height: 38,
-            child: IconButton(
-              tooltip: s.completed ? 'Mark not done' : 'Complete set',
-              padding: EdgeInsets.zero,
-              onPressed: () => ctx.onComplete(s),
-              style: IconButton.styleFrom(
-                backgroundColor: s.completed ? AppColors.primary : AppColors.surfaceTop,
-                foregroundColor: s.completed ? AppColors.onPrimary : AppColors.textSecondary,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-              ),
-              icon: const Icon(Icons.check_rounded, size: 22),
-            ),
-          ),
-        ]),
-      ),
-    ),
-      if (s.adjustReason != null)
-        GestureDetector(
-          key: ValueKey('adjusted-caption-${s.id}'),
-          behavior: HitTestBehavior.opaque,
-          onTap: () => _explainAdjustment(context, s),
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(follow ? 10 : 2, 0, 0, 3),
-            child: Text('Target updated · why?', style: AppType.bodyS.copyWith(fontSize: 11, color: AppColors.accent)),
+                ]),
+                Expanded(
+                  flex: 4,
+                  child: InkWell(
+                    key: ValueKey('prev-${s.id}'),
+                    onTap: prev == null || s.completed ? null : () => _copyPrev(ref),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      child: Text(
+                        prev == null ? '—' : '${prev!.weight < 0 ? formatKg(prev!.weight) : loadText(prev!.weight)} × ${prev!.reps}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppType.bodyS.copyWith(fontSize: warm ? 12 : 13, color: t.textSecondary, fontFeatures: AppType.tabular),
+                      ),
+                    ),
+                  ),
+                ),
+                cell(KeypadField.kg),
+                cell(KeypadField.reps),
+                SizedBox(
+                  width: 46,
+                  child: Center(
+                    child: effort == null
+                        ? Text('—', style: TextStyle(color: t.textTertiary))
+                        : _EffortBadge(
+                            key: ValueKey('effort-${s.id}'),
+                            setId: s.id,
+                            effort: effort,
+                            partials: s.partials,
+                            onTap: s.completed ? null : () => repo.updateSet(s.id, rpe: () => effort.next.rpe),
+                            // Long-press: "+ partials" (also in the SET menu).
+                            onLongPress: () => repo.setPartials(s.id, !s.partials),
+                          ),
+                  ),
+                ),
+                _CheckButton(done: done, warm: warm, onTap: () => ctx.onComplete(s)),
+              ]),
+            ]),
           ),
         ),
+        if (s.adjustReason != null)
+          GestureDetector(
+            key: ValueKey('adjusted-caption-${s.id}'),
+            behavior: HitTestBehavior.opaque,
+            onTap: () => _explainAdjustment(context, s),
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(follow ? 10 : 2, 0, 0, 3),
+              child: Text('Target updated · why?', style: AppType.bodyS.copyWith(fontSize: 11, color: t.mint)),
+            ),
+          ),
       ]),
     );
   }
 
   Future<void> _copyPrev(WidgetRef ref) => ctx.onCopyPrev(set, prev!);
+}
+
+/// The effort of a set as a badge (F / 1 / 2 / 3+), one color per level: failure red, one left orange, two left yellow, three or more grey.
+class _EffortBadge extends StatelessWidget {
+  const _EffortBadge({super.key, required this.setId, required this.effort, required this.partials, required this.onTap, required this.onLongPress});
+  final int setId;
+  final Effort effort;
+  final bool partials;
+  final VoidCallback? onTap;
+  final VoidCallback onLongPress;
+
+  static Color colorOf(Effort e) => switch (e) {
+        Effort.failure => AppColors.danger,
+        Effort.oneLeft => AppColors.streak,
+        Effort.twoLeft => AppColors.warning,
+        Effort.threePlus => AppColors.textSecondary,
+      };
+
+  @override
+  Widget build(BuildContext context) {
+    final c = colorOf(effort);
+    return Pressable(
+      onTap: onTap,
+      onLongPress: onLongPress,
+      haptic: true,
+      semanticLabel: 'Effort ${effort.label}${partials ? ' with partials' : ''}',
+      child: SizedBox(
+        width: 46,
+        height: 44,
+        child: Center(
+          child: AnimatedContainer(
+            duration: motion(context, Motion.fast),
+            width: 40,
+            height: 30,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(color: c.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(9)),
+            child: Text(partials ? '${effort.label}+P' : effort.label,
+                key: ValueKey('effort-label-$setId'),
+                maxLines: 1,
+                style: AppType.number.copyWith(fontSize: partials ? 11 : 15, fontWeight: FontWeight.w700, color: c)),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The set's check: an outlined circle that fills mint with a check popping in when the set is done.
+class _CheckButton extends StatelessWidget {
+  const _CheckButton({required this.done, required this.warm, required this.onTap});
+  final bool done;
+  final bool warm;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    final d = warm ? 26.0 : 32.0;
+    return Tooltip(
+      message: done ? 'Mark not done' : 'Complete set',
+      child: Pressable(
+        onTap: onTap,
+        haptic: !done,
+        child: SizedBox(
+          width: 48,
+          height: 44,
+          child: Center(
+            child: AnimatedContainer(
+              duration: motion(context, Motion.fast),
+              curve: Motion.enter,
+              width: d,
+              height: d,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: done ? t.mint : Colors.transparent,
+                border: Border.all(color: done ? t.mint : t.textTertiary, width: 2),
+              ),
+              child: AnimatedScale(
+                scale: done ? 1 : 0,
+                duration: motion(context, Motion.medium),
+                curve: Motion.pop,
+                child: Icon(Icons.check_rounded, size: d * 0.66, color: t.onMint),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// Deletes a set (swipe or the set menu) and offers Undo for 3 s. A typed value is committed first, so

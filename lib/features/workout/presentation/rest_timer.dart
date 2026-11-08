@@ -1,14 +1,13 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import '../../../core/ui/overlays.dart';
+import '../../../core/ui/ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app_providers.dart';
 import '../../../core/live_activity/live_activity_service.dart';
 import '../data/workout_activity_sync.dart';
-import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/common.dart';
 
 /// Which exercise and set follow the rest (the Live Activity's text).
@@ -160,19 +159,31 @@ class _WorkoutClockState extends ConsumerState<WorkoutClock> {
       }
     }
     final resting = remaining != null && remaining.inMilliseconds > 0;
+    final t = context.tokens;
     final text = resting ? 'REST ${formatClock(remaining)}' : formatClock(now.difference(widget.startedAt));
-    return InkWell(
+    // Resting: a mint pill with a circular ring that drains with the rest; otherwise the workout clock.
+    final total = (s.restTotalSeconds ?? 1).clamp(1, 3600);
+    final left = resting ? (remaining.inMilliseconds / (total * 1000)).clamp(0.0, 1.0) : 0.0;
+    return Pressable(
       key: const ValueKey('workout-clock'),
-      borderRadius: BorderRadius.circular(Radii.chip),
       onTap: resting ? () => showRestSheet(context) : null,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-        decoration: resting
-            ? BoxDecoration(color: AppColors.primary.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(Radii.chip))
-            : null,
-        child: Text(
-          text,
-          style: AppType.title.copyWith(fontSize: 18, color: resting ? AppColors.primary : AppColors.textPrimary, fontFeatures: AppType.tabular),
+      semanticLabel: resting ? 'Rest timer, ${formatClock(remaining)} left' : null,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 44),
+        child: Center(
+          widthFactor: 1,
+          child: AnimatedContainer(
+            duration: motion(context, Motion.fast),
+            padding: EdgeInsets.fromLTRB(resting ? 8 : 4, 5, resting ? 12 : 4, 5),
+            decoration: resting ? BoxDecoration(color: t.mint.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(Radii.pill)) : null,
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              if (resting) ...[SRing(value: left, size: 22, stroke: 3, color: t.mint, track: t.mint.withValues(alpha: 0.25), animate: false), const SizedBox(width: 8)],
+              Text(
+                text,
+                style: AppType.title.copyWith(fontSize: resting ? 16 : 18, color: resting ? t.mint : t.text, fontFeatures: AppType.tabular),
+              ),
+            ]),
+          ),
         ),
       ),
     );
@@ -228,51 +239,29 @@ class _RestSheetState extends ConsumerState<_RestSheet> {
     final remaining = endsAt.difference(ref.watch(clockProvider)());
     final total = (s.restTotalSeconds ?? 1).clamp(1, 3600);
     final progress = (1 - remaining.inMilliseconds / (total * 1000)).clamp(0.0, 1.0);
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
-        child: Row(
-          children: [
-            ProgressRing(
-              value: progress,
-              color: AppColors.accent,
-              size: 72,
-              stroke: 7,
-              child: Text(formatClock(remaining.isNegative ? Duration.zero : remaining), style: AppType.number.copyWith(fontSize: 18)),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-                _TimerButton(label: '−15', onTap: () => controller.adjust(-15)),
-                const SizedBox(width: 8),
-                _TimerButton(label: '+15', onTap: () => controller.adjust(15)),
-                const SizedBox(width: 8),
-                _TimerButton(label: 'Skip', filled: true, onTap: controller.skip),
-              ]),
-            ),
-          ],
-        ),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
+      child: Row(
+        children: [
+          SRing(
+            value: progress,
+            size: 76,
+            stroke: 7,
+            animate: false,
+            child: Text(formatClock(remaining.isNegative ? Duration.zero : remaining), style: AppType.number.copyWith(fontSize: 18)),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+              Expanded(child: SButton(label: '−15', compact: true, variant: SButtonVariant.secondary, haptic: false, onPressed: () => controller.adjust(-15))),
+              const SizedBox(width: 8),
+              Expanded(child: SButton(label: '+15', compact: true, variant: SButtonVariant.secondary, haptic: false, onPressed: () => controller.adjust(15))),
+              const SizedBox(width: 8),
+              Expanded(flex: 2, child: SButton(label: 'Skip', compact: true, onPressed: controller.skip)),
+            ]),
+          ),
+        ],
       ),
     );
-  }
-}
-
-class _TimerButton extends StatelessWidget {
-  const _TimerButton({required this.label, required this.onTap, this.filled = false});
-  final String label;
-  final VoidCallback onTap;
-  final bool filled;
-
-  @override
-  Widget build(BuildContext context) {
-    final style = ButtonStyle(
-      minimumSize: const WidgetStatePropertyAll(Size(56, 52)),
-      padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 12)),
-      shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
-    );
-    final child = Text(label, style: const TextStyle(fontFamily: AppType.display, fontWeight: FontWeight.w800, fontSize: 16));
-    return filled
-        ? FilledButton(onPressed: onTap, style: style, child: child)
-        : OutlinedButton(onPressed: onTap, style: style, child: child);
   }
 }

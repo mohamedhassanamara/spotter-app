@@ -50,9 +50,8 @@ void main() {
     expect(await active(), 1);
     await h.scrollToTop();
     await h.tap(find.text('Finish'));
-    if (find.text('Finish workout?').evaluate().isNotEmpty) {
-      await h.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Finish')));
-    }
+   await h.confirmFinish();
+    await h.confirmFinish();
     await h.waitForSummary(reason: 'summary');
     await h.settle(10);
     expect(await active(), 0);

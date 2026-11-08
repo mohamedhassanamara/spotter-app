@@ -66,9 +66,8 @@ void main() {
     debugPrint('STEP Finish: Congratulations, then the Rank screen plays (lifts first), a tap skips it');
     await h.scrollToTop();
     await h.tap(find.text('Finish'));
-    if (find.text('Finish workout?').evaluate().isNotEmpty) {
-      await h.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Finish')));
-    }
+   await h.confirmFinish();
+    await h.confirmFinish();
     await h.waitForSummary(reason: 'Congratulations is the first screen');
     await h.tap(find.byKey(const ValueKey('after-continue')));
     // The overall rank may have moved a division: the full-screen rank-up shows first, a tap moves on.
