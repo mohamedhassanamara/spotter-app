@@ -14,6 +14,7 @@ import '../../coach/domain/suggestion_engine.dart' show formatKg;
 import '../../export/data/export_service.dart';
 import '../../program/data/program_repository.dart';
 import '../../cardio/data/cardio_plan_repository.dart';
+import '../../watch/presentation/watch_settings_card.dart';
 import 'cardio_settings_card.dart';
 import 'leg_days_card.dart';
 import 'gym_equipment_card.dart';
@@ -110,6 +111,8 @@ class SettingsScreen extends ConsumerWidget {
           const SizedBox(height: 8),
           const LegDaysCard(),
           const GymEquipmentCard(),
+          const SectionHeader('Apple Watch'),
+          const WatchSettingsCard(),
           const SectionHeader('Body'),
           AppCard(
             padding: const EdgeInsets.symmetric(vertical: 4),

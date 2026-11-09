@@ -11,7 +11,7 @@ import 'features/cardio/presentation/cardio_guide_screen.dart';
 import 'features/cardio/presentation/cardio_prep_screen.dart';
 import 'features/cardio/presentation/cardio_result_screen.dart';
 import 'features/cardio/presentation/engine_rank_up_screen.dart';
-import 'features/cardio/presentation/cardio_watch_screen.dart';
+import 'features/cardio/presentation/cardio_follow_screen.dart';
 import 'features/cardio/presentation/cardio_screen.dart';
 import 'features/cardio/presentation/engine_screen.dart';
 import 'features/cardio/presentation/plan_screen.dart';
@@ -39,6 +39,7 @@ import 'features/ranks/presentation/progress_screen.dart';
 import 'features/settings/presentation/error_log_screen.dart';
 import 'features/settings/presentation/settings_screen.dart';
 import 'core/diagnostics/error_log.dart';
+import 'features/watch/presentation/watch_live_screen.dart';
 import 'features/workout/presentation/active_workout_screen.dart';
 import 'features/workout/presentation/routine_editor_screen.dart';
 import 'features/workout/presentation/after_workout_screens.dart';
@@ -57,6 +58,7 @@ abstract final class Routes {
   static const profile = '/profile';
   static const workout = '/workout';
   static const summary = '/summary';
+  static const watchLive = '/watch/live';
   static const streak = '/streak';
   static const rankSequence = '/rank-sequence';
   static const badgeGallery = '/settings/debug/badges';
@@ -79,7 +81,7 @@ abstract final class Routes {
   static const cardioGuide = '/cardio/guide';
   static const cardioEngine = '/cardio/engine';
   static const cardioPrep = '/cardio/prep';
-  static String cardioWatch(int id) => '/cardio/watch/$id';
+  static String cardioFollow(int id) => '/cardio/follow/$id';
   static const cardioRankUp = '/cardio/rank-up';
   static String cardioResult(int id) => '/cardio/result/$id';
   static String cardioDetails(int id) => '/cardio/details/$id';
@@ -120,7 +122,7 @@ GoRouter buildRouter(ValueListenable<bool> onboarded) {
               GoRoute(path: 'engine', builder: (_, _) => const InTabPage(child: EngineScreen())),
               GoRoute(path: 'details/:id', builder: (_, s) => InTabPage(child: CardioDetailsScreen(id: int.parse(s.pathParameters['id']!)))),
               GoRoute(path: 'prep', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const CardioPrepScreen()),
-              GoRoute(path: 'watch/:id', parentNavigatorKey: rootNavigatorKey, builder: (_, s) => CardioWatchScreen(id: int.parse(s.pathParameters['id']!))),
+              GoRoute(path: 'follow/:id', parentNavigatorKey: rootNavigatorKey, builder: (_, s) => CardioFollowScreen(id: int.parse(s.pathParameters['id']!))),
               GoRoute(
                 path: 'rank-up',
                 parentNavigatorKey: rootNavigatorKey,
@@ -138,6 +140,7 @@ GoRouter buildRouter(ValueListenable<bool> onboarded) {
         parentNavigatorKey: rootNavigatorKey,
         builder: (_, _) => const ActiveWorkoutScreen(),
       ),
+      GoRoute(path: Routes.watchLive, parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const WatchLiveScreen()),
       GoRoute(
         path: Routes.rankSequence,
         parentNavigatorKey: rootNavigatorKey,

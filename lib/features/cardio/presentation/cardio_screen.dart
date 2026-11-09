@@ -16,7 +16,9 @@ import '../data/cardio_providers.dart';
 import '../data/cardio_lift_providers.dart';
 import '../data/cardio_schedule_providers.dart';
 import '../data/cardio_zones.dart';
-import '../data/watch_session_actions.dart';
+import '../data/cardio_session_actions.dart';
+import '../../watch/data/watch_providers.dart';
+import '../../workout/presentation/workout_actions.dart' show showWatchRunningDialog;
 import '../domain/engine_rank.dart';
 import '../domain/plan_generator.dart';
 import '../domain/plan_models.dart';
@@ -178,7 +180,7 @@ class _TodayCard extends ConsumerWidget {
         Text(s.shortWhy, style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
         const SizedBox(height: 12),
         if (active != null)
-          SizedBox(width: double.infinity, child: FilledButton(key: const ValueKey('cardio-resume'), onPressed: () => context.push(Routes.cardioWatch(active.row.id)), child: const Text('Session on your Watch: open')))
+          SizedBox(width: double.infinity, child: FilledButton(key: const ValueKey('cardio-resume'), onPressed: () => context.push(Routes.cardioFollow(active.row.id)), child: const Text('Phone-only session: open')))
         else
         SizedBox(width: double.infinity, child: FilledButton(key: const ValueKey('cardio-start'), onPressed: () => startCardioSession(context, ref, ScheduledSession(session: view.scheduled!.session, date: now, nominal: view.scheduled!.nominal, moved: view.scheduled!.moved, reason: view.scheduled!.reason)), child: const Text('Start'))),
         if (!view.isLegDay) legCorrection(doingLegs: true),
@@ -189,6 +191,10 @@ class _TodayCard extends ConsumerWidget {
 
 /// Opens the prep screen (machine picker) for [s].
 void startCardioSession(BuildContext context, WidgetRef ref, ScheduledSession s) {
+  if (ref.read(watchWorkoutRunningProvider)) {
+    showWatchRunningDialog(context);
+    return;
+  }
   ref.read(cardioDraftProvider.notifier).set(s);
   context.push(Routes.cardioPrep);
 }

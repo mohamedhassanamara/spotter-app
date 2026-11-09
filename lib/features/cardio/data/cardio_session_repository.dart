@@ -75,7 +75,7 @@ class CardioSessionRepository {
     return CardioRecord(r, plannedSessionFromJson(j), intensity: Intensity.fromName(j['intensity'] as String?), rangeBias: (j['bias'] as num?)?.toDouble() ?? 0);
   }
 
-  Future<int> start({required PlannedSession planned, required DateTime at, String source = 'watch', String? planKey, Intensity? intensity, double rangeBias = 0}) {
+  Future<int> start({required PlannedSession planned, required DateTime at, String source = 'phone', String? planKey, Intensity? intensity, double rangeBias = 0}) {
     return _db.into(_db.cardioSessions).insert(CardioSessionsCompanion.insert(
           startedAt: at,
           type: planned.type.name,

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -6,8 +8,10 @@ import 'app_providers.dart';
 import 'core/diagnostics/error_log.dart';
 import 'core/theme/app_theme.dart';
 import 'core/widgets/keyboard_dismisser.dart';
-import 'features/cardio/data/watch_session_actions.dart';
+import 'features/cardio/data/cardio_session_actions.dart';
+import 'features/cardio/data/workoutkit_service.dart';
 import 'features/tutorials/presentation/exercise_demo.dart';
+import 'features/watch/data/watch_providers.dart';
 import 'features/workout/data/equipment_sync.dart';
 import 'features/workout/data/workout_activity_sync.dart';
 import 'features/workout/presentation/rest_timer.dart';
@@ -24,6 +28,7 @@ class _SpotterAppState extends ConsumerState<SpotterApp> {
   late final AppLifecycleListener _lifecycle;
   final _onboarded = ValueNotifier<bool>(false);
   GoRouter? _router;
+  StreamSubscription<Map<Object?, Object?>>? _inboxSub;
 
   @override
   void initState() {
@@ -50,8 +55,24 @@ class _SpotterAppState extends ConsumerState<SpotterApp> {
       if (a == null || b == null || a.encode() == b.encode()) return;
       _step(() => ref.read(equipmentSyncProvider).onGymChanged(b));
     });
+    // The Watch works from a snapshot of routines, equipment, suggestions (they change after every workout) and the plan: any change re-syncs it.
+    ref.listenManual(routinesProvider, (_, _) => ref.read(watchSyncProvider.notifier).schedule());
+    ref.listenManual(gymEquipmentProvider, (_, _) => ref.read(watchSyncProvider.notifier).schedule());
+    ref.listenManual(historyProvider, (_, _) => ref.read(watchSyncProvider.notifier).schedule());
+    // What the Watch finished is merged into normal records, then its after-workout flow is shown (unless a phone workout is open).
+    ref.listenManual(pendingAfterWorkoutProvider, (_, summary) {
+      if (summary == null || _router == null || ref.read(activeSessionProvider).value != null) return;
+      ref.read(lastSummaryProvider.notifier).set(summary);
+      ref.read(pendingAfterWorkoutProvider.notifier).set(null);
+      _router!.push(Routes.summary);
+    });
+    _inboxSub = ref.read(watchLinkProvider).events.listen((e) {
+      if (e['type'] == 'inbox') _step(() => ref.read(watchInboxProvider).drain());
+    });
     _lifecycle = AppLifecycleListener(onResume: () {
       ref.read(dayTickProvider.notifier).bump();
+      _step(() => ref.read(watchInboxProvider).drain());
+      ref.read(watchSyncProvider.notifier).schedule();
       _step(() => ref.read(restTimerProvider).resync());
       _refreshHealth();
     });
@@ -60,9 +81,11 @@ class _SpotterAppState extends ConsumerState<SpotterApp> {
       _step(() => ref.read(notificationServiceProvider).init());
       _step(_refreshHealth);
       _step(() => ref.read(rankLadderMigrationProvider.future));
-      // Every launch: sessions sent to the Watch on an earlier day are dropped, and what Spotter scheduled there that is stale
-      // (another day, finished, duplicate, unknown) or already recorded in Health is removed from the Workout app.
-      _step(() => ref.read(watchSessionActionsProvider).launchCleanup());
+      // Spotter no longer schedules workouts with WorkoutKit: remove, once, what earlier versions left in the Workout app.
+      _step(_removeWorkoutKitLeftovers);
+      _step(() => ref.read(cardioFollowActionsProvider).launchCleanup());
+      _step(() => ref.read(watchInboxProvider).drain());
+      ref.read(watchSyncProvider.notifier).schedule(delay: const Duration(seconds: 8));
     });
   }
 
@@ -75,6 +98,14 @@ class _SpotterAppState extends ConsumerState<SpotterApp> {
     }
   }
 
+  Future<void> _removeWorkoutKitLeftovers() async {
+    const flag = 'workoutkit_cleaned_v2';
+    final db = ref.read(databaseProvider);
+    if (await db.getSetting(flag) == 'true') return;
+    await WorkoutKitCleanup().removeAllScheduled();
+    await db.putSetting(flag, 'true');
+  }
+
   /// Pulls fresh Health data on launch and whenever the app comes back to the foreground.
   Future<void> _refreshHealth() async {
     final settings = await ref.read(settingsProvider.future);
@@ -84,6 +115,7 @@ class _SpotterAppState extends ConsumerState<SpotterApp> {
 
   @override
   void dispose() {
+    _inboxSub?.cancel();
     _lifecycle.dispose();
     _onboarded.dispose();
     _router?.dispose();

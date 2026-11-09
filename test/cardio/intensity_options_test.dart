@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:spotter/features/cardio/data/cardio_health_source.dart';
 import 'package:spotter/features/cardio/domain/adjustments.dart';
 import 'package:spotter/features/cardio/domain/intensity_options.dart';
 import 'package:spotter/features/cardio/domain/modality.dart';
@@ -7,9 +6,7 @@ import 'package:spotter/features/cardio/domain/personas.dart';
 import 'package:spotter/features/cardio/domain/plan_generator.dart';
 import 'package:spotter/features/cardio/domain/plan_models.dart';
 import 'package:spotter/features/cardio/domain/watch_workout.dart';
-import 'package:spotter/features/cardio/domain/workout_match.dart';
 import 'package:spotter/features/cardio/domain/questionnaire.dart';
-import 'package:spotter/features/cardio/domain/workoutkit_ledger.dart';
 import 'package:spotter/features/cardio/domain/zones.dart';
 import 'package:spotter/features/readiness/domain/readiness.dart';
 
@@ -152,7 +149,7 @@ void main() {
     });
   });
 
-  group('the workout on the Watch', () {
+  group('the steps on the Watch', () {
     final zones = HrZones.compute(restingHr: 60, maxHr: 190);
 
     test('warm-up, blocks with heart-rate ranges, cool-down; the right activity per machine', () {
@@ -175,79 +172,6 @@ void main() {
     test('steps that go by effort carry no alert', () {
       final sprint = _session(SessionType.sprints, [_wu, const StepBlock([SessionStep(StepKind.work, 10, 5, 'sprint', byEffort: true)], reps: 6), _cd]);
       expect(buildWatchWorkout(sprint, zones).blocks.single.steps.single.hrLow, isNull);
-    });
-  });
-
-  group('scheduled workouts: replace, remove, clean up', () {
-    ScheduledWorkout w(String id, String key, String day, {int? rec}) => ScheduledWorkout(planId: id, sessionKey: key, day: day, recordId: rec);
-
-    test('rescheduling the same session (another intensity) replaces the old one: never two', () {
-      final l = WorkoutKitLedger();
-      expect(l.replace(w('a', 'w1-d0', '2026-11-09')), isEmpty);
-      expect(l.replace(w('b', 'w1-d0', '2026-11-09')), ['a']);
-      expect(l.entries.map((e) => e.planId), ['b']);
-      expect(l.replace(w('c', 'w1-d2', '2026-11-09')), isEmpty);
-      expect(l.entries.length, 2);
-    });
-
-    test('finished, discarded or recorded: the session\'s workout is taken out', () {
-      final l = WorkoutKitLedger([w('a', 'k1', 'd'), w('b', 'k2', 'd')]);
-      expect(l.takeForSession('k1'), ['a']);
-      expect(l.takeForSession('k1'), isEmpty);
-      expect(l.entries.single.planId, 'b');
-    });
-
-    test('launch sweep: other days, finished sessions and duplicates are stale; today\'s open one stays', () {
-      final l = WorkoutKitLedger([
-        w('old', 'k0', '2026-11-08'),
-        w('done', 'k1', '2026-11-09'),
-        w('dup1', 'k2', '2026-11-09'),
-        w('dup2', 'k2', '2026-11-09'),
-        w('ok', 'k3', '2026-11-09'),
-      ]);
-      final stale = l.takeStale('2026-11-09', doneKeys: {'k1'});
-      expect(stale.toSet(), {'old', 'done', 'dup1'}, reason: 'the newer duplicate stays');
-      expect(l.entries.map((e) => e.planId).toSet(), {'dup2', 'ok'});
-    });
-
-    test('workouts on the Watch the ledger does not know are Spotter\'s leftovers; ones deleted by hand are forgotten', () {
-      final l = WorkoutKitLedger([w('a', 'k1', 'd'), w('b', 'k2', 'd')]);
-      expect(l.unknown(['a', 'zzz']), ['zzz']);
-      l.forget(['b']);
-      expect(l.entries.single.planId, 'a');
-    });
-
-    test('the ledger survives a round trip and bad data', () {
-      final l = WorkoutKitLedger([w('a', 'k1', '2026-11-09', rec: 7).withRecord(7, DateTime(2026, 11, 9, 7))]);
-      final back = WorkoutKitLedger.decode(l.encode());
-      expect(back.entries.single.recordId, 7);
-      expect(back.entries.single.startedAtMs, isNotNull);
-      expect(WorkoutKitLedger.decode('{nope').entries, isEmpty);
-    });
-  });
-
-  group('finding the Watch workout in Health', () {
-    final sent = DateTime(2026, 11, 9, 7);
-    CardioWorkout cw(String type, int startMin, int lenMin, {String id = 'x'}) =>
-        CardioWorkout(id: id, type: type, start: sent.add(Duration(minutes: startMin)), end: sent.add(Duration(minutes: startMin + lenMin)));
-    CardioWorkout? find(List<CardioWorkout> c, {CardioModality m = CardioModality.treadmill, int nowMin = 60}) =>
-        matchWatchWorkout(candidates: c, sentAt: sent, now: sent.add(Duration(minutes: nowMin)), modality: m, plannedSeconds: 1800);
-
-    test('the Watch workout starts after Spotter scheduled it: still found', () {
-      expect(find([cw('running', 15, 32)])?.id, 'x');
-    });
-    test('wrong activity type, too short, or from before it was sent: no match', () {
-      expect(find([cw('cycling', 15, 32)]), isNull);
-      expect(find([cw('running', 15, 5)]), isNull);
-      expect(find([cw('running', -90, 32)]), isNull);
-    });
-    test('an exact type beats "other"; nothing yet means null', () {
-      expect(find([cw('other', 10, 40, id: 'o'), cw('running', 12, 35, id: 'r')])?.id, 'r');
-      expect(find(const []), isNull);
-    });
-    test('stairs and cycling machines match their own types', () {
-      expect(find([cw('stairs', 5, 30)], m: CardioModality.stairMachine), isNotNull);
-      expect(find([cw('cycling', 5, 30)], m: CardioModality.bike), isNotNull);
     });
   });
 }

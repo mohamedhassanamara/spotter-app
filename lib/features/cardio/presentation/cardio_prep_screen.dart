@@ -10,15 +10,15 @@ import '../data/cardio_plan_repository.dart';
 import '../data/cardio_providers.dart';
 import '../data/cardio_schedule_providers.dart';
 import '../data/cardio_zones.dart';
-import '../data/watch_session_actions.dart';
+import '../data/cardio_session_actions.dart';
 import '../domain/conversion.dart';
 import '../domain/intensity_options.dart';
 import '../domain/modality.dart';
 import '../domain/plan_models.dart';
 import '../domain/session_text.dart';
 
-/// Before every session: pick the machine (the goal stays the same), choose one of three intensities, and send the workout to the Watch.
-/// Spotter schedules it with WorkoutKit; the person starts it in the Watch's Workout app.
+/// Before every session: pick the machine (the goal stays the same) and see the three intensities. The session itself starts on the Watch
+/// (synced from here); a phone-only follow-along (steps and a timer, no heart rate) is the fallback.
 class CardioPrepScreen extends ConsumerStatefulWidget {
   const CardioPrepScreen({super.key});
 
@@ -31,8 +31,7 @@ String _choiceKey(PlannedSession s) => 'cardio_intensity_${s.key}';
 class _CardioPrepScreenState extends ConsumerState<CardioPrepScreen> {
   CardioModality? _choice;
   Intensity? _kind;
-  var _sending = false;
-  String? _error;
+  var _starting = false;
 
   @override
   void initState() {
@@ -111,62 +110,57 @@ class _CardioPrepScreenState extends ConsumerState<CardioPrepScreen> {
                   ],
                   const SizedBox(height: 8),
                   const Text(
-                    'Spotter sends this workout to your Apple Watch: warm-up, steps with heart-rate range alerts, cool-down. You start it in the Workout app. The Watch runs the timers and haptics.',
+                    'Start it on your Apple Watch: open Spotter there, choose today\'s session and this intensity. The Watch coaches you in your heart-rate zones and your phone mirrors it live. Without the Watch, follow along on the phone: steps and a timer, no heart rate.',
                     key: ValueKey('prep-watch-note'),
                     style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
                   ),
                 ]),
               ),
-              if (_error != null)
-                Padding(padding: const EdgeInsets.only(top: 12), child: Text(_error!, key: const ValueKey('prep-error'), style: const TextStyle(color: AppColors.danger))),
             ]),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-            child: SButton(
-              key: const ValueKey('prep-send'),
-              label: 'Send to Watch · ${session.minutes} min',
-              icon: Icons.watch_rounded,
-              busy: _sending,
-              expand: true,
-              onPressed: _sending || zones == null ? null : () => _send(option, kind),
-            ),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              SButton(
+                key: const ValueKey('prep-watch'),
+                label: 'Start on your Watch',
+                icon: Icons.watch_rounded,
+                expand: true,
+                onPressed: () => _watchHelp(session, option),
+              ),
+              const SizedBox(height: 6),
+              SButton(
+                key: const ValueKey('prep-phone'),
+                label: 'Phone only: follow along · ${session.minutes} min',
+                variant: SButtonVariant.secondary,
+                expand: true,
+                compact: true,
+                busy: _starting,
+                onPressed: _starting || zones == null ? null : () => _followOnPhone(option, kind),
+              ),
+            ]),
           ),
         ]),
       ),
     );
   }
 
-  Future<void> _send(IntensityOption option, Intensity kind) async {
-    setState(() {
-      _sending = true;
-      _error = null;
-    });
-    final snap = await ref.read(cardioSnapshotProvider.future);
-    final settings = ref.read(currentCardioSettingsProvider);
-    final zones = zonesFor(snap, settings, option.session.modality);
+  Future<void> _watchHelp(PlannedSession session, IntensityOption option) => showAppDialog<void>(
+        context: context,
+        builder: (ctx) => AppDialog(
+          title: 'Start on your Watch',
+          message: 'On your Watch: open Spotter → Cardio → ${sessionTitle(session)}, choose ${option.label}, then Start.\n\nThe Watch records the workout and coaches you in your zones. Your phone shows it live (read only) and picks up the results when you finish.',
+          actions: [SButton(key: const ValueKey('prep-watch-ok'), label: 'Got it', compact: true, onPressed: () => Navigator.pop(ctx))],
+        ),
+      );
+
+  Future<void> _followOnPhone(IntensityOption option, Intensity kind) async {
+    setState(() => _starting = true);
     await ref.read(databaseProvider).putSetting(_choiceKey(ref.read(cardioDraftProvider)!.session), kind.name);
-    final out = await ref.read(watchSessionActionsProvider).send(option.session, option, zones);
-    if (!mounted) return;
-    if (out.result.ok && out.recordId != null) {
-      context.pushReplacement(Routes.cardioWatch(out.recordId!));
-      return;
-    }
-    setState(() {
-      _sending = false;
-      _error = _failure(out.result.status, out.result.message);
-    });
+    final id = await ref.read(cardioFollowActionsProvider).start(option.session, option);
+    if (mounted) context.pushReplacement(Routes.cardioFollow(id));
   }
 }
-
-/// A clear sentence for each way scheduling can fail.
-String _failure(String status, String? message) => switch (status) {
-      'denied' => 'Spotter is not allowed to schedule workouts. Allow it under Settings → Spotter (Health / Fitness access), then try again.',
-      'restricted' => 'Scheduling workouts is restricted on this iPhone (Screen Time or a profile), so Spotter cannot send the session to your Watch.',
-      'notDetermined' => 'Spotter needs your permission to schedule workouts on your Watch. Tap Send again and choose Allow.',
-      'unsupported' => 'Sending workouts to the Watch needs iOS 17 or later and a paired Apple Watch.',
-      _ => 'Could not send the workout to your Watch${message == null ? '' : ': $message'}. Check that your Watch is paired and try again.',
-    };
 
 /// The option cards: side by side on wide screens, stacked on a phone.
 class _OptionCards extends StatelessWidget {

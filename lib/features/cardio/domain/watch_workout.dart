@@ -24,7 +24,7 @@ class WatchBlock {
   final int reps;
 }
 
-/// The custom workout Spotter schedules with WorkoutKit: warm-up, blocks of work/recovery steps with heart-rate range alerts, cool-down.
+/// The steps of a session as the Watch app runs them: warm-up, blocks of work/recovery steps with heart-rate range alerts, cool-down.
 class WatchWorkout {
   const WatchWorkout({required this.name, required this.activity, required this.indoor, required this.warmup, required this.blocks, required this.cooldown});
   final String name;
@@ -39,28 +39,9 @@ class WatchWorkout {
   /// Every step in order, repeats unrolled (for the list and the follow-along).
   List<WatchStep> get flat => [?warmup, for (final b in blocks) for (var i = 0; i < b.reps; i++) ...b.steps, ?cooldown];
   int get seconds => flat.fold(0, (a, s) => a + s.seconds);
-
-  Map<String, Object?> toChannel(DateTime when) {
-    Map<String, Object?> step(WatchStep s) => {
-          'seconds': s.seconds.toDouble(),
-          'kind': s.kind == StepKind.recovery ? 'recovery' : 'work',
-          'label': s.label,
-          if (s.hrLow != null) 'hrLow': s.hrLow!.toDouble(),
-          if (s.hrHigh != null) 'hrHigh': s.hrHigh!.toDouble(),
-        };
-    return {
-      'name': name,
-      'activity': activity,
-      'indoor': indoor,
-      if (warmup != null) 'warmup': step(warmup!),
-      if (cooldown != null) 'cooldown': step(cooldown!),
-      'blocks': [for (final b in blocks) {'reps': b.reps, 'steps': [for (final s in b.steps) step(s)]}],
-      'date': when.millisecondsSinceEpoch.toDouble(),
-    };
-  }
 }
 
-/// WorkoutKit activity per machine (the closest supported type; the support table in `integration_test/workoutkit_support_test.dart`).
+/// Activity per machine (HealthKit activity types, by name).
 String watchActivityFor(CardioModality m) => switch (m) {
       CardioModality.outdoorRun || CardioModality.treadmill => 'running',
       CardioModality.bike => 'cycling',
