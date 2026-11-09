@@ -8,6 +8,8 @@
 
 /* Begin PBXBuildFile section */
 		AB5B1A26775912D3E748BAB2 /* WatchBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB5A1A26775912D3E748BAB2 /* WatchBridge.swift */; };
+		AB59C775EC57FA66A1ACE607 /* CardioController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB58C775EC57FA66A1ACE607 /* CardioController.swift */; };
+		AB591E456EF5D720E88DDAAB /* CardioViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB581E456EF5D720E88DDAAB /* CardioViews.swift */; };
 		AB59652ACB038B849B68B521 /* Disk.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB58652ACB038B849B68B521 /* Disk.swift */; };
 		AB59261A341CE1A8AB0748DC /* PhoneLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB58261A341CE1A8AB0748DC /* PhoneLink.swift */; };
 		AB596BC032680E8D5783697C /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB586BC032680E8D5783697C /* RootView.swift */; };
@@ -15,6 +17,8 @@
 		AB59F9898ACD91518DE08586 /* SpotterWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB58F9898ACD91518DE08586 /* SpotterWatchApp.swift */; };
 		AB59DEA905F9DCA723297D48 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB58DEA905F9DCA723297D48 /* Theme.swift */; };
 		AB59E3098B85F83BF54FC000 /* WorkoutController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB58E3098B85F83BF54FC000 /* WorkoutController.swift */; };
+		AB59FCD908DA8C61C8D65D17 /* CardioEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB58FCD908DA8C61C8D65D17 /* CardioEngine.swift */; };
+		AB598DAB44E933DA62A39008 /* CardioModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB588DAB44E933DA62A39008 /* CardioModels.swift */; };
 		AB5945B35B8B9B93690A45A2 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB5845B35B8B9B93690A45A2 /* Models.swift */; };
 		AB59556F4C41B38AFAE42565 /* StrengthSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB58556F4C41B38AFAE42565 /* StrengthSession.swift */; };
 		AB59AEBB5B469F68533720F5 /* SyncState.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB58AEBB5B469F68533720F5 /* SyncState.swift */; };
@@ -109,6 +113,8 @@
 
 /* Begin PBXFileReference section */
 		AB5A1A26775912D3E748BAB2 /* WatchBridge.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WatchBridge.swift; sourceTree = "<group>"; };
+		AB58C775EC57FA66A1ACE607 /* CardioController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CardioController.swift; sourceTree = "<group>"; };
+		AB581E456EF5D720E88DDAAB /* CardioViews.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CardioViews.swift; sourceTree = "<group>"; };
 		AB58652ACB038B849B68B521 /* Disk.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Disk.swift; sourceTree = "<group>"; };
 		AB58261A341CE1A8AB0748DC /* PhoneLink.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PhoneLink.swift; sourceTree = "<group>"; };
 		AB586BC032680E8D5783697C /* RootView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
@@ -116,6 +122,8 @@
 		AB58F9898ACD91518DE08586 /* SpotterWatchApp.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SpotterWatchApp.swift; sourceTree = "<group>"; };
 		AB58DEA905F9DCA723297D48 /* Theme.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		AB58E3098B85F83BF54FC000 /* WorkoutController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WorkoutController.swift; sourceTree = "<group>"; };
+		AB58FCD908DA8C61C8D65D17 /* CardioEngine.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CardioEngine.swift; sourceTree = "<group>"; };
+		AB588DAB44E933DA62A39008 /* CardioModels.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CardioModels.swift; sourceTree = "<group>"; };
 		AB5845B35B8B9B93690A45A2 /* Models.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
 		AB58556F4C41B38AFAE42565 /* StrengthSession.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = StrengthSession.swift; sourceTree = "<group>"; };
 		AB58AEBB5B469F68533720F5 /* SyncState.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SyncState.swift; sourceTree = "<group>"; };
@@ -262,6 +270,7 @@
 			children = (
 				AB5A1A26775912D3E748BAB2 /* WatchBridge.swift */,
 				AB5A1A26775912D3E748BAB2 /* WatchBridge.swift */,
+				AB5A1A26775912D3E748BAB2 /* WatchBridge.swift */,
 				97C146FA1CF9000F007C117D /* Main.storyboard */,
 				97C146FD1CF9000F007C117D /* Assets.xcassets */,
 				97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */,
@@ -299,6 +308,8 @@
 		AB5700000000000000000019 /* App */ = {
 			isa = PBXGroup;
 			children = (
+				AB58C775EC57FA66A1ACE607 /* CardioController.swift */,
+				AB581E456EF5D720E88DDAAB /* CardioViews.swift */,
 				AB58652ACB038B849B68B521 /* Disk.swift */,
 				AB58261A341CE1A8AB0748DC /* PhoneLink.swift */,
 				AB586BC032680E8D5783697C /* RootView.swift */,
@@ -313,6 +324,8 @@
 		AB570000000000000000001A /* Core */ = {
 			isa = PBXGroup;
 			children = (
+				AB58FCD908DA8C61C8D65D17 /* CardioEngine.swift */,
+				AB588DAB44E933DA62A39008 /* CardioModels.swift */,
 				AB5845B35B8B9B93690A45A2 /* Models.swift */,
 				AB58556F4C41B38AFAE42565 /* StrengthSession.swift */,
 				AB58AEBB5B469F68533720F5 /* SyncState.swift */,
@@ -546,6 +559,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				AB5B1A26775912D3E748BAB2 /* WatchBridge.swift in Sources */,
+				AB5B1A26775912D3E748BAB2 /* WatchBridge.swift in Sources */,
 				74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */,
 				1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */,
 				7884E8682EC3CC0700C636F2 /* SceneDelegate.swift in Sources */,
@@ -573,6 +587,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				AB59C775EC57FA66A1ACE607 /* CardioController.swift in Sources */,
+				AB591E456EF5D720E88DDAAB /* CardioViews.swift in Sources */,
 				AB59652ACB038B849B68B521 /* Disk.swift in Sources */,
 				AB59261A341CE1A8AB0748DC /* PhoneLink.swift in Sources */,
 				AB596BC032680E8D5783697C /* RootView.swift in Sources */,
@@ -580,6 +596,8 @@
 				AB59F9898ACD91518DE08586 /* SpotterWatchApp.swift in Sources */,
 				AB59DEA905F9DCA723297D48 /* Theme.swift in Sources */,
 				AB59E3098B85F83BF54FC000 /* WorkoutController.swift in Sources */,
+				AB59FCD908DA8C61C8D65D17 /* CardioEngine.swift in Sources */,
+				AB598DAB44E933DA62A39008 /* CardioModels.swift in Sources */,
 				AB5945B35B8B9B93690A45A2 /* Models.swift in Sources */,
 				AB59556F4C41B38AFAE42565 /* StrengthSession.swift in Sources */,
 				AB59AEBB5B469F68533720F5 /* SyncState.swift in Sources */,

@@ -64,3 +64,46 @@ public enum Wire {
     return s
   }
 }
+
+// MARK: - cardio
+
+extension Wire {
+  /// A finished cardio session for the phone: steps done, the variant, the rating, the heart rate (one sample every 5 s) and the Health workout.
+  public static func cardioResultJSON(_ s: CardioSession, endedAt: Date, elapsed: Int, hkWorkoutUuid: String?, rating: String?, hr: [(at: Date, bpm: Double)]) -> String {
+    var j: [String: Any] = [
+      "schema": watchSchema, "kind": "cardio", "uuid": s.uuid, "key": s.key, "modality": s.modality, "variant": s.variant,
+      "startedAt": ms(s.startedAt), "endedAt": ms(endedAt), "elapsed": elapsed, "skippedSteps": s.skippedSteps,
+      "hr": thin(hr).map { [ms($0.at), $0.bpm] },
+      "levels": s.levelMarks,
+    ]
+    if let hk = hkWorkoutUuid { j["hkWorkoutUuid"] = hk }
+    if let rating { j["rating"] = rating }
+    return encode(j)
+  }
+
+  public static func cardioDiscardedJSON(uuid: String) -> String { encode(["schema": watchSchema, "kind": "cardio", "uuid": uuid, "discarded": true]) }
+
+  /// "I skipped this session" on the Watch: the phone drops it from the week too.
+  public static func cardioSkipJSON(key: String) -> String { encode(["schema": watchSchema, "kind": "cardioSkip", "key": key]) }
+
+  /// One sample per 5 s at most.
+  static func thin(_ hr: [(at: Date, bpm: Double)]) -> [(at: Date, bpm: Double)] {
+    var out: [(at: Date, bpm: Double)] = []
+    for p in hr where out.last.map({ p.at.timeIntervalSince($0.at) >= 5 }) ?? true { out.append(p) }
+    return out
+  }
+
+  /// Live state of a cardio session for the phone's mirrored view.
+  public static func cardioLiveJSON(_ s: CardioSession, phase: String, active: Int, hr: Double?, seq: Int) -> String {
+    let p = s.position(active: active)
+    var step: [String: Any] = ["name": p.step.label, "kind": p.step.kind, "left": p.secondsLeft, "in": p.secondsIn, "total": p.step.seconds, "zone": p.step.zone, "index": p.index, "count": s.steps.count]
+    if let lo = p.step.low, let hi = p.step.high { step["low"] = lo; step["high"] = hi }
+    if let n = p.next { step["next"] = n.label }
+    var j: [String: Any] = [
+      "schema": watchSchema, "kind": "cardio", "uuid": s.uuid, "seq": seq, "phase": phase, "title": s.title, "startedAt": ms(s.startedAt),
+      "elapsed": active, "total": s.totalSeconds, "cardio": step,
+    ]
+    if let hr { j["hr"] = hr }
+    return encode(j)
+  }
+}

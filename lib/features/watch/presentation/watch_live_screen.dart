@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -87,7 +88,22 @@ class _WatchLiveScreenState extends ConsumerState<WatchLiveScreen> {
               padding: const EdgeInsets.only(top: 10),
               child: Text(s.phase == 'discarded' ? 'The workout was discarded on the Watch.' : 'Saved on the Watch. Your results arrive here in a moment.', key: const ValueKey('watch-live-over'), style: const TextStyle(color: AppColors.textSecondary)),
             ),
-          if (s.live && s.exerciseName.isNotEmpty) ...[
+          if (s.live && s.step != null) ...[
+            const SectionHeader('Now'),
+            AppCard(
+              key: const ValueKey('watch-live-cardio'),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(s.step!.name, key: const ValueKey('watch-live-step'), style: AppType.titleL),
+                const SizedBox(height: 4),
+                Text(_clock(math.max(0, s.step!.left - now.difference(s.receivedAt).inSeconds * (s.phase == 'running' ? 1 : 0))), key: const ValueKey('watch-live-left'), style: AppType.number.copyWith(fontSize: 40)),
+                const SizedBox(height: 6),
+                SProgressBar(value: s.step!.total == 0 ? 0 : 1 - (s.step!.left / s.step!.total).clamp(0.0, 1.0), color: AppColors.zone(s.step!.zone.clamp(1, 5))),
+                const SizedBox(height: 8),
+                Text(s.step!.low == null ? 'By effort' : 'Target ${s.step!.low}–${s.step!.high} bpm', key: const ValueKey('watch-live-target'), style: const TextStyle(color: AppColors.textSecondary)),
+                if (s.step!.next != null) Text('Next: ${s.step!.next}', style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
+              ]),
+            ),
+          ] else if (s.live && s.exerciseName.isNotEmpty) ...[
             const SectionHeader('Now'),
             AppCard(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

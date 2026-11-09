@@ -9,10 +9,11 @@ struct SpotterWatchApp: App {
   @WKApplicationDelegateAdaptor(WatchAppDelegate.self) private var delegate
   @StateObject private var workout = WorkoutController.shared
   @StateObject private var link = PhoneLink.shared
+  @StateObject private var cardio = CardioController.shared
 
   var body: some Scene {
     WindowGroup {
-      RootView().environmentObject(workout).environmentObject(link)
+      RootView().environmentObject(workout).environmentObject(link).environmentObject(cardio)
     }
   }
 }
@@ -21,6 +22,9 @@ struct SpotterWatchApp: App {
 final class WatchAppDelegate: NSObject, WKApplicationDelegate {
   func applicationDidFinishLaunching() {
     PhoneLink.shared.activate()
-    Task { @MainActor in await WorkoutController.shared.recoverIfNeeded() }
+    Task { @MainActor in
+      await CardioController.shared.recoverIfNeeded()
+      await WorkoutController.shared.recoverIfNeeded()
+    }
   }
 }

@@ -2,10 +2,19 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app_providers.dart';
-import '../../../core/providers.dart';
+import '../../cardio/data/cardio_lift_providers.dart';
+import '../../cardio/data/cardio_plan_repository.dart';
+import '../../cardio/data/cardio_providers.dart';
+import '../../cardio/data/cardio_schedule_providers.dart';
+import '../../cardio/domain/conversion.dart';
+import '../../cardio/domain/intensity_options.dart';
+import '../../cardio/domain/schedule.dart';
+import '../../../core/domain/dates.dart';
+import '../domain/watch_cardio.dart';
 import '../../workout/data/finish_service.dart';
 import '../domain/watch_mirror.dart';
 import '../domain/watch_schema.dart';
+import 'watch_cardio_merge.dart';
 import 'watch_link.dart';
 import 'watch_merge.dart';
 import 'watch_snapshot_builder.dart';
@@ -109,8 +118,43 @@ class WatchSyncController extends Notifier<SyncRecord> {
 
 final watchSyncProvider = NotifierProvider<WatchSyncController, SyncRecord>(WatchSyncController.new);
 
-/// The cardio part of the snapshot (this week's sessions with their three variants). Filled in with the Watch cardio phase; null until then.
-Future<Map<String, Object?>?> buildCardioSnapshot(Ref ref) async => null;
+/// The cardio part of the snapshot: this week with its sessions, their statuses and the three intensity variants of each. Null without a plan.
+Future<Map<String, Object?>?> buildCardioSnapshot(Ref ref) async {
+  final plan = ref.read(cardioPlanProvider);
+  final spec = ref.read(cardioPlanSpecProvider).value;
+  if (plan == null || spec == null) return null;
+  final snap = await ref.read(cardioSnapshotProvider.future);
+  final settings = ref.read(currentCardioSettingsProvider);
+  final today = dateOnly(ref.read(clockProvider)());
+  final scheduled = ref.read(scheduledSessionsProvider);
+  final q = spec.questionnaire;
+  final r = ref.read(todayReadinessProvider);
+  final calibrated = r != null && !r.calibrating;
+  IntensityOptions optionsFor(ScheduledSession s) {
+    // A session that can be done today gets today's readiness and recovery; a later one is planned fresh (Planned and Push harder).
+    if (!s.date.isAfter(today)) {
+      final o = ref.read(intensityOptionsProvider(s));
+      if (o != null) return o;
+    }
+    return buildIntensityOptions(s.session, const IntensityContext());
+  }
+
+  return cardioSnapshotJson(
+    plan: plan,
+    scheduled: scheduled,
+    today: today,
+    goal: q.raceGoal != null ? 'Goal: ${q.raceGoal!.label}' : 'Goal: ${q.healthGoals.map((g) => g.label.toLowerCase()).join(', ')}',
+    optionsFor: optionsFor,
+    runZones: snap.zones(),
+    bikeZones: snap.zones(bike: true, bikeOffset: settings.bikeOffsetBpm),
+    machines: modalityOptions(q),
+    restingHr: snap.restingHr,
+    maxHr: snap.maxHr.bpm,
+    readinessBand: calibrated ? r.band.name : null,
+    readinessScore: calibrated ? r.score : null,
+    readinessAt: calibrated ? ref.read(clockProvider)() : null,
+  );
+}
 
 /// The workout running on the Watch, mirrored (read only).
 class MirrorController extends Notifier<MirrorView> {
@@ -171,7 +215,17 @@ class WatchInbox {
       for (final item in items) {
         try {
           final discarded = WatchStrengthResult.discardedUuid(item.json);
-          if (discarded != null) {
+          final cardioDiscard = WatchCardioResult.discardedUuid(item.json);
+          final skipped = WatchCardioResult.skippedKey(item.json);
+          final cardio = WatchCardioResult.parse(item.json);
+          if (skipped != null) {
+            await _ref.read(watchCardioMergeProvider).skip(skipped);
+          } else if (cardioDiscard != null) {
+            await _ref.read(watchCardioMergeProvider).discard(cardioDiscard);
+          } else if (cardio != null) {
+            final (id, isNew) = await _ref.read(watchCardioMergeProvider).merge(cardio);
+            if (isNew) _ref.read(pendingCardioAfterProvider.notifier).set(id);
+          } else if (discarded != null) {
             await _ref.read(watchMergeProvider).discard(discarded);
           } else {
             final r = WatchStrengthResult.parse(item.json);

@@ -47,10 +47,12 @@ void main() {
     await h.tap(find.byKey(const ValueKey('q-dizzy')));
     expect(find.byKey(const ValueKey('q-clearance')), findsNothing);
     await next(h);
-    // 4 schedule
-    await h.tap(find.byKey(const ValueKey('q-sessions-plus')));
-    await h.tap(find.byKey(const ValueKey('q-sessions-minus')));
-    expect((tester.widget(find.byKey(const ValueKey('q-sessions-value'))) as Text).data, '3');
+    // 4 schedule: the days are the sessions (no separate number)
+    expect(tester.widget<SButton>(find.byKey(const ValueKey('q-next'))).onPressed, isNull, reason: 'pick at least two days');
+    await h.tap(find.byKey(const ValueKey('q-day-1')));
+    await h.tap(find.byKey(const ValueKey('q-day-3')));
+    await h.tap(find.byKey(const ValueKey('q-day-5')));
+    expect((tester.widget(find.byKey(const ValueKey('q-sessions-value'))) as Text).data, '3 sessions a week');
     await next(h);
     // 5 equipment: only a bike → a distance goal cannot be coached
     await h.tap(find.byKey(const ValueKey('q-eq-outdoorRun')));

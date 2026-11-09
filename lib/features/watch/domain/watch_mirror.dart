@@ -19,6 +19,14 @@ class MirrorRest {
   final int total;
 }
 
+class MirrorStep {
+  const MirrorStep({required this.name, required this.left, required this.total, required this.zone, this.low, this.high, this.next, this.index = 0, this.count = 0});
+  final String name;
+  final int left, total, zone, index, count;
+  final int? low, high;
+  final String? next;
+}
+
 class MirrorState {
   const MirrorState({
     required this.uuid,
@@ -37,8 +45,14 @@ class MirrorState {
     this.rest,
     this.sets = const [],
     required this.receivedAt,
+    this.step,
+    this.total = 0,
   });
   final String uuid;
+
+  /// Cardio: the current step (name, seconds left, bpm range, zone) and the session's total seconds.
+  final MirrorStep? step;
+  final int total;
 
   /// strength | cardio
   final String kind;
@@ -90,11 +104,25 @@ class MirrorState {
               MirrorSet(exercise: (s['ex'] as num?)?.toInt() ?? 0, warmup: s['warmup'] == true, weight: (s['w'] as num).toDouble(), reps: (s['r'] as num).toInt(), effort: (s['effort'] as num?)?.toInt()),
         ],
         receivedAt: now,
+        total: (j['total'] as num?)?.toInt() ?? 0,
+        step: j['cardio'] is Map ? _step(j['cardio'] as Map<Object?, Object?>) : null,
       );
     } catch (_) {
       return null;
     }
   }
+
+  static MirrorStep _step(Map<Object?, Object?> c) => MirrorStep(
+        name: c['name'] as String? ?? '',
+        left: (c['left'] as num?)?.toInt() ?? 0,
+        total: (c['total'] as num?)?.toInt() ?? 0,
+        zone: (c['zone'] as num?)?.toInt() ?? 1,
+        low: (c['low'] as num?)?.toInt(),
+        high: (c['high'] as num?)?.toInt(),
+        next: c['next'] as String?,
+        index: (c['index'] as num?)?.toInt() ?? 0,
+        count: (c['count'] as num?)?.toInt() ?? 0,
+      );
 
   static MirrorState? parseJson(String json, DateTime now) {
     try {

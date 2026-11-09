@@ -122,6 +122,8 @@ final class WorkoutController: NSObject, ObservableObject {
 
   func recoverIfNeeded() async {
     guard stage == .idle else { return }
+    // A cardio session in progress is the cardio controller's to recover.
+    if Disk.read(Disk.activeCardio) != nil { return }
     let saved = Disk.load(StrengthSession.self, Disk.active)
     let recovered = try? await store.recoverActiveWorkoutSession()
     switch (saved, recovered) {

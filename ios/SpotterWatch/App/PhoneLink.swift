@@ -45,6 +45,33 @@ final class PhoneLink: NSObject, ObservableObject, WCSessionDelegate {
     return s.nextRoutine
   }
 
+  // MARK: cardio
+
+  private var cardioLocal: CardioLocalState = Disk.load(CardioLocalState.self, Disk.cardioLocal) ?? CardioLocalState()
+
+  /// The cardio week, with what was done or skipped here shown at once (until a snapshot made after it arrives).
+  var cardio: CardioSnapshot? {
+    guard var c = snapshot?.cardio else { return nil }
+    let gen = snapshot?.generatedDate ?? .distantPast
+    for e in cardioLocal.entries where e.at > gen {
+      if let i = c.days.firstIndex(where: { $0.session?.key == e.key }) { c.days[i].status = e.status }
+    }
+    return c
+  }
+
+  /// The Watch did (or skipped) a session: the plan shows it now, and the phone is told.
+  func markCardio(key: String, status: String, now: Date = Date()) {
+    cardioLocal.entries.removeAll { $0.key == key }
+    cardioLocal.entries.append(.init(key: key, status: status, at: now))
+    Disk.save(cardioLocal, Disk.cardioLocal)
+    objectWillChange.send()
+  }
+
+  func skipCardio(key: String) {
+    markCardio(key: key, status: "skipped")
+    send(id: "skip-\(key)-\(Int(Date().timeIntervalSince1970))", json: Wire.cardioSkipJSON(key: key))
+  }
+
   var routines: [RoutineSpec] { (snapshot?.strength.routines ?? []).sorted { $0.order < $1.order } }
 
   private func adopt(_ data: Data) {

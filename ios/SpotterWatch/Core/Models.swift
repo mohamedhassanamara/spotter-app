@@ -2,7 +2,7 @@ import Foundation
 
 /// The snapshot the phone sends (schema in docs/WATCH_SCHEMA.md). Decoding is forgiving: unknown keys are ignored, missing optional keys
 /// have defaults, and a snapshot with a newer `schema` than this build knows is refused by `Snapshot.decode` (the old one stays in use).
-public let watchSchema = 1
+public let watchSchema = 2
 
 public struct WatchSettings: Codable, Equatable {
   public var units: String
@@ -141,9 +141,4 @@ public struct Snapshot: Codable, Equatable {
 
   /// The routine to offer first: the phone's pointer, which the Watch advances itself after each workout.
   public var nextRoutine: RoutineSpec? { routine(id: strength.nextRoutineId) ?? strength.routines.first }
-}
-
-/// Placeholder for the cardio part of the snapshot (the cardio phase fills it in).
-public struct CardioSnapshot: Codable, Equatable {
-  public init() {}
 }

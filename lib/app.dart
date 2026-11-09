@@ -8,7 +8,9 @@ import 'app_providers.dart';
 import 'core/diagnostics/error_log.dart';
 import 'core/theme/app_theme.dart';
 import 'core/widgets/keyboard_dismisser.dart';
+import 'features/cardio/data/cardio_lift_providers.dart';
 import 'features/cardio/data/cardio_plan_repository.dart';
+import 'features/watch/data/watch_cardio_merge.dart';
 import 'features/cardio/data/cardio_session_actions.dart';
 import 'features/cardio/data/health_access.dart';
 import 'features/health_import/data/health_import_service.dart';
@@ -63,6 +65,13 @@ class _SpotterAppState extends ConsumerState<SpotterApp> {
     ref.listenManual(gymEquipmentProvider, (_, _) => ref.read(watchSyncProvider.notifier).schedule());
     ref.listenManual(historyProvider, (_, _) => ref.read(watchSyncProvider.notifier).schedule());
     // What the Watch finished is merged into normal records, then its after-workout flow is shown (unless a phone workout is open).
+    ref.listenManual(scheduledSessionsProvider, (_, _) => ref.read(watchSyncProvider.notifier).schedule());
+    ref.listenManual(cardioPlanSpecProvider, (_, _) => ref.read(watchSyncProvider.notifier).schedule());
+    ref.listenManual(pendingCardioAfterProvider, (_, id) {
+      if (id == null || _router == null) return;
+      ref.read(pendingCardioAfterProvider.notifier).set(null);
+      _router!.push(Routes.cardioResult(id));
+    });
     ref.listenManual(pendingAfterWorkoutProvider, (_, summary) {
       if (summary == null || _router == null || ref.read(activeSessionProvider).value != null) return;
       ref.read(lastSummaryProvider.notifier).set(summary);

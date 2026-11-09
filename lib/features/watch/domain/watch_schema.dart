@@ -2,7 +2,7 @@ import 'dart:convert';
 
 /// The wire format between the iPhone and the Watch app. Documented in docs/WATCH_SCHEMA.md; the Swift side is `ios/SpotterWatch/Core/Wire.swift`.
 /// Every payload carries `schema`. A reader accepts [kWatchSchema] and older versions (migrating), and ignores what it does not know.
-const int kWatchSchema = 1;
+const int kWatchSchema = 2;
 
 /// A set the Watch logged. [effort] is reps in reserve: 0 = to failure, 1, 2, 3 (3 means "3 or more"); null = not rated.
 class WatchSet {
@@ -125,6 +125,94 @@ class WatchStrengthResult {
     try {
       final j = jsonDecode(json);
       if (j is Map && j['kind'] == 'strength' && j['discarded'] == true && j['uuid'] is String) return j['uuid'] as String;
+    } catch (_) {}
+    return null;
+  }
+}
+
+
+/// A finished cardio session from the Watch (schema 2): what the phone needs to run its own results and adaptation pipeline without polling Health.
+class WatchCardioResult {
+  const WatchCardioResult({
+    required this.uuid,
+    required this.key,
+    required this.modality,
+    required this.variant,
+    required this.startedAt,
+    required this.endedAt,
+    required this.elapsedSeconds,
+    this.hkWorkoutUuid,
+    this.rating,
+    this.hr = const [],
+    this.levelMarks = const [],
+    this.skippedSteps = 0,
+  });
+  final String uuid;
+
+  /// The planned session's key ("w3-d2").
+  final String key;
+  final String modality;
+
+  /// planned | optimized | push
+  final String variant;
+  final DateTime startedAt, endedAt;
+  final int elapsedSeconds;
+  final String? hkWorkoutUuid;
+
+  /// easy | justRight | hard | couldntFinish, as the Watch's emoji rating.
+  final String? rating;
+
+  /// Heart-rate samples (time, bpm), thinned to one every 5 s.
+  final List<({DateTime at, double bpm})> hr;
+  final List<({int atSec, double level})> levelMarks;
+  final int skippedSteps;
+
+  static WatchCardioResult? parse(String json) {
+    try {
+      final j = jsonDecode(json);
+      if (j is! Map || j['kind'] != 'cardio' || j['discarded'] == true) return null;
+      if (((j['schema'] as num?)?.toInt() ?? 0) > kWatchSchema) return null;
+      final uuid = j['uuid'], key = j['key'], start = j['startedAt'], end = j['endedAt'];
+      if (uuid is! String || key is! String || start is! num || end is! num) return null;
+      return WatchCardioResult(
+        uuid: uuid,
+        key: key,
+        modality: j['modality'] as String? ?? 'treadmill',
+        variant: j['variant'] as String? ?? 'planned',
+        startedAt: DateTime.fromMillisecondsSinceEpoch(start.toInt()),
+        endedAt: DateTime.fromMillisecondsSinceEpoch(end.toInt()),
+        elapsedSeconds: (j['elapsed'] as num?)?.toInt() ?? ((end - start) / 1000).round(),
+        hkWorkoutUuid: j['hkWorkoutUuid'] as String?,
+        rating: j['rating'] as String?,
+        hr: [
+          for (final p in (j['hr'] as List? ?? const []))
+            if (p is List && p.length >= 2 && p[0] is num && p[1] is num) (at: DateTime.fromMillisecondsSinceEpoch((p[0] as num).toInt()), bpm: (p[1] as num).toDouble()),
+        ],
+        levelMarks: [
+          for (final m in (j['levels'] as List? ?? const []))
+            if (m is List && m.length >= 2 && m[0] is num && m[1] is num) (atSec: (m[0] as num).toInt(), level: (m[1] as num).toDouble()),
+        ],
+        skippedSteps: (j['skippedSteps'] as num?)?.toInt() ?? 0,
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// "kind: cardioSkip": the person skipped a session on the Watch.
+  static String? skippedKey(String json) {
+    try {
+      final j = jsonDecode(json);
+      if (j is Map && j['kind'] == 'cardioSkip' && j['key'] is String) return j['key'] as String;
+    } catch (_) {}
+    return null;
+  }
+
+  /// The Watch discarded a cardio workout.
+  static String? discardedUuid(String json) {
+    try {
+      final j = jsonDecode(json);
+      if (j is Map && j['kind'] == 'cardio' && j['discarded'] == true && j['uuid'] is String) return j['uuid'] as String;
     } catch (_) {}
     return null;
   }

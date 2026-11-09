@@ -30,6 +30,9 @@ enum Disk {
   static let active = "active-session.json"
   static let outbox = "outbox.json"
   static let localNext = "local-next.json"
+  static let activeCardio = "active-cardio.json"
+  static let pendingCardio = "pending-cardio-result.json"
+  static let cardioLocal = "cardio-local.json"
 }
 
 /// A finished workout waiting to be delivered to the phone (re-sent at launch until the phone has it; it merges idempotently).
@@ -43,4 +46,17 @@ struct OutboxItem: Codable, Equatable {
 struct LocalNext: Codable, Equatable {
   var routineId: Int
   var at: Date
+}
+
+/// What the Watch did to the plan before the phone has heard of it ("done" or "skipped"), shown until a newer snapshot arrives.
+struct CardioLocalState: Codable, Equatable {
+  struct Entry: Codable, Equatable { var key: String; var status: String; var at: Date }
+  var entries: [Entry] = []
+}
+
+/// A finished cardio workout waiting for its rating (so a crash at the rating screen still sends the session).
+struct PendingCardio: Codable, Equatable {
+  var uuid: String
+  var key: String
+  var json: String
 }

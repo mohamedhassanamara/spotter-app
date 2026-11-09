@@ -6,11 +6,16 @@ import WatchCore
 struct RootView: View {
   @EnvironmentObject var workout: WorkoutController
   @EnvironmentObject var link: PhoneLink
+  @EnvironmentObject var cardio: CardioController
   @AppStorage("seenIntro") private var seenIntro = false
 
   var body: some View {
     Group {
-      if workout.stage == .summary, let sum = workout.summary {
+      if cardio.stage == .rating || cardio.stage == .summary {
+        CardioEndView()
+      } else if cardio.session != nil, cardio.stage != .idle {
+        CardioSessionView()
+      } else if workout.stage == .summary, let sum = workout.summary {
         SummaryView(summary: sum)
       } else if workout.session != nil, workout.stage != .idle {
         SessionView()
@@ -66,6 +71,15 @@ struct HomeView: View {
           } else {
             Text("No routines yet. Open Spotter on your iPhone to sync them.").font(.footnote).foregroundStyle(Theme.secondary).listRowBackground(Color.clear)
           }
+        }
+        Section {
+          NavigationLink(destination: CardioHomeView()) {
+            VStack(alignment: .leading, spacing: 2) {
+              Text("Cardio").font(.system(.headline, design: .rounded))
+              if let c = link.cardio { Text("Today \(c.plan.weekDone)/\(c.plan.weekPlanned) · week \(c.plan.week) of \(c.plan.weeks)").font(.caption2).foregroundStyle(Theme.secondary) } else { Text("Plan from your iPhone").font(.caption2).foregroundStyle(Theme.secondary) }
+            }
+          }
+          .accessibilityIdentifier("cardio-home")
         }
         let others = link.routines.filter { $0.id != link.nextRoutine?.id }
         if !others.isEmpty {
