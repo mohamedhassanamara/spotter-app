@@ -80,11 +80,14 @@ Future<T?> showAppDialog<T>({required BuildContext context, required WidgetBuild
 
 /// A dialog: title, message, and actions as buttons (the last one is the primary action).
 class AppDialog extends StatelessWidget {
-  const AppDialog({super.key, required this.title, this.message, this.content, required this.actions});
+  const AppDialog({super.key, required this.title, this.message, this.content, required this.actions, this.stacked = false});
   final String title;
   final String? message;
   final Widget? content;
   final List<Widget> actions;
+
+  /// The actions are full-width buttons one above the other (long labels never truncate), in the order given.
+  final bool stacked;
 
   /// Cancel + a confirm action.
   static Widget cancelAction(BuildContext context, {String label = 'Cancel'}) =>
@@ -105,12 +108,18 @@ class AppDialog extends StatelessWidget {
           if (message != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(message!, style: AppType.body.copyWith(color: t.textSecondary))),
           if (content != null) Padding(padding: const EdgeInsets.only(top: 12), child: content),
           const SizedBox(height: 20),
-          Row(children: [
+          if (stacked)
             for (var i = 0; i < actions.length; i++) ...[
-              if (i > 0) const SizedBox(width: 10),
-              Expanded(child: actions[i]),
-            ],
-          ]),
+              if (i > 0) const SizedBox(height: 10),
+              actions[i],
+            ]
+          else
+            Row(children: [
+              for (var i = 0; i < actions.length; i++) ...[
+                if (i > 0) const SizedBox(width: 10),
+                Expanded(child: actions[i]),
+              ],
+            ]),
         ]),
       ),
     );

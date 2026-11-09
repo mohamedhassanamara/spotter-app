@@ -20,6 +20,7 @@ class SButton extends StatelessWidget {
     this.busy = false,
     this.compact = false,
     this.haptic = true,
+    this.background,
   });
 
   final String label;
@@ -31,6 +32,9 @@ class SButton extends StatelessWidget {
   final bool busy;
   final bool compact;
   final bool haptic;
+
+  /// Overrides the variant's fill (a button on a raised surface, where the secondary fill would vanish).
+  final Color? background;
 
   @override
   Widget build(BuildContext context) {
@@ -66,7 +70,7 @@ class SButton extends StatelessWidget {
             padding: EdgeInsets.symmetric(horizontal: compact ? 16 : 20),
             alignment: expand ? Alignment.center : null,
             width: expand ? double.infinity : null,
-            decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(compact ? Radii.control : Radii.button)),
+            decoration: BoxDecoration(color: background ?? bg, borderRadius: BorderRadius.circular(compact ? Radii.control : Radii.button)),
             child: expand ? content : Center(widthFactor: 1, child: content),
           ),
         ),

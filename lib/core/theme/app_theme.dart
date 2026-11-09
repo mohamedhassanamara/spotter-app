@@ -48,6 +48,12 @@ abstract final class AppColors {
   static const zones = [Color(0xFF9AA0A6), Color(0xFF7EF29A), Color(0xFFFFC145), Color(0xFFFF8A3D), Color(0xFFFF5D6C)];
   static Color zone(int z) => zones[(z - 1).clamp(0, 4)];
 
+  /// The zone gauge's segments (Z1 -> Z5): slate, green, yellow, orange, red. Z2 is green, not mint, so the mint outline of the target stays visible.
+  static const gaugeZones = [textSecondary, green, yellow, streak, red];
+
+  /// "Speed up": a cool tone that is neither mint nor blue (the old blue is gone).
+  static const cool = volumeLow;
+
   /// Unranked muscles: a dark slate, clearly darker than any tier color.
   static const unranked = Color(0xFF3A4255);
 

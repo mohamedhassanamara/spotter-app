@@ -94,7 +94,8 @@ void main() {
     expect((tester.widget(find.byKey(const ValueKey('live-step-name'))) as Text).data, 'Warm up');
     expect((tester.widget(find.byKey(const ValueKey('live-step-timer'))) as Text).data, '05:00');
     // No heart rate yet: the screen says so and goes by feel and the timer.
-    expect((tester.widget(find.byKey(const ValueKey('live-hr'))) as Text).data, '--');
+    expect(find.byKey(const ValueKey('live-hr-compact')), findsOneWidget, reason: 'no heart rate: one quiet line instead of an empty hero');
+    expect(find.byKey(const ValueKey('live-hr')), findsNothing);
     expect((tester.widget(find.byKey(const ValueKey('live-guidance'))) as Text).data, 'Go by feel and the timer');
     expect(liveHr.startedFrom, isNotNull, reason: 'the live heart-rate stream started with the session');
     await h.shot('cardio-session-warmup');
@@ -111,7 +112,7 @@ void main() {
     expect(find.byKey(const ValueKey('live-progress')), findsOneWidget);
     expect(cues.any((c) => c.kind == CueKind.stepStart), isTrue, reason: 'a cue at the step change');
     expect((tester.widget(find.byKey(const ValueKey('live-target'))) as Text).data, contains('bpm'));
-    expect(find.byKey(const ValueKey('live-hr')), findsOneWidget);
+    expect(find.byKey(const ValueKey('live-hr-compact')), findsOneWidget);
 
     // A reading arrives from Health: in the easy range → "In zone ✓", the hint is gone, and the age is shown.
     void hr(double bpm, {int agoSeconds = 0}) =>
@@ -141,11 +142,29 @@ void main() {
     expect((tester.widget(find.byKey(const ValueKey('live-zone-name'))) as Text).data, 'No fresh heart rate');
     await h.shot('stale-hr');
 
+    // The Display menu: labeled toggles and the orientation control (the header only has the chevron and the menu).
+    await h.tap(find.byKey(const ValueKey('live-menu')));
+    await h.waitFor(find.byKey(const ValueKey('live-display-menu')), reason: 'Display menu', scroll: false);
+    for (final label in ['Display', 'Big text', 'Sound cues', 'Keep screen awake', 'Orientation']) {
+      expect(find.text(label), findsOneWidget, reason: label);
+    }
+    await h.shot('display-menu');
     // Big-text mode.
-    await h.tap(find.byKey(const ValueKey('live-bigtext')));
+    await h.tap(find.byKey(const ValueKey('live-menu-bigtext')));
+    await h.settle(8);
+    // The orientation is remembered (Auto, then Portrait again: the simulator stays upright).
+    await h.tap(find.byKey(const ValueKey('live-orientation-auto')));
+    await h.settle(6);
+    expect(await tester.runAsync(() => h.db!.getSetting('cardio_live_orientation')), 'auto');
+    await h.tap(find.byKey(const ValueKey('live-orientation-portrait')));
+    await h.settle(6);
+    expect(await tester.runAsync(() => h.db!.getSetting('cardio_live_orientation')), 'portrait');
+    await tester.tapAt(const Offset(200, 60)); // the barrier closes the menu
     await h.settle(8);
     await h.shot('big-text');
-    await h.tap(find.byKey(const ValueKey('live-bigtext')));
+    await h.tap(find.byKey(const ValueKey('live-menu')));
+    await h.tap(find.byKey(const ValueKey('live-menu-bigtext')));
+    await tester.tapAt(const Offset(200, 60));
     await h.settle(6);
     now = now.add(const Duration(seconds: 2));
     hr(146);
@@ -177,6 +196,18 @@ void main() {
     // The machine level is recorded for level learning.
     await h.tap(find.byKey(const ValueKey('live-level-plus')));
     expect((tester.widget(find.byKey(const ValueKey('live-level'))) as Text).data, 'Level 6');
+
+    // End: full-width stacked buttons with complete labels; Keep going returns to the session.
+    await h.tap(find.byKey(const ValueKey('live-finish')));
+    await h.waitFor(find.text('End this session?'), reason: 'End dialog', scroll: false);
+    for (final label in ['End and rate', 'Keep going', 'Discard session']) {
+      expect(find.text(label), findsOneWidget, reason: label);
+    }
+    expect(find.byKey(const ValueKey('live-end-confirm')), findsOneWidget);
+    await h.shot('end-dialog');
+    await h.tap(find.byKey(const ValueKey('live-keep-going')));
+    await h.settle(6);
+    expect(find.text('End this session?'), findsNothing);
 
     // Time runs out → Done.
     now = now.add(const Duration(hours: 2));

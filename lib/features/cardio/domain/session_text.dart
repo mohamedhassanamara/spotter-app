@@ -62,6 +62,55 @@ String sessionTitle(PlannedSession s) {
   };
 }
 
+/// The header of the live screen: "Very easy recovery · 30 min" (a custom title as it is). Wraps at word boundaries, never "30 min very easy r…".
+String sessionHeadline(PlannedSession s) {
+  if (s.title != null) return s.title!;
+  final name = switch (s.type) {
+    SessionType.runWalk => 'Easy walk-run',
+    SessionType.easy => 'Easy run',
+    SessionType.longEasy => 'Long easy session',
+    SessionType.recovery => 'Very easy recovery',
+    SessionType.tempo => 'Steady-effort blocks',
+    SessionType.intervals => 'Hard intervals',
+    SessionType.steadyMachine => 'Easy cardio',
+    SessionType.machineIntervals => 'Faster / slower',
+    SessionType.sprints => 'Sprints',
+  };
+  return '$name · ${s.minutes} min';
+}
+
+/// A very short label for a step on the timeline: "W" (warm-up), "C" (cool-down), "Run", "Walk"...
+String stepShortName(SessionStep s) {
+  switch (s.label) {
+    case 'easy warm-up':
+      return 'W';
+    case 'easy cool-down':
+      return 'C';
+    case 'run':
+      return 'Run';
+    case 'walk':
+      return 'Walk';
+    case 'faster':
+      return 'Fast';
+    case 'slower':
+      return 'Slow';
+    case 'hard':
+      return 'Hard';
+    case 'easy':
+      return 'Easy';
+    case 'tempo':
+      return 'Steady';
+    case 'all-out sprint':
+      return 'Sprint';
+    case 'goal effort':
+      return 'Goal';
+  }
+  if (s.kind == StepKind.recovery) return 'Rest';
+  if (s.kind == StepKind.warmup) return 'W';
+  if (s.kind == StepKind.cooldown) return 'C';
+  return switch (s.zone) { 1 => 'Easy', 2 => 'Easy', 3 => 'Steady', 4 => 'Hard', _ => 'Max' };
+}
+
 String _stepText(SessionStep x, {bool short = false}) {
   if (x.kind == StepKind.work && x.byEffort) return '${x.seconds} s ${x.label}';
   final verb = switch (x.label) {
