@@ -78,12 +78,12 @@ class Questionnaire {
     this.recency = CardioRecency.overSix,
     this.smoking = Smoking.never,
     this.screening = const Screening(),
-    this.sessionsPerWeek = 3,
+    int sessionsPerWeek = 3,
     this.preferredWeekdays = const {},
     this.equipment = const Equipment(),
     this.age,
     this.sex,
-  });
+  }) : _sessions = sessionsPerWeek;
 
   final RaceGoal? raceGoal;
   final Duration? targetTime;
@@ -93,9 +93,13 @@ class Questionnaire {
   final CardioRecency recency;
   final Smoking smoking;
   final Screening screening;
-  final int sessionsPerWeek;
+  final int _sessions;
 
-  /// DateTime.monday … DateTime.sunday.
+  /// The days the person picked are the sessions of the week: one session on each, nothing guessed. (Only a questionnaire from before the days
+  /// were asked for falls back to the stored number.)
+  int get sessionsPerWeek => preferredWeekdays.length >= 2 ? preferredWeekdays.length.clamp(2, 6) : _sessions;
+
+  /// DateTime.monday … DateTime.sunday: the days of the week for cardio. Final.
   final Set<int> preferredWeekdays;
   final Equipment equipment;
 
@@ -109,7 +113,8 @@ class Questionnaire {
         if (raceGoal == null && healthGoals.isEmpty) 'Pick a goal.',
         if (isDistance && !equipment.canRun) 'A distance goal needs outdoor running or a treadmill.',
         if (equipment.available.isEmpty) 'Pick at least one place you can do cardio.',
-        if (sessionsPerWeek < 2 || sessionsPerWeek > 6) 'Sessions per week must be 2–6.',
+        if (sessionsPerWeek < 2 || sessionsPerWeek > 6) 'Pick two to six days for cardio.',
+        if (preferredWeekdays.isNotEmpty && preferredWeekdays.length < 2) 'Pick at least two days.',
       ];
 
   Questionnaire copyWith({

@@ -12,7 +12,7 @@ import 'cardio_plan_repository.dart';
 import 'cardio_session_repository.dart';
 import 'cardio_lift_providers.dart';
 
-/// The session scheduled for today, if any.
+/// The session planned for today, if any.
 final todaySessionProvider = Provider.autoDispose<ScheduledSession?>((ref) {
   final today = dateOnly(ref.watch(clockProvider)());
   for (final s in ref.watch(scheduledSessionsProvider)) {
@@ -21,61 +21,54 @@ final todaySessionProvider = Provider.autoDispose<ScheduledSession?>((ref) {
   return null;
 });
 
-/// Today and the next six days.
-final weekAheadProvider = Provider.autoDispose<List<ScheduledSession>>((ref) {
+/// Sessions whose day passed and whose plan week is not over: "Still to do this week", oldest first.
+final stillToDoProvider = Provider.autoDispose<List<ScheduledSession>>((ref) {
   final today = dateOnly(ref.watch(clockProvider)());
-  final end = today.add(const Duration(days: 7));
-  return [
-    for (final s in ref.watch(scheduledSessionsProvider))
-      if (!s.date.isBefore(today) && s.date.isBefore(end)) s,
-  ]..sort((a, b) => a.date.compareTo(b.date));
+  return [for (final s in ref.watch(scheduledSessionsProvider)) if (s.statusOn(today) == PlanStatus.missed) s];
 });
 
-/// What today looks like: the scheduled session after readiness and leg-fatigue adjustments, or why it is a rest day.
+/// What today looks like: today's planned session (after readiness and leg-fatigue adjustments, inside the Optimized option), what is still
+/// to do from earlier this week, or a rest day. Nothing is moved or blocked automatically.
 class TodayView {
-  const TodayView({this.scheduled, this.session, this.adjustment, this.rest = false, this.lift, this.isLegDay = false, this.alreadyDone = false});
+  const TodayView({this.scheduled, this.session, this.adjustment, this.rest = false, this.alreadyDone = false, this.stillToDo = const [], this.legNote});
   final ScheduledSession? scheduled;
 
-  /// The session to do (adjusted); null on a rest day.
+  /// Today's session as planned.
   final PlannedSession? session;
 
-  /// Why it differs from the plan, when it does.
+  /// Why Optimized would differ (readiness, tired legs), when it would.
   final String? adjustment;
-  final bool rest;
 
-  /// Today's predicted lifting, if any.
-  final PredictedLift? lift;
-  final bool isLegDay;
+  /// A day with no session planned.
+  final bool rest;
   final bool alreadyDone;
+  final List<ScheduledSession> stillToDo;
+  final String? legNote;
 }
 
 final todayViewProvider = Provider.autoDispose<TodayView>((ref) {
-  final now = dateOnly(ref.watch(clockProvider)());
   final spec = ref.watch(cardioPlanSpecProvider).value;
-  final lifts = ref.watch(predictedLiftsProvider);
-  final lift = lifts.where((l) => l.date == now).firstOrNull;
-  final legDay = ref.watch(liftedLegsTodayProvider) || (lift?.isLeg ?? false);
-  final scheduled = ref.watch(scheduledSessionsProvider).where((s) => s.date == now).firstOrNull;
-  if (scheduled == null || spec == null) return TodayView(lift: lift, isLegDay: legDay);
-  if (scheduled.done) return TodayView(scheduled: scheduled, lift: lift, isLegDay: legDay, alreadyDone: true);
+  final todays = ref.watch(todaySessionProvider);
+  final still = ref.watch(stillToDoProvider);
+  if (spec == null) return const TodayView(rest: true);
+  if (todays == null) return TodayView(rest: true, stillToDo: still);
+  if (todays.done) return TodayView(scheduled: todays, alreadyDone: true, stillToDo: still);
   final r = ref.watch(todayReadinessProvider);
   final adjusted = adjustForToday(
-    scheduled.session,
+    todays.session,
     q: spec.questionnaire,
     readiness: r == null || r.calibrating ? null : r.band,
     readinessScore: r?.score?.toDouble(),
     recovery: ref.watch(recoveryProvider),
   );
   return TodayView(
-    scheduled: scheduled,
-    session: adjusted.session,
-    adjustment: adjusted.reason ?? (scheduled.moved ? scheduled.reason : null),
-    rest: adjusted.rest,
-    lift: lift,
-    isLegDay: legDay,
+    scheduled: todays,
+    session: todays.session,
+    adjustment: adjusted.reason,
+    stillToDo: still,
+    legNote: todays.session.isHard ? ref.watch(legNoteProvider) : null,
   );
 });
-
 
 /// The three intensity options for the session waiting on the prep screen ([cardioDraftProvider] holds the planned session as generated):
 /// Optimized from `adjustForToday` (today's readiness and leg recovery), Push harder inside the weekly load cap and the hard-session rules.
@@ -83,12 +76,10 @@ final intensityOptionsProvider = Provider.autoDispose.family<IntensityOptions?, 
   final spec = ref.watch(cardioPlanSpecProvider).value;
   if (spec == null) return null;
   final planned = draft.session;
-  final now = dateOnly(ref.watch(clockProvider)());
   final r = ref.watch(todayReadinessProvider);
   final readiness = r == null || r.calibrating ? null : r.band;
   final recovery = ref.watch(recoveryProvider);
   final adjusted = adjustForToday(planned, q: spec.questionnaire, readiness: readiness, readinessScore: r?.score?.toDouble(), recovery: recovery);
-  final rules = ref.watch(schedulingRulesProvider);
   final plan = ref.watch(cardioPlanProvider);
   final finished = {for (final f in ref.watch(finishedCardioRecordsProvider).value ?? const <CardioRecord>[]) if (f.row.planKey != null) f.row.planKey!: f.row.load ?? f.row.plannedLoad};
   double? cap;
@@ -109,8 +100,8 @@ final intensityOptionsProvider = Provider.autoDispose.family<IntensityOptions?, 
     IntensityContext(
       weekLoadOthers: others,
       weekLoadCap: cap,
-      hardAllowed: !rules.legDays.contains(now) && !rules.noHardDays.contains(now),
-      pushAllowed: !(draft.moved && planned.type == SessionType.recovery),
+      hardAllowed: true,
+      pushAllowed: true,
       redReadiness: readiness == ReadinessBand.red,
       fatiguedLegs: tired,
       readinessScore: r?.score?.toDouble(),
@@ -119,4 +110,28 @@ final intensityOptionsProvider = Provider.autoDispose.family<IntensityOptions?, 
       adjustedRest: adjusted.rest,
     ),
   );
+});
+
+
+/// One line when a session is done on another day than the one planned (a missed one done today, say): two hard sessions back to back, or the
+/// week's load past its cap. It only warns; the person can always continue.
+final doItTodayWarningProvider = Provider.autoDispose.family<String?, ScheduledSession>((ref, draft) {
+  final today = dateOnly(ref.watch(clockProvider)());
+  if (draft.date == today || draft.done) return null;
+  final planned = draft.session;
+  final all = ref.watch(scheduledSessionsProvider);
+  final lines = <String>[];
+  if (planned.isHard) {
+    DateTime dayOf(ScheduledSession x) => x.done ? (x.doneOn ?? x.date) : x.date;
+    final next = all.any((x) => x.session.key != planned.key && x.session.isHard && !x.skipped && (x.done || x.openOn(today)) && (dayOf(x).difference(today).inDays).abs() <= 1);
+    if (next) lines.add('Another hard session is the day before or after: they would be back to back.');
+  }
+  final opts = ref.watch(intensityOptionsProvider(draft));
+  final plan = ref.watch(cardioPlanProvider);
+  if (opts != null && plan != null && planned.week >= 1 && planned.week <= plan.weeks.length) {
+    final prior = [for (var i = 0; i < planned.week - 1; i++) if (!plan.weeks[i].isEasy) plan.weeks[i].load];
+    final cap = weeklyLoadCap(prior.isEmpty ? plan.weeks[planned.week - 1].load : prior.last);
+    if (opts.of(Intensity.planned).weekLoad > cap + 1e-6) lines.add('This would take the week past its load cap (${cap.round()}).');
+  }
+  return lines.isEmpty ? null : lines.join(' ');
 });

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../cardio/domain/schedule.dart';
+import '../../cardio/data/cardio_lift_providers.dart' show scheduledSessionsProvider;
 import '../../health_import/presentation/health_import_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -420,23 +422,25 @@ class _CardioCard extends ConsumerWidget {
     final plan = ref.watch(cardioPlanProvider);
     final view = ref.watch(todayViewProvider);
     final s = view.session;
-    final lift = view.lift;
+    final all = ref.watch(scheduledSessionsProvider);
+    final now = dateOnly(ref.watch(clockProvider)());
     String title, sub;
     if (plan == null) {
       title = 'Build your cardio plan';
       sub = 'A few questions, then an adaptive plan built on heart-rate zones.';
     } else if (view.alreadyDone) {
       title = 'Cardio done today';
-      sub = 'Nice work.';
+      sub = view.stillToDo.isEmpty ? 'Nice work.' : 'Still to do this week: ${view.stillToDo.length}.';
     } else if (s != null) {
       title = 'Today: ${sessionTitle(s)}';
-      sub = s.shortWhy;
-    } else if (view.isLegDay) {
-      title = 'Rest day: ${lift?.routineName ?? 'Legs'} is likely today';
-      sub = 'Leg days are cardio rest days.';
+      sub = view.stillToDo.isEmpty ? s.shortWhy : '${s.shortWhy} Still to do: ${view.stillToDo.length}.';
+    } else if (view.stillToDo.isNotEmpty) {
+      title = 'Still to do this week';
+      sub = '${sessionTitle(view.stillToDo.first.session)} (${dayShort(view.stillToDo.first.date)})${view.stillToDo.length > 1 ? ' and ${view.stillToDo.length - 1} more' : ''}';
     } else {
-      title = 'No cardio today';
-      sub = lift == null ? 'Tap to see your week.' : 'Likely lifting: ${lift.routineName}.';
+      final next = all.where((x) => x.date.isAfter(now) && x.openOn(now)).firstOrNull;
+      title = 'Rest day';
+      sub = next == null ? 'Tap to see your week.' : 'Next: ${dayShort(next.date)} · ${sessionTitle(next.session)}';
     }
     return GameCard(
       key: const ValueKey('home-cardio'),

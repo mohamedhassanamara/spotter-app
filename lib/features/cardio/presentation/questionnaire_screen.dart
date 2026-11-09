@@ -87,6 +87,7 @@ class _QuestionnaireScreenState extends ConsumerState<QuestionnaireScreen> {
 
   bool get _canAdvance {
     if (_step == 0) return _distance ? _q.raceGoal != null : _q.healthGoals.isNotEmpty;
+    if (_step == 3) return _q.preferredWeekdays.length >= 2;
     if (_step == 4) return _q.equipment.available.isNotEmpty && (!_q.isDistance || _q.equipment.canRun);
     return true;
   }
@@ -240,25 +241,24 @@ class _QuestionnaireScreenState extends ConsumerState<QuestionnaireScreen> {
   Widget _schedule() {
     const names = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Row(children: [
-        const Expanded(child: Text('Sessions per week', style: TextStyle(fontWeight: FontWeight.w700))),
-        IconButton(key: const ValueKey('q-sessions-minus'), icon: const Icon(Icons.remove_circle_outline), onPressed: _q.sessionsPerWeek > 2 ? () => setState(() => _q = _q.copyWith(sessionsPerWeek: _q.sessionsPerWeek - 1)) : null),
-        Text('${_q.sessionsPerWeek}', key: const ValueKey('q-sessions-value'), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18)),
-        IconButton(key: const ValueKey('q-sessions-plus'), icon: const Icon(Icons.add_circle_outline), onPressed: _q.sessionsPerWeek < 6 ? () => setState(() => _q = _q.copyWith(sessionsPerWeek: _q.sessionsPerWeek + 1)) : null),
-      ]),
-      const Text('Two to six. Three is a good start.', style: TextStyle(color: AppColors.textSecondary)),
-      const SectionHeader('Preferred days (optional)'),
+      const Text('Which days of the week do you do cardio?', style: TextStyle(fontWeight: FontWeight.w700)),
+      const SizedBox(height: 4),
+      Text('Pick two to six. Each day you pick is one session, and these days are final: nothing is moved for you. You can change them later in Settings.', style: TextStyle(color: AppColors.textSecondary)),
+      const SizedBox(height: 8),
       Wrap(spacing: 8, children: [
         for (var d = 1; d <= 7; d++)
           SChip(
             key: ValueKey('q-day-$d'),
             label: Text(names[d - 1]),
             selected: _q.preferredWeekdays.contains(d),
-            onSelected: (on) => setState(() => _q = _q.copyWith(preferredWeekdays: {..._q.preferredWeekdays.where((x) => x != d), if (on) d})),
+            onSelected: (on) => setState(() {
+              final days = {..._q.preferredWeekdays.where((x) => x != d), if (on) d};
+              if (days.length <= 6) _q = _q.copyWith(preferredWeekdays: days);
+            }),
           ),
       ]),
       const SizedBox(height: 8),
-      const Text('Days you lift legs are kept free of cardio automatically.', style: TextStyle(color: AppColors.textSecondary)),
+      Text('${_q.preferredWeekdays.length} session${_q.preferredWeekdays.length == 1 ? '' : 's'} a week', key: const ValueKey('q-sessions-value'), style: const TextStyle(fontWeight: FontWeight.w800)),
     ]);
   }
 

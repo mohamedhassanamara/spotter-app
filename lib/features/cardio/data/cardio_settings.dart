@@ -17,6 +17,7 @@ class CardioSettings {
     this.guideSeen = false,
     this.legThreshold = defaultLegSetThreshold,
     this.legOverrides = const {},
+    this.skippedKeys = const {},
     this.enginePeakPosition,
     this.engineSeenPosition,
   });
@@ -36,6 +37,9 @@ class CardioSettings {
   /// One-tap corrections: 'yyyy-MM-dd' → true ("doing legs") / false ("not doing legs").
   final Map<String, bool> legOverrides;
 
+  /// Planned sessions (by key) skipped on purpose: they no longer show as still to do.
+  final Set<String> skippedKeys;
+
 
 
 
@@ -50,6 +54,7 @@ class CardioSettings {
   static const kGuideSeen = 'cardio_guide_seen';
   static const kLegThreshold = 'cardio_leg_threshold';
   static const kLegOverrides = 'cardio_leg_overrides';
+  static const kSkipped = 'cardio_skipped_keys';
   static const kEnginePeak = 'engine_peak_position';
   static const kEngineSeen = 'engine_seen_position';
 
@@ -65,11 +70,13 @@ class CardioSettings {
       other.guideSeen == guideSeen &&
       other.legThreshold == legThreshold &&
       mapEquals(other.legOverrides, legOverrides) &&
+      other.skippedKeys.length == skippedKeys.length &&
+      other.skippedKeys.containsAll(skippedKeys) &&
       other.enginePeakPosition == enginePeakPosition &&
       other.engineSeenPosition == engineSeenPosition;
 
   @override
-  int get hashCode => Object.hash(manualMaxHr, bikeOffsetBpm, ageOverride, sexOverride, guideSeen, legThreshold, Object.hashAll(legOverrides.entries.map((e) => Object.hash(e.key, e.value))), enginePeakPosition, engineSeenPosition);
+  int get hashCode => Object.hash(manualMaxHr, bikeOffsetBpm, ageOverride, sexOverride, guideSeen, legThreshold, Object.hashAll(legOverrides.entries.map((e) => Object.hash(e.key, e.value))), skippedKeys.length, enginePeakPosition, engineSeenPosition);
 
   static String dayKey(DateTime d) => '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
@@ -80,10 +87,20 @@ class CardioSettings {
         guideSeen: m[kGuideSeen] == 'true',
         legThreshold: double.tryParse(m[kLegThreshold] ?? '') ?? defaultLegSetThreshold,
         legOverrides: _decodeOverrides(m[kLegOverrides]),
+        skippedKeys: _decodeKeys(m[kSkipped]),
         enginePeakPosition: double.tryParse(m[kEnginePeak] ?? ''),
         engineSeenPosition: double.tryParse(m[kEngineSeen] ?? ''),
         sexOverride: m[kSex] == null ? null : BiologicalSex.values.where((s) => s.name == m[kSex]).firstOrNull,
       );
+}
+
+Set<String> _decodeKeys(String? raw) {
+  if (raw == null || raw.isEmpty) return const {};
+  try {
+    return (jsonDecode(raw) as List<Object?>).cast<String>().toSet();
+  } catch (_) {
+    return const {};
+  }
 }
 
 Map<String, bool> _decodeOverrides(String? raw) {
@@ -110,6 +127,17 @@ class CardioSettingsController {
 
   Future<void> setEnginePeak(double v) => _db.putSetting(CardioSettings.kEnginePeak, '$v');
   Future<void> setEngineSeen(double v) => _db.putSetting(CardioSettings.kEngineSeen, '$v');
+
+  /// "Skip it": the session is dropped from the week on purpose (adaptation counts it as missed).
+  Future<void> skipSession(String key) async {
+    final cur = _decodeKeys(await _db.getSetting(CardioSettings.kSkipped)).toSet()..add(key);
+    await _db.putSetting(CardioSettings.kSkipped, jsonEncode(cur.toList()));
+  }
+
+  Future<void> unskipSession(String key) async {
+    final cur = _decodeKeys(await _db.getSetting(CardioSettings.kSkipped)).toSet()..remove(key);
+    await _db.putSetting(CardioSettings.kSkipped, jsonEncode(cur.toList()));
+  }
 
   Future<void> setLegThreshold(double v) => _db.putSetting(CardioSettings.kLegThreshold, '${v.clamp(1, 40)}');
 

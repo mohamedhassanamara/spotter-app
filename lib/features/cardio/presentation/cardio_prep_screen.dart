@@ -77,6 +77,15 @@ class _CardioPrepScreenState extends ConsumerState<CardioPrepScreen> {
               Text(sessionTitle(session), key: const ValueKey('prep-title'), style: AppType.titleL),
               const SizedBox(height: 4),
               Text(sessionInstruction(session), key: const ValueKey('prep-instruction')),
+              if (ref.watch(doItTodayWarningProvider(draft)) != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 10),
+                  child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    const Icon(Icons.info_outline_rounded, size: 18, color: AppColors.warning),
+                    const SizedBox(width: 8),
+                    Expanded(child: Text(ref.watch(doItTodayWarningProvider(draft))!, key: const ValueKey('prep-do-it-warning'), style: const TextStyle(color: AppColors.warning, fontSize: 13))),
+                  ]),
+                ),
               const SectionHeader('How hard'),
               _OptionCards(
                 options: opts,

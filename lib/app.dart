@@ -8,6 +8,7 @@ import 'app_providers.dart';
 import 'core/diagnostics/error_log.dart';
 import 'core/theme/app_theme.dart';
 import 'core/widgets/keyboard_dismisser.dart';
+import 'features/cardio/data/cardio_plan_repository.dart';
 import 'features/cardio/data/cardio_session_actions.dart';
 import 'features/cardio/data/health_access.dart';
 import 'features/health_import/data/health_import_service.dart';
@@ -86,6 +87,7 @@ class _SpotterAppState extends ConsumerState<SpotterApp> {
       _step(() => ref.read(rankLadderMigrationProvider.future));
       // Spotter no longer schedules workouts with WorkoutKit: remove, once, what earlier versions left in the Workout app.
       _step(_removeWorkoutKitLeftovers);
+      _step(() => ref.read(cardioPlanControllerProvider).migrateToMondayWeeks());
       _step(() => ref.read(cardioFollowActionsProvider).launchCleanup());
       _step(() => ref.read(watchInboxProvider).drain());
       ref.read(watchSyncProvider.notifier).schedule(delay: const Duration(seconds: 8));

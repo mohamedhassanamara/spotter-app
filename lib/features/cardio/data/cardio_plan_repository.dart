@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app_providers.dart';
 import 'cardio_history_providers.dart';
 import 'cardio_providers.dart';
+import 'package:drift/drift.dart' show Value;
+
 import '../../../core/db/database.dart';
 import 'dart:convert';
 
@@ -15,10 +17,16 @@ import 'cardio_settings.dart';
 /// What is stored of a plan: the answers, the starting level and the start date. The plan itself
 /// is regenerated deterministically from these.
 class CardioPlanSpec {
-  const CardioPlanSpec({required this.questionnaire, required this.level, required this.start, this.events = const []});
+  const CardioPlanSpec({required this.questionnaire, required this.level, required this.start, this.events = const [], this.created});
   final Questionnaire questionnaire;
   final int level;
+  /// The Monday of the plan's first week: plan weeks are calendar weeks, Monday to Sunday.
   final DateTime start;
+
+  /// The day the plan was made. Sessions of the first week that fall before it are not part of the plan (never "missed").
+  final DateTime? created;
+
+  static DateTime mondayOf(DateTime d) => DateTime(d.year, d.month, d.day - (d.weekday - 1));
 
   /// Weekly re-plans applied so far (oldest first).
   final List<ReplanEvent> events;
@@ -48,7 +56,7 @@ class CardioPlanSpec {
       if (raw != null && raw.isNotEmpty) {
         events = [for (final e in (jsonDecode(raw) as List<Object?>).cast<Map<String, Object?>>()) ReplanEvent.fromJson(e)];
       }
-      return CardioPlanSpec(questionnaire: Questionnaire.decode(q), level: l, start: s, events: events);
+      return CardioPlanSpec(questionnaire: Questionnaire.decode(q), level: l, start: mondayOf(s), events: events, created: DateTime(s.year, s.month, s.day));
     } catch (_) {
       return null;
     }
@@ -72,6 +80,27 @@ class CardioPlanController {
   }
 
   Future<void> saveReplans(List<ReplanEvent> events) => _db.putSetting(CardioPlanSpec.kReplans, jsonEncode([for (final e in events) e.toJson()]));
+
+  /// Plans made before the weeks were Monday to Sunday began on the day they were made. Their finished sessions keep their place: the plan key
+  /// (week and day) is worked out again for the Monday-based weeks. Runs once.
+  Future<void> migrateToMondayWeeks() async {
+    if (await _db.getSetting('cardio_monday_weeks_v1') == 'true') return;
+    final raw = DateTime.tryParse(await _db.getSetting(CardioPlanSpec.kStart) ?? '');
+    if (raw != null) {
+      final monday = CardioPlanSpec.mondayOf(raw);
+      if (monday != DateTime(raw.year, raw.month, raw.day)) {
+        final rows = await _db.select(_db.cardioSessions).get();
+        for (final r in rows) {
+          final k = RegExp(r'^w(\d+)-d(\d+)$').firstMatch(r.planKey ?? '');
+          if (k == null) continue;
+          final date = DateTime(raw.year, raw.month, raw.day + 7 * (int.parse(k.group(1)!) - 1) + int.parse(k.group(2)!));
+          final week = date.difference(monday).inDays ~/ 7 + 1;
+          await (_db.update(_db.cardioSessions)..where((t) => t.id.equals(r.id))).write(CardioSessionsCompanion(planKey: Value('w$week-d${date.weekday - 1}'), week: Value(week)));
+        }
+      }
+    }
+    await _db.putSetting('cardio_monday_weeks_v1', 'true');
+  }
 
   Future<void> clear() async {
     for (final k in [CardioPlanSpec.kQuestionnaire, CardioPlanSpec.kLevel, CardioPlanSpec.kStart, CardioPlanSpec.kReplans]) {

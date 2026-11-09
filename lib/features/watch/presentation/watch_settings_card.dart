@@ -59,10 +59,19 @@ class _WatchSettingsCardState extends ConsumerState<WatchSettingsCard> {
           title: const Text('Apple Watch'),
           subtitle: Text(info.text, key: const ValueKey('watch-state')),
         ),
-        ListTile(
-          title: Text(describeSync(sync, now), key: const ValueKey('watch-last-sync')),
-          subtitle: _result == null ? null : Text(_result!, key: const ValueKey('watch-sync-result')),
-          trailing: SButton(key: const ValueKey('watch-sync-now'), label: _failed ? 'Try again' : 'Sync now', compact: true, variant: SButtonVariant.secondary, busy: _syncing, onPressed: _syncing || !status.appInstalled ? null : _sync),
+        // A plain row (text takes the free width, the button its own size): a button in a ListTile's trailing slot can swallow the tile.
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(describeSync(sync, now), key: const ValueKey('watch-last-sync'), style: const TextStyle(fontWeight: FontWeight.w600)),
+                if (_result != null) Padding(padding: const EdgeInsets.only(top: 2), child: Text(_result!, key: const ValueKey('watch-sync-result'), style: const TextStyle(color: AppColors.textSecondary, fontSize: 13))),
+              ]),
+            ),
+            const SizedBox(width: 12),
+            SButton(key: const ValueKey('watch-sync-now'), label: _failed ? 'Try again' : 'Sync now', compact: true, expand: false, variant: SButtonVariant.secondary, busy: _syncing, onPressed: _syncing || !status.appInstalled ? null : _sync),
+          ]),
         ),
         if (fixes.contains(WatchFix.install) || fixes.contains(WatchFix.phoneOnly))
           Padding(

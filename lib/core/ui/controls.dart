@@ -49,33 +49,40 @@ class SButton extends StatelessWidget {
     final height = compact ? 44.0 : 54.0;
     final content = busy
         ? SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: fg))
-        : Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
-            if (icon != null) ...[Icon(icon, size: 22, color: fg), const SizedBox(width: 8)],
-            Flexible(
-              child: Text(label,
-                  maxLines: 1, overflow: TextOverflow.ellipsis, style: AppType.title.copyWith(fontSize: compact ? 15 : 17, color: fg)),
+        // Flexible only where the width is bounded: in a Row, a ListTile's trailing slot or any other unbounded parent a Flexible makes the
+        // whole button throw (and, in release, take the whole width and squeeze its neighbours into a column one letter wide).
+        : LayoutBuilder(builder: (context, c) {
+            final label0 = Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppType.title.copyWith(fontSize: compact ? 15 : 17, color: fg));
+            return Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
+              if (icon != null) ...[Icon(icon, size: 22, color: fg), const SizedBox(width: 8)],
+              c.hasBoundedWidth ? Flexible(child: label0) : label0,
+              if (trailingIcon != null) ...[const SizedBox(width: 8), Icon(trailingIcon, size: 22, color: fg)],
+            ]);
+          });
+    // [expand] fills the width only where there is a bounded width to fill: in a Row or a ListTile's trailing slot it falls back to the button's
+    // own size instead of throwing (the Apple Watch card's one-letter-per-line bug).
+    return LayoutBuilder(builder: (context, box) {
+      final fill = expand && box.hasBoundedWidth;
+      return Opacity(
+        opacity: onPressed == null ? 0.4 : 1,
+        child: Pressable(
+          onTap: enabled ? onPressed : null,
+          haptic: haptic && variant == SButtonVariant.primary,
+          semanticLabel: label,
+          child: ExcludeSemantics(
+            child: Container(
+              height: height,
+              constraints: BoxConstraints(minWidth: compact ? 64 : 88),
+              padding: EdgeInsets.symmetric(horizontal: compact ? 16 : 20),
+              alignment: fill ? Alignment.center : null,
+              width: fill ? double.infinity : null,
+              decoration: BoxDecoration(color: background ?? bg, borderRadius: BorderRadius.circular(compact ? Radii.control : Radii.button)),
+              child: fill ? content : Center(widthFactor: 1, child: content),
             ),
-            if (trailingIcon != null) ...[const SizedBox(width: 8), Icon(trailingIcon, size: 22, color: fg)],
-          ]);
-    return Opacity(
-      opacity: onPressed == null ? 0.4 : 1,
-      child: Pressable(
-        onTap: enabled ? onPressed : null,
-        haptic: haptic && variant == SButtonVariant.primary,
-        semanticLabel: label,
-        child: ExcludeSemantics(
-          child: Container(
-            height: height,
-            constraints: BoxConstraints(minWidth: compact ? 64 : 88),
-            padding: EdgeInsets.symmetric(horizontal: compact ? 16 : 20),
-            alignment: expand ? Alignment.center : null,
-            width: expand ? double.infinity : null,
-            decoration: BoxDecoration(color: background ?? bg, borderRadius: BorderRadius.circular(compact ? Radii.control : Radii.button)),
-            child: expand ? content : Center(widthFactor: 1, child: content),
           ),
         ),
-      ),
-    );
+      );
+    });
   }
 }
 

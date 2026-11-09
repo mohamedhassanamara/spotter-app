@@ -312,15 +312,6 @@ void main() {
         prev = c;
       }
     });
-
-    test('sprints never on the day before a leg day or on a leg day; no hard days in a row', () {
-      for (final legDay in [DateTime.tuesday, DateTime.thursday, DateTime.saturday]) {
-        final before = legDay == 1 ? 7 : legDay - 1;
-        final q = _q(health: {HealthGoal.explosiveness, HealthGoal.generalHealth}, n: 4);
-        final plan = generatePlan(PlanInput(questionnaire: q, level: 6, start: _start, baseReady: true, blockedWeekdays: {legDay}, noHardWeekdays: {before}));
-        expectPlanRules(plan, q, blocked: {legDay}, noHard: {before});
-      }
-    });
   });
 
   group('safety notes', () {

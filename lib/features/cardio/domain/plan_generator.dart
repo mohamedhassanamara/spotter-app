@@ -4,6 +4,7 @@ import 'cardio_goal.dart';
 import 'modality.dart';
 import 'plan_config.dart';
 import 'plan_models.dart';
+import 'week_placement.dart';
 import 'questionnaire.dart';
 import 'run_walk_ladder.dart';
 import 'starting_level.dart';
@@ -115,6 +116,9 @@ class _PlanGenerator {
 
   late List<int> offsets; // chronological day offsets within a week
   late List<int> weekdays; // matching weekdays
+  late List<int> _roleSlot; // role index (the order sessions are built in) → chronological day index
+  late Placement _placement;
+  late List<SessionRole> _roles;
   var _rot = 0;
 
   double _allowed(double? ref, int week) {
@@ -164,20 +168,75 @@ class _PlanGenerator {
     }
   }
 
-  PlannedSession _session(int week, int slot, SessionType type, CardioModality m, List<StepBlock> blocks, String why, {int? ladder, String? title}) =>
-      PlannedSession(week: week, dayOffset: offsets[slot], weekday: weekdays[slot], type: type, modality: m, blocks: blocks, why: why, ladderStep: ladder, title: title);
+  /// A session built for role index [slot]; it lands on the day the placement rules gave that role, and says why.
+  PlannedSession _session(int week, int slot, SessionType type, CardioModality m, List<StepBlock> blocks, String why, {int? ladder, String? title}) {
+    final day = _roleSlot[slot];
+    return PlannedSession(week: week, dayOffset: offsets[day], weekday: weekdays[day], type: type, modality: m, blocks: blocks, why: '$why ${_placeWhy(slot, type, day)}', ladderStep: ladder, title: title);
+  }
+
+  String _placeWhy(int role, SessionType type, int day) {
+    final kind = switch (type) {
+      SessionType.longEasy => SessionRole.long,
+      SessionType.tempo || SessionType.intervals || SessionType.sprints || SessionType.machineIntervals => SessionRole.hard,
+      SessionType.recovery => SessionRole.recovery,
+      _ => SessionRole.easy,
+    };
+    if (_roles[role] == kind) return _placement.reasons[role];
+    const names = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+    return 'On ${names[weekdays[day] - 1]}: one of the days you picked.';
+  }
+
+  /// Roles in the order [_distanceWeek] and [_healthWeek] build their sessions.
+  List<SessionRole> _templateRoles(int n) {
+    if (q.isDistance) {
+      final t = switch (n) {
+        2 => ['q1'],
+        3 => ['easy', 'q1'],
+        4 => ['easy', 'q1', 'easy'],
+        5 => ['recovery', 'q1', 'easy', 'q2'],
+        _ => ['recovery', 'easy', 'q1', 'easy', 'q2'],
+      };
+      return [
+        for (final s in t) s.startsWith('q') ? SessionRole.hard : (s == 'recovery' ? SessionRole.recovery : SessionRole.easy),
+        SessionRole.long,
+      ];
+    }
+    final hardAt = switch (n) { 2 => 0, 3 => 1, 4 => 1, 5 => 1, _ => 2 };
+    return [
+      for (var i = 0; i < n - 1; i++) i == hardAt ? SessionRole.hard : ((n >= 6 && i == 0) ? SessionRole.recovery : SessionRole.easy),
+      SessionRole.long,
+    ];
+  }
 
   double _load(List<PlannedSession> s) => s.fold(0.0, (a, x) => a + x.load);
 
   // ── entry ────────────────────────────────────────────────────────────
   CardioPlan generate() {
     final n = q.sessionsPerWeek.clamp(2, 6);
-    weekdays = chooseWeekdays(n, q.preferredWeekdays, input.blockedWeekdays);
+    // The days the person chose are final. Only plans from before the days were asked for (none stored) get days picked for them.
+    final chosen = ([...q.preferredWeekdays]..sort());
+    weekdays = chosen.length >= 2 ? chosen.take(6).toList() : chooseWeekdays(n, q.preferredWeekdays, input.blockedWeekdays);
     final startWd = input.start.weekday;
     final pairs = [for (final w in weekdays) ((w - startWd) % 7, w)]..sort((a, b) => a.$1.compareTo(b.$1));
     offsets = [for (final p in pairs) p.$1];
     weekdays = [for (final p in pairs) p.$2];
-    return q.isDistance ? _distance() : _health();
+    // Which session goes on which of those days (documented in docs/DECISIONS.md).
+    _roles = _templateRoles(weekdays.length);
+    _placement = placeRoles(weekdays, _roles);
+    _roleSlot = _placement.slotOfRole;
+    final plan = q.isDistance ? _distance() : _health();
+    // Weeks list their sessions in day order.
+    return CardioPlan(
+      start: plan.start,
+      title: plan.title,
+      phases: plan.phases,
+      weeks: [
+        for (final w in plan.weeks)
+          PlanWeek(index: w.index, phase: w.phase, isEasy: w.isEasy, sessions: [...w.sessions]..sort((a, b) => a.dayOffset.compareTo(b.dayOffset)), note: w.note),
+      ],
+      notes: plan.notes,
+      startLevel: plan.startLevel,
+    );
   }
 
   List<String> _notes() {

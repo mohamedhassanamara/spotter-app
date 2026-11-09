@@ -22,9 +22,9 @@ import '../../workout/presentation/workout_actions.dart' show showWatchRunningDi
 import '../domain/engine_rank.dart';
 import '../domain/plan_generator.dart';
 import '../domain/plan_models.dart';
-import '../domain/adjustments.dart';
 import '../domain/schedule.dart';
 import '../domain/session_text.dart';
+import 'cardio_week_view.dart';
 import 'engine_orb.dart';
 
 /// The Cardio tab: Today, This week, Engine, My plan.
@@ -78,9 +78,8 @@ class _CardioScreenState extends ConsumerState<CardioScreen> {
               : ListView(padding: EdgeInsets.fromLTRB(16, 4, 16, 24 + MediaQuery.paddingOf(context).bottom), children: [
                   const SectionHeader('Today'),
                   const _TodayCard(),
-                  const SectionHeader('This week'),
-                  const _PlanUpdateNote(),
-                  const _WeekRows(),
+                  const SizedBox(height: 12),
+                  CardioWeekView(plan: plan, onStart: (s) => startCardioSession(context, ref, s)),
                   const SectionHeader('Engine'),
                   const _EngineCard(),
                   const SectionHeader('My plan'),
@@ -117,49 +116,39 @@ class _TodayCard extends ConsumerWidget {
     final view = ref.watch(todayViewProvider);
     final snap = ref.watch(cardioSnapshotProvider).value;
     final settings = ref.watch(currentCardioSettingsProvider);
-    final ctrl = ref.read(cardioSettingsControllerProvider);
     final now = dateOnly(ref.watch(clockProvider)());
-    final spec = ref.watch(cardioPlanSpecProvider).value;
     final activeRec = ref.watch(activeCardioProvider).value;
     final active = activeRec != null && activeRec.row.planKey == view.scheduled?.session.key ? activeRec : null;
 
-    Widget legCorrection({required bool doingLegs}) => Align(
-          alignment: Alignment.centerLeft,
-          child: TextButton(
-            key: ValueKey(doingLegs ? 'cardio-doing-legs' : 'cardio-not-legs'),
-            onPressed: () => ctrl.setLegOverride(now, doingLegs ? true : false),
-            child: Text(doingLegs ? 'Doing legs today?' : 'Not doing legs today?'),
+    Widget stillToDo() {
+      if (view.stillToDo.isEmpty) return const SizedBox.shrink();
+      return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const SizedBox(height: 12),
+        const Text('Still to do this week', key: ValueKey('still-to-do'), style: TextStyle(fontWeight: FontWeight.w800)),
+        for (final m in view.stillToDo)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Row(children: [
+              Expanded(child: Text('${sessionTitle(m.session)} · ${m.session.minutes} min (${dayShort(m.date)})', style: const TextStyle(fontSize: 14))),
+              FilledButton(key: ValueKey('today-do-it-${m.session.key}'), onPressed: () => startCardioSession(context, ref, m), child: const Text('Do it today')),
+              TextButton(key: ValueKey('today-skip-${m.session.key}'), onPressed: () => ref.read(cardioSettingsControllerProvider).skipSession(m.session.key), child: const Text('Skip')),
+            ]),
           ),
-        );
+      ]);
+    }
 
     if (view.alreadyDone) {
-      return const GameCard(key: ValueKey('cardio-today'), child: Text('Cardio done for today. Nice work.', key: ValueKey('cardio-today-title')));
+      return GameCard(key: const ValueKey('cardio-today'), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [const Text('Cardio done for today. Nice work.', key: ValueKey('cardio-today-title')), stillToDo()]));
     }
     final s = view.session;
     if (s == null) {
-      final next = ref.watch(scheduledSessionsProvider).where((x) => x.date.isAfter(now) && !x.done).firstOrNull;
-      final title = view.rest
-          ? 'Rest day'
-          : view.isLegDay
-              ? 'Rest day: ${view.lift?.routineName ?? 'Legs'} is likely today'
-              : 'No cardio today';
+      final next = ref.watch(scheduledSessionsProvider).where((x) => x.date.isAfter(now) && x.openOn(now)).firstOrNull;
       return GameCard(
         key: const ValueKey('cardio-today'),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(title, key: const ValueKey('cardio-today-title'), style: AppType.titleL),
-          if (view.rest && view.adjustment != null) Padding(padding: const EdgeInsets.only(top: 4), child: Text(view.adjustment!, style: const TextStyle(color: AppColors.textSecondary))),
-          if (view.isLegDay) const Padding(padding: EdgeInsets.only(top: 4), child: Text('Leg days are cardio rest days: your legs need the recovery.', style: TextStyle(color: AppColors.textSecondary))),
-          if (next != null) ...[
-            const SizedBox(height: 6),
-            Text('Next: ${DateFormat('EEEE').format(next.date)} · ${sessionTitle(next.session)}', style: const TextStyle(color: AppColors.textSecondary)),
-          ],
-          if (view.isLegDay) legCorrection(doingLegs: false) else legCorrection(doingLegs: true),
-          if (view.isLegDay && next != null && spec != null)
-            OutlinedButton(
-              key: const ValueKey('cardio-legday-spin'),
-              onPressed: () => startCardioSession(context, ref, ScheduledSession(session: legDaySuggestion(next.session, spec.questionnaire), date: now, nominal: now, moved: true, reason: 'Leg day: a short, very easy spin.')),
-              child: const Text('Short easy spin anyway'),
-            ),
+          Text('Rest day', key: const ValueKey('cardio-today-title'), style: AppType.titleL),
+          if (next != null) Padding(padding: const EdgeInsets.only(top: 6), child: Text('Next: ${dayName(next.date)} · ${sessionTitle(next.session)}', style: const TextStyle(color: AppColors.textSecondary))),
+          stillToDo(),
         ]),
       );
     }
@@ -171,7 +160,8 @@ class _TodayCard extends ConsumerWidget {
         Text(sessionTitle(s), key: const ValueKey('cardio-today-title'), style: AppType.titleL),
         Text(s.modality.label, style: const TextStyle(color: AppColors.textSecondary)),
         if (view.adjustment != null)
-          Padding(padding: const EdgeInsets.only(top: 6), child: Text(view.adjustment!, key: const ValueKey('cardio-today-adjustment'), style: const TextStyle(color: AppColors.warning, fontSize: 13))),
+          Padding(padding: const EdgeInsets.only(top: 6), child: Text('Optimized today: ${view.adjustment}', key: const ValueKey('cardio-today-adjustment'), style: const TextStyle(color: AppColors.warning, fontSize: 13))),
+        if (view.legNote != null) Padding(padding: const EdgeInsets.only(top: 6), child: Text(view.legNote!, key: const ValueKey('cardio-leg-note'), style: const TextStyle(color: AppColors.textSecondary, fontSize: 13))),
         const SizedBox(height: 10),
         _Line(Icons.directions_run_rounded, 'What', sessionInstruction(s)),
         _Line(Icons.speed_rounded, 'How hard', zones == null ? 'Reading your heart-rate ranges…' : howHard(s, zones), key: const ValueKey('cardio-today-hard')),
@@ -182,8 +172,8 @@ class _TodayCard extends ConsumerWidget {
         if (active != null)
           SizedBox(width: double.infinity, child: FilledButton(key: const ValueKey('cardio-resume'), onPressed: () => context.push(Routes.cardioFollow(active.row.id)), child: const Text('Phone-only session: open')))
         else
-        SizedBox(width: double.infinity, child: FilledButton(key: const ValueKey('cardio-start'), onPressed: () => startCardioSession(context, ref, ScheduledSession(session: view.scheduled!.session, date: now, nominal: view.scheduled!.nominal, moved: view.scheduled!.moved, reason: view.scheduled!.reason)), child: const Text('Start'))),
-        if (!view.isLegDay) legCorrection(doingLegs: true),
+          SizedBox(width: double.infinity, child: FilledButton(key: const ValueKey('cardio-start'), onPressed: () => startCardioSession(context, ref, view.scheduled!), child: const Text('Start'))),
+        stillToDo(),
       ]),
     );
   }
@@ -243,60 +233,6 @@ class _RecentSessions extends ConsumerWidget {
         ]),
       ),
     ]);
-  }
-}
-
-class _PlanUpdateNote extends ConsumerWidget {
-  const _PlanUpdateNote();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final note = ref.watch(planUpdateNoteProvider);
-    if (note == null) return const SizedBox.shrink();
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: GameCard(
-        key: const ValueKey('cardio-plan-updated'),
-        accent: AppColors.accent,
-        padding: const EdgeInsets.fromLTRB(14, 10, 4, 10),
-        child: Row(children: [
-          const Icon(Icons.sync_rounded, color: AppColors.accent, size: 20),
-          const SizedBox(width: 10),
-          Expanded(child: Text(note, style: const TextStyle(fontSize: 13))),
-          IconButton(key: const ValueKey('cardio-plan-updated-dismiss'), icon: const Icon(Icons.close_rounded, size: 18), onPressed: () => ref.read(planUpdateNoteProvider.notifier).clear()),
-        ]),
-      ),
-    );
-  }
-}
-
-class _WeekRows extends ConsumerWidget {
-  const _WeekRows();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final now = dateOnly(ref.watch(clockProvider)());
-    final rows = <({DateTime date, IconData icon, String text, String? sub, bool lift})>[
-      for (final s in ref.watch(weekAheadProvider))
-        if (s.date != now) (date: s.date, icon: Icons.directions_run_rounded, text: sessionTitle(s.session), sub: s.moved ? s.reason : s.session.shortWhy, lift: false),
-      for (final l in ref.watch(predictedLiftsProvider))
-        if (l.date != now) (date: l.date, icon: Icons.fitness_center_rounded, text: 'Likely: ${l.routineName}${l.isLeg ? ' (leg day)' : ''}', sub: l.isLeg ? 'No cardio on this day' : null, lift: true),
-    ]..sort((a, b) => a.date.compareTo(b.date));
-    if (rows.isEmpty) return const AppCard(child: Text('Nothing else planned in the next 7 days.', key: ValueKey('cardio-week-empty')));
-    return AppCard(
-      key: const ValueKey('cardio-week'),
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Column(children: [
-        for (final r in rows)
-          ListTile(
-            dense: true,
-            leading: Icon(r.icon, color: r.lift ? AppColors.accent : AppColors.warning),
-            title: Text(r.text),
-            subtitle: r.sub == null ? null : Text(r.sub!),
-            trailing: Text(DateFormat('EEE d').format(r.date), style: const TextStyle(color: AppColors.textSecondary)),
-          ),
-      ]),
-    );
   }
 }
 

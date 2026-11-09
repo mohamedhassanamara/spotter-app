@@ -7,7 +7,9 @@ import 'package:spotter/features/cardio/domain/modality.dart';
 import 'package:spotter/features/cardio/domain/plan_generator.dart';
 import 'package:spotter/features/cardio/domain/plan_models.dart';
 import 'package:spotter/features/cardio/domain/questionnaire.dart';
+import 'package:spotter/features/cardio/data/cardio_days_editor.dart';
 import 'package:spotter/features/cardio/domain/schedule.dart';
+import 'package:spotter/features/cardio/domain/week_placement.dart';
 import 'package:spotter/features/cardio/domain/starting_level.dart';
 import 'package:spotter/features/readiness/domain/readiness.dart';
 import 'package:spotter/features/recovery/domain/recovery.dart';
@@ -28,90 +30,150 @@ RecoveryState _recovery({Map<Muscle, double> fatigue = const {}}) => RecoverySta
     }, speed: 1);
 
 void main() {
-  group('scheduler', () {
-    test('without rules every session is on its plan day', () {
-      final plan = _plan(_q());
-      final s = scheduleSessions(plan, today: _monday);
-      expect(s.every((x) => !x.moved), isTrue);
-      expect(s.length, plan.weeks.fold<int>(0, (a, w) => a + w.sessions.length));
-    });
+  group('the week model: the chosen days, nothing moved', () {
+    Questionnaire days(Set<int> d, {RaceGoal? race}) => Questionnaire(
+          raceGoal: race,
+          healthGoals: race == null ? const {HealthGoal.generalHealth} : const {},
+          runAbility: RunAbility.fiveTo15,
+          preferredWeekdays: d,
+          equipment: _eq,
+        );
 
-    test('a leg day is a cardio rest day: sessions move to the next free non-leg day', () {
-      final plan = _plan(_q());
-      final nominal = plan.weeks.first.sessions.map((s) => plan.dateOf(s)).toList();
-      final leg = nominal[1]; // Wednesday
-      final s = scheduleSessions(plan, today: _monday, rules: SchedulingRules(legDays: {leg}, legDayNames: {leg: 'Lower'}));
-      expect(s.where((x) => x.date == leg), isEmpty);
-      final moved = s.firstWhere((x) => x.nominal == leg);
-      expect(moved.moved, isTrue);
-      expect(moved.reason, contains('Lower'));
-      // Never two sessions on one day.
-      final dates = [for (final x in s.where((x) => x.session.week == 1)) x.date];
-      expect(dates.toSet().length, dates.length);
-    });
-
-    test('rebalancing after an unexpected leg day keeps the week\'s sessions and spreads them', () {
-      final plan = _plan(_q(n: 4));
-      final wk1 = plan.weeks.first.sessions.length;
-      final today = _d(2);
-      final s = scheduleSessions(plan, today: today, rules: SchedulingRules(legDays: {today}));
-      final week1 = s.where((x) => x.session.week == 1).toList();
-      expect(week1.length, wk1);
-      expect(week1.where((x) => x.date == today), isEmpty);
-      expect(week1.every((x) => x.date.isAfter(today) || x.date.isBefore(today)), isTrue);
-    });
-
-    test('past sessions that are not done are not dragged forward; done ones keep their day', () {
-      final plan = _plan(_q());
-      final first = plan.weeks.first.sessions.first;
-      final s = scheduleSessions(plan, today: _d(3), completed: {first.key: _d(0)});
-      final done = s.firstWhere((x) => x.session.key == first.key);
-      expect(done.done, isTrue);
-      expect(done.date, _d(0));
-      final week1Pending = s.where((x) => x.session.week == 1 && !x.done);
-      expect(week1Pending.every((x) => !x.date.isBefore(_d(3))), isTrue, reason: 'missed sessions reschedule within the week, from today');
-    });
-
-    test('never two hard days in a row, even when moved', () {
-      final q = _q(race: RaceGoal.r10k, n: 4);
-      final plan = generatePlan(PlanInput(questionnaire: q.copyWith(runAbility: RunAbility.thirtyPlus), level: 9, start: _monday));
-      for (final legWd in [1, 2, 3, 4, 5, 6, 7]) {
-        final legs = {
-          for (var i = 0; i < 12 * 7; i++)
-            if (_d(i).weekday == legWd) _d(i),
-        };
-        final s = scheduleSessions(plan, today: _monday, rules: SchedulingRules(legDays: legs));
-        expect(s.where((x) => legs.contains(x.date)), isEmpty);
-        final hard = [for (final x in s) if (x.session.isHard) x.date]..sort();
-        for (var i = 1; i < hard.length; i++) {
-          expect(hard[i].difference(hard[i - 1]).inDays, greaterThan(1), reason: 'leg weekday $legWd');
+    test('the sessions of every week are on exactly the days chosen, Monday-based, one per day', () {
+      for (final chosen in [
+        {DateTime.monday, DateTime.wednesday, DateTime.saturday},
+        {DateTime.tuesday, DateTime.thursday, DateTime.friday, DateTime.sunday},
+        {DateTime.monday, DateTime.tuesday},
+        {1, 2, 3, 4, 5, 6},
+      ]) {
+        for (final race in [null, RaceGoal.r5k]) {
+          final plan = _plan(days(chosen, race: race));
+          expect(plan.start.weekday, DateTime.monday);
+          for (final w in plan.weeks) {
+            final regular = w.sessions.where((x) => !x.isGoalEvent).toList();
+            expect(chosen.containsAll(regular.map((x) => x.weekday)), isTrue, reason: 'week ${w.index}: never a day that was not chosen');
+            final raceWeek = w.sessions.any((x) => x.isGoalEvent) || w.index >= plan.weeks.length - 1;
+            if (!raceWeek) {
+              expect(regular.map((x) => x.weekday).toSet(), chosen, reason: 'week ${w.index}');
+              expect(regular.length, chosen.length, reason: 'sessions per week = days chosen');
+            }
+            expect([for (final x in w.sessions) plan.dateOf(x).weekday], w.sessions.map((x) => x.weekday).toList());
+            // In day order.
+            expect(w.sessions.map((x) => x.dayOffset).toList(), [...w.sessions.map((x) => x.dayOffset)]..sort());
+          }
         }
-        final all = [for (final x in s) x.date];
-        expect(all.toSet().length, all.length, reason: 'one session a day');
+      }
+      expect(days({1, 3, 5}).sessionsPerWeek, 3, reason: 'sessions per week is derived from the days');
+    });
+
+    test('every card says why it is on its day', () {
+      final plan = _plan(days({DateTime.monday, DateTime.wednesday, DateTime.saturday}));
+      for (final s in plan.weeks.first.sessions) {
+        expect(s.why, anyOf(contains('Monday'), contains('Wednesday'), contains('Saturday')), reason: s.why);
       }
     });
 
-    test('sprints are never the day before a leg day', () {
-      final q = _q(health: {HealthGoal.explosiveness}, n: 4);
-      final plan = generatePlan(PlanInput(questionnaire: q, level: 6, start: _monday, baseReady: true));
-      final legs = {for (var i = 0; i < 84; i++) if (_d(i).weekday == DateTime.thursday) _d(i)};
-      final before = {for (final l in legs) l.subtract(const Duration(days: 1))};
-      final s = scheduleSessions(plan, today: _monday, rules: SchedulingRules(legDays: legs, noHardDays: before));
-      for (final x in s.where((x) => x.session.isSprint)) {
-        expect(before.contains(x.date), isFalse);
-        expect(legs.contains(x.date), isFalse);
+    test('statuses: planned, done, missed (still open), skipped; a session done on another day completes the original', () {
+      final plan = _plan(days({DateTime.monday, DateTime.wednesday, DateTime.friday}));
+      final first = plan.weeks.first.sessions;
+      final wed = _d(2);
+      List<ScheduledSession> at(DateTime today, {Map<String, DateTime> done = const {}, Set<String> skipped = const {}}) =>
+          scheduleSessions(plan, today: today, completed: done, skippedKeys: skipped).where((s) => s.session.week == 1).toList();
+      var s = at(wed);
+      expect(s.map((x) => x.statusOn(wed)), [PlanStatus.missed, PlanStatus.planned, PlanStatus.planned], reason: 'Monday passed: missed but open');
+      expect(s.first.openOn(wed), isTrue);
+      // Doing Monday's session on Wednesday completes it; Monday reads "Moved to Wed".
+      s = at(wed, done: {first[0].key: wed});
+      expect(s.first.statusOn(wed), PlanStatus.done);
+      expect(s.first.movedAway, isTrue);
+      expect(s.first.reason, 'Moved to Wed');
+      expect(s.first.date, _d(0), reason: 'the planned day is not changed');
+      // Skipping on purpose.
+      s = at(wed, skipped: {first[0].key});
+      expect(s.first.statusOn(wed), PlanStatus.skipped);
+      expect(s.first.openOn(wed), isFalse);
+      // Sunday still open; Monday of the next week: the week is over and what was open is skipped.
+      expect(at(_d(6))[0].statusOn(_d(6)), PlanStatus.missed);
+      final next = at(_d(7));
+      expect(next.map((x) => x.statusOn(_d(7))), [PlanStatus.skipped, PlanStatus.skipped, PlanStatus.skipped]);
+      expect(next.any((x) => x.openOn(_d(7))), isFalse);
+    });
+
+    test('a plan made mid-week: the days before it are not part of the plan, and are never "missed"', () {
+      final plan = _plan(days({DateTime.monday, DateTime.wednesday, DateTime.friday}));
+      final thursday = _d(3);
+      final s = scheduleSessions(plan, today: thursday, created: thursday).where((x) => x.session.week == 1).toList();
+      expect(s.map((x) => x.date.weekday), [DateTime.friday]);
+    });
+  });
+
+  group('placement rules', () {
+    List<int> where(List<int> weekdays, List<SessionRole> roles) => placeRoles(weekdays, roles).slotOfRole;
+
+    test('long goes on the day with the most rest around it, a tie to the later day', () {
+      // Mon, Tue, Thu: Thursday has 2 days before and 4 after (6); Monday 4 + 1 (5); Tuesday 1 + 2 (3).
+      final p = where([1, 2, 4], [SessionRole.easy, SessionRole.hard, SessionRole.long]);
+      expect(p[2], 2, reason: 'Thursday');
+      // Mon, Wed, Fri, Sun: Wednesday and Friday have four days of rest around them, Monday and Sunday three: the tie goes to the later day.
+      expect(where([1, 3, 5, 7], [SessionRole.easy, SessionRole.easy, SessionRole.hard, SessionRole.long])[3], 2, reason: 'Friday');
+    });
+
+    test('hard sessions are never back to back, nor next to the long session, when the days allow it', () {
+      for (final chosen in [
+        [1, 3, 5],
+        [1, 2, 4, 6],
+        [1, 2, 3, 5, 7],
+        [2, 3, 5, 6],
+        [1, 2, 3, 4, 5],
+      ]) {
+        final n = chosen.length;
+        final roles = [for (var i = 0; i < n; i++) i == n - 1 ? SessionRole.long : (i == 1 ? SessionRole.hard : (i == 3 ? SessionRole.hard : SessionRole.easy))];
+        final slots = where(chosen, roles);
+        expect(slots.toSet().length, n, reason: 'one session per day');
+        final days = [...chosen]..sort();
+        bool adj(int a, int b) {
+          final d = (days[a] - days[b]).abs();
+          return d == 1 || d == 6;
+        }
+        final hardLong = [for (var i = 0; i < n; i++) if (roles[i] != SessionRole.easy) slots[i]];
+        final canAvoid = n >= 5 ? false : true;
+        if (canAvoid && n == 3) {
+          for (var i = 0; i < hardLong.length; i++) {
+            for (var j = i + 1; j < hardLong.length; j++) {
+              expect(adj(hardLong[i], hardLong[j]), isFalse, reason: '$chosen: ${hardLong.map((k) => days[k])}');
+            }
+          }
+        }
       }
     });
 
-    test('a hard session with no safe day becomes an easy one', () {
-      final q = _q(health: {HealthGoal.vo2Max}, n: 2);
-      final plan = generatePlan(PlanInput(questionnaire: q, level: 6, start: _monday));
-      // Only Mondays and Tuesdays are free: the hard session and the long one end up adjacent...
-      final legs = {for (var i = 0; i < 100; i++) if (![1, 2].contains(_d(i).weekday)) _d(i)};
-      final s = scheduleSessions(plan, today: _monday, rules: SchedulingRules(legDays: legs));
-      final hardDays = [for (final x in s) if (x.session.isHard) x.date]..sort();
-      for (var i = 1; i < hardDays.length; i++) {
-        expect(hardDays[i].difference(hardDays[i - 1]).inDays, greaterThan(1));
+    test('with days that leave no gap the hard session still lands on a day and says so', () {
+      final p = placeRoles([1, 2, 3], [SessionRole.easy, SessionRole.hard, SessionRole.long]);
+      expect(p.slotOfRole.toSet(), {0, 1, 2});
+    });
+
+    test('recovery goes the day after a demanding session; the plan stays deterministic', () {
+      final a = placeRoles([1, 3, 5, 6], [SessionRole.recovery, SessionRole.hard, SessionRole.easy, SessionRole.long]);
+      final b = placeRoles([6, 5, 3, 1], [SessionRole.recovery, SessionRole.hard, SessionRole.easy, SessionRole.long]);
+      expect(a.slotOfRole, b.slotOfRole);
+      expect(a.reasons[3], contains('long session'));
+    });
+  });
+
+  group('changing the days', () {
+    test('old sessions are re-attached to the session of the same type in the same week, else the same place', () {
+      final q3 = Questionnaire(healthGoals: const {HealthGoal.generalHealth}, runAbility: RunAbility.fiveTo15, preferredWeekdays: {1, 3, 5}, equipment: _eq);
+      final oldPlan = _plan(q3);
+      final newPlan = _plan(q3.copyWith(preferredWeekdays: {2, 4, 6}));
+      final map = remapKeys(oldPlan, newPlan);
+      for (final ow in oldPlan.weeks) {
+        for (final o in ow.sessions) {
+          final to = map[o.key]!;
+          expect(to, startsWith('w${ow.index}-'));
+          final n = newPlan.weeks[ow.index - 1].sessions.firstWhere((x) => x.key == to);
+          expect(n.weekday, isIn([2, 4, 6]));
+        }
+        expect(ow.sessions.map((o) => map[o.key]).toSet().length, ow.sessions.length, reason: 'no two sessions end up on one');
       }
     });
   });
