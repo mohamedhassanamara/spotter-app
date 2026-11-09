@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../cardio/data/health_access.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app_providers.dart';
@@ -41,6 +42,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     setState(() => _healthBusy = true);
     final source = ref.read(healthSourceProvider);
     final ok = await source.requestPermissions();
+    await ref.read(cardioHealthAccessProvider).ensure();
     await ref.read(settingsControllerProvider).setHealthRequested(true);
     await ref.read(notificationServiceProvider).requestPermission();
     await ref.read(healthSyncProvider.notifier).sync();

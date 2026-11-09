@@ -53,7 +53,7 @@ final engineHistoryProvider = FutureProvider<List<EvolutionSample>>((ref) async 
   final dob = snap.age;
   final sex = snap.sex;
   if (dob == null || sex == null) return const [];
-  final samples = await ref.watch(cardioHealthSourceProvider).vo2Max(now.subtract(const Duration(days: 730)), now);
+  final samples = await ref.watch(cardioHealthSourceProvider).vo2Max(DateTime(2000), now);
   final byDay = <DateTime, double>{};
   for (final s in samples) {
     byDay[dateOnly(s.from)] = s.value;

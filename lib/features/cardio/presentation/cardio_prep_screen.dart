@@ -7,6 +7,8 @@ import '../../../core/ui/ui.dart';
 import '../../../core/widgets/common.dart';
 import '../../../router.dart';
 import '../data/cardio_plan_repository.dart';
+import '../../watch/data/watch_providers.dart';
+import '../../watch/domain/watch_state.dart';
 import '../data/cardio_providers.dart';
 import '../data/cardio_schedule_providers.dart';
 import '../data/cardio_zones.dart';
@@ -126,7 +128,7 @@ class _CardioPrepScreenState extends ConsumerState<CardioPrepScreen> {
                 label: 'Start on your Watch',
                 icon: Icons.watch_rounded,
                 expand: true,
-                onPressed: () => _watchHelp(session, option),
+                onPressed: () => _watchHelp(session, option, option, kind),
               ),
               const SizedBox(height: 6),
               SButton(
@@ -145,14 +147,30 @@ class _CardioPrepScreenState extends ConsumerState<CardioPrepScreen> {
     );
   }
 
-  Future<void> _watchHelp(PlannedSession session, IntensityOption option) => showAppDialog<void>(
-        context: context,
-        builder: (ctx) => AppDialog(
-          title: 'Start on your Watch',
-          message: 'On your Watch: open Spotter → Cardio → ${sessionTitle(session)}, choose ${option.label}, then Start.\n\nThe Watch records the workout and coaches you in your zones. Your phone shows it live (read only) and picks up the results when you finish.',
-          actions: [SButton(key: const ValueKey('prep-watch-ok'), label: 'Got it', compact: true, onPressed: () => Navigator.pop(ctx))],
-        ),
-      );
+  Future<void> _watchHelp(PlannedSession session, IntensityOption option, IntensityOption phoneOption, Intensity kind) {
+    final status = ref.read(watchStatusProvider);
+    final synced = ref.read(watchSyncProvider).at != null;
+    final ready = watchReadyForSession(appInstalled: status.appInstalled, everSynced: synced);
+    final info = describeWatchState(supported: status.supported, paired: status.paired, appInstalled: status.appInstalled, reachable: status.reachable, everSynced: synced);
+    return showAppDialog<void>(
+      context: context,
+      builder: (ctx) => AppDialog(
+        stacked: true,
+        title: 'Start on your Watch',
+        message: ready
+            ? 'On your Watch: open Spotter → Cardio → ${sessionTitle(session)}, choose ${option.label}, then Start.\n\nThe Watch records the workout and coaches you in your zones. Your phone shows it live (read only) and picks up the results when you finish.'
+            : '${info.text}\n\nYou can still train now: follow the session on the phone (steps and a timer, no heart rate).',
+        actions: [
+          if (!ready)
+            SButton(key: const ValueKey('prep-watch-phone'), label: 'Phone-only follow-along', onPressed: () {
+              Navigator.pop(ctx);
+              _followOnPhone(phoneOption, kind);
+            }),
+          SButton(key: const ValueKey('prep-watch-ok'), label: ready ? 'Got it' : 'Close', variant: ready ? SButtonVariant.primary : SButtonVariant.text, onPressed: () => Navigator.pop(ctx)),
+        ],
+      ),
+    );
+  }
 
   Future<void> _followOnPhone(IntensityOption option, Intensity kind) async {
     setState(() => _starting = true);

@@ -47,11 +47,11 @@ Future<CardioSnapshot> readSnapshot(
   final profile = await source.profile();
   final age = profile.ageOn(now) ?? ageOverride;
   final sex = profile.sex ?? sexOverride;
-  final vo2s = await source.vo2Max(now.subtract(const Duration(days: 365)), now);
   final rhrs = await source.restingHr(now.subtract(const Duration(days: 30)), now);
   final workouts = await source.workouts(now.subtract(const Duration(days: CardioConfig.maxHrWindowDays)), now, withHr: true);
 
-  final vo2 = vo2s.isEmpty ? null : (([...vo2s]..sort((a, b) => a.from.compareTo(b.from))).last.value);
+  // The newest VO2 max sample, however old: Health only writes one every few weeks, and none at all without outdoor workouts.
+  final vo2 = (await source.latestVo2Max())?.value;
   final pct = (vo2 != null && age != null && sex != null) ? vo2Percentile(vo2: vo2, age: age, sex: sex) : null;
   final rhrKnown = rhrs.any((s) => !s.from.isBefore(now.subtract(const Duration(days: CardioConfig.rhrAverageDays))));
   final volumeFrom = now.subtract(const Duration(days: 7 * CardioConfig.volumeWeeks));

@@ -29,6 +29,56 @@ final class CardioHealthBridge {
     switch call.method {
     case "requestAuthorization":
       store.requestAuthorization(toShare: [], read: readTypes) { ok, _ in DispatchQueue.main.async { result(ok) } }
+    case "authStatus":
+      // Whether the system would still show the permission sheet for the types Spotter reads: "shouldRequest" = never asked for at
+      // least one of them (a type added after the first prompt), "unnecessary" = asked for all (granted or not: Health never says).
+      store.getRequestStatusForAuthorization(toShare: [], read: readTypes) { status, _ in
+        DispatchQueue.main.async { result(status == .shouldRequest ? "shouldRequest" : (status == .unnecessary ? "unnecessary" : "unknown")) }
+      }
+    case "latest":
+      // The most recent sample of a quantity with no date limit (VO2 max samples can be weeks or months apart).
+      guard let name = args["type"] as? String, let (type, unit) = quantity(name) else { result(NSNull()); return }
+      let q = HKSampleQuery(sampleType: type, predicate: nil, limit: 1,
+                            sortDescriptors: [NSSortDescriptor(key: HKSampleSortIdentifierStartDate, ascending: false)]) { _, samples, _ in
+        let row = (samples as? [HKQuantitySample])?.first.map { s -> [String: Any] in
+          ["from": s.startDate.timeIntervalSince1970 * 1000, "to": s.endDate.timeIntervalSince1970 * 1000, "value": s.quantity.doubleValue(for: unit)]
+        }
+        DispatchQueue.main.async { result(row ?? NSNull()) }
+      }
+      store.execute(q)
+    case "allWorkouts":
+      // Every workout in a window, any type, with average heart rate and active energy, for "Import from Apple Health".
+      guard let from = args["from"] as? Double, let to = args["to"] as? Double else { result([]); return }
+      let pred = HKQuery.predicateForSamples(withStart: Date(timeIntervalSince1970: from / 1000), end: Date(timeIntervalSince1970: to / 1000))
+      let q = HKSampleQuery(sampleType: .workoutType(), predicate: pred, limit: HKObjectQueryNoLimit,
+                            sortDescriptors: [NSSortDescriptor(key: HKSampleSortIdentifierStartDate, ascending: true)]) { [weak self] _, samples, _ in
+        guard let self = self else { return }
+        let workouts = samples as? [HKWorkout] ?? []
+        let group = DispatchGroup()
+        var rows: [[String: Any]] = []
+        let lock = NSLock()
+        for w in workouts {
+          var row: [String: Any] = [
+            "id": w.uuid.uuidString, "type": Self.typeName(w.workoutActivityType), "label": Self.typeLabel(w.workoutActivityType),
+            "kind": Self.kind(w.workoutActivityType),
+            "start": w.startDate.timeIntervalSince1970 * 1000, "end": w.endDate.timeIntervalSince1970 * 1000,
+            "source": w.sourceRevision.source.bundleIdentifier,
+          ]
+          if #available(iOS 18.0, *), let e = w.statistics(for: HKQuantityType(.activeEnergyBurned))?.sumQuantity() { row["kcal"] = e.doubleValue(for: .kilocalorie()) }
+          else if let e = w.totalEnergyBurned { row["kcal"] = e.doubleValue(for: .kilocalorie()) }
+          group.enter()
+          if let hrType = HKQuantityType.quantityType(forIdentifier: .heartRate) {
+            let p = HKQuery.predicateForSamples(withStart: w.startDate, end: w.endDate)
+            let sq = HKStatisticsQuery(quantityType: hrType, quantitySamplePredicate: p, options: .discreteAverage) { _, stats, _ in
+              if let a = stats?.averageQuantity() { row["avgHr"] = a.doubleValue(for: HKUnit.count().unitDivided(by: .minute())) }
+              lock.lock(); rows.append(row); lock.unlock(); group.leave()
+            }
+            self.store.execute(sq)
+          } else { lock.lock(); rows.append(row); lock.unlock(); group.leave() }
+        }
+        group.notify(queue: .main) { result(rows.sorted { ($0["start"] as? Double ?? 0) < ($1["start"] as? Double ?? 0) }) }
+      }
+      store.execute(q)
     case "profile":
       var out: [String: Any] = [:]
       if let c = try? store.dateOfBirthComponents(), let d = Calendar.current.date(from: c) { out["dob"] = d.timeIntervalSince1970 * 1000 }
@@ -111,6 +161,30 @@ final class CardioHealthBridge {
     }
   }
 
+  static func kind(_ t: HKWorkoutActivityType) -> String {
+    switch t {
+    case .traditionalStrengthTraining, .functionalStrengthTraining, .coreTraining: return "strength"
+    default: return cardioTypes.contains(t) ? "cardio" : "other"
+    }
+  }
+
+  static func typeLabel(_ t: HKWorkoutActivityType) -> String {
+    switch t {
+    case .traditionalStrengthTraining: return "Traditional Strength Training"
+    case .functionalStrengthTraining: return "Functional Strength Training"
+    case .coreTraining: return "Core Training"
+    case .running: return "Running"
+    case .cycling: return "Cycling"
+    case .elliptical: return "Elliptical"
+    case .stairClimbing, .stairs: return "Stair Climbing"
+    case .walking: return "Walking"
+    case .hiking: return "Hiking"
+    case .mixedCardio: return "Mixed Cardio"
+    case .highIntensityIntervalTraining: return "HIIT"
+    default: return "Workout"
+    }
+  }
+
   static let cardioTypes: Set<HKWorkoutActivityType> = [.running, .cycling, .elliptical, .stairClimbing, .stairs, .walking, .hiking, .mixedCardio, .highIntensityIntervalTraining]
 
   static func typeName(_ t: HKWorkoutActivityType) -> String {
@@ -121,6 +195,7 @@ final class CardioHealthBridge {
     case .stairClimbing, .stairs: return "stairs"
     case .walking: return "walking"
     case .hiking: return "hiking"
+    case .traditionalStrengthTraining, .functionalStrengthTraining: return "strength"
     default: return "other"
     }
   }

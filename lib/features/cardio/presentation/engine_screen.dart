@@ -8,6 +8,7 @@ import '../../../router.dart';
 import '../data/cardio_engine_providers.dart';
 import '../data/cardio_plan_repository.dart';
 import '../data/cardio_providers.dart';
+import '../data/health_access.dart';
 import '../domain/engine_rank.dart';
 import 'engine_chart.dart';
 import 'engine_orb.dart';
@@ -23,10 +24,26 @@ class EngineScreen extends ConsumerWidget {
     final snap = ref.watch(cardioSnapshotProvider).value;
     final plan = ref.watch(cardioPlanProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('Engine')),
+      appBar: AppBar(title: const Text('Engine'), actions: [IconButton(key: const ValueKey('engine-info'), tooltip: 'VO2 max diagnostics', icon: const Icon(Icons.info_outline_rounded), onPressed: () => showVo2Diagnostics(context, ref))]),
       body: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 32), children: [
         if (rank == null)
-          const GameCard(child: Text('Your Engine appears once Apple Health has a VO2 max for you. Outdoor walks, runs and hikes with your Watch create one.', key: ValueKey('engine-none')))
+          GameCard(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(
+                snap?.vo2Max != null
+                    ? 'VO2 max found (${snap!.vo2Max!.toStringAsFixed(1)}), but your rank needs your age and sex. Add them in Settings → Cardio, or in your Health profile.'
+                    : 'No VO2 max found. Apple Health creates one from outdoor walks, runs and hikes with your Watch; or Spotter cannot read it yet.',
+                key: const ValueKey('engine-none'),
+              ),
+              const SizedBox(height: 8),
+              Text(snap?.vo2Max != null ? 'Health never says whether access was granted, so check both.' : 'Health does not tell an app whether it may read VO2 max, so "none" can mean no data or no access.', style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
+              const SizedBox(height: 8),
+              Wrap(spacing: 8, children: [
+                FilledButton(key: const ValueKey('engine-how-to'), onPressed: () => showHealthHelp(context, ref), child: const Text('How to enable')),
+                OutlinedButton(key: const ValueKey('engine-diagnostics'), onPressed: () => showVo2Diagnostics(context, ref), child: const Text('Diagnostics')),
+              ]),
+            ]),
+          )
         else ...[
           Center(child: EngineOrb(rank: rank, size: 250)),
           Center(child: Text(rank.progressLabel, key: const ValueKey('engine-label'), style: AppType.titleL)),

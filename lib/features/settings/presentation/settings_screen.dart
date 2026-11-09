@@ -14,6 +14,7 @@ import '../../coach/domain/suggestion_engine.dart' show formatKg;
 import '../../export/data/export_service.dart';
 import '../../program/data/program_repository.dart';
 import '../../cardio/data/cardio_plan_repository.dart';
+import '../../cardio/data/health_access.dart';
 import '../../watch/presentation/watch_settings_card.dart';
 import 'cardio_settings_card.dart';
 import 'leg_days_card.dart';
@@ -155,9 +156,14 @@ class SettingsScreen extends ConsumerWidget {
                 subtitle: const Text('If you denied access, change it in the Health app under Sharing → Apps → Spotter.'),
                 onTap: () async {
                   final ok = await ref.read(healthSourceProvider).requestPermissions();
+                  await ref.read(cardioHealthAccessProvider).ensure();
                   await ctrl.setHealthRequested(true);
                   await ref.read(healthSyncProvider.notifier).sync();
-                  if (context.mounted && !ok) _snack(context, 'Apple Health is not available on this device');
+                  if (context.mounted && !ok) {
+                    await showHealthHelp(context, ref,
+                        title: 'Apple Health did not answer',
+                        message: 'Spotter could not show the Health permission sheet here. If you denied access before, turn it on again: Health app → profile picture → Privacy → Apps → Spotter. Spotter keeps working without Health; readiness stays neutral.');
+                  }
                 },
               ),
             ]),
@@ -182,13 +188,23 @@ class SettingsScreen extends ConsumerWidget {
           const SectionHeader('Import'),
           AppCard(
             padding: const EdgeInsets.symmetric(vertical: 4),
-            child: ListTile(
-              leading: const Icon(Icons.download_rounded),
-              title: const Text('Import from Liftoff'),
-              subtitle: const Text('Workout history from a Liftoff CSV export'),
-              trailing: const Icon(Icons.chevron_right_rounded),
-              onTap: () => context.push(Routes.importLiftoff),
-            ),
+            child: Column(children: [
+              ListTile(
+                key: const ValueKey('import-from-health'),
+                leading: const Icon(Icons.favorite_border_rounded),
+                title: const Text('From Apple Health'),
+                subtitle: const Text('Workouts of the last 14 days that are not in Spotter yet'),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => context.push(Routes.healthImport),
+              ),
+              ListTile(
+                leading: const Icon(Icons.download_rounded),
+                title: const Text('Import from Liftoff'),
+                subtitle: const Text('Workout history from a Liftoff CSV export'),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => context.push(Routes.importLiftoff),
+              ),
+            ]),
           ),
           const SectionHeader('Streak'),
           AppCard(

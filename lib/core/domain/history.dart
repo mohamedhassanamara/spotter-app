@@ -65,6 +65,7 @@ class HistSession {
     required this.xpEarned,
     required this.exercises,
     this.imported = false,
+    this.source = 'app',
   });
 
   final int id;
@@ -80,6 +81,11 @@ class HistSession {
 
   /// Came from the Liftoff import (no suggestions, no XP).
   final bool imported;
+
+  /// app | watch | logged (afterwards) | liftoff.
+  final String source;
+
+  String? get sourceLabel => switch (source) { 'logged' => 'logged afterwards', 'watch' => 'from Watch', _ => null };
 
   Duration get duration => (endedAt ?? startedAt).difference(startedAt);
 

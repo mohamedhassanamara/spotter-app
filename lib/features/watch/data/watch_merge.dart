@@ -1,12 +1,12 @@
 import 'dart:convert';
 
-import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app_providers.dart';
 import '../../../core/db/database.dart';
-import '../../coach/domain/guardrail.dart';
+import '../../health_import/data/health_import_service.dart';
 import '../../workout/data/finish_service.dart';
+import '../../workout/data/session_writer.dart';
 import '../domain/watch_schema.dart';
 
 /// The result of merging a Watch workout.
@@ -30,8 +30,6 @@ class WatchMerge {
   WatchMerge(this._ref);
   final Ref _ref;
 
-  static const _guardrail = Guardrail();
-
   AppDatabase get _db => _ref.read(databaseProvider);
 
   static String externalIdOf(String uuid) => 'watch:$uuid';
@@ -45,58 +43,38 @@ class WatchMerge {
     if (done != null) return MergeOutcome(sessionId: done.id, duplicate: true);
     if (r.completedSets == 0) return const MergeOutcome(sessionId: null, duplicate: false);
 
-    final sessionId = await _db.transaction(() async {
-      final id = await _db.into(_db.sessions).insert(SessionsCompanion.insert(
-            name: r.routineName,
-            routineId: Value(r.routineId),
-            startedAt: r.startedAt,
-            endedAt: Value(r.endedAt),
-            source: const Value('watch'),
-            externalId: Value(externalIdOf(r.uuid)),
-          ));
-      var pos = 0;
-      for (final e in r.exercises) {
-        final ex = await _db.into(_db.sessionExercises).insert(SessionExercisesCompanion.insert(
-              sessionId: id,
-              exerciseId: e.exerciseId,
-              position: pos++,
-              repMin: e.repMin,
-              repMax: e.repMax,
-              targetSets: e.sets.where((s) => !s.warmup && !s.drop).length,
-              restSeconds: e.rest,
-              targetRir: Value(e.rir),
-              suggestedWeight: Value(e.suggestedWeight),
-              suggestedReps: Value(e.suggestedReps),
-              routineExerciseId: Value(e.routineExerciseId),
-              supersetGroup: Value(e.superset),
-            ));
-        var sp = 0;
-        for (final s in e.sets) {
-          final working = !s.warmup && !s.drop;
-          await _db.into(_db.workoutSets).insert(WorkoutSetsCompanion.insert(
-                sessionExerciseId: ex,
-                position: sp++,
-                isWarmup: Value(s.warmup),
-                weight: Value(s.weight),
-                reps: Value(s.reps),
-                rpe: Value(s.rpe),
-                completed: const Value(true),
-                completedAt: Value(s.at),
-                suggestedWeight: Value(working ? e.suggestedWeight : null),
-                suggestedReps: Value(working ? e.suggestedReps : null),
-                isOverride: Value(working && _guardrail.isOverride(weight: s.weight, suggested: e.suggestedWeight, isWarmup: false)),
-                setType: Value(s.drop ? 'drop' : null),
-              ));
-        }
-      }
-      return id;
-    });
+    final sessionId = await writeSession(
+      _db,
+      name: r.routineName,
+      routineId: r.routineId,
+      startedAt: r.startedAt,
+      endedAt: r.endedAt,
+      source: 'watch',
+      externalId: externalIdOf(r.uuid),
+      exercises: [
+        for (final e in r.exercises)
+          WrittenExercise(
+            exerciseId: e.exerciseId,
+            routineExerciseId: e.routineExerciseId,
+            superset: e.superset,
+            suggestedWeight: e.suggestedWeight,
+            suggestedReps: e.suggestedReps,
+            repMin: e.repMin,
+            repMax: e.repMax,
+            rest: e.rest,
+            rir: e.rir,
+            sets: [for (final s in e.sets) WrittenSet(warmup: s.warmup, weight: s.weight, reps: s.reps, rpe: s.rpe, drop: s.drop, at: s.at)],
+          ),
+      ],
+    );
+    if (r.hkWorkoutUuid != null) await _ref.read(healthImportProvider).recordLink(r.hkWorkoutUuid!, 'strength', sessionId);
     await _db.putSetting(linkKey(r.uuid), jsonEncode({'session': sessionId, if (r.hkWorkoutUuid != null) 'hk': r.hkWorkoutUuid}));
 
     final catalog = await _ref.read(catalogProvider.future);
     final summary = await _ref.read(finishServiceProvider).finish(
           sessionId: sessionId,
-          now: r.endedAt,
+          now: _ref.read(clockProvider)(),
+          endedAt: r.endedAt,
           catalog: catalog,
           settings: _ref.read(currentSettingsProvider),
           health: null, // the Watch saved the workout to Health already

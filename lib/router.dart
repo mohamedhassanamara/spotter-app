@@ -39,7 +39,9 @@ import 'features/ranks/presentation/progress_screen.dart';
 import 'features/settings/presentation/error_log_screen.dart';
 import 'features/settings/presentation/settings_screen.dart';
 import 'core/diagnostics/error_log.dart';
+import 'features/health_import/presentation/health_import_screen.dart';
 import 'features/watch/presentation/watch_live_screen.dart';
+import 'features/workout/presentation/log_past_screen.dart';
 import 'features/workout/presentation/active_workout_screen.dart';
 import 'features/workout/presentation/routine_editor_screen.dart';
 import 'features/workout/presentation/after_workout_screens.dart';
@@ -59,6 +61,8 @@ abstract final class Routes {
   static const workout = '/workout';
   static const summary = '/summary';
   static const watchLive = '/watch/live';
+  static String logPast(DateTime day, {String? health}) => '/log-past?date=${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')}${health == null ? '' : '&hk=$health'}';
+  static const healthImport = '/import/health';
   static const streak = '/streak';
   static const rankSequence = '/rank-sequence';
   static const badgeGallery = '/settings/debug/badges';
@@ -140,6 +144,12 @@ GoRouter buildRouter(ValueListenable<bool> onboarded) {
         parentNavigatorKey: rootNavigatorKey,
         builder: (_, _) => const ActiveWorkoutScreen(),
       ),
+      GoRoute(
+        path: '/log-past',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (_, st) => LogPastWorkoutScreen(date: DateTime.tryParse(st.uri.queryParameters['date'] ?? '') ?? DateTime.now(), healthWorkoutId: st.uri.queryParameters['hk']),
+      ),
+      GoRoute(path: Routes.healthImport, parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const HealthImportScreen()),
       GoRoute(path: Routes.watchLive, parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const WatchLiveScreen()),
       GoRoute(
         path: Routes.rankSequence,

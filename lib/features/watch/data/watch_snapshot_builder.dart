@@ -61,6 +61,42 @@ class WatchSnapshotBuilder {
     };
   }
 
+  /// The phone's own plan for a routine, exercise by exercise (the same maps the snapshot carries): used to prefill a workout logged afterwards.
+  Future<List<Map<String, Object?>>> planRoutine(int routineId) async {
+    final routines = await _ref.read(routinesProvider.future);
+    final r = routines.where((x) => x.routine.id == routineId).firstOrNull;
+    if (r == null) return const [];
+    final catalog = await _ref.read(catalogProvider.future);
+    final program = await _ref.read(programProvider.future);
+    final coach = await _ref.read(coachContextBuilderProvider)();
+    final out = <Map<String, Object?>>[];
+    for (final re in r.exercises) {
+      final info = catalog[re.exerciseId];
+      if (info != null) out.add(_exercise(re, info, coach, program, firstOfDay: out.isEmpty));
+    }
+    return out;
+  }
+
+  /// A plan for an exercise that is not in a routine: three sets at the coach's suggestion for the default range.
+  Future<Map<String, Object?>> planAdhoc(ExerciseInfo info) async {
+    final coach = await _ref.read(coachContextBuilderProvider)();
+    final settings = _ref.read(currentSettingsProvider);
+    final range = info.defaultRange(compound: settings.compoundRange, isolation: settings.isolationRange);
+    final s = coach.suggest(info, range, 3, settings.defaultRir);
+    return {
+      'id': null,
+      'exerciseId': info.id,
+      'name': info.name,
+      'repMin': range.min,
+      'repMax': range.max,
+      'rest': info.isCompound ? settings.defaultRestCompound : settings.defaultRestIsolation,
+      'rir': settings.defaultRir,
+      'warmups': <Map<String, Object?>>[],
+      'sets': [for (var i = 0; i < s.sets; i++) {'w': _q(s.weight), 'r': s.reps, 'min': range.min, 'max': range.max, 'rir': settings.defaultRir}],
+      'prev': <Map<String, Object?>>[],
+    };
+  }
+
   Map<String, Object?> _exercise(RoutineExercise re, ExerciseInfo info, CoachContext coach, Program program, {required bool firstOfDay}) {
     final slots = decodeSlots(re.programSlots);
     final override = re.overrideRepMin != null && re.overrideRepMax != null ? RepRange(re.overrideRepMin!, re.overrideRepMax!) : null;
@@ -145,5 +181,7 @@ class WatchSnapshotBuilder {
     };
   }
 }
+
+final watchSnapshotBuilderProvider = Provider((ref) => WatchSnapshotBuilder(ref));
 
 String encodeSnapshot(Map<String, Object?> snapshot) => jsonEncode(snapshot);

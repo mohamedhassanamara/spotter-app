@@ -141,6 +141,10 @@ class CardioSessionRepository {
   Future<List<CardioRecord>> activeBefore(DateTime day) async =>
       [for (final r in await (_db.select(_db.cardioSessions)..where((t) => t.status.equals('active') & t.startedAt.isSmallerThanValue(day))).get()) _record(r)];
 
+  /// Health workout ids already behind a cardio session.
+  Future<Set<String>> linkedHealthIds() async =>
+      {for (final r in await (_db.select(_db.cardioSessions)..where((t) => t.healthWorkoutId.isNotNull())).get()) ?r.healthWorkoutId};
+
   /// Plan keys of the sessions that are finished.
   Future<Set<String>> finishedKeys() async =>
       {for (final r in await (_db.select(_db.cardioSessions)..where((t) => t.status.equals('finished'))).get()) ?r.planKey};

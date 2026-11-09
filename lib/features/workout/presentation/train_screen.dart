@@ -80,6 +80,12 @@ class _TrainScreenState extends ConsumerState<TrainScreen> {
                   label: const Text('Start empty workout'),
                 ),
               ),
+            TextButton.icon(
+              key: const ValueKey('train-log-past'),
+              onPressed: () => context.push(Routes.logPast(ref.read(clockProvider)())),
+              icon: const Icon(Icons.history_rounded),
+              label: const Text('Log a past workout'),
+            ),
             const SectionHeader('Routines'),
             if (list.isEmpty)
               const EmptyState(

@@ -9,6 +9,7 @@ import 'core/diagnostics/error_log.dart';
 import 'core/theme/app_theme.dart';
 import 'core/widgets/keyboard_dismisser.dart';
 import 'features/cardio/data/cardio_session_actions.dart';
+import 'features/cardio/data/health_access.dart';
 import 'features/cardio/data/workoutkit_service.dart';
 import 'features/tutorials/presentation/exercise_demo.dart';
 import 'features/watch/data/watch_providers.dart';
@@ -111,6 +112,8 @@ class _SpotterAppState extends ConsumerState<SpotterApp> {
     final settings = await ref.read(settingsProvider.future);
     if (!settings.onboarded || !settings.healthPermissionsRequested && !settings.useFakeHealth) return;
     await ref.read(healthSyncProvider.notifier).sync();
+    // Types added after the first prompt (VO2 max, …) are asked for as soon as they are missing.
+    await ref.read(cardioHealthAccessProvider).ensure();
   }
 
   @override

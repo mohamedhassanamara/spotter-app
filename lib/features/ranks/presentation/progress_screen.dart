@@ -921,9 +921,16 @@ class _HistoryTabState extends ConsumerState<_HistoryTab> {
             ),
             SectionHeader(
               selected == null ? 'This month' : DateFormat('EEEE d MMMM').format(selected),
-              trailing: selected == null
-                  ? null
-                  : TextButton(onPressed: () => setState(() => _selected = null), child: const Text('Show month')),
+              trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                if (selected == null || !selected.isAfter(today))
+                  IconButton(
+                    key: const ValueKey('history-log-past'),
+                    tooltip: 'Log a workout on this day',
+                    icon: const Icon(Icons.add_circle_outline_rounded),
+                    onPressed: () => context.push(Routes.logPast(selected ?? today)),
+                  ),
+                if (selected != null) TextButton(onPressed: () => setState(() => _selected = null), child: const Text('Show month')),
+              ]),
             ),
             if (listed.isEmpty)
               const AppCard(child: Text('No sessions.', style: TextStyle(color: AppColors.textSecondary))),
@@ -1032,7 +1039,7 @@ class _SessionTile extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   '${DateFormat('EEE d MMM, HH:mm').format(s.startedAt)} · ${formatDuration(s.duration)} · '
-                  '${s.workingSets.length} sets · ${formatVolume(s.volume)}',
+                  '${s.workingSets.length} sets · ${formatVolume(s.volume)}${s.sourceLabel == null ? '' : ' · ${s.sourceLabel}'}',
                   style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
                 ),
               ],

@@ -90,11 +90,11 @@ class ChannelWatchLink implements WatchLink {
     } catch (_) {}
   }
 
+  // One platform stream for everyone: the native side supports a single active listener on the channel, so every consumer shares this one.
+  late final Stream<Map<Object?, Object?>> _shared = _events.receiveBroadcastStream().where((e) => e is Map).cast<Map<Object?, Object?>>().asBroadcastStream();
+
   @override
-  Stream<Map<Object?, Object?>> get events {
-    if (!Platform.isIOS) return const Stream.empty();
-    return _events.receiveBroadcastStream().where((e) => e is Map).cast<Map<Object?, Object?>>();
-  }
+  Stream<Map<Object?, Object?>> get events => Platform.isIOS ? _shared : const Stream.empty();
 }
 
 /// A Watch for tests: records what was pushed, holds an inbox, and lets the test emit events.

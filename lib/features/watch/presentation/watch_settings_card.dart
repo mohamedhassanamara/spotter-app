@@ -4,7 +4,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app_providers.dart';
 import '../../../core/ui/ui.dart';
 import '../../../core/widgets/common.dart';
+import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import '../../../router.dart';
 import '../data/watch_providers.dart';
+import '../domain/watch_state.dart';
 
 /// Settings → Apple Watch: is the Watch app installed and reachable, when it was last synced, and Sync now.
 class WatchSettingsCard extends ConsumerStatefulWidget {
@@ -17,6 +22,7 @@ class WatchSettingsCard extends ConsumerStatefulWidget {
 class _WatchSettingsCardState extends ConsumerState<WatchSettingsCard> {
   var _syncing = false;
   String? _result;
+  var _failed = false;
 
   Future<void> _sync() async {
     setState(() {
@@ -31,8 +37,9 @@ class _WatchSettingsCardState extends ConsumerState<WatchSettingsCard> {
       _result = switch (how) {
         'context' || 'file' => 'Sent. The Watch picks it up in the background.',
         'busy' => 'A sync is already running.',
-        _ => 'Could not reach the Watch app. Open it once on the Watch, then try again.',
+        _ => 'Could not hand anything to the Watch. Open Spotter once on the Watch, then try again, or carry on phone-only.',
       };
+      _failed = how != 'context' && how != 'file' && how != 'busy';
     });
   }
 
@@ -41,15 +48,8 @@ class _WatchSettingsCardState extends ConsumerState<WatchSettingsCard> {
     final status = ref.watch(watchStatusProvider);
     final sync = ref.watch(watchSyncProvider);
     final now = ref.watch(clockProvider)();
-    final state = !status.supported
-        ? 'Not available on this device'
-        : !status.paired
-            ? 'No Apple Watch paired'
-            : !status.appInstalled
-                ? 'Spotter is not installed on your Watch'
-                : status.reachable
-                    ? 'Installed · reachable now'
-                    : 'Installed · not in range (it still works on its own)';
+    final info = describeWatchState(supported: status.supported, paired: status.paired, appInstalled: status.appInstalled, reachable: status.reachable, everSynced: sync.at != null);
+    final fixes = {...info.fixes, if (_failed) ...fixesAfterFailedSync(appInstalled: status.appInstalled)};
     return AppCard(
       key: const ValueKey('watch-card'),
       padding: const EdgeInsets.symmetric(vertical: 4),
@@ -57,13 +57,21 @@ class _WatchSettingsCardState extends ConsumerState<WatchSettingsCard> {
         ListTile(
           leading: const Icon(Icons.watch_rounded),
           title: const Text('Apple Watch'),
-          subtitle: Text(state, key: const ValueKey('watch-state')),
+          subtitle: Text(info.text, key: const ValueKey('watch-state')),
         ),
         ListTile(
           title: Text(describeSync(sync, now), key: const ValueKey('watch-last-sync')),
           subtitle: _result == null ? null : Text(_result!, key: const ValueKey('watch-sync-result')),
-          trailing: SButton(key: const ValueKey('watch-sync-now'), label: 'Sync now', compact: true, variant: SButtonVariant.secondary, busy: _syncing, onPressed: _syncing || !status.appInstalled ? null : _sync),
+          trailing: SButton(key: const ValueKey('watch-sync-now'), label: _failed ? 'Try again' : 'Sync now', compact: true, variant: SButtonVariant.secondary, busy: _syncing, onPressed: _syncing || !status.appInstalled ? null : _sync),
         ),
+        if (fixes.contains(WatchFix.install) || fixes.contains(WatchFix.phoneOnly))
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            child: Wrap(spacing: 8, runSpacing: 4, children: [
+              if (fixes.contains(WatchFix.install)) OutlinedButton(key: const ValueKey('watch-install'), onPressed: () => _installHelp(context), child: const Text('How to install')),
+              if (fixes.contains(WatchFix.phoneOnly)) OutlinedButton(key: const ValueKey('watch-phone-only'), onPressed: () => context.go(Routes.cardio), child: const Text('Phone-only cardio')),
+            ]),
+          ),
         const Padding(
           padding: EdgeInsets.fromLTRB(16, 4, 16, 12),
           child: Text(
@@ -75,4 +83,22 @@ class _WatchSettingsCardState extends ConsumerState<WatchSettingsCard> {
       ]),
     );
   }
+
+  Future<void> _installHelp(BuildContext context) => showAppDialog<void>(
+        context: context,
+        builder: (ctx) => AppDialog(
+          stacked: true,
+          title: 'Install Spotter on your Watch',
+          message: 'On the iPhone: open the Watch app → My Watch → scroll to Available Apps → Spotter → Install. If it is not listed, update Spotter on the iPhone and check that the Watch is on watchOS 10 or later.',
+          actions: [
+            SButton(key: const ValueKey('watch-open-watch-app'), label: 'Open the Watch app', onPressed: () async {
+              Navigator.pop(ctx);
+              try {
+                await launchUrl(Uri.parse('itms-watch://'));
+              } catch (_) {}
+            }),
+            SButton(key: const ValueKey('watch-install-close'), label: 'Close', variant: SButtonVariant.text, onPressed: () => Navigator.pop(ctx)),
+          ],
+        ),
+      );
 }

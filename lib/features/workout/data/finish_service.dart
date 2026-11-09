@@ -210,7 +210,11 @@ class FinishService {
     required Map<String, ExerciseInfo> catalog,
     required SettingsModel settings,
     HealthDataSource? health,
+    DateTime? endedAt,
   }) async {
+    // [now] is the real present (ranks, streak and freezes are worked out as of now); [endedAt] is when the workout ended, which is earlier for
+    // a workout logged afterwards: it dates the record and its XP.
+    final end = endedAt ?? now;
     final standards = await RanksRepository.standardsFor(catalog, chosen: _patterns(settings));
     final defs = await GamificationRepository.loadAchievementDefs();
     final bwLoaded = RanksRepository.bodyweightLoadedIds(standards, catalog);
@@ -223,7 +227,7 @@ class FinishService {
     await _db.transaction(() async {
       await _prune(sessionId);
       await (_db.update(_db.sessions)..where((t) => t.id.equals(sessionId)))
-          .write(SessionsCompanion(status: const Value('finished'), endedAt: Value(now)));
+          .write(SessionsCompanion(status: const Value('finished'), endedAt: Value(end)));
     });
 
     final after = await _history.load(catalog);
@@ -242,7 +246,7 @@ class FinishService {
 
     // Session XP.
     final xpSession = _xp.forSession(sets: session.workingSets, prCount: prs.length);
-    await _gami.addXp(at: now, amount: xpSession, reason: 'session', sessionId: sessionId);
+    await _gami.addXp(at: end, amount: xpSession, reason: 'session', sessionId: sessionId);
     var bonus = 0;
 
     // Quests.
@@ -310,7 +314,7 @@ class FinishService {
     bool? saved;
     if (health != null) {
       try {
-        saved = await health.writeStrengthWorkout(start: session.startedAt, end: now, title: session.name);
+        saved = await health.writeStrengthWorkout(start: session.startedAt, end: end, title: session.name);
         if (saved) {
           await (_db.update(_db.sessions)..where((t) => t.id.equals(sessionId)))
               .write(const SessionsCompanion(healthSynced: Value(true)));
@@ -324,7 +328,7 @@ class FinishService {
     return SessionSummary(
       sessionId: sessionId,
       name: session.name,
-      duration: now.difference(session.startedAt),
+      duration: end.difference(session.startedAt),
       volume: session.volume,
       workingSets: session.workingSets.length,
       prs: prs,

@@ -1,6 +1,7 @@
 
 import 'package:drift/drift.dart' hide Column;
 import 'package:flutter/material.dart';
+import '../../cardio/data/health_access.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -168,6 +169,13 @@ class _DebugMenuScreenState extends ConsumerState<DebugMenuScreen> {
                 title: const Text('Exercise audit'),
                 subtitle: const Text('Every exercise I use: GIF, name source, ranking entry, with one-tap fixes'),
                 onTap: () => context.push(Routes.exerciseAudit),
+              ),
+              ListTile(
+                key: const ValueKey('vo2-diagnostics-tile'),
+                leading: const Icon(Icons.monitor_heart_outlined),
+                title: const Text('VO2 max diagnostics'),
+                subtitle: const Text('Permission request result, samples found, latest sample'),
+                onTap: () => showVo2Diagnostics(context, ref),
               ),
               ListTile(
                 key: const ValueKey('component-gallery-tile'),

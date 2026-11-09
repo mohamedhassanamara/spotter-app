@@ -86,7 +86,8 @@ class HistoryRepository {
           readinessScore: s.readinessScore,
           readinessBand: s.readinessBand,
           xpEarned: s.xpEarned,
-          imported: s.source != 'app',
+          imported: !const {'app', 'watch', 'logged'}.contains(s.source),
+          source: s.source,
           exercises: [
             for (final e in exBySession[s.id] ?? const <SessionExercise>[])
               HistExercise(
