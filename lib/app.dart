@@ -10,6 +10,7 @@ import 'core/theme/app_theme.dart';
 import 'core/widgets/keyboard_dismisser.dart';
 import 'features/cardio/data/cardio_session_actions.dart';
 import 'features/cardio/data/health_access.dart';
+import 'features/health_import/data/health_import_service.dart';
 import 'features/cardio/data/workoutkit_service.dart';
 import 'features/tutorials/presentation/exercise_demo.dart';
 import 'features/watch/data/watch_providers.dart';
@@ -73,6 +74,7 @@ class _SpotterAppState extends ConsumerState<SpotterApp> {
     _lifecycle = AppLifecycleListener(onResume: () {
       ref.read(dayTickProvider.notifier).bump();
       _step(() => ref.read(watchInboxProvider).drain());
+      _step(() => ref.read(healthImportProvider).onLaunch());
       ref.read(watchSyncProvider.notifier).schedule();
       _step(() => ref.read(restTimerProvider).resync());
       _refreshHealth();

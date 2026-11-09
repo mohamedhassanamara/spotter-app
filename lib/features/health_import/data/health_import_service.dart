@@ -6,7 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/db/database.dart' show SessionsCompanion;
 
 import '../../../app_providers.dart';
-import '../../../core/domain/dates.dart';
 import '../../cardio/data/cardio_health_source.dart';
 import '../../cardio/data/cardio_history_providers.dart';
 import '../../cardio/data/cardio_lift_providers.dart';
@@ -20,6 +19,8 @@ import '../domain/health_import.dart';
 
 const _kLinks = 'health_links';
 const _kHidden = 'health_hidden';
+const _kSnoozed = 'health_snoozed';
+const _kHiddenReset = 'health_hidden_reset_v1';
 
 /// Spotter's own app id: the strength workouts it saved to Health are not offered back.
 const spotterBundleIds = {'com.hassan.spotter'};
@@ -33,14 +34,60 @@ class HealthImportService {
 
   Future<void> _save(HealthLinks l) => _ref.read(databaseProvider).putSetting(_kLinks, l.encode());
 
+  /// Workouts the person said "don't ask about this one" for (per HKWorkout UUID, never global).
   Future<Set<String>> hidden() async {
     final raw = await _ref.read(databaseProvider).getSetting(_kHidden);
     return raw == null ? {} : (jsonDecode(raw) as List).cast<String>().toSet();
   }
 
+  /// "Don't ask about this one": only that workout, and it can be restored from Settings → Import.
   Future<void> hide(String hkUuid) async {
-    await _ref.read(databaseProvider).putSetting(_kHidden, jsonEncode([...await hidden(), hkUuid]));
+    await _ref.read(databaseProvider).putSetting(_kHidden, jsonEncode({...await hidden(), hkUuid}.toList()));
     _ref.read(healthLinksVersionProvider.notifier).bump();
+  }
+
+  Future<void> restore(String hkUuid) async {
+    await _ref.read(databaseProvider).putSetting(_kHidden, jsonEncode((await hidden()).where((x) => x != hkUuid).toList()));
+    _ref.read(healthLinksVersionProvider.notifier).bump();
+  }
+
+  /// "Not now": the Home card stays away for 24 hours (and until the next app open), then comes back while the workout is unlinked.
+  Future<Map<String, DateTime>> snoozed() async {
+    final raw = await _ref.read(databaseProvider).getSetting(_kSnoozed);
+    if (raw == null) return {};
+    try {
+      return {for (final e in (jsonDecode(raw) as Map<String, Object?>).entries) e.key: DateTime.fromMillisecondsSinceEpoch((e.value! as num).toInt())};
+    } catch (_) {
+      return {};
+    }
+  }
+
+  Future<void> snooze(String hkUuid) async {
+    final until = _ref.read(clockProvider)().add(const Duration(hours: 24));
+    final all = await snoozed();
+    all[hkUuid] = until;
+    await _ref.read(databaseProvider).putSetting(_kSnoozed, jsonEncode({for (final e in all.entries) e.key: e.value.millisecondsSinceEpoch}));
+    _ref.read(healthLinksVersionProvider.notifier).bump();
+  }
+
+  /// At every app open: "Not now" ends (the card may show again), and the old global dismissal is cleared once: before this fix a single
+  /// "Not now" hid the workout for good and left no way back, so everything hidden so far is restored.
+  Future<void> onLaunch() async {
+    final db = _ref.read(databaseProvider);
+    await db.deleteSetting(_kSnoozed);
+    if (await db.getSetting(_kHiddenReset) != 'true') {
+      await db.deleteSetting(_kHidden);
+      await db.putSetting(_kHiddenReset, 'true');
+    }
+  }
+
+  /// The ignored workouts, for the Restore list (still within the last 30 days).
+  Future<List<HealthWorkout>> ignored({int days = 30}) async {
+    final now = _ref.read(clockProvider)();
+    final h = await hidden();
+    if (h.isEmpty) return const [];
+    final all = await _ref.read(cardioHealthSourceProvider).allWorkouts(now.subtract(Duration(days: days)), now);
+    return [for (final w in all) if (h.contains(w.id)) w]..sort((a, b) => b.start.compareTo(a.start));
   }
 
   /// Health workouts of the last 14 days that are not linked to a Spotter workout.
@@ -137,6 +184,16 @@ final healthLinksVersionProvider = NotifierProvider<HealthLinksVersion, int>(Hea
 /// An unlinked strength or cardio workout from today (the gentle card on Home and the prompt on the log-afterwards screen).
 final unlinkedTodayProvider = FutureProvider.autoDispose<HealthWorkout?>((ref) async {
   final list = await ref.watch(unlinkedHealthWorkoutsProvider.future);
-  final today = dateOnly(ref.watch(clockProvider)());
-  return list.where((w) => (w.isStrength || w.isCardio) && dateOnly(w.start) == today).firstOrNull;
+  final snoozed = await ref.watch(healthImportProvider).snoozed();
+  final now = ref.watch(clockProvider)();
+  // Newest first; any unlinked strength or cardio workout of the last 14 days (not only today's) keeps the card coming back.
+  return list.where((w) => (w.isStrength || w.isCardio) && !(snoozed[w.id]?.isAfter(now) ?? false)).firstOrNull;
+});
+
+/// How many unlinked Health workouts (strength or cardio) wait: the permanent badge in History.
+final unlinkedCountProvider = FutureProvider.autoDispose<int>((ref) async => (await ref.watch(unlinkedHealthWorkoutsProvider.future)).where((w) => w.isStrength || w.isCardio).length);
+
+final ignoredHealthWorkoutsProvider = FutureProvider.autoDispose<List<HealthWorkout>>((ref) {
+  ref.watch(healthLinksVersionProvider);
+  return ref.watch(healthImportProvider).ignored();
 });

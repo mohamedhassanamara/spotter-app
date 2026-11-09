@@ -65,6 +65,22 @@ class _HealthImportScreenState extends ConsumerState<HealthImportScreen> {
     ref.invalidate(unlinkedHealthWorkoutsProvider);
   }
 
+  List<Widget> _ignoredSection(BuildContext context) {
+    final ignored = ref.watch(ignoredHealthWorkoutsProvider).value ?? const <HealthWorkout>[];
+    if (ignored.isEmpty) return const [];
+    return [
+      const SectionHeader('Ignored'),
+      for (final w in ignored)
+        AppCard(
+          key: ValueKey('ignored-${w.id}'),
+          child: Row(children: [
+            Expanded(child: Text('${w.label} · ${DateFormat('EEE d MMM, HH:mm').format(w.start)} · ${w.minutes} min')),
+            TextButton(key: ValueKey('restore-${w.id}'), onPressed: () => ref.read(healthImportProvider).restore(w.id), child: const Text('Restore')),
+          ]),
+        ),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     final list = ref.watch(unlinkedHealthWorkoutsProvider);
@@ -84,10 +100,8 @@ class _HealthImportScreenState extends ConsumerState<HealthImportScreen> {
                 OutlinedButton(key: const ValueKey('import-check-access'), onPressed: () => showHealthHelp(context, ref, title: 'Can Spotter see your workouts?', message: 'Health: profile picture → Privacy → Apps → Spotter → turn on Workouts (and Heart Rate). Then refresh this list.'), child: const Text('Check Health access')),
               ]),
             ),
-          for (final w in items) _WorkoutCard(workout: w, busy: _busyId == w.id, onLog: () => context.push(Routes.logPast(DateTime(w.start.year, w.start.month, w.start.day), health: w.id)), onLink: () => _link(w), onImport: () => _import(w), onHide: () async {
-            await ref.read(healthImportProvider).hide(w.id);
-            ref.invalidate(unlinkedHealthWorkoutsProvider);
-          }),
+          for (final w in items) _WorkoutCard(workout: w, busy: _busyId == w.id, onLog: () => context.push(Routes.logPast(DateTime(w.start.year, w.start.month, w.start.day), health: w.id)), onLink: () => _link(w), onImport: () => _import(w), onHide: () => ref.read(healthImportProvider).hide(w.id)),
+          ..._ignoredSection(context),
         ]),
       ),
     );
@@ -120,7 +134,7 @@ class _WorkoutCard extends StatelessWidget {
               FilledButton(key: ValueKey('import-cardio-${w.id}'), onPressed: busy ? null : onImport, child: Text(busy ? 'Importing…' : 'Import as session'))
             else
               const Text('Spotter imports strength and cardio workouts only.', style: TextStyle(fontSize: 13)),
-            TextButton(key: ValueKey('import-hide-${w.id}'), onPressed: onHide, child: const Text('Hide')),
+            TextButton(key: ValueKey('import-hide-${w.id}'), onPressed: onHide, child: const Text("Don't ask about this one")),
           ]),
         ]),
       ),
@@ -149,10 +163,18 @@ class HealthWorkoutHomeCard extends ConsumerWidget {
             const Text('Log your Watch workout?', style: TextStyle(fontWeight: FontWeight.w800)),
             Text('${w.label}, ${w.minutes} min', style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
           ])),
-          TextButton(key: const ValueKey('home-health-hide'), onPressed: () async {
-            await ref.read(healthImportProvider).hide(w.id);
-            ref.invalidate(unlinkedHealthWorkoutsProvider);
-          }, child: const Text('Not now')),
+          PopupMenuButton<String>(
+            key: const ValueKey('home-health-menu'),
+            onSelected: (v) async {
+              final svc = ref.read(healthImportProvider);
+              if (v == 'later') await svc.snooze(w.id);
+              if (v == 'ignore') await svc.hide(w.id);
+            },
+            itemBuilder: (_) => const [
+              PopupMenuItem(value: 'later', child: Text('Not now (ask again tomorrow)')),
+              PopupMenuItem(value: 'ignore', child: Text("Don't ask about this one")),
+            ],
+          ),
           const Icon(Icons.chevron_right_rounded),
         ]),
       ),

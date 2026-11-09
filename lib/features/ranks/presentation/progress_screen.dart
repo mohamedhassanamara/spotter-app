@@ -13,6 +13,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../gamification/domain/streaks.dart' show StreakDayMark;
 import '../../../core/widgets/common.dart';
 import '../../../router.dart';
+import '../../health_import/data/health_import_service.dart';
 import '../../readiness/domain/readiness.dart';
 import '../domain/ranks.dart';
 import '../domain/body_regions.dart';
@@ -851,9 +852,24 @@ class _HistoryTabState extends ConsumerState<_HistoryTab> {
         final monthCount =
             history.sessions.where((s) => s.startedAt.year == _month.year && s.startedAt.month == _month.month).length;
 
+        final waiting = ref.watch(unlinkedCountProvider).value ?? 0;
         return ListView(
           padding: EdgeInsets.fromLTRB(16, 12, 16, 24 + MediaQuery.paddingOf(context).bottom),
           children: [
+            if (waiting > 0)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: AppCard(
+                  key: const ValueKey('history-watch-workouts'),
+                  onTap: () => context.push(Routes.healthImport),
+                  child: Row(children: [
+                    const Icon(Icons.watch_rounded, color: AppColors.accent),
+                    const SizedBox(width: 12),
+                    Expanded(child: Text('Watch workouts to log ($waiting)', style: const TextStyle(fontWeight: FontWeight.w800))),
+                    const Icon(Icons.chevron_right_rounded),
+                  ]),
+                ),
+              ),
             AppCard(
               padding: const EdgeInsets.fromLTRB(8, 8, 8, 14),
               child: Column(
