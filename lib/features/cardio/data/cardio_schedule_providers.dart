@@ -3,9 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/domain/dates.dart';
 import '../../../app_providers.dart';
 import '../domain/adjustments.dart';
+import '../domain/intensity_options.dart';
+import '../../readiness/domain/readiness.dart' show ReadinessBand;
 import '../domain/plan_models.dart';
 import '../domain/schedule.dart';
+import 'cardio_history_providers.dart';
 import 'cardio_plan_repository.dart';
+import 'cardio_session_repository.dart';
 import 'cardio_lift_providers.dart';
 
 /// The session scheduled for today, if any.
@@ -69,5 +73,50 @@ final todayViewProvider = Provider.autoDispose<TodayView>((ref) {
     rest: adjusted.rest,
     lift: lift,
     isLegDay: legDay,
+  );
+});
+
+
+/// The three intensity options for the session waiting on the prep screen ([cardioDraftProvider] holds the planned session as generated):
+/// Optimized from `adjustForToday` (today's readiness and leg recovery), Push harder inside the weekly load cap and the hard-session rules.
+final intensityOptionsProvider = Provider.autoDispose.family<IntensityOptions?, ScheduledSession>((ref, draft) {
+  final spec = ref.watch(cardioPlanSpecProvider).value;
+  if (spec == null) return null;
+  final planned = draft.session;
+  final now = dateOnly(ref.watch(clockProvider)());
+  final r = ref.watch(todayReadinessProvider);
+  final readiness = r == null || r.calibrating ? null : r.band;
+  final recovery = ref.watch(recoveryProvider);
+  final adjusted = adjustForToday(planned, q: spec.questionnaire, readiness: readiness, readinessScore: r?.score?.toDouble(), recovery: recovery);
+  final rules = ref.watch(schedulingRulesProvider);
+  final plan = ref.watch(cardioPlanProvider);
+  final finished = {for (final f in ref.watch(finishedCardioRecordsProvider).value ?? const <CardioRecord>[]) if (f.row.planKey != null) f.row.planKey!: f.row.load ?? f.row.plannedLoad};
+  double? cap;
+  var others = 0.0;
+  if (plan != null && planned.week >= 1 && planned.week <= plan.weeks.length) {
+    final week = plan.weeks[planned.week - 1];
+    for (final s in week.sessions) {
+      if (s.isGoalEvent || s.key == planned.key) continue;
+      others += finished[s.key] ?? s.load;
+    }
+    // The generator's reference: the last normal (not easy) week before this one.
+    final prior = [for (var i = 0; i < planned.week - 1; i++) if (!plan.weeks[i].isEasy) plan.weeks[i].load];
+    cap = weeklyLoadCap(prior.isEmpty ? week.load : prior.last);
+  }
+  final tired = recovery != null && [for (final m in cardioLegMuscles) if (recovery.of(m).pct < AdjustConfig.fatiguedLegsPct) m].isNotEmpty;
+  return buildIntensityOptions(
+    planned,
+    IntensityContext(
+      weekLoadOthers: others,
+      weekLoadCap: cap,
+      hardAllowed: !rules.legDays.contains(now) && !rules.noHardDays.contains(now),
+      pushAllowed: !(draft.moved && planned.type == SessionType.recovery),
+      redReadiness: readiness == ReadinessBand.red,
+      fatiguedLegs: tired,
+      readinessScore: r?.score?.toDouble(),
+      adjustedSession: adjusted.session,
+      adjustedReason: adjusted.reason,
+      adjustedRest: adjusted.rest,
+    ),
   );
 });

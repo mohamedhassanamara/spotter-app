@@ -7,16 +7,6 @@ import '../domain/leg_days.dart';
 import '../domain/cardio_config.dart';
 import '../domain/vo2_norms.dart';
 
-/// How the live session screen rotates (only that screen): locked to portrait or landscape, or following the device.
-enum LiveOrientation {
-  portrait('Portrait'),
-  landscape('Landscape'),
-  auto('Auto');
-
-  const LiveOrientation(this.label);
-  final String label;
-}
-
 /// User-editable cardio settings, stored in the `app_settings` key/value table.
 class CardioSettings {
   const CardioSettings({
@@ -27,12 +17,6 @@ class CardioSettings {
     this.guideSeen = false,
     this.legThreshold = defaultLegSetThreshold,
     this.legOverrides = const {},
-    this.cueSound = true,
-    this.cueHaptics = true,
-    this.keepAwake = true,
-    this.bigText = false,
-    this.hrOverlay = false,
-    this.orientation = LiveOrientation.portrait,
     this.enginePeakPosition,
     this.engineSeenPosition,
   });
@@ -52,17 +36,8 @@ class CardioSettings {
   /// One-tap corrections: 'yyyy-MM-dd' → true ("doing legs") / false ("not doing legs").
   final Map<String, bool> legOverrides;
 
-  /// Audio cues and haptics for step changes (the live screen).
-  final bool cueSound;
-  final bool cueHaptics;
 
-  /// The screen stays on during a session (default on), the larger heart-rate and timer layout, and the debug overlay with the Health sync delay.
-  final bool keepAwake;
-  final bool bigText;
-  final bool hrOverlay;
 
-  /// The live session screen's rotation (remembered for next time).
-  final LiveOrientation orientation;
 
   /// Highest Engine position reached, and the one the user was last shown (for the rank-up moment).
   final double? enginePeakPosition;
@@ -75,12 +50,6 @@ class CardioSettings {
   static const kGuideSeen = 'cardio_guide_seen';
   static const kLegThreshold = 'cardio_leg_threshold';
   static const kLegOverrides = 'cardio_leg_overrides';
-  static const kCueSound = 'cardio_cue_sound';
-  static const kCueHaptics = 'cardio_cue_haptics';
-  static const kKeepAwake = 'cardio_keep_awake';
-  static const kBigText = 'cardio_big_text';
-  static const kHrOverlay = 'cardio_hr_overlay';
-  static const kOrientation = 'cardio_live_orientation';
   static const kEnginePeak = 'engine_peak_position';
   static const kEngineSeen = 'engine_seen_position';
 
@@ -96,17 +65,11 @@ class CardioSettings {
       other.guideSeen == guideSeen &&
       other.legThreshold == legThreshold &&
       mapEquals(other.legOverrides, legOverrides) &&
-      other.cueSound == cueSound &&
-      other.cueHaptics == cueHaptics &&
-      other.keepAwake == keepAwake &&
-      other.bigText == bigText &&
-      other.hrOverlay == hrOverlay &&
-      other.orientation == orientation &&
       other.enginePeakPosition == enginePeakPosition &&
       other.engineSeenPosition == engineSeenPosition;
 
   @override
-  int get hashCode => Object.hash(manualMaxHr, bikeOffsetBpm, ageOverride, sexOverride, guideSeen, legThreshold, Object.hashAll(legOverrides.entries.map((e) => Object.hash(e.key, e.value))), cueSound, cueHaptics, keepAwake, bigText, hrOverlay, orientation, enginePeakPosition, engineSeenPosition);
+  int get hashCode => Object.hash(manualMaxHr, bikeOffsetBpm, ageOverride, sexOverride, guideSeen, legThreshold, Object.hashAll(legOverrides.entries.map((e) => Object.hash(e.key, e.value))), enginePeakPosition, engineSeenPosition);
 
   static String dayKey(DateTime d) => '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
@@ -117,12 +80,6 @@ class CardioSettings {
         guideSeen: m[kGuideSeen] == 'true',
         legThreshold: double.tryParse(m[kLegThreshold] ?? '') ?? defaultLegSetThreshold,
         legOverrides: _decodeOverrides(m[kLegOverrides]),
-        cueSound: m[kCueSound] != 'false',
-        cueHaptics: m[kCueHaptics] != 'false',
-        keepAwake: m[kKeepAwake] != 'false',
-        bigText: m[kBigText] == 'true',
-        hrOverlay: m[kHrOverlay] == 'true',
-        orientation: LiveOrientation.values.where((o) => o.name == m[kOrientation]).firstOrNull ?? LiveOrientation.portrait,
         enginePeakPosition: double.tryParse(m[kEnginePeak] ?? ''),
         engineSeenPosition: double.tryParse(m[kEngineSeen] ?? ''),
         sexOverride: m[kSex] == null ? null : BiologicalSex.values.where((s) => s.name == m[kSex]).firstOrNull,
@@ -151,14 +108,8 @@ class CardioSettingsController {
   Future<void> setSex(BiologicalSex s) => _db.putSetting(CardioSettings.kSex, s.name);
   Future<void> setGuideSeen() => _db.putSetting(CardioSettings.kGuideSeen, 'true');
 
-  Future<void> setCueSound(bool v) => _db.putSetting(CardioSettings.kCueSound, '$v');
-  Future<void> setCueHaptics(bool v) => _db.putSetting(CardioSettings.kCueHaptics, '$v');
   Future<void> setEnginePeak(double v) => _db.putSetting(CardioSettings.kEnginePeak, '$v');
   Future<void> setEngineSeen(double v) => _db.putSetting(CardioSettings.kEngineSeen, '$v');
-  Future<void> setKeepAwake(bool v) => _db.putSetting(CardioSettings.kKeepAwake, '$v');
-  Future<void> setBigText(bool v) => _db.putSetting(CardioSettings.kBigText, '$v');
-  Future<void> setHrOverlay(bool v) => _db.putSetting(CardioSettings.kHrOverlay, '$v');
-  Future<void> setOrientation(LiveOrientation v) => _db.putSetting(CardioSettings.kOrientation, v.name);
 
   Future<void> setLegThreshold(double v) => _db.putSetting(CardioSettings.kLegThreshold, '${v.clamp(1, 40)}');
 

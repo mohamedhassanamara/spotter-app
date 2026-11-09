@@ -16,7 +16,7 @@ import '../data/cardio_providers.dart';
 import '../data/cardio_lift_providers.dart';
 import '../data/cardio_schedule_providers.dart';
 import '../data/cardio_zones.dart';
-import '../data/live_session_controller.dart';
+import '../data/watch_session_actions.dart';
 import '../domain/engine_rank.dart';
 import '../domain/plan_generator.dart';
 import '../domain/plan_models.dart';
@@ -118,6 +118,8 @@ class _TodayCard extends ConsumerWidget {
     final ctrl = ref.read(cardioSettingsControllerProvider);
     final now = dateOnly(ref.watch(clockProvider)());
     final spec = ref.watch(cardioPlanSpecProvider).value;
+    final activeRec = ref.watch(activeCardioProvider).value;
+    final active = activeRec != null && activeRec.row.planKey == view.scheduled?.session.key ? activeRec : null;
 
     Widget legCorrection({required bool doingLegs}) => Align(
           alignment: Alignment.centerLeft,
@@ -175,7 +177,10 @@ class _TodayCard extends ConsumerWidget {
         const SizedBox(height: 6),
         Text(s.shortWhy, style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
         const SizedBox(height: 12),
-        SizedBox(width: double.infinity, child: FilledButton(key: const ValueKey('cardio-start'), onPressed: () => startCardioSession(context, ref, ScheduledSession(session: s, date: now, nominal: view.scheduled!.nominal, moved: view.scheduled!.moved, reason: view.scheduled!.reason)), child: const Text('Start'))),
+        if (active != null)
+          SizedBox(width: double.infinity, child: FilledButton(key: const ValueKey('cardio-resume'), onPressed: () => context.push(Routes.cardioWatch(active.row.id)), child: const Text('Session on your Watch: open')))
+        else
+        SizedBox(width: double.infinity, child: FilledButton(key: const ValueKey('cardio-start'), onPressed: () => startCardioSession(context, ref, ScheduledSession(session: view.scheduled!.session, date: now, nominal: view.scheduled!.nominal, moved: view.scheduled!.moved, reason: view.scheduled!.reason)), child: const Text('Start'))),
         if (!view.isLegDay) legCorrection(doingLegs: true),
       ]),
     );

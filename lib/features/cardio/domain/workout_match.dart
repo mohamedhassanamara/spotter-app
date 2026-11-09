@@ -45,3 +45,37 @@ CardioWorkout? matchAppleWorkout({
   }
   return best;
 }
+
+/// The Apple Workout the person recorded on the Watch for a session Spotter sent at [sentAt]. The Watch workout starts some time after
+/// Spotter scheduled it, so this is not a match against the session's own time: it takes the workouts of the right activity type that
+/// started no earlier than [slack] before [sentAt] and overlap [sentAt]–[now], lasting at least [minShare] of [plannedSeconds]
+/// ("other" / mixed cardio is accepted but ranks below an exact type); the one with the most overlap wins. Null when none fits yet.
+CardioWorkout? matchWatchWorkout({
+  required List<CardioWorkout> candidates,
+  required DateTime sentAt,
+  required DateTime now,
+  required CardioModality modality,
+  required int plannedSeconds,
+  double minShare = 0.4,
+  Duration slack = const Duration(minutes: 5),
+}) {
+  final exact = acceptedWorkoutTypes(modality);
+  CardioWorkout? best;
+  var bestScore = 0.0;
+  for (final w in candidates) {
+    if (w.start.isBefore(sentAt.subtract(slack))) continue;
+    final isExact = exact.contains(w.type);
+    if (!isExact && w.type != 'other') continue;
+    final from = w.start.isAfter(sentAt) ? w.start : sentAt;
+    final to = w.end.isBefore(now) ? w.end : now;
+    final overlap = to.difference(from).inSeconds;
+    if (overlap <= 0) continue;
+    if (w.end.difference(w.start).inSeconds < plannedSeconds * minShare) continue;
+    final score = overlap + (isExact ? 600 : 0);
+    if (score > bestScore) {
+      bestScore = score.toDouble();
+      best = w;
+    }
+  }
+  return best;
+}

@@ -1,22 +1,16 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spotter/features/cardio/data/cardio_health_source.dart';
-import 'package:spotter/features/cardio/domain/cue_text.dart';
 import 'package:spotter/features/cardio/domain/live_hr.dart';
-import 'package:spotter/features/cardio/domain/live_status.dart';
 import 'package:spotter/features/cardio/domain/max_hr.dart';
 import 'package:spotter/features/cardio/domain/modality.dart';
-import 'package:spotter/features/cardio/domain/plan_models.dart';
 import 'package:spotter/features/cardio/domain/workout_match.dart';
-import 'package:spotter/features/cardio/domain/zones.dart';
 
 final _t0 = DateTime(2026, 11, 9, 7);
 DateTime _at(int s) => _t0.add(Duration(seconds: s));
 HrReading _r(int sampleAt, int arrivedAt, double bpm) => HrReading(at: _at(sampleAt), arrivedAt: _at(arrivedAt), bpm: bpm);
-final _zones = HrZones.compute(restingHr: 60, maxHr: 190);
 
 CardioWorkout _w(String type, int startS, int endS, {String id = 'w'}) => CardioWorkout(id: id, type: type, start: _at(startS), end: _at(endS));
 
-PlannedSession _session(List<StepBlock> blocks) => PlannedSession(week: 1, dayOffset: 0, weekday: 1, type: SessionType.runWalk, modality: CardioModality.outdoorRun, ladderStep: 2, why: 'x', blocks: blocks);
 
 void main() {
   group('live heart rate: dedup and staleness', () {
@@ -125,72 +119,6 @@ void main() {
     test('empty list, or a session with no length: no match', () {
       expect(matchAppleWorkout(candidates: const [], start: _at(0), end: _at(100), modality: CardioModality.bike), isNull);
       expect(matchAppleWorkout(candidates: [_w('cycling', 0, 100)], start: _at(50), end: _at(50), modality: CardioModality.bike), isNull);
-    });
-  });
-
-  group('status line', () {
-    const run = SessionStep(StepKind.work, 60, 2, 'run');
-    const easyBike = SessionStep(StepKind.steady, 600, 2, 'easy');
-    final z2 = _zones.zone(2);
-
-    test('in range → "In zone ✓"', () => expect(liveStatus(step: easyBike, zones: _zones, bpm: (z2.low + z2.high) / 2).text, 'In zone ✓'));
-
-    test('too high: ease off (with the level hint on machines with levels), or walk on a run step', () {
-      expect(liveStatus(step: easyBike, zones: _zones, bpm: z2.high + 12).text, 'Ease off: slow down');
-      expect(liveStatus(step: easyBike, zones: _zones, bpm: z2.high + 12, hasLevels: true).text, 'Ease off: slow down or lower the level');
-      final s = liveStatus(step: run, zones: _zones, bpm: z2.high + 15);
-      expect(s.hint, LiveHint.walkUntil);
-      expect(s.text, startsWith('Walk until HR drops below '));
-    });
-
-    test('too low: pick it up', () => expect(liveStatus(step: easyBike, zones: _zones, bpm: z2.low - 12).text, 'Pick it up: go a bit faster'));
-
-    test('no usable heart rate (none, or stale → null): go by feel and the timer', () {
-      expect(liveStatus(step: easyBike, zones: _zones, bpm: null).text, 'Go by feel and the timer');
-      expect(liveStatus(step: easyBike, zones: _zones, bpm: null).hint, LiveHint.byFeel);
-    });
-
-    test('sprints are judged by effort; recovery gates on the heart rate when there is one', () {
-      const sprint = SessionStep(StepKind.work, 20, 5, 'all-out sprint', byEffort: true);
-      expect(liveStatus(step: sprint, zones: _zones, bpm: 120).hint, LiveHint.effort);
-      const rec = SessionStep(StepKind.recovery, 90, 1, 'easy', byEffort: true, gateZone: 2);
-      expect(liveStatus(step: rec, zones: _zones, bpm: _zones.zone(2).high + 10).hint, LiveHint.easeOff);
-      expect(liveStatus(step: rec, zones: _zones, bpm: _zones.zone(2).high - 10).hint, LiveHint.inZone);
-    });
-  });
-
-  group('cues', () {
-    final s = _session([
-      const StepBlock([SessionStep(StepKind.warmup, 300, 1, 'easy warm-up')]),
-      const StepBlock([SessionStep(StepKind.work, 60, 2, 'run'), SessionStep(StepKind.recovery, 120, 1, 'walk')], reps: 2),
-      const StepBlock([SessionStep(StepKind.work, 5, 2, 'run')]),
-    ]);
-
-    test('spoken steps: name and duration', () {
-      expect(spokenStep(const SessionStep(StepKind.work, 60, 2, 'run')), 'Run, 1 minute');
-      expect(spokenStep(const SessionStep(StepKind.recovery, 120, 1, 'walk')), 'Walk, 2 minutes');
-      expect(spokenStep(const SessionStep(StepKind.warmup, 300, 1, 'easy warm-up')), 'Warm up, 5 minutes');
-      expect(spokenStep(const SessionStep(StepKind.work, 20, 5, 'all-out sprint', byEffort: true)), 'Sprint, 20 seconds');
-      expect(spokenDuration(90), '1 minute 30');
-    });
-
-    test('countdown beeps at 3, 2, 1 s before each step of 10 s or more; none for a 5 s step', () {
-      final c = countdownCues(s, 0, 2000);
-      expect(c.take(3).map((e) => (e.atSecond, e.remaining)), [(297, 3), (298, 2), (299, 1)]);
-      expect(c.length, 15, reason: 'five steps of 10 s or more (the 5 s step has none) × 3 beeps');
-      expect(countdownCues(s, 297, 299).map((e) => e.remaining), [2, 1], reason: '(from, to]');
-    });
-
-    test('guidance is spoken only when it changes to something to act on, not too often, not right after a step change', () {
-      bool say(LiveHint? prev, LiveHint now, {int since = 100, int into = 60}) => shouldSpeakGuidance(previous: prev, now: now, sinceLastSpokenSeconds: since, secondsIntoStep: into);
-      expect(say(LiveHint.inZone, LiveHint.easeOff), isTrue);
-      expect(say(LiveHint.easeOff, LiveHint.easeOff), isFalse, reason: 'no change');
-      expect(say(LiveHint.easeOff, LiveHint.inZone), isFalse, reason: 'silence is good news');
-      expect(say(LiveHint.inZone, LiveHint.pickUp, since: 10), isFalse, reason: 'spoken 10 s ago');
-      expect(say(LiveHint.inZone, LiveHint.pickUp, into: 5), isFalse, reason: 'the heart rate is still catching up after the step change');
-      expect(spokenGuidance(LiveHint.easeOff), 'Slow down');
-      expect(spokenGuidance(LiveHint.pickUp), 'Speed up');
-      expect(spokenGuidance(LiveHint.byFeel), isNull);
     });
   });
 }

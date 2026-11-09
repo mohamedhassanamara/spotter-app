@@ -32,6 +32,7 @@ final finishedCardioProvider = Provider.autoDispose<List<FinishedCardio>>((ref) 
         aboveZonePct: r.row.aboveZonePct,
         load: r.row.load ?? r.row.plannedLoad,
         isGoalEvent: r.row.isGoalEvent,
+        intensity: r.intensity,
       ),
   ];
 });

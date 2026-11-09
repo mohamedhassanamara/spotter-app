@@ -1,4 +1,5 @@
 import '../../../core/domain/dates.dart';
+import 'intensity_options.dart';
 import 'modality.dart';
 import 'plan_models.dart';
 import 'session_results.dart';
@@ -18,6 +19,7 @@ class FinishedCardio {
     this.aboveZonePct,
     this.load = 0,
     this.isGoalEvent = false,
+    this.intensity,
   });
   final String planKey;
   final int week;
@@ -31,6 +33,9 @@ class FinishedCardio {
   final double? aboveZonePct;
   final double load;
   final bool isGoalEvent;
+
+  /// The intensity option chosen before the session (null for sessions from before the options existed).
+  final Intensity? intensity;
 }
 
 abstract final class AdaptConfig {
@@ -88,14 +93,27 @@ AdaptationDecision decideAfterSession(List<FinishedCardio> recent) {
   if (r == SessionRating.couldntFinish && prev?.rating == SessionRating.couldntFinish) {
     return const AdaptationDecision(AdaptAction.stepDown, -1, 'You could not finish two sessions in a row, so the next one goes one step back.', 'couldnt_finish_twice');
   }
+  if (r == SessionRating.couldntFinish && last.intensity == Intensity.push) {
+    return const AdaptationDecision(AdaptAction.repeat, 0, 'You did not finish the pushed version, so the plan holds: the same session comes back at the planned level.', 'couldnt_finish');
+  }
   if (r == SessionRating.couldntFinish) {
     return const AdaptationDecision(AdaptAction.repeat, 0, 'You could not finish, so the same session comes back before anything gets harder.', 'couldnt_finish');
+  }
+  if (last.intensity == Intensity.push && (r == SessionRating.hard)) {
+    return const AdaptationDecision(AdaptAction.repeat, 0, 'Push harder was too much today, so the plan holds where it is: same session next time, at the planned level.', 'hard');
   }
   if (r == SessionRating.hard) {
     return const AdaptationDecision(AdaptAction.repeat, 0, 'You rated it hard, so you repeat this session before moving on.', 'hard');
   }
   if ((last.aboveZonePct ?? 0) > AdaptConfig.aboveMostPct) {
     return const AdaptationDecision(AdaptAction.repeat, 0, 'Your heart rate was above the target most of the time, so you repeat this session at a gentler effort.', 'above_zone');
+  }
+  // Push harder rated easy twice: the plan moves up faster (the pushed sessions aim at the top of the zone, so the time-in-zone rule is waived).
+  if (r == SessionRating.easy &&
+      prev?.rating == SessionRating.easy &&
+      last.intensity == Intensity.push &&
+      prev?.intensity == Intensity.push) {
+    return const AdaptationDecision(AdaptAction.advance, 1, 'You pushed harder twice and it felt easy both times: the plan moves up now, faster than usual.', 'easy_twice');
   }
   if (r == SessionRating.easy &&
       prev?.rating == SessionRating.easy &&

@@ -11,7 +11,7 @@ import 'features/cardio/presentation/cardio_guide_screen.dart';
 import 'features/cardio/presentation/cardio_prep_screen.dart';
 import 'features/cardio/presentation/cardio_result_screen.dart';
 import 'features/cardio/presentation/engine_rank_up_screen.dart';
-import 'features/cardio/presentation/live_session_screen.dart';
+import 'features/cardio/presentation/cardio_watch_screen.dart';
 import 'features/cardio/presentation/cardio_screen.dart';
 import 'features/cardio/presentation/engine_screen.dart';
 import 'features/cardio/presentation/plan_screen.dart';
@@ -79,7 +79,7 @@ abstract final class Routes {
   static const cardioGuide = '/cardio/guide';
   static const cardioEngine = '/cardio/engine';
   static const cardioPrep = '/cardio/prep';
-  static const cardioSession = '/cardio/session';
+  static String cardioWatch(int id) => '/cardio/watch/$id';
   static const cardioRankUp = '/cardio/rank-up';
   static String cardioResult(int id) => '/cardio/result/$id';
   static String cardioDetails(int id) => '/cardio/details/$id';
@@ -120,7 +120,7 @@ GoRouter buildRouter(ValueListenable<bool> onboarded) {
               GoRoute(path: 'engine', builder: (_, _) => const InTabPage(child: EngineScreen())),
               GoRoute(path: 'details/:id', builder: (_, s) => InTabPage(child: CardioDetailsScreen(id: int.parse(s.pathParameters['id']!)))),
               GoRoute(path: 'prep', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const CardioPrepScreen()),
-              GoRoute(path: 'session', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const LiveSessionScreen()),
+              GoRoute(path: 'watch/:id', parentNavigatorKey: rootNavigatorKey, builder: (_, s) => CardioWatchScreen(id: int.parse(s.pathParameters['id']!))),
               GoRoute(
                 path: 'rank-up',
                 parentNavigatorKey: rootNavigatorKey,

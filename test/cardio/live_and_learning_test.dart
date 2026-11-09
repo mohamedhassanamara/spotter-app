@@ -100,37 +100,6 @@ void main() {
       expect(l.next, isNull);
       expect(liveStepAt(s, 960).finished, isTrue);
     });
-
-    test('cues: step changes, a 10 s heads-up, and the end; none repeated across intervals', () {
-      final s = _runWalk();
-      final all = cuesBetween(s, -1, 960);
-      expect(all.where((c) => c.kind == CueKind.stepStart).length, 5, reason: 'run, walk, run, walk, cool-down');
-      expect(all.last.kind, CueKind.finished);
-      expect(all.last.atSecond, 960);
-      final warn = all.where((c) => c.kind == CueKind.almostDone).first;
-      expect(warn.atSecond, 290);
-      // Splitting the interval never duplicates or drops a cue.
-      final split = [...cuesBetween(s, -1, 400), ...cuesBetween(s, 400, 960)];
-      expect(split.map((c) => (c.kind, c.atSecond)).toList(), all.map((c) => (c.kind, c.atSecond)).toList());
-    });
-
-    test('guidance: run segments above the range say walk until HR drops', () {
-      final run = const SessionStep(StepKind.work, 60, 2, 'run');
-      expect(guidance(step: run, zones: _zones, bpm: 160, ladderStep: 7).hint, HrHint.tooHigh);
-      expect(guidance(step: run, zones: _zones, bpm: 160, ladderStep: 7).text, contains('Walk until'));
-      expect(guidance(step: run, zones: _zones, bpm: 160, ladderStep: 2).hint, HrHint.inRange, reason: 'Zone 3 tolerated on steps 1–4');
-      expect(guidance(step: run, zones: _zones, bpm: 145, ladderStep: 7).hint, HrHint.inRange);
-      expect(guidance(step: run, zones: _zones, bpm: 120, ladderStep: 7).hint, HrHint.tooLow);
-    });
-
-    test('guidance is honest without a reading, and sprints are judged by effort', () {
-      expect(guidance(step: const SessionStep(StepKind.steady, 600, 2, 'steady'), zones: _zones, bpm: null).text, contains('No heart rate'));
-      const sprint = SessionStep(StepKind.work, 10, 5, 'all-out sprint', byEffort: true);
-      expect(guidance(step: sprint, zones: _zones, bpm: 170).text, contains('effort'));
-      const rest = SessionStep(StepKind.recovery, 120, 1, 'easy spin', byEffort: true, gateZone: 2);
-      expect(guidance(step: rest, zones: _zones, bpm: 160).hint, HrHint.tooHigh);
-      expect(guidance(step: rest, zones: _zones, bpm: 140).hint, HrHint.inRange);
-    });
   });
 
   group('Engine rank scoring', () {

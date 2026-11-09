@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 
 import '../../../core/db/database.dart';
+import '../domain/intensity_options.dart';
 import '../domain/modality.dart';
 import '../domain/plan_json.dart';
 import '../domain/plan_models.dart';
@@ -10,9 +11,15 @@ import '../domain/session_results.dart';
 
 /// A stored cardio session with its planned session decoded.
 class CardioRecord {
-  const CardioRecord(this.row, this.planned);
+  const CardioRecord(this.row, this.planned, {this.intensity, this.rangeBias = 0});
   final CardioSession row;
   final PlannedSession planned;
+
+  /// The intensity option chosen before the session (stored with it).
+  final Intensity? intensity;
+
+  /// Where in the target zone the Watch alerts sat (Push harder on steady sessions).
+  final double rangeBias;
 
   CardioModality get modality => CardioModality.fromName(row.actualModality ?? row.modality) ?? planned.modality;
   SessionRating? get rating => SessionRating.fromName(row.rating);
@@ -63,9 +70,12 @@ class CardioSessionRepository {
   CardioSessionRepository(this._db);
   final AppDatabase _db;
 
-  CardioRecord _record(CardioSession r) => CardioRecord(r, plannedSessionFromJson(jsonDecode(r.stepsJson) as Map<String, Object?>));
+  CardioRecord _record(CardioSession r) {
+    final j = jsonDecode(r.stepsJson) as Map<String, Object?>;
+    return CardioRecord(r, plannedSessionFromJson(j), intensity: Intensity.fromName(j['intensity'] as String?), rangeBias: (j['bias'] as num?)?.toDouble() ?? 0);
+  }
 
-  Future<int> start({required PlannedSession planned, required DateTime at, String source = 'phone', String? planKey}) {
+  Future<int> start({required PlannedSession planned, required DateTime at, String source = 'watch', String? planKey, Intensity? intensity, double rangeBias = 0}) {
     return _db.into(_db.cardioSessions).insert(CardioSessionsCompanion.insert(
           startedAt: at,
           type: planned.type.name,
@@ -73,7 +83,7 @@ class CardioSessionRepository {
           planKey: Value(planKey ?? planned.key),
           week: Value(planned.week),
           ladderStep: Value(planned.ladderStep),
-          stepsJson: Value(jsonEncode(plannedSessionToJson(planned))),
+          stepsJson: Value(jsonEncode({...plannedSessionToJson(planned), if (intensity != null) 'intensity': intensity.name, if (rangeBias > 0) 'bias': rangeBias})),
           plannedSeconds: Value(planned.seconds),
           plannedLoad: Value(planned.load),
           isGoalEvent: Value(planned.isGoalEvent),
@@ -92,8 +102,10 @@ class CardioSessionRepository {
     List<LevelStretch> levels = const [],
     double? distanceM,
     int xp = 0,
+    DateTime? startedAt,
   }) =>
       (_db.update(_db.cardioSessions)..where((t) => t.id.equals(id))).write(CardioSessionsCompanion(
+        startedAt: startedAt == null ? const Value.absent() : Value(startedAt),
         endedAt: Value(end),
         status: const Value('finished'),
         actualModality: Value(actualModality?.name),
@@ -120,6 +132,18 @@ class CardioSessionRepository {
       (_db.update(_db.cardioSessions)..where((t) => t.id.equals(id))).write(CardioSessionsCompanion(rating: Value(r.name)));
 
   Future<void> discard(int id) => (_db.delete(_db.cardioSessions)..where((t) => t.id.equals(id))).go();
+
+  /// Unfinished sessions for the plan session [key].
+  Future<List<CardioRecord>> activeForKey(String key) async =>
+      [for (final r in await (_db.select(_db.cardioSessions)..where((t) => t.status.equals('active') & t.planKey.equals(key))).get()) _record(r)];
+
+  /// Unfinished sessions that were sent before [day] (the day ended without them).
+  Future<List<CardioRecord>> activeBefore(DateTime day) async =>
+      [for (final r in await (_db.select(_db.cardioSessions)..where((t) => t.status.equals('active') & t.startedAt.isSmallerThanValue(day))).get()) _record(r)];
+
+  /// Plan keys of the sessions that are finished.
+  Future<Set<String>> finishedKeys() async =>
+      {for (final r in await (_db.select(_db.cardioSessions)..where((t) => t.status.equals('finished'))).get()) ?r.planKey};
 
   Future<CardioRecord?> byId(int id) async {
     final r = await (_db.select(_db.cardioSessions)..where((t) => t.id.equals(id))).getSingleOrNull();

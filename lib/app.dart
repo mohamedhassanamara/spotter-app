@@ -6,7 +6,7 @@ import 'app_providers.dart';
 import 'core/diagnostics/error_log.dart';
 import 'core/theme/app_theme.dart';
 import 'core/widgets/keyboard_dismisser.dart';
-import 'features/cardio/data/workoutkit_service.dart';
+import 'features/cardio/data/watch_session_actions.dart';
 import 'features/tutorials/presentation/exercise_demo.dart';
 import 'features/workout/data/equipment_sync.dart';
 import 'features/workout/data/workout_activity_sync.dart';
@@ -60,8 +60,9 @@ class _SpotterAppState extends ConsumerState<SpotterApp> {
       _step(() => ref.read(notificationServiceProvider).init());
       _step(_refreshHealth);
       _step(() => ref.read(rankLadderMigrationProvider.future));
-      // Spotter no longer schedules workouts on the Watch: remove, once, what earlier versions left in the Workout app.
-      _step(_removeWorkoutKitLeftovers);
+      // Every launch: sessions sent to the Watch on an earlier day are dropped, and what Spotter scheduled there that is stale
+      // (another day, finished, duplicate, unknown) or already recorded in Health is removed from the Workout app.
+      _step(() => ref.read(watchSessionActionsProvider).launchCleanup());
     });
   }
 
@@ -72,14 +73,6 @@ class _SpotterAppState extends ConsumerState<SpotterApp> {
       // If the app is being torn down, the step was simply cancelled.
       if (mounted) ErrorLog.instance.recordCaught(e, st);
     }
-  }
-
-  Future<void> _removeWorkoutKitLeftovers() async {
-    const flag = 'workoutkit_cleaned_v1';
-    final db = ref.read(databaseProvider);
-    if (await db.getSetting(flag) == 'true') return;
-    await WorkoutKitCleanup().removeAllScheduled();
-    await db.putSetting(flag, 'true');
   }
 
   /// Pulls fresh Health data on launch and whenever the app comes back to the foreground.
