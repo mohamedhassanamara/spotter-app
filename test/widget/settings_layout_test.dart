@@ -2,7 +2,6 @@ import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spotter/core/db/database.dart';
 import 'package:spotter/core/providers.dart' show databaseProvider;
@@ -27,22 +26,28 @@ void _expectReadable(WidgetTester tester, {double minWidth = 100}) {
   }
 }
 
+/// Drift closes its query streams on a zero-length timer when the tree goes away: let that run inside the test, before it ends.
+Future<void> _end(WidgetTester tester) async {
+  await tester.pumpWidget(const SizedBox());
+  await tester.pump(const Duration(milliseconds: 5));
+}
+
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
 
   for (final width in [375.0, 430.0]) {
     for (final scale in [1.0, 1.5]) {
       group('Settings cards at ${width.round()} pt, text ×$scale', () {
-        Future<void> pump(WidgetTester tester, Widget card, {List<Override> overrides = const []}) async {
+        Future<void> pump(WidgetTester tester, Widget card, {FakeWatchLink? link}) async {
           final db = AppDatabase(NativeDatabase.memory());
-          addTearDown(db.close);
+          addTearDown(() => tester.runAsync(db.close));
           tester.view.physicalSize = Size(width, 900) * tester.view.devicePixelRatio;
           addTearDown(tester.view.resetPhysicalSize);
           await tester.pumpWidget(ProviderScope(
             overrides: [
               databaseProvider.overrideWithValue(db),
               cardioHealthSourceProvider.overrideWithValue(FakeCardioHealthSource()),
-              ...overrides,
+              watchLinkProvider.overrideWithValue(link ?? FakeWatchLink()),
             ],
             child: MaterialApp(
               theme: buildAppTheme(),
@@ -61,21 +66,23 @@ void main() {
         ]) {
           testWidgets('Apple Watch card, ${state.name}: no overflow, readable status', (tester) async {
             final link = FakeWatchLink()..current = state.status;
-            await pump(tester, const WatchSettingsCard(), overrides: [watchLinkProvider.overrideWithValue(link)]);
+            await pump(tester, const WatchSettingsCard(), link: link);
             expect(tester.takeException(), isNull);
             final status = tester.getSize(find.byKey(const ValueKey('watch-state')));
             expect(status.width, greaterThan(150), reason: 'the status line is ${status.width.round()} pt wide');
             _expectReadable(tester);
+            await _end(tester);
           });
         }
 
-        testWidgets('Cardio, leg-days and gym cards: no overflow, readable text', (tester) async {
-          for (final card in <Widget>[const CardioSettingsCard(), const LegDaysCard(), const GymEquipmentCard()]) {
-            await pump(tester, card, overrides: [watchLinkProvider.overrideWithValue(FakeWatchLink())]);
-            expect(tester.takeException(), isNull, reason: card.runtimeType.toString());
+        for (final card in <(String, Widget)>[('Cardio', const CardioSettingsCard()), ('Leg days', const LegDaysCard()), ('Gym equipment', const GymEquipmentCard())]) {
+          testWidgets('${card.$1} card: no overflow, readable text', (tester) async {
+            await pump(tester, card.$2);
+            expect(tester.takeException(), isNull);
             _expectReadable(tester);
-          }
-        });
+            await _end(tester);
+          });
+        }
       });
     }
   }
