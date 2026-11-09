@@ -19,7 +19,9 @@ class CardioSettings {
     this.legOverrides = const {},
     this.cueSound = true,
     this.cueHaptics = true,
-    this.useWatch = false,
+    this.keepAwake = true,
+    this.bigText = false,
+    this.hrOverlay = false,
     this.enginePeakPosition,
     this.engineSeenPosition,
   });
@@ -43,8 +45,10 @@ class CardioSettings {
   final bool cueSound;
   final bool cueHaptics;
 
-  /// Send sessions to the Apple Watch's Workout app (WorkoutKit) when starting.
-  final bool useWatch;
+  /// The screen stays on during a session (default on), the larger heart-rate and timer layout, and the debug overlay with the Health sync delay.
+  final bool keepAwake;
+  final bool bigText;
+  final bool hrOverlay;
 
   /// Highest Engine position reached, and the one the user was last shown (for the rank-up moment).
   final double? enginePeakPosition;
@@ -59,7 +63,9 @@ class CardioSettings {
   static const kLegOverrides = 'cardio_leg_overrides';
   static const kCueSound = 'cardio_cue_sound';
   static const kCueHaptics = 'cardio_cue_haptics';
-  static const kUseWatch = 'cardio_use_watch';
+  static const kKeepAwake = 'cardio_keep_awake';
+  static const kBigText = 'cardio_big_text';
+  static const kHrOverlay = 'cardio_hr_overlay';
   static const kEnginePeak = 'engine_peak_position';
   static const kEngineSeen = 'engine_seen_position';
 
@@ -77,12 +83,14 @@ class CardioSettings {
       mapEquals(other.legOverrides, legOverrides) &&
       other.cueSound == cueSound &&
       other.cueHaptics == cueHaptics &&
-      other.useWatch == useWatch &&
+      other.keepAwake == keepAwake &&
+      other.bigText == bigText &&
+      other.hrOverlay == hrOverlay &&
       other.enginePeakPosition == enginePeakPosition &&
       other.engineSeenPosition == engineSeenPosition;
 
   @override
-  int get hashCode => Object.hash(manualMaxHr, bikeOffsetBpm, ageOverride, sexOverride, guideSeen, legThreshold, Object.hashAll(legOverrides.entries.map((e) => Object.hash(e.key, e.value))), cueSound, cueHaptics, useWatch, enginePeakPosition, engineSeenPosition);
+  int get hashCode => Object.hash(manualMaxHr, bikeOffsetBpm, ageOverride, sexOverride, guideSeen, legThreshold, Object.hashAll(legOverrides.entries.map((e) => Object.hash(e.key, e.value))), cueSound, cueHaptics, keepAwake, bigText, hrOverlay, enginePeakPosition, engineSeenPosition);
 
   static String dayKey(DateTime d) => '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
@@ -95,7 +103,9 @@ class CardioSettings {
         legOverrides: _decodeOverrides(m[kLegOverrides]),
         cueSound: m[kCueSound] != 'false',
         cueHaptics: m[kCueHaptics] != 'false',
-        useWatch: m[kUseWatch] == 'true',
+        keepAwake: m[kKeepAwake] != 'false',
+        bigText: m[kBigText] == 'true',
+        hrOverlay: m[kHrOverlay] == 'true',
         enginePeakPosition: double.tryParse(m[kEnginePeak] ?? ''),
         engineSeenPosition: double.tryParse(m[kEngineSeen] ?? ''),
         sexOverride: m[kSex] == null ? null : BiologicalSex.values.where((s) => s.name == m[kSex]).firstOrNull,
@@ -128,7 +138,9 @@ class CardioSettingsController {
   Future<void> setCueHaptics(bool v) => _db.putSetting(CardioSettings.kCueHaptics, '$v');
   Future<void> setEnginePeak(double v) => _db.putSetting(CardioSettings.kEnginePeak, '$v');
   Future<void> setEngineSeen(double v) => _db.putSetting(CardioSettings.kEngineSeen, '$v');
-  Future<void> setUseWatch(bool v) => _db.putSetting(CardioSettings.kUseWatch, '$v');
+  Future<void> setKeepAwake(bool v) => _db.putSetting(CardioSettings.kKeepAwake, '$v');
+  Future<void> setBigText(bool v) => _db.putSetting(CardioSettings.kBigText, '$v');
+  Future<void> setHrOverlay(bool v) => _db.putSetting(CardioSettings.kHrOverlay, '$v');
 
   Future<void> setLegThreshold(double v) => _db.putSetting(CardioSettings.kLegThreshold, '${v.clamp(1, 40)}');
 

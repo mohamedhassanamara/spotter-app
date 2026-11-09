@@ -6,8 +6,6 @@ import 'package:go_router/go_router.dart';
 import '../app_providers.dart';
 import '../core/ui/ui.dart';
 import '../features/cardio/data/live_session_controller.dart';
-import '../features/cardio/data/watch_session_controller.dart';
-import '../features/cardio/domain/watch_link.dart';
 import '../features/cardio/domain/session_text.dart';
 import '../features/workout/presentation/rest_timer.dart';
 import '../router.dart';
@@ -35,13 +33,8 @@ class LiveWorkoutBar extends ConsumerWidget {
           key: const ValueKey('mini-cardio-bar'),
           icon: Icons.favorite_rounded,
           title: sessionTitle(cardio.session),
-          clock: Row(mainAxisSize: MainAxisSize.min, children: [
-            if (_watchLabel(ref.watch(watchSessionProvider).link) case final label?) ...[
-              Text(label.$1, key: const ValueKey('mini-watch-state'), style: AppType.caption.copyWith(color: label.$2)),
-              const SizedBox(width: 8),
-            ],
-            Text(_clock(cardio.elapsed) + (cardio.paused ? ' · paused' : ''), style: AppType.title.copyWith(color: AppColors.primary, fontFeatures: AppType.tabular)),
-          ]),
+          clock: Text(_clock(cardio.elapsed) + (cardio.paused ? ' · paused' : ''),
+              style: AppType.title.copyWith(color: AppColors.primary, fontFeatures: AppType.tabular)),
           onTap: () => context.push(Routes.cardioSession),
         ),
     ];
@@ -52,15 +45,6 @@ class LiveWorkoutBar extends ConsumerWidget {
       child: Column(mainAxisSize: MainAxisSize.min, children: [for (final b in bars) Padding(padding: const EdgeInsets.only(bottom: 8), child: b)]),
     );
   }
-
-  /// The Watch's connection, in a word, on the bar (nothing while there is no Watch session).
-  static (String, Color)? _watchLabel(WatchLinkState link) => switch (link) {
-        WatchLinkState.live => ('Watch', AppColors.primary),
-        WatchLinkState.connecting => ('Waiting for Watch…', AppColors.textSecondary),
-        WatchLinkState.reconnecting => ('Reconnecting…', AppColors.warning),
-        WatchLinkState.lost => ('Watch lost', AppColors.danger),
-        WatchLinkState.idle => null,
-      };
 
   static String _clock(int seconds) {
     final m = seconds ~/ 60, s = seconds % 60;

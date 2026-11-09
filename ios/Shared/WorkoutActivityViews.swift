@@ -7,11 +7,23 @@ import WidgetKit
 // Budget: the lock screen gives an activity about 160 pt of height, so the layout is three tight rows: header (phase, exercise, set
 // | one big timer), one row of warm-up chips, one "Next:" line.
 
-let activityAccent = Color(red: 0.353, green: 0.722, blue: 1.0)      // AppColors.accent  #5AB8FF
-let activityGreen = Color(red: 0.486, green: 0.949, blue: 0.612)     // AppColors.primary #7CF29C
-let activityWarm = Color(red: 1.0, green: 0.757, blue: 0.271)        // AppColors.warning #FFC145
-let activityPanel = Color(red: 0.067, green: 0.086, blue: 0.122)     // AppColors.surface #11161F
-let activitySecondary = Color(red: 0.604, green: 0.651, blue: 0.737) // AppColors.textSecondary
+// Mint Dark (docs/redesign): the same palette as the app.
+let activityAccent = Color(red: 0.494, green: 0.949, blue: 0.604)    // AppColors.primary  #7EF29A (mint: progress, rest)
+let activityGreen = Color(red: 0.494, green: 0.949, blue: 0.604)     // AppColors.primary  #7EF29A
+let activityWarm = Color(red: 1.0, green: 0.757, blue: 0.271)        // AppColors.warning  #FFC145
+let activityPanel = Color(red: 0.090, green: 0.098, blue: 0.118)     // AppColors.surface  #17191E
+let activitySecondary = Color(red: 0.604, green: 0.627, blue: 0.651) // AppColors.textSecondary #9AA0A6
+
+/// The heart-rate zone colors of the app (AppColors.zones): grey, mint, yellow, orange, red.
+func zoneColor(_ zone: Int) -> Color {
+    switch zone {
+    case 1: return Color(red: 0.604, green: 0.627, blue: 0.651)
+    case 2: return Color(red: 0.494, green: 0.949, blue: 0.604)
+    case 3: return Color(red: 1.0, green: 0.757, blue: 0.271)
+    case 4: return Color(red: 1.0, green: 0.541, blue: 0.239)
+    default: return Color(red: 1.0, green: 0.365, blue: 0.424)
+    }
+}
 
 typealias ActivityState = WorkoutActivityAttributes.ContentState
 
@@ -114,6 +126,25 @@ struct RestBar: View {
     }
 }
 
+/// Cardio: the latest heart rate, colored by its zone, and how old it is (the system keeps the age running). Grey dashes when there is none
+/// or it is stale (the app then says "go by feel").
+struct ActivityHRChip: View {
+    let state: ActivityState
+
+    var body: some View {
+        HStack(spacing: 4) {
+            Image(systemName: "heart.fill").font(.system(size: 12))
+            if let hr = state.hr {
+                Text("\(hr)").font(.system(size: 17, weight: .heavy, design: .rounded)).monospacedDigit()
+                if let at = state.hrAt { Text(at, style: .relative).font(.system(size: 11, weight: .medium)).foregroundStyle(activitySecondary).lineLimit(1) }
+            } else {
+                Text("--").font(.system(size: 17, weight: .heavy, design: .rounded))
+            }
+        }
+        .foregroundStyle(state.hr == nil ? activitySecondary : zoneColor(state.hrZone))
+    }
+}
+
 /// Lock screen content (and the Dynamic Island's expanded view uses the same pieces).
 struct ActivityLockScreen: View {
     let workout: String
@@ -143,11 +174,15 @@ struct ActivityLockScreen: View {
                 ActivityTimer(state: state)
             }
             if showChips { WarmupChips(state: state) }
-            Text(state.nextTarget)
-                .font(.system(size: 14, weight: .semibold))
-                .foregroundStyle(state.phase == "rest" || state.phase == "warmup" || state.phase == "cardio" ? Color.white : activitySecondary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
+            HStack(spacing: 8) {
+                if state.phase == "cardio" { ActivityHRChip(state: state) }
+                Text(state.nextTarget)
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(state.phase == "rest" || state.phase == "warmup" || state.phase == "cardio" ? Color.white : activitySecondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                    .frame(maxWidth: .infinity, alignment: state.phase == "cardio" ? .trailing : .leading)
+            }
             if state.phase == "rest" || state.phase == "cardio" { RestBar(state: state, staticFraction: staticFraction) }
         }
         .padding(.horizontal, 16)

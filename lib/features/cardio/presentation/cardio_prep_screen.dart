@@ -3,7 +3,6 @@ import '../../../core/ui/ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/providers.dart';
 import '../../../core/widgets/common.dart';
 import '../../../router.dart';
 import '../data/cardio_history_providers.dart';
@@ -11,8 +10,6 @@ import '../data/cardio_plan_repository.dart';
 import '../data/cardio_providers.dart';
 import '../data/cardio_zones.dart';
 import '../data/live_session_controller.dart';
-import '../data/watch_session_controller.dart';
-import '../data/workoutkit_manager.dart';
 import '../domain/conversion.dart';
 import '../domain/modality.dart';
 import '../domain/plan_models.dart';
@@ -28,7 +25,6 @@ class CardioPrepScreen extends ConsumerStatefulWidget {
 
 class _CardioPrepScreenState extends ConsumerState<CardioPrepScreen> {
   CardioModality? _choice;
-  String? _watchStatus;
   var _starting = false;
 
   @override
@@ -92,31 +88,15 @@ class _CardioPrepScreenState extends ConsumerState<CardioPrepScreen> {
               AppCard(
                 padding: const EdgeInsets.symmetric(vertical: 4),
                 child: Column(children: [
-                  SwitchListTile(
-                    key: const ValueKey('prep-watch'),
-                    title: const Text('Apple Watch (recommended)'),
-                    subtitle: Text(_watchStatus ?? 'Starts on your Watch by itself (Spotter Watch app) with live heart rate here; without the app it is sent to the Workout app.'),
-                    value: settings.useWatch,
-                    onChanged: (v) async {
-                      await ref.read(cardioSettingsControllerProvider).setUseWatch(v);
-                      if (v) {
-                        final watch = ref.read(watchSessionServiceProvider);
-                        final status = await watch.status();
-                        if (status.appInstalled) {
-                          await watch.authorize();
-                          if (mounted) setState(() => _watchStatus = 'Spotter Watch app found: it starts on your Watch when you tap Start, and heart rate shows live here.');
-                        } else {
-                          final state = await ref.read(workoutKitServiceProvider).authorize();
-                          if (mounted) setState(() => _watchStatus = state == 'authorized' ? 'Ready: the session goes to your Watch\'s Workout app (install the Spotter Watch app on the Watch for automatic start).' : 'Watch workouts are not available here (needs a paired Apple Watch). The phone screen guides you.');
-                        }
-                      }
-                    },
-                  ),
                   SwitchListTile(key: const ValueKey('prep-sound'), title: const Text('Sound cues'), value: settings.cueSound, onChanged: (v) => ref.read(cardioSettingsControllerProvider).setCueSound(v)),
                   SwitchListTile(key: const ValueKey('prep-haptics'), title: const Text('Haptics'), value: settings.cueHaptics, onChanged: (v) => ref.read(cardioSettingsControllerProvider).setCueHaptics(v)),
+                  SwitchListTile(key: const ValueKey('prep-awake'), title: const Text('Keep the screen on'), value: settings.keepAwake, onChanged: (v) => ref.read(cardioSettingsControllerProvider).setKeepAwake(v)),
                 ]),
               ),
-              const Padding(padding: EdgeInsets.only(top: 8), child: Text('The phone screen works on its own with timers; heart rate shows when Health has it.', style: TextStyle(fontSize: 12, color: AppColors.textTertiary))),
+              const Padding(
+                padding: EdgeInsets.only(top: 8),
+                child: Text('Start a normal workout on your Apple Watch for live heart rate: Spotter reads it from Health. Without it the session goes by the timer.', style: TextStyle(fontSize: 12, color: AppColors.textTertiary)),
+              ),
             ]),
           ),
           Padding(
@@ -140,18 +120,7 @@ class _CardioPrepScreenState extends ConsumerState<CardioPrepScreen> {
     final snap = await ref.read(cardioSnapshotProvider.future);
     final settings = ref.read(currentCardioSettingsProvider);
     final zones = zonesFor(snap, settings, chosen);
-    // The Spotter Watch app when it is installed (it starts by itself); WorkoutKit only as the fallback, once per session.
-    var watchApp = false;
-    if (settings.useWatch) {
-      watchApp = (await ref.read(watchSessionServiceProvider).status()).appInstalled;
-      if (!watchApp) await ref.read(workoutKitManagerProvider).scheduleOnce(session, zones, ref.read(clockProvider)());
-    }
-    await ref.read(liveSessionProvider.notifier).start(session, zones, watch: settings.useWatch);
-    if (watchApp) {
-      final live = ref.read(liveSessionProvider)!;
-      final watch = ref.read(watchSessionProvider.notifier);
-      await watch.begin(sid: watch.sidFor(session.key, live.startedAt), session: session, zones: zones);
-    }
+    await ref.read(liveSessionProvider.notifier).start(session, zones);
     if (mounted) context.pushReplacement(Routes.cardioSession);
   }
 }

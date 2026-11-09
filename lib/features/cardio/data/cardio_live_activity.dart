@@ -1,5 +1,6 @@
 import '../../../core/live_activity/live_activity_service.dart';
 import '../domain/live_session.dart';
+import '../domain/live_status.dart';
 import '../domain/plan_models.dart';
 import '../domain/session_text.dart';
 import '../domain/zones.dart';
@@ -15,6 +16,8 @@ WorkoutActivity cardioActivity({
   required DateTime startedAt,
   required DateTime now,
   bool paused = false,
+  int? hr,
+  DateTime? hrAt,
 }) {
   final s = step.step;
   final target = s.byEffort
@@ -30,6 +33,9 @@ WorkoutActivity cardioActivity({
     workoutStart: startedAt,
     restStart: now.subtract(Duration(seconds: step.secondsIn)),
     restEnd: paused ? now.subtract(Duration(seconds: step.secondsIn)) : now.add(Duration(seconds: step.secondsLeft)),
+    hr: hr,
+    hrZone: hr == null ? 0 : zoneNumberFor(zones, hr),
+    hrAt: hr == null ? null : hrAt,
   );
 }
 

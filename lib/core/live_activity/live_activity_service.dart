@@ -29,6 +29,9 @@ class WorkoutActivity {
     this.restEnd,
     this.warmups = const [],
     this.warmupsMore = 0,
+    this.hr,
+    this.hrZone = 0,
+    this.hrAt,
   });
 
   /// 'warmup' | 'working' | 'rest'
@@ -47,6 +50,11 @@ class WorkoutActivity {
   final List<ActivityWarmup> warmups;
   final int warmupsMore;
 
+  /// Cardio: the latest heart rate from Health (null when there is none or it is stale), its zone (1–5) and when it was measured.
+  final int? hr;
+  final int hrZone;
+  final DateTime? hrAt;
+
   @override
   bool operator ==(Object other) =>
       other is WorkoutActivity &&
@@ -59,9 +67,12 @@ class WorkoutActivity {
       other.restStart == restStart &&
       other.restEnd == restEnd &&
       other.warmupsMore == warmupsMore &&
+      other.hr == hr &&
+      other.hrZone == hrZone &&
+      other.hrAt == hrAt &&
       listEquals(other.warmups, warmups);
   @override
-  int get hashCode => Object.hash(phase, workoutName, exerciseName, nextTarget, setLabel, workoutStart, restStart, restEnd, warmupsMore);
+  int get hashCode => Object.hash(phase, workoutName, exerciseName, nextTarget, setLabel, workoutStart, restStart, restEnd, warmupsMore, hr, hrZone, hrAt);
 }
 
 /// What the running rest shows (kept by the rest timer; the workout's activity folds it in).
@@ -116,6 +127,9 @@ class ChannelLiveActivityService implements LiveActivityService {
         'restEndMillis': a.restEnd?.millisecondsSinceEpoch.toDouble(),
         'warmups': [for (final w in a.warmups) {'text': w.text, 'done': w.done}],
         'warmupsMore': a.warmupsMore,
+        'hr': a.hr,
+        'hrZone': a.hrZone,
+        'hrAtMillis': a.hrAt?.millisecondsSinceEpoch.toDouble(),
       };
 
   @override

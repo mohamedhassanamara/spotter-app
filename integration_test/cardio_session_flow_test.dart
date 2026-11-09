@@ -5,6 +5,10 @@ import 'package:spotter/core/providers.dart';
 import 'package:spotter/features/cardio/data/cardio_health_source.dart';
 import 'package:spotter/features/cardio/data/cardio_plan_repository.dart';
 import 'package:spotter/features/cardio/data/cardio_providers.dart';
+import 'package:spotter/features/cardio/data/cue_audio.dart';
+import 'package:spotter/features/cardio/data/live_hr_source.dart';
+import 'package:spotter/features/cardio/data/live_heart_rate.dart';
+import 'package:spotter/features/cardio/domain/live_hr.dart';
 import 'package:spotter/features/cardio/data/live_session_controller.dart';
 import 'package:spotter/features/cardio/domain/cardio_goal.dart';
 import 'package:spotter/features/cardio/domain/live_session.dart';
@@ -34,11 +38,13 @@ Future<void> _seedPlan(AppHarness h, WidgetTester tester, DateTime today) async 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('Machine picker → converted session → phone-guided run → rating → adaptation shown', (tester) async {
+  testWidgets('Machine picker → converted session → phone-guided run with live heart rate from Health → rating → adaptation shown', (tester) async {
     final h = AppHarness(tester);
     final start = DateTime.now();
     var now = DateTime(start.year, start.month, start.day, 8);
     final cues = <Cue>[];
+    final liveHr = FakeLiveHrSource();
+    final audio = FakeCueAudio();
     final fake = FakeCardioHealthSource(
       profileValue: CardioProfile(dateOfBirth: DateTime(start.year - 30, 1, 1), sex: BiologicalSex.male),
       vo2: 45,
@@ -50,6 +56,8 @@ void main() {
       cardioHealthSourceProvider.overrideWithValue(fake),
       clockProvider.overrideWithValue(() => now),
       cueSinkProvider.overrideWithValue((cue, sound, haptics) => cues.add(cue)),
+      liveHrSourceProvider.overrideWithValue(liveHr),
+      cueAudioProvider.overrideWithValue(audio),
     ]);
     await h.onboard();
     await _seedPlan(h, tester, now);
@@ -75,18 +83,20 @@ void main() {
     expect((tester.widget(find.byKey(const ValueKey('prep-conversion-note'))) as Text).data, contains('lower impact'));
     await h.scrollToTop(); // the list scrolled to the chip: the title is built lazily
     expect((tester.widget(find.byKey(const ValueKey('prep-title'))) as Text).data, title, reason: 'same time and effort');
-    expect(find.byKey(const ValueKey('prep-level-hint')), findsOneWidget, reason: 'machines with levels: adjust until HR is in the range');
+    await h.waitFor(find.byKey(const ValueKey('prep-level-hint')), reason: 'machines with levels: adjust until HR is in the range'); // lazily built: scrolls to it
+    expect(find.byKey(const ValueKey('prep-level-hint')), findsOneWidget);
 
-    // Apple Watch toggle: on a simulator there is no Watch, and the app says so instead of failing.
-    await h.tap(find.byKey(const ValueKey('prep-watch')));
-    await h.waitFor(find.textContaining('Watch workouts are not available here'), reason: 'honest watch status', scroll: false);
-    await h.tap(find.byKey(const ValueKey('prep-watch')));
+    expect(find.byKey(const ValueKey('prep-watch')), findsNothing, reason: 'Spotter does not touch the Watch any more');
     await h.tap(find.byKey(const ValueKey('prep-start')));
 
     // The phone guide works with timers alone.
     await h.waitFor(find.byKey(const ValueKey('live-step-name')), reason: 'live screen', scroll: false);
     expect((tester.widget(find.byKey(const ValueKey('live-step-name'))) as Text).data, 'Warm up');
     expect((tester.widget(find.byKey(const ValueKey('live-step-timer'))) as Text).data, '05:00');
+    // No heart rate yet: the screen says so and goes by feel and the timer.
+    expect((tester.widget(find.byKey(const ValueKey('live-hr'))) as Text).data, '--');
+    expect((tester.widget(find.byKey(const ValueKey('live-guidance'))) as Text).data, 'Go by feel and the timer');
+    expect(liveHr.startedFrom, isNotNull, reason: 'the live heart-rate stream started with the session');
     await h.shot('cardio-session-warmup');
     now = now.add(const Duration(minutes: 6));
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 1300)));
@@ -95,12 +105,51 @@ void main() {
     expect(find.byKey(const ValueKey('live-step-check')), findsOneWidget, reason: 'a checkmark bursts on the step indicator when the warm-up ends');
     await h.shot('cardio-session-step-check');
     await h.settle(6);
+    expect(audio.beeps + audio.lastBeeps, greaterThan(0), reason: 'the countdown beeps before the step ended');
+    expect(find.byKey(const ValueKey('live-hr-hint')), findsOneWidget, reason: 'no sample after the first minute: start a workout on the Watch');
     expect((tester.widget(find.byKey(const ValueKey('live-step-name'))) as Text).data, 'Easy');
     expect(find.byKey(const ValueKey('live-progress')), findsOneWidget);
     expect(cues.any((c) => c.kind == CueKind.stepStart), isTrue, reason: 'a cue at the step change');
     expect((tester.widget(find.byKey(const ValueKey('live-target'))) as Text).data, contains('bpm'));
     expect(find.byKey(const ValueKey('live-hr')), findsOneWidget);
+
+    // A reading arrives from Health: in the easy range → "In zone ✓", the hint is gone, and the age is shown.
+    void hr(double bpm, {int agoSeconds = 0}) =>
+        liveHr.push(HrReading(at: now.subtract(Duration(seconds: agoSeconds)), arrivedAt: now.add(const Duration(seconds: 2)), bpm: bpm));
+    hr(145, agoSeconds: 4);
+    await tickSeconds();
+    expect((tester.widget(find.byKey(const ValueKey('live-hr'))) as Text).data, '145');
+    expect((tester.widget(find.byKey(const ValueKey('live-guidance'))) as Text).data, 'In zone ✓');
+    expect(find.byKey(const ValueKey('live-hr-hint')), findsNothing);
+    expect((tester.widget(find.byKey(const ValueKey('live-hr-age'))) as Text).data, startsWith('HR · '));
+    expect((tester.widget(find.byKey(const ValueKey('live-zone-name'))) as Text).data, contains('Zone 2'));
+    await h.shot('in-zone');
     await h.shot('cardio-session-easy');
+
+    // Above the range: "Ease off", and it is said once ("Slow down").
+    now = now.add(const Duration(seconds: 2));
+    hr(172);
+    await tickSeconds();
+    expect((tester.widget(find.byKey(const ValueKey('live-guidance'))) as Text).data, startsWith('Ease off'));
+    expect(audio.spoken, contains('Slow down'));
+    await h.shot('out-of-zone');
+
+    // No new reading for 30 s: it goes stale. The number is greyed, the age says so, the guidance goes by feel.
+    now = now.add(const Duration(seconds: 30));
+    await tickSeconds();
+    expect((tester.widget(find.byKey(const ValueKey('live-guidance'))) as Text).data, 'Go by feel and the timer');
+    expect((tester.widget(find.byKey(const ValueKey('live-zone-name'))) as Text).data, 'No fresh heart rate');
+    await h.shot('stale-hr');
+
+    // Big-text mode.
+    await h.tap(find.byKey(const ValueKey('live-bigtext')));
+    await h.settle(8);
+    await h.shot('big-text');
+    await h.tap(find.byKey(const ValueKey('live-bigtext')));
+    await h.settle(6);
+    now = now.add(const Duration(seconds: 2));
+    hr(146);
+    await tickSeconds();
 
     // Pause: time does not count while paused.
     final left = (tester.widget(find.byKey(const ValueKey('live-total-left'))) as Text).data!;
@@ -118,6 +167,12 @@ void main() {
     await h.shot('cardio-session-minimized');
     await h.tap(find.byKey(const ValueKey('mini-cardio-bar')));
     await h.waitFor(find.byKey(const ValueKey('live-step-name')), reason: 'back in the session', scroll: false);
+
+    // Skip: the rest of the step is skipped and the next one starts.
+    final before = (tester.widget(find.byKey(const ValueKey('live-step-name'))) as Text).data;
+    await h.tap(find.byKey(const ValueKey('live-skip')));
+    await h.settle(8);
+    expect((tester.widget(find.byKey(const ValueKey('live-step-name'))) as Text).data, isNot(before), reason: 'skip moves on to the next step');
 
     // The machine level is recorded for level learning.
     await h.tap(find.byKey(const ValueKey('live-level-plus')));
