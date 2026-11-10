@@ -5,7 +5,7 @@ import 'package:spotter/features/cardio/domain/modality.dart';
 import 'package:spotter/features/cardio/domain/personas.dart';
 import 'package:spotter/features/cardio/domain/plan_generator.dart';
 import 'package:spotter/features/cardio/domain/plan_models.dart';
-import 'package:spotter/features/cardio/domain/watch_workout.dart';
+import 'package:spotter/features/cardio/domain/custom_workout.dart';
 import 'package:spotter/features/cardio/domain/questionnaire.dart';
 import 'package:spotter/features/cardio/domain/zones.dart';
 import 'package:spotter/features/readiness/domain/readiness.dart';
@@ -89,7 +89,7 @@ void main() {
       expect(p.session.steps.map((s) => s.zone), _steady.steps.map((s) => s.zone));
       expect(p.session.steps.every((s) => s.zone <= 4), isTrue);
       final zones = HrZones.compute(restingHr: 60, maxHr: 190);
-      final w = buildWatchWorkout(p.session, zones, rangeBias: p.rangeBias);
+      final w = buildCustomWorkout(p.session, zones, rangeBias: p.rangeBias);
       final z2 = zones.zone(2);
       final steadyStep = w.blocks.first.steps.first;
       expect(steadyStep.hrLow, greaterThan(z2.low));
@@ -149,11 +149,11 @@ void main() {
     });
   });
 
-  group('the steps on the Watch', () {
+  group('the workout sent to the Watch', () {
     final zones = HrZones.compute(restingHr: 60, maxHr: 190);
 
     test('warm-up, blocks with heart-rate ranges, cool-down; the right activity per machine', () {
-      final w = buildWatchWorkout(_intervals, zones);
+      final w = buildCustomWorkout(_intervals, zones);
       expect(w.warmup!.hrLow, zones.zone(1).low);
       expect(w.blocks.single.reps, 4);
       expect(w.blocks.single.steps.map((s) => s.zone), [4, 1]);
@@ -161,17 +161,17 @@ void main() {
       expect(w.cooldown, isNotNull);
       expect(w.seconds, _intervals.seconds);
       expect(w.flat.length, 2 + 8);
-      expect(watchActivityFor(CardioModality.outdoorRun), 'running');
-      expect(buildWatchWorkout(_runWalk, zones).indoor, isFalse);
-      expect(buildWatchWorkout(_intervals, zones).indoor, isTrue);
-      expect(watchActivityFor(CardioModality.bike), 'cycling');
-      expect(watchActivityFor(CardioModality.stairMachine), 'stairs');
-      expect(watchActivityFor(CardioModality.elliptical), 'elliptical');
+      expect(workoutActivityFor(CardioModality.outdoorRun), 'running');
+      expect(buildCustomWorkout(_runWalk, zones).indoor, isFalse);
+      expect(buildCustomWorkout(_intervals, zones).indoor, isTrue);
+      expect(workoutActivityFor(CardioModality.bike), 'cycling');
+      expect(workoutActivityFor(CardioModality.stairMachine), 'stairs');
+      expect(workoutActivityFor(CardioModality.elliptical), 'elliptical');
     });
 
     test('steps that go by effort carry no alert', () {
       final sprint = _session(SessionType.sprints, [_wu, const StepBlock([SessionStep(StepKind.work, 10, 5, 'sprint', byEffort: true)], reps: 6), _cd]);
-      expect(buildWatchWorkout(sprint, zones).blocks.single.steps.single.hrLow, isNull);
+      expect(buildCustomWorkout(sprint, zones).blocks.single.steps.single.hrLow, isNull);
     });
   });
 }

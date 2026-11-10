@@ -56,6 +56,13 @@ class CardioSettingsCard extends ConsumerWidget {
             ),
           ]),
         ),
+        SwitchListTile(
+          key: const ValueKey('cardio-remove-after-linking'),
+          title: const Text('Remove from Watch after linking'),
+          subtitle: const Text('Spotter plans and analyzes. It sends each session to your Watch; you record it in the Workout app, and Spotter imports it afterwards. Off: you delete the sent workout yourself.'),
+          value: s.removeAfterLinking,
+          onChanged: ctrl.setRemoveAfterLinking,
+        ),
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

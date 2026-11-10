@@ -115,6 +115,9 @@ void main() {
     await h.tap(find.byKey(const ValueKey('q-run-none')));
     await next(h);
     await next(h);
+    for (final d in [1, 3, 5]) {
+      await h.tap(find.byKey(ValueKey('q-day-$d')));
+    }
     await next(h);
     await next(h);
     await h.waitFor(find.byKey(const ValueKey('q-feasibility')), reason: 'feasibility card');

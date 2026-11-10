@@ -7,20 +7,22 @@ import '../../../core/ui/ui.dart';
 import '../../../core/widgets/common.dart';
 import '../../../router.dart';
 import '../data/cardio_plan_repository.dart';
-import '../../watch/data/watch_providers.dart';
-import '../../watch/domain/watch_state.dart';
+import '../data/cardio_send.dart';
 import '../data/cardio_providers.dart';
 import '../data/cardio_schedule_providers.dart';
 import '../data/cardio_zones.dart';
 import '../data/cardio_session_actions.dart';
 import '../domain/conversion.dart';
+import '../domain/custom_workout.dart';
+import '../domain/schedule.dart';
+import '../domain/zones.dart';
 import '../domain/intensity_options.dart';
 import '../domain/modality.dart';
 import '../domain/plan_models.dart';
 import '../domain/session_text.dart';
 
-/// Before every session: pick the machine (the goal stays the same) and see the three intensities. The session itself starts on the Watch
-/// (synced from here); a phone-only follow-along (steps and a timer, no heart rate) is the fallback.
+/// Before every session: pick the machine (the goal stays the same) and an intensity, then send it to the Watch. The person starts and ends it in
+/// Apple's Workout app; Spotter finds the workout in Health afterwards. A phone-only follow-along (steps and a timer, no heart rate) is optional.
 class CardioPrepScreen extends ConsumerStatefulWidget {
   const CardioPrepScreen({super.key});
 
@@ -111,7 +113,7 @@ class _CardioPrepScreenState extends ConsumerState<CardioPrepScreen> {
                 Padding(padding: const EdgeInsets.only(top: 8), child: Text(conversionNote(base.modality, chosen)!, key: const ValueKey('prep-conversion-note'), style: const TextStyle(color: AppColors.accent))),
               if (session.type != selected.session.type || chosen != selected.session.modality && session.type != base.type)
                 Padding(padding: const EdgeInsets.only(top: 4), child: Text('Same total time and effort: ${sessionTitle(session)}.', key: const ValueKey('prep-converted'), style: const TextStyle(fontSize: 13, color: AppColors.textSecondary))),
-              const SectionHeader('On your Watch'),
+              const SectionHeader('What the Watch gets'),
               GameCard(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(zones == null ? '…' : howHard(session, zones), key: const ValueKey('prep-hard')),
@@ -120,10 +122,10 @@ class _CardioPrepScreenState extends ConsumerState<CardioPrepScreen> {
                     Text('Heart-rate alert: ${(zones.zone(z).low + (zones.zone(z).high - zones.zone(z).low) * option.rangeBias).round()}–${zones.zone(z).high} bpm (the upper half of the zone).', key: const ValueKey('prep-bias'), style: const TextStyle(color: AppColors.textSecondary)),
                   ],
                   const SizedBox(height: 8),
-                  const Text(
-                    'Start it on your Apple Watch: open Spotter there, choose today\'s session and this intensity. The Watch coaches you in your heart-rate zones and your phone mirrors it live. Without the Watch, follow along on the phone: steps and a timer, no heart rate.',
-                    key: ValueKey('prep-watch-note'),
-                    style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
+                  Text(
+                    'Spotter sends this as the workout "${workoutNameFor(session)}". You start and end it in the Workout app on your Watch; Spotter finds it in Health afterwards.',
+                    key: const ValueKey('prep-watch-note'),
+                    style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
                   ),
                 ]),
               ),
@@ -134,20 +136,20 @@ class _CardioPrepScreenState extends ConsumerState<CardioPrepScreen> {
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               SButton(
                 key: const ValueKey('prep-watch'),
-                label: 'Start on your Watch',
+                label: 'Send to Watch',
                 icon: Icons.watch_rounded,
                 expand: true,
-                onPressed: () => _watchHelp(session, option, option, kind),
+                busy: _starting,
+                onPressed: _starting || zones == null ? null : () => _send(draft, option, zones, kind),
               ),
               const SizedBox(height: 6),
               SButton(
                 key: const ValueKey('prep-phone'),
-                label: 'Phone only: follow along · ${session.minutes} min',
+                label: 'Follow along on phone · ${session.minutes} min',
                 variant: SButtonVariant.secondary,
                 expand: true,
                 compact: true,
-                busy: _starting,
-                onPressed: _starting || zones == null ? null : () => _followOnPhone(option, kind),
+                onPressed: _starting ? null : () => _followOnPhone(option, kind),
               ),
             ]),
           ),
@@ -156,29 +158,34 @@ class _CardioPrepScreenState extends ConsumerState<CardioPrepScreen> {
     );
   }
 
-  Future<void> _watchHelp(PlannedSession session, IntensityOption option, IntensityOption phoneOption, Intensity kind) {
-    final status = ref.read(watchStatusProvider);
-    final synced = ref.read(watchSyncProvider).at != null;
-    final ready = watchReadyForSession(appInstalled: status.appInstalled, everSynced: synced);
-    final info = describeWatchState(supported: status.supported, paired: status.paired, appInstalled: status.appInstalled, reachable: status.reachable, everSynced: synced);
-    return showAppDialog<void>(
-      context: context,
-      builder: (ctx) => AppDialog(
-        stacked: true,
-        title: 'Start on your Watch',
-        message: ready
-            ? 'On your Watch: open Spotter → Cardio → ${sessionTitle(session)}, choose ${option.label}, then Start.\n\nThe Watch records the workout and coaches you in your zones. Your phone shows it live (read only) and picks up the results when you finish.'
-            : '${info.text}\n\nYou can still train now: follow the session on the phone (steps and a timer, no heart rate).',
-        actions: [
-          if (!ready)
-            SButton(key: const ValueKey('prep-watch-phone'), label: 'Phone-only follow-along', onPressed: () {
-              Navigator.pop(ctx);
-              _followOnPhone(phoneOption, kind);
-            }),
-          SButton(key: const ValueKey('prep-watch-ok'), label: ready ? 'Got it' : 'Close', variant: ready ? SButtonVariant.primary : SButtonVariant.text, onPressed: () => Navigator.pop(ctx)),
-        ],
-      ),
-    );
+  /// Asks once, with a short explanation first, then sends. Whatever happens, the session screen opens: it shows the status and the recipe.
+  Future<void> _send(ScheduledSession draft, IntensityOption option, HrZones zones, Intensity kind) async {
+    final actions = ref.read(cardioSendActionsProvider);
+    setState(() => _starting = true);
+    try {
+      await ref.read(databaseProvider).putSetting(_choiceKey(draft.session), kind.name);
+      if (await actions.authorizationState() == 'notDetermined') {
+        if (!mounted) return;
+        final go = await showAppDialog<bool>(
+          context: context,
+          builder: (ctx) => AppDialog(
+            stacked: true,
+            title: 'Send workouts to your Watch?',
+            message: 'Spotter builds each session as a workout (steps, times and heart-rate ranges) and puts it in the Workout app on your Apple Watch. iOS asks you once. Spotter never starts or records anything on its own.',
+            actions: [
+              SButton(key: const ValueKey('prep-auth-continue'), label: 'Continue', onPressed: () => Navigator.pop(ctx, true)),
+              SButton(key: const ValueKey('prep-auth-cancel'), label: 'Not now', variant: SButtonVariant.text, onPressed: () => Navigator.pop(ctx, false)),
+            ],
+          ),
+        );
+        if (go != true) return;
+        await actions.requestAuthorization();
+      }
+      final r = await actions.send(draft, option, zones);
+      if (mounted) context.pushReplacement(Routes.cardioSession(r.id));
+    } finally {
+      if (mounted) setState(() => _starting = false);
+    }
   }
 
   Future<void> _followOnPhone(IntensityOption option, Intensity kind) async {

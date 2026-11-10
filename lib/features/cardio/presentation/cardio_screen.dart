@@ -17,8 +17,6 @@ import '../data/cardio_lift_providers.dart';
 import '../data/cardio_schedule_providers.dart';
 import '../data/cardio_zones.dart';
 import '../data/cardio_session_actions.dart';
-import '../../watch/data/watch_providers.dart';
-import '../../workout/presentation/workout_actions.dart' show showWatchRunningDialog;
 import '../domain/engine_rank.dart';
 import '../domain/plan_generator.dart';
 import '../domain/plan_models.dart';
@@ -76,6 +74,7 @@ class _CardioScreenState extends ConsumerState<CardioScreen> {
           : plan == null
               ? _NoPlan()
               : ListView(padding: EdgeInsets.fromLTRB(16, 4, 16, 24 + MediaQuery.paddingOf(context).bottom), children: [
+                  const _InProgressNotice(),
                   const SectionHeader('Today'),
                   const _TodayCard(),
                   const SizedBox(height: 12),
@@ -86,6 +85,34 @@ class _CardioScreenState extends ConsumerState<CardioScreen> {
                   _MyPlanCard(plan: plan),
                   const _RecentSessions(),
                 ]),
+    );
+  }
+}
+
+/// A session sent to the Watch (or started by hand) that has not been linked yet: one tap back to it, from anywhere on the Cardio tab.
+class _InProgressNotice extends ConsumerWidget {
+  const _InProgressNotice();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final rec = ref.watch(activeCardioProvider).value;
+    if (rec == null) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: GameCard(
+        key: const ValueKey('cardio-in-progress'),
+        accent: AppColors.primary,
+        onTap: () => context.push(rec.row.source == 'phone' ? Routes.cardioFollow(rec.row.id) : Routes.cardioSession(rec.row.id)),
+        child: Row(children: [
+          const Icon(Icons.timelapse_rounded, color: AppColors.primary),
+          const SizedBox(width: 12),
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Text('Session in progress', style: TextStyle(fontWeight: FontWeight.w800)),
+            Text(sessionTitle(rec.planned), style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+          ])),
+          const Icon(Icons.chevron_right_rounded),
+        ]),
+      ),
     );
   }
 }
@@ -170,7 +197,7 @@ class _TodayCard extends ConsumerWidget {
         Text(s.shortWhy, style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
         const SizedBox(height: 12),
         if (active != null)
-          SizedBox(width: double.infinity, child: FilledButton(key: const ValueKey('cardio-resume'), onPressed: () => context.push(Routes.cardioFollow(active.row.id)), child: const Text('Phone-only session: open')))
+          SizedBox(width: double.infinity, child: FilledButton(key: const ValueKey('cardio-resume'), onPressed: () => context.push(active.row.source == 'phone' ? Routes.cardioFollow(active.row.id) : Routes.cardioSession(active.row.id)), child: const Text('Session in progress: open')))
         else
           SizedBox(width: double.infinity, child: FilledButton(key: const ValueKey('cardio-start'), onPressed: () => startCardioSession(context, ref, view.scheduled!), child: const Text('Start'))),
         stillToDo(),
@@ -181,10 +208,6 @@ class _TodayCard extends ConsumerWidget {
 
 /// Opens the prep screen (machine picker) for [s].
 void startCardioSession(BuildContext context, WidgetRef ref, ScheduledSession s) {
-  if (ref.read(watchWorkoutRunningProvider)) {
-    showWatchRunningDialog(context);
-    return;
-  }
   ref.read(cardioDraftProvider.notifier).set(s);
   context.push(Routes.cardioPrep);
 }

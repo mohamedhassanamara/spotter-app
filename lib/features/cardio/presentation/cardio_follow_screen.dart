@@ -14,7 +14,7 @@ import '../data/cardio_session_actions.dart';
 import '../data/cardio_session_repository.dart';
 import '../data/cardio_zones.dart';
 import '../domain/live_session.dart';
-import '../domain/watch_workout.dart';
+import '../domain/custom_workout.dart';
 
 /// The phone-only follow-along: the session's steps and a timer, for when the Watch is not at hand. There is no heart rate here (the Watch
 /// is what measures it); the session counts as done as planned.
@@ -86,7 +86,7 @@ class _CardioFollowScreenState extends ConsumerState<CardioFollowScreen> {
     final settings = ref.watch(currentCardioSettingsProvider);
     if (rec == null || snap == null) return Scaffold(appBar: AppBar(title: const Text('Follow along')), body: const Center(child: CircularProgressIndicator()));
     final zones = zonesFor(snap, settings, rec.modality);
-    final workout = buildWatchWorkout(rec.planned, zones, rangeBias: rec.rangeBias);
+    final workout = buildCustomWorkout(rec.planned, zones, rangeBias: rec.rangeBias);
     final elapsed = _from == null ? 0 : DateTime.now().difference(_from!).inSeconds;
     final st = liveStepAt(rec.planned, elapsed);
     return Scaffold(

@@ -27,7 +27,25 @@ class _HealthImportScreenState extends ConsumerState<HealthImportScreen> {
   Future<void> _import(HealthWorkout w) async {
     setState(() => _busyId = w.id);
     try {
-      final id = await ref.read(healthImportProvider).importCardio(w);
+      final svc = ref.read(healthImportProvider);
+      final targets = await svc.targetsFor(w);
+      CardioTarget? target = targets.first;
+      if (targets.length > 1) {
+        // Which planned session does this workout complete? The best fit is first.
+        if (!mounted) return;
+        target = await showModalBottomSheet<CardioTarget>(
+          context: context,
+          builder: (ctx) => SafeArea(
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              const Padding(padding: EdgeInsets.all(16), child: Text('Which session did this complete?', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16))),
+              for (var i = 0; i < targets.length; i++)
+                ListTile(key: ValueKey('import-target-$i'), title: Text(targets[i].label), trailing: i == 0 ? const Text('Best fit') : null, onTap: () => Navigator.pop(ctx, targets[i])),
+            ]),
+          ),
+        );
+        if (target == null) return;
+      }
+      final id = await svc.importCardio(w, target: target);
       ref.invalidate(unlinkedHealthWorkoutsProvider);
       if (mounted && id != null) await context.push(Routes.cardioResult(id));
     } finally {

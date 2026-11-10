@@ -11,6 +11,7 @@ import '../../../core/domain/dates.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/common.dart';
 import '../../../router.dart';
+import '../../cardio/data/cardio_history_providers.dart' show activeCardioProvider;
 import '../../cardio/data/cardio_plan_repository.dart';
 import '../../cardio/data/cardio_schedule_providers.dart';
 import '../../cardio/domain/session_text.dart';
@@ -424,8 +425,12 @@ class _CardioCard extends ConsumerWidget {
     final s = view.session;
     final all = ref.watch(scheduledSessionsProvider);
     final now = dateOnly(ref.watch(clockProvider)());
+    final inProgress = ref.watch(activeCardioProvider).value;
     String title, sub;
-    if (plan == null) {
+    if (inProgress != null) {
+      title = 'Session in progress';
+      sub = '${sessionTitle(inProgress.planned)}. Tap when you have finished it.';
+    } else if (plan == null) {
       title = 'Build your cardio plan';
       sub = 'A few questions, then an adaptive plan built on heart-rate zones.';
     } else if (view.alreadyDone) {

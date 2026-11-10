@@ -1,7 +1,5 @@
-import 'dart:convert';
 import 'dart:math' as math;
 
-import 'package:drift/drift.dart' hide Column;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app_providers.dart';
@@ -11,55 +9,14 @@ import '../../coach/data/coach_context.dart';
 import '../../library/domain/exercise_info.dart';
 import '../../program/data/program_repository.dart';
 import '../../program/domain/program.dart';
-import '../domain/watch_schema.dart';
 
-/// Builds the snapshot the Watch app works from: your routines with, for each exercise, the same plan the phone would make if you started
-/// it now (suggested weight and reps, program warm-ups, rest, effort target), PREV from your last session, and the weights that exist in your
-/// gym. Text only. Schema: docs/WATCH_SCHEMA.md.
-class WatchSnapshotBuilder {
-  WatchSnapshotBuilder(this._ref);
+/// The plan the phone would make for a routine if you started it now (suggested weight and reps, program warm-ups, rest, effort target, PREV from
+/// your last session), without writing anything: used to prefill a workout logged afterwards.
+class RoutinePlanner {
+  RoutinePlanner(this._ref);
   final Ref _ref;
 
   static double _q(double v) => (v * 100).roundToDouble() / 100;
-
-  Future<Map<String, Object?>> build({required int seq, Map<String, Object?>? cardio}) async {
-    final routines = await _ref.read(routinesProvider.future);
-    final catalog = await _ref.read(catalogProvider.future);
-    final program = await _ref.read(programProvider.future);
-    final coach = await _ref.read(coachContextBuilderProvider)();
-    final db = _ref.read(databaseProvider);
-    final lastRoutineId = (await (db.select(db.sessions)
-              ..where((t) => t.status.equals('finished') & t.routineId.isNotNull())
-              ..orderBy([(t) => OrderingTerm.desc(t.startedAt)])
-              ..limit(1))
-            .getSingleOrNull())
-        ?.routineId;
-    final ordered = [...routines]..sort((a, b) => a.routine.position.compareTo(b.routine.position));
-    int? nextId;
-    if (ordered.isNotEmpty) {
-      final i = ordered.indexWhere((r) => r.routine.id == lastRoutineId);
-      nextId = ordered[i < 0 ? 0 : (i + 1) % ordered.length].routine.id;
-    }
-    final out = <Map<String, Object?>>[];
-    for (var o = 0; o < ordered.length; o++) {
-      final r = ordered[o];
-      final exercises = <Map<String, Object?>>[];
-      for (final re in r.exercises) {
-        final info = catalog[re.exerciseId];
-        if (info == null) continue;
-        exercises.add(_exercise(re, info, coach, program, firstOfDay: exercises.isEmpty));
-      }
-      out.add({'id': r.routine.id, 'name': r.routine.name, 'order': o, if (r.routine.programDay != null) 'day': r.routine.programDay, 'exercises': exercises});
-    }
-    return {
-      'schema': kWatchSchema,
-      'seq': seq,
-      'generatedAt': _ref.read(clockProvider)().millisecondsSinceEpoch,
-      'settings': {'units': 'kg', 'haptics': true},
-      'strength': {'nextRoutineId': nextId, 'routines': out},
-      'cardio': ?cardio,
-    };
-  }
 
   /// The phone's own plan for a routine, exercise by exercise (the same maps the snapshot carries): used to prefill a workout logged afterwards.
   Future<List<Map<String, Object?>>> planRoutine(int routineId) async {
@@ -182,6 +139,4 @@ class WatchSnapshotBuilder {
   }
 }
 
-final watchSnapshotBuilderProvider = Provider((ref) => WatchSnapshotBuilder(ref));
-
-String encodeSnapshot(Map<String, Object?> snapshot) => jsonEncode(snapshot);
+final routinePlannerProvider = Provider((ref) => RoutinePlanner(ref));

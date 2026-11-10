@@ -11,7 +11,7 @@ import '../../../core/widgets/common.dart';
 import '../../../router.dart';
 import '../../cardio/data/cardio_health_source.dart';
 import '../../health_import/data/health_import_service.dart';
-import '../../watch/data/watch_snapshot_builder.dart';
+import '../data/routine_planner.dart';
 import '../data/backfill_service.dart';
 import '../data/finish_service.dart';
 import '../domain/backfill_draft.dart';
@@ -237,7 +237,7 @@ class _GridState extends ConsumerState<_Grid> {
     if (id == null) return;
     final info = (await ref.read(catalogProvider.future))[id];
     if (info == null) return;
-    final plan = DraftExercise.fromPlan(await ref.read(watchSnapshotBuilderProvider).planAdhoc(info));
+    final plan = DraftExercise.fromPlan(await ref.read(routinePlannerProvider).planAdhoc(info));
     setState(() {
       if (replaceAt == null) {
         d.exercises.add(plan);

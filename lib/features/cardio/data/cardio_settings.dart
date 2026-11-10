@@ -18,6 +18,7 @@ class CardioSettings {
     this.legThreshold = defaultLegSetThreshold,
     this.legOverrides = const {},
     this.skippedKeys = const {},
+    this.removeAfterLinking = false,
     this.enginePeakPosition,
     this.engineSeenPosition,
   });
@@ -40,6 +41,9 @@ class CardioSettings {
   /// Planned sessions (by key) skipped on purpose: they no longer show as still to do.
   final Set<String> skippedKeys;
 
+  /// Settings → Cardio → "Remove from Watch after linking" (off by default: the person deletes the workout themselves).
+  final bool removeAfterLinking;
+
 
 
 
@@ -55,6 +59,7 @@ class CardioSettings {
   static const kLegThreshold = 'cardio_leg_threshold';
   static const kLegOverrides = 'cardio_leg_overrides';
   static const kSkipped = 'cardio_skipped_keys';
+  static const kRemoveAfterLinking = 'cardio_remove_after_linking';
   static const kEnginePeak = 'engine_peak_position';
   static const kEngineSeen = 'engine_seen_position';
 
@@ -70,13 +75,14 @@ class CardioSettings {
       other.guideSeen == guideSeen &&
       other.legThreshold == legThreshold &&
       mapEquals(other.legOverrides, legOverrides) &&
+      other.removeAfterLinking == removeAfterLinking &&
       other.skippedKeys.length == skippedKeys.length &&
       other.skippedKeys.containsAll(skippedKeys) &&
       other.enginePeakPosition == enginePeakPosition &&
       other.engineSeenPosition == engineSeenPosition;
 
   @override
-  int get hashCode => Object.hash(manualMaxHr, bikeOffsetBpm, ageOverride, sexOverride, guideSeen, legThreshold, Object.hashAll(legOverrides.entries.map((e) => Object.hash(e.key, e.value))), skippedKeys.length, enginePeakPosition, engineSeenPosition);
+  int get hashCode => Object.hash(manualMaxHr, bikeOffsetBpm, ageOverride, sexOverride, guideSeen, legThreshold, Object.hashAll(legOverrides.entries.map((e) => Object.hash(e.key, e.value))), skippedKeys.length, removeAfterLinking, enginePeakPosition, engineSeenPosition);
 
   static String dayKey(DateTime d) => '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
@@ -88,6 +94,7 @@ class CardioSettings {
         legThreshold: double.tryParse(m[kLegThreshold] ?? '') ?? defaultLegSetThreshold,
         legOverrides: _decodeOverrides(m[kLegOverrides]),
         skippedKeys: _decodeKeys(m[kSkipped]),
+        removeAfterLinking: m[kRemoveAfterLinking] == 'true',
         enginePeakPosition: double.tryParse(m[kEnginePeak] ?? ''),
         engineSeenPosition: double.tryParse(m[kEngineSeen] ?? ''),
         sexOverride: m[kSex] == null ? null : BiologicalSex.values.where((s) => s.name == m[kSex]).firstOrNull,
@@ -127,6 +134,8 @@ class CardioSettingsController {
 
   Future<void> setEnginePeak(double v) => _db.putSetting(CardioSettings.kEnginePeak, '$v');
   Future<void> setEngineSeen(double v) => _db.putSetting(CardioSettings.kEngineSeen, '$v');
+
+  Future<void> setRemoveAfterLinking(bool v) => _db.putSetting(CardioSettings.kRemoveAfterLinking, '$v');
 
   /// "Skip it": the session is dropped from the week on purpose (adaptation counts it as missed).
   Future<void> skipSession(String key) async {

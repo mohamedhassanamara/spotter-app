@@ -6,19 +6,16 @@ import 'package:go_router/go_router.dart';
 import '../app_providers.dart';
 import '../core/ui/ui.dart';
 import '../features/workout/presentation/rest_timer.dart';
-import '../features/watch/data/watch_providers.dart';
 import '../router.dart';
 
 /// Sits just above the tab bar while a lifting workout is running minimized: routine name, elapsed time or rest countdown;
-/// a tap returns to the workout. Cardio has no bar: the session runs on the Watch (the Cardio tab offers a way back to its instructions). It animates in and out ([Motion.medium]).
+/// a tap returns to the workout. Cardio has no bar: a session sent to the Watch shows as "In progress" on Home and the Cardio tab. It animates in and out ([Motion.medium]).
 class LiveWorkoutBar extends ConsumerWidget {
   const LiveWorkoutBar({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final lifting = ref.watch(activeSessionProvider).value;
-    final mirror = ref.watch(mirrorProvider);
-    final fromWatch = mirror.state;
     final bars = <Widget>[
       if (lifting != null)
         _Bar(
@@ -27,14 +24,6 @@ class LiveWorkoutBar extends ConsumerWidget {
           title: lifting.session.name,
           clock: WorkoutClock(startedAt: lifting.session.startedAt),
           onTap: () => context.push(Routes.workout),
-        ),
-      if (fromWatch != null && fromWatch.live)
-        _Bar(
-          key: const ValueKey('mini-watch-bar'),
-          icon: Icons.watch_rounded,
-          title: 'Live workout from your Watch',
-          clock: Text(fromWatch.hr == null ? fromWatch.title : '${fromWatch.hr!.round()} bpm', style: AppType.title.copyWith(color: AppColors.primary, fontFeatures: AppType.tabular)),
-          onTap: () => context.push(Routes.watchLive),
         ),
     ];
     return AnimatedSize(

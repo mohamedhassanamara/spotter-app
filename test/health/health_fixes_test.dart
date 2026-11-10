@@ -23,7 +23,6 @@ import 'package:spotter/features/health_import/domain/health_import.dart';
 import 'package:spotter/features/library/data/exercise_repository.dart';
 import 'package:spotter/features/library/domain/exercise_info.dart';
 import 'package:spotter/features/readiness/domain/metrics_aggregator.dart' show TimedValue;
-import 'package:spotter/features/watch/domain/watch_state.dart';
 import 'package:spotter/features/workout/data/backfill_service.dart';
 import 'package:spotter/features/workout/domain/backfill_draft.dart';
 
@@ -83,30 +82,6 @@ void main() {
       expect(asked.requestCount, 0);
       c2.dispose();
       await db.close();
-    });
-  });
-
-  group('no permission or sync state is a dead end', () {
-    test('Watch states each offer a way forward, and phone-only is always there', () {
-      WatchStateInfo s({bool supported = true, bool paired = true, bool app = true, bool reach = true, bool synced = true}) =>
-          describeWatchState(supported: supported, paired: paired, appInstalled: app, reachable: reach, everSynced: synced);
-      expect(s(supported: false).fixes, contains(WatchFix.phoneOnly));
-      expect(s(paired: false).fixes, contains(WatchFix.phoneOnly));
-      expect(s(app: false).fixes, containsAll([WatchFix.install, WatchFix.phoneOnly]));
-      expect(s(synced: false).fixes, containsAll([WatchFix.sync, WatchFix.phoneOnly]));
-      expect(s(reach: false).fixes, containsAll([WatchFix.sync, WatchFix.phoneOnly]));
-      expect(s().fixes, contains(WatchFix.sync));
-      for (final st in [s(supported: false), s(paired: false), s(app: false), s(synced: false), s(reach: false), s()]) {
-        expect(st.fixes, isNotEmpty, reason: st.text);
-        expect(st.text, isNotEmpty);
-      }
-    });
-
-    test('a failed sync offers retry, install (when needed) and phone-only; a session can start whatever the Watch says', () {
-      expect(fixesAfterFailedSync(appInstalled: true), [WatchFix.sync, WatchFix.phoneOnly]);
-      expect(fixesAfterFailedSync(appInstalled: false), [WatchFix.sync, WatchFix.install, WatchFix.phoneOnly]);
-      expect(watchReadyForSession(appInstalled: false, everSynced: false), isFalse);
-      expect(watchReadyForSession(appInstalled: true, everSynced: true), isTrue);
     });
   });
 

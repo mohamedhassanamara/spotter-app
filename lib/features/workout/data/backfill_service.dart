@@ -5,7 +5,7 @@ import '../../../app_providers.dart';
 import '../../../core/db/database.dart';
 import '../../../core/domain/dates.dart';
 import '../../health_import/data/health_import_service.dart';
-import '../../watch/data/watch_snapshot_builder.dart';
+import 'routine_planner.dart';
 import '../domain/backfill_draft.dart';
 import 'finish_service.dart';
 import 'session_writer.dart';
@@ -32,7 +32,7 @@ class BackfillService {
   Future<BackfillDraft> draftFor({required DateTime start, int durationMin = 60, int? routineId, String? routineName, String? healthWorkoutId}) async {
     final draft = BackfillDraft(start: start, durationMin: durationMin, name: routineName ?? 'Workout', routineId: routineId, healthWorkoutId: healthWorkoutId);
     if (routineId != null) {
-      for (final j in await WatchSnapshotBuilder(_ref).planRoutine(routineId)) {
+      for (final j in await RoutinePlanner(_ref).planRoutine(routineId)) {
         draft.exercises.add(DraftExercise.fromPlan(j));
       }
     }

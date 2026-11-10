@@ -47,12 +47,13 @@ class CardioFollowActions {
 
   Future<void> discard(CardioRecord rec) => _ref.read(cardioSessionRepositoryProvider).discard(rec.row.id);
 
-  /// At every launch: phone-only sessions left open on an earlier day are dropped (the day ended without them).
+  /// At every launch: phone-only sessions left open on an earlier day are dropped (the day ended without them). Sent sessions are kept.
   Future<void> launchCleanup() async {
     final now = _now();
     final repo = _ref.read(cardioSessionRepositoryProvider);
     for (final a in await repo.activeBefore(DateTime(now.year, now.month, now.day))) {
-      await repo.discard(a.row.id);
+      // A session sent to the Watch stays open until its workout is linked (the sync can take a while, and the person may finish it late).
+      if (a.row.source == 'phone') await repo.discard(a.row.id);
     }
   }
 }
