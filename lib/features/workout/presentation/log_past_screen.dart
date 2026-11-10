@@ -9,8 +9,6 @@ import '../../../core/domain/dates.dart';
 import '../../../core/ui/ui.dart';
 import '../../../core/widgets/common.dart';
 import '../../../router.dart';
-import '../../cardio/data/cardio_health_source.dart';
-import '../../health_import/data/health_import_service.dart';
 import '../data/routine_planner.dart';
 import '../data/backfill_service.dart';
 import '../data/finish_service.dart';
@@ -19,9 +17,8 @@ import '../domain/backfill_draft.dart';
 /// Log a workout afterwards: pick the day (and optionally the time and length), a routine or an empty workout, then a fast grid of sets
 /// prefilled with the suggestions (✓ accepts a set as it is, or change the numbers first). Saved workouts count fully.
 class LogPastWorkoutScreen extends ConsumerStatefulWidget {
-  const LogPastWorkoutScreen({super.key, required this.date, this.healthWorkoutId});
+  const LogPastWorkoutScreen({super.key, required this.date});
   final DateTime date;
-  final String? healthWorkoutId;
 
   @override
   ConsumerState<LogPastWorkoutScreen> createState() => _LogPastWorkoutScreenState();
@@ -33,7 +30,6 @@ class _LogPastWorkoutScreenState extends ConsumerState<LogPastWorkoutScreen> {
   var _duration = 60;
   int? _routineId;
   String? _routineName;
-  String? _hk;
   BackfillDraft? _draft;
   int? _replace;
   var _busy = false;
@@ -43,23 +39,9 @@ class _LogPastWorkoutScreenState extends ConsumerState<LogPastWorkoutScreen> {
     super.initState();
     final now = ref.read(clockProvider)();
     _time = dateOnly(widget.date) == dateOnly(now) ? TimeOfDay(hour: now.hour, minute: 0) : const TimeOfDay(hour: 18, minute: 0);
-    _hk = widget.healthWorkoutId;
-    if (_hk != null) {
-      ref.read(unlinkedHealthWorkoutsProvider.future).then((list) {
-        final w = list.where((x) => x.id == _hk).firstOrNull;
-        if (w != null && mounted) _useHealth(w);
-      });
-    }
   }
 
   DateTime get _start => DateTime(_date.year, _date.month, _date.day, _time.hour, _time.minute);
-
-  void _useHealth(HealthWorkout w) => setState(() {
-        _hk = w.id;
-        _date = dateOnly(w.start);
-        _time = TimeOfDay(hour: w.start.hour, minute: w.start.minute);
-        _duration = w.minutes.clamp(1, 600);
-      });
 
   Future<void> _continue() async {
     final svc = ref.read(backfillProvider);
@@ -85,10 +67,7 @@ class _LogPastWorkoutScreenState extends ConsumerState<LogPastWorkoutScreen> {
     setState(() => _busy = true);
     final draft = replace != null
         ? await svc.draftFromSession(replace)
-        : await svc.draftFor(start: _start, durationMin: _duration, routineId: _routineId, routineName: _routineName, healthWorkoutId: _hk);
-    if (replace != null) {
-      draft.healthWorkoutId = _hk;
-    }
+        : await svc.draftFor(start: _start, durationMin: _duration, routineId: _routineId, routineName: _routineName);
     if (!mounted) return;
     setState(() {
       _draft = draft;
@@ -147,26 +126,10 @@ class _LogPastWorkoutScreenState extends ConsumerState<LogPastWorkoutScreen> {
 
   Widget _setup(BuildContext context) {
     final routines = ref.watch(routinesProvider).value ?? const [];
-    final unlinked = ref.watch(unlinkedHealthWorkoutsProvider).value ?? const <HealthWorkout>[];
-    final sameDay = unlinked.where((w) => w.isStrength && dateOnly(w.start) == _date).toList();
     final today = dateOnly(ref.watch(clockProvider)());
     return Column(children: [
       Expanded(
         child: ListView(padding: const EdgeInsets.all(16), children: [
-          for (final w in sameDay)
-            GameCard(
-              key: ValueKey('past-health-${w.id}'),
-              accent: AppColors.primary,
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('Found a Watch workout ${_date == today ? 'today' : 'on this day'}: ${w.label}, ${w.minutes} min', style: const TextStyle(fontWeight: FontWeight.w700)),
-                const SizedBox(height: 6),
-                Text('${DateFormat('HH:mm').format(w.start)}${w.avgHr == null ? '' : ' · avg ${w.avgHr!.round()} bpm'}${w.kcal == null ? '' : ' · ${w.kcal!.round()} kcal'}', style: const TextStyle(color: AppColors.textSecondary)),
-                const SizedBox(height: 8),
-                Row(children: [
-                  FilledButton(key: const ValueKey('past-use-health'), onPressed: _hk == w.id ? null : () => _useHealth(w), child: Text(_hk == w.id ? 'Linked' : 'Use its time and link it')),
-                ]),
-              ]),
-            ),
           const SectionHeader('When'),
           AppCard(
             child: Column(children: [

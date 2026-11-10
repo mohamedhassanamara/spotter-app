@@ -69,7 +69,7 @@ class DraftExercise {
 }
 
 class BackfillDraft {
-  BackfillDraft({required this.start, this.durationMin = 60, this.name = 'Workout', this.routineId, List<DraftExercise>? exercises, this.healthWorkoutId})
+  BackfillDraft({required this.start, this.durationMin = 60, this.name = 'Workout', this.routineId, List<DraftExercise>? exercises})
       : exercises = exercises ?? [];
   DateTime start;
   int durationMin;
@@ -78,7 +78,6 @@ class BackfillDraft {
   final List<DraftExercise> exercises;
 
   /// A Health workout this one was made from (linked on save).
-  String? healthWorkoutId;
 
   DateTime get end => start.add(Duration(minutes: durationMin));
 

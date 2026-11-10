@@ -6,11 +6,9 @@ import 'app_providers.dart';
 import 'core/diagnostics/error_log.dart';
 import 'core/theme/app_theme.dart';
 import 'core/widgets/keyboard_dismisser.dart';
-import 'features/cardio/data/cardio_plan_repository.dart';
-import 'features/cardio/data/cardio_session_actions.dart';
 import 'features/cardio/data/health_access.dart';
+import 'features/gamification/data/streak_service.dart';
 import 'features/health_import/data/health_import_service.dart';
-import 'features/cardio/data/workoutkit_manager.dart';
 import 'features/tutorials/presentation/exercise_demo.dart';
 import 'features/workout/data/equipment_sync.dart';
 import 'features/workout/data/workout_activity_sync.dart';
@@ -65,10 +63,8 @@ class _SpotterAppState extends ConsumerState<SpotterApp> {
       _step(() => ref.read(notificationServiceProvider).init());
       _step(_refreshHealth);
       _step(() => ref.read(rankLadderMigrationProvider.future));
-      // "Remove from Watch after linking" (off by default): sessions linked while the Watch was out of reach are cleaned up now.
-      _step(() => ref.read(workoutKitManagerProvider).sweepLinked());
-      _step(() => ref.read(cardioPlanControllerProvider).migrateToMondayWeeks());
-      _step(() => ref.read(cardioFollowActionsProvider).launchCleanup());
+      _step(() => ref.read(healthImportProvider).onLaunch());
+      _step(() => ref.read(streakRecomputeProvider).run());
     });
   }
 

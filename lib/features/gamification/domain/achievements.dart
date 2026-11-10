@@ -32,23 +32,14 @@ enum AchievementType {
   /// Weeks in which every one of your routines was done.
   fullProgramWeeks,
 
-  /// Cardio: the longest continuous run, in minutes.
-  cardioRunMinutes,
-
-  /// Cardio: the longest single session distance, in km (Health workout, or a finished 5K goal event).
-  cardioBestKm,
-
   /// Cardio: hours at an easy heart rate (Zone 2), all time.
   zone2Hours,
 
   /// Cardio: VO2 max points gained since the first reading.
   vo2Gain,
 
-  /// Cardio: plan phases completed (every session of the phase's weeks done, or most of them).
-  phasesCompleted,
-
-  /// Cardio: goal events finished.
-  goalsCompleted,
+  /// Cardio: sessions imported from Apple Health.
+  importedSessions,
 
   /// Strength Platinum or above AND Engine Blaze or above (1 when both).
   hybridAthlete,
@@ -154,12 +145,9 @@ class AchievementStats {
     this.greenSessions = 0,
     this.longestSleepStreak = 0,
     this.fullProgramWeeks = 0,
-    this.cardioRunMinutes = 0,
-    this.cardioBestKm = 0,
     this.zone2Hours = 0,
     this.vo2Gain = 0,
-    this.phasesCompleted = 0,
-    this.goalsCompleted = 0,
+    this.importedSessions = 0,
     this.hybrid = false,
   });
 
@@ -180,16 +168,13 @@ class AchievementStats {
   final int greenSessions;
   final int longestSleepStreak;
   final int fullProgramWeeks;
-  final double cardioRunMinutes;
-  final double cardioBestKm;
   final double zone2Hours;
   final double vo2Gain;
-  final int phasesCompleted;
-  final int goalsCompleted;
+  final int importedSessions;
   final bool hybrid;
 
   /// The same stats with the cardio side filled in.
-  AchievementStats withCardio({double runMinutes = 0, double bestKm = 0, double zone2 = 0, double vo2 = 0, int phases = 0, int goals = 0, bool hybrid = false}) => AchievementStats(
+  AchievementStats withCardio({double zone2 = 0, double vo2 = 0, int imported = 0, bool hybrid = false}) => AchievementStats(
         sessions: sessions,
         longestStreakDays: longestStreakDays,
         prs: prs,
@@ -205,12 +190,9 @@ class AchievementStats {
         greenSessions: greenSessions,
         longestSleepStreak: longestSleepStreak,
         fullProgramWeeks: fullProgramWeeks,
-        cardioRunMinutes: runMinutes,
-        cardioBestKm: bestKm,
         zone2Hours: zone2,
         vo2Gain: vo2,
-        phasesCompleted: phases,
-        goalsCompleted: goals,
+        importedSessions: imported,
         hybrid: hybrid,
       );
 
@@ -248,18 +230,12 @@ class AchievementStats {
         return longestSleepStreak.toDouble();
       case AchievementType.fullProgramWeeks:
         return fullProgramWeeks.toDouble();
-      case AchievementType.cardioRunMinutes:
-        return cardioRunMinutes;
-      case AchievementType.cardioBestKm:
-        return cardioBestKm;
       case AchievementType.zone2Hours:
         return zone2Hours;
       case AchievementType.vo2Gain:
         return vo2Gain;
-      case AchievementType.phasesCompleted:
-        return phasesCompleted.toDouble();
-      case AchievementType.goalsCompleted:
-        return goalsCompleted.toDouble();
+      case AchievementType.importedSessions:
+        return importedSessions.toDouble();
       case AchievementType.hybridAthlete:
         return hybrid ? 1 : 0;
     }

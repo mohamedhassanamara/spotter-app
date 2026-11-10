@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app_providers.dart';
 import '../../../core/db/database.dart';
 import '../../../core/domain/dates.dart';
-import '../../health_import/data/health_import_service.dart';
 import 'routine_planner.dart';
 import '../domain/backfill_draft.dart';
 import 'finish_service.dart';
@@ -29,8 +28,8 @@ class BackfillService {
   }
 
   /// A draft prefilled from a routine (the phone's own plan for it), or an empty one.
-  Future<BackfillDraft> draftFor({required DateTime start, int durationMin = 60, int? routineId, String? routineName, String? healthWorkoutId}) async {
-    final draft = BackfillDraft(start: start, durationMin: durationMin, name: routineName ?? 'Workout', routineId: routineId, healthWorkoutId: healthWorkoutId);
+  Future<BackfillDraft> draftFor({required DateTime start, int durationMin = 60, int? routineId, String? routineName}) async {
+    final draft = BackfillDraft(start: start, durationMin: durationMin, name: routineName ?? 'Workout', routineId: routineId);
     if (routineId != null) {
       for (final j in await RoutinePlanner(_ref).planRoutine(routineId)) {
         draft.exercises.add(DraftExercise.fromPlan(j));
@@ -104,14 +103,6 @@ class BackfillService {
           settings: _ref.read(currentSettingsProvider),
           health: null, // logged afterwards: never a new Health workout
         );
-    if (draft.healthWorkoutId != null) {
-      final hk = (await _ref.read(healthImportProvider).unlinked(days: 30)).where((w) => w.id == draft.healthWorkoutId).firstOrNull;
-      if (hk != null) {
-        await _ref.read(healthImportProvider).linkStrength(hk, id);
-      } else {
-        await _ref.read(healthImportProvider).recordLink(draft.healthWorkoutId!, 'strength', id);
-      }
-    }
     _ref.invalidate(historyProvider);
     return summary;
   }

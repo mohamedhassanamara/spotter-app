@@ -13,6 +13,7 @@ import '../../gamification/data/gamification_repository.dart';
 import '../../gamification/domain/achievements.dart';
 import '../../gamification/domain/quests.dart';
 import '../../gamification/domain/stats.dart';
+import '../../gamification/data/streak_service.dart';
 import '../../gamification/domain/streaks.dart';
 import '../../gamification/domain/xp.dart';
 import '../../library/domain/exercise_info.dart';
@@ -134,6 +135,12 @@ class FinishService {
   static const _xp = XpRules();
   static const _quests = QuestEngine();
 
+  /// Another finished session whose time overlaps [start]–[end].
+  Future<bool> _overlapsFinished(int sessionId, DateTime start, DateTime end) async {
+    final others = await (_db.select(_db.sessions)..where((t) => t.status.equals('finished') & t.id.isNotValue(sessionId) & t.endedAt.isNotNull())).get();
+    return others.any((o) => o.startedAt.isBefore(end) && o.endedAt!.isAfter(start));
+  }
+
   /// Drops sets that were never completed and exercises left without sets.
   Future<void> _prune(int sessionId) async {
     final exRows = await (_db.select(_db.sessionExercises)..where((t) => t.sessionId.equals(sessionId))).get();
@@ -244,8 +251,10 @@ class FinishService {
         .where((p) => p.sessionId == sessionId)
         .toList();
 
-    // Session XP.
-    final xpSession = _xp.forSession(sets: session.workingSets, prCount: prs.length);
+    // Session XP. A record for a workout that is already in the log (another finished session covering the same time) earns nothing:
+    // XP is per workout, and a duplicate must not pay twice.
+    final duplicate = await _overlapsFinished(sessionId, session.startedAt, end);
+    final xpSession = duplicate ? 0 : _xp.forSession(sets: session.workingSets, prCount: prs.length);
     await _gami.addXp(at: end, amount: xpSession, reason: 'session', sessionId: sessionId);
     var bonus = 0;
 
@@ -306,8 +315,11 @@ class FinishService {
 
     // The day streak: today is earned by finishing this workout (an empty one earns nothing).
     final offset = StreakOffset.decode(await _db.getSetting(StreakOffset.settingKey));
+    // The same days that count on Home and Profile: lifting sessions and imported cardio, each calendar day once.
+    final streaks = StreakService(_db);
+    final importedStarts = await streaks.importedStarts();
     int streakOn(TrainingHistory h) =>
-        const DayStreakCalculator().compute(workoutStarts: streakWorkoutStarts(h), now: now, offset: offset).days;
+        const DayStreakCalculator().compute(workoutStarts: [...streakWorkoutStarts(h), ...importedStarts], now: now, offset: offset).days;
     final streakBefore = streakOn(before), streakAfter = streakOn(after);
 
     // Apple Health.
@@ -417,8 +429,7 @@ class FinishService {
   }
 
   /// Longest day streak (the carried-over Liftoff streak included), for streak achievements.
-  Future<int> _longestStreak(TrainingHistory history, DateTime now) async => const DayStreakCalculator()
-      .compute(workoutStarts: streakWorkoutStarts(history), now: now, offset: StreakOffset.decode(await _db.getSetting(StreakOffset.settingKey)))
+  Future<int> _longestStreak(TrainingHistory history, DateTime now) async => (await StreakService(_db).compute(history, now))
       .longestDays;
 
 }
