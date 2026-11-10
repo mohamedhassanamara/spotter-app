@@ -9589,12 +9589,12 @@ class EdbV2MapsCompanion extends UpdateCompanion<EdbV2Map> {
   }
 }
 
-class $CardioSessionsTable extends CardioSessions
-    with TableInfo<$CardioSessionsTable, CardioSession> {
+class $ImportedSessionsTable extends ImportedSessions
+    with TableInfo<$ImportedSessionsTable, ImportedSession> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
-  $CardioSessionsTable(this.attachedDatabase, [this._alias]);
+  $ImportedSessionsTable(this.attachedDatabase, [this._alias]);
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<int> id = GeneratedColumn<int>(
@@ -9608,25 +9608,37 @@ class $CardioSessionsTable extends CardioSessions
       'PRIMARY KEY AUTOINCREMENT',
     ),
   );
-  static const VerificationMeta _planKeyMeta = const VerificationMeta(
-    'planKey',
+  static const VerificationMeta _healthWorkoutIdMeta = const VerificationMeta(
+    'healthWorkoutId',
   );
   @override
-  late final GeneratedColumn<String> planKey = GeneratedColumn<String>(
-    'plan_key',
+  late final GeneratedColumn<String> healthWorkoutId = GeneratedColumn<String>(
+    'health_workout_id',
     aliasedName,
-    true,
+    false,
     type: DriftSqlType.string,
-    requiredDuringInsert: false,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
   );
-  static const VerificationMeta _weekMeta = const VerificationMeta('week');
+  static const VerificationMeta _activityTypeMeta = const VerificationMeta(
+    'activityType',
+  );
   @override
-  late final GeneratedColumn<int> week = GeneratedColumn<int>(
-    'week',
+  late final GeneratedColumn<String> activityType = GeneratedColumn<String>(
+    'activity_type',
     aliasedName,
-    true,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
   );
   static const VerificationMeta _startedAtMeta = const VerificationMeta(
     'startedAt',
@@ -9646,166 +9658,20 @@ class $CardioSessionsTable extends CardioSessions
   late final GeneratedColumn<DateTime> endedAt = GeneratedColumn<DateTime>(
     'ended_at',
     aliasedName,
-    true,
+    false,
     type: DriftSqlType.dateTime,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _statusMeta = const VerificationMeta('status');
-  @override
-  late final GeneratedColumn<String> status = GeneratedColumn<String>(
-    'status',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-    defaultValue: const Constant('active'),
-  );
-  static const VerificationMeta _typeMeta = const VerificationMeta('type');
-  @override
-  late final GeneratedColumn<String> type = GeneratedColumn<String>(
-    'type',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _modalityMeta = const VerificationMeta(
-    'modality',
+  static const VerificationMeta _durationSecMeta = const VerificationMeta(
+    'durationSec',
   );
   @override
-  late final GeneratedColumn<String> modality = GeneratedColumn<String>(
-    'modality',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _actualModalityMeta = const VerificationMeta(
-    'actualModality',
-  );
-  @override
-  late final GeneratedColumn<String> actualModality = GeneratedColumn<String>(
-    'actual_modality',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _ladderStepMeta = const VerificationMeta(
-    'ladderStep',
-  );
-  @override
-  late final GeneratedColumn<int> ladderStep = GeneratedColumn<int>(
-    'ladder_step',
-    aliasedName,
-    true,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _stepsJsonMeta = const VerificationMeta(
-    'stepsJson',
-  );
-  @override
-  late final GeneratedColumn<String> stepsJson = GeneratedColumn<String>(
-    'steps_json',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-    defaultValue: const Constant('[]'),
-  );
-  static const VerificationMeta _plannedSecondsMeta = const VerificationMeta(
-    'plannedSeconds',
-  );
-  @override
-  late final GeneratedColumn<int> plannedSeconds = GeneratedColumn<int>(
-    'planned_seconds',
+  late final GeneratedColumn<int> durationSec = GeneratedColumn<int>(
+    'duration_sec',
     aliasedName,
     false,
     type: DriftSqlType.int,
-    requiredDuringInsert: false,
-    defaultValue: const Constant(0),
-  );
-  static const VerificationMeta _plannedLoadMeta = const VerificationMeta(
-    'plannedLoad',
-  );
-  @override
-  late final GeneratedColumn<double> plannedLoad = GeneratedColumn<double>(
-    'planned_load',
-    aliasedName,
-    false,
-    type: DriftSqlType.double,
-    requiredDuringInsert: false,
-    defaultValue: const Constant(0),
-  );
-  static const VerificationMeta _isGoalEventMeta = const VerificationMeta(
-    'isGoalEvent',
-  );
-  @override
-  late final GeneratedColumn<bool> isGoalEvent = GeneratedColumn<bool>(
-    'is_goal_event',
-    aliasedName,
-    false,
-    type: DriftSqlType.bool,
-    requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("is_goal_event" IN (0, 1))',
-    ),
-    defaultValue: const Constant(false),
-  );
-  static const VerificationMeta _sourceMeta = const VerificationMeta('source');
-  @override
-  late final GeneratedColumn<String> source = GeneratedColumn<String>(
-    'source',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-    defaultValue: const Constant('phone'),
-  );
-  static const VerificationMeta _healthWorkoutIdMeta = const VerificationMeta(
-    'healthWorkoutId',
-  );
-  @override
-  late final GeneratedColumn<String> healthWorkoutId = GeneratedColumn<String>(
-    'health_workout_id',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _completionPctMeta = const VerificationMeta(
-    'completionPct',
-  );
-  @override
-  late final GeneratedColumn<double> completionPct = GeneratedColumn<double>(
-    'completion_pct',
-    aliasedName,
-    true,
-    type: DriftSqlType.double,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _timeInZonePctMeta = const VerificationMeta(
-    'timeInZonePct',
-  );
-  @override
-  late final GeneratedColumn<double> timeInZonePct = GeneratedColumn<double>(
-    'time_in_zone_pct',
-    aliasedName,
-    true,
-    type: DriftSqlType.double,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _aboveZonePctMeta = const VerificationMeta(
-    'aboveZonePct',
-  );
-  @override
-  late final GeneratedColumn<double> aboveZonePct = GeneratedColumn<double>(
-    'above_zone_pct',
-    aliasedName,
-    true,
-    type: DriftSqlType.double,
-    requiredDuringInsert: false,
+    requiredDuringInsert: true,
   );
   static const VerificationMeta _avgHrMeta = const VerificationMeta('avgHr');
   @override
@@ -9823,6 +9689,37 @@ class $CardioSessionsTable extends CardioSessions
     aliasedName,
     true,
     type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _kcalMeta = const VerificationMeta('kcal');
+  @override
+  late final GeneratedColumn<double> kcal = GeneratedColumn<double>(
+    'kcal',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _distanceMMeta = const VerificationMeta(
+    'distanceM',
+  );
+  @override
+  late final GeneratedColumn<double> distanceM = GeneratedColumn<double>(
+    'distance_m',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _zoneSecondsJsonMeta = const VerificationMeta(
+    'zoneSecondsJson',
+  );
+  @override
+  late final GeneratedColumn<String> zoneSecondsJson = GeneratedColumn<String>(
+    'zone_seconds_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
   static const VerificationMeta _hrDriftPctMeta = const VerificationMeta(
@@ -9856,39 +9753,6 @@ class $CardioSessionsTable extends CardioSessions
     type: DriftSqlType.double,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _distanceMMeta = const VerificationMeta(
-    'distanceM',
-  );
-  @override
-  late final GeneratedColumn<double> distanceM = GeneratedColumn<double>(
-    'distance_m',
-    aliasedName,
-    true,
-    type: DriftSqlType.double,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _zoneSecondsJsonMeta = const VerificationMeta(
-    'zoneSecondsJson',
-  );
-  @override
-  late final GeneratedColumn<String> zoneSecondsJson = GeneratedColumn<String>(
-    'zone_seconds_json',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _levelsJsonMeta = const VerificationMeta(
-    'levelsJson',
-  );
-  @override
-  late final GeneratedColumn<String> levelsJson = GeneratedColumn<String>(
-    'levels_json',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
   static const VerificationMeta _ratingMeta = const VerificationMeta('rating');
   @override
   late final GeneratedColumn<String> rating = GeneratedColumn<String>(
@@ -9897,16 +9761,6 @@ class $CardioSessionsTable extends CardioSessions
     true,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-  );
-  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
-  @override
-  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
-    'notes',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-    defaultValue: const Constant(''),
   );
   static const VerificationMeta _xpEarnedMeta = const VerificationMeta(
     'xpEarned',
@@ -9920,47 +9774,57 @@ class $CardioSessionsTable extends CardioSessions
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
+  static const VerificationMeta _importedAtMeta = const VerificationMeta(
+    'importedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> importedAt = GeneratedColumn<DateTime>(
+    'imported_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _originMeta = const VerificationMeta('origin');
+  @override
+  late final GeneratedColumn<String> origin = GeneratedColumn<String>(
+    'origin',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('health'),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
-    planKey,
-    week,
+    healthWorkoutId,
+    activityType,
+    title,
     startedAt,
     endedAt,
-    status,
-    type,
-    modality,
-    actualModality,
-    ladderStep,
-    stepsJson,
-    plannedSeconds,
-    plannedLoad,
-    isGoalEvent,
-    source,
-    healthWorkoutId,
-    completionPct,
-    timeInZonePct,
-    aboveZonePct,
+    durationSec,
     avgHr,
     maxHr,
+    kcal,
+    distanceM,
+    zoneSecondsJson,
     hrDriftPct,
     hrRecovery1m,
     load,
-    distanceM,
-    zoneSecondsJson,
-    levelsJson,
     rating,
-    notes,
     xpEarned,
+    importedAt,
+    origin,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
-  static const String $name = 'cardio_sessions';
+  static const String $name = 'imported_sessions';
   @override
   VerificationContext validateIntegrity(
-    Insertable<CardioSession> instance, {
+    Insertable<ImportedSession> instance, {
     bool isInserting = false,
   }) {
     final context = VerificationContext();
@@ -9968,17 +9832,35 @@ class $CardioSessionsTable extends CardioSessions
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
-    if (data.containsKey('plan_key')) {
+    if (data.containsKey('health_workout_id')) {
       context.handle(
-        _planKeyMeta,
-        planKey.isAcceptableOrUnknown(data['plan_key']!, _planKeyMeta),
+        _healthWorkoutIdMeta,
+        healthWorkoutId.isAcceptableOrUnknown(
+          data['health_workout_id']!,
+          _healthWorkoutIdMeta,
+        ),
       );
+    } else if (isInserting) {
+      context.missing(_healthWorkoutIdMeta);
     }
-    if (data.containsKey('week')) {
+    if (data.containsKey('activity_type')) {
       context.handle(
-        _weekMeta,
-        week.isAcceptableOrUnknown(data['week']!, _weekMeta),
+        _activityTypeMeta,
+        activityType.isAcceptableOrUnknown(
+          data['activity_type']!,
+          _activityTypeMeta,
+        ),
       );
+    } else if (isInserting) {
+      context.missing(_activityTypeMeta);
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_titleMeta);
     }
     if (data.containsKey('started_at')) {
       context.handle(
@@ -9993,118 +9875,19 @@ class $CardioSessionsTable extends CardioSessions
         _endedAtMeta,
         endedAt.isAcceptableOrUnknown(data['ended_at']!, _endedAtMeta),
       );
+    } else if (isInserting) {
+      context.missing(_endedAtMeta);
     }
-    if (data.containsKey('status')) {
+    if (data.containsKey('duration_sec')) {
       context.handle(
-        _statusMeta,
-        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
-      );
-    }
-    if (data.containsKey('type')) {
-      context.handle(
-        _typeMeta,
-        type.isAcceptableOrUnknown(data['type']!, _typeMeta),
+        _durationSecMeta,
+        durationSec.isAcceptableOrUnknown(
+          data['duration_sec']!,
+          _durationSecMeta,
+        ),
       );
     } else if (isInserting) {
-      context.missing(_typeMeta);
-    }
-    if (data.containsKey('modality')) {
-      context.handle(
-        _modalityMeta,
-        modality.isAcceptableOrUnknown(data['modality']!, _modalityMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_modalityMeta);
-    }
-    if (data.containsKey('actual_modality')) {
-      context.handle(
-        _actualModalityMeta,
-        actualModality.isAcceptableOrUnknown(
-          data['actual_modality']!,
-          _actualModalityMeta,
-        ),
-      );
-    }
-    if (data.containsKey('ladder_step')) {
-      context.handle(
-        _ladderStepMeta,
-        ladderStep.isAcceptableOrUnknown(data['ladder_step']!, _ladderStepMeta),
-      );
-    }
-    if (data.containsKey('steps_json')) {
-      context.handle(
-        _stepsJsonMeta,
-        stepsJson.isAcceptableOrUnknown(data['steps_json']!, _stepsJsonMeta),
-      );
-    }
-    if (data.containsKey('planned_seconds')) {
-      context.handle(
-        _plannedSecondsMeta,
-        plannedSeconds.isAcceptableOrUnknown(
-          data['planned_seconds']!,
-          _plannedSecondsMeta,
-        ),
-      );
-    }
-    if (data.containsKey('planned_load')) {
-      context.handle(
-        _plannedLoadMeta,
-        plannedLoad.isAcceptableOrUnknown(
-          data['planned_load']!,
-          _plannedLoadMeta,
-        ),
-      );
-    }
-    if (data.containsKey('is_goal_event')) {
-      context.handle(
-        _isGoalEventMeta,
-        isGoalEvent.isAcceptableOrUnknown(
-          data['is_goal_event']!,
-          _isGoalEventMeta,
-        ),
-      );
-    }
-    if (data.containsKey('source')) {
-      context.handle(
-        _sourceMeta,
-        source.isAcceptableOrUnknown(data['source']!, _sourceMeta),
-      );
-    }
-    if (data.containsKey('health_workout_id')) {
-      context.handle(
-        _healthWorkoutIdMeta,
-        healthWorkoutId.isAcceptableOrUnknown(
-          data['health_workout_id']!,
-          _healthWorkoutIdMeta,
-        ),
-      );
-    }
-    if (data.containsKey('completion_pct')) {
-      context.handle(
-        _completionPctMeta,
-        completionPct.isAcceptableOrUnknown(
-          data['completion_pct']!,
-          _completionPctMeta,
-        ),
-      );
-    }
-    if (data.containsKey('time_in_zone_pct')) {
-      context.handle(
-        _timeInZonePctMeta,
-        timeInZonePct.isAcceptableOrUnknown(
-          data['time_in_zone_pct']!,
-          _timeInZonePctMeta,
-        ),
-      );
-    }
-    if (data.containsKey('above_zone_pct')) {
-      context.handle(
-        _aboveZonePctMeta,
-        aboveZonePct.isAcceptableOrUnknown(
-          data['above_zone_pct']!,
-          _aboveZonePctMeta,
-        ),
-      );
+      context.missing(_durationSecMeta);
     }
     if (data.containsKey('avg_hr')) {
       context.handle(
@@ -10116,6 +9899,27 @@ class $CardioSessionsTable extends CardioSessions
       context.handle(
         _maxHrMeta,
         maxHr.isAcceptableOrUnknown(data['max_hr']!, _maxHrMeta),
+      );
+    }
+    if (data.containsKey('kcal')) {
+      context.handle(
+        _kcalMeta,
+        kcal.isAcceptableOrUnknown(data['kcal']!, _kcalMeta),
+      );
+    }
+    if (data.containsKey('distance_m')) {
+      context.handle(
+        _distanceMMeta,
+        distanceM.isAcceptableOrUnknown(data['distance_m']!, _distanceMMeta),
+      );
+    }
+    if (data.containsKey('zone_seconds_json')) {
+      context.handle(
+        _zoneSecondsJsonMeta,
+        zoneSecondsJson.isAcceptableOrUnknown(
+          data['zone_seconds_json']!,
+          _zoneSecondsJsonMeta,
+        ),
       );
     }
     if (data.containsKey('hr_drift_pct')) {
@@ -10142,37 +9946,10 @@ class $CardioSessionsTable extends CardioSessions
         load.isAcceptableOrUnknown(data['load']!, _loadMeta),
       );
     }
-    if (data.containsKey('distance_m')) {
-      context.handle(
-        _distanceMMeta,
-        distanceM.isAcceptableOrUnknown(data['distance_m']!, _distanceMMeta),
-      );
-    }
-    if (data.containsKey('zone_seconds_json')) {
-      context.handle(
-        _zoneSecondsJsonMeta,
-        zoneSecondsJson.isAcceptableOrUnknown(
-          data['zone_seconds_json']!,
-          _zoneSecondsJsonMeta,
-        ),
-      );
-    }
-    if (data.containsKey('levels_json')) {
-      context.handle(
-        _levelsJsonMeta,
-        levelsJson.isAcceptableOrUnknown(data['levels_json']!, _levelsJsonMeta),
-      );
-    }
     if (data.containsKey('rating')) {
       context.handle(
         _ratingMeta,
         rating.isAcceptableOrUnknown(data['rating']!, _ratingMeta),
-      );
-    }
-    if (data.containsKey('notes')) {
-      context.handle(
-        _notesMeta,
-        notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
       );
     }
     if (data.containsKey('xp_earned')) {
@@ -10181,27 +9958,45 @@ class $CardioSessionsTable extends CardioSessions
         xpEarned.isAcceptableOrUnknown(data['xp_earned']!, _xpEarnedMeta),
       );
     }
+    if (data.containsKey('imported_at')) {
+      context.handle(
+        _importedAtMeta,
+        importedAt.isAcceptableOrUnknown(data['imported_at']!, _importedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_importedAtMeta);
+    }
+    if (data.containsKey('origin')) {
+      context.handle(
+        _originMeta,
+        origin.isAcceptableOrUnknown(data['origin']!, _originMeta),
+      );
+    }
     return context;
   }
 
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
-  CardioSession map(Map<String, dynamic> data, {String? tablePrefix}) {
+  ImportedSession map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return CardioSession(
+    return ImportedSession(
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}id'],
       )!,
-      planKey: attachedDatabase.typeMapping.read(
+      healthWorkoutId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
-        data['${effectivePrefix}plan_key'],
-      ),
-      week: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}week'],
-      ),
+        data['${effectivePrefix}health_workout_id'],
+      )!,
+      activityType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}activity_type'],
+      )!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
       startedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}started_at'],
@@ -10209,63 +10004,11 @@ class $CardioSessionsTable extends CardioSessions
       endedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}ended_at'],
-      ),
-      status: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}status'],
       )!,
-      type: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}type'],
-      )!,
-      modality: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}modality'],
-      )!,
-      actualModality: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}actual_modality'],
-      ),
-      ladderStep: attachedDatabase.typeMapping.read(
+      durationSec: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
-        data['${effectivePrefix}ladder_step'],
-      ),
-      stepsJson: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}steps_json'],
+        data['${effectivePrefix}duration_sec'],
       )!,
-      plannedSeconds: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}planned_seconds'],
-      )!,
-      plannedLoad: attachedDatabase.typeMapping.read(
-        DriftSqlType.double,
-        data['${effectivePrefix}planned_load'],
-      )!,
-      isGoalEvent: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}is_goal_event'],
-      )!,
-      source: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}source'],
-      )!,
-      healthWorkoutId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}health_workout_id'],
-      ),
-      completionPct: attachedDatabase.typeMapping.read(
-        DriftSqlType.double,
-        data['${effectivePrefix}completion_pct'],
-      ),
-      timeInZonePct: attachedDatabase.typeMapping.read(
-        DriftSqlType.double,
-        data['${effectivePrefix}time_in_zone_pct'],
-      ),
-      aboveZonePct: attachedDatabase.typeMapping.read(
-        DriftSqlType.double,
-        data['${effectivePrefix}above_zone_pct'],
-      ),
       avgHr: attachedDatabase.typeMapping.read(
         DriftSqlType.double,
         data['${effectivePrefix}avg_hr'],
@@ -10273,6 +10016,18 @@ class $CardioSessionsTable extends CardioSessions
       maxHr: attachedDatabase.typeMapping.read(
         DriftSqlType.double,
         data['${effectivePrefix}max_hr'],
+      ),
+      kcal: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}kcal'],
+      ),
+      distanceM: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}distance_m'],
+      ),
+      zoneSecondsJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}zone_seconds_json'],
       ),
       hrDriftPct: attachedDatabase.typeMapping.read(
         DriftSqlType.double,
@@ -10286,161 +10041,114 @@ class $CardioSessionsTable extends CardioSessions
         DriftSqlType.double,
         data['${effectivePrefix}load'],
       ),
-      distanceM: attachedDatabase.typeMapping.read(
-        DriftSqlType.double,
-        data['${effectivePrefix}distance_m'],
-      ),
-      zoneSecondsJson: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}zone_seconds_json'],
-      ),
-      levelsJson: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}levels_json'],
-      ),
       rating: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}rating'],
       ),
-      notes: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}notes'],
-      )!,
       xpEarned: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}xp_earned'],
+      )!,
+      importedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}imported_at'],
+      )!,
+      origin: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}origin'],
       )!,
     );
   }
 
   @override
-  $CardioSessionsTable createAlias(String alias) {
-    return $CardioSessionsTable(attachedDatabase, alias);
+  $ImportedSessionsTable createAlias(String alias) {
+    return $ImportedSessionsTable(attachedDatabase, alias);
   }
 }
 
-class CardioSession extends DataClass implements Insertable<CardioSession> {
+class ImportedSession extends DataClass implements Insertable<ImportedSession> {
   final int id;
 
-  /// Plan key ("w3-d2") of the planned session this one fulfils; null for an ad-hoc session.
-  final String? planKey;
-  final int? week;
+  /// HKWorkout UUID (or `legacy-<id>` for a converted session that never had one).
+  final String healthWorkoutId;
+
+  /// running, walking, hiking, cycling, swimming, elliptical, stairs, rowing, hiit, other (see ImportedActivity).
+  final String activityType;
+
+  /// "Running", "Elliptical", … as Health names it.
+  final String title;
   final DateTime startedAt;
-  final DateTime? endedAt;
-
-  /// active | finished
-  final String status;
-
-  /// SessionType.name and CardioModality.name (planned, then what was actually used).
-  final String type;
-  final String modality;
-  final String? actualModality;
-  final int? ladderStep;
-
-  /// The planned steps (JSON) so the session can be shown and judged later.
-  final String stepsJson;
-  final int plannedSeconds;
-  final double plannedLoad;
-  final bool isGoalEvent;
-
-  /// phone | watch
-  final String source;
-  final String? healthWorkoutId;
-  final double? completionPct;
-  final double? timeInZonePct;
-  final double? aboveZonePct;
+  final DateTime endedAt;
+  final int durationSec;
   final double? avgHr;
   final double? maxHr;
-  final double? hrDriftPct;
-  final double? hrRecovery1m;
-  final double? load;
+  final double? kcal;
   final double? distanceM;
+
+  /// JSON {zone: seconds}; null without heart rate.
   final String? zoneSecondsJson;
 
-  /// Machine levels held (JSON list of {atSec, level, speed?, incline?}) for level learning.
-  final String? levelsJson;
+  /// Heart-rate rise (%) between the two halves of a steady session; null when not steady or without heart rate.
+  final double? hrDriftPct;
+
+  /// Beats dropped in the first minute after stopping.
+  final double? hrRecovery1m;
+
+  /// Simplified TRIMP: minutes in each zone × zone number.
+  final double? load;
 
   /// easy | justRight | hard | couldntFinish
   final String? rating;
-  final String notes;
   final int xpEarned;
-  const CardioSession({
+  final DateTime importedAt;
+
+  /// health | legacy (converted from the cardio plan feature)
+  final String origin;
+  const ImportedSession({
     required this.id,
-    this.planKey,
-    this.week,
+    required this.healthWorkoutId,
+    required this.activityType,
+    required this.title,
     required this.startedAt,
-    this.endedAt,
-    required this.status,
-    required this.type,
-    required this.modality,
-    this.actualModality,
-    this.ladderStep,
-    required this.stepsJson,
-    required this.plannedSeconds,
-    required this.plannedLoad,
-    required this.isGoalEvent,
-    required this.source,
-    this.healthWorkoutId,
-    this.completionPct,
-    this.timeInZonePct,
-    this.aboveZonePct,
+    required this.endedAt,
+    required this.durationSec,
     this.avgHr,
     this.maxHr,
+    this.kcal,
+    this.distanceM,
+    this.zoneSecondsJson,
     this.hrDriftPct,
     this.hrRecovery1m,
     this.load,
-    this.distanceM,
-    this.zoneSecondsJson,
-    this.levelsJson,
     this.rating,
-    required this.notes,
     required this.xpEarned,
+    required this.importedAt,
+    required this.origin,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<int>(id);
-    if (!nullToAbsent || planKey != null) {
-      map['plan_key'] = Variable<String>(planKey);
-    }
-    if (!nullToAbsent || week != null) {
-      map['week'] = Variable<int>(week);
-    }
+    map['health_workout_id'] = Variable<String>(healthWorkoutId);
+    map['activity_type'] = Variable<String>(activityType);
+    map['title'] = Variable<String>(title);
     map['started_at'] = Variable<DateTime>(startedAt);
-    if (!nullToAbsent || endedAt != null) {
-      map['ended_at'] = Variable<DateTime>(endedAt);
-    }
-    map['status'] = Variable<String>(status);
-    map['type'] = Variable<String>(type);
-    map['modality'] = Variable<String>(modality);
-    if (!nullToAbsent || actualModality != null) {
-      map['actual_modality'] = Variable<String>(actualModality);
-    }
-    if (!nullToAbsent || ladderStep != null) {
-      map['ladder_step'] = Variable<int>(ladderStep);
-    }
-    map['steps_json'] = Variable<String>(stepsJson);
-    map['planned_seconds'] = Variable<int>(plannedSeconds);
-    map['planned_load'] = Variable<double>(plannedLoad);
-    map['is_goal_event'] = Variable<bool>(isGoalEvent);
-    map['source'] = Variable<String>(source);
-    if (!nullToAbsent || healthWorkoutId != null) {
-      map['health_workout_id'] = Variable<String>(healthWorkoutId);
-    }
-    if (!nullToAbsent || completionPct != null) {
-      map['completion_pct'] = Variable<double>(completionPct);
-    }
-    if (!nullToAbsent || timeInZonePct != null) {
-      map['time_in_zone_pct'] = Variable<double>(timeInZonePct);
-    }
-    if (!nullToAbsent || aboveZonePct != null) {
-      map['above_zone_pct'] = Variable<double>(aboveZonePct);
-    }
+    map['ended_at'] = Variable<DateTime>(endedAt);
+    map['duration_sec'] = Variable<int>(durationSec);
     if (!nullToAbsent || avgHr != null) {
       map['avg_hr'] = Variable<double>(avgHr);
     }
     if (!nullToAbsent || maxHr != null) {
       map['max_hr'] = Variable<double>(maxHr);
+    }
+    if (!nullToAbsent || kcal != null) {
+      map['kcal'] = Variable<double>(kcal);
+    }
+    if (!nullToAbsent || distanceM != null) {
+      map['distance_m'] = Variable<double>(distanceM);
+    }
+    if (!nullToAbsent || zoneSecondsJson != null) {
+      map['zone_seconds_json'] = Variable<String>(zoneSecondsJson);
     }
     if (!nullToAbsent || hrDriftPct != null) {
       map['hr_drift_pct'] = Variable<double>(hrDriftPct);
@@ -10451,66 +10159,37 @@ class CardioSession extends DataClass implements Insertable<CardioSession> {
     if (!nullToAbsent || load != null) {
       map['load'] = Variable<double>(load);
     }
-    if (!nullToAbsent || distanceM != null) {
-      map['distance_m'] = Variable<double>(distanceM);
-    }
-    if (!nullToAbsent || zoneSecondsJson != null) {
-      map['zone_seconds_json'] = Variable<String>(zoneSecondsJson);
-    }
-    if (!nullToAbsent || levelsJson != null) {
-      map['levels_json'] = Variable<String>(levelsJson);
-    }
     if (!nullToAbsent || rating != null) {
       map['rating'] = Variable<String>(rating);
     }
-    map['notes'] = Variable<String>(notes);
     map['xp_earned'] = Variable<int>(xpEarned);
+    map['imported_at'] = Variable<DateTime>(importedAt);
+    map['origin'] = Variable<String>(origin);
     return map;
   }
 
-  CardioSessionsCompanion toCompanion(bool nullToAbsent) {
-    return CardioSessionsCompanion(
+  ImportedSessionsCompanion toCompanion(bool nullToAbsent) {
+    return ImportedSessionsCompanion(
       id: Value(id),
-      planKey: planKey == null && nullToAbsent
-          ? const Value.absent()
-          : Value(planKey),
-      week: week == null && nullToAbsent ? const Value.absent() : Value(week),
+      healthWorkoutId: Value(healthWorkoutId),
+      activityType: Value(activityType),
+      title: Value(title),
       startedAt: Value(startedAt),
-      endedAt: endedAt == null && nullToAbsent
-          ? const Value.absent()
-          : Value(endedAt),
-      status: Value(status),
-      type: Value(type),
-      modality: Value(modality),
-      actualModality: actualModality == null && nullToAbsent
-          ? const Value.absent()
-          : Value(actualModality),
-      ladderStep: ladderStep == null && nullToAbsent
-          ? const Value.absent()
-          : Value(ladderStep),
-      stepsJson: Value(stepsJson),
-      plannedSeconds: Value(plannedSeconds),
-      plannedLoad: Value(plannedLoad),
-      isGoalEvent: Value(isGoalEvent),
-      source: Value(source),
-      healthWorkoutId: healthWorkoutId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(healthWorkoutId),
-      completionPct: completionPct == null && nullToAbsent
-          ? const Value.absent()
-          : Value(completionPct),
-      timeInZonePct: timeInZonePct == null && nullToAbsent
-          ? const Value.absent()
-          : Value(timeInZonePct),
-      aboveZonePct: aboveZonePct == null && nullToAbsent
-          ? const Value.absent()
-          : Value(aboveZonePct),
+      endedAt: Value(endedAt),
+      durationSec: Value(durationSec),
       avgHr: avgHr == null && nullToAbsent
           ? const Value.absent()
           : Value(avgHr),
       maxHr: maxHr == null && nullToAbsent
           ? const Value.absent()
           : Value(maxHr),
+      kcal: kcal == null && nullToAbsent ? const Value.absent() : Value(kcal),
+      distanceM: distanceM == null && nullToAbsent
+          ? const Value.absent()
+          : Value(distanceM),
+      zoneSecondsJson: zoneSecondsJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(zoneSecondsJson),
       hrDriftPct: hrDriftPct == null && nullToAbsent
           ? const Value.absent()
           : Value(hrDriftPct),
@@ -10518,59 +10197,40 @@ class CardioSession extends DataClass implements Insertable<CardioSession> {
           ? const Value.absent()
           : Value(hrRecovery1m),
       load: load == null && nullToAbsent ? const Value.absent() : Value(load),
-      distanceM: distanceM == null && nullToAbsent
-          ? const Value.absent()
-          : Value(distanceM),
-      zoneSecondsJson: zoneSecondsJson == null && nullToAbsent
-          ? const Value.absent()
-          : Value(zoneSecondsJson),
-      levelsJson: levelsJson == null && nullToAbsent
-          ? const Value.absent()
-          : Value(levelsJson),
       rating: rating == null && nullToAbsent
           ? const Value.absent()
           : Value(rating),
-      notes: Value(notes),
       xpEarned: Value(xpEarned),
+      importedAt: Value(importedAt),
+      origin: Value(origin),
     );
   }
 
-  factory CardioSession.fromJson(
+  factory ImportedSession.fromJson(
     Map<String, dynamic> json, {
     ValueSerializer? serializer,
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
-    return CardioSession(
+    return ImportedSession(
       id: serializer.fromJson<int>(json['id']),
-      planKey: serializer.fromJson<String?>(json['planKey']),
-      week: serializer.fromJson<int?>(json['week']),
+      healthWorkoutId: serializer.fromJson<String>(json['healthWorkoutId']),
+      activityType: serializer.fromJson<String>(json['activityType']),
+      title: serializer.fromJson<String>(json['title']),
       startedAt: serializer.fromJson<DateTime>(json['startedAt']),
-      endedAt: serializer.fromJson<DateTime?>(json['endedAt']),
-      status: serializer.fromJson<String>(json['status']),
-      type: serializer.fromJson<String>(json['type']),
-      modality: serializer.fromJson<String>(json['modality']),
-      actualModality: serializer.fromJson<String?>(json['actualModality']),
-      ladderStep: serializer.fromJson<int?>(json['ladderStep']),
-      stepsJson: serializer.fromJson<String>(json['stepsJson']),
-      plannedSeconds: serializer.fromJson<int>(json['plannedSeconds']),
-      plannedLoad: serializer.fromJson<double>(json['plannedLoad']),
-      isGoalEvent: serializer.fromJson<bool>(json['isGoalEvent']),
-      source: serializer.fromJson<String>(json['source']),
-      healthWorkoutId: serializer.fromJson<String?>(json['healthWorkoutId']),
-      completionPct: serializer.fromJson<double?>(json['completionPct']),
-      timeInZonePct: serializer.fromJson<double?>(json['timeInZonePct']),
-      aboveZonePct: serializer.fromJson<double?>(json['aboveZonePct']),
+      endedAt: serializer.fromJson<DateTime>(json['endedAt']),
+      durationSec: serializer.fromJson<int>(json['durationSec']),
       avgHr: serializer.fromJson<double?>(json['avgHr']),
       maxHr: serializer.fromJson<double?>(json['maxHr']),
+      kcal: serializer.fromJson<double?>(json['kcal']),
+      distanceM: serializer.fromJson<double?>(json['distanceM']),
+      zoneSecondsJson: serializer.fromJson<String?>(json['zoneSecondsJson']),
       hrDriftPct: serializer.fromJson<double?>(json['hrDriftPct']),
       hrRecovery1m: serializer.fromJson<double?>(json['hrRecovery1m']),
       load: serializer.fromJson<double?>(json['load']),
-      distanceM: serializer.fromJson<double?>(json['distanceM']),
-      zoneSecondsJson: serializer.fromJson<String?>(json['zoneSecondsJson']),
-      levelsJson: serializer.fromJson<String?>(json['levelsJson']),
       rating: serializer.fromJson<String?>(json['rating']),
-      notes: serializer.fromJson<String>(json['notes']),
       xpEarned: serializer.fromJson<int>(json['xpEarned']),
+      importedAt: serializer.fromJson<DateTime>(json['importedAt']),
+      origin: serializer.fromJson<String>(json['origin']),
     );
   }
   @override
@@ -10578,152 +10238,92 @@ class CardioSession extends DataClass implements Insertable<CardioSession> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<int>(id),
-      'planKey': serializer.toJson<String?>(planKey),
-      'week': serializer.toJson<int?>(week),
+      'healthWorkoutId': serializer.toJson<String>(healthWorkoutId),
+      'activityType': serializer.toJson<String>(activityType),
+      'title': serializer.toJson<String>(title),
       'startedAt': serializer.toJson<DateTime>(startedAt),
-      'endedAt': serializer.toJson<DateTime?>(endedAt),
-      'status': serializer.toJson<String>(status),
-      'type': serializer.toJson<String>(type),
-      'modality': serializer.toJson<String>(modality),
-      'actualModality': serializer.toJson<String?>(actualModality),
-      'ladderStep': serializer.toJson<int?>(ladderStep),
-      'stepsJson': serializer.toJson<String>(stepsJson),
-      'plannedSeconds': serializer.toJson<int>(plannedSeconds),
-      'plannedLoad': serializer.toJson<double>(plannedLoad),
-      'isGoalEvent': serializer.toJson<bool>(isGoalEvent),
-      'source': serializer.toJson<String>(source),
-      'healthWorkoutId': serializer.toJson<String?>(healthWorkoutId),
-      'completionPct': serializer.toJson<double?>(completionPct),
-      'timeInZonePct': serializer.toJson<double?>(timeInZonePct),
-      'aboveZonePct': serializer.toJson<double?>(aboveZonePct),
+      'endedAt': serializer.toJson<DateTime>(endedAt),
+      'durationSec': serializer.toJson<int>(durationSec),
       'avgHr': serializer.toJson<double?>(avgHr),
       'maxHr': serializer.toJson<double?>(maxHr),
+      'kcal': serializer.toJson<double?>(kcal),
+      'distanceM': serializer.toJson<double?>(distanceM),
+      'zoneSecondsJson': serializer.toJson<String?>(zoneSecondsJson),
       'hrDriftPct': serializer.toJson<double?>(hrDriftPct),
       'hrRecovery1m': serializer.toJson<double?>(hrRecovery1m),
       'load': serializer.toJson<double?>(load),
-      'distanceM': serializer.toJson<double?>(distanceM),
-      'zoneSecondsJson': serializer.toJson<String?>(zoneSecondsJson),
-      'levelsJson': serializer.toJson<String?>(levelsJson),
       'rating': serializer.toJson<String?>(rating),
-      'notes': serializer.toJson<String>(notes),
       'xpEarned': serializer.toJson<int>(xpEarned),
+      'importedAt': serializer.toJson<DateTime>(importedAt),
+      'origin': serializer.toJson<String>(origin),
     };
   }
 
-  CardioSession copyWith({
+  ImportedSession copyWith({
     int? id,
-    Value<String?> planKey = const Value.absent(),
-    Value<int?> week = const Value.absent(),
+    String? healthWorkoutId,
+    String? activityType,
+    String? title,
     DateTime? startedAt,
-    Value<DateTime?> endedAt = const Value.absent(),
-    String? status,
-    String? type,
-    String? modality,
-    Value<String?> actualModality = const Value.absent(),
-    Value<int?> ladderStep = const Value.absent(),
-    String? stepsJson,
-    int? plannedSeconds,
-    double? plannedLoad,
-    bool? isGoalEvent,
-    String? source,
-    Value<String?> healthWorkoutId = const Value.absent(),
-    Value<double?> completionPct = const Value.absent(),
-    Value<double?> timeInZonePct = const Value.absent(),
-    Value<double?> aboveZonePct = const Value.absent(),
+    DateTime? endedAt,
+    int? durationSec,
     Value<double?> avgHr = const Value.absent(),
     Value<double?> maxHr = const Value.absent(),
+    Value<double?> kcal = const Value.absent(),
+    Value<double?> distanceM = const Value.absent(),
+    Value<String?> zoneSecondsJson = const Value.absent(),
     Value<double?> hrDriftPct = const Value.absent(),
     Value<double?> hrRecovery1m = const Value.absent(),
     Value<double?> load = const Value.absent(),
-    Value<double?> distanceM = const Value.absent(),
-    Value<String?> zoneSecondsJson = const Value.absent(),
-    Value<String?> levelsJson = const Value.absent(),
     Value<String?> rating = const Value.absent(),
-    String? notes,
     int? xpEarned,
-  }) => CardioSession(
+    DateTime? importedAt,
+    String? origin,
+  }) => ImportedSession(
     id: id ?? this.id,
-    planKey: planKey.present ? planKey.value : this.planKey,
-    week: week.present ? week.value : this.week,
+    healthWorkoutId: healthWorkoutId ?? this.healthWorkoutId,
+    activityType: activityType ?? this.activityType,
+    title: title ?? this.title,
     startedAt: startedAt ?? this.startedAt,
-    endedAt: endedAt.present ? endedAt.value : this.endedAt,
-    status: status ?? this.status,
-    type: type ?? this.type,
-    modality: modality ?? this.modality,
-    actualModality: actualModality.present
-        ? actualModality.value
-        : this.actualModality,
-    ladderStep: ladderStep.present ? ladderStep.value : this.ladderStep,
-    stepsJson: stepsJson ?? this.stepsJson,
-    plannedSeconds: plannedSeconds ?? this.plannedSeconds,
-    plannedLoad: plannedLoad ?? this.plannedLoad,
-    isGoalEvent: isGoalEvent ?? this.isGoalEvent,
-    source: source ?? this.source,
-    healthWorkoutId: healthWorkoutId.present
-        ? healthWorkoutId.value
-        : this.healthWorkoutId,
-    completionPct: completionPct.present
-        ? completionPct.value
-        : this.completionPct,
-    timeInZonePct: timeInZonePct.present
-        ? timeInZonePct.value
-        : this.timeInZonePct,
-    aboveZonePct: aboveZonePct.present ? aboveZonePct.value : this.aboveZonePct,
+    endedAt: endedAt ?? this.endedAt,
+    durationSec: durationSec ?? this.durationSec,
     avgHr: avgHr.present ? avgHr.value : this.avgHr,
     maxHr: maxHr.present ? maxHr.value : this.maxHr,
-    hrDriftPct: hrDriftPct.present ? hrDriftPct.value : this.hrDriftPct,
-    hrRecovery1m: hrRecovery1m.present ? hrRecovery1m.value : this.hrRecovery1m,
-    load: load.present ? load.value : this.load,
+    kcal: kcal.present ? kcal.value : this.kcal,
     distanceM: distanceM.present ? distanceM.value : this.distanceM,
     zoneSecondsJson: zoneSecondsJson.present
         ? zoneSecondsJson.value
         : this.zoneSecondsJson,
-    levelsJson: levelsJson.present ? levelsJson.value : this.levelsJson,
+    hrDriftPct: hrDriftPct.present ? hrDriftPct.value : this.hrDriftPct,
+    hrRecovery1m: hrRecovery1m.present ? hrRecovery1m.value : this.hrRecovery1m,
+    load: load.present ? load.value : this.load,
     rating: rating.present ? rating.value : this.rating,
-    notes: notes ?? this.notes,
     xpEarned: xpEarned ?? this.xpEarned,
+    importedAt: importedAt ?? this.importedAt,
+    origin: origin ?? this.origin,
   );
-  CardioSession copyWithCompanion(CardioSessionsCompanion data) {
-    return CardioSession(
+  ImportedSession copyWithCompanion(ImportedSessionsCompanion data) {
+    return ImportedSession(
       id: data.id.present ? data.id.value : this.id,
-      planKey: data.planKey.present ? data.planKey.value : this.planKey,
-      week: data.week.present ? data.week.value : this.week,
-      startedAt: data.startedAt.present ? data.startedAt.value : this.startedAt,
-      endedAt: data.endedAt.present ? data.endedAt.value : this.endedAt,
-      status: data.status.present ? data.status.value : this.status,
-      type: data.type.present ? data.type.value : this.type,
-      modality: data.modality.present ? data.modality.value : this.modality,
-      actualModality: data.actualModality.present
-          ? data.actualModality.value
-          : this.actualModality,
-      ladderStep: data.ladderStep.present
-          ? data.ladderStep.value
-          : this.ladderStep,
-      stepsJson: data.stepsJson.present ? data.stepsJson.value : this.stepsJson,
-      plannedSeconds: data.plannedSeconds.present
-          ? data.plannedSeconds.value
-          : this.plannedSeconds,
-      plannedLoad: data.plannedLoad.present
-          ? data.plannedLoad.value
-          : this.plannedLoad,
-      isGoalEvent: data.isGoalEvent.present
-          ? data.isGoalEvent.value
-          : this.isGoalEvent,
-      source: data.source.present ? data.source.value : this.source,
       healthWorkoutId: data.healthWorkoutId.present
           ? data.healthWorkoutId.value
           : this.healthWorkoutId,
-      completionPct: data.completionPct.present
-          ? data.completionPct.value
-          : this.completionPct,
-      timeInZonePct: data.timeInZonePct.present
-          ? data.timeInZonePct.value
-          : this.timeInZonePct,
-      aboveZonePct: data.aboveZonePct.present
-          ? data.aboveZonePct.value
-          : this.aboveZonePct,
+      activityType: data.activityType.present
+          ? data.activityType.value
+          : this.activityType,
+      title: data.title.present ? data.title.value : this.title,
+      startedAt: data.startedAt.present ? data.startedAt.value : this.startedAt,
+      endedAt: data.endedAt.present ? data.endedAt.value : this.endedAt,
+      durationSec: data.durationSec.present
+          ? data.durationSec.value
+          : this.durationSec,
       avgHr: data.avgHr.present ? data.avgHr.value : this.avgHr,
       maxHr: data.maxHr.present ? data.maxHr.value : this.maxHr,
+      kcal: data.kcal.present ? data.kcal.value : this.kcal,
+      distanceM: data.distanceM.present ? data.distanceM.value : this.distanceM,
+      zoneSecondsJson: data.zoneSecondsJson.present
+          ? data.zoneSecondsJson.value
+          : this.zoneSecondsJson,
       hrDriftPct: data.hrDriftPct.present
           ? data.hrDriftPct.value
           : this.hrDriftPct,
@@ -10731,351 +10331,241 @@ class CardioSession extends DataClass implements Insertable<CardioSession> {
           ? data.hrRecovery1m.value
           : this.hrRecovery1m,
       load: data.load.present ? data.load.value : this.load,
-      distanceM: data.distanceM.present ? data.distanceM.value : this.distanceM,
-      zoneSecondsJson: data.zoneSecondsJson.present
-          ? data.zoneSecondsJson.value
-          : this.zoneSecondsJson,
-      levelsJson: data.levelsJson.present
-          ? data.levelsJson.value
-          : this.levelsJson,
       rating: data.rating.present ? data.rating.value : this.rating,
-      notes: data.notes.present ? data.notes.value : this.notes,
       xpEarned: data.xpEarned.present ? data.xpEarned.value : this.xpEarned,
+      importedAt: data.importedAt.present
+          ? data.importedAt.value
+          : this.importedAt,
+      origin: data.origin.present ? data.origin.value : this.origin,
     );
   }
 
   @override
   String toString() {
-    return (StringBuffer('CardioSession(')
+    return (StringBuffer('ImportedSession(')
           ..write('id: $id, ')
-          ..write('planKey: $planKey, ')
-          ..write('week: $week, ')
+          ..write('healthWorkoutId: $healthWorkoutId, ')
+          ..write('activityType: $activityType, ')
+          ..write('title: $title, ')
           ..write('startedAt: $startedAt, ')
           ..write('endedAt: $endedAt, ')
-          ..write('status: $status, ')
-          ..write('type: $type, ')
-          ..write('modality: $modality, ')
-          ..write('actualModality: $actualModality, ')
-          ..write('ladderStep: $ladderStep, ')
-          ..write('stepsJson: $stepsJson, ')
-          ..write('plannedSeconds: $plannedSeconds, ')
-          ..write('plannedLoad: $plannedLoad, ')
-          ..write('isGoalEvent: $isGoalEvent, ')
-          ..write('source: $source, ')
-          ..write('healthWorkoutId: $healthWorkoutId, ')
-          ..write('completionPct: $completionPct, ')
-          ..write('timeInZonePct: $timeInZonePct, ')
-          ..write('aboveZonePct: $aboveZonePct, ')
+          ..write('durationSec: $durationSec, ')
           ..write('avgHr: $avgHr, ')
           ..write('maxHr: $maxHr, ')
+          ..write('kcal: $kcal, ')
+          ..write('distanceM: $distanceM, ')
+          ..write('zoneSecondsJson: $zoneSecondsJson, ')
           ..write('hrDriftPct: $hrDriftPct, ')
           ..write('hrRecovery1m: $hrRecovery1m, ')
           ..write('load: $load, ')
-          ..write('distanceM: $distanceM, ')
-          ..write('zoneSecondsJson: $zoneSecondsJson, ')
-          ..write('levelsJson: $levelsJson, ')
           ..write('rating: $rating, ')
-          ..write('notes: $notes, ')
-          ..write('xpEarned: $xpEarned')
+          ..write('xpEarned: $xpEarned, ')
+          ..write('importedAt: $importedAt, ')
+          ..write('origin: $origin')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hashAll([
+  int get hashCode => Object.hash(
     id,
-    planKey,
-    week,
+    healthWorkoutId,
+    activityType,
+    title,
     startedAt,
     endedAt,
-    status,
-    type,
-    modality,
-    actualModality,
-    ladderStep,
-    stepsJson,
-    plannedSeconds,
-    plannedLoad,
-    isGoalEvent,
-    source,
-    healthWorkoutId,
-    completionPct,
-    timeInZonePct,
-    aboveZonePct,
+    durationSec,
     avgHr,
     maxHr,
+    kcal,
+    distanceM,
+    zoneSecondsJson,
     hrDriftPct,
     hrRecovery1m,
     load,
-    distanceM,
-    zoneSecondsJson,
-    levelsJson,
     rating,
-    notes,
     xpEarned,
-  ]);
+    importedAt,
+    origin,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      (other is CardioSession &&
+      (other is ImportedSession &&
           other.id == this.id &&
-          other.planKey == this.planKey &&
-          other.week == this.week &&
+          other.healthWorkoutId == this.healthWorkoutId &&
+          other.activityType == this.activityType &&
+          other.title == this.title &&
           other.startedAt == this.startedAt &&
           other.endedAt == this.endedAt &&
-          other.status == this.status &&
-          other.type == this.type &&
-          other.modality == this.modality &&
-          other.actualModality == this.actualModality &&
-          other.ladderStep == this.ladderStep &&
-          other.stepsJson == this.stepsJson &&
-          other.plannedSeconds == this.plannedSeconds &&
-          other.plannedLoad == this.plannedLoad &&
-          other.isGoalEvent == this.isGoalEvent &&
-          other.source == this.source &&
-          other.healthWorkoutId == this.healthWorkoutId &&
-          other.completionPct == this.completionPct &&
-          other.timeInZonePct == this.timeInZonePct &&
-          other.aboveZonePct == this.aboveZonePct &&
+          other.durationSec == this.durationSec &&
           other.avgHr == this.avgHr &&
           other.maxHr == this.maxHr &&
+          other.kcal == this.kcal &&
+          other.distanceM == this.distanceM &&
+          other.zoneSecondsJson == this.zoneSecondsJson &&
           other.hrDriftPct == this.hrDriftPct &&
           other.hrRecovery1m == this.hrRecovery1m &&
           other.load == this.load &&
-          other.distanceM == this.distanceM &&
-          other.zoneSecondsJson == this.zoneSecondsJson &&
-          other.levelsJson == this.levelsJson &&
           other.rating == this.rating &&
-          other.notes == this.notes &&
-          other.xpEarned == this.xpEarned);
+          other.xpEarned == this.xpEarned &&
+          other.importedAt == this.importedAt &&
+          other.origin == this.origin);
 }
 
-class CardioSessionsCompanion extends UpdateCompanion<CardioSession> {
+class ImportedSessionsCompanion extends UpdateCompanion<ImportedSession> {
   final Value<int> id;
-  final Value<String?> planKey;
-  final Value<int?> week;
+  final Value<String> healthWorkoutId;
+  final Value<String> activityType;
+  final Value<String> title;
   final Value<DateTime> startedAt;
-  final Value<DateTime?> endedAt;
-  final Value<String> status;
-  final Value<String> type;
-  final Value<String> modality;
-  final Value<String?> actualModality;
-  final Value<int?> ladderStep;
-  final Value<String> stepsJson;
-  final Value<int> plannedSeconds;
-  final Value<double> plannedLoad;
-  final Value<bool> isGoalEvent;
-  final Value<String> source;
-  final Value<String?> healthWorkoutId;
-  final Value<double?> completionPct;
-  final Value<double?> timeInZonePct;
-  final Value<double?> aboveZonePct;
+  final Value<DateTime> endedAt;
+  final Value<int> durationSec;
   final Value<double?> avgHr;
   final Value<double?> maxHr;
+  final Value<double?> kcal;
+  final Value<double?> distanceM;
+  final Value<String?> zoneSecondsJson;
   final Value<double?> hrDriftPct;
   final Value<double?> hrRecovery1m;
   final Value<double?> load;
-  final Value<double?> distanceM;
-  final Value<String?> zoneSecondsJson;
-  final Value<String?> levelsJson;
   final Value<String?> rating;
-  final Value<String> notes;
   final Value<int> xpEarned;
-  const CardioSessionsCompanion({
+  final Value<DateTime> importedAt;
+  final Value<String> origin;
+  const ImportedSessionsCompanion({
     this.id = const Value.absent(),
-    this.planKey = const Value.absent(),
-    this.week = const Value.absent(),
+    this.healthWorkoutId = const Value.absent(),
+    this.activityType = const Value.absent(),
+    this.title = const Value.absent(),
     this.startedAt = const Value.absent(),
     this.endedAt = const Value.absent(),
-    this.status = const Value.absent(),
-    this.type = const Value.absent(),
-    this.modality = const Value.absent(),
-    this.actualModality = const Value.absent(),
-    this.ladderStep = const Value.absent(),
-    this.stepsJson = const Value.absent(),
-    this.plannedSeconds = const Value.absent(),
-    this.plannedLoad = const Value.absent(),
-    this.isGoalEvent = const Value.absent(),
-    this.source = const Value.absent(),
-    this.healthWorkoutId = const Value.absent(),
-    this.completionPct = const Value.absent(),
-    this.timeInZonePct = const Value.absent(),
-    this.aboveZonePct = const Value.absent(),
+    this.durationSec = const Value.absent(),
     this.avgHr = const Value.absent(),
     this.maxHr = const Value.absent(),
+    this.kcal = const Value.absent(),
+    this.distanceM = const Value.absent(),
+    this.zoneSecondsJson = const Value.absent(),
     this.hrDriftPct = const Value.absent(),
     this.hrRecovery1m = const Value.absent(),
     this.load = const Value.absent(),
-    this.distanceM = const Value.absent(),
-    this.zoneSecondsJson = const Value.absent(),
-    this.levelsJson = const Value.absent(),
     this.rating = const Value.absent(),
-    this.notes = const Value.absent(),
     this.xpEarned = const Value.absent(),
+    this.importedAt = const Value.absent(),
+    this.origin = const Value.absent(),
   });
-  CardioSessionsCompanion.insert({
+  ImportedSessionsCompanion.insert({
     this.id = const Value.absent(),
-    this.planKey = const Value.absent(),
-    this.week = const Value.absent(),
+    required String healthWorkoutId,
+    required String activityType,
+    required String title,
     required DateTime startedAt,
-    this.endedAt = const Value.absent(),
-    this.status = const Value.absent(),
-    required String type,
-    required String modality,
-    this.actualModality = const Value.absent(),
-    this.ladderStep = const Value.absent(),
-    this.stepsJson = const Value.absent(),
-    this.plannedSeconds = const Value.absent(),
-    this.plannedLoad = const Value.absent(),
-    this.isGoalEvent = const Value.absent(),
-    this.source = const Value.absent(),
-    this.healthWorkoutId = const Value.absent(),
-    this.completionPct = const Value.absent(),
-    this.timeInZonePct = const Value.absent(),
-    this.aboveZonePct = const Value.absent(),
+    required DateTime endedAt,
+    required int durationSec,
     this.avgHr = const Value.absent(),
     this.maxHr = const Value.absent(),
+    this.kcal = const Value.absent(),
+    this.distanceM = const Value.absent(),
+    this.zoneSecondsJson = const Value.absent(),
     this.hrDriftPct = const Value.absent(),
     this.hrRecovery1m = const Value.absent(),
     this.load = const Value.absent(),
-    this.distanceM = const Value.absent(),
-    this.zoneSecondsJson = const Value.absent(),
-    this.levelsJson = const Value.absent(),
     this.rating = const Value.absent(),
-    this.notes = const Value.absent(),
     this.xpEarned = const Value.absent(),
-  }) : startedAt = Value(startedAt),
-       type = Value(type),
-       modality = Value(modality);
-  static Insertable<CardioSession> custom({
+    required DateTime importedAt,
+    this.origin = const Value.absent(),
+  }) : healthWorkoutId = Value(healthWorkoutId),
+       activityType = Value(activityType),
+       title = Value(title),
+       startedAt = Value(startedAt),
+       endedAt = Value(endedAt),
+       durationSec = Value(durationSec),
+       importedAt = Value(importedAt);
+  static Insertable<ImportedSession> custom({
     Expression<int>? id,
-    Expression<String>? planKey,
-    Expression<int>? week,
+    Expression<String>? healthWorkoutId,
+    Expression<String>? activityType,
+    Expression<String>? title,
     Expression<DateTime>? startedAt,
     Expression<DateTime>? endedAt,
-    Expression<String>? status,
-    Expression<String>? type,
-    Expression<String>? modality,
-    Expression<String>? actualModality,
-    Expression<int>? ladderStep,
-    Expression<String>? stepsJson,
-    Expression<int>? plannedSeconds,
-    Expression<double>? plannedLoad,
-    Expression<bool>? isGoalEvent,
-    Expression<String>? source,
-    Expression<String>? healthWorkoutId,
-    Expression<double>? completionPct,
-    Expression<double>? timeInZonePct,
-    Expression<double>? aboveZonePct,
+    Expression<int>? durationSec,
     Expression<double>? avgHr,
     Expression<double>? maxHr,
+    Expression<double>? kcal,
+    Expression<double>? distanceM,
+    Expression<String>? zoneSecondsJson,
     Expression<double>? hrDriftPct,
     Expression<double>? hrRecovery1m,
     Expression<double>? load,
-    Expression<double>? distanceM,
-    Expression<String>? zoneSecondsJson,
-    Expression<String>? levelsJson,
     Expression<String>? rating,
-    Expression<String>? notes,
     Expression<int>? xpEarned,
+    Expression<DateTime>? importedAt,
+    Expression<String>? origin,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
-      if (planKey != null) 'plan_key': planKey,
-      if (week != null) 'week': week,
+      if (healthWorkoutId != null) 'health_workout_id': healthWorkoutId,
+      if (activityType != null) 'activity_type': activityType,
+      if (title != null) 'title': title,
       if (startedAt != null) 'started_at': startedAt,
       if (endedAt != null) 'ended_at': endedAt,
-      if (status != null) 'status': status,
-      if (type != null) 'type': type,
-      if (modality != null) 'modality': modality,
-      if (actualModality != null) 'actual_modality': actualModality,
-      if (ladderStep != null) 'ladder_step': ladderStep,
-      if (stepsJson != null) 'steps_json': stepsJson,
-      if (plannedSeconds != null) 'planned_seconds': plannedSeconds,
-      if (plannedLoad != null) 'planned_load': plannedLoad,
-      if (isGoalEvent != null) 'is_goal_event': isGoalEvent,
-      if (source != null) 'source': source,
-      if (healthWorkoutId != null) 'health_workout_id': healthWorkoutId,
-      if (completionPct != null) 'completion_pct': completionPct,
-      if (timeInZonePct != null) 'time_in_zone_pct': timeInZonePct,
-      if (aboveZonePct != null) 'above_zone_pct': aboveZonePct,
+      if (durationSec != null) 'duration_sec': durationSec,
       if (avgHr != null) 'avg_hr': avgHr,
       if (maxHr != null) 'max_hr': maxHr,
+      if (kcal != null) 'kcal': kcal,
+      if (distanceM != null) 'distance_m': distanceM,
+      if (zoneSecondsJson != null) 'zone_seconds_json': zoneSecondsJson,
       if (hrDriftPct != null) 'hr_drift_pct': hrDriftPct,
       if (hrRecovery1m != null) 'hr_recovery1m': hrRecovery1m,
       if (load != null) 'load': load,
-      if (distanceM != null) 'distance_m': distanceM,
-      if (zoneSecondsJson != null) 'zone_seconds_json': zoneSecondsJson,
-      if (levelsJson != null) 'levels_json': levelsJson,
       if (rating != null) 'rating': rating,
-      if (notes != null) 'notes': notes,
       if (xpEarned != null) 'xp_earned': xpEarned,
+      if (importedAt != null) 'imported_at': importedAt,
+      if (origin != null) 'origin': origin,
     });
   }
 
-  CardioSessionsCompanion copyWith({
+  ImportedSessionsCompanion copyWith({
     Value<int>? id,
-    Value<String?>? planKey,
-    Value<int?>? week,
+    Value<String>? healthWorkoutId,
+    Value<String>? activityType,
+    Value<String>? title,
     Value<DateTime>? startedAt,
-    Value<DateTime?>? endedAt,
-    Value<String>? status,
-    Value<String>? type,
-    Value<String>? modality,
-    Value<String?>? actualModality,
-    Value<int?>? ladderStep,
-    Value<String>? stepsJson,
-    Value<int>? plannedSeconds,
-    Value<double>? plannedLoad,
-    Value<bool>? isGoalEvent,
-    Value<String>? source,
-    Value<String?>? healthWorkoutId,
-    Value<double?>? completionPct,
-    Value<double?>? timeInZonePct,
-    Value<double?>? aboveZonePct,
+    Value<DateTime>? endedAt,
+    Value<int>? durationSec,
     Value<double?>? avgHr,
     Value<double?>? maxHr,
+    Value<double?>? kcal,
+    Value<double?>? distanceM,
+    Value<String?>? zoneSecondsJson,
     Value<double?>? hrDriftPct,
     Value<double?>? hrRecovery1m,
     Value<double?>? load,
-    Value<double?>? distanceM,
-    Value<String?>? zoneSecondsJson,
-    Value<String?>? levelsJson,
     Value<String?>? rating,
-    Value<String>? notes,
     Value<int>? xpEarned,
+    Value<DateTime>? importedAt,
+    Value<String>? origin,
   }) {
-    return CardioSessionsCompanion(
+    return ImportedSessionsCompanion(
       id: id ?? this.id,
-      planKey: planKey ?? this.planKey,
-      week: week ?? this.week,
+      healthWorkoutId: healthWorkoutId ?? this.healthWorkoutId,
+      activityType: activityType ?? this.activityType,
+      title: title ?? this.title,
       startedAt: startedAt ?? this.startedAt,
       endedAt: endedAt ?? this.endedAt,
-      status: status ?? this.status,
-      type: type ?? this.type,
-      modality: modality ?? this.modality,
-      actualModality: actualModality ?? this.actualModality,
-      ladderStep: ladderStep ?? this.ladderStep,
-      stepsJson: stepsJson ?? this.stepsJson,
-      plannedSeconds: plannedSeconds ?? this.plannedSeconds,
-      plannedLoad: plannedLoad ?? this.plannedLoad,
-      isGoalEvent: isGoalEvent ?? this.isGoalEvent,
-      source: source ?? this.source,
-      healthWorkoutId: healthWorkoutId ?? this.healthWorkoutId,
-      completionPct: completionPct ?? this.completionPct,
-      timeInZonePct: timeInZonePct ?? this.timeInZonePct,
-      aboveZonePct: aboveZonePct ?? this.aboveZonePct,
+      durationSec: durationSec ?? this.durationSec,
       avgHr: avgHr ?? this.avgHr,
       maxHr: maxHr ?? this.maxHr,
+      kcal: kcal ?? this.kcal,
+      distanceM: distanceM ?? this.distanceM,
+      zoneSecondsJson: zoneSecondsJson ?? this.zoneSecondsJson,
       hrDriftPct: hrDriftPct ?? this.hrDriftPct,
       hrRecovery1m: hrRecovery1m ?? this.hrRecovery1m,
       load: load ?? this.load,
-      distanceM: distanceM ?? this.distanceM,
-      zoneSecondsJson: zoneSecondsJson ?? this.zoneSecondsJson,
-      levelsJson: levelsJson ?? this.levelsJson,
       rating: rating ?? this.rating,
-      notes: notes ?? this.notes,
       xpEarned: xpEarned ?? this.xpEarned,
+      importedAt: importedAt ?? this.importedAt,
+      origin: origin ?? this.origin,
     );
   }
 
@@ -11085,11 +10575,14 @@ class CardioSessionsCompanion extends UpdateCompanion<CardioSession> {
     if (id.present) {
       map['id'] = Variable<int>(id.value);
     }
-    if (planKey.present) {
-      map['plan_key'] = Variable<String>(planKey.value);
+    if (healthWorkoutId.present) {
+      map['health_workout_id'] = Variable<String>(healthWorkoutId.value);
     }
-    if (week.present) {
-      map['week'] = Variable<int>(week.value);
+    if (activityType.present) {
+      map['activity_type'] = Variable<String>(activityType.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
     }
     if (startedAt.present) {
       map['started_at'] = Variable<DateTime>(startedAt.value);
@@ -11097,53 +10590,23 @@ class CardioSessionsCompanion extends UpdateCompanion<CardioSession> {
     if (endedAt.present) {
       map['ended_at'] = Variable<DateTime>(endedAt.value);
     }
-    if (status.present) {
-      map['status'] = Variable<String>(status.value);
-    }
-    if (type.present) {
-      map['type'] = Variable<String>(type.value);
-    }
-    if (modality.present) {
-      map['modality'] = Variable<String>(modality.value);
-    }
-    if (actualModality.present) {
-      map['actual_modality'] = Variable<String>(actualModality.value);
-    }
-    if (ladderStep.present) {
-      map['ladder_step'] = Variable<int>(ladderStep.value);
-    }
-    if (stepsJson.present) {
-      map['steps_json'] = Variable<String>(stepsJson.value);
-    }
-    if (plannedSeconds.present) {
-      map['planned_seconds'] = Variable<int>(plannedSeconds.value);
-    }
-    if (plannedLoad.present) {
-      map['planned_load'] = Variable<double>(plannedLoad.value);
-    }
-    if (isGoalEvent.present) {
-      map['is_goal_event'] = Variable<bool>(isGoalEvent.value);
-    }
-    if (source.present) {
-      map['source'] = Variable<String>(source.value);
-    }
-    if (healthWorkoutId.present) {
-      map['health_workout_id'] = Variable<String>(healthWorkoutId.value);
-    }
-    if (completionPct.present) {
-      map['completion_pct'] = Variable<double>(completionPct.value);
-    }
-    if (timeInZonePct.present) {
-      map['time_in_zone_pct'] = Variable<double>(timeInZonePct.value);
-    }
-    if (aboveZonePct.present) {
-      map['above_zone_pct'] = Variable<double>(aboveZonePct.value);
+    if (durationSec.present) {
+      map['duration_sec'] = Variable<int>(durationSec.value);
     }
     if (avgHr.present) {
       map['avg_hr'] = Variable<double>(avgHr.value);
     }
     if (maxHr.present) {
       map['max_hr'] = Variable<double>(maxHr.value);
+    }
+    if (kcal.present) {
+      map['kcal'] = Variable<double>(kcal.value);
+    }
+    if (distanceM.present) {
+      map['distance_m'] = Variable<double>(distanceM.value);
+    }
+    if (zoneSecondsJson.present) {
+      map['zone_seconds_json'] = Variable<String>(zoneSecondsJson.value);
     }
     if (hrDriftPct.present) {
       map['hr_drift_pct'] = Variable<double>(hrDriftPct.value);
@@ -11154,60 +10617,43 @@ class CardioSessionsCompanion extends UpdateCompanion<CardioSession> {
     if (load.present) {
       map['load'] = Variable<double>(load.value);
     }
-    if (distanceM.present) {
-      map['distance_m'] = Variable<double>(distanceM.value);
-    }
-    if (zoneSecondsJson.present) {
-      map['zone_seconds_json'] = Variable<String>(zoneSecondsJson.value);
-    }
-    if (levelsJson.present) {
-      map['levels_json'] = Variable<String>(levelsJson.value);
-    }
     if (rating.present) {
       map['rating'] = Variable<String>(rating.value);
     }
-    if (notes.present) {
-      map['notes'] = Variable<String>(notes.value);
-    }
     if (xpEarned.present) {
       map['xp_earned'] = Variable<int>(xpEarned.value);
+    }
+    if (importedAt.present) {
+      map['imported_at'] = Variable<DateTime>(importedAt.value);
+    }
+    if (origin.present) {
+      map['origin'] = Variable<String>(origin.value);
     }
     return map;
   }
 
   @override
   String toString() {
-    return (StringBuffer('CardioSessionsCompanion(')
+    return (StringBuffer('ImportedSessionsCompanion(')
           ..write('id: $id, ')
-          ..write('planKey: $planKey, ')
-          ..write('week: $week, ')
+          ..write('healthWorkoutId: $healthWorkoutId, ')
+          ..write('activityType: $activityType, ')
+          ..write('title: $title, ')
           ..write('startedAt: $startedAt, ')
           ..write('endedAt: $endedAt, ')
-          ..write('status: $status, ')
-          ..write('type: $type, ')
-          ..write('modality: $modality, ')
-          ..write('actualModality: $actualModality, ')
-          ..write('ladderStep: $ladderStep, ')
-          ..write('stepsJson: $stepsJson, ')
-          ..write('plannedSeconds: $plannedSeconds, ')
-          ..write('plannedLoad: $plannedLoad, ')
-          ..write('isGoalEvent: $isGoalEvent, ')
-          ..write('source: $source, ')
-          ..write('healthWorkoutId: $healthWorkoutId, ')
-          ..write('completionPct: $completionPct, ')
-          ..write('timeInZonePct: $timeInZonePct, ')
-          ..write('aboveZonePct: $aboveZonePct, ')
+          ..write('durationSec: $durationSec, ')
           ..write('avgHr: $avgHr, ')
           ..write('maxHr: $maxHr, ')
+          ..write('kcal: $kcal, ')
+          ..write('distanceM: $distanceM, ')
+          ..write('zoneSecondsJson: $zoneSecondsJson, ')
           ..write('hrDriftPct: $hrDriftPct, ')
           ..write('hrRecovery1m: $hrRecovery1m, ')
           ..write('load: $load, ')
-          ..write('distanceM: $distanceM, ')
-          ..write('zoneSecondsJson: $zoneSecondsJson, ')
-          ..write('levelsJson: $levelsJson, ')
           ..write('rating: $rating, ')
-          ..write('notes: $notes, ')
-          ..write('xpEarned: $xpEarned')
+          ..write('xpEarned: $xpEarned, ')
+          ..write('importedAt: $importedAt, ')
+          ..write('origin: $origin')
           ..write(')'))
         .toString();
   }
@@ -11237,7 +10683,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $MediaMatchesTable mediaMatches = $MediaMatchesTable(this);
   late final $PinnedVideosTable pinnedVideos = $PinnedVideosTable(this);
   late final $EdbV2MapsTable edbV2Maps = $EdbV2MapsTable(this);
-  late final $CardioSessionsTable cardioSessions = $CardioSessionsTable(this);
+  late final $ImportedSessionsTable importedSessions = $ImportedSessionsTable(
+    this,
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -11259,7 +10707,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     mediaMatches,
     pinnedVideos,
     edbV2Maps,
-    cardioSessions,
+    importedSessions,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -17093,76 +16541,54 @@ typedef $$EdbV2MapsTableProcessedTableManager =
       EdbV2Map,
       PrefetchHooks Function()
     >;
-typedef $$CardioSessionsTableCreateCompanionBuilder =
-    CardioSessionsCompanion Function({
+typedef $$ImportedSessionsTableCreateCompanionBuilder =
+    ImportedSessionsCompanion Function({
       Value<int> id,
-      Value<String?> planKey,
-      Value<int?> week,
+      required String healthWorkoutId,
+      required String activityType,
+      required String title,
       required DateTime startedAt,
-      Value<DateTime?> endedAt,
-      Value<String> status,
-      required String type,
-      required String modality,
-      Value<String?> actualModality,
-      Value<int?> ladderStep,
-      Value<String> stepsJson,
-      Value<int> plannedSeconds,
-      Value<double> plannedLoad,
-      Value<bool> isGoalEvent,
-      Value<String> source,
-      Value<String?> healthWorkoutId,
-      Value<double?> completionPct,
-      Value<double?> timeInZonePct,
-      Value<double?> aboveZonePct,
+      required DateTime endedAt,
+      required int durationSec,
       Value<double?> avgHr,
       Value<double?> maxHr,
+      Value<double?> kcal,
+      Value<double?> distanceM,
+      Value<String?> zoneSecondsJson,
       Value<double?> hrDriftPct,
       Value<double?> hrRecovery1m,
       Value<double?> load,
-      Value<double?> distanceM,
-      Value<String?> zoneSecondsJson,
-      Value<String?> levelsJson,
       Value<String?> rating,
-      Value<String> notes,
       Value<int> xpEarned,
+      required DateTime importedAt,
+      Value<String> origin,
     });
-typedef $$CardioSessionsTableUpdateCompanionBuilder =
-    CardioSessionsCompanion Function({
+typedef $$ImportedSessionsTableUpdateCompanionBuilder =
+    ImportedSessionsCompanion Function({
       Value<int> id,
-      Value<String?> planKey,
-      Value<int?> week,
+      Value<String> healthWorkoutId,
+      Value<String> activityType,
+      Value<String> title,
       Value<DateTime> startedAt,
-      Value<DateTime?> endedAt,
-      Value<String> status,
-      Value<String> type,
-      Value<String> modality,
-      Value<String?> actualModality,
-      Value<int?> ladderStep,
-      Value<String> stepsJson,
-      Value<int> plannedSeconds,
-      Value<double> plannedLoad,
-      Value<bool> isGoalEvent,
-      Value<String> source,
-      Value<String?> healthWorkoutId,
-      Value<double?> completionPct,
-      Value<double?> timeInZonePct,
-      Value<double?> aboveZonePct,
+      Value<DateTime> endedAt,
+      Value<int> durationSec,
       Value<double?> avgHr,
       Value<double?> maxHr,
+      Value<double?> kcal,
+      Value<double?> distanceM,
+      Value<String?> zoneSecondsJson,
       Value<double?> hrDriftPct,
       Value<double?> hrRecovery1m,
       Value<double?> load,
-      Value<double?> distanceM,
-      Value<String?> zoneSecondsJson,
-      Value<String?> levelsJson,
       Value<String?> rating,
-      Value<String> notes,
       Value<int> xpEarned,
+      Value<DateTime> importedAt,
+      Value<String> origin,
     });
 
-class $$CardioSessionsTableFilterComposer
-    extends Composer<_$AppDatabase, $CardioSessionsTable> {
-  $$CardioSessionsTableFilterComposer({
+class $$ImportedSessionsTableFilterComposer
+    extends Composer<_$AppDatabase, $ImportedSessionsTable> {
+  $$ImportedSessionsTableFilterComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -17174,13 +16600,18 @@ class $$CardioSessionsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get planKey => $composableBuilder(
-    column: $table.planKey,
+  ColumnFilters<String> get healthWorkoutId => $composableBuilder(
+    column: $table.healthWorkoutId,
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<int> get week => $composableBuilder(
-    column: $table.week,
+  ColumnFilters<String> get activityType => $composableBuilder(
+    column: $table.activityType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -17194,73 +16625,8 @@ class $$CardioSessionsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get status => $composableBuilder(
-    column: $table.status,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get type => $composableBuilder(
-    column: $table.type,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get modality => $composableBuilder(
-    column: $table.modality,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get actualModality => $composableBuilder(
-    column: $table.actualModality,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get ladderStep => $composableBuilder(
-    column: $table.ladderStep,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get stepsJson => $composableBuilder(
-    column: $table.stepsJson,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get plannedSeconds => $composableBuilder(
-    column: $table.plannedSeconds,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<double> get plannedLoad => $composableBuilder(
-    column: $table.plannedLoad,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<bool> get isGoalEvent => $composableBuilder(
-    column: $table.isGoalEvent,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get source => $composableBuilder(
-    column: $table.source,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get healthWorkoutId => $composableBuilder(
-    column: $table.healthWorkoutId,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<double> get completionPct => $composableBuilder(
-    column: $table.completionPct,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<double> get timeInZonePct => $composableBuilder(
-    column: $table.timeInZonePct,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<double> get aboveZonePct => $composableBuilder(
-    column: $table.aboveZonePct,
+  ColumnFilters<int> get durationSec => $composableBuilder(
+    column: $table.durationSec,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -17271,6 +16637,21 @@ class $$CardioSessionsTableFilterComposer
 
   ColumnFilters<double> get maxHr => $composableBuilder(
     column: $table.maxHr,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get kcal => $composableBuilder(
+    column: $table.kcal,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get distanceM => $composableBuilder(
+    column: $table.distanceM,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get zoneSecondsJson => $composableBuilder(
+    column: $table.zoneSecondsJson,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -17289,28 +16670,8 @@ class $$CardioSessionsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<double> get distanceM => $composableBuilder(
-    column: $table.distanceM,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get zoneSecondsJson => $composableBuilder(
-    column: $table.zoneSecondsJson,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get levelsJson => $composableBuilder(
-    column: $table.levelsJson,
-    builder: (column) => ColumnFilters(column),
-  );
-
   ColumnFilters<String> get rating => $composableBuilder(
     column: $table.rating,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get notes => $composableBuilder(
-    column: $table.notes,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -17318,11 +16679,21 @@ class $$CardioSessionsTableFilterComposer
     column: $table.xpEarned,
     builder: (column) => ColumnFilters(column),
   );
+
+  ColumnFilters<DateTime> get importedAt => $composableBuilder(
+    column: $table.importedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get origin => $composableBuilder(
+    column: $table.origin,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
-class $$CardioSessionsTableOrderingComposer
-    extends Composer<_$AppDatabase, $CardioSessionsTable> {
-  $$CardioSessionsTableOrderingComposer({
+class $$ImportedSessionsTableOrderingComposer
+    extends Composer<_$AppDatabase, $ImportedSessionsTable> {
+  $$ImportedSessionsTableOrderingComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -17334,13 +16705,18 @@ class $$CardioSessionsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get planKey => $composableBuilder(
-    column: $table.planKey,
+  ColumnOrderings<String> get healthWorkoutId => $composableBuilder(
+    column: $table.healthWorkoutId,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<int> get week => $composableBuilder(
-    column: $table.week,
+  ColumnOrderings<String> get activityType => $composableBuilder(
+    column: $table.activityType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -17354,73 +16730,8 @@ class $$CardioSessionsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get status => $composableBuilder(
-    column: $table.status,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get type => $composableBuilder(
-    column: $table.type,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get modality => $composableBuilder(
-    column: $table.modality,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get actualModality => $composableBuilder(
-    column: $table.actualModality,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get ladderStep => $composableBuilder(
-    column: $table.ladderStep,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get stepsJson => $composableBuilder(
-    column: $table.stepsJson,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get plannedSeconds => $composableBuilder(
-    column: $table.plannedSeconds,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<double> get plannedLoad => $composableBuilder(
-    column: $table.plannedLoad,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<bool> get isGoalEvent => $composableBuilder(
-    column: $table.isGoalEvent,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get source => $composableBuilder(
-    column: $table.source,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get healthWorkoutId => $composableBuilder(
-    column: $table.healthWorkoutId,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<double> get completionPct => $composableBuilder(
-    column: $table.completionPct,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<double> get timeInZonePct => $composableBuilder(
-    column: $table.timeInZonePct,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<double> get aboveZonePct => $composableBuilder(
-    column: $table.aboveZonePct,
+  ColumnOrderings<int> get durationSec => $composableBuilder(
+    column: $table.durationSec,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -17431,6 +16742,21 @@ class $$CardioSessionsTableOrderingComposer
 
   ColumnOrderings<double> get maxHr => $composableBuilder(
     column: $table.maxHr,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get kcal => $composableBuilder(
+    column: $table.kcal,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get distanceM => $composableBuilder(
+    column: $table.distanceM,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get zoneSecondsJson => $composableBuilder(
+    column: $table.zoneSecondsJson,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -17449,28 +16775,8 @@ class $$CardioSessionsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<double> get distanceM => $composableBuilder(
-    column: $table.distanceM,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get zoneSecondsJson => $composableBuilder(
-    column: $table.zoneSecondsJson,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get levelsJson => $composableBuilder(
-    column: $table.levelsJson,
-    builder: (column) => ColumnOrderings(column),
-  );
-
   ColumnOrderings<String> get rating => $composableBuilder(
     column: $table.rating,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get notes => $composableBuilder(
-    column: $table.notes,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -17478,11 +16784,21 @@ class $$CardioSessionsTableOrderingComposer
     column: $table.xpEarned,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<DateTime> get importedAt => $composableBuilder(
+    column: $table.importedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get origin => $composableBuilder(
+    column: $table.origin,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
-class $$CardioSessionsTableAnnotationComposer
-    extends Composer<_$AppDatabase, $CardioSessionsTable> {
-  $$CardioSessionsTableAnnotationComposer({
+class $$ImportedSessionsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ImportedSessionsTable> {
+  $$ImportedSessionsTableAnnotationComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -17492,11 +16808,18 @@ class $$CardioSessionsTableAnnotationComposer
   GeneratedColumn<int> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<String> get planKey =>
-      $composableBuilder(column: $table.planKey, builder: (column) => column);
+  GeneratedColumn<String> get healthWorkoutId => $composableBuilder(
+    column: $table.healthWorkoutId,
+    builder: (column) => column,
+  );
 
-  GeneratedColumn<int> get week =>
-      $composableBuilder(column: $table.week, builder: (column) => column);
+  GeneratedColumn<String> get activityType => $composableBuilder(
+    column: $table.activityType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
 
   GeneratedColumn<DateTime> get startedAt =>
       $composableBuilder(column: $table.startedAt, builder: (column) => column);
@@ -17504,63 +16827,8 @@ class $$CardioSessionsTableAnnotationComposer
   GeneratedColumn<DateTime> get endedAt =>
       $composableBuilder(column: $table.endedAt, builder: (column) => column);
 
-  GeneratedColumn<String> get status =>
-      $composableBuilder(column: $table.status, builder: (column) => column);
-
-  GeneratedColumn<String> get type =>
-      $composableBuilder(column: $table.type, builder: (column) => column);
-
-  GeneratedColumn<String> get modality =>
-      $composableBuilder(column: $table.modality, builder: (column) => column);
-
-  GeneratedColumn<String> get actualModality => $composableBuilder(
-    column: $table.actualModality,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<int> get ladderStep => $composableBuilder(
-    column: $table.ladderStep,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<String> get stepsJson =>
-      $composableBuilder(column: $table.stepsJson, builder: (column) => column);
-
-  GeneratedColumn<int> get plannedSeconds => $composableBuilder(
-    column: $table.plannedSeconds,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<double> get plannedLoad => $composableBuilder(
-    column: $table.plannedLoad,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<bool> get isGoalEvent => $composableBuilder(
-    column: $table.isGoalEvent,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<String> get source =>
-      $composableBuilder(column: $table.source, builder: (column) => column);
-
-  GeneratedColumn<String> get healthWorkoutId => $composableBuilder(
-    column: $table.healthWorkoutId,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<double> get completionPct => $composableBuilder(
-    column: $table.completionPct,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<double> get timeInZonePct => $composableBuilder(
-    column: $table.timeInZonePct,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<double> get aboveZonePct => $composableBuilder(
-    column: $table.aboveZonePct,
+  GeneratedColumn<int> get durationSec => $composableBuilder(
+    column: $table.durationSec,
     builder: (column) => column,
   );
 
@@ -17569,6 +16837,17 @@ class $$CardioSessionsTableAnnotationComposer
 
   GeneratedColumn<double> get maxHr =>
       $composableBuilder(column: $table.maxHr, builder: (column) => column);
+
+  GeneratedColumn<double> get kcal =>
+      $composableBuilder(column: $table.kcal, builder: (column) => column);
+
+  GeneratedColumn<double> get distanceM =>
+      $composableBuilder(column: $table.distanceM, builder: (column) => column);
+
+  GeneratedColumn<String> get zoneSecondsJson => $composableBuilder(
+    column: $table.zoneSecondsJson,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<double> get hrDriftPct => $composableBuilder(
     column: $table.hrDriftPct,
@@ -17583,196 +16862,148 @@ class $$CardioSessionsTableAnnotationComposer
   GeneratedColumn<double> get load =>
       $composableBuilder(column: $table.load, builder: (column) => column);
 
-  GeneratedColumn<double> get distanceM =>
-      $composableBuilder(column: $table.distanceM, builder: (column) => column);
-
-  GeneratedColumn<String> get zoneSecondsJson => $composableBuilder(
-    column: $table.zoneSecondsJson,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<String> get levelsJson => $composableBuilder(
-    column: $table.levelsJson,
-    builder: (column) => column,
-  );
-
   GeneratedColumn<String> get rating =>
       $composableBuilder(column: $table.rating, builder: (column) => column);
 
-  GeneratedColumn<String> get notes =>
-      $composableBuilder(column: $table.notes, builder: (column) => column);
-
   GeneratedColumn<int> get xpEarned =>
       $composableBuilder(column: $table.xpEarned, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get importedAt => $composableBuilder(
+    column: $table.importedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get origin =>
+      $composableBuilder(column: $table.origin, builder: (column) => column);
 }
 
-class $$CardioSessionsTableTableManager
+class $$ImportedSessionsTableTableManager
     extends
         RootTableManager<
           _$AppDatabase,
-          $CardioSessionsTable,
-          CardioSession,
-          $$CardioSessionsTableFilterComposer,
-          $$CardioSessionsTableOrderingComposer,
-          $$CardioSessionsTableAnnotationComposer,
-          $$CardioSessionsTableCreateCompanionBuilder,
-          $$CardioSessionsTableUpdateCompanionBuilder,
+          $ImportedSessionsTable,
+          ImportedSession,
+          $$ImportedSessionsTableFilterComposer,
+          $$ImportedSessionsTableOrderingComposer,
+          $$ImportedSessionsTableAnnotationComposer,
+          $$ImportedSessionsTableCreateCompanionBuilder,
+          $$ImportedSessionsTableUpdateCompanionBuilder,
           (
-            CardioSession,
-            BaseReferences<_$AppDatabase, $CardioSessionsTable, CardioSession>,
+            ImportedSession,
+            BaseReferences<
+              _$AppDatabase,
+              $ImportedSessionsTable,
+              ImportedSession
+            >,
           ),
-          CardioSession,
+          ImportedSession,
           PrefetchHooks Function()
         > {
-  $$CardioSessionsTableTableManager(
+  $$ImportedSessionsTableTableManager(
     _$AppDatabase db,
-    $CardioSessionsTable table,
+    $ImportedSessionsTable table,
   ) : super(
         TableManagerState(
           db: db,
           table: table,
           createFilteringComposer: () =>
-              $$CardioSessionsTableFilterComposer($db: db, $table: table),
+              $$ImportedSessionsTableFilterComposer($db: db, $table: table),
           createOrderingComposer: () =>
-              $$CardioSessionsTableOrderingComposer($db: db, $table: table),
+              $$ImportedSessionsTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
-              $$CardioSessionsTableAnnotationComposer($db: db, $table: table),
+              $$ImportedSessionsTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
-                Value<String?> planKey = const Value.absent(),
-                Value<int?> week = const Value.absent(),
+                Value<String> healthWorkoutId = const Value.absent(),
+                Value<String> activityType = const Value.absent(),
+                Value<String> title = const Value.absent(),
                 Value<DateTime> startedAt = const Value.absent(),
-                Value<DateTime?> endedAt = const Value.absent(),
-                Value<String> status = const Value.absent(),
-                Value<String> type = const Value.absent(),
-                Value<String> modality = const Value.absent(),
-                Value<String?> actualModality = const Value.absent(),
-                Value<int?> ladderStep = const Value.absent(),
-                Value<String> stepsJson = const Value.absent(),
-                Value<int> plannedSeconds = const Value.absent(),
-                Value<double> plannedLoad = const Value.absent(),
-                Value<bool> isGoalEvent = const Value.absent(),
-                Value<String> source = const Value.absent(),
-                Value<String?> healthWorkoutId = const Value.absent(),
-                Value<double?> completionPct = const Value.absent(),
-                Value<double?> timeInZonePct = const Value.absent(),
-                Value<double?> aboveZonePct = const Value.absent(),
+                Value<DateTime> endedAt = const Value.absent(),
+                Value<int> durationSec = const Value.absent(),
                 Value<double?> avgHr = const Value.absent(),
                 Value<double?> maxHr = const Value.absent(),
+                Value<double?> kcal = const Value.absent(),
+                Value<double?> distanceM = const Value.absent(),
+                Value<String?> zoneSecondsJson = const Value.absent(),
                 Value<double?> hrDriftPct = const Value.absent(),
                 Value<double?> hrRecovery1m = const Value.absent(),
                 Value<double?> load = const Value.absent(),
-                Value<double?> distanceM = const Value.absent(),
-                Value<String?> zoneSecondsJson = const Value.absent(),
-                Value<String?> levelsJson = const Value.absent(),
                 Value<String?> rating = const Value.absent(),
-                Value<String> notes = const Value.absent(),
                 Value<int> xpEarned = const Value.absent(),
-              }) => CardioSessionsCompanion(
+                Value<DateTime> importedAt = const Value.absent(),
+                Value<String> origin = const Value.absent(),
+              }) => ImportedSessionsCompanion(
                 id: id,
-                planKey: planKey,
-                week: week,
+                healthWorkoutId: healthWorkoutId,
+                activityType: activityType,
+                title: title,
                 startedAt: startedAt,
                 endedAt: endedAt,
-                status: status,
-                type: type,
-                modality: modality,
-                actualModality: actualModality,
-                ladderStep: ladderStep,
-                stepsJson: stepsJson,
-                plannedSeconds: plannedSeconds,
-                plannedLoad: plannedLoad,
-                isGoalEvent: isGoalEvent,
-                source: source,
-                healthWorkoutId: healthWorkoutId,
-                completionPct: completionPct,
-                timeInZonePct: timeInZonePct,
-                aboveZonePct: aboveZonePct,
+                durationSec: durationSec,
                 avgHr: avgHr,
                 maxHr: maxHr,
+                kcal: kcal,
+                distanceM: distanceM,
+                zoneSecondsJson: zoneSecondsJson,
                 hrDriftPct: hrDriftPct,
                 hrRecovery1m: hrRecovery1m,
                 load: load,
-                distanceM: distanceM,
-                zoneSecondsJson: zoneSecondsJson,
-                levelsJson: levelsJson,
                 rating: rating,
-                notes: notes,
                 xpEarned: xpEarned,
+                importedAt: importedAt,
+                origin: origin,
               ),
           createCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
-                Value<String?> planKey = const Value.absent(),
-                Value<int?> week = const Value.absent(),
+                required String healthWorkoutId,
+                required String activityType,
+                required String title,
                 required DateTime startedAt,
-                Value<DateTime?> endedAt = const Value.absent(),
-                Value<String> status = const Value.absent(),
-                required String type,
-                required String modality,
-                Value<String?> actualModality = const Value.absent(),
-                Value<int?> ladderStep = const Value.absent(),
-                Value<String> stepsJson = const Value.absent(),
-                Value<int> plannedSeconds = const Value.absent(),
-                Value<double> plannedLoad = const Value.absent(),
-                Value<bool> isGoalEvent = const Value.absent(),
-                Value<String> source = const Value.absent(),
-                Value<String?> healthWorkoutId = const Value.absent(),
-                Value<double?> completionPct = const Value.absent(),
-                Value<double?> timeInZonePct = const Value.absent(),
-                Value<double?> aboveZonePct = const Value.absent(),
+                required DateTime endedAt,
+                required int durationSec,
                 Value<double?> avgHr = const Value.absent(),
                 Value<double?> maxHr = const Value.absent(),
+                Value<double?> kcal = const Value.absent(),
+                Value<double?> distanceM = const Value.absent(),
+                Value<String?> zoneSecondsJson = const Value.absent(),
                 Value<double?> hrDriftPct = const Value.absent(),
                 Value<double?> hrRecovery1m = const Value.absent(),
                 Value<double?> load = const Value.absent(),
-                Value<double?> distanceM = const Value.absent(),
-                Value<String?> zoneSecondsJson = const Value.absent(),
-                Value<String?> levelsJson = const Value.absent(),
                 Value<String?> rating = const Value.absent(),
-                Value<String> notes = const Value.absent(),
                 Value<int> xpEarned = const Value.absent(),
-              }) => CardioSessionsCompanion.insert(
+                required DateTime importedAt,
+                Value<String> origin = const Value.absent(),
+              }) => ImportedSessionsCompanion.insert(
                 id: id,
-                planKey: planKey,
-                week: week,
+                healthWorkoutId: healthWorkoutId,
+                activityType: activityType,
+                title: title,
                 startedAt: startedAt,
                 endedAt: endedAt,
-                status: status,
-                type: type,
-                modality: modality,
-                actualModality: actualModality,
-                ladderStep: ladderStep,
-                stepsJson: stepsJson,
-                plannedSeconds: plannedSeconds,
-                plannedLoad: plannedLoad,
-                isGoalEvent: isGoalEvent,
-                source: source,
-                healthWorkoutId: healthWorkoutId,
-                completionPct: completionPct,
-                timeInZonePct: timeInZonePct,
-                aboveZonePct: aboveZonePct,
+                durationSec: durationSec,
                 avgHr: avgHr,
                 maxHr: maxHr,
+                kcal: kcal,
+                distanceM: distanceM,
+                zoneSecondsJson: zoneSecondsJson,
                 hrDriftPct: hrDriftPct,
                 hrRecovery1m: hrRecovery1m,
                 load: load,
-                distanceM: distanceM,
-                zoneSecondsJson: zoneSecondsJson,
-                levelsJson: levelsJson,
                 rating: rating,
-                notes: notes,
                 xpEarned: xpEarned,
+                importedAt: importedAt,
+                origin: origin,
               ),
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable<$CardioSessionsTable, CardioSession>(table),
+                  e.readTable<$ImportedSessionsTable, ImportedSession>(table),
                   BaseReferences<
                     _$AppDatabase,
-                    $CardioSessionsTable,
-                    CardioSession
+                    $ImportedSessionsTable,
+                    ImportedSession
                   >(db, table, e),
                 ),
               )
@@ -17782,21 +17013,21 @@ class $$CardioSessionsTableTableManager
       );
 }
 
-typedef $$CardioSessionsTableProcessedTableManager =
+typedef $$ImportedSessionsTableProcessedTableManager =
     ProcessedTableManager<
       _$AppDatabase,
-      $CardioSessionsTable,
-      CardioSession,
-      $$CardioSessionsTableFilterComposer,
-      $$CardioSessionsTableOrderingComposer,
-      $$CardioSessionsTableAnnotationComposer,
-      $$CardioSessionsTableCreateCompanionBuilder,
-      $$CardioSessionsTableUpdateCompanionBuilder,
+      $ImportedSessionsTable,
+      ImportedSession,
+      $$ImportedSessionsTableFilterComposer,
+      $$ImportedSessionsTableOrderingComposer,
+      $$ImportedSessionsTableAnnotationComposer,
+      $$ImportedSessionsTableCreateCompanionBuilder,
+      $$ImportedSessionsTableUpdateCompanionBuilder,
       (
-        CardioSession,
-        BaseReferences<_$AppDatabase, $CardioSessionsTable, CardioSession>,
+        ImportedSession,
+        BaseReferences<_$AppDatabase, $ImportedSessionsTable, ImportedSession>,
       ),
-      CardioSession,
+      ImportedSession,
       PrefetchHooks Function()
     >;
 
@@ -17835,6 +17066,6 @@ class $AppDatabaseManager {
       $$PinnedVideosTableTableManager(_db, _db.pinnedVideos);
   $$EdbV2MapsTableTableManager get edbV2Maps =>
       $$EdbV2MapsTableTableManager(_db, _db.edbV2Maps);
-  $$CardioSessionsTableTableManager get cardioSessions =>
-      $$CardioSessionsTableTableManager(_db, _db.cardioSessions);
+  $$ImportedSessionsTableTableManager get importedSessions =>
+      $$ImportedSessionsTableTableManager(_db, _db.importedSessions);
 }

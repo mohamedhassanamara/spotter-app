@@ -30,7 +30,7 @@ void main() {
     await old.close();
 
     final db = AppDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 13);
+    await verifier.migrateAndValidate(db, 14);
     expect((await db.select(db.sessions).get()).single.name, 'Push A');
     expect(await db.getSetting('weekly_goal'), '5');
     expect(await db.select(db.mediaMatches).get(), isEmpty);
@@ -43,7 +43,7 @@ void main() {
     await old.customStatement("INSERT INTO routines (name, position, created_at) VALUES ('Push A', 0, 1760000000)");
     await old.close();
     final db = AppDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 13);
+    await verifier.migrateAndValidate(db, 14);
     final r = (await db.select(db.routines).get()).single;
     expect(r.name, 'Push A');
     expect(r.programDay, isNull);
@@ -56,7 +56,7 @@ void main() {
     await old.customStatement("INSERT INTO sessions (name, started_at, status) VALUES ('Upper', 1760000000, 'finished')");
     await old.close();
     final db = AppDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 13);
+    await verifier.migrateAndValidate(db, 14);
     final s = (await db.select(db.sessions).get()).single;
     expect(s.source, 'app');
     expect(s.externalId, isNull);
@@ -77,7 +77,7 @@ void main() {
     await old.customStatement('INSERT INTO workout_sets (session_exercise_id, position, weight, reps) VALUES (1, 0, 60, 8)');
     await old.close();
     final db = AppDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 13);
+    await verifier.migrateAndValidate(db, 14);
     final e = (await db.select(db.sessionExercises).get()).single;
     expect(e.restEnabled, isTrue);
     expect(e.supersetGroup, isNull);
@@ -88,7 +88,7 @@ void main() {
   test('v5 → v6 adds the ExerciseDB V2 mapping table', () async {
     final schema = await verifier.schemaAt(5);
     final db = AppDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 13);
+    await verifier.migrateAndValidate(db, 14);
     expect(await db.select(db.edbV2Maps).get(), isEmpty);
     await db.close();
   });
@@ -103,7 +103,7 @@ void main() {
     await old.customStatement("INSERT INTO app_settings (key, value) VALUES ('exercise_dataset_version', '3')");
     await old.close();
     final db = AppDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 13);
+    await verifier.migrateAndValidate(db, 14);
     await ExerciseRepository(db).ensureSeeded(
       jsonOverride: File('assets/exercises.json').readAsStringSync(),
       extraJsonOverride: File('assets/extra_exercises.json').readAsStringSync(),
@@ -123,60 +123,54 @@ void main() {
   test('v7 → v8 adds routine overrides, routine supersets and the session→routine link', () async {
     final schema = await verifier.schemaAt(7);
     final db = AppDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 13);
+    await verifier.migrateAndValidate(db, 14);
     await db.close();
   });
 
   test('v8 → v9 adds the partials flag (false for existing sets)', () async {
     final schema = await verifier.schemaAt(8);
     final db = AppDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 13);
+    await verifier.migrateAndValidate(db, 14);
     await db.close();
   });
 
   test('v9 → v10 adds daily food energy and protein', () async {
     final schema = await verifier.schemaAt(9);
     final db = AppDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 13);
+    await verifier.migrateAndValidate(db, 14);
     await db.close();
   });
 
   test('v10 → v11 adds the set plan-adjustment columns', () async {
     final schema = await verifier.schemaAt(10);
     final db = AppDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 13);
+    await verifier.migrateAndValidate(db, 14);
     await db.close();
   });
 
   test('v11 → v12 adds the actual rest taken per set (null for existing sets)', () async {
     final schema = await verifier.schemaAt(11);
     final db = AppDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 13);
+    await verifier.migrateAndValidate(db, 14);
     await db.close();
   });
 
-  test('v12 → v13 adds cardio_sessions, keeps lifting data', () async {
+  test('v12 → v14 keeps lifting data (a v12 install never had cardio sessions)', () async {
     final schema = await verifier.schemaAt(12);
     final old = v12.DatabaseAtV12(schema.newConnection());
     await old.customStatement("INSERT INTO sessions (name, started_at, status) VALUES ('Push A', 1760000000, 'finished')");
     await old.close();
     final db = AppDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 13);
+    await verifier.migrateAndValidate(db, 14);
     expect((await db.select(db.sessions).get()).single.name, 'Push A');
-    expect(await db.select(db.cardioSessions).get(), isEmpty);
-    await db.into(db.cardioSessions).insert(CardioSessionsCompanion.insert(startedAt: DateTime(2026, 11, 9, 7), type: 'runWalk', modality: 'outdoorRun'));
-    final row = (await db.select(db.cardioSessions).get()).single;
-    expect(row.status, 'active');
-    expect(row.stepsJson, '[]');
-    expect(row.isGoalEvent, isFalse);
-    expect(row.source, 'phone');
+    expect(await db.select(db.importedSessions).get(), isEmpty, reason: 'a v12 install never had cardio data');
     await db.close();
   });
 
-  test('v1 → v13 in one go', () async {
+  test('v1 → v14 in one go', () async {
     final schema = await verifier.schemaAt(1);
     final db = AppDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 13);
+    await verifier.migrateAndValidate(db, 14);
     await db.close();
   });
 }

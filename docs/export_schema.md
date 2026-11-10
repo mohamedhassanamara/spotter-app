@@ -189,20 +189,15 @@ Booleans are `true` or `false`. Nulls are empty fields. Column names match the J
 
 ## Cardio sessions (additive)
 
-`cardio_sessions` in the JSON, and `spotter-cardio-<stamp>.csv` (one row per finished cardio session, oldest first).
-Columns (CSV) / fields (JSON): `id, plan_key, started_at, ended_at, duration_s, type, planned_modality, modality, source, ladder_step, planned_s, planned_load, completion_pct, time_in_zone_pct, above_zone_pct, avg_hr_bpm, max_hr_bpm, hr_drift_pct, hr_recovery_1m_bpm, load, distance_m, rating, is_goal_event, xp_earned, zone_seconds, levels`
+`cardio_sessions` in the JSON, and `spotter-cardio-<stamp>.csv` (one row per imported cardio session, oldest first). These are workouts imported from Apple Health (and, for old installs, sessions converted from the removed cardio plan feature).
+Columns (CSV) / fields (JSON): `id, health_workout_id, activity_type, title, started_at, ended_at, duration_s, avg_hr_bpm, max_hr_bpm, kcal, distance_m, hr_drift_pct, hr_recovery_1m_bpm, load, rating, xp_earned, origin, zone_seconds`
 
 | Field | Meaning |
 |---|---|
-| `plan_key` | The planned session this fulfils (`w<week>-d<day offset>`), null for ad-hoc sessions |
-| `type` | `runWalk, easy, longEasy, recovery, tempo, intervals, steadyMachine, machineIntervals, sprints` |
-| `planned_modality` / `modality` | `outdoorRun, treadmill, bike, stairMachine, elliptical`: planned, and what was used |
-| `source` | `phone` or `watch` |
-| `ladder_step` | Run-walk ladder step 1–10 when the session was a walk-run |
-| `completion_pct` | % of the planned time done |
-| `time_in_zone_pct`, `above_zone_pct` | % of the time in the target zone, and above it (null without heart rate or for sprints, which go by effort) |
+| `health_workout_id` | HKWorkout UUID (unique: one import per workout), or `legacy-<id>` for a converted session that never had one |
+| `activity_type` | `running, walking, hiking, cycling, swimming, elliptical, stairs, rowing, hiit, mixed, other` |
 | `hr_drift_pct` | Steady sessions ≥ 20 min: heart-rate rise between the first and second half at the same effort |
-| `load` | Σ minutes in zone × zone weight (Z1…Z5 = 1…5) |
-| `rating` | `easy, justRight, hard, couldntFinish` or null |
-| `zone_seconds` | JSON object zone → seconds (CSV: the JSON as text) |
-| `levels` | JSON list of `{level, avgHr, min, speed?, incline?}` stretches used for level learning |
+| `load` | Simplified TRIMP: minutes in each zone × zone number |
+| `rating` | `easy, justRight, hard, couldntFinish` (optional) |
+| `origin` | `health` or `legacy` |
+| `zone_seconds` | `{ "1": seconds, … "5": seconds }` (null without heart rate) |

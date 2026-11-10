@@ -301,54 +301,45 @@ class EdbV2Maps extends Table {
 }
 
 
-/// A cardio session the user started (v13). The plan lives in settings (regenerated from the
-/// questionnaire); this table holds what actually happened, which is what adaptation, XP, the
-/// streak, level learning and the Engine rank read.
-class CardioSessions extends Table {
+/// A cardio workout the person did on their own and imported from Apple Health (v14). One row per HKWorkout UUID, ever: the unique
+/// [healthWorkoutId] makes importing idempotent. Rows converted from the old cardio plan feature carry `legacy-<id>` when they were never
+/// linked to a Health workout. The score and label are not stored: they are worked out from the metrics against the sessions before it.
+class ImportedSessions extends Table {
   IntColumn get id => integer().autoIncrement()();
 
-  /// Plan key ("w3-d2") of the planned session this one fulfils; null for an ad-hoc session.
-  TextColumn get planKey => text().nullable()();
-  IntColumn get week => integer().nullable()();
+  /// HKWorkout UUID (or `legacy-<id>` for a converted session that never had one).
+  TextColumn get healthWorkoutId => text().unique()();
+
+  /// running, walking, hiking, cycling, swimming, elliptical, stairs, rowing, hiit, other (see ImportedActivity).
+  TextColumn get activityType => text()();
+
+  /// "Running", "Elliptical", … as Health names it.
+  TextColumn get title => text()();
   DateTimeColumn get startedAt => dateTime()();
-  DateTimeColumn get endedAt => dateTime().nullable()();
-
-  /// active | finished
-  TextColumn get status => text().withDefault(const Constant('active'))();
-
-  /// SessionType.name and CardioModality.name (planned, then what was actually used).
-  TextColumn get type => text()();
-  TextColumn get modality => text()();
-  TextColumn get actualModality => text().nullable()();
-  IntColumn get ladderStep => integer().nullable()();
-
-  /// The planned steps (JSON) so the session can be shown and judged later.
-  TextColumn get stepsJson => text().withDefault(const Constant('[]'))();
-  IntColumn get plannedSeconds => integer().withDefault(const Constant(0))();
-  RealColumn get plannedLoad => real().withDefault(const Constant(0))();
-  BoolColumn get isGoalEvent => boolean().withDefault(const Constant(false))();
-
-  /// phone | watch
-  TextColumn get source => text().withDefault(const Constant('phone'))();
-  TextColumn get healthWorkoutId => text().nullable()();
-
-  // Results (null until the session finished / when Health had no heart rate).
-  RealColumn get completionPct => real().nullable()();
-  RealColumn get timeInZonePct => real().nullable()();
-  RealColumn get aboveZonePct => real().nullable()();
+  DateTimeColumn get endedAt => dateTime()();
+  IntColumn get durationSec => integer()();
   RealColumn get avgHr => real().nullable()();
   RealColumn get maxHr => real().nullable()();
-  RealColumn get hrDriftPct => real().nullable()();
-  RealColumn get hrRecovery1m => real().nullable()();
-  RealColumn get load => real().nullable()();
+  RealColumn get kcal => real().nullable()();
   RealColumn get distanceM => real().nullable()();
+
+  /// JSON {zone: seconds}; null without heart rate.
   TextColumn get zoneSecondsJson => text().nullable()();
 
-  /// Machine levels held (JSON list of {atSec, level, speed?, incline?}) for level learning.
-  TextColumn get levelsJson => text().nullable()();
+  /// Heart-rate rise (%) between the two halves of a steady session; null when not steady or without heart rate.
+  RealColumn get hrDriftPct => real().nullable()();
+
+  /// Beats dropped in the first minute after stopping.
+  RealColumn get hrRecovery1m => real().nullable()();
+
+  /// Simplified TRIMP: minutes in each zone × zone number.
+  RealColumn get load => real().nullable()();
 
   /// easy | justRight | hard | couldntFinish
   TextColumn get rating => text().nullable()();
-  TextColumn get notes => text().withDefault(const Constant(''))();
   IntColumn get xpEarned => integer().withDefault(const Constant(0))();
+  DateTimeColumn get importedAt => dateTime()();
+
+  /// health | legacy (converted from the cardio plan feature)
+  TextColumn get origin => text().withDefault(const Constant('health'))();
 }
