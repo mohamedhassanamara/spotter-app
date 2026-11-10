@@ -542,48 +542,6 @@
    "level": "gold"
   },
   {
-   "key": "run_10",
-   "title": "First 10",
-   "description": "Run 10 minutes without stopping.",
-   "icon": "cardio",
-   "type": "cardioRunMinutes",
-   "threshold": 10,
-   "category": "cardio",
-   "family": "Continuous run",
-   "level": "bronze"
-  },
-  {
-   "key": "run_20",
-   "title": "Twenty Without Stopping",
-   "description": "Run 20 minutes without stopping.",
-   "icon": "cardio",
-   "type": "cardioRunMinutes",
-   "threshold": 20,
-   "category": "cardio",
-   "family": "Continuous run",
-   "level": "silver"
-  },
-  {
-   "key": "run_30",
-   "title": "Half an Hour",
-   "description": "Run 30 minutes without stopping.",
-   "icon": "cardio",
-   "type": "cardioRunMinutes",
-   "threshold": 30,
-   "category": "cardio",
-   "family": "Continuous run",
-   "level": "gold"
-  },
-  {
-   "key": "first_5k",
-   "title": "First 5K",
-   "description": "Cover 5 km in one session.",
-   "icon": "cardio",
-   "type": "cardioBestKm",
-   "threshold": 5,
-   "category": "cardio"
-  },
-  {
    "key": "zone2_5",
    "title": "Easy Hours",
    "description": "Spend 5 hours at an easy heart rate.",
@@ -635,22 +593,46 @@
    "category": "cardio"
   },
   {
-   "key": "phase_done",
-   "title": "Phase Complete",
-   "description": "Complete a full phase of your cardio plan.",
+   "key": "first_import",
+   "title": "First Session In",
+   "description": "Import your first cardio session from Apple Health.",
    "icon": "cardio",
-   "type": "phasesCompleted",
+   "type": "importedSessions",
    "threshold": 1,
    "category": "cardio"
   },
   {
-   "key": "goal_done",
-   "title": "Goal Reached",
-   "description": "Finish your goal event.",
+   "key": "imports_10",
+   "title": "Regular",
+   "description": "Import 10 cardio sessions.",
    "icon": "cardio",
-   "type": "goalsCompleted",
-   "threshold": 1,
-   "category": "cardio"
+   "type": "importedSessions",
+   "threshold": 10,
+   "category": "cardio",
+   "family": "Cardio sessions",
+   "level": "bronze"
+  },
+  {
+   "key": "imports_25",
+   "title": "Steady Engine",
+   "description": "Import 25 cardio sessions.",
+   "icon": "cardio",
+   "type": "importedSessions",
+   "threshold": 25,
+   "category": "cardio",
+   "family": "Cardio sessions",
+   "level": "silver"
+  },
+  {
+   "key": "imports_100",
+   "title": "Cardio Centurion",
+   "description": "Import 100 cardio sessions.",
+   "icon": "cardio",
+   "type": "importedSessions",
+   "threshold": 100,
+   "category": "cardio",
+   "family": "Cardio sessions",
+   "level": "gold"
   },
   {
    "key": "hybrid_athlete",

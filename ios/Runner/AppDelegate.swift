@@ -6,7 +6,6 @@ import UserNotifications
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
   private var liveActivityBridge: LiveActivityBridge?
   private var cardioHealthBridge: CardioHealthBridge?
-  private var workoutKitBridge: WorkoutKitBridge?
 
   override func application(
     _ application: UIApplication,
@@ -25,9 +24,6 @@ import UserNotifications
     }
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "CardioHealthBridge") {
       cardioHealthBridge = CardioHealthBridge(messenger: registrar.messenger())
-    }
-    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "WorkoutKitBridge") {
-      workoutKitBridge = WorkoutKitBridge(messenger: registrar.messenger())
     }
   }
 }

@@ -1,7 +1,4 @@
 import 'package:flutter/material.dart';
-import '../../cardio/domain/schedule.dart';
-import '../../cardio/data/cardio_lift_providers.dart' show scheduledSessionsProvider;
-import '../../health_import/presentation/health_import_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -11,10 +8,9 @@ import '../../../core/domain/dates.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/common.dart';
 import '../../../router.dart';
-import '../../cardio/data/cardio_history_providers.dart' show activeCardioProvider;
-import '../../cardio/data/cardio_plan_repository.dart';
-import '../../cardio/data/cardio_schedule_providers.dart';
-import '../../cardio/domain/session_text.dart';
+import '../../cardio/data/cardio_providers.dart';
+import '../../cardio/domain/engine_rank.dart';
+import '../../cardio/presentation/engine_orb.dart';
 import '../../coach/domain/suggestion_engine.dart';
 import '../../gamification/domain/streaks.dart';
 import '../../ranks/presentation/progress_screen.dart' show enterBodyweight;
@@ -70,8 +66,7 @@ class HomeScreen extends ConsumerWidget {
               ),
             ],
             const SizedBox(height: 16),
-            const HealthWorkoutHomeCard(),
-            const _CardioCard(),
+            const _EngineCard(),
             const SizedBox(height: 12),
             const _PrimaryAction(),
             const _EgoFlags(),
@@ -409,59 +404,34 @@ class _StreakState extends ConsumerState<_Streak> {
 }
 
 
-/// Cardio on Home: today's session with a one-line why, and the lifting prediction; or the setup prompt.
-class _CardioCard extends ConsumerWidget {
-  const _CardioCard();
+/// The Engine rank on Home, where the cardio card used to be. Nothing without a VO2 max (no rank, nothing to show).
+class _EngineCard extends ConsumerWidget {
+  const _EngineCard();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // Offstage (another tab is showing): subscribe to nothing. A paused subscription on this deep provider chain would be
-    // resumed in the middle of a build and Riverpod could not refresh it there.
+    // Offstage (another tab is showing): subscribe to nothing.
     if (!TickerMode.valuesOf(context).enabled) return const SizedBox.shrink();
-    final spec = ref.watch(cardioPlanSpecProvider);
-    if (!spec.hasValue) return const SizedBox.shrink();
-    final plan = ref.watch(cardioPlanProvider);
-    final view = ref.watch(todayViewProvider);
-    final s = view.session;
-    final all = ref.watch(scheduledSessionsProvider);
-    final now = dateOnly(ref.watch(clockProvider)());
-    final inProgress = ref.watch(activeCardioProvider).value;
-    String title, sub;
-    if (inProgress != null) {
-      title = 'Session in progress';
-      sub = '${sessionTitle(inProgress.planned)}. Tap when you have finished it.';
-    } else if (plan == null) {
-      title = 'Build your cardio plan';
-      sub = 'A few questions, then an adaptive plan built on heart-rate zones.';
-    } else if (view.alreadyDone) {
-      title = 'Cardio done today';
-      sub = view.stillToDo.isEmpty ? 'Nice work.' : 'Still to do this week: ${view.stillToDo.length}.';
-    } else if (s != null) {
-      title = 'Today: ${sessionTitle(s)}';
-      sub = view.stillToDo.isEmpty ? s.shortWhy : '${s.shortWhy} Still to do: ${view.stillToDo.length}.';
-    } else if (view.stillToDo.isNotEmpty) {
-      title = 'Still to do this week';
-      sub = '${sessionTitle(view.stillToDo.first.session)} (${dayShort(view.stillToDo.first.date)})${view.stillToDo.length > 1 ? ' and ${view.stillToDo.length - 1} more' : ''}';
-    } else {
-      final next = all.where((x) => x.date.isAfter(now) && x.openOn(now)).firstOrNull;
-      title = 'Rest day';
-      sub = next == null ? 'Tap to see your week.' : 'Next: ${dayShort(next.date)} · ${sessionTitle(next.session)}';
-    }
-    return GameCard(
-      key: const ValueKey('home-cardio'),
-      accent: AppColors.warning,
-      onTap: () => context.go(Routes.cardio),
-      child: Row(children: [
-        const Icon(Icons.local_fire_department_rounded, color: AppColors.warning),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(title, key: const ValueKey('home-cardio-title'), style: const TextStyle(fontWeight: FontWeight.w800)),
-            Text(sub, style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
-          ]),
-        ),
-        const Icon(Icons.chevron_right_rounded),
-      ]),
+    final pct = ref.watch(cardioSnapshotProvider).value?.vo2Percentile;
+    if (pct == null) return const SizedBox.shrink();
+    final rank = engineRankFromPercentile(pct);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: GameCard(
+        key: const ValueKey('home-engine'),
+        onTap: () => context.go(Routes.cardio),
+        child: Row(children: [
+          EngineOrbPlaceholder(rank: rank, size: 48),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const Text('Engine', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+              Text(rank.name, key: const ValueKey('home-engine-name'), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18)),
+            ]),
+          ),
+          const Icon(Icons.chevron_right_rounded),
+        ]),
+      ),
     );
   }
 }

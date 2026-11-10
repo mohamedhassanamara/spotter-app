@@ -1,6 +1,5 @@
 import '../../readiness/domain/metrics_aggregator.dart' show TimedValue;
 import 'cardio_config.dart';
-import 'modality.dart';
 
 class HrZone {
   const HrZone(this.number, this.low, this.high);
@@ -43,15 +42,6 @@ class HrZones {
       offsetBpm: offsetBpm,
     );
   }
-
-  /// Zones for [m]: the indoor bike shifts down, the stair machine and elliptical use running zones.
-  factory HrZones.forModality({
-    required CardioModality modality,
-    required double restingHr,
-    required int maxHr,
-    double bikeOffsetBpm = CardioConfig.defaultBikeOffsetBpm,
-  }) =>
-      HrZones.compute(restingHr: restingHr, maxHr: maxHr, offsetBpm: modality == CardioModality.bike ? bikeOffsetBpm : 0);
 }
 
 /// Resting HR for the zones: the mean of the samples in the last [CardioConfig.rhrAverageDays] days.

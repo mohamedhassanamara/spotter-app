@@ -5,9 +5,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/common.dart';
 import '../../cardio/data/cardio_providers.dart';
+import '../../cardio/data/health_access.dart';
 import '../../cardio/domain/max_hr.dart';
 
-/// Settings → Cardio: the max HR (value, source, editable), the bike zone offset and the live zones.
+/// Settings → Cardio: the max HR (value, source, editable), the resting HR, the zones, the Health permissions help and the VO2 max diagnostics.
 class CardioSettingsCard extends ConsumerWidget {
   const CardioSettingsCard({super.key});
 
@@ -18,7 +19,6 @@ class CardioSettingsCard extends ConsumerWidget {
     final ctrl = ref.read(cardioSettingsControllerProvider);
     if (snap == null) return const AppCard(child: Text('Reading Apple Health…'));
     final run = snap.zones();
-    final bike = snap.zones(bike: true, bikeOffset: s.bikeOffsetBpm);
 
     return AppCard(
       padding: const EdgeInsets.symmetric(vertical: 4),
@@ -39,51 +39,40 @@ class CardioSettingsCard extends ConsumerWidget {
           subtitle: Text(snap.restingHrKnown ? '7-day average from Apple Health, refreshed weekly' : 'No recent reading in Health: using a default'),
           trailing: Text('${snap.restingHr.round()} bpm', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
         ),
-        ListTile(
-          title: const Text('Indoor bike zone offset'),
-          subtitle: const Text('Bike zones sit this far below running zones'),
-          trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-            IconButton(
-              key: const ValueKey('bike-offset-minus'),
-              icon: const Icon(Icons.remove_circle_outline),
-              onPressed: s.bikeOffsetBpm > 0 ? () => ctrl.setBikeOffset(s.bikeOffsetBpm - 1) : null,
-            ),
-            Text('${s.bikeOffsetBpm.round()} bpm', key: const ValueKey('bike-offset-value'), style: const TextStyle(fontWeight: FontWeight.w800)),
-            IconButton(
-              key: const ValueKey('bike-offset-plus'),
-              icon: const Icon(Icons.add_circle_outline),
-              onPressed: s.bikeOffsetBpm < 20 ? () => ctrl.setBikeOffset(s.bikeOffsetBpm + 1) : null,
-            ),
-          ]),
-        ),
-        SwitchListTile(
-          key: const ValueKey('cardio-remove-after-linking'),
-          title: const Text('Remove from Watch after linking'),
-          subtitle: const Text('Spotter plans and analyzes. It sends each session to your Watch; you record it in the Workout app, and Spotter imports it afterwards. Off: you delete the sent workout yourself.'),
-          value: s.removeAfterLinking,
-          onChanged: ctrl.setRemoveAfterLinking,
-        ),
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: const [
               Expanded(child: Text('Zone', style: TextStyle(color: AppColors.textSecondary, fontSize: 12))),
-              SizedBox(width: 110, child: Text('Run · stairs · elliptical', style: TextStyle(color: AppColors.textSecondary, fontSize: 12))),
-              SizedBox(width: 90, child: Text('Bike', textAlign: TextAlign.right, style: TextStyle(color: AppColors.textSecondary, fontSize: 12))),
+              Text('Heart rate', style: TextStyle(color: AppColors.textSecondary, fontSize: 12)),
             ]),
             for (var i = 1; i <= 5; i++)
               Padding(
                 padding: const EdgeInsets.only(top: 6),
                 child: Row(children: [
                   Expanded(child: Text('Zone $i', style: const TextStyle(fontWeight: FontWeight.w700))),
-                  SizedBox(width: 110, child: Text(run.zone(i).range, key: ValueKey('zone-run-$i'))),
-                  SizedBox(width: 90, child: Text(bike.zone(i).range, key: ValueKey('zone-bike-$i'), textAlign: TextAlign.right)),
+                  Text(run.zone(i).range, key: ValueKey('zone-run-$i')),
                 ]),
               ),
             const SizedBox(height: 6),
-            Text('Karvonen: resting HR + % × (max − resting). The stair machine and elliptical use the running zones.',
-                style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+            const Text('Karvonen: resting HR + % × (max − resting). Zones are used for time in zone only.', style: TextStyle(color: AppColors.textSecondary, fontSize: 12)),
           ]),
+        ),
+        ListTile(
+          key: const ValueKey('cardio-health-help'),
+          leading: const Icon(Icons.help_outline_rounded),
+          title: const Text('Health permissions'),
+          subtitle: const Text('How to let Spotter read VO2 max, heart rate and workouts'),
+          trailing: const Icon(Icons.chevron_right_rounded),
+          onTap: () => showHealthHelp(context, ref),
+        ),
+        ListTile(
+          key: const ValueKey('cardio-vo2-diagnostics'),
+          leading: const Icon(Icons.monitor_heart_outlined),
+          title: const Text('VO2 max diagnostics'),
+          subtitle: const Text('What Spotter can read from Health'),
+          trailing: const Icon(Icons.chevron_right_rounded),
+          onTap: () => showVo2Diagnostics(context, ref),
         ),
       ]),
     );

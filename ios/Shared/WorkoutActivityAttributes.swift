@@ -27,10 +27,6 @@ struct WorkoutActivityAttributes: ActivityAttributes {
         /// The current exercise's warm-up sets (at most 4 shown) and how many more there are.
         var warmups: [WarmupLine]
         var warmupsMore: Int
-        /// Cardio: the latest heart rate from Health (nil when there is none or it is stale), its zone (1…5) and when it was measured.
-        var hr: Int? = nil
-        var hrZone: Int = 0
-        var hrAt: Date? = nil
     }
 
     var workoutName: String

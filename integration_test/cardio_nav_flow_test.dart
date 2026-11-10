@@ -32,15 +32,12 @@ void main() {
     await h.tap(find.byKey(const ValueKey('train-seg-routines')));
     await h.waitFor(find.text('Routines').last, reason: 'routines again');
 
-    // Cardio tab without a plan, setup is a push (back works), tabs stay reachable.
+    // The Cardio tab: Fitness snapshot, Engine, Import, Imported sessions.
     await h.tap(find.byKey(const ValueKey('tab-cardio')));
-    await h.waitFor(find.byKey(const ValueKey('cardio-setup')), reason: 'Cardio tab');
-    await h.tap(find.byKey(const ValueKey('cardio-setup')));
-    await h.waitFor(find.byKey(const ValueKey('q-goal-health')), reason: 'questionnaire');
-    expect(find.byKey(const ValueKey('tab-home')), findsNothing, reason: 'the questionnaire is a full-screen flow: no tab bar');
-    await tester.pageBack();
-    await h.settle();
-    await h.waitFor(find.byKey(const ValueKey('cardio-setup')), reason: 'back on the Cardio tab');
+    await h.waitFor(find.byKey(const ValueKey('stat-vo2')), reason: 'Fitness snapshot');
+    expect(find.byKey(const ValueKey('cardio-engine')), findsOneWidget);
+    await h.waitFor(find.byKey(const ValueKey('cardio-import')), reason: 'Import from Health');
+    await h.waitFor(find.byKey(const ValueKey('cardio-empty')), reason: 'no sessions yet');
     await h.expectNoLoggedErrors();
     await h.dispose();
   });

@@ -1,33 +1,18 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/domain/dates.dart';
+import '../../../app_providers.dart' show healthSourceProvider;
 import '../../../core/providers.dart';
 import '../../ranks/domain/rank_history.dart' show EvolutionSample;
 import '../domain/engine_rank.dart';
-import '../domain/level_learning.dart';
-import '../domain/modality.dart';
 import '../domain/vo2_norms.dart';
-import 'cardio_history_providers.dart';
 import 'cardio_providers.dart';
-import 'cardio_session_repository.dart';
 
-/// Efficiency trend per machine over the last 8 weeks.
-final efficiencyTrendsProvider = Provider.autoDispose<List<EfficiencyTrend>>((ref) {
-  final snap = ref.watch(cardioSnapshotProvider).value;
-  if (snap == null) return const [];
-  final s = ref.watch(currentCardioSettingsProvider);
-  return efficiencyTrends(
-    ref.watch(levelObservationsProvider),
-    {for (final m in CardioModality.values) m: snap.zones(bike: m == CardioModality.bike, bikeOffset: s.bikeOffsetBpm)},
-    ref.watch(clockProvider)(),
-  );
-});
-
-/// The Engine rank now: VO2 max percentile for age and sex (the main part) plus the efficiency bonus (at most half a level).
+/// The Engine rank now: the VO2 max percentile for age and sex.
 final engineRankProvider = Provider.autoDispose<EngineRank?>((ref) {
   final pct = ref.watch(cardioSnapshotProvider).value?.vo2Percentile;
   if (pct == null) return null;
-  return engineRankFromPercentile(pct, bonusLevels: engineBonusLevels(ref.watch(efficiencyTrendsProvider)));
+  return engineRankFromPercentile(pct);
 });
 
 /// The highest rank ever reached (the rank itself may drop quietly when VO2 max drops).
@@ -92,15 +77,22 @@ final rhrTrendProvider = FutureProvider<BodyTrend>((ref) async {
   return BodyTrend(mean(recent), mean(recent) - mean(before));
 });
 
-/// Hours at an easy heart rate (Zone 2) in the last 30 days, from finished sessions.
-final zone2HoursMonthProvider = Provider.autoDispose<double>((ref) {
+/// HRV (SDNN) over about a month: the last 7 days against the days before the last 21, from the Health source the readiness score uses.
+final hrvTrendProvider = FutureProvider<BodyTrend>((ref) async {
   final now = ref.watch(clockProvider)();
-  final from = now.subtract(const Duration(days: 30));
-  var sec = 0.0;
-  for (final r in ref.watch(finishedCardioRecordsProvider).value ?? const <CardioRecord>[]) {
-    if (r.row.startedAt.isBefore(from)) continue;
-    final actual = r.zoneSeconds;
-    sec += actual.isNotEmpty ? (actual[2] ?? 0) : (r.planned.zoneMinutes[2] ?? 0) * 60 * (r.row.completionPct ?? 100) / 100;
-  }
-  return sec / 3600;
+  final s = await ref.watch(healthSourceProvider).hrvSdnn(now.subtract(const Duration(days: 60)), now);
+  if (s.isEmpty) return const BodyTrend(null, null);
+  double mean(Iterable<double> v) => v.reduce((a, b) => a + b) / v.length;
+  final recent = [for (final x in s) if (x.from.isAfter(now.subtract(const Duration(days: 7)))) x.value];
+  final before = [for (final x in s) if (x.from.isBefore(now.subtract(const Duration(days: 21)))) x.value];
+  final latest = recent.isEmpty ? s.last.value : mean(recent);
+  return BodyTrend(latest, before.isEmpty || recent.isEmpty ? null : mean(recent) - mean(before));
+});
+
+/// One-minute heart-rate recovery: the newest reading and its change against the one before.
+final hrRecoveryTrendProvider = FutureProvider<BodyTrend>((ref) async {
+  final now = ref.watch(clockProvider)();
+  final s = await ref.watch(cardioHealthSourceProvider).hrRecovery1Min(now.subtract(const Duration(days: 120)), now);
+  if (s.isEmpty) return const BodyTrend(null, null);
+  return BodyTrend(s.last.value, s.length < 2 ? null : s.last.value - s[s.length - 2].value);
 });

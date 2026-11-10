@@ -84,10 +84,7 @@ final class LiveActivityBridge: NSObject {
             restStart: date("restStartMillis"),
             restEnd: date("restEndMillis"),
             warmups: warmups,
-            warmupsMore: (a["warmupsMore"] as? Int) ?? 0,
-            hr: a["hr"] as? Int,
-            hrZone: (a["hrZone"] as? Int) ?? 0,
-            hrAt: date("hrAtMillis"))
+            warmupsMore: (a["warmupsMore"] as? Int) ?? 0)
     }
 
     private func startOrUpdate(workoutName: String, state: WorkoutActivityAttributes.ContentState) async {

@@ -1,5 +1,5 @@
 /// Every tunable constant of the cardio coach in one place. Formulas and sources: docs/DECISIONS.md
-/// ("Cardio coach").
+/// ("Cardio: analysis, rank and imports").
 abstract final class CardioConfig {
   // ── Max HR ──────────────────────────────────────────────────────────────
   /// Tanaka, Monahan & Seals (2001): HRmax = 208 − 0.7 × age.
@@ -40,25 +40,15 @@ abstract final class CardioConfig {
   /// Fallback when Health has no resting HR.
   static const double defaultRestingHr = 65;
 
-  /// The indoor bike's zone bounds shift down by this many bpm (default, editable in Settings).
-  static const double defaultBikeOffsetBpm = 7;
+  // ── Imported sessions ───────────────────────────────────────────────────
+  /// Simplified Edwards TRIMP: minutes in zone × zone number (Edwards 1993).
+  static const Map<int, int> zoneWeight = {1: 1, 2: 2, 3: 3, 4: 4, 5: 5};
 
-  // ── Starting level ──────────────────────────────────────────────────────
-  static const List<int> runAbilityPoints = [0, 2, 4, 7, 10];
-  static const List<int> recencyPoints = [3, 2, 1, 0];
-  static const Map<String, int> smokingPoints = {'never': 2, 'quitRecently': 1, 'current': 0};
-  /// VO2 max percentile bands: <20, 20–40, 40–60, 60–80, 80+.
-  static const List<double> vo2PercentileEdges = [20, 40, 60, 80];
-  static const List<int> vo2Points = [0, 1, 2, 3, 4];
-  /// Resting HR: ≤55, 56–65, 66–75, >75.
-  static const List<double> rhrEdges = [55, 65, 75];
-  static const List<int> rhrPoints = [3, 2, 1, 0];
-  /// Average minutes of cardio per week over the last 8 weeks: 0, <60, 60–150, 150–300, 300+.
-  static const List<double> volumeEdges = [0, 60, 150, 300];
-  static const List<int> volumePoints = [0, 1, 2, 3, 4];
-  static const int volumeWeeks = 8;
+  /// A session is "steady" (drift is measured) when it lasts at least this long and its heart rate varies little after the settling minutes.
+  static const int steadyMinSeconds = 20 * 60;
+  static const int driftSettleSeconds = 5 * 60;
+  static const double steadyMaxVariation = 0.10;
 
-  /// Highest level each current run ability may reach (a points total never overrides what the
-  /// body can do today): none, <5, 5–15, 15–30, 30+ min.
-  static const List<int> runAbilityLevelCap = [2, 3, 5, 8, 10];
+  /// Workouts of this many days back are offered for import.
+  static const int importWindowDays = 30;
 }

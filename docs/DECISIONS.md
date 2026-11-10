@@ -2167,131 +2167,86 @@ Yes → completed sets move to the new row (they lead its sets). Rank row, PREV,
 Tests: `rank_follows_exercise_test` (in-memory DB: standards for the whole library, add → unranked/Bronze 1, first set creates the rank, uncheck, warm-up excluded, Finish persists + muscle ranking, swap both answers, manual off), `rank_row_text_test`, `rank_row_layout_test`, integration `rank_follows_flow_test` (simulator).
 Existing tests changed: `rank_policy_test`/`rank_policy_flow_test` (a running workout now counts at once), `active_workout_test` and `max_load_test` (the keypad steps by its label, not by the grid).
 
-# Cardio coach
+# Cardio: analysis, rank and imports
 
-Principles: no AI/LLM calls anywhere; every session and change has a visible "why"; intensity is heart-rate zones × time (never pace or machine level); every constant lives in `lib/features/cardio/domain/cardio_config.dart` (and the plan config added in Phase 2).
+The adaptive cardio plan (questionnaire, plan generator, weeks, intensity options, machine picker, Watch/WorkoutKit scheduling, level learning, re-plans) was **removed** on branch `app-without-cardio-feat`; the full feature is kept on `app-with-cardio-feat`. What stays is the lighter feature: read Health, analyse, rank, and import the sessions the person does themselves. No AI/LLM calls anywhere. Spotter only **reads** Health (the one exception is the pre-existing strength workout write after a lifting session, which has nothing to do with this feature).
 
-## Phase 1: health data, starting level, zones
+Every tunable lives in `lib/features/cardio/domain/cardio_config.dart` and `session_score.dart` (`ScoreConfig`).
 
-**Health reads.** The `health` plugin has no VO2 max, heart-rate recovery, date of birth or biological sex, so `ios/Runner/CardioHealthBridge.swift` (channel `spotter/cardio_health`, read-only) reads VO2 max, resting HR, walking HR average, HR recovery (1 min, iOS 16+), cardio workouts with their HR samples and the two profile characteristics. `CardioHealthSource` abstracts it (real channel source, deterministic fake for tests and debug). HRV and resting HR keep using the existing readiness source. If Health has no date of birth / sex the questionnaire asks (`ageOverride` / `sexOverride`).
+## Health reads, max HR, zones (analysis only)
 
-**Max HR** (`max_hr.dart`). Priority: manual edit > observed > Tanaka.
-- Tanaka, Monahan & Seals (2001): `HRmax = 208 − 0.7 × age`.
-- Observed: for each workout in the last 183 days take the *sustained peak* = the maximum over every run of 5 consecutive samples (≤ 45 s apart, 100–225 bpm) of the run's minimum. A single-sample optical spike can never win. The highest peak is used when ≥ 3 workouts have HR data **and** it reaches ≥ 92 % of Tanaka (otherwise the user never pushed and Tanaka is the safer number); it is capped at Tanaka + 20.
-- Recomputed whenever the snapshot refreshes (new workouts arrive). Settings → Cardio shows value and source, editable; "Use automatic" clears the override.
+**Reads.** `ios/Runner/CardioHealthBridge.swift` (channel `spotter/cardio_health`, read-only): VO2 max (the newest sample with no date limit), resting HR, HRV (through the readiness source), one-minute heart-rate recovery (iOS 16+), workouts with heart-rate samples, date of birth and biological sex. If Health has no date of birth / sex, Settings can hold an age and sex override. The VO2 max fix stays: permission asked whenever Health would still show the sheet (`getRequestStatusForAuthorization`), the newest sample whenever it is, diagnostics (Settings → Cardio → VO2 max diagnostics).
 
-**Zones** (`zones.dart`). Karvonen heart-rate reserve: `bound = RHR + pct × (maxHR − RHR)`, Z1 50–60 %, Z2 60–70, Z3 70–80, Z4 80–90, Z5 90–100. RHR = mean of the last 7 days of Health resting-HR samples (default 65 when none); zones recompute weekly. Indoor bike: both bounds of every zone shift down by 7 bpm (editable, 0–20). Stair machine and elliptical use the running zones.
+**Max HR** (`max_hr.dart`). Priority: manual edit > observed > Tanaka, Monahan & Seals (2001) `208 − 0.7 × age`. Observed = the highest *sustained* peak (5 consecutive samples, ≤ 45 s apart, 100–225 bpm) over the last 183 days; used with ≥ 3 workouts and ≥ 92 % of Tanaka, capped at Tanaka + 20.
 
-**VO2 max percentile** (`vo2_norms.dart`). Cooper Institute norms as reprinted in ACSM guidance (via Garmin's published tables), anchors at the 40/60/80/95th percentile for ages 20–29 … 60–69, men and women. Linear interpolation between anchors, extrapolation along the nearest segment outside them, clamped 1–99.9. Ages < 20 use the 20–29 row, > 69 the 60–69 row. Anchor values are unit-tested.
+**Zones** (`zones.dart`). Karvonen heart-rate reserve: `bound = RHR + pct × (maxHR − RHR)`, Z1 50–60 %, Z2 60–70, Z3 70–80, Z4 80–90, Z5 90–100; RHR = mean of the last 7 days. They are used for **time in zone only**; the indoor-bike offset and per-machine zones went with the plan.
 
-**Starting level 1–10** (`starting_level.dart`). Points:
+## Fitness snapshot ratings
 
-| Signal | Points |
-|---|---|
-| Continuous running now: none / <5 / 5–15 / 15–30 / 30+ min | 0 / 2 / 4 / 7 / 10 |
-| Time since regular cardio: <1 mo / 1–3 / 3–6 / 6+ or never | 3 / 2 / 1 / 0 |
-| Smoking: never / quit recently / current | 2 / 1 / 0 |
-| VO2 max percentile: <20 / 20–40 / 40–60 / 60–80 / 80+ | 0 / 1 / 2 / 3 / 4 |
-| Resting HR: ≤55 / 56–65 / 66–75 / >75 | 3 / 2 / 1 / 0 |
-| Cardio last 8 weeks (avg min/week): 0 / ≤60 / ≤150 / ≤300 / >300 | 0 / 1 / 2 / 3 / 4 |
+Shown on the Cardio tab (`fitness_snapshot.dart`, `fitness_ratings.dart`); each number has its trend arrow and a plain-language rating. What each is based on, honestly:
 
-`level = 1 + floor(9 × points / maxPoints)`; `maxPoints` counts only signals that are known, so missing Health data is neutral. The level is then **capped by running ability** (none ≤ 2, <5 ≤ 3, 5–15 ≤ 5, 15–30 ≤ 8): points never override what the body can do today. Level n = ladder step n (Phase 2).
+| Number | Rating | Source | Caveat |
+|---|---|---|---|
+| VO2 max | Percentile for age and sex → Superior ≥ 95, Excellent ≥ 80, Above average ≥ 60, Average ≥ 40, Below average ≥ 20, Low | Cooper Institute norms as reprinted in ACSM guidance (anchors 40/60/80/95th percentile, ages 20–69, men and women); `vo2_norms.dart` | Linear between anchors; ages < 20 / > 69 use the nearest row |
+| Resting HR | Athlete level / Excellent / Good / Above average / Average / Below average / Poor, by age band and sex | YMCA resting heart-rate ratings (Golding, Myers & Sinning, *The Y's Way to Physical Fitness*, 1989) | Secondary charts agree for the 18–25 and 26–35 bands (checked); the older bands are from the same published chart as reproduced online and are **not independently verified**. Without age or sex a general range is shown instead (normal adult 60–100, trained below 60), worded without "for your age" |
+| HRV (SDNN, ms) | Low < 20, Below typical < 35, Typical < 65, Above typical < 100, High | General short-term reference ranges (Nunan et al., *PACE* 2010 reports a pooled healthy-adult mean of about 50 ms) | **Spotter's banding, not an age norm** (HRV falls with age and varies by person), so it is worded "Typical", never "for your age". Your own trend matters more |
+| HR recovery (1 min) | ≤ 12 bpm "Below the healthy range"; 13–24 Typical; 25–39 Good; ≥ 40 Excellent | ≤ 12 bpm as abnormal: Cole et al., *NEJM* 1999 | Only the 12 bpm threshold is published; the upper bands are Spotter's own |
 
-## Phase 2: questionnaire and plan generator
+**Zone 2 hours this month** = seconds in Zone 2 of imported sessions of the last 30 days.
 
-Everything is deterministic and rule-based (`lib/features/cardio/domain/plan_generator.dart`, constants in `plan_config.dart`). The stored state is the questionnaire + starting level + start date; the plan is regenerated from them. Same input → same plan (tested).
+## The Engine rank (kept)
 
-**Plan structure.** Distance goals: base → build → peak → taper (taper 1 week for ≤ 10K, 2 for the half, 3 for the marathon; peak 2 weeks when the plan has ≥ 8 weeks; base ≈ 40 % of the rest, ≥ 2). Health goals: one 12-week cycle base (1–4) → build (5–8) → maintain (9–12), after which the cycle is re-planned (Phase 5). **Every 4th week is easy** (load ≈ 70 %, no hard sessions) except taper weeks and the final week.
+Seven tiers Spark → Supernova from the **VO2 max percentile** (bands: Spark < 20, Ember 20–40, Flame 40–60, Blaze 60–75, Inferno 75–90, Nova 90–97, Supernova 97+; levels I/II/III split a band evenly, Supernova has none; heat = progress inside the level, 0–100°). The efficiency / machine-level bonus is gone: **the Engine moves only with VO2 max.** The rank can drop quietly (no animation); the peak is stored (`engine_peak_position`); the rank-up moment fires when the rank passes the one last shown. History chart with ranges, the ladder, orb art and Hybrid Athlete (strength Platinum+ and Engine Blaze+) are unchanged.
 
-**Session types** run-walk, easy (Z2), long easy, recovery (Z1), tempo (Z3), intervals (Z4–5), steady machine Z2, machine intervals (push/ease). *Hard* = any work step at or above Zone 3. Every session has a 5 min Z1 warm-up and cool-down. Weekly templates by sessions/week put the long session last and a hard session never first or last, so two hard days can never touch, even across week boundaries (property-tested).
+## Importing sessions
 
-**Hard-session unlock.** Distance: only after the run-walk ladder reaches step 9 (20 min continuous). Health: from plan week 5 (after 4 weeks of consistent Zone 2). Tested for every goal / level / sessions-per-week combination.
+- **Cardio tab → Import from Health** lists workouts of the last **30 days**, **any type except strength** (running, walking, hiking, cycling, swimming, elliptical, stairs, rowing, HIIT, …), with type, duration, average HR and calories. Select one or several and import. Workouts Spotter wrote itself are not offered.
+- **Idempotent by HKWorkout UUID**: `imported_sessions.health_workout_id` is unique. Importing a workout again does nothing.
+- **Ignore / Restore** are per workout (never global). "Not now" on the Cardio tab's gentle card hides it for 24 h and until the next app open; "Don't ask about this one" hides that UUID only. The one-time reset of the old global dismissal is kept.
+- On import Spotter reads the workout's heart-rate samples, analyses them against the current zones and stores one row. Score and label are **not stored**: they are worked out from the stored metrics against the sessions before it, so they stay consistent.
 
-**Load.** Session load = Σ minutes in zone × zone weight (Z1…Z5 = 1…5; simplified Edwards TRIMP, Edwards 1993). Weekly load may rise by at most **10 % over the last normal (non-easy) week**.
-- **Decision to confirm:** below ~150 load points a week, 10 % is smaller than a single ladder step (30 → 42 for one session), which would freeze the ladder forever. So the cap is `max(+10 %, +15 points)` (`PlanConfig.lowVolumeAllowance`). For every week at or above 150 points this is exactly 10 %. The property test uses the same formula. Set the allowance to 0 for a strict 10 % rule (progress becomes much slower at the start).
-- Easy weeks never exceed the last normal week and land near 70 % (the ladder weeks drop to the largest step whose load ≤ 75 %).
+## Session analysis (`session_analysis.dart`)
 
-**Run-walk ladder** (`run_walk_ladder.dart`, exactly the 10 steps of the brief). Run segments Z2, walks Z1. Per week: start from last week's steps, then repeatedly raise the *lowest* session by one step while the weekly budget allows; no session more than one step above last week's top step. After an easy week the next week's budget is relative to the last normal week. The week after step 9 is first reached, the plan switches to runner weeks.
+- **Time in zone**: each sample counts until the next one, at most 60 s (a longer gap is a hole, not time at that heart rate); below Zone 1 counts as Zone 1, above max as Zone 5. **Main zone** = the zone with most time, with its share.
+- **Average HR** time-weighted; **max HR** = sustained peak.
+- **Drift** only on steady sessions: ≥ 20 min and a coefficient of variation of the heart rate ≤ 10 % after the first 5 minutes; drift = (second half − first half) / first half, both after the settling minutes. Intervals and stop-start sessions get none.
+- **HR recovery** = average of the last 10 s before the end − the sample nearest end + 60 s (±15 s); else Health's own one-minute recovery reading near the end.
+- **Load** = simplified Edwards TRIMP, Σ minutes in zone × zone number (Edwards 1993). Null without heart rate.
+- **Calories** from Health (active energy).
 
-**Runner weeks** (distance goals, ready to run continuously). A single variable, the long-run minutes L, scales the week: the largest L (≤ the goal's peak long run: 3K 30 · 5K 45 · 10K 70 · half 110 · marathon 165 min) whose weekly load fits the budget; easy runs = 60 % of L. Quality (build/peak/taper): tempo blocks 2×6 → … → 25 min continuous at Z3; intervals 4×2 min → 5×4 min at Z4/Z5; long-distance goals lead with tempo, short ones alternate. If a quality session does not fit the budget it is replaced by an easy run. Taper loads are the peak load × [0.6] / [0.75, 0.55] / [0.8, 0.6, 0.45]. Peak weeks add a second quality session at 5+ sessions/week.
+## Session score and label (`session_score.dart`)
 
-**Health weeks.** A steady session's main minutes D scale the same way (start 15/20/25/30 min by level band, built toward a weekly Zone 2 target: general health 150, VO2 max 150, aerobic base 200, weight loss 225 min; the largest of the chosen goals). Long = 1.3 × D (max 75). From week 5 one quality session: VO2-max goal → intervals at Z4/Z5; otherwise push / ease at Z3. Modalities rotate across what the user owns. Joint problems → low-impact machines (bike, elliptical) when available, and no stair machine for knees/ankles; a user at or above **100 kg** gets no outdoor running in the first four weeks (impact load) and treadmill sessions are labelled incline walks. Health plans use the machines' "easy / steady" sessions rather than run-walk; running modalities are Zone 2 walk/jog.
+```
+intensity = (load per minute − 1) / 4 × 100          Zone 1 average → 0, Zone 5 → 100
+volume    = clamp(50 × load / baseline, 0, 100)      a usual session → 50, twice as much → 100
+score     = round(0.4 × intensity + 0.6 × volume)
+baseline  = median load of the person's sessions in the 42 days before it (≥ 3 of them), else 60 (30 min in Zone 2)
+```
 
-**Feasibility** (`feasibility.dart`). Minimum weeks for a goal = weeks until the user runs 20 min continuously (**simulated by the generator itself** under the load rule, so the check and the plans always agree) + build weeks after ready (3K 3 · 5K 4 · 10K 8 · half 14 · marathon 22). If the target date is sooner: the message says why and offers a realistic date, the largest smaller goal that does fit (e.g. 5K before 10K) or "keep my date anyway". No date: the plan length is the minimum.
+Labels: **Recovery** < 20 ≤ **Easy** < 40 ≤ **Solid** < 60 ≤ **Hard** < 80 ≤ **Peak**, shown with the small orb in the Engine colour of Spark / Ember / Flame / Blaze / Inferno. Without heart rate the session is scored as if spent in Zone 2 and marked "estimated". Examples: 30 min Zone 2 = 40 Solid; 20 min Zone 1 = Recovery; 30 min Zone 3 = Hard; 40 min Zone 4 = Peak. **Personal bests** (longest, highest load, most time in the same main zone) only against earlier sessions of the same type; a first session of its type has none.
 
-**Screening.** Chest pain / heart condition / dizziness "yes" → recommendation banner (questionnaire review and plan notes), never blocking. Joint problems → low-impact bias.
+## Feedback (`session_feedback.dart`, `assets/cardio_messages.json`)
 
-**Not yet captured:** per-machine level scales (treadmill speed/incline, bike watts, stair/elliptical level counts). The questionnaire records only which machines exist; levels are learned from sessions in Phase 4 (level learning), so nobody has to configure a scale.
+A short bundled message (≥ 3 variants per group, numbers filled in), chosen by the result in this order: no heart rate, comeback (≥ 10 days since the previous session), high drift (≥ 5 %), personal best, long (≥ 75 min), hard (score ≥ 60), good HR recovery (≥ 25 bpm), mostly easy (≥ 70 % in Zones 1–2 and main zone ≤ 2), else a plain "solid" line. The variant is picked with the session id as the seed, so it does not change when the page reopens. The optional emoji rating (😌 🙂 😮‍💨 😵) is plain feedback and changes nothing.
 
-## Cardio round 2: corrections, new goals, navigation, clarity
+## What imported sessions affect
 
-**Part A.**
-1. *Load rule.* `max(+10 %, +15 load points)`, but the +15 allowance only when last week's planned sessions were all completed and none rated "hard". Otherwise strict +10 % (`PlanInput.strictLoadWeeks`; the weekly re-plan sets it). A projected (future) week assumes a clean previous week. Property test covers both the allowance and strict mode.
-2. *Ladder pace and plan length.* When the last two sessions were easy / just right with ≥ 70 % in zone (`fastWeeks`), the top session advances one step a week even if the load cap alone would hold it; earlier sessions of that week are eased down as far as needed to stay inside the rule. Plan length is a range: *fast* (every week adapts well) to *nominal*; "ready" per goal is ladder step 5 (3K), 7 (5K), 9 (10K and longer), plus build weeks 2/3/8/14/22. The detrained 5K persona: **about 12–17 weeks**. The range is recomputed every week from the step actually reached.
-3. *Goal event.* Every distance plan ends with an explicit goal-event session after the taper (on the target date when it falls in the last week), flagged `isGoalEvent`, excluded from the weekly load and from the hard-day rules (tested). Duration estimate: target time, else 7 min/km. After it: a celebration screen (time, average HR, "Goal completed" achievement, +150 XP) and the next distance is offered.
-5. *Health goals with running.* If the user owns outdoor running or a treadmill and has no joint problems, one run day a week (two at 4+ sessions) is the run-walk ladder (step from the starting level, +1 every other normal week, every week when adapting well); the other days rotate over the non-running machines. The 100 kg rule no longer excludes running; it adds a note instead.
+- **XP**: yes, per-minute zone rates **Z1 4, Z2 7, Z3 10, Z4 13, Z5 16** (a session without heart rate is paid as Zone 2). Paid once per imported session (the UUID is unique).
+- **Streak**: yes, one streak day per calendar day, together with lifting (see "Streak: each calendar day once").
+- **Engine rank**: only through VO2 max.
+- **Recovery model**: the **leg fatigue from cardio is kept**: it needs no plan, only the zone minutes of a session and its type (running, walking, hiking → running weights; cycling; elliptical; stairs). Swimming, rowing, HIIT and the rest add no leg fatigue.
+- **Achievements** (category Cardio): first imported session, 10 / 25 / 100 imported sessions, Zone 2 hours 5 / 25 / 100, VO2 +2 / +5, Hybrid Athlete. The plan-based ones (continuous run, first 5K, phase done, goal reached) are gone; already-unlocked rows stay in the database.
 
-**Part B.** *Increase stamina:* weekly Zone 2 target 240 min, long session = 2 × the steady session (max 90 min), a tempo session from week 5. *Explosiveness:* the goal text says it mostly comes from lifting and jumping. Sprints unlock after 4 weeks of easy cardio (week 5) or at once with `baseReady` (Engine ≥ Flame, or four weeks in a row with finished cardio). Sprint sessions are guided by time and effort (`byEffort` steps: "all-out sprint", "easy spin, full recovery"); only the recovery has a heart-rate gate ("start the next sprint when HR is below the top of Zone 2"). Ladder (one lever at a time): 6→7→8→10 sprints of 10 s, then 15 s, 20 s, then rest 180→150→120→90 s. Sprints are hard sessions (never two hard days in a row), never on a leg day or the day before one (`noHardWeekdays`, scheduler, tested), and cost heavy leg fatigue (0.8 units per sprint on the recovery model).
+## Storage and migration
 
-**Part C.** Tabs Home · Train · **Cardio** · Progress · Profile. The Library moved into Train ("Routines | Library" segment, both kept alive so the search survives). All cardio routes are children of the Cardio branch (`/cardio`, `/cardio/setup`, `/cardio/plan`, `/cardio/guide`, `/cardio/engine`) so the tab bar and back button work; the session screens (`prep`, `session`, `result/:id`, `rank-up`) are full-screen routes on the root navigator, and every one ends with `go(/cardio)`. Navigation map: docs/cardio/NAVIGATION.md.
+Schema v14: table `imported_sessions` replaces `cardio_sessions`. The migration (`database.dart`, tested in `test/data/cardio_lite_migration_test.dart`): (1) **a JSON export of every table is written first** (`Documents/backups/spotter-before-v14-from-v<N>-<time>.json`; a failed backup is logged and does not block the open); (2) finished cardio sessions become imported sessions with their Health UUID (`legacy-<id>` when they never had one, `origin = legacy`), the machine mapped to an activity type; unfinished ones are dropped; (3) `cardio_sessions` is dropped; (4) the plan, weeks, skipped keys, leg-day settings, WorkoutKit ledger and Health links settings are deleted. Lifting tables are not touched. Kept: max-HR override, age/sex override, engine peak/seen, ignored workouts. Export: JSON `cardio_sessions` and `spotter-cardio-*.csv` now carry the imported-session fields (docs/export_schema.md).
 
-**Part D.** Plain language: "30 min easy walk-run", zones as "Easy (142–154 bpm)" with an effort cue ("you can still talk"), "Push / ease" is "Faster / slower", load and zone numbers only in the session details. Today's card answers what / how hard / how long, then Start. A one-time three-card "How your plan works" (also behind the ⓘ).
+## Streak: each calendar day once
 
-## Phase 3: scheduling around lifting
+**Report of the double-streak bug.** The streak itself was always derived from the set of distinct calendar days (`DayStreakCalculator`), never from a per-workout counter. The double +1 came from **two callers disagreeing about which workouts count**: Home, Profile and the calendar counted lifting *and* cardio sessions, but the number on the after-workout streak screen (`FinishService`) was computed from lifting sessions only, and the cardio result screen had its own list. After cardio on a day, finishing a lift the same day was celebrated as "streak +1" again (the lift-only count had not seen today yet), and the longest streak used for streak achievements ignored cardio days. Health linking also rewrote the `startedAt` of an existing lifting session to the Health workout's start, which could move a record to another calendar day. There is now one source (`StreakService`): lifting sessions with a working set plus imported cardio sessions, each calendar day once. A launch step (`StreakRecompute`) works the current and longest streak out again from the data (stored only as a diagnostic, never read back). The 177-day Liftoff carry-over and the rest-day rules are unchanged.
 
-- **Leg days** (`leg_days.dart`): weighted leg sets = Σ over a routine's exercises of `sets × Σ(weights of quads, hamstrings, glutes, calves, adductors, abductors)`; leg day when ≥ 8 (editable in Settings → Cardio, which lists every routine: "Lower: 14.4 leg sets ≥ 8"). The owner's program: Upper 0, **Lower 14.4**, Push 1.0, Pull 2.6, Arms 0 (docs/cardio/MY_ROUTINES_LEG_SETS.md).
-- **Prediction** (`lift_prediction.dart`): habits from the last 42 days: sessions/week → typical gap `round(7 / perWeek)` and the weekday frequencies. Next lifting day = last day + gap ±1 day, the most-trained weekday wins, never before today (an overdue session lands on the best day from today on), today itself when not yet lifted. Routine = the next one in rotation order after the last completed routine (imported sessions are matched by name). Re-predicted automatically whenever history or routines change.
-- **Scheduler** (`schedule.dart`): per plan week, finished sessions keep their day; the rest go on the free, non-leg-day dates (today or later) closest to the plan's days, evenly spread, never two on a day, never two hard days in a row; overflow spills to the next free non-leg day; a hard session with no safe day becomes an easy one. Leg days come from the prediction, a leg routine lifted or running today, and the user's one-tap corrections ("Doing legs today?" / "Not doing legs today?"). A "Plan updated: <reason>" note appears when a move happens.
-- **Readiness and legs** (`adjustments.dart`): red readiness → a hard session becomes easy (same time); readiness ≤ 30 → rest day for hard sessions, recovery for easy ones. Legs (quads, hamstrings, glutes, calves) below 60 % recovered → running/stairs move to the bike or elliptical (same time), else hard → easy. Cardio on a leg day anyway → a 30 min very easy spin on the lowest-impact machine. Load lost to an easier session can be made up in the rest of the week only up to the 10 % budget and +25 % per session (`rebalanceLoad`).
-- **Cardio fatigue in the recovery model** (`RecoveryConfig`): units per minute by zone (Z1 0.01 … Z5 0.25) × the machine's muscle weights (run: quads 1, hamstrings 0.8, calves 1, glutes 0.8; bike: quads 0.9 …; stairs: glutes 1, quads 0.9 …; elliptical lighter), sprints 0.8 each. Same half-lives as sets.
+**XP is per workout record**, and a record whose time overlaps another finished session earns no XP (a duplicate of the same session must not pay twice); a separate session later the same day is its own workout. **Audit**: Settings → Possible duplicate workouts lists same-day workouts with overlapping times and workouts created from Health (source `watch` or a stored link); nothing is deleted automatically.
 
-## Phase 4: before and during a session
+## Strength workouts and Apple Health
 
-- **Machine picker** (`conversion.dart`): distance plans offer outdoor ↔ treadmill only; health plans every owned machine. A walk-run on a machine becomes "faster / slower" with identical timings; steady stays steady; hard sessions keep their structure; a note says what changes ("Bike: lower impact, same aerobic goal"). Zones for the chosen machine (bike −7 bpm).
-- **Level learning** (`level_learning.dart`): per machine, level → typical HR (minutes-weighted, last 5 stretches per level, ≥ 4 min, first 2 min skipped); "Last time Level 7 kept you at about 148 bpm". The level held at Zone 2 heart rate (scaled to the zone middle) over the last 8 weeks is the **efficiency** trend.
-- **Phone screen** (`live_session.dart`, `live_session_controller.dart`): elapsed time comes from the clock minus pauses (correct in the background); step name, countdown, target in bpm, live HR from Health (polled every 5 s, shown with its age and a "Health is a little behind" note), what is next, level +/−, pause, sound/haptic cues (step change, 10 s heads-up, end). Works with timers alone.
-- **Apple Watch (revised, Nov 2026):** Spotter no longer starts, controls or schedules anything on the Watch (a Watch companion app and WorkoutKit scheduling were tried and removed after real-device testing). The person starts a normal workout in Apple's Workout app; Spotter guides on the phone and reads the heart rate from Apple Health: an `HKAnchoredObjectQuery` with an update handler (`HeartRateStreamBridge.swift`), samples de-duplicated by timestamp, shown with their age and greyed out when older than 20 s (guidance then goes by feel and the timer). After the session the matching Apple Workout (time overlap ≥ 50 %, fitting activity type) supplies the complete heart-rate data for the results. The Health-sync delay is measured per session (min / median / max, Debug → Heart-rate sync delay). `WorkoutKitBridge.swift` only removes, once, what earlier versions scheduled.
-- **Live Activity**: phase `cardio` on the existing activity: step name, big system countdown, target ("Easy · 138–151 bpm"), "Next:" line; same fixed three rows (≤ 120 pt measured).
-
-## Phase 5: results and adaptation
-
-- **Results** (`session_results.dart`): completion %, time in target %, time above, average and max HR (sustained peak, no spikes), HR drift on steady blocks ≥ 20 min (second half vs first half, first 5 min skipped), 1-minute recovery from the samples after the end, load from the zones actually reached (planned load × completion without HR). Zone-1 steps are met below Zone 2; Zone 2 run steps accept Zone 3 on ladder steps 1–4; sprints are effort-only.
-- **Adaptation** (`adaptation.dart`, tested row by row):
-
-| Signal | Decision |
-|---|---|
-| "Easy" twice in a row, ≥ 70 % in zone both | Up one step |
-| "Just right" | Keep the planned progression |
-| "Hard", or HR above the zone > 50 % of target time | Repeat the session |
-| "Couldn't finish" once | Repeat; twice in a row → down one step |
-| Missed sessions | Rescheduled within the week by the scheduler, never two on a day |
-| 7+ days without cardio | Re-entry week, one step lower, budget × 0.8 |
-| VO2 max rising (+0.3) and resting HR falling (−1) over 3 weeks | Slightly faster progression (`fast`) |
-| VO2 max falling (−0.5) or resting HR rising (+2) | Strict +10 %, no step up |
-| Last week not fully done, or a session hard | Strict +10 % (no allowance) |
-
-  One lever at a time: run segments longer → session longer → (much later) intensity (`nextLever`).
-- **Weekly re-plan** (`replan.dart`, `cardio_replan_runner.dart`): the first time a new plan week is open, the weeks from it on are regenerated from the state reached (ladder step, load actually done, long-run/steady minutes, hard-session counters); the event and its "What changed and why" notes are stored (`cardio_replans`) and the plan is always rebuilt as questionnaire + events. Phases and week numbers stay global.
-- **Messages**: `assets/cardio_messages.json`, 79 messages in 26 category × session type × trend groups (≥ 3 variants each), placeholders filled, never the same variant twice in a row for a group, specific-to-generic fallback. No AI anywhere.
-
-## Phase 6: XP, streak, Engine
-
-- **XP:** minutes in each zone × (Z1 3, Z2 5, Z3 8, Z4 10, Z5 12) per minute; goal event +150. **Streak:** a finished cardio session (≥ 50 % done) counts as a workout day with exactly the lifting rules (feeds the streak, the calendar marks and the reminder).
-- **Engine rank** (`engine_rank.dart`): position = tier × 3 + position inside the tier's percentile band, plus the efficiency bonus (the best machine's improvement over 8 weeks ÷ 20 % × 0.5 level, capped at **half a level**). Bands: Spark < 20, Ember 20–40, Flame 40–60, Blaze 60–75, Inferno 75–90, Nova 90–97, Supernova 97+; levels I/II/III split a band evenly; Supernova has no levels. Heat = progress inside the level, 0–100°. The rank can drop quietly (no animation); the peak is stored (`engine_peak_position`) and shown next to it. The VO2 percentile comes from the Cooper Institute norms (Phase 1).
-- **Orb** (`engine_orb.dart`): original CustomPainter art for each tier; Reduce Motion gives a calm static picture. **Rank-up moment**: darken → collapse to a point → stillness + haptic → burst with shockwave → name. All seven forms: debug menu → Engine forms.
-- **Achievements** (category Cardio): continuous run 10/20/30 min, first 5K, easy hours 5/25/100, VO2 +2/+5, a plan phase completed, goal reached, **Hybrid Athlete** (strength Platinum+ and Engine Blaze+; also a title on the Profile card).
-- **Storage and export:** `cardio_sessions` (schema v13, migration tested); JSON `cardio_sessions` and `spotter-cardio-*.csv` (docs/export_schema.md).
-
-## Cardio polish: emoji rating, completion animations, XP calibration
-
-- **Rating** (`after/emoji_rating.dart`): 😌 Easy · 🙂 Just right · 😮‍💨 Hard · 😵 Couldn't finish, four large buttons with their words underneath; a tap bounces the chosen one, gives a haptic and fades the others to 40 %; accessibility labels are the words. The mapping to the adaptation rules is unchanged (only the UI changed; test). The emoji is shown on the session in the Cardio tab's "Recent" list, in the plan (finished sessions) and on the session details page (`/cardio/details/:id`).
-- **During a session:** when a step ends a checkmark bursts out of the step indicator (haptic follows the cue-haptics setting) and the progress bar advances with a 0.9 s animation between ticks.
-- **After a cardio session** (`cardio_result_screen.dart`, same structure as lifting): Calculating (the lifting loader) → Session complete (check ring and tick draw themselves, then the time-in-zone ring fills, the heart-rate graph draws left to right over the shaded target zone, duration / average HR / XP count up; the graph re-reads the heart-rate samples from Health) → How did it feel (the emoji; Continue needs a rating, Skip goes Home and leaves the plan unchanged, XP is already settled by then) → Engine (the heat gauge fills to where it is; "+N° from your recent work" or "holds steady"; the full rank-up moment when a tier or level changed) → Goal celebration (only for the goal event) → Streak (calendar stamp and fire, only if the streak grew; before/after computed with and without this session) → Home. Reduce Motion: every animation is shown finished and Continue is there at once (test).
-- **XP calibration.** Lifting: 10 XP per working set, a typical session 15–25 sets = 150–250 XP (+50 per PR). The first cardio rates (Z1 3, Z2 5, … per minute) gave a 30 min easy session only 130 XP (≈ 35 % below a 20-set session), so they were raised to **Z1 4, Z2 7, Z3 10, Z4 13, Z5 16 per minute**: 30 min easy = 180, 35 min = 215, 40 min = 250, 45 min = 285 XP; a hard interval session earns more than an easy one of the same length. Unit-tested against the lifting range.
-
-## Cardio weeks: the days you pick, nothing moved (this round)
-- **The days are final.** The days chosen in the questionnaire (or in Settings → Cardio days) are the sessions of the week: sessions per week = number of days (2 to 6). The separate question is gone. Nothing adds, drops or moves a day. Plans are Monday-to-Sunday calendar weeks (the plan starts on the Monday of its first week; sessions on days before the plan was made are not part of it).
-- **Week placement** (`week_placement.dart`, deterministic): (1) the *long* session goes on the day with the most rest around it (days since the previous session plus days until the next, the week wrapping; a tie goes to the later day); (2) *hard* sessions go on days that are not next to the long session or another hard one when the days allow it, then on the day with most rest (tie: the earlier day); (3) *recovery* goes the day after a hard or long session; (4) *easy* fills the rest in week order. Every card says why ("Your long session is on Sunday: the day with the most rest around it").
-- **Leg days are a soft note only.** Cardio is never moved or blocked for lifting. If legs were trained today or yesterday and today's session is hard, one line says so; the readiness and recovery adjustments stay inside the *Optimized* option.
-- **Missed sessions stay open until Sunday.** A session whose day passed is "Missed, still open" until the end of its plan week; "Do it today" does it now and completes the original (its day then reads "Moved to Wed"). "Skip it" removes it. At week rollover what is still open becomes Skipped; adaptation sees a session with no result as missed (repeat, and the re-entry week after 7+ days without cardio). If doing a session on another day would put two hard sessions back to back or push the week past its load cap, one line warns; nothing blocks.
-- **Changing the days** re-lays out the plan on the new days; finished sessions keep their result and are re-attached to the session of the same type in the same week.
+Linking a Health strength workout to a Spotter workout, creating one from a Health workout, the "Watch workouts to log" prompt and History row, the Settings → Import entry for Health strength workouts and the UUID matching are removed. Kept: **Log a past workout** (backfill) and the **Liftoff import**.

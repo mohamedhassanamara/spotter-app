@@ -43,17 +43,10 @@ Legend: `[ ]` still in the old style · `[x]` redesigned.
 - [ ] Exercise history screen (from the logger)
 
 ## Cardio
-- [ ] Cardio tab (Today, This week, Engine card, My plan) · `11-cardio-tab`, `11b-cardio-tab-scrolled`
-- [x] Questionnaire (step indicator, option rows, chips; full screen) · `16-cardio-questionnaire`
-- [ ] Plan view · `12-cardio-plan`
-- [ ] Guide · `13-cardio-guide`
-- [~] Machine picker / prep (chips restyled) · `18-cardio-prep`
-- [x] Live session screen (tokens, zone card, SProgressBar, minimize) · (no shot: needs a running session; covered by `cardio_session_flow_test`)
-- [ ] Session details · `17-cardio-details`
-- [ ] Engine screen · `14-cardio-engine`
-- [ ] Engine ladder · `15-ladder`
-- [ ] Cardio result (after-session flow) · `42-cardio-result`
-- [ ] Engine rank-up · `43-engine-rank-up`
+- [ ] Cardio tab (Fitness snapshot, Engine, Import, Imported sessions) · `docs/screenshots/cardio-lite/01-cardio-tab`
+- [ ] Import list · `02-import-list`
+- [ ] Session details · `04-session-details`
+(The questionnaire, plan view, guide, machine picker and live session screens were removed with the cardio plan.)
 
 ## Progress
 - [ ] Body (body map, modes, muscle list) · `19-progress-body`

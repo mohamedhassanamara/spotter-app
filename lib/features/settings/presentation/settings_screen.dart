@@ -13,11 +13,8 @@ import '../../../router.dart';
 import '../../coach/domain/suggestion_engine.dart' show formatKg;
 import '../../export/data/export_service.dart';
 import '../../program/data/program_repository.dart';
-import '../../cardio/data/cardio_plan_repository.dart';
 import '../../cardio/data/health_access.dart';
-import 'cardio_days_card.dart';
 import 'cardio_settings_card.dart';
-import 'leg_days_card.dart';
 import 'gym_equipment_card.dart';
 
 class SettingsScreen extends ConsumerWidget {
@@ -85,33 +82,7 @@ class SettingsScreen extends ConsumerWidget {
           ),
           const SectionHeader('My gym equipment'),
           const SectionHeader('Cardio'),
-          AppCard(
-            padding: const EdgeInsets.symmetric(vertical: 4),
-            child: Column(children: [
-              ListTile(
-                key: const ValueKey('settings-cardio-plan'),
-                leading: const Icon(Icons.local_fire_department_outlined),
-                title: const Text('Cardio plan'),
-                subtitle: Text(ref.watch(cardioPlanSpecProvider).value == null ? 'Set up your adaptive cardio plan' : 'View your plan'),
-                trailing: const Icon(Icons.chevron_right_rounded),
-                onTap: () => context.go(ref.read(cardioPlanSpecProvider).value == null ? Routes.cardioSetup : Routes.cardio),
-              ),
-              if (ref.watch(cardioPlanSpecProvider).value != null)
-                ListTile(
-                  key: const ValueKey('settings-cardio-questionnaire'),
-                  leading: const Icon(Icons.tune_rounded),
-                  title: const Text('Edit questionnaire'),
-                  subtitle: const Text('Regenerating asks for confirmation'),
-                  trailing: const Icon(Icons.chevron_right_rounded),
-                  onTap: () => context.go(Routes.cardioSetup),
-                ),
-            ]),
-          ),
-          const SizedBox(height: 8),
-          const CardioDaysCard(),
           const CardioSettingsCard(),
-          const SizedBox(height: 8),
-          const LegDaysCard(),
           const GymEquipmentCard(),
           const SectionHeader('Body'),
           AppCard(
@@ -189,12 +160,12 @@ class SettingsScreen extends ConsumerWidget {
             padding: const EdgeInsets.symmetric(vertical: 4),
             child: Column(children: [
               ListTile(
-                key: const ValueKey('import-from-health'),
-                leading: const Icon(Icons.favorite_border_rounded),
-                title: const Text('From Apple Health'),
-                subtitle: const Text('Workouts of the last 14 days that are not in Spotter yet'),
+                key: const ValueKey('settings-duplicates'),
+                leading: const Icon(Icons.content_copy_rounded),
+                title: const Text('Possible duplicate workouts'),
+                subtitle: const Text('Same day with overlapping times, or created from Health. Nothing is deleted.'),
                 trailing: const Icon(Icons.chevron_right_rounded),
-                onTap: () => context.push(Routes.healthImport),
+                onTap: () => context.push(Routes.duplicates),
               ),
               ListTile(
                 leading: const Icon(Icons.download_rounded),

@@ -2,14 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:spotter/features/cardio/data/imported_session_repository.dart';
+import 'package:spotter/features/cardio/domain/session_analysis.dart';
 import 'package:spotter/core/settings/app_settings.dart';
-import 'package:spotter/features/cardio/data/cardio_plan_repository.dart';
-import 'package:spotter/features/cardio/data/cardio_session_repository.dart';
-import 'package:spotter/features/cardio/domain/cardio_goal.dart';
-import 'package:spotter/features/cardio/domain/plan_generator.dart';
-import 'package:spotter/features/cardio/domain/starting_level.dart';
-import 'package:spotter/features/cardio/domain/questionnaire.dart';
-import 'package:spotter/features/cardio/domain/session_results.dart';
 import 'package:spotter/features/import/data/liftoff_import_service.dart';
 import 'package:spotter/features/library/data/exercise_repository.dart';
 import 'package:spotter/router.dart';
@@ -90,33 +85,23 @@ void main() {
     await snap('00-onboarding');
     await h.onboard();
 
-    // Seed: lifting history, a cardio plan with a finished session today.
+    // Seed: lifting history and an imported cardio session.
     await tester.runAsync(() async {
       final db = h.db!;
       final catalog = await ExerciseRepository(db).watchCatalog().first;
       final s = LiftoffImportService(db);
       await s.commit(await s.preview(_csv(), catalog: catalog), catalog: catalog, settings: const SettingsModel(), now: DateTime.now());
       final now = DateTime.now();
-      final q = Questionnaire(
-        healthGoals: const {HealthGoal.generalHealth},
-        runAbility: RunAbility.fiveTo15,
-        sessionsPerWeek: 3,
-        preferredWeekdays: {now.weekday, (now.weekday + 1) % 7 + 1, (now.weekday + 3) % 7 + 1},
-        equipment: const Equipment(outdoor: false, bike: true, elliptical: true),
-      );
-      final today = DateTime(now.year, now.month, now.day);
-      final plan = generatePlan(PlanInput(questionnaire: q, level: 5, start: today));
-      final session = plan.weeks.first.sessions.firstWhere((x) => x.dayOffset == 0, orElse: () => plan.weeks.first.sessions.first);
-      await db.putSetting(CardioPlanSpec.kQuestionnaire, q.encode());
-      await db.putSetting(CardioPlanSpec.kLevel, '5');
-      await db.putSetting(CardioPlanSpec.kStart, today.toIso8601String());
-      await db.putSetting('cardio_guide_seen', 'true');
-      final repo = CardioSessionRepository(db);
       final at = DateTime(now.year, now.month, now.day - 2, 6, 30);
-      final id = await repo.start(planned: session, at: at);
-      await repo.finish(id,
-          end: at.add(const Duration(minutes: 40)),
-          result: SessionResult(completionPct: 100, timeInZonePct: 78, aboveZonePct: 6, avgHr: 145, maxHr: 158, hrDriftPct: 2.1, hrRecovery1m: 25, load: session.load, zoneSeconds: const {1: 600, 2: 1800}));
+      await ImportedSessionRepository(db).insert(
+        healthWorkoutId: 'shots-run',
+        activityType: 'running',
+        title: 'Running',
+        start: at,
+        end: at.add(const Duration(minutes: 40)),
+        analysis: const SessionAnalysis(durationSec: 2400, zoneSeconds: {1: 600, 2: 1800}, mainZone: 2, mainZonePct: 75, avgHr: 145, maxHr: 158, hrDriftPct: 2.1, hrRecovery1m: 25, load: 66),
+        importedAt: at,
+      );
     });
     await h.pumpApp();
 
@@ -176,36 +161,19 @@ void main() {
       await tester.drag(find.byType(Scrollable).first, const Offset(0, -600));
       await snap('11b-cardio-tab-scrolled');
     });
-    await step('cardio plan, guide, engine', () async {
-      await push(Routes.cardioPlan);
-      await snap('12-cardio-plan');
-      await back();
-      await push(Routes.cardioGuide);
-      await snap('13-cardio-guide');
-      await back();
+    await step('cardio engine, ladder, import, details', () async {
       await push(Routes.cardioEngine);
       await snap('14-cardio-engine');
       await back();
       await push(Routes.ladder);
       await snap('15-ladder');
       await back();
-    });
-    await step('cardio setup', () async {
-      await push(Routes.cardioSetup);
-      await snap('16-cardio-questionnaire');
+      await push(Routes.cardioImport);
+      await snap('16-cardio-import');
       await back();
-    });
-    await step('cardio session details', () async {
-      final rows = await tester.runAsync(() => h.db!.select(h.db!.cardioSessions).get());
-      final id = rows!.first.id;
-      await push(Routes.cardioDetails(id));
+      final rows = await tester.runAsync(() => h.db!.select(h.db!.importedSessions).get());
+      await push(Routes.cardioDetails(rows!.first.id));
       await snap('17-cardio-details');
-      await back();
-    });
-    await step('cardio prep and live', () async {
-      await go(Routes.cardio);
-      await push(Routes.cardioPrep);
-      await snap('18-cardio-prep');
       await back();
     });
     await step('progress', () async {
@@ -296,10 +264,7 @@ void main() {
       await go(Routes.streak);
       await snap('41-streak');
     });
-    await step('cardio result and rank-up', () async {
-      final rows = await tester.runAsync(() => h.db!.select(h.db!.cardioSessions).get());
-      await go(Routes.cardioResult(rows!.first.id));
-      await snap('42-cardio-result');
+    await step('engine rank-up', () async {
       await go(Routes.cardioRankUp);
       await snap('43-engine-rank-up');
     });

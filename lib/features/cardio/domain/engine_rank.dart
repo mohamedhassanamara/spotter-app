@@ -19,9 +19,6 @@ enum EngineTier {
 abstract final class EngineRankConfig {
   /// Percentile bands: Spark < 20, Ember 20–40, Flame 40–60, Blaze 60–75, Inferno 75–90, Nova 90–97, Supernova 97+.
   static const List<double> bands = [0, 20, 40, 60, 75, 90, 97, 100];
-
-  /// The efficiency trend can move the rank by at most half a level.
-  static const double maxBonusLevels = 0.5;
 }
 
 class EngineRank {
@@ -46,8 +43,8 @@ class EngineRank {
   int get ordinal => tier.index * 3 + ((level ?? 3) - 1);
 }
 
-/// Rank from a VO2 max percentile (1–99.9) plus the efficiency bonus in levels (0–0.5).
-EngineRank engineRankFromPercentile(double percentile, {double bonusLevels = 0}) {
+/// Rank from a VO2 max percentile (1–99.9): the Engine moves only with VO2 max.
+EngineRank engineRankFromPercentile(double percentile) {
   final p = percentile.clamp(0.0, 100.0);
   var t = 0;
   for (var i = 0; i < 7; i++) {
@@ -55,8 +52,7 @@ EngineRank engineRankFromPercentile(double percentile, {double bonusLevels = 0})
   }
   final lo = EngineRankConfig.bands[t], hi = EngineRankConfig.bands[t + 1];
   final f = ((p - lo) / (hi - lo)).clamp(0.0, 1.0);
-  final bonus = bonusLevels.clamp(0.0, EngineRankConfig.maxBonusLevels);
-  final position = (t * 3 + f * 3 + bonus).clamp(0.0, 21.0 - 1e-9);
+  final position = (t * 3 + f * 3).clamp(0.0, 21.0 - 1e-9);
   final tier = EngineTier.values[(position ~/ 3).clamp(0, 6)];
   final within = position - tier.index * 3;
   if (tier == EngineTier.supernova) {

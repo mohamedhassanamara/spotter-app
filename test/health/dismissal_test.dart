@@ -13,7 +13,8 @@ void main() {
   late AppDatabase db;
   late ProviderContainer c;
   var now = DateTime(2026, 11, 9, 20);
-  HealthWorkout hw(String id, int daysAgo) => HealthWorkout(id: id, type: 'strength', label: 'Traditional Strength Training', kind: 'strength', start: DateTime(2026, 11, 9 - daysAgo, 17), end: DateTime(2026, 11, 9 - daysAgo, 18), source: 'watch');
+  HealthWorkout hw(String id, int daysAgo, {String type = 'running'}) =>
+      HealthWorkout(id: id, type: type, label: 'Running', kind: 'cardio', start: DateTime(2026, 11, 9 - daysAgo, 17), end: DateTime(2026, 11, 9 - daysAgo, 18), source: 'watch');
 
   setUp(() {
     now = DateTime(2026, 11, 9, 20);
@@ -21,55 +22,56 @@ void main() {
     c = ProviderContainer(overrides: [
       databaseProvider.overrideWithValue(db),
       clockProvider.overrideWithValue(() => now),
-      cardioHealthSourceProvider.overrideWithValue(FakeCardioHealthSource(healthWorkouts: [hw('a', 0), hw('b', 1), hw('old', 20)])),
+      cardioHealthSourceProvider.overrideWithValue(FakeCardioHealthSource(healthWorkouts: [hw('a', 0), hw('b', 1), hw('old', 40)])),
     ]);
-    c.listen(unlinkedTodayProvider, (_, _) {});
+    c.listen(importSuggestionProvider, (_, _) {});
   });
   tearDown(() async {
     c.dispose();
     await db.close();
   });
 
-  test('"Not now" hides the card for a day, then it comes back while the workout is unlinked and recent', () async {
+  test('"Not now" hides the card for a day, then it comes back while the workout is not imported', () async {
     final svc = c.read(healthImportProvider);
-    expect((await c.read(unlinkedTodayProvider.future))?.id, 'a');
+    expect((await c.read(importSuggestionProvider.future))?.workout.id, 'a');
     await svc.snooze('a');
-    c.invalidate(unlinkedTodayProvider);
-    expect((await c.read(unlinkedTodayProvider.future))?.id, 'b', reason: 'only that one is snoozed; the next unlinked workout is offered');
-    expect((await svc.unlinked()).map((w) => w.id), containsAll(['a', 'b']), reason: 'the import list still has it');
+    c.invalidate(importSuggestionProvider);
+    final next = await c.read(importSuggestionProvider.future);
+    expect(next?.workout.id, 'b', reason: 'only that one is snoozed; the next workout is offered');
+    expect(next?.waiting, 2);
+    expect((await svc.importable()).map((w) => w.id), containsAll(['a', 'b']), reason: 'the import list still has it');
     now = now.add(const Duration(hours: 25));
-    c.invalidate(unlinkedTodayProvider);
-    expect((await c.read(unlinkedTodayProvider.future))?.id, 'a', reason: 'back after 24 h');
+    c.invalidate(importSuggestionProvider);
+    expect((await c.read(importSuggestionProvider.future))?.workout.id, 'a', reason: 'back after 24 h');
   });
 
   test('the next app open also ends "Not now"', () async {
     final svc = c.read(healthImportProvider);
     await svc.snooze('a');
     await svc.onLaunch();
-    expect((await svc.snoozed()), isEmpty);
+    expect(await svc.snoozed(), isEmpty);
   });
 
-  test('"Don\'t ask about this one" hides only that workout, and Restore brings it back', () async {
+  test('"Ignore" hides only that workout, and Restore brings it back', () async {
     final svc = c.read(healthImportProvider);
     await svc.hide('a');
-    expect((await svc.unlinked()).map((w) => w.id), ['b']);
+    expect((await svc.importable()).map((w) => w.id), ['b']);
     expect((await svc.ignored()).map((w) => w.id), ['a']);
     await svc.restore('a');
-    expect((await svc.unlinked()).map((w) => w.id), ['a', 'b']);
-    expect(await svc.ignored(), isEmpty);
+    expect((await svc.importable()).map((w) => w.id), ['a', 'b']);
   });
 
   test('migration: an existing dismissal is reset once, later ones stay', () async {
     final svc = c.read(healthImportProvider);
-    await db.putSetting('health_hidden', '["a","b"]'); // what the old version left behind
+    await db.putSetting('health_hidden', '["a"]');
     await svc.onLaunch();
-    expect((await svc.unlinked()).map((w) => w.id), ['a', 'b'], reason: 'the missed workouts are back');
-    await svc.hide('a');
+    expect(await svc.hidden(), isEmpty);
+    await svc.hide('b');
     await svc.onLaunch();
-    expect((await svc.unlinked()).map((w) => w.id), ['b'], reason: 'a deliberate ignore survives later launches');
+    expect(await svc.hidden(), {'b'});
   });
 
-  test('the History badge counts every unlinked strength or cardio workout of the last 14 days', () async {
-    expect(await c.read(unlinkedCountProvider.future), 2);
+  test('workouts older than 30 days are not offered', () async {
+    expect((await c.read(healthImportProvider).importable()).map((w) => w.id), isNot(contains('old')));
   });
 }

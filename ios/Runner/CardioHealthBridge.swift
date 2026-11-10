@@ -161,11 +161,12 @@ final class CardioHealthBridge {
     }
   }
 
+  /// Strength training in Health: never offered for import.
+  static let strengthTypes: Set<HKWorkoutActivityType> = [.traditionalStrengthTraining, .functionalStrengthTraining, .coreTraining]
+
   static func kind(_ t: HKWorkoutActivityType) -> String {
-    switch t {
-    case .traditionalStrengthTraining, .functionalStrengthTraining, .coreTraining: return "strength"
-    default: return cardioTypes.contains(t) ? "cardio" : "other"
-    }
+    if strengthTypes.contains(t) { return "strength" }
+    return cardioTypes.contains(t) ? "cardio" : "other"
   }
 
   static func typeLabel(_ t: HKWorkoutActivityType) -> String {
@@ -179,23 +180,39 @@ final class CardioHealthBridge {
     case .stairClimbing, .stairs: return "Stair Climbing"
     case .walking: return "Walking"
     case .hiking: return "Hiking"
+    case .swimming: return "Swimming"
+    case .rowing: return "Rowing"
     case .mixedCardio: return "Mixed Cardio"
     case .highIntensityIntervalTraining: return "HIIT"
+    case .yoga: return "Yoga"
+    case .pilates: return "Pilates"
+    case .dance, .socialDance, .cardioDance: return "Dance"
+    case .crossTraining: return "Cross Training"
+    case .jumpRope: return "Jump Rope"
+    case .stepTraining: return "Step Training"
+    case .handCycling: return "Hand Cycling"
     default: return "Workout"
     }
   }
 
-  static let cardioTypes: Set<HKWorkoutActivityType> = [.running, .cycling, .elliptical, .stairClimbing, .stairs, .walking, .hiking, .mixedCardio, .highIntensityIntervalTraining]
+  static let cardioTypes: Set<HKWorkoutActivityType> = [
+    .running, .cycling, .elliptical, .stairClimbing, .stairs, .walking, .hiking, .mixedCardio, .highIntensityIntervalTraining,
+    .swimming, .rowing, .crossTraining, .jumpRope, .stepTraining, .handCycling,
+  ]
 
   static func typeName(_ t: HKWorkoutActivityType) -> String {
     switch t {
     case .running: return "running"
-    case .cycling: return "cycling"
+    case .cycling, .handCycling: return "cycling"
     case .elliptical: return "elliptical"
-    case .stairClimbing, .stairs: return "stairs"
+    case .stairClimbing, .stairs, .stepTraining: return "stairs"
     case .walking: return "walking"
     case .hiking: return "hiking"
-    case .traditionalStrengthTraining, .functionalStrengthTraining: return "strength"
+    case .swimming: return "swimming"
+    case .rowing: return "rowing"
+    case .highIntensityIntervalTraining, .crossTraining, .jumpRope: return "hiit"
+    case .mixedCardio: return "mixed"
+    case .traditionalStrengthTraining, .functionalStrengthTraining, .coreTraining: return "strength"
     default: return "other"
     }
   }

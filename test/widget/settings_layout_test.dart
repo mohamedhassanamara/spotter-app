@@ -10,7 +10,6 @@ import 'package:spotter/features/cardio/data/cardio_health_source.dart';
 import 'package:spotter/features/cardio/data/cardio_providers.dart';
 import 'package:spotter/features/settings/presentation/cardio_settings_card.dart';
 import 'package:spotter/features/settings/presentation/gym_equipment_card.dart';
-import 'package:spotter/features/settings/presentation/leg_days_card.dart';
 
 /// Every text in [finder] is wide enough to read: a status line squeezed into a near-zero-width column (one letter per line) is the failure.
 void _expectReadable(WidgetTester tester, {double minWidth = 100}) {
@@ -55,7 +54,7 @@ void main() {
           await tester.pump(const Duration(milliseconds: 300));
         }
 
-        for (final card in <(String, Widget)>[('Cardio', const CardioSettingsCard()), ('Leg days', const LegDaysCard()), ('Gym equipment', const GymEquipmentCard())]) {
+        for (final card in <(String, Widget)>[('Cardio', const CardioSettingsCard()), ('Gym equipment', const GymEquipmentCard())]) {
           testWidgets('${card.$1} card: no overflow, readable text', (tester) async {
             await pump(tester, card.$2);
             expect(tester.takeException(), isNull);

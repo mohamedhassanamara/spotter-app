@@ -3,31 +3,34 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/ui/ui.dart';
 import '../../../core/widgets/common.dart';
-import '../data/cardio_history_providers.dart';
 import '../data/cardio_providers.dart';
-import '../data/cardio_session_repository.dart';
-import '../data/cardio_zones.dart';
+import '../data/imported_providers.dart';
+import '../data/imported_session_repository.dart';
 import '../domain/max_hr.dart';
-import '../domain/session_text.dart';
-import 'after/complete_widgets.dart';
+import '../domain/session_analysis.dart';
+import 'after/emoji_rating.dart';
+import 'imported_widgets.dart';
 
-/// The heart-rate samples of a finished session (re-read from Health).
-final cardioSessionSamplesProvider = FutureProvider.autoDispose.family<List<HrSample>, int>((ref, id) async {
-  final rec = await ref.watch(cardioSessionRepositoryProvider).byId(id);
+/// The heart-rate samples of an imported session (re-read from Health).
+final importedSessionSamplesProvider = FutureProvider.autoDispose.family<List<HrSample>, int>((ref, id) async {
+  final rec = await ref.watch(importedSessionRepositoryProvider).byId(id);
   if (rec == null) return const [];
-  return ref.watch(cardioHealthSourceProvider).heartRateSamples(rec.row.startedAt, rec.row.endedAt ?? rec.row.startedAt);
+  final source = ref.watch(cardioHealthSourceProvider);
+  final full = (await source.workouts(rec.start.subtract(const Duration(minutes: 1)), rec.end.add(const Duration(minutes: 1)), withHr: true)).where((w) => w.id == rec.row.healthWorkoutId).firstOrNull;
+  return combineHeartRate([full?.hr ?? const <HrSample>[], await source.heartRateSamples(rec.start, rec.end)]);
 });
 
-/// A finished session: how it felt (the emoji), the numbers, the heart-rate graph. No animation: it is a reference page.
+/// An imported session: the heart-rate graph with its zone bands, the zone breakdown, the score and a short message. A reference page: it does
+/// not animate.
 class CardioDetailsScreen extends ConsumerWidget {
   const CardioDetailsScreen({super.key, required this.id});
   final int id;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final rows = ref.watch(finishedCardioRecordsProvider).value;
-    final rec = rows?.where((r) => r.row.id == id).firstOrNull;
+    final rec = ref.watch(importedSessionsProvider).value?.where((r) => r.id == id).firstOrNull;
     return Scaffold(
       appBar: AppBar(title: const Text('Session')),
       body: rec == null ? const Center(child: CircularProgressIndicator()) : _Body(rec: rec),
@@ -37,57 +40,78 @@ class CardioDetailsScreen extends ConsumerWidget {
 
 class _Body extends ConsumerWidget {
   const _Body({required this.rec});
-  final CardioRecord rec;
+  final ImportedRecord rec;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final row = rec.row;
-    final samples = ref.watch(cardioSessionSamplesProvider(row.id)).value ?? const <HrSample>[];
+    final samples = ref.watch(importedSessionSamplesProvider(rec.id)).value ?? const <HrSample>[];
     final snap = ref.watch(cardioSnapshotProvider).value;
-    final zones = snap == null ? null : zonesFor(snap, ref.watch(currentCardioSettingsProvider), rec.modality);
-    final z = mainZone(rec.planned);
-    final secs = (row.endedAt ?? row.startedAt).difference(row.startedAt).inSeconds;
+    final zones = snap?.zones();
+    final verdict = ref.watch(sessionVerdictProvider(rec.id)).value;
+    final a = rec.analysis;
     String n(double? v, [int d = 0]) => v == null ? '–' : v.toStringAsFixed(d);
     return ListView(padding: const EdgeInsets.all(16), children: [
-      Text(sessionTitle(rec.planned), key: const ValueKey('details-title'), style: AppType.titleL),
-      Text('${DateFormat('EEEE d MMMM, HH:mm').format(row.startedAt)} · ${rec.modality.label}', style: const TextStyle(color: AppColors.textSecondary)),
+      Text(rec.title, key: const ValueKey('details-title'), style: AppType.titleL),
+      Text(DateFormat('EEEE d MMMM, HH:mm').format(rec.start), style: const TextStyle(color: AppColors.textSecondary)),
       const SizedBox(height: 12),
-      GameCard(
-        child: Row(children: [
-          Text(rec.rating?.emoji ?? '–', key: const ValueKey('details-emoji'), style: const TextStyle(fontSize: 40)),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('How it felt', style: TextStyle(color: AppColors.textSecondary, fontSize: 12)),
-              Text(rec.rating?.label ?? 'Not rated', key: const ValueKey('details-rating'), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18)),
-            ]),
-          ),
-        ]),
-      ),
+      if (verdict != null)
+        GameCard(
+          key: const ValueKey('details-score'),
+          child: Row(children: [
+            ScoreOrb(label: verdict.score.label, size: 56),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(verdict.score.label.label, key: const ValueKey('details-label'), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 20)),
+                Text('Score ${verdict.score.score} / 100${verdict.score.estimated ? ' (estimated, no heart rate)' : ''}', key: const ValueKey('details-score-value'), style: const TextStyle(color: AppColors.textSecondary)),
+                if (verdict.bests.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Wrap(spacing: 6, runSpacing: 4, children: [
+                      for (final b in verdict.bests) Chip(key: ValueKey('pb-${b.name}'), avatar: const Icon(Icons.emoji_events_rounded, size: 16, color: AppColors.warning), label: Text('PB · ${b.label}', style: const TextStyle(fontSize: 12)), visualDensity: VisualDensity.compact),
+                    ]),
+                  ),
+              ]),
+            ),
+          ]),
+        ),
+      if (verdict?.feedback != null) ...[
+        const SizedBox(height: 10),
+        GameCard(key: const ValueKey('details-feedback'), child: Text(verdict!.feedback!, style: const TextStyle(fontSize: 15, height: 1.35))),
+      ],
       const SizedBox(height: 10),
       GameCard(
         child: Wrap(spacing: 24, runSpacing: 12, children: [
-          _Stat('Time', '${secs ~/ 60} min'),
-          _Stat('Done', '${n(row.completionPct)}%'),
-          _Stat('In range', row.timeInZonePct == null ? '–' : '${n(row.timeInZonePct)}%'),
+          _Stat('Time', durationText(row.durationSec)),
           _Stat('Average', row.avgHr == null ? '–' : '${n(row.avgHr)} bpm'),
           _Stat('Highest', row.maxHr == null ? '–' : '${n(row.maxHr)} bpm'),
-          if (row.hrDriftPct != null) _Stat('Heart-rate drift', '${n(row.hrDriftPct, 1)}%'),
+          if (a.mainZone != null) _Stat('Main zone', 'Z${a.mainZone} · ${n(a.mainZonePct)}%'),
+          if (row.kcal != null) _Stat('Calories', '${n(row.kcal)} kcal'),
+          if (row.load != null) _Stat('Load', n(row.load)),
+          if (row.hrDriftPct != null) _Stat('Heart-rate drift', '${n(row.hrDriftPct!.abs() < 0.05 ? 0 : row.hrDriftPct, 1)}%'),
           if (row.hrRecovery1m != null) _Stat('1-min recovery', '${n(row.hrRecovery1m)} bpm'),
+          if ((row.distanceM ?? 0) > 0) _Stat('Distance', '${(row.distanceM! / 1000).toStringAsFixed(2)} km'),
           _Stat('XP', '+${row.xpEarned}'),
         ]),
       ),
-      const SizedBox(height: 10),
+      const SectionHeader('Heart rate'),
       GameCard(
         child: SizedBox(
-          height: 130,
+          height: 150,
           child: samples.isEmpty || zones == null
               ? const Center(child: Text('No heart rate was recorded.', style: TextStyle(color: AppColors.textSecondary)))
-              : CustomPaint(size: const Size(double.infinity, 130), painter: HrGraphPainter(samples: samples, start: row.startedAt, end: row.endedAt ?? row.startedAt, zoneLow: zones.zone(z).low, zoneHigh: zones.zone(z).high, t: 1)),
+              : CustomPaint(key: const ValueKey('details-graph'), size: const Size(double.infinity, 150), painter: ZoneHrGraphPainter(samples: samples, start: rec.start, end: rec.end, zones: zones)),
         ),
       ),
-      const SizedBox(height: 10),
-      Text(rec.planned.why, style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+      if (a.hasHeartRate) ...[
+        const SectionHeader('Time in zone'),
+        GameCard(key: const ValueKey('details-zones'), child: ZoneBreakdown(zoneSeconds: a.zoneSeconds)),
+      ],
+      const SectionHeader('How did it feel?'),
+      GameCard(
+        child: EmojiRating(selected: rec.rating, onSelect: (r) => ref.read(importedSessionRepositoryProvider).setRating(rec.id, r)),
+      ),
     ]);
   }
 }

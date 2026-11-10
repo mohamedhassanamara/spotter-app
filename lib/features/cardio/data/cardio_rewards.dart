@@ -1,17 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app_providers.dart';
-import '../../../core/domain/dates.dart';
 import '../../gamification/domain/achievements.dart';
-import '../../gamification/domain/streaks.dart';
 import '../../gamification/data/gamification_repository.dart';
 import '../domain/cardio_rewards.dart';
 import '../domain/engine_rank.dart';
 import 'cardio_engine_providers.dart';
-import 'cardio_history_providers.dart';
-import 'cardio_plan_repository.dart';
 import 'cardio_providers.dart';
-import 'cardio_session_repository.dart';
+import 'imported_providers.dart';
+import 'imported_session_repository.dart';
 
 /// Strength Platinum or above and Engine Blaze or above.
 final hybridAthleteProvider = Provider.autoDispose<bool>((ref) {
@@ -22,42 +19,24 @@ final hybridAthleteProvider = Provider.autoDispose<bool>((ref) {
 
 /// The cardio side of the lifetime achievement stats.
 class CardioAchievementStats {
-  const CardioAchievementStats({this.runMinutes = 0, this.bestKm = 0, this.zone2Hours = 0, this.vo2Gain = 0, this.phases = 0, this.goals = 0});
-  final double runMinutes, bestKm, zone2Hours, vo2Gain;
-  final int phases, goals;
+  const CardioAchievementStats({this.zone2Hours = 0, this.vo2Gain = 0, this.importedSessions = 0});
+  final double zone2Hours, vo2Gain;
+  final int importedSessions;
 }
 
 final cardioAchievementStatsProvider = FutureProvider<CardioAchievementStats>((ref) async {
-  final rows = ref.watch(finishedCardioRecordsProvider).value ?? const <CardioRecord>[];
+  final rows = ref.watch(importedSessionsProvider).value ?? const <ImportedRecord>[];
   final now = ref.watch(clockProvider)();
-  var run = 0.0, km = 0.0, z2 = 0.0;
-  var goals = 0;
-  for (final r in rows) {
-    final c = r.row.completionPct ?? 100;
-    run = run > longestContinuousRunMinutes(r.planned, c) ? run : longestContinuousRunMinutes(r.planned, c);
-    final d = (r.row.distanceM ?? 0) / 1000;
-    if (d > km) km = d;
-    if (r.row.isGoalEvent) {
-      goals++;
-      final g = goalEventKm(r.planned.title);
-      if (g != null && g > km && c >= 90) km = g;
-    }
-    final actual = r.zoneSeconds;
-    z2 += (actual.isNotEmpty ? (actual[2] ?? 0) : (r.planned.zoneMinutes[2] ?? 0) * 60 * c / 100) / 3600;
-  }
-  final plan = ref.watch(cardioPlanProvider);
-  // Only for people using the cardio coach: lifting-only users never wait on a Health read here (the rank migration awaits these stats).
+  final z2 = rows.fold<double>(0, (a, r) => a + (r.zoneSeconds[2] ?? 0)) / 3600;
+  // Only for people who import: lifting-only users never wait on a Health read here (the rank migration awaits these stats).
   var gain = 0.0;
-  if (plan != null || rows.isNotEmpty) {
+  if (rows.isNotEmpty) {
     try {
       final samples = await ref.watch(cardioHealthSourceProvider).vo2Max(now.subtract(const Duration(days: 730)), now).timeout(const Duration(seconds: 3), onTimeout: () => const []);
       if (samples.length >= 2) gain = samples.last.value - samples.first.value;
     } catch (_) {}
   }
-  final phases = plan == null
-      ? 0
-      : phasesCompleted(phases: plan.phases, plan: plan, doneKeys: ref.watch(completedKeysProvider).keys.toSet(), today: dateOnly(now));
-  return CardioAchievementStats(runMinutes: run, bestKm: km, zone2Hours: z2, vo2Gain: gain < 0 ? 0 : gain, phases: phases, goals: goals);
+  return CardioAchievementStats(zone2Hours: z2, vo2Gain: gain < 0 ? 0 : gain, importedSessions: rows.length);
 });
 
 class RewardsOutcome {
@@ -73,28 +52,37 @@ class RewardsOutcome {
   final (EngineRank, EngineRank)? rankUp;
 }
 
-/// After a cardio session: XP, new achievements, and the Engine rank-up moment. Safe to call twice (a session is rewarded once).
+/// After an import: XP, new achievements, and the Engine rank-up moment. Safe to call twice (a session is rewarded once).
 class CardioRewards {
   CardioRewards(this._ref);
   final Ref _ref;
 
   Future<RewardsOutcome> process(int id) async {
-    final repo = _ref.read(cardioSessionRepositoryProvider);
+    final repo = _ref.read(importedSessionRepositoryProvider);
     final rec = await repo.byId(id);
-    if (rec == null || !rec.finished || rec.row.xpEarned > 0) return RewardsOutcome(xp: rec?.row.xpEarned ?? 0);
-    final c = (rec.row.completionPct ?? 100) / 100;
-    final zones = rec.zoneSeconds.isNotEmpty ? {for (final e in rec.zoneSeconds.entries) e.key: e.value / 60} : {for (final e in rec.planned.zoneMinutes.entries) e.key: e.value * c};
-    final xp = cardioXp(zones, goalEvent: rec.row.isGoalEvent && c >= 0.9);
+    if (rec == null || rec.row.xpEarned > 0) return RewardsOutcome(xp: rec?.row.xpEarned ?? 0);
+    final zones = rec.zoneSeconds.isNotEmpty ? {for (final e in rec.zoneSeconds.entries) e.key: e.value / 60} : assumedZoneMinutes(rec.row.durationSec);
+    final xp = cardioXp(zones);
     final now = _ref.read(clockProvider)();
     final gami = _ref.read(gamificationRepositoryProvider);
     if (xp > 0) await gami.addXp(at: now, amount: xp, reason: 'cardio');
-    await _ref.read(cardioSessionRepositoryProvider).setXp(id, xp);
+    await repo.setXp(id, xp);
 
     // Achievements (cardio stats join the lifting ones).
     final defs = await GamificationRepository.loadAchievementDefs();
-    final stats = await _ref.read(achievementStatsProvider.future);
+    // Refresh (the imported-session stream just changed under it) and never wait forever: a missed achievement is unlocked by the next one.
+    // The listener keeps its autoDispose inputs alive while we wait, and a timeout keeps a stuck chain from blocking the import.
+    final keep = _ref.listen(achievementStatsProvider, (_, _) {});
+    AchievementStats? stats;
+    try {
+      stats = await _ref.refresh(achievementStatsProvider.future).timeout(const Duration(seconds: 8));
+    } catch (_) {
+      stats = null;
+    } finally {
+      keep.close();
+    }
     final unlocked = await gami.unlockedKeys();
-    final fresh = const AchievementEvaluator().newlyUnlocked(defs, stats, unlocked);
+    final fresh = stats == null ? <AchievementDef>[] : const AchievementEvaluator().newlyUnlocked(defs, stats, unlocked);
     if (fresh.isNotEmpty) await gami.unlock(fresh.map((d) => d.key), now);
 
     // The Engine: a new tier or level is a moment; a drop is quiet.
@@ -124,11 +112,3 @@ class CardioRewards {
 }
 
 final cardioRewardsProvider = Provider((ref) => CardioRewards(ref));
-
-/// The day streak before and after one cardio session: a session that falls on a new day grows it.
-({int before, int after}) cardioStreakChange({required Iterable<DateTime> otherStarts, required DateTime sessionStart, required DateTime now, StreakOffset? offset}) {
-  const calc = DayStreakCalculator();
-  final before = calc.compute(workoutStarts: otherStarts, now: now, offset: offset).days;
-  final after = calc.compute(workoutStarts: [...otherStarts, sessionStart], now: now, offset: offset).days;
-  return (before: before, after: after);
-}

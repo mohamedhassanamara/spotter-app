@@ -30,7 +30,6 @@ struct WorkoutLiveActivity: Widget {
                 DynamicIslandExpandedRegion(.bottom) {
                     VStack(alignment: .leading, spacing: 6) {
                         if !s.warmups.isEmpty && s.warmups.contains(where: { !$0.done }) && s.phase != "done" { WarmupChips(state: s) }
-                        if s.phase == "cardio" { ActivityHRChip(state: s) }
                         Text(s.nextTarget).font(.system(size: 14, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.8)
                     }
                 }

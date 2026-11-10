@@ -1,12 +1,14 @@
-# Progress: adaptive cardio coach + Engine rank
+# Progress: cardio analysis, Engine rank and Health imports
 
-Active codebase: **Flutter** (`lib/`). Design decisions, formulas and sources: `docs/DECISIONS.md` ("Cardio coach", "Cardio round 2", Phases 3–6). Plans, tables and screenshots: `docs/cardio/`, `docs/screenshots/cardio/`.
+Active codebase: **Flutter** (`lib/`). Design decisions, formulas and sources: `docs/DECISIONS.md` ("Cardio: analysis, rank and imports").
 
-- [x] Phase 1: Health reads (native bridge), max HR, Karvonen zones, VO2 norms, starting level
-- [x] Phase 2: questionnaire, run-walk ladder, plan generator, feasibility, plan view
-- [x] Round 2 A–D: load allowance rule, fast ladder + length range, goal event, run-walk in health plans, stamina + explosiveness goals, Cardio tab + navigation, plain-language pass
-- [x] Phase 3: leg days, prediction, scheduler, readiness / leg-fatigue adjustments, cardio fatigue in recovery
-- [x] Phase 4: machine picker + conversion, level learning, phone session, Live Activity (WorkoutKit/Watch app removed later: the phone guides, heart rate from Health)
-- [x] Phase 5: results, rating, adaptation, weekly re-plan, message library, goal-event celebration
-- [x] Phase 6: XP, streak, Engine rank (orb, screen, chart, rank-up), achievements, Hybrid Athlete, export
-- Phase 7 (AI coach notes): dropped by decision. No LLM or API calls anywhere.
+The adaptive cardio plan (questionnaire, generator, weeks, intensity options, machine picker, Watch/WorkoutKit scheduling, level learning, re-plans, cardio Live Activity) was removed on branch `app-without-cardio-feat`. The complete feature is preserved, untouched, on branch `app-with-cardio-feat`.
+
+- [x] Health reads (native bridge), max HR, Karvonen zones (time in zone only), VO2 norms, VO2 max fix + diagnostics
+- [x] Fitness snapshot: VO2 max, resting HR, HRV, HR recovery with ratings, Zone 2 hours this month
+- [x] Engine rank (VO2 max only): orb, history chart, ladder, peak, quiet drops, rank-up moment, Hybrid Athlete
+- [x] Import from Health: last 30 days, any type but strength, idempotent by HKWorkout UUID, Ignore / Restore, gentle suggestion card
+- [x] Session analysis (zones, drift, recovery, load), score and label, personal bests, feedback from the bundled library, details page
+- [x] Streak: each calendar day once, one shared source; duplicate-XP guard; launch recompute; duplicate audit (Settings)
+- [x] Migration v14 with automatic JSON backup
+- Dropped by decision: AI coach notes. No LLM or API calls anywhere.
