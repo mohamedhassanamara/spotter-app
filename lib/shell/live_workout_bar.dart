@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -47,7 +46,7 @@ class _Bar extends StatelessWidget {
     final t = context.tokens;
     return Pressable(
       onTap: () {
-        HapticFeedback.lightImpact();
+        Haptics.tap();
         onTap();
       },
       semanticLabel: 'Return to workout: $title',

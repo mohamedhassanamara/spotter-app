@@ -1,8 +1,8 @@
 import 'dart:async';
+import '../../../core/haptics.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../../../core/motion.dart';
 import '../../../core/theme/app_theme.dart';
@@ -39,7 +39,7 @@ class _FireStreakState extends State<FireStreak> with TickerProviderStateMixin {
     _show.addListener(() {
       if (!_ticked && _show.value >= 0.5) {
         _ticked = true;
-        HapticFeedback.heavyImpact();
+        Haptics.milestone();
       }
     });
     if (widget.startDelay == Duration.zero) {

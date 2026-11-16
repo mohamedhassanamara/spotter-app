@@ -4,10 +4,13 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../motion.dart';
-import 'package:flutter/services.dart';
 
+import '../haptics.dart';
 import '../../features/ranks/domain/ranks.dart' show Tier;
 import '../theme/app_theme.dart';
+import '../ui/delight.dart';
+import '../ui/entrance.dart';
+import '../ui/pressable.dart';
 import '../ui/progress.dart';
 import '../ui/skeleton.dart';
 import '../ui/surfaces.dart';
@@ -97,12 +100,16 @@ class ProgressRing extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // The arc grows from 0 when it first appears and between values afterwards.
     return SizedBox(
       width: size,
       height: size,
-      child: CustomPaint(
-        painter: _RingPainter(value.clamp(0.0, 1.0), color, stroke),
-        child: Center(child: child),
+      child: AnimatedFill(
+        value: value,
+        builder: (_, v) => CustomPaint(
+          painter: _RingPainter(v, color, stroke),
+          child: Center(child: child),
+        ),
       ),
     );
   }
@@ -282,7 +289,7 @@ class CountUp extends StatelessWidget {
   }
 }
 
-/// 56 px primary action.
+/// The large primary action (58 pt): mint, dark text, presses down and springs back, light haptic. Disabled it is dimmed.
 class BigButton extends StatelessWidget {
   const BigButton({super.key, required this.label, this.icon, this.onPressed, this.busy = false, this.color});
   final String label;
@@ -294,19 +301,26 @@ class BigButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = color ?? AppColors.primary;
-    return SizedBox(
-      height: 60,
-      child: DecoratedBox(
-        decoration: BoxDecoration(borderRadius: BorderRadius.circular(Radii.control)),
-        child: FilledButton(
-          onPressed: busy ? null : onPressed,
-          style: FilledButton.styleFrom(backgroundColor: c, minimumSize: const Size.fromHeight(60)),
-          child: busy
-              ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: AppColors.onPrimary))
-              : Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                  if (icon != null) ...[Icon(icon, size: 24), const SizedBox(width: 8)],
-                  Flexible(child: Text(label, overflow: TextOverflow.ellipsis)),
-                ]),
+    final enabled = onPressed != null && !busy;
+    return Opacity(
+      opacity: onPressed == null ? 0.4 : 1,
+      child: Pressable(
+        onTap: enabled ? onPressed : null,
+        haptic: true,
+        semanticLabel: label,
+        child: ExcludeSemantics(
+          child: Container(
+            height: 58,
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            alignment: Alignment.center,
+            decoration: BoxDecoration(color: c, borderRadius: BorderRadius.circular(Radii.button)),
+            child: busy
+                ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: AppColors.onPrimary))
+                : Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
+                    if (icon != null) ...[Icon(icon, size: 24, color: AppColors.onPrimary), const SizedBox(width: 8)],
+                    Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppType.title.copyWith(color: AppColors.onPrimary))),
+                  ]),
+          ),
         ),
       ),
     );
@@ -332,7 +346,7 @@ class _StepperBoxState extends State<StepperBox> {
 
   void _start(VoidCallback f) {
     f();
-    HapticFeedback.selectionClick();
+    Haptics.select();
     _repeat?.cancel();
     _repeat = Timer.periodic(const Duration(milliseconds: 110), (_) => f());
   }
@@ -352,7 +366,7 @@ class _StepperBoxState extends State<StepperBox> {
     final size = widget.dense ? 44.0 : 52.0;
     return GestureDetector(
       onTap: () {
-        HapticFeedback.selectionClick();
+        Haptics.select();
         f();
       },
       onLongPressStart: (_) => _start(f),
@@ -444,13 +458,16 @@ class _GuardrailBannerState extends State<GuardrailBanner> {
             Icon(icon, color: color, size: 20),
             const SizedBox(width: 8),
             Expanded(child: Text(widget.title, style: AppType.bodyS.copyWith(fontWeight: FontWeight.w700, color: AppColors.textPrimary))),
-            if (widget.details != null)
-              Icon(_open ? Icons.expand_less_rounded : Icons.expand_more_rounded, color: AppColors.textSecondary, size: 20),
+            if (widget.details != null) TurnChevron(open: _open, color: AppColors.textSecondary, size: 20),
           ]),
-          if (_open && widget.details != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 6, left: 28),
-              child: Text(widget.details!, style: AppType.bodyS.copyWith(color: AppColors.textSecondary)),
+          if (widget.details != null)
+            SExpand(
+              open: _open,
+              alignment: Alignment.topLeft,
+              child: Padding(
+                padding: const EdgeInsets.only(top: 6, left: 28),
+                child: Text(widget.details!, style: AppType.bodyS.copyWith(color: AppColors.textSecondary)),
+              ),
             ),
         ]),
       ),

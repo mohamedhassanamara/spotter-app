@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import '../../../../core/haptics.dart';
 
 import '../../../../core/motion.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -31,7 +31,7 @@ class _EmojiRatingState extends State<EmojiRating> with SingleTickerProviderStat
   }
 
   void _tap(SessionRating r) {
-    HapticFeedback.mediumImpact();
+    Haptics.success();
     if (!reduceMotion(context)) _bounce.forward(from: 0);
     widget.onSelect(r);
   }

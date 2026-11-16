@@ -1,7 +1,7 @@
 import 'dart:math' as math;
+import '../../../core/haptics.dart';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/common.dart';
@@ -91,9 +91,9 @@ class _RankSequenceScreenState extends State<RankSequenceScreen> with SingleTick
       if (_c.value >= _end(i) - 0.002 && _buzzedRows.add(i)) {
         final labelChanged = ch.fromScore == null || ch.fromScore!.label != ch.toScore.label;
         if (labelChanged) {
-          HapticFeedback.heavyImpact();
+          Haptics.milestone();
         } else {
-          HapticFeedback.selectionClick();
+          Haptics.select();
         }
       }
     }

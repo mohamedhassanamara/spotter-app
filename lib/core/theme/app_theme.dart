@@ -16,6 +16,9 @@ abstract final class AppColors {
   static const surfaceTop = Color(0xFF2A2D35); // tracks, wells
   static const outline = Color(0xFF262930); // hairlines
   static const outlineBright = Color(0xFF363A44);
+
+  /// The wash over a row while it is pressed.
+  static const pressHighlight = Color(0x12FFFFFF);
   static const primary = Color(0xFF7EF29A); // mint
   static const onPrimary = Color(0xFF0E0F12); // dark text on mint and on tier cards
   /// The old blue is gone: what used it is mint now.
@@ -140,7 +143,8 @@ ThemeData buildAppTheme() {
   return base.copyWith(
     scaffoldBackgroundColor: AppColors.background,
     splashFactory: NoSplash.splashFactory, // flat: press feedback is a scale, not a ripple
-    highlightColor: Colors.transparent,
+    // A raw InkWell or ListTile lights up a little while pressed (no ripple): nothing tappable is ever dead under the finger.
+    highlightColor: AppColors.pressHighlight,
     extensions: const [SpotterTokens.mintDark],
     textTheme: text.copyWith(
       displayLarge: disp(text.displayLarge, 44, FontWeight.w700),
@@ -163,7 +167,9 @@ ThemeData buildAppTheme() {
       backgroundColor: AppColors.background,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
-      scrolledUnderElevation: 0,
+      // Depth: once content scrolls under the bar, the bar casts a soft shadow on it (same color, no tint).
+      scrolledUnderElevation: 8,
+      shadowColor: Color(0xCC000000),
       centerTitle: false,
       titleTextStyle: TextStyle(fontFamily: AppType.display, fontSize: 22, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
     ),

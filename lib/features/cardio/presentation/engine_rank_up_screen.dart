@@ -1,7 +1,7 @@
 import 'dart:math' as math;
+import '../../../core/haptics.dart';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -69,7 +69,7 @@ class _EngineRankUpScreenState extends ConsumerState<EngineRankUpScreen> with Si
             final v = _c.value;
             if (!_haptic && v >= 0.42 && !still) {
               _haptic = true;
-              HapticFeedback.heavyImpact();
+              Haptics.milestone();
             }
             Widget orb;
             if (v < 0.30) {

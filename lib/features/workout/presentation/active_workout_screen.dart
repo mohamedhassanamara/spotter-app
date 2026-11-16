@@ -2,7 +2,6 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import '../../../core/ui/ui.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -552,7 +551,7 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
       reason = await _askReason(s);
       if (reason == null) return;
     }
-    HapticFeedback.lightImpact();
+    Haptics.tap();
     await repo.completeSet(
       s,
       weight: s.weight,
@@ -595,7 +594,7 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
     );
     if (message == null) return;
     ref.read(praiseProvider.notifier).record(session.session.id, ex.row.id);
-    HapticFeedback.mediumImpact();
+    Haptics.success();
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(

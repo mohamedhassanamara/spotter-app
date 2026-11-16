@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import '../../../core/haptics.dart';
 
 import '../../../core/domain/dates.dart';
 import '../../../core/motion.dart';
@@ -44,7 +44,7 @@ class _StreakWeekState extends State<StreakWeek> {
   void _onTick() {
     if (!_landed && widget.stamp.value >= StreakWeek.landsAt) {
       _landed = true;
-      HapticFeedback.mediumImpact();
+      Haptics.success();
     }
   }
 

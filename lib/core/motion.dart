@@ -2,11 +2,17 @@ import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
 
-/// The motion tokens: every duration, curve and spring of the app. Nothing runs longer than [slow] except celebration screens.
+/// The motion tokens: every duration, curve and spring of the app. Nothing runs longer than [slow] except celebrations
+/// ([emphasized] inside a screen; the full-screen rank-up and streak shows have their own timelines). The rules are in
+/// docs/experience/REPORT.md ("The motion language").
 abstract final class Motion {
+  /// A finger going down: the press must show even on the quickest tap.
+  static const press = Duration(milliseconds: 90);
   static const fast = Duration(milliseconds: 150); // press feedback, small state changes
   static const medium = Duration(milliseconds: 250); // transitions, entrances, tab switches
   static const slow = Duration(milliseconds: 400); // sheets, container transforms, fills
+  /// A celebration inside a screen (a set ticked, a burst, a shine sweeping over a card): the only thing longer than [slow].
+  static const emphasized = Duration(milliseconds: 600);
   /// Old name of [medium].
   static const base = medium;
 
@@ -110,10 +116,17 @@ class _FadeBranchesState extends State<FadeBranches> with SingleTickerProviderSt
   late final AnimationController _c = AnimationController(vsync: this, duration: Motion.medium, value: 1);
   int? _previous;
 
+  /// +1 when the new tab is to the right of the old one, -1 to the left: the new tab drifts in from that side.
+  int _direction = 1;
+
+  /// How far the incoming tab travels (logical pixels).
+  static const double _shift = 14;
+
   @override
   void didUpdateWidget(FadeBranches old) {
     super.didUpdateWidget(old);
     if (old.currentIndex != widget.currentIndex) {
+      _direction = widget.currentIndex > old.currentIndex ? 1 : -1;
       if (reduceMotion(context)) {
         _previous = null;
       } else {
@@ -146,9 +159,14 @@ class _FadeBranchesState extends State<FadeBranches> with SingleTickerProviderSt
               // The same widget chain for every tab, so a tab keeps its state when it is hidden.
               child: FadeTransition(
                 opacity: i == widget.currentIndex ? incoming : (i == _previous ? ReverseAnimation(outgoing) : const AlwaysStoppedAnimation<double>(1)),
-                child: ScaleTransition(
-                  scale: i == widget.currentIndex ? Tween<double>(begin: 0.97, end: 1).animate(incoming) : const AlwaysStoppedAnimation<double>(1),
-                  child: widget.children[i],
+                // The same chain for every tab (a tab must keep its state): only the animation differs.
+                child: SlideTransition(
+                  position: i == widget.currentIndex ? _DriftTween(_direction * _shift).animate(incoming) : const AlwaysStoppedAnimation<Offset>(Offset.zero),
+                  transformHitTests: false,
+                  child: ScaleTransition(
+                    scale: i == widget.currentIndex ? Tween<double>(begin: 0.985, end: 1).animate(incoming) : const AlwaysStoppedAnimation<double>(1),
+                    child: widget.children[i],
+                  ),
                 ),
               ),
             ),
@@ -156,4 +174,13 @@ class _FadeBranchesState extends State<FadeBranches> with SingleTickerProviderSt
       ],
     );
   }
+}
+
+/// A few pixels of horizontal travel as a fraction of the screen width (what [SlideTransition] wants), ending at rest.
+class _DriftTween extends Animatable<Offset> {
+  const _DriftTween(this.pixels);
+  final double pixels;
+
+  @override
+  Offset transform(double t) => Offset(pixels / 390 * (1 - t), 0);
 }

@@ -1,7 +1,7 @@
 import 'dart:math' as math;
+import '../../../core/haptics.dart';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../workout/data/finish_service.dart';
@@ -50,7 +50,7 @@ class _RankUpScreenState extends State<RankUpScreen> with SingleTickerProviderSt
     _c.addListener(() {
       if (!_buzzed && _c.value >= 0.27) {
         _buzzed = true;
-        HapticFeedback.heavyImpact();
+        Haptics.milestone();
       }
     });
     if (widget.loop) {

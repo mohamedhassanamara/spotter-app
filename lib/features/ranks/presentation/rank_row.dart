@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../../core/haptics.dart';
 import '../../../core/ui/overlays.dart';
-import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app_providers.dart';
@@ -114,7 +114,7 @@ class _RankRowState extends ConsumerState<RankRow> with SingleTickerProviderStat
       _to = live;
       _labelChanged = shown.label != live.label;
       _c.forward(from: 0);
-      _labelChanged ? HapticFeedback.heavyImpact() : HapticFeedback.selectionClick();
+      _labelChanged ? Haptics.milestone() : Haptics.select();
     } else {
       // A set was un-ticked: back down without ceremony.
       _from = null;

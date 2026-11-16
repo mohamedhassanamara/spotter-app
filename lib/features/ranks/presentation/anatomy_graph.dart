@@ -1,7 +1,7 @@
 import 'dart:math' as math;
+import '../../../core/haptics.dart';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/domain/muscles.dart';
@@ -148,7 +148,7 @@ class _ViewCanvas extends StatelessWidget {
               onTapUp: (d) {
                 final g = painter.muscleAt(d.localPosition, c.biggest);
                 if (g != null) {
-                  HapticFeedback.selectionClick();
+                  Haptics.select();
                   onTap(g);
                 }
               },

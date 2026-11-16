@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import '../../../core/haptics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -242,9 +242,9 @@ class _PrSectionState extends State<_PrSection> {
     // Two heavy taps when the PRs appear.
     Future<void>.delayed(const Duration(milliseconds: 450), () async {
       if (!mounted) return;
-      await HapticFeedback.heavyImpact();
+      Haptics.milestone();
       await Future<void>.delayed(const Duration(milliseconds: 120));
-      if (mounted) await HapticFeedback.heavyImpact();
+      if (mounted) Haptics.milestone();
     });
   }
 

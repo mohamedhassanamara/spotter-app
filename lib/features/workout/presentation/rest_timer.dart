@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import '../../../core/ui/ui.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app_providers.dart';
@@ -154,7 +153,7 @@ class _WorkoutClockState extends ConsumerState<WorkoutClock> {
     if (remaining != null && remaining.inMilliseconds <= 0) {
       if (!_buzzed) {
         _buzzed = true;
-        HapticFeedback.heavyImpact();
+        Haptics.milestone();
         WidgetsBinding.instance.addPostFrameCallback((_) => ref.read(restTimerProvider).stop());
       }
     }

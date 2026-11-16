@@ -7,8 +7,12 @@ export 'game_ui.dart';
 import '../../features/ranks/domain/ranks.dart';
 import '../../features/ranks/presentation/rank_badge.dart';
 import '../../features/readiness/domain/readiness.dart';
+import '../motion.dart';
 import '../theme/app_theme.dart';
+import '../ui/delight.dart';
+import '../ui/overlays.dart' show showAppDialog;
 import '../ui/progress.dart';
+import '../ui/surfaces.dart' show IconChip;
 import 'game_ui.dart';
 
 /// Renders an [AsyncValue] with consistent loading and error states.
@@ -21,15 +25,30 @@ class AsyncBody<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return value.when(
-      data: builder,
-      loading: () => loading ?? const SkeletonList(),
+    final Widget body = value.when(
+      data: (d) => KeyedSubtree(key: const ValueKey('async-data'), child: builder(d)),
+      loading: () => KeyedSubtree(key: const ValueKey('async-loading'), child: loading ?? const SkeletonList()),
       error: (e, st) => Center(
+        key: const ValueKey('async-error'),
         child: Padding(
           padding: const EdgeInsets.all(24),
-          child: Text('Something went wrong:\n$e', textAlign: TextAlign.center, style: const TextStyle(color: AppColors.danger)),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            const IconChip(icon: Icons.error_outline_rounded, color: AppColors.danger, size: 56),
+            const SizedBox(height: 14),
+            Text('Something went wrong', textAlign: TextAlign.center, style: AppType.title),
+            const SizedBox(height: 6),
+            Text('$e', textAlign: TextAlign.center, style: AppType.bodyS.copyWith(color: AppColors.textSecondary)),
+          ]),
         ),
       ),
+    );
+    // The skeleton dissolves into the content: no pop when the data arrives.
+    return AnimatedSwitcher(
+      duration: motion(context, Motion.medium),
+      switchInCurve: Motion.enter,
+      switchOutCurve: Motion.exit,
+      layoutBuilder: (current, previous) => Stack(alignment: Alignment.topCenter, fit: StackFit.passthrough, children: [...previous, ?current]),
+      child: body,
     );
   }
 }
@@ -74,12 +93,18 @@ class EmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 56, color: AppColors.textSecondary),
-            const SizedBox(height: 16),
-            Text(title, style: Theme.of(context).textTheme.titleLarge, textAlign: TextAlign.center),
-            const SizedBox(height: 8),
-            Text(message, style: const TextStyle(color: AppColors.textSecondary), textAlign: TextAlign.center),
-            if (action != null) ...[const SizedBox(height: 20), action!],
+            // The icon pops in on a mint-tinted chip, then the words rise into place: an empty screen still greets you.
+            PopIn(child: IconChip(icon: icon, color: AppColors.primary, size: 76, iconSize: 34)),
+            const SizedBox(height: 18),
+            FadeUp(
+              delay: const Duration(milliseconds: 90),
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                Text(title, style: AppType.titleL.copyWith(fontSize: 21), textAlign: TextAlign.center),
+                const SizedBox(height: 8),
+                Text(message, style: AppType.body.copyWith(fontSize: 15, color: AppColors.textSecondary), textAlign: TextAlign.center),
+                if (action != null) ...[const SizedBox(height: 20), action!],
+              ]),
+            ),
           ],
         ),
       ),
@@ -240,7 +265,7 @@ class _RoundButton extends StatelessWidget {
 
 /// Prompts for a number with a numeric keyboard. Returns null if cancelled.
 Future<double?> promptNumber(BuildContext context, {required String title, double? initial, String? suffix, bool decimal = true, String? message}) =>
-    showDialog<double>(
+    showAppDialog<double>(
       context: context,
       builder: (_) => _PromptDialog(
         title: title,
@@ -254,7 +279,7 @@ Future<double?> promptNumber(BuildContext context, {required String title, doubl
     );
 
 Future<String?> promptText(BuildContext context, {required String title, String initial = '', String? hint, int maxLines = 1}) =>
-    showDialog<String>(
+    showAppDialog<String>(
       context: context,
       builder: (_) => _PromptDialog(
         title: title,
@@ -331,7 +356,7 @@ class _PromptDialogState<T> extends State<_PromptDialog<T>> {
 }
 
 Future<bool> confirm(BuildContext context, {required String title, required String message, String action = 'Confirm', bool destructive = false}) async {
-  final ok = await showDialog<bool>(
+  final ok = await showAppDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
       title: Text(title),
