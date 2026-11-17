@@ -98,6 +98,29 @@ void main() {
     await tester.runAsync(db.close);
   }
 
+  testWidgets('exercise stats: the e1RM chart, drawn, then with a point selected', (tester) async {
+    final db = await open(tester, const ProgressScreen(initialTab: 2));
+    // The lift with the most sessions in the seed.
+    final rows = await tester.runAsync(() => db.customSelect('SELECT exercise_id AS id, COUNT(DISTINCT session_id) AS n FROM session_exercises GROUP BY exercise_id ORDER BY n DESC LIMIT 1').get());
+    final id = rows!.first.read<String>('id');
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        databaseProvider.overrideWithValue(db),
+        notificationServiceProvider.overrideWithValue(_QuietNotifications()),
+        clockProvider.overrideWithValue(() => now),
+      ],
+      child: MaterialApp(debugShowCheckedModeBanner: false, theme: buildAppTheme(), home: ExerciseDetailScreen(exerciseId: id, initialTab: ExerciseTab.stats)),
+    ));
+    await settle(tester);
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/experience_screen_exercise_stats.png'));
+    final plot = tester.getRect(find.byKey(const ValueKey('e1rm-plot')));
+    await tester.tapAt(plot.center);
+    await settle(tester, 6);
+    expect(find.byKey(const ValueKey('e1rm-tooltip')), findsOneWidget, reason: 'a tap selects the nearest session');
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/experience_screen_exercise_stats_selected.png'));
+    await close(tester, db);
+  });
+
   for (final (name, screen) in <(String, Widget)>[
     ('home', const HomeScreen()),
     ('train', const TrainScreen()),

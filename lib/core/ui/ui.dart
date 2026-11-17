@@ -16,3 +16,4 @@ export 'skeleton.dart';
 export 'surfaces.dart';
 export 'tab_icons.dart';
 export 'tilt.dart';
+export 'trend_chart.dart';

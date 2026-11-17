@@ -818,17 +818,33 @@ class SparklinePainter extends CustomPainter {
     }
     final lo = v.reduce(math.min), hi = v.reduce(math.max);
     final span = (hi - lo) < 1e-6 ? 1.0 : hi - lo;
-    final path = Path();
-    for (var i = 0; i < v.length; i++) {
-      final x = size.width * i / (v.length - 1);
-      final y = size.height - 3 - (size.height - 6) * (v[i] - lo) / span;
-      i == 0 ? path.moveTo(x, y) : path.lineTo(x, y);
+    // Room on the right for the end dot and its halo.
+    final w = size.width - 5;
+    final pts = [for (var i = 0; i < v.length; i++) Offset(w * i / (v.length - 1), size.height - 4 - (size.height - 8) * (v[i] - lo) / span)];
+    // A soft curve through the points (control points at mid-x: it never overshoots a value).
+    final path = Path()..moveTo(pts.first.dx, pts.first.dy);
+    for (var i = 0; i < pts.length - 1; i++) {
+      final mid = (pts[i].dx + pts[i + 1].dx) / 2;
+      path.cubicTo(mid, pts[i].dy, mid, pts[i + 1].dy, pts[i + 1].dx, pts[i + 1].dy);
     }
     var drawn = path;
+    var headX = w;
     if (progress < 1) {
       final metric = path.computeMetrics().first;
       drawn = metric.extractPath(0, metric.length * progress);
+      headX = metric.getTangentForOffset(metric.length * progress)?.position.dx ?? w;
     }
+    // The area under the line fades out; the line itself brightens toward today.
+    canvas.save();
+    canvas.clipRect(Rect.fromLTRB(0, 0, headX, size.height));
+    canvas.drawPath(
+      Path.from(path)
+        ..lineTo(w, size.height)
+        ..lineTo(0, size.height)
+        ..close(),
+      Paint()..shader = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [color.withValues(alpha: 0.22), color.withValues(alpha: 0)]).createShader(Offset.zero & size),
+    );
+    canvas.restore();
     canvas.drawPath(
       drawn,
       Paint()
@@ -836,11 +852,12 @@ class SparklinePainter extends CustomPainter {
         ..strokeWidth = 2.2
         ..strokeCap = StrokeCap.round
         ..strokeJoin = StrokeJoin.round
-        ..color = color,
+        ..shader = LinearGradient(colors: [color.withValues(alpha: 0.45), color]).createShader(Offset.zero & size),
     );
     if (progress > 0.9) {
-      final lastY = size.height - 3 - (size.height - 6) * (v.last - lo) / span;
-      canvas.drawCircle(Offset(size.width, lastY), 3 * ((progress - 0.9) / 0.1).clamp(0.0, 1.0), Paint()..color = color);
+      final k = ((progress - 0.9) / 0.1).clamp(0.0, 1.0);
+      canvas.drawCircle(pts.last, 6 * k, Paint()..color = color.withValues(alpha: 0.22));
+      canvas.drawCircle(pts.last, 3 * k, Paint()..color = color);
     }
   }
 

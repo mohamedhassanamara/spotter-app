@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
-import '../../../core/theme/app_theme.dart';
 import '../../../core/ui/ui.dart';
 import '../../../core/widgets/common.dart';
 import '../data/cardio_providers.dart';
@@ -101,7 +100,11 @@ class _Body extends ConsumerWidget {
           height: 150,
           child: samples.isEmpty || zones == null
               ? const Center(child: Text('No heart rate was recorded.', style: TextStyle(color: AppColors.textSecondary)))
-              : CustomPaint(key: const ValueKey('details-graph'), size: const Size(double.infinity, 150), painter: ZoneHrGraphPainter(samples: samples, start: rec.start, end: rec.end, zones: zones)),
+              // The heart rate draws itself from left to right when the page opens.
+              : DrawIn(
+                  duration: const Duration(milliseconds: 900),
+                  builder: (_, t) => CustomPaint(key: const ValueKey('details-graph'), size: const Size(double.infinity, 150), painter: ZoneHrGraphPainter(samples: samples, start: rec.start, end: rec.end, zones: zones, progress: t)),
+                ),
         ),
       ),
       if (a.hasHeartRate) ...[
