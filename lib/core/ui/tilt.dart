@@ -32,6 +32,15 @@ class _TiltState extends State<Tilt> with TickerProviderStateMixin {
   late final AnimationController _y = AnimationController.unbounded(vsync: this);
   late final AnimationController _held = AnimationController(vsync: this, duration: Motion.fast);
 
+  @override
+  void initState() {
+    super.initState();
+    // Created now, not on first use: a controller must never be born in dispose().
+    _x.value = 0;
+    _y.value = 0;
+    _held.value = 0;
+  }
+
   void _grab(Offset local) {
     Haptics.tap();
     _held.forward();

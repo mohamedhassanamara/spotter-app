@@ -116,6 +116,15 @@ class _AnatomyGraphState extends ConsumerState<AnatomyGraph> with TickerProvider
   bool _revealed = false;
 
   @override
+  void initState() {
+    super.initState();
+    // Created now, not on first use (the map may still be loading): a controller must never be born in dispose().
+    _reveal.value = 0;
+    _blend.value = 1;
+    _pulse.value = 1;
+  }
+
+  @override
   void didUpdateWidget(AnatomyGraph old) {
     super.didUpdateWidget(old);
     final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
