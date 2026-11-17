@@ -392,7 +392,7 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
     final i = members.indexWhere((x) => x.row.id == e.row.id);
     if (i < members.length - 1) return 'No rest → ${labels[members[i + 1].row.id]?.label ?? 'next'}';
     final longest = members.map((x) => x.row.restSeconds).reduce(math.max);
-    return 'Rest ${formatClock(Duration(seconds: longest))} after the round ✎';
+    return 'Rest ${formatClock(Duration(seconds: longest))} after the round';
   }
 
   double _increment(ExerciseInfo? info) => ref.read(currentSettingsProvider).increments.of(info?.equipmentKind ?? EquipmentKind.other);

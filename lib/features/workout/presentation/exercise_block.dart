@@ -416,11 +416,18 @@ class _ExerciseBlockState extends ConsumerState<ExerciseBlock> {
         onTap: _editRest,
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 6),
-          child: Text(
-            ctx.supersetRestNote ?? 'Rest Timer ${formatClock(Duration(seconds: ex.row.restSeconds))} ✎',
-            key: ValueKey('rest-text-${ex.row.id}'),
-            style: AppType.bodyS.copyWith(color: on ? AppColors.textPrimary : AppColors.textTertiary),
-          ),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Text(
+              ctx.supersetRestNote ?? 'Rest Timer ${formatClock(Duration(seconds: ex.row.restSeconds))}',
+              key: ValueKey('rest-text-${ex.row.id}'),
+              style: AppType.bodyS.copyWith(color: on ? AppColors.textPrimary : AppColors.textTertiary),
+            ),
+            // A real icon says "editable" (it was a pencil character in the text).
+            if (ctx.supersetRestNote == null || !ctx.supersetRestNote!.startsWith('No rest')) ...[
+              const SizedBox(width: 6),
+              const Icon(Icons.edit_rounded, size: 14, color: AppColors.textTertiary),
+            ],
+          ]),
         ),
       ),
       const Spacer(),
