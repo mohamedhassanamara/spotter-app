@@ -195,6 +195,9 @@ class SSegmented<T> extends StatelessWidget {
           Row(children: [
             for (final s in segments)
               Expanded(
+                // VoiceOver says which segment is the selected one.
+                child: Semantics(
+                selected: s.value == selected,
                 child: Pressable(
                   key: s.key,
                   haptic: true,
@@ -207,6 +210,7 @@ class SSegmented<T> extends StatelessWidget {
                       child: Text(s.label, maxLines: 1, overflow: TextOverflow.ellipsis),
                     ),
                   ),
+                ),
                 ),
               ),
           ]),
