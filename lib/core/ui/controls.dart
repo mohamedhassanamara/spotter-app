@@ -207,7 +207,8 @@ class SSegmented<T> extends StatelessWidget {
                     child: AnimatedDefaultTextStyle(
                       duration: motion(context, Motion.fast),
                       style: AppType.bodyS.copyWith(fontWeight: FontWeight.w600, color: s.value == selected ? t.onMint : t.textSecondary),
-                      child: Text(s.label, maxLines: 1, overflow: TextOverflow.ellipsis),
+                      // Many segments on a narrow screen: the label shrinks a little before it is ever cut.
+                      child: Padding(padding: const EdgeInsets.symmetric(horizontal: 6), child: FittedBox(fit: BoxFit.scaleDown, child: Text(s.label, maxLines: 1))),
                     ),
                   ),
                 ),

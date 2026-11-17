@@ -117,36 +117,12 @@ class _RankEvolutionCardState extends ConsumerState<RankEvolutionCard> {
     );
   }
 
-  Widget _rangePicker() {
-    return Row(children: [
-      for (final r in EvolutionRange.values)
-        Expanded(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 2),
-            child: InkWell(
-              key: ValueKey('evolution-range-${r.name}'),
-              borderRadius: BorderRadius.circular(8),
-              onTap: () => setState(() => _range = r),
-              child: Container(
-                height: 30,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: _range == r ? AppColors.surfaceTop : null,
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: _range == r ? AppColors.accent : AppColors.outline),
-                ),
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(r.label,
-                      maxLines: 1,
-                      style: AppType.bodyS.copyWith(fontSize: 12, fontWeight: FontWeight.w700, color: _range == r ? AppColors.textPrimary : AppColors.textSecondary)),
-                ),
-              ),
-            ),
-          ),
-        ),
-    ]);
-  }
+  /// The app's segmented control: the mint thumb slides to the chosen range.
+  Widget _rangePicker() => SSegmented<EvolutionRange>(
+        segments: [for (final r in EvolutionRange.values) SSegment(r, r.label, key: ValueKey('evolution-range-${r.name}'))],
+        selected: _range,
+        onChanged: (r) => setState(() => _range = r),
+      );
 
   Widget _picker() {
     Widget chip(EvolutionSeries s) => Padding(
@@ -232,7 +208,7 @@ class _ChartState extends State<_Chart> {
           HorizontalRangeAnnotation(
             y1: math.max(minY, tierBand(t).$1),
             y2: math.min(maxY, tierBand(t).$2),
-            color: tierColor(t).withValues(alpha: 0.16),
+            color: tierColor(t).withValues(alpha: 0.11),
           ),
     ];
     final spots = [for (final p in line) FlSpot(x(p.date), p.value)];
@@ -306,6 +282,9 @@ class _ChartState extends State<_Chart> {
               behavior: HitTestBehavior.opaque,
               onTapUp: (d) => onTap(d.localPosition),
               child: LineChart(
+                // A new range or series glides to its shape instead of snapping.
+                duration: motion(context, Motion.slow),
+                curve: Motion.standard,
                 LineChartData(
                   minX: minX,
                   maxX: maxX,
@@ -358,12 +337,25 @@ class _ChartState extends State<_Chart> {
                       isCurved: spots.length > 2,
                       preventCurveOverShooting: true,
                       color: Colors.white,
-                      barWidth: 3,
+                      barWidth: 2.6,
+                      isStrokeCapRound: true,
+                      // The area under the line fades out toward the axis: the climb reads as a shape, not a wire.
+                      belowBarData: BarAreaData(
+                        show: true,
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [Colors.white.withValues(alpha: 0.16), Colors.white.withValues(alpha: 0)],
+                        ),
+                      ),
                       dotData: FlDotData(
                         show: true,
                         getDotPainter: (spot, _, bar, index) => index == selected
                             ? FlDotCirclePainter(radius: 6, color: Colors.white, strokeWidth: 3, strokeColor: AppColors.accent)
-                            : FlDotCirclePainter(radius: spots.length <= 30 ? 3 : 0, color: Colors.white, strokeWidth: 0),
+                            // Small quiet dots; the latest point is the one that stands out.
+                            : index == spots.length - 1
+                                ? FlDotCirclePainter(radius: 4.5, color: Colors.white, strokeWidth: 3, strokeColor: Colors.white.withValues(alpha: 0.25))
+                                : FlDotCirclePainter(radius: spots.length <= 30 ? 2 : 0, color: Colors.white, strokeWidth: 0),
                       ),
                     ),
                   ],
