@@ -6,6 +6,7 @@ import '../../../app_providers.dart';
 import '../../../core/domain/dates.dart';
 import '../../../core/motion.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/ui/delight.dart';
 import '../../../core/widgets/common.dart';
 import '../../../router.dart';
 import '../../gamification/domain/streaks.dart' show StreakDayMark;
@@ -39,6 +40,7 @@ class AfterSkipButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Align(
         alignment: Alignment.centerRight,
+        heightFactor: 1, // one row tall, also when laid over a screen in a Stack
         child: TextButton(key: const ValueKey('after-skip'), onPressed: () => context.go(Routes.home), child: const Text('Skip')),
       );
 }
@@ -73,7 +75,8 @@ class _RankStepScreenState extends ConsumerState<RankStepScreen> {
         gains: [if (up == null) ...overall, ...lifts],
         onDone: () => advanceAfterWorkout(context, summary, AfterStep.rank),
       ),
-      const SafeArea(child: Padding(padding: EdgeInsets.only(right: 8), child: AfterSkipButton())),
+      // Top right, on the same line as on the other after-workout screens.
+      const Positioned(top: 0, left: 0, right: 0, child: SafeArea(bottom: false, child: Padding(padding: EdgeInsets.fromLTRB(16, 8, 16, 0), child: AfterSkipButton()))),
     ]);
   }
 }
@@ -136,10 +139,13 @@ class _StreakStepScreenState extends ConsumerState<StreakStepScreen> with Single
                 onDone: () => setState(() => _over = true),
               ),
             const Spacer(),
-            if (_over)
-              BigButton(key: const ValueKey('after-continue'), label: 'Continue', icon: Icons.arrow_forward_rounded, onPressed: () => advanceAfterWorkout(context, s, AfterStep.streak))
-            else
-              const SizedBox(height: 60),
+            // The button's place is kept from the start: it fades in when the show is over, nothing jumps.
+            SizedBox(
+              height: 58,
+              child: _over
+                  ? FadeUp(child: BigButton(key: const ValueKey('after-continue'), label: 'Continue', icon: Icons.arrow_forward_rounded, onPressed: () => advanceAfterWorkout(context, s, AfterStep.streak)))
+                  : null,
+            ),
           ]),
         ),
       ),
