@@ -7,6 +7,7 @@ import '../../../app_providers.dart';
 import '../../../core/domain/dates.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/ui/entrance.dart';
+import '../../../core/ui/tilt.dart';
 import '../../../core/widgets/common.dart';
 import '../../../router.dart';
 import '../../cardio/data/cardio_providers.dart';
@@ -99,7 +100,8 @@ class _HeroCard extends ConsumerWidget {
         children: [
           Row(
             children: [
-              RankBadge(score: overall, size: BadgeSize.medium, width: 92),
+              // Press and hold the badge to pick it up and turn it in the light.
+              Tilt(child: RankBadge(score: overall, size: BadgeSize.medium, width: 92)),
               const SizedBox(width: 16),
               Expanded(
                 child: Column(

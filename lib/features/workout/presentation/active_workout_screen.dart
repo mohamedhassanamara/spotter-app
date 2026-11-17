@@ -147,6 +147,10 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
     final activeSetId = target?.setId ?? (current < 0 ? null : _activeSet(session.exercises[current]));
     final upNextSetId = resting ? _upNext(session) : null;
     final bottomInset = target == null ? MediaQuery.viewPaddingOf(context).bottom : 0.0;
+    // Fable idea "The workout's thread": every working set of the session on one thin line under the header.
+    final allSets = [for (final e in session.exercises) ...e.sets.where((s) => !s.isWarmup)];
+    final setsDone = allSets.where((s) => s.completed).length;
+    final allDone = allSets.isNotEmpty && setsDone == allSets.length;
 
     return Scaffold(
       appBar: AppBar(
@@ -173,17 +177,27 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: 12),
-            child: SButton(
-              label: 'Finish',
-              compact: true,
-              expand: false,
-              busy: _finishing,
-              onPressed: _finishing ? null : () => _finish(session, catalog),
+            // Every set done: the button breathes, ready to be pressed.
+            child: _ReadyGlow(
+              ready: allDone,
+              child: SButton(
+                label: 'Finish',
+                compact: true,
+                expand: false,
+                busy: _finishing,
+                onPressed: _finishing ? null : () => _finish(session, catalog),
+              ),
             ),
           ),
         ],
       ),
       body: Column(children: [
+        if (allSets.isNotEmpty)
+          Padding(
+            key: const ValueKey('workout-thread'),
+            padding: EdgeInsets.symmetric(horizontal: t.screenMargin),
+            child: SProgressBar(value: setsDone / allSets.length, height: 3, track: t.raised, semanticLabel: 'Workout progress, $setsDone of ${allSets.length} sets'),
+          ),
         if (session.exercises.length > 1)
           ExerciseNavigator(
             exercises: session.exercises,
@@ -1177,6 +1191,67 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not finish: $e')));
       }
     }
+  }
+}
+
+/// A soft mint halo that breathes around its child while [ready] (a steady halo under Reduce Motion); nothing otherwise.
+class _ReadyGlow extends StatefulWidget {
+  const _ReadyGlow({required this.ready, required this.child});
+  final bool ready;
+  final Widget child;
+
+  @override
+  State<_ReadyGlow> createState() => _ReadyGlowState();
+}
+
+class _ReadyGlowState extends State<_ReadyGlow> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1600));
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _sync();
+  }
+
+  @override
+  void didUpdateWidget(_ReadyGlow old) {
+    super.didUpdateWidget(old);
+    _sync();
+  }
+
+  void _sync() {
+    final breathe = widget.ready && !reduceMotion(context);
+    if (breathe && !_c.isAnimating) {
+      _c.repeat(reverse: true);
+    } else if (!breathe && _c.isAnimating) {
+      _c.stop();
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!widget.ready) return widget.child;
+    final mint = context.tokens.mint;
+    return AnimatedBuilder(
+      animation: _c,
+      builder: (context, child) {
+        final v = reduceMotion(context) ? 0.6 : Curves.easeInOut.transform(_c.value);
+        return DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(Radii.control),
+            boxShadow: [BoxShadow(color: mint.withValues(alpha: 0.18 + 0.32 * v), blurRadius: 8 + 12 * v, spreadRadius: 1 * v)],
+          ),
+          child: child,
+        );
+      },
+      child: widget.child,
+    );
   }
 }
 

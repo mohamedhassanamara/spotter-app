@@ -4,6 +4,7 @@ import '../../../core/haptics.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/ui/tilt.dart';
 import '../../workout/data/finish_service.dart';
 import '../domain/ranks.dart';
 import 'rank_badge.dart';
@@ -160,7 +161,8 @@ class _RankUpScreenState extends State<RankUpScreen> with SingleTickerProviderSt
                         // Lands from a little too large, with one pass of light once it has settled.
                         Transform.scale(
                           scale: 1.5 - 0.5 * slam,
-                          child: _Sheen(progress: shine, child: RankBadge(score: hero.toScore, size: BadgeSize.hero)),
+                          // The new badge can be turned in the light with a drag (a tap still continues).
+                          child: Tilt(immediate: true, child: _Sheen(progress: shine, child: RankBadge(score: hero.toScore, size: BadgeSize.hero))),
                         ),
                       const SizedBox(height: 20),
                       Opacity(

@@ -14,6 +14,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/ui/controls.dart';
 import '../../../core/ui/delight.dart';
 import '../../../core/ui/entrance.dart';
+import '../../../core/ui/tilt.dart';
 import '../../gamification/domain/streaks.dart' show StreakDayMark;
 import '../../../core/widgets/common.dart';
 import '../../../router.dart';
@@ -402,7 +403,7 @@ class _OverallCard extends StatelessWidget {
       glow: s != null,
       child: Row(
         children: [
-          RankBadge(score: s, size: BadgeSize.medium, width: 76),
+          Tilt(child: RankBadge(score: s, size: BadgeSize.medium, width: 76)),
           const SizedBox(width: 16),
           Expanded(
             child: Column(

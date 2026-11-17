@@ -129,6 +129,24 @@ class _WorkoutClockState extends ConsumerState<WorkoutClock> {
   Timer? _tick;
   bool _buzzed = false;
 
+  /// Fable idea "Feel the rest end": the last seconds of a rest tick under the thumb (3, 2, 1), so the end of the rest is felt
+  /// coming without looking at the phone. One tick per second per rest, whichever clock is on screen (the logger's and the mini
+  /// bar's can both be alive). Set to 0 to switch the countdown off.
+  static const countdownFrom = 3;
+  static String? _lastTick;
+
+  /// How many rests have ended while this clock was showing: each one flashes the clock.
+  int _ended = 0;
+
+  void _countdown(DateTime endsAt, Duration remaining) {
+    final left = (remaining.inMilliseconds / 1000).ceil();
+    if (left < 1 || left > countdownFrom) return;
+    final key = '${endsAt.millisecondsSinceEpoch}-$left';
+    if (_lastTick == key) return;
+    _lastTick = key;
+    Haptics.countdown();
+  }
+
   @override
   void initState() {
     super.initState();
@@ -153,11 +171,13 @@ class _WorkoutClockState extends ConsumerState<WorkoutClock> {
     if (remaining != null && remaining.inMilliseconds <= 0) {
       if (!_buzzed) {
         _buzzed = true;
+        _ended++;
         Haptics.milestone();
         WidgetsBinding.instance.addPostFrameCallback((_) => ref.read(restTimerProvider).stop());
       }
     }
     final resting = remaining != null && remaining.inMilliseconds > 0;
+    if (resting) _countdown(endsAt!, remaining);
     final t = context.tokens;
     final text = resting ? 'REST ${formatClock(remaining)}' : formatClock(now.difference(widget.startedAt));
     // Resting: a mint pill with a circular ring that drains with the rest; otherwise the workout clock.
@@ -171,7 +191,15 @@ class _WorkoutClockState extends ConsumerState<WorkoutClock> {
         constraints: const BoxConstraints(minHeight: 44),
         child: Center(
           widthFactor: 1,
-          child: AnimatedContainer(
+          // Rest over: a ring leaves the clock (with the heavy haptic). The pill grows and shrinks instead of snapping.
+          child: Burst(
+            trigger: _ended == 0 ? null : _ended,
+            radius: 46,
+            sparks: 0,
+            child: AnimatedSize(
+            duration: motion(context, Motion.fast),
+            curve: Motion.enter,
+            child: AnimatedContainer(
             duration: motion(context, Motion.fast),
             padding: EdgeInsets.fromLTRB(resting ? 8 : 4, 5, resting ? 12 : 4, 5),
             decoration: resting ? BoxDecoration(color: t.mint.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(Radii.pill)) : null,
@@ -182,6 +210,8 @@ class _WorkoutClockState extends ConsumerState<WorkoutClock> {
                 style: AppType.title.copyWith(fontSize: resting ? 16 : 18, color: resting ? t.mint : t.text, fontFeatures: AppType.tabular),
               ),
             ]),
+          ),
+          ),
           ),
         ),
       ),
