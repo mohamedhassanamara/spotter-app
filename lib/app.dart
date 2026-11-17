@@ -98,7 +98,8 @@ class _SpotterAppState extends ConsumerState<SpotterApp> {
   Widget build(BuildContext context) {
     final settings = ref.watch(settingsProvider);
     return settings.when(
-      loading: () => MaterialApp(theme: buildAppTheme(), home: const Scaffold(body: Center(child: CircularProgressIndicator()))),
+      // The settings load in a few frames: the app's own background, not a spinner that flashes and vanishes.
+      loading: () => MaterialApp(debugShowCheckedModeBanner: false, theme: buildAppTheme(), home: const Scaffold()),
       error: (e, _) => MaterialApp(theme: buildAppTheme(), home: Scaffold(body: Center(child: Text('Failed to open database: $e')))),
       data: (s) {
         if (_router == null) {
