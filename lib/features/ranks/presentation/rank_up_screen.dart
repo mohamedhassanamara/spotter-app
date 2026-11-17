@@ -325,8 +325,9 @@ class _FlashPainter extends CustomPainter {
         ..shader = RadialGradient(
           center: Alignment(0, 0.42 * 2 - 1),
           radius: 1.1,
-          colors: [AppColors.textPrimary.withValues(alpha: 0.85 * strength), color.withValues(alpha: 0.35 * strength), color.withValues(alpha: 0)],
-          stops: const [0, 0.45, 1],
+          // Kept soft and short (a glow from the badge, not a white screen).
+          colors: [AppColors.textPrimary.withValues(alpha: 0.55 * strength), color.withValues(alpha: 0.22 * strength), color.withValues(alpha: 0)],
+          stops: const [0, 0.35, 0.8],
         ).createShader(Rect.fromCircle(center: c, radius: size.height * 0.6)),
     );
   }
