@@ -12,7 +12,9 @@ import 'package:spotter/core/theme/app_theme.dart';
 import 'package:spotter/features/home/presentation/home_screen.dart';
 import 'package:spotter/features/import/data/liftoff_import_service.dart';
 import 'package:spotter/features/library/data/exercise_repository.dart';
+import 'package:spotter/features/library/presentation/exercise_detail_screen.dart';
 import 'package:spotter/features/profile/presentation/profile_screen.dart';
+import 'package:spotter/features/settings/presentation/settings_screen.dart';
 import 'package:spotter/features/ranks/presentation/progress_screen.dart';
 import 'package:spotter/features/workout/presentation/train_screen.dart';
 
@@ -31,7 +33,8 @@ class _QuietNotifications extends NotificationService {
   Future<void> cancelStreakReminder() async {}
 }
 
-/// The four main tabs on three weeks of seeded lifting, at rest (entrances over): Home, Train, Progress → Ranks, Profile.
+/// The main screens on three weeks of seeded lifting, at rest (entrances over): the tabs, Progress's four views, an exercise page
+/// and Settings.
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   setUpAll(loadGoldenFonts);
@@ -100,6 +103,12 @@ void main() {
     ('train', const TrainScreen()),
     ('progress_ranks', const ProgressScreen(initialTab: 1)),
     ('profile', const ProfileScreen()),
+    ('progress_body', const ProgressScreen()),
+    ('progress_lifts', const ProgressScreen(initialTab: 2)),
+    ('progress_history', const ProgressScreen(initialTab: 3)),
+    ('exercise', const ExerciseDetailScreen(exerciseId: 'Barbell_Curl')),
+    ('exercise_rank', const ExerciseDetailScreen(exerciseId: 'Barbell_Curl', initialTab: ExerciseTab.rank)),
+    ('settings', const SettingsScreen()),
   ]) {
     testWidgets('$name at rest', (tester) async {
       final db = await open(tester, screen);

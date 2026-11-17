@@ -748,20 +748,28 @@ class _LiftsTab extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(it.name, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+                        Text(it.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppType.title.copyWith(fontSize: 16)),
                         const SizedBox(height: 4),
                         Text(
-                          'Last ${fmt.format(it.last)} · ${it.sessions} sessions · best e1RM ${best.toStringAsFixed(1)} kg',
-                          style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
+                          'Last ${fmt.format(it.last)} · ${it.sessions} session${it.sessions == 1 ? '' : 's'}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppType.caption.copyWith(fontSize: 13, color: AppColors.textSecondary),
                         ),
                       ],
                     ),
                   ),
                   const SizedBox(width: 10),
+                  // The number the line is about, next to the line.
+                  Column(crossAxisAlignment: CrossAxisAlignment.end, mainAxisSize: MainAxisSize.min, children: [
+                    Text(best.toStringAsFixed(1), style: AppType.number.copyWith(fontSize: 18)),
+                    Text('kg e1RM', style: AppType.caption.copyWith(fontSize: 11, color: AppColors.textTertiary)),
+                  ]),
+                  const SizedBox(width: 12),
                   // The trend draws itself when the card first appears.
                   SizedBox(
-                    width: 84,
-                    height: 36,
+                    width: 64,
+                    height: 34,
                     child: DrawIn(
                       delay: Duration(milliseconds: 60 * i.clamp(0, 8)),
                       builder: (_, t) => CustomPaint(painter: SparklinePainter(it.points.length > 12 ? it.points.sublist(it.points.length - 12) : it.points, progress: t)),

@@ -263,7 +263,13 @@ ThemeData buildAppTheme() {
       titleTextStyle: const TextStyle(fontFamily: AppType.display, fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
     ),
     dividerTheme: const DividerThemeData(color: AppColors.outline, space: 1, thickness: 0.5),
-    listTileTheme: const ListTileThemeData(minVerticalPadding: 12),
+    // Rows: the title leads, the subtitle is a quieter second line (it used to have the title's weight and color).
+    listTileTheme: const ListTileThemeData(
+      minVerticalPadding: 12,
+      titleTextStyle: TextStyle(fontFamily: AppType.ui, fontSize: 16, fontWeight: FontWeight.w500, height: 1.25, color: AppColors.textPrimary),
+      subtitleTextStyle: TextStyle(fontFamily: AppType.ui, fontSize: 13.5, fontWeight: FontWeight.w400, height: 1.35, color: AppColors.textSecondary),
+      iconColor: AppColors.textSecondary,
+    ),
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
       backgroundColor: AppColors.surfaceTop,
