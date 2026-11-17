@@ -89,7 +89,8 @@ abstract final class Routes {
 CustomTransitionPage<void> _fadePage(GoRouterState state, Widget child) => CustomTransitionPage<void>(
       key: state.pageKey,
       child: child,
-      transitionDuration: Motion.slow,
+      // 300 ms, as before: the screen underneath (and its Continue button) is gone no later than it used to be.
+      transitionDuration: const Duration(milliseconds: 300),
       reverseTransitionDuration: Motion.medium,
       transitionsBuilder: (context, a, _, child) {
         if (reduceMotion(context)) return child;
