@@ -168,8 +168,8 @@ ThemeData buildAppTheme() {
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       // Depth: once content scrolls under the bar, the bar casts a soft shadow on it (same color, no tint).
-      scrolledUnderElevation: 8,
-      shadowColor: Color(0xCC000000),
+      scrolledUnderElevation: 4,
+      shadowColor: Color(0x99000000),
       centerTitle: false,
       titleTextStyle: TextStyle(fontFamily: AppType.display, fontSize: 22, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
     ),

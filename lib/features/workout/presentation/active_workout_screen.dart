@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -66,6 +67,9 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
 
   GlobalKey _keyFor(KeypadTarget t) => _cellKeys.putIfAbsent(t, GlobalKey.new);
 
+  /// Scrolls the focused cell into view once the keypad has finished rising.
+  Timer? _reveal;
+
   @override
   void initState() {
     super.initState();
@@ -79,6 +83,7 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _reveal?.cancel();
     _notes.dispose();
     _notesFocus.dispose();
     super.dispose();
@@ -94,7 +99,7 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
     final catalog = ref.watch(catalogProvider).value ?? const <String, ExerciseInfo>{};
     if (_finishing) return const CalculatingResults();
     return active.when(
-      loading: () => const Scaffold(body: Center(child: CircularProgressIndicator())),
+      loading: () => Scaffold(appBar: AppBar(), body: const SkeletonList(items: 3, itemHeight: 220)),
       error: (e, _) => Scaffold(appBar: AppBar(), body: Center(child: Text('$e'))),
       data: (session) {
         if (session == null) {
@@ -145,6 +150,8 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
 
     return Scaffold(
       appBar: AppBar(
+        // The exercise strip sits between this bar and the list: the bar casts no scrolled-under shadow on it.
+        notificationPredicate: (_) => false,
         leading: SIconButton(
           icon: Icons.keyboard_arrow_down_rounded,
           label: 'Minimize workout',
@@ -257,26 +264,38 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
             ),
           ),
         ),
-        if (target != null && targetEx != null && _buffer != null)
-          WorkoutKeypad(
+        // The keypad rises from the bottom edge and sinks back ([Motion.medium] in, [Motion.fast] out).
+        AnimatedSwitcher(
+          duration: motion(context, Motion.medium),
+          reverseDuration: motion(context, Motion.fast),
+          switchInCurve: Motion.enter,
+          switchOutCurve: Motion.exit,
+          layoutBuilder: (current, previous) => Stack(alignment: Alignment.topCenter, children: [...previous, ?current]),
+          transitionBuilder: (child, a) => SizeTransition(sizeFactor: a, alignment: Alignment.topCenter, child: child),
+          child: target == null || targetEx == null || _buffer == null
+              ? const SizedBox(key: ValueKey('keypad-closed'), width: double.infinity)
+              : WorkoutKeypad(
+            key: const ValueKey('keypad-open'),
             field: target.field,
             increment: ref.watch(exerciseStepProvider(targetEx.row.exerciseId)),
             unit: ref.watch(weightUnitProvider),
             onStepLongPress: () => _pickStep(targetEx!),
             signToggle: isAssisted(targetEx.row.exerciseId),
-            onDigit: (d) => setState(() => _buffer!.digit(d)),
-            onDot: () => setState(_buffer!.dot),
-            onBackspace: () => setState(_buffer!.backspace),
-            onStep: (dir) => setState(() => _buffer!.step(dir,
+            // (`?.`: a key of the keypad that is on its way out must do nothing.)
+            onDigit: (d) => setState(() => _buffer?.digit(d)),
+            onDot: () => setState(() => _buffer?.dot()),
+            onBackspace: () => setState(() => _buffer?.backspace()),
+            onStep: (dir) => setState(() => _buffer?.step(dir,
                 increment: ref.read(exerciseStepProvider(targetEx!.row.exerciseId)),
                 fallback: _cellValue(session, target),
                 maxLoad: ref.read(exerciseGridProvider(targetEx.row.exerciseId))?.maxLoad,
                 allowNegative: isAssisted(targetEx.row.exerciseId))),
             onCopy: () => _copy(session, targetEx!),
-            onSign: () => setState(_buffer!.toggleSign),
+            onSign: () => setState(() => _buffer?.toggleSign()),
             onNext: () => _next(session),
             onHide: () => _closeKeypad(),
           ),
+        ),
       ]),
     );
   }
@@ -397,18 +416,27 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
     // A snackbar would sit on top of the keypad's bottom row.
     ScaffoldMessenger.of(context).hideCurrentSnackBar();
     FocusScope.of(context).unfocus();
+    final rise = motion(context, Motion.medium);
     await _commit();
     final session = ref.read(activeSessionProvider).value;
     final assisted = session?.exercises.any((e) => isAssisted(e.row.exerciseId) && e.sets.any((s) => s.id == t.setId)) ?? false;
+    final wasOpen = _target != null;
     setState(() {
       _target = t;
       _buffer = KeypadBuffer(field: t.field, text: assisted && t.field == KeypadField.kg ? '-' : '');
     });
-    // Keep the edited cell above the keypad.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    // Keep the edited cell above the keypad: once the keypad has risen (the list is at its final height only then).
+    void reveal() {
       final c = _keyFor(t).currentContext;
-      if (c != null && c.mounted) Scrollable.ensureVisible(c, alignment: 0.35, duration: const Duration(milliseconds: 200));
-    });
+      if (mounted && _target == t && c != null && c.mounted) Scrollable.ensureVisible(c, alignment: 0.35, duration: const Duration(milliseconds: 200));
+    }
+
+    if (wasOpen || rise == Duration.zero) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => reveal());
+    } else {
+      _reveal?.cancel();
+      _reveal = Timer(rise, reveal);
+    }
   }
 
   /// Writes what's typed into the focused cell (nothing when the buffer is empty). Returns the id of
@@ -515,7 +543,7 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
     _edited
       ..add(KeypadTarget(s.id, KeypadField.kg))
       ..add(KeypadTarget(s.id, KeypadField.reps));
-    setState(() => _buffer!.text = '');
+    setState(() => _buffer?.text = '');
   }
 
   // ---------------------------------------------------------------------------
@@ -551,7 +579,9 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
       reason = await _askReason(s);
       if (reason == null) return;
     }
-    Haptics.tap();
+    // A set logged is a success; the last set of an exercise gets the firmer two-beat pattern.
+    final lastOfExercise = !s.isWarmup && ex.sets.every((x) => x.isWarmup || x.completed || x.id == s.id);
+    lastOfExercise ? Haptics.exerciseDone() : Haptics.success();
     await repo.completeSet(
       s,
       weight: s.weight,
@@ -594,7 +624,7 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
     );
     if (message == null) return;
     ref.read(praiseProvider.notifier).record(session.session.id, ex.row.id);
-    Haptics.success();
+    Haptics.tap();
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(

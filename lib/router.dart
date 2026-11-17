@@ -84,6 +84,33 @@ abstract final class Routes {
   static String session(int id) => '/session/$id';
 }
 
+/// The after-workout screens follow one another with a fade-through: each one dissolves into the next (no sideways push, which
+/// would read as "going deeper"; this is a sequence).
+CustomTransitionPage<void> _fadePage(GoRouterState state, Widget child) => CustomTransitionPage<void>(
+      key: state.pageKey,
+      child: child,
+      transitionDuration: Motion.slow,
+      reverseTransitionDuration: Motion.medium,
+      transitionsBuilder: (context, a, _, child) {
+        if (reduceMotion(context)) return child;
+        final t = CurvedAnimation(parent: a, curve: Motion.enter, reverseCurve: Motion.exit);
+        return FadeTransition(opacity: t, child: ScaleTransition(scale: Tween<double>(begin: 0.98, end: 1).animate(t), child: child));
+      },
+    );
+
+/// A page that rises from the bottom edge on the sheet spring (no overshoot) and leaves the same way.
+CustomTransitionPage<void> _risePage(GoRouterState state, Widget child) => CustomTransitionPage<void>(
+      key: state.pageKey,
+      child: child,
+      transitionDuration: Motion.slow,
+      reverseTransitionDuration: Motion.medium,
+      transitionsBuilder: (context, a, _, child) {
+        if (reduceMotion(context)) return child;
+        final t = CurvedAnimation(parent: a, curve: Motion.springSheet, reverseCurve: Motion.exit);
+        return SlideTransition(position: Tween<Offset>(begin: const Offset(0, 1), end: Offset.zero).animate(t), child: child);
+      },
+    );
+
 GoRouter buildRouter(ValueListenable<bool> onboarded) {
   final router = GoRouter(
     navigatorKey: rootNavigatorKey,
@@ -120,10 +147,11 @@ GoRouter buildRouter(ValueListenable<bool> onboarded) {
           StatefulShellBranch(routes: [GoRoute(path: Routes.profile, builder: (_, _) => const ProfileScreen())]),
         ],
       ),
+      // The workout rises from the bottom (where its mini bar lives) and sinks back when minimized.
       GoRoute(
         path: Routes.workout,
         parentNavigatorKey: rootNavigatorKey,
-        builder: (_, _) => const ActiveWorkoutScreen(),
+        pageBuilder: (_, state) => _risePage(state, const ActiveWorkoutScreen()),
       ),
       GoRoute(
         path: '/log-past',
@@ -133,23 +161,17 @@ GoRouter buildRouter(ValueListenable<bool> onboarded) {
       GoRoute(
         path: Routes.rankSequence,
         parentNavigatorKey: rootNavigatorKey,
-        pageBuilder: (context, _) => CustomTransitionPage<void>(
-          child: const RankStepScreen(),
-          transitionsBuilder: (_, a, _, child) => FadeTransition(opacity: a, child: child),
-        ),
+        pageBuilder: (_, state) => _fadePage(state, const RankStepScreen()),
       ),
       GoRoute(
         path: Routes.streak,
         parentNavigatorKey: rootNavigatorKey,
-        pageBuilder: (context, _) => CustomTransitionPage<void>(
-          child: const StreakStepScreen(),
-          transitionsBuilder: (_, a, _, child) => FadeTransition(opacity: a, child: child),
-        ),
+        pageBuilder: (_, state) => _fadePage(state, const StreakStepScreen()),
       ),
       GoRoute(
         path: Routes.summary,
         parentNavigatorKey: rootNavigatorKey,
-        builder: (_, _) => const SummaryScreen(),
+        pageBuilder: (_, state) => _fadePage(state, const SummaryScreen()),
       ),
       GoRoute(
         path: Routes.ladder,

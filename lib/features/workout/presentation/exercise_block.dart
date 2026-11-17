@@ -142,6 +142,9 @@ class _ExerciseBlockState extends ConsumerState<ExerciseBlock> {
   bool _collapsed = false;
   bool _infoOpen = false;
 
+  /// The sets that were there when the block opened: only sets added later slide in.
+  late final Set<int> _initialSets = {for (final s in widget.exercise.sets) s.id};
+
   ActiveExercise get ex => widget.exercise;
   BlockContext get ctx => widget.ctx;
 
@@ -168,10 +171,12 @@ class _ExerciseBlockState extends ConsumerState<ExerciseBlock> {
     final working = [for (final x in ex.sets) if (!x.isWarmup) x];
     final doneCount = working.where((x) => x.completed).length;
 
-    final body = Column(
+    final body = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      SExpand(
+        open: !_collapsed,
+        child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (!_collapsed) ...[
           _restRow(),
           RankRow(
             key: ValueKey('rank-row-${ex.row.id}'),
@@ -218,30 +223,38 @@ class _ExerciseBlockState extends ConsumerState<ExerciseBlock> {
                 onPressed: () => ctx.onMenu('form-reset'),
               ),
             ),
-          if (_infoOpen) _details(),
+          SExpand(open: _infoOpen, alignment: Alignment.topLeft, child: _details()),
           const SizedBox(height: 4),
           TapRegion(
             groupId: keypadTapGroup,
             onTapUpOutside: (_) {
               if (ctx.focused != null) ctx.onTapOutside();
             },
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            // Rows that come and go (a set added, deleted, warm-ups hidden) move the rest of the card smoothly.
+            child: AnimatedSize(
+              duration: motion(context, Motion.medium),
+              curve: Motion.standard,
+              alignment: Alignment.topCenter,
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               const _TableHeader(),
               if (ctx.hideWarmups && warmups > 0)
                 _MutedLine(text: '$warmups warm-up${warmups == 1 ? '' : 's'} hidden', onTap: ctx.onToggleWarmups),
               for (final (i, s) in visible.indexed) ...[
                 if (s.completed && s.restSeconds != null && i > 0) _RestMarker(set: s),
-                _SetRow(
-                  key: ValueKey('set-${s.id}'),
-                  set: s,
-                  above: i > 0 ? visible[i - 1] : null,
-                  number: numbers[s.id],
-                  higherRep: firstRange != null && s.isWorkingSet && _rangeOf(s) != firstRange ? _rangeOf(s) : null,
-                  prev: prev.forSet(s, ex.sets),
-                  exerciseRir: ex.row.targetRir,
-                  assisted: isAssisted(ex.row.exerciseId),
-                  ctx: ctx,
-                  onSetMenu: () => _setMenu(s),
+                _entering(
+                  s.id,
+                  _SetRow(
+                    key: ValueKey('set-${s.id}'),
+                    set: s,
+                    above: i > 0 ? visible[i - 1] : null,
+                    number: numbers[s.id],
+                    higherRep: firstRange != null && s.isWorkingSet && _rangeOf(s) != firstRange ? _rangeOf(s) : null,
+                    prev: prev.forSet(s, ex.sets),
+                    exerciseRir: ex.row.targetRir,
+                    assisted: isAssisted(ex.row.exerciseId),
+                    ctx: ctx,
+                    onSetMenu: () => _setMenu(s),
+                  ),
                 ),
                 // End of a drop / myo chain: one tap for another drop or cycle.
                 if ((s.kind == SetKind.drop || s.kind == SetKind.myo) && s.completed && (i + 1 == visible.length || visible[i + 1].kind != s.kind))
@@ -267,11 +280,14 @@ class _ExerciseBlockState extends ConsumerState<ExerciseBlock> {
                   ),
               ]),
             ]),
+            ),
           ),
-        ] else
-          const SizedBox(height: 8),
       ],
-    );
+        ),
+      ),
+      // Collapsed: a little air under the header.
+      AnimatedContainer(duration: motion(context, Motion.medium), curve: Motion.standard, height: _collapsed ? 8 : 0),
+    ]);
 
     // One exercise = one pinned header (stays visible while its sets scroll) and the card body under it.
     final accent = ctx.supersetColor;
@@ -303,6 +319,9 @@ class _ExerciseBlockState extends ConsumerState<ExerciseBlock> {
   }
 
   static const double _headerHeight = 68;
+
+  /// A set that was added after the block opened fades up into its place (once); the sets it opened with are simply there.
+  Widget _entering(int setId, Widget row) => _initialSets.contains(setId) ? row : FadeUp(key: ValueKey('enter-$setId'), child: row);
 
   static RepRange? _rangeOf(WorkoutSet s) =>
       s.targetRepMin == null || s.targetRepMax == null ? null : RepRange(s.targetRepMin!, s.targetRepMax!);
@@ -336,7 +355,11 @@ class _ExerciseBlockState extends ConsumerState<ExerciseBlock> {
           ),
           const SizedBox(height: 4),
           Row(children: [
-            Text('$done / $total sets', key: ValueKey('exercise-progress-${ex.row.id}'), style: AppType.caption.copyWith(color: done == total && total > 0 ? t.mint : t.textSecondary, fontFeatures: AppType.tabular)),
+            // The count bumps as it changes; mint once every set is done.
+            Bump(
+              trigger: done,
+              child: Text('$done / $total sets', key: ValueKey('exercise-progress-${ex.row.id}'), style: AppType.caption.copyWith(color: done == total && total > 0 ? t.mint : t.textSecondary, fontFeatures: AppType.tabular)),
+            ),
             const SizedBox(width: 8),
             Expanded(child: SProgressBar(value: total == 0 ? 0 : done / total, height: 4, semanticLabel: 'Sets done')),
             const SizedBox(width: 6),
@@ -350,7 +373,7 @@ class _ExerciseBlockState extends ConsumerState<ExerciseBlock> {
           await ctx.onCommit();
           if (mounted) setState(() => _collapsed = !_collapsed);
         },
-        icon: Icon(_collapsed ? Icons.expand_more_rounded : Icons.expand_less_rounded, color: t.textSecondary),
+        icon: TurnChevron(open: !_collapsed, color: t.textSecondary),
       ),
       PopupMenuButton<String>(
         key: ValueKey('menu-${ex.row.id}'),
@@ -481,7 +504,10 @@ class _ExerciseBlockState extends ConsumerState<ExerciseBlock> {
         padding: const EdgeInsets.symmetric(vertical: 4),
         child: Row(children: [
           Expanded(child: Text(line, style: AppType.bodyS.copyWith(color: calibration ? AppColors.accent : AppColors.textSecondary))),
-          Icon(_infoOpen ? Icons.info_rounded : Icons.info_outline_rounded, size: 18, color: AppColors.textTertiary),
+          AnimatedSwitcher(
+            duration: motion(context, Motion.fast),
+            child: Icon(_infoOpen ? Icons.info_rounded : Icons.info_outline_rounded, key: ValueKey(_infoOpen), size: 18, color: _infoOpen ? AppColors.primary : AppColors.textTertiary),
+          ),
         ]),
       ),
     );
@@ -762,7 +788,9 @@ class _RestMarker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = Duration(seconds: set.restSeconds ?? 0);
-    return Padding(
+    return FadeUp(
+      dy: 0,
+      child: Padding(
       key: ValueKey('rest-marker-${set.id}'),
       padding: const EdgeInsets.symmetric(vertical: 1),
       child: Row(children: [
@@ -777,6 +805,7 @@ class _RestMarker extends StatelessWidget {
         ),
         const Expanded(child: Divider(height: 1, color: AppColors.outline)),
       ]),
+      ),
     );
   }
 }
@@ -886,12 +915,17 @@ class _SetRow extends ConsumerWidget {
               border: Border.all(color: focused ? t.mint : (amber ? AppColors.warning : Colors.transparent), width: focused ? 1.5 : 1),
             ),
             child: Stack(clipBehavior: Clip.none, alignment: Alignment.center, children: [
-              Text(
-                text,
-                maxLines: 1,
-                overflow: TextOverflow.fade,
-                softWrap: false,
-                style: AppType.number.copyWith(fontSize: fontSize, fontWeight: FontWeight.w700, color: grey ? t.textSecondary : t.text),
+              // Each keystroke lands with a small bump.
+              Bump(
+                trigger: focused ? text : null,
+                scale: 1.08,
+                child: Text(
+                  text,
+                  maxLines: 1,
+                  overflow: TextOverflow.fade,
+                  softWrap: false,
+                  style: AppType.number.copyWith(fontSize: fontSize, fontWeight: FontWeight.w700, color: grey ? t.textSecondary : t.text),
+                ),
               ),
               if (good && f == KeypadField.kg)
                 Positioned(
@@ -934,7 +968,13 @@ class _SetRow extends ConsumerWidget {
         AnimatedOpacity(
           duration: motion(context, Motion.fast),
           opacity: dim ? (warm ? 0.5 : 0.7) : 1,
-          child: AnimatedContainer(
+          // Ticked: one pass of light sweeps across the row while it turns mint.
+          child: Shine(
+            playOnBuild: false,
+            trigger: done ? true : null,
+            radius: 12,
+            strength: 0.14,
+            child: AnimatedContainer(
             duration: motion(context, Motion.medium),
             curve: Motion.enter,
             margin: const EdgeInsets.symmetric(vertical: 2),
@@ -1027,6 +1067,7 @@ class _SetRow extends ConsumerWidget {
               ]),
             ]),
           ),
+          ),
         ),
         if (s.adjustReason != null)
           GestureDetector(
@@ -1079,10 +1120,14 @@ class _EffortBadge extends StatelessWidget {
             height: 30,
             alignment: Alignment.center,
             decoration: BoxDecoration(color: c.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(9)),
-            child: Text(partials ? '${effort.label}+P' : effort.label,
-                key: ValueKey('effort-label-$setId'),
-                maxLines: 1,
-                style: AppType.number.copyWith(fontSize: partials ? 11 : 15, fontWeight: FontWeight.w700, color: c)),
+            child: Bump(
+              trigger: '${effort.label}$partials',
+              scale: 1.2,
+              child: Text(partials ? '${effort.label}+P' : effort.label,
+                  key: ValueKey('effort-label-$setId'),
+                  maxLines: 1,
+                  style: AppType.number.copyWith(fontSize: partials ? 11 : 15, fontWeight: FontWeight.w700, color: c)),
+            ),
           ),
         ),
       ),
@@ -1105,12 +1150,18 @@ class _CheckButton extends StatelessWidget {
       message: done ? 'Mark not done' : 'Complete set',
       child: Pressable(
         onTap: onTap,
-        haptic: !done,
+        // The haptic belongs to the set being logged (the screen gives it, also for a swipe), not to the press.
+        scale: 0.88,
         child: SizedBox(
           width: 48,
           height: 44,
           child: Center(
-            child: AnimatedContainer(
+            // Done: the circle fills, the check pops in on the spring and a small burst leaves the button.
+            child: Burst(
+              trigger: done ? true : null,
+              radius: warm ? 20 : 26,
+              sparks: warm ? 6 : 8,
+              child: AnimatedContainer(
               duration: motion(context, Motion.fast),
               curve: Motion.enter,
               width: d,
@@ -1122,10 +1173,11 @@ class _CheckButton extends StatelessWidget {
               ),
               child: AnimatedScale(
                 scale: done ? 1 : 0,
-                duration: motion(context, Motion.medium),
-                curve: Motion.pop,
+                duration: motion(context, done ? Motion.springDuration : Motion.fast),
+                curve: done ? Motion.springSoft : Motion.exit,
                 child: Icon(Icons.check_rounded, size: d * 0.66, color: t.onMint),
               ),
+            ),
             ),
           ),
         ),

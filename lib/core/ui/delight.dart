@@ -8,27 +8,52 @@ import '../theme/app_theme.dart';
 /// The small one-shot animations behind the app's moments: things that pop in, open, burst and shine. All of them play once and
 /// stop (nothing here loops), and under Reduce Motion each one is simply its end state.
 
-/// Content that opens and closes: the height animates ([Motion.medium]) while the content fades. Closed, the child is not in the tree.
-class SExpand extends StatelessWidget {
+/// Content that opens and closes: the height animates ([Motion.medium]) while the content fades. Closed, the child is not in the
+/// tree; while it closes it is still the same child (it keeps its state and its keys), clipped to the shrinking height.
+class SExpand extends StatefulWidget {
   const SExpand({super.key, required this.open, required this.child, this.alignment = Alignment.topCenter});
   final bool open;
   final Widget child;
   final Alignment alignment;
 
   @override
+  State<SExpand> createState() => _SExpandState();
+}
+
+class _SExpandState extends State<SExpand> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: Motion.medium, value: widget.open ? 1 : 0)
+    ..addStatusListener((s) {
+      // Fully closed: the child leaves the tree.
+      if (s == AnimationStatus.dismissed && mounted) setState(() {});
+    });
+
+  @override
+  void didUpdateWidget(SExpand old) {
+    super.didUpdateWidget(old);
+    if (old.open == widget.open) return;
+    if (reduceMotion(context)) {
+      _c.value = widget.open ? 1 : 0;
+    } else if (widget.open) {
+      _c.forward();
+    } else {
+      _c.reverse();
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    if (reduceMotion(context)) return open ? child : const SizedBox(width: double.infinity);
-    return AnimatedSize(
-      duration: Motion.medium,
-      curve: Motion.standard,
-      alignment: alignment,
-      child: AnimatedSwitcher(
-        duration: Motion.fast,
-        switchInCurve: Motion.enter,
-        switchOutCurve: Motion.exit,
-        layoutBuilder: (current, previous) => Stack(alignment: alignment, children: [...previous, ?current]),
-        child: open ? KeyedSubtree(key: const ValueKey('open'), child: child) : const SizedBox(key: ValueKey('closed'), width: double.infinity),
-      ),
+    if (!widget.open && _c.isDismissed) return const SizedBox(width: double.infinity);
+    final size = CurvedAnimation(parent: _c, curve: Motion.standard);
+    return SizeTransition(
+      sizeFactor: size,
+      alignment: widget.alignment,
+      child: FadeTransition(opacity: CurvedAnimation(parent: _c, curve: const Interval(0.3, 1, curve: Curves.easeOut)), child: widget.child),
     );
   }
 }
@@ -207,8 +232,11 @@ class _BurstPainter extends CustomPainter {
 /// One pass of light sweeping across its child (a card that deserves a second look: a personal record, a new badge). Plays once on
 /// first build, after [delay], and again whenever [trigger] changes.
 class Shine extends StatefulWidget {
-  const Shine({super.key, required this.child, this.delay = Duration.zero, this.trigger, this.radius = Radii.card, this.strength = 0.16});
+  const Shine({super.key, required this.child, this.delay = Duration.zero, this.trigger, this.playOnBuild = true, this.radius = Radii.card, this.strength = 0.16});
   final Widget child;
+
+  /// False: only a [trigger] change plays it.
+  final bool playOnBuild;
   final Duration delay;
   final Object? trigger;
 
@@ -227,13 +255,13 @@ class _ShineState extends State<Shine> with SingleTickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _play());
+    if (widget.playOnBuild) WidgetsBinding.instance.addPostFrameCallback((_) => _play());
   }
 
   @override
   void didUpdateWidget(Shine old) {
     super.didUpdateWidget(old);
-    if (widget.trigger != old.trigger) _play();
+    if (widget.trigger != null && widget.trigger != old.trigger) _play();
   }
 
   void _play() {
@@ -304,4 +332,40 @@ class DrawIn extends StatelessWidget {
       builder: (context, v, _) => builder(context, Motion.standard.transform(((v - start) / (1 - start)).clamp(0.0, 1.0))),
     );
   }
+}
+
+/// A quick bump of its child whenever [trigger] changes (a number that just changed, a label that just turned): up to [scale]
+/// and back on the spring. Nothing on first build.
+class Bump extends StatefulWidget {
+  const Bump({super.key, required this.trigger, required this.child, this.scale = 1.14});
+  final Object? trigger;
+  final Widget child;
+  final double scale;
+
+  @override
+  State<Bump> createState() => _BumpState();
+}
+
+class _BumpState extends State<Bump> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: Motion.springDuration, value: 1);
+
+  @override
+  void didUpdateWidget(Bump old) {
+    super.didUpdateWidget(old);
+    if (widget.trigger != old.trigger && !reduceMotion(context)) _c.forward(from: 0);
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+        animation: _c,
+        // Starts enlarged and springs back to rest.
+        builder: (context, child) => Transform.scale(scale: 1 + (widget.scale - 1) * (1 - Motion.spring.transform(_c.value)), child: child),
+        child: widget.child,
+      );
 }

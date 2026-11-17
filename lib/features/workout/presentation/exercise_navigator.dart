@@ -99,15 +99,20 @@ class _ExerciseNavigatorState extends State<ExerciseNavigator> {
                           : ExerciseThumb(exercise: info, size: 36, radius: 18),
                     ),
                   ),
-                  if (done)
-                    Positioned(
+                  // The check pops in when the last set of the exercise is ticked.
+                  Positioned(
                       right: -2,
                       bottom: -2,
-                      child: Container(
+                      child: AnimatedScale(
+                        scale: done ? 1 : 0,
+                        duration: motion(context, done ? Motion.springDuration : Motion.fast),
+                        curve: done ? Motion.springSoft : Motion.exit,
+                        child: Container(
                         width: 18,
                         height: 18,
                         decoration: BoxDecoration(color: t.mint, shape: BoxShape.circle, border: Border.all(color: t.background, width: 2)),
                         child: Icon(Icons.check_rounded, size: 12, color: t.onMint),
+                      ),
                       ),
                     ),
                 ]),
