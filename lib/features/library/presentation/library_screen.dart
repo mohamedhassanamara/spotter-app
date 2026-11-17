@@ -69,11 +69,15 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     final catalog = ref.watch(catalogProvider);
     return Scaffold(
       appBar: widget.embedded ? null : AppBar(title: Text(widget.pickMode ? 'Add exercise' : 'Library')),
-      floatingActionButton: FloatingActionButton.extended(
-        heroTag: widget.pickMode ? 'pick-custom' : 'library-custom',
-        onPressed: () => context.push(Routes.newExercise),
-        icon: const Icon(Icons.add_rounded),
-        label: const Text('Custom'),
+      // Inside the Train tab: lifted clear of the floating tab bar (the scaffold only knows about the home indicator).
+      floatingActionButton: Padding(
+        padding: EdgeInsets.only(bottom: (MediaQuery.paddingOf(context).bottom - MediaQuery.viewPaddingOf(context).bottom).clamp(0.0, double.infinity)),
+        child: FloatingActionButton.extended(
+          heroTag: widget.pickMode ? 'pick-custom' : 'library-custom',
+          onPressed: () => context.push(Routes.newExercise),
+          icon: const Icon(Icons.add_rounded),
+          label: const Text('Custom'),
+        ),
       ),
       body: AsyncBody<Map<String, ExerciseInfo>>(
         value: catalog,
@@ -233,8 +237,11 @@ class ExerciseListTile extends StatelessWidget {
                 iconSize: 26,
                 tooltip: e.isFavorite ? 'Remove favorite' : 'Add favorite',
                 onPressed: onFavorite,
-                icon: Icon(e.isFavorite ? Icons.star_rounded : Icons.star_border_rounded,
-                    color: e.isFavorite ? AppColors.warning : AppColors.textSecondary),
+                icon: Bump(
+                  trigger: e.isFavorite,
+                  scale: 1.35,
+                  child: Icon(e.isFavorite ? Icons.star_rounded : Icons.star_border_rounded, color: e.isFavorite ? AppColors.warning : AppColors.textSecondary),
+                ),
               ),
           ],
         ),

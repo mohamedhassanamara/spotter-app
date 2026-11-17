@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/domain/muscles.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/ui/delight.dart';
 import '../data/body_map.dart';
 import '../domain/body_regions.dart';
 import '../domain/ranks.dart';
@@ -54,7 +55,11 @@ Color recoveryColor(RecoveryBand? band) => switch (band) {
 /// Front and back side by side (no flipping): flat muscle shapes filled by tier (Rank), recovery band
 /// (Recovery) or last-7-days volume (Volume), thin dark outlines between regions. The selected muscle
 /// gets an outline glow.
-class AnatomyGraph extends ConsumerWidget {
+///
+/// It moves like a physical thing: when it first appears the muscles light up from head to toe; switching mode cross-fades every
+/// muscle from its old color to its new one ([Motion.slow]); a tapped muscle's outline lands with a pulse. Under Reduce Motion
+/// all of that is instant.
+class AnatomyGraph extends ConsumerStatefulWidget {
   const AnatomyGraph({
     super.key,
     required this.mode,
@@ -90,24 +95,83 @@ class AnatomyGraph extends ConsumerWidget {
         BodyGraphMode.recovery => recoveryColor(recovery?.of(m).band),
       };
 
+  /// The two ends of a muscle's fill (the same color twice when it is flat).
+  (Color, Color) fillFor(Muscle m) => gradientFor(m) ?? (colorFor(m), colorFor(m));
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<AnatomyGraph> createState() => _AnatomyGraphState();
+}
+
+class _AnatomyGraphState extends ConsumerState<AnatomyGraph> with TickerProviderStateMixin {
+  /// 0 → 1: the muscles light up from head to toe, once.
+  late final AnimationController _reveal = AnimationController(vsync: this, duration: const Duration(milliseconds: 700));
+
+  /// 0 → 1: from the previous mode's fills to the current ones.
+  late final AnimationController _blend = AnimationController(vsync: this, duration: Motion.slow, value: 1);
+
+  /// 0 → 1: the selection outline landing on the tapped muscle.
+  late final AnimationController _pulse = AnimationController(vsync: this, duration: Motion.springDuration, value: 1);
+
+  Map<Muscle, (Color, Color)> _from = const {};
+  bool _revealed = false;
+
+  @override
+  void didUpdateWidget(AnatomyGraph old) {
+    super.didUpdateWidget(old);
+    final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (old.mode != widget.mode && !still) {
+      // Start from what is on screen right now (also in the middle of a blend).
+      _from = {for (final m in Muscle.values) m: _shown(m, old)};
+      _blend.forward(from: 0);
+    }
+    if (widget.selected != null && widget.selected != old.selected && !still) _pulse.forward(from: 0);
+  }
+
+  (Color, Color) _shown(Muscle m, AnatomyGraph w) {
+    final to = w.fillFor(m);
+    final from = _from[m];
+    final t = Motion.standard.transform(_blend.value);
+    if (from == null || t >= 1) return to;
+    return (Color.lerp(from.$1, to.$1, t)!, Color.lerp(from.$2, to.$2, t)!);
+  }
+
+  @override
+  void dispose() {
+    _reveal.dispose();
+    _blend.dispose();
+    _pulse.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final map = ref.watch(bodyMapProvider);
     return map.when(
       loading: () => const AspectRatio(aspectRatio: 1, child: SizedBox()),
       error: (e, _) => Text('Body map failed to load: $e'),
       data: (m) {
+        if (!_revealed) {
+          _revealed = true;
+          if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
+            _reveal.value = 1;
+          } else {
+            _reveal.forward();
+          }
+        }
         final label = AppType.label.copyWith(fontSize: 11, color: AppColors.textTertiary, letterSpacing: 2);
+        final repaint = Listenable.merge([_reveal, _blend, _pulse]);
         Widget side(BodyView v, String key, String title) => Expanded(
               child: Column(children: [
                 _ViewCanvas(
                   key: ValueKey(key),
                   view: v,
-                  color: colorFor,
-                  gradient: gradientFor,
-                  selected: selected,
-                  callout: selected != null && selectedOnBack == (key == 'body-back') ? callout : null,
-                  onTap: (muscle) => onTap(muscle, key == 'body-back'),
+                  fill: (muscle) => _shown(muscle, widget),
+                  reveal: _reveal,
+                  pulse: _pulse,
+                  repaint: repaint,
+                  selected: widget.selected,
+                  callout: widget.selected != null && widget.selectedOnBack == (key == 'body-back') ? widget.callout : null,
+                  onTap: (muscle) => widget.onTap(muscle, key == 'body-back'),
                 ),
                 const SizedBox(height: 6),
                 Text(title, style: label),
@@ -124,14 +188,19 @@ class AnatomyGraph extends ConsumerWidget {
 }
 
 class _ViewCanvas extends StatelessWidget {
-  const _ViewCanvas({super.key, required this.view, required this.color, this.gradient, required this.selected, required this.onTap, this.callout});
+  const _ViewCanvas({super.key, required this.view, required this.fill, required this.selected, required this.onTap, this.callout, this.reveal, this.pulse, this.repaint});
 
   final BodyView view;
-  final Color Function(Muscle) color;
-  final (Color, Color)? Function(Muscle)? gradient;
+
+  /// The two ends of a muscle's fill, read at paint time (so it can be mid-animation).
+  final (Color, Color) Function(Muscle) fill;
   final Muscle? selected;
   final ValueChanged<Muscle> onTap;
   final Widget? callout;
+
+  /// See [_AnatomyGraphState]; null: no animation (the figures on an exercise page).
+  final Animation<double>? reveal, pulse;
+  final Listenable? repaint;
 
   @override
   Widget build(BuildContext context) {
@@ -140,7 +209,7 @@ class _ViewCanvas extends StatelessWidget {
       aspectRatio: b.width / b.height,
       child: LayoutBuilder(
         builder: (context, c) {
-          final painter = _AnatomyPainter(view: view, color: color, gradient: gradient, selected: selected);
+          final painter = _AnatomyPainter(view: view, fill: fill, selected: selected, reveal: reveal, pulse: pulse, repaint: repaint);
           final target = selected == null || callout == null ? null : view.boundsOf(selected!);
           final anchor = target == null ? null : MatrixUtils.transformPoint(painter._transform(c.biggest), target.topCenter);
           return Stack(clipBehavior: Clip.none, children: [
@@ -152,14 +221,16 @@ class _ViewCanvas extends StatelessWidget {
                   onTap(g);
                 }
               },
-              child: CustomPaint(size: c.biggest, painter: painter),
+              // Its own layer: while it animates, nothing around it repaints.
+              child: RepaintBoundary(child: CustomPaint(size: c.biggest, painter: painter)),
             ),
             if (anchor != null)
               Positioned(
                 left: 0,
                 right: 0,
                 top: math.max(0, anchor.dy - 40),
-                child: IgnorePointer(child: Center(child: callout)),
+                // The callout pops out of the muscle it names.
+                child: IgnorePointer(child: Center(child: PopIn(key: ValueKey(selected), from: 0.7, duration: Motion.medium, child: callout!))),
               ),
           ]);
         },
@@ -169,12 +240,12 @@ class _ViewCanvas extends StatelessWidget {
 }
 
 class _AnatomyPainter extends CustomPainter {
-  _AnatomyPainter({required this.view, required this.color, this.gradient, required this.selected});
+  _AnatomyPainter({required this.view, required this.fill, required this.selected, this.reveal, this.pulse, super.repaint});
 
   final BodyView view;
-  final Color Function(Muscle) color;
-  final (Color, Color)? Function(Muscle)? gradient;
+  final (Color, Color) Function(Muscle) fill;
   final Muscle? selected;
+  final Animation<double>? reveal, pulse;
 
   static const _structure = AppColors.bodyBase;
   static const _neutral = AppColors.surfaceTop;
@@ -215,6 +286,7 @@ class _AnatomyPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final s = _scale(size);
+    final lit = reveal?.value ?? 1;
     canvas.save();
     canvas.transform(_transform(size).storage);
     // Flat fills with a thin dark outline (constant on screen whatever the size).
@@ -225,22 +297,26 @@ class _AnatomyPainter extends CustomPainter {
       ..color = AppColors.background;
     for (final r in view.parts) {
       final g = r.muscle;
-      final fill = switch (r.role) {
-        RegionRole.structure => _structure,
-        RegionRole.neutral => _neutral,
-        RegionRole.muscle => g == null ? _neutral : color(g),
-      };
-      final grad = r.role == RegionRole.muscle && g != null ? gradient?.call(g) : null;
-      canvas.drawPath(
-        r.path,
-        grad == null
-            ? (Paint()..color = fill)
-            : (Paint()
-              ..shader = LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [grad.$1, grad.$2]).createShader(r.path.getBounds())),
-      );
+      final bounds = r.path.getBounds();
+      Paint paint;
+      if (r.role == RegionRole.muscle && g != null) {
+        var (c1, c2) = fill(g);
+        if (lit < 1) {
+          // The light travels from head to toe: a muscle turns on as the front passes its center.
+          final y = ((bounds.center.dy - view.bounds.top) / view.bounds.height).clamp(0.0, 1.0);
+          final on = Curves.easeOut.transform(((lit * 1.35 - y) / 0.35).clamp(0.0, 1.0));
+          c1 = Color.lerp(AppColors.unranked, c1, on)!;
+          c2 = Color.lerp(AppColors.unranked, c2, on)!;
+        }
+        paint = c1 == c2
+            ? (Paint()..color = c1)
+            : (Paint()..shader = LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [c1, c2]).createShader(bounds));
+      } else {
+        paint = Paint()..color = r.role == RegionRole.structure ? _structure : _neutral;
+      }
+      canvas.drawPath(r.path, paint);
       // A subtle top highlight keeps the flat shapes from looking like stickers.
       if (g != null) {
-        final bounds = r.path.getBounds();
         canvas.drawPath(
           r.path,
           Paint()
@@ -254,16 +330,18 @@ class _AnatomyPainter extends CustomPainter {
       }
       canvas.drawPath(r.path, outline);
     }
-    // Selected muscle: outline glow on top.
+    // Selected muscle: outline glow on top. It lands wide and bright and settles on the spring.
     if (selected != null) {
+      final settle = 1 - Motion.spring.transform(pulse?.value ?? 1);
       for (final r in view.parts.where((p) => p.muscle == selected)) {
+        if (settle > 0.01) canvas.drawPath(r.path, Paint()..color = Colors.white.withValues(alpha: (0.35 * settle).clamp(0.0, 1.0)));
         canvas.drawPath(
           r.path,
           Paint()
             ..style = PaintingStyle.stroke
-            ..strokeWidth = 6 / s
+            ..strokeWidth = (6 + 8 * settle) / s
             ..color = Colors.white.withValues(alpha: 0.55)
-            ..maskFilter = MaskFilter.blur(BlurStyle.normal, 4 / s),
+            ..maskFilter = MaskFilter.blur(BlurStyle.normal, (4 + 4 * settle.abs()) / s),
         );
         canvas.drawPath(
           r.path,
@@ -446,7 +524,7 @@ class ExerciseBodyFigures extends ConsumerWidget {
       data: (m) {
         Widget side(BodyView v, String key, String title) => Expanded(
               child: Column(children: [
-                _ViewCanvas(key: ValueKey(key), view: v, color: colorFor, selected: null, onTap: (_) {}),
+                _ViewCanvas(key: ValueKey(key), view: v, fill: (m) => (colorFor(m), colorFor(m)), selected: null, onTap: (_) {}),
                 const SizedBox(height: 6),
                 Text(title, style: label),
               ]),

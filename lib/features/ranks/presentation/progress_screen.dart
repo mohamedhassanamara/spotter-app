@@ -9,7 +9,11 @@ import '../../../app_providers.dart';
 import '../../../core/domain/dates.dart';
 import '../../../core/domain/history.dart';
 import '../../../core/domain/muscles.dart';
+import '../../../core/motion.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/ui/controls.dart';
+import '../../../core/ui/delight.dart';
+import '../../../core/ui/entrance.dart';
 import '../../gamification/domain/streaks.dart' show StreakDayMark;
 import '../../../core/widgets/common.dart';
 import '../../../router.dart';
@@ -186,26 +190,31 @@ class _BodyTabState extends ConsumerState<_BodyTab> {
             if (bw.hasValue && bw.value == null) ...[const _BodyweightCard(), const SizedBox(height: 12)],
             _BodyRankHeader(score: summary.overall),
             const SizedBox(height: 12),
-            SegmentedButton<BodyGraphMode>(
-              showSelectedIcon: false,
-              segments: [
-                for (final m in BodyGraphMode.values)
-                  ButtonSegment(value: m, label: Text(m.label, key: ValueKey('mode-${m.name}'))),
-              ],
-              selected: {_mode},
-              onSelectionChanged: (v) => setState(() {
-                _mode = v.first;
+            SSegmented<BodyGraphMode>(
+              segments: [for (final m in BodyGraphMode.values) SSegment(m, m.label, key: ValueKey('mode-${m.name}'))],
+              selected: _mode,
+              onChanged: (v) => setState(() {
+                _mode = v;
                 _selected = null;
               }),
             ),
-            if (_mode == BodyGraphMode.ranks && currentBw > 0 && real.exercises.isNotEmpty) ...[
-              const SizedBox(height: 10),
-              _WhatIfPanel(
-                current: currentBw,
-                value: whatIf,
-                onChanged: (kg) => setState(() => _whatIf = kg),
+            // The "What if" control belongs to the Rank mode: it opens and closes with it, and grows into its panel.
+            SExpand(
+              open: _mode == BodyGraphMode.ranks && currentBw > 0 && real.exercises.isNotEmpty,
+              child: Padding(
+                padding: const EdgeInsets.only(top: 10),
+                child: AnimatedSize(
+                  duration: motion(context, Motion.medium),
+                  curve: Motion.standard,
+                  alignment: Alignment.topCenter,
+                  child: _WhatIfPanel(
+                    current: currentBw,
+                    value: whatIf,
+                    onChanged: (kg) => setState(() => _whatIf = kg),
+                  ),
+                ),
               ),
-            ],
+            ),
             const SizedBox(height: 14),
             AnatomyGraph(
               mode: _mode,
@@ -218,11 +227,18 @@ class _BodyTabState extends ConsumerState<_BodyTab> {
               onTap: (g, back) => _open(g, summary, volume, back: back),
             ),
             const SizedBox(height: 14),
-            switch (_mode) {
-              BodyGraphMode.ranks => const _TierLegend(),
-              BodyGraphMode.volume => const _VolumeLegend(),
-              BodyGraphMode.recovery => const _RecoveryLegend(),
-            },
+            // The legend cross-fades with the map.
+            AnimatedSwitcher(
+              duration: motion(context, Motion.medium),
+              child: KeyedSubtree(
+                key: ValueKey(_mode),
+                child: switch (_mode) {
+                  BodyGraphMode.ranks => const _TierLegend(),
+                  BodyGraphMode.volume => const _VolumeLegend(),
+                  BodyGraphMode.recovery => const _RecoveryLegend(),
+                },
+              ),
+            ),
             const SizedBox(height: 8),
             Center(
               child: Text(
@@ -558,13 +574,16 @@ class _RegionCardState extends State<_RegionCard> {
                   if (s != null) ...[const SizedBox(height: 6), RrBar(progress: s.divisionProgress, color: color, tier: s.tier, rr: s.rr, height: 8)],
                 ]),
               ),
-              Icon(_open ? Icons.expand_less_rounded : Icons.expand_more_rounded, color: AppColors.textSecondary),
+              TurnChevron(open: _open, color: AppColors.textSecondary),
             ]),
           ),
-          if (_open) ...[
-            const SizedBox(height: 8),
-            for (final m in r.region.muscles) _MuscleRow(muscle: m, summary: widget.summary, onTap: () => widget.onMuscle(m)),
-          ],
+          SExpand(
+            open: _open,
+            child: Column(children: [
+              const SizedBox(height: 8),
+              for (final m in r.region.muscles) _MuscleRow(muscle: m, summary: widget.summary, onTap: () => widget.onMuscle(m)),
+            ]),
+          ),
         ],
       ),
     );
@@ -717,7 +736,9 @@ class _LiftsTab extends ConsumerWidget {
           itemBuilder: (context, i) {
             final it = items[i];
             final best = it.points.fold<double>(0, math.max);
-            return AppCard(
+            return Entrance(
+              index: i,
+              child: AppCard(
               padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
               onTap: () => context.push(Routes.exerciseHistory(it.id)),
               child: Row(
@@ -736,9 +757,18 @@ class _LiftsTab extends ConsumerWidget {
                     ),
                   ),
                   const SizedBox(width: 10),
-                  SizedBox(width: 84, height: 36, child: CustomPaint(painter: SparklinePainter(it.points.length > 12 ? it.points.sublist(it.points.length - 12) : it.points))),
+                  // The trend draws itself when the card first appears.
+                  SizedBox(
+                    width: 84,
+                    height: 36,
+                    child: DrawIn(
+                      delay: Duration(milliseconds: 60 * i.clamp(0, 8)),
+                      builder: (_, t) => CustomPaint(painter: SparklinePainter(it.points.length > 12 ? it.points.sublist(it.points.length - 12) : it.points, progress: t)),
+                    ),
+                  ),
                   const Icon(Icons.chevron_right_rounded, color: AppColors.textSecondary),
                 ],
+              ),
               ),
             );
           },
@@ -759,9 +789,12 @@ class _LiftItem {
 
 /// Minimal trend line.
 class SparklinePainter extends CustomPainter {
-  SparklinePainter(this.values, {this.color = AppColors.primary});
+  SparklinePainter(this.values, {this.color = AppColors.primary, this.progress = 1});
   final List<double> values;
   final Color color;
+
+  /// 0 → 1: how much of the line is drawn (left to right); the end dot appears with the last stretch.
+  final double progress;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -780,8 +813,13 @@ class SparklinePainter extends CustomPainter {
       final y = size.height - 3 - (size.height - 6) * (v[i] - lo) / span;
       i == 0 ? path.moveTo(x, y) : path.lineTo(x, y);
     }
+    var drawn = path;
+    if (progress < 1) {
+      final metric = path.computeMetrics().first;
+      drawn = metric.extractPath(0, metric.length * progress);
+    }
     canvas.drawPath(
-      path,
+      drawn,
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2.2
@@ -789,12 +827,14 @@ class SparklinePainter extends CustomPainter {
         ..strokeJoin = StrokeJoin.round
         ..color = color,
     );
-    final lastY = size.height - 3 - (size.height - 6) * (v.last - lo) / span;
-    canvas.drawCircle(Offset(size.width, lastY), 3, Paint()..color = color);
+    if (progress > 0.9) {
+      final lastY = size.height - 3 - (size.height - 6) * (v.last - lo) / span;
+      canvas.drawCircle(Offset(size.width, lastY), 3 * ((progress - 0.9) / 0.1).clamp(0.0, 1.0), Paint()..color = color);
+    }
   }
 
   @override
-  bool shouldRepaint(covariant SparklinePainter old) => old.values != values || old.color != color;
+  bool shouldRepaint(covariant SparklinePainter old) => old.values != values || old.color != color || old.progress != progress;
 }
 
 // ---------------------------------------------------------------------------
@@ -819,7 +859,11 @@ class _HistoryTabState extends ConsumerState<_HistoryTab> {
     _month = DateTime(now.year, now.month);
   }
 
+  /// +1 after "next month", -1 after "previous": the new month slides in from that side.
+  int _direction = 1;
+
   void _shift(int months) => setState(() {
+        _direction = months >= 0 ? 1 : -1;
         _month = DateTime(_month.year, _month.month + months);
         _selected = null;
       });
@@ -887,6 +931,24 @@ class _HistoryTabState extends ConsumerState<_HistoryTab> {
                     ],
                   ),
                   const SizedBox(height: 4),
+                  // A new month slides in from the side it was asked from, while the old one fades.
+                  AnimatedSize(
+                    duration: motion(context, Motion.medium),
+                    curve: Motion.standard,
+                    alignment: Alignment.topCenter,
+                    child: AnimatedSwitcher(
+                    duration: motion(context, Motion.medium),
+                    switchInCurve: Motion.enter,
+                    switchOutCurve: Motion.exit,
+                    layoutBuilder: (current, previous) => Stack(alignment: Alignment.topCenter, children: [...previous, ?current]),
+                    transitionBuilder: (child, a) => FadeTransition(
+                      opacity: a,
+                      child: SlideTransition(
+                        position: Tween<Offset>(begin: Offset(child.key == ValueKey(_month) ? 0.08 * _direction : -0.08 * _direction, 0), end: Offset.zero).animate(a),
+                        child: child,
+                      ),
+                    ),
+                    child: Column(key: ValueKey(_month), mainAxisSize: MainAxisSize.min, children: [
                   for (final w in rows)
                     Row(
                       children: [
@@ -914,6 +976,9 @@ class _HistoryTabState extends ConsumerState<_HistoryTab> {
                         ),
                       ],
                     ),
+                    ]),
+                    ),
+                  ),
                   const SizedBox(height: 8),
                   const StreakLegend(),
                 ],
@@ -934,8 +999,8 @@ class _HistoryTabState extends ConsumerState<_HistoryTab> {
             ),
             if (listed.isEmpty)
               const AppCard(child: Text('No sessions.', style: TextStyle(color: AppColors.textSecondary))),
-            for (final s in listed) ...[
-              _SessionTile(session: s),
+            for (final (i, s) in listed.indexed) ...[
+              Entrance(key: ValueKey('session-${s.id}'), index: i, child: _SessionTile(session: s)),
               const SizedBox(height: 10),
             ],
           ],
@@ -976,11 +1041,12 @@ class _DayCell extends StatelessWidget {
     return InkWell(
       borderRadius: BorderRadius.circular(12),
       onTap: onTap,
-      child: Container(
+      child: AnimatedContainer(
+        duration: motion(context, Motion.fast),
         height: 50,
         margin: const EdgeInsets.all(2),
         decoration: BoxDecoration(
-          color: isSelected ? AppColors.surfaceHigh : null,
+          color: isSelected ? AppColors.surfaceTop : AppColors.surfaceTop.withValues(alpha: 0),
           borderRadius: BorderRadius.circular(12),
           border: isToday ? Border.all(color: AppColors.primary, width: 1.6) : null,
         ),

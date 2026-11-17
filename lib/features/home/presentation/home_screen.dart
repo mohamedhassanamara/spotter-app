@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import '../../../app_providers.dart';
 import '../../../core/domain/dates.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/ui/entrance.dart';
 import '../../../core/widgets/common.dart';
 import '../../../router.dart';
 import '../../cardio/data/cardio_providers.dart';
@@ -47,12 +48,13 @@ class HomeScreen extends ConsumerWidget {
         onRefresh: () => ref.read(healthSyncProvider.notifier).sync(),
         child: ListView(
           padding: EdgeInsets.fromLTRB(16, 4, 16, 28 + MediaQuery.paddingOf(context).bottom),
+          // The cards arrive one after the other (once: coming back to the tab does not replay it).
           children: [
-            const _HeroCard(),
+            const Entrance(index: 0, child: _HeroCard()),
             const SizedBox(height: 12),
-            const ReadinessCard(),
+            const Entrance(index: 1, child: ReadinessCard()),
             const SizedBox(height: 12),
-            const RecoveryCard(),
+            const Entrance(index: 2, child: RecoveryCard()),
             if (bodyweight.hasValue && bodyweight.value == null) ...[
               const SizedBox(height: 12),
               GameCard(
@@ -66,12 +68,12 @@ class HomeScreen extends ConsumerWidget {
               ),
             ],
             const SizedBox(height: 16),
-            const _EngineCard(),
+            const Entrance(index: 3, child: _EngineCard()),
             const SizedBox(height: 12),
-            const _PrimaryAction(),
-            const _EgoFlags(),
-            const _Quests(),
-            const _Streak(),
+            const Entrance(index: 3, child: _PrimaryAction()),
+            const Entrance(index: 4, child: _EgoFlags()),
+            const Entrance(index: 5, child: _Quests()),
+            const Entrance(index: 6, child: _Streak()),
           ],
         ),
       ),
@@ -139,7 +141,7 @@ class _HeroCard extends ConsumerWidget {
                   ),
                 ]),
               ),
-              Text('${level.totalXp} XP',
+              CountUpText(level.totalXp, suffix: ' XP', duration: const Duration(milliseconds: 700),
                   style: AppType.bodyS.copyWith(fontFamily: AppType.display, color: AppColors.xp, fontWeight: FontWeight.w700)),
             ],
           ),

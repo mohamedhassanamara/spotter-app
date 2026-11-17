@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../app_providers.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/ui/controls.dart';
 import '../../../core/widgets/common.dart';
 import '../../../router.dart';
 import '../data/routine_repository.dart';
@@ -36,27 +37,32 @@ class _TrainScreenState extends ConsumerState<TrainScreen> {
           preferredSize: const Size.fromHeight(52),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-            child: SegmentedButton<int>(
-              showSelectedIcon: false,
+            // The app's own segmented control: the mint thumb slides to the chosen segment on the spring.
+            child: SSegmented<int>(
               segments: const [
-                ButtonSegment(value: 0, label: Text('Routines', key: ValueKey('train-seg-routines'))),
-                ButtonSegment(value: 1, label: Text('Library', key: ValueKey('train-seg-library'))),
+                SSegment(0, 'Routines', key: ValueKey('train-seg-routines')),
+                SSegment(1, 'Library', key: ValueKey('train-seg-library')),
               ],
-              selected: {_segment},
-              onSelectionChanged: (s) => setState(() => _segment = s.first),
+              selected: _segment,
+              onChanged: (v) => setState(() => _segment = v),
             ),
           ),
         ),
       ),
       floatingActionButton: _segment == 1
           ? null
-          : FloatingActionButton.extended(
-              onPressed: () => _newRoutine(context, ref),
-              icon: const Icon(Icons.add_rounded),
-              label: const Text('Routine'),
+          // Lifted clear of the floating tab bar (the scaffold only knows about the home indicator).
+          : Padding(
+              padding: EdgeInsets.only(bottom: (MediaQuery.paddingOf(context).bottom - MediaQuery.viewPaddingOf(context).bottom).clamp(0.0, double.infinity)),
+              child: FloatingActionButton.extended(
+                onPressed: () => _newRoutine(context, ref),
+                icon: const Icon(Icons.add_rounded),
+                label: const Text('Routine'),
+              ),
             ),
-      // Both segments stay alive: the Library keeps its search and filters while you look at routines.
-      body: IndexedStack(index: _segment, children: [
+      // Both segments stay alive: the Library keeps its search and filters while you look at routines. Switching is the same
+      // fade-through as between tabs.
+      body: FadeBranches(currentIndex: _segment, children: [
       AsyncBody(
         value: routines,
         builder: (list) => ListView(

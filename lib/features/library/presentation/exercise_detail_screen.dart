@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/ui/delight.dart';
 import '../../../core/ui/overlays.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -105,7 +106,8 @@ class _DetailViewState extends ConsumerState<_DetailView> {
               iconSize: 28,
               tooltip: info.isFavorite ? 'Remove favorite' : 'Add favorite',
               onPressed: () => ref.read(exerciseRepositoryProvider).setFavorite(info.id, !info.isFavorite),
-              icon: Icon(info.isFavorite ? Icons.star_rounded : Icons.star_border_rounded, color: info.isFavorite ? AppColors.warning : null),
+              // The star bumps as it turns on or off.
+              icon: Bump(trigger: info.isFavorite, scale: 1.35, child: Icon(info.isFavorite ? Icons.star_rounded : Icons.star_border_rounded, color: info.isFavorite ? AppColors.warning : null)),
             ),
             if (info.isCustom) ...[
               IconButton(tooltip: 'Edit', onPressed: () => context.push(Routes.editExercise(info.id)), icon: const Icon(Icons.edit_rounded)),
