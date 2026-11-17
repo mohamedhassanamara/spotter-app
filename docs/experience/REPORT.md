@@ -11,10 +11,10 @@ Evidence: `screenshots/before|after/`, `videos/before|after/` (on disk, not in g
 
 ## 1. What changed, by impact
 
-The work happened in two rounds. Round one (items 1 to 5) is motion, feedback and the moments. You then looked at it and said
-the design and UX could still be improved a lot, and asked me to stop running the full test suite and spend the time there:
-round two (item 0, first because it is what you see first) is the design pass. Section 6 says exactly what was and was not
-verified because of that.
+The work happened in three rounds. Round one (items 1 to 5) is motion, feedback and the moments. You then looked at it and
+said the design and UX could still be improved a lot, and asked me to stop running the full test suite and spend the time
+there: round two (item 0, first because it is what you see first) is the design pass. You were then satisfied except for the
+charts, "lacking a lot": round three (item 0b) rebuilds them. Section 6 says exactly what was and was not verified.
 
 ### 0. The design pass (round two)
 `screenshots/before|after/01-home.png`, `02-train.png`, `06-progress-ranks.png`, `07-progress-lifts.png`, `10-settings.png`,
@@ -31,11 +31,37 @@ goldens `experience_screen_*.png`
   routine card has a thumbnail strip, a tidy preview and a full-width mint-tinted Start (one solid mint button per screen is
   enough; there were five). The reorder handle moved to the trailing edge.
 - **Recovery card**: one band per line with a bar in the band's color and the muscles in a quieter tone, instead of a paragraph.
-- **Rank evolution chart**: the app's segmented control for the range, a soft area under the line, a highlighted latest point,
-  quieter tier bands, and the chart glides to its new shape when the range or the series changes.
 - **Lifts cards**: the best e1RM is a number next to its sparkline; the text no longer wraps mid-number.
 - **Every list row** (Settings, sheets, menus): the subtitle is now a quieter second line. It had the title's weight and color.
 - Profile's two stat cards share one height; the fade between tabs overlaps, so the screen is never empty for a moment.
+- In-page tabs (Progress, the exercise page) sit on a soft raised pill instead of an underline; the floating action button is a
+  pill, like the tab bar it floats above.
+
+### 0b. The charts (round three)
+`screenshots/before|after/06-progress-ranks.png`, `07-progress-lifts.png`, `12-exercise-tab-stats.png`, goldens
+`experience_screen_progress_ranks.png`, `experience_screen_exercise_stats.png`, `experience_screen_exercise_stats_selected.png`
+
+The three line charts were separate `fl_chart` setups. They are now one hand-drawn component, `TrendChart`
+(`lib/core/ui/trend_chart.dart`), used by the rank evolution, the exercise's estimated 1RM and the Engine history:
+
+- **The line**: a smooth curve that never overshoots its points (monotone cubic), with a soft glow and an area that fades to
+  the axis. Few points get small hollow marks; the latest point is a solid dot in a halo.
+- **Tier bands and the line belong together**: each tier is a quiet tint with a boundary line and its name in its color, and
+  **the line takes the color of the tier it is crossing** (silver while in Silver, gold once it enters Gold).
+- **It draws itself** from left to right when it appears and again when the range or the series changes (750 ms).
+- **Scrubbing**: a tap still selects the nearest point, and now a horizontal drag follows the finger along the line, with one
+  `select` tick per point. A guide line drops from the selected point, and the tooltip glides to it, always inside the chart.
+  Vertical drags still scroll the page.
+- **A headline per chart**: the estimated-1RM card leads with the current value and a pill with the change since the first
+  session shown ("+8.6 kg since 21 Sep"); the rank card has a pill with the change over the selected range ("+201 RR", at the
+  app's usual 100 RR per division). Both are read straight from the points being drawn.
+- The range picker is the app's segmented control on both rank charts.
+- **Sparklines** on the Lifts cards: a soft curve, a fading fill, a brighter end with a halo, drawn in; the best e1RM is a
+  number beside its line.
+- **Cardio session**: the heart-rate graph's zone bands are tints with their names in the zone colors, the line takes the color
+  of the zone it is in, and it draws in; the time-in-zone bars are the app's rounded bars.
+
+`fl_chart` is no longer imported anywhere in `lib/`; I left it in `pubspec.yaml` so that removing it is your decision.
 
 ### 1. Ticking a set is now a moment (the logger)
 `videos/after/logging-a-set.mp4`, `screenshots/after/22-logger-set-done.png`
@@ -204,7 +230,67 @@ Each is something I wanted and did not do because it changes behavior or data.
 
 ## 6. Verification
 
-RESULTS_PLACEHOLDER
+**Honest summary first.** The brief asked for one full run of the whole integration suite at the very end. I started it and
+you told me to stop it and put the time into design instead, so **the full suite was not run**. What was run is listed below,
+flow by flow, with the commit it ran on. Flows that were not run are listed too.
+
+### Static and host tests (final commit)
+- `flutter analyze`: no issues.
+- `flutter test` (unit, widget, golden, lint): **all pass** (634 tests, 9 skipped by design as before: report generators).
+- New tests: `test/lint/haptics_vocabulary_test.dart`, `test/widget/delight_test.dart` (press, expander, one-shot entrances, bump,
+  tilt, each also under Reduce Motion), `test/widget/trend_chart_test.dart` (tap, scrub, dismiss, labels inside, Reduce Motion).
+- Goldens: 4 logger goldens regenerated (the screen changed), 1 component gallery golden regenerated (card depth), and 18 new
+  ones: `experience_summary*.png`, `experience_rank_up_charge.png`, `experience_rank_up_landed.png`,
+  `experience_rank_sequence.png`, `experience_empty_state.png`, and `experience_screen_*.png` (Home, Train, Profile, Progress ×4,
+  an exercise page ×2, exercise stats with the chart at rest and with a point selected, Settings). They are rendered with the
+  bundled Barlow font (the host has no SF Pro), so spacing differs slightly from the device.
+- No existing test was edited. No finder needed updating.
+
+### Integration flows on the iPhone 17 Pro simulator
+Run one at a time from a scratch worktree of the branch. 27 of the 57 existing flow files were run; **26 pass** and one fails for a reason that predates the branch.
+
+| Flow | Result | Ran on |
+|---|---|---|
+| `swipe_delete_flow_test`, `keyboard_dismiss_flow_test`, `set_types_flow_test`, `rest_marker_flow_test`, `uncheck_rest_flow_test`, `edit_save_flow_test`, `good_override_flow_test` | pass | after the logger work (round 1) |
+| `after_workout_flow_test`, `rank_up_flow_test`, `body_map_flow_test`, `body_map_callout_flow_test`, `bodyweight_what_if_flow_test`, `motion_flow_test`, `library_search_flow_test`, `ranks_flow_test`, `routine_edit_flow_test`, `streak_flow_test`, `weight_steps_flow_test` | pass | end of round 1 |
+| `streak_finish_flow_test` | failed once (my fade was 400 ms, the previous screen's Continue was still in the tree when the test looked), fixed (back to 300 ms), **pass** on re-run | round 2 |
+| `train_flow_test`, `routine_exercise_tap_flow_test`, `thumbnails_flow_test` | pass | round 2 (after the Train redesign) |
+| `small_fixes_flow_test` (includes the rank chart: tap selects, outside dismisses, edges visible, tier names whole), `rank_history_flow_test`, `cardio_lite_flow_test`, `exercise_page_flow_test` | pass | round 3 (after the chart rebuild) |
+| `nav_overlap_flow_test` | **fails, and not because of this branch**: its last step taps `cardio-setup`, a key that no longer exists in `lib/` at `cfc91b2` (the cardio plan was removed in the commit this branch starts from). Every step before it passes, including the one that checks Train's last element against the tab bar. The test needs updating by whoever owns the cardio removal; I did not touch it. | round 1 |
+| `experience_tour_test`, `experience_perf_test` (new) | pass | final commit of the chart work |
+
+**Not run** (30 files): `achievements`, `badge_sheet`, `body_map_real_ranks`, `cardio_nav`, `engine_orb_gallery`, `exercise_audit`, `exercise_media`, `fixed_week`, `form_reset_snackbar`, `hip_adduction`, `import`, `library_media`, `live_activity`, `live_activity_layout`, `log_past_and_import`, `max_load`, `no_silent_decrease`, `plan_freeze`, `program_fidelity`, `rank_badges`, `rank_follows`, `rank_policy`, `rank_toggle`, `redesign_checkpoint`, `redesign_logger_shots`, `redesign_shots`, `safe_area`, `suggestion_rework`, `upgrade`, `warmup_rest`. Also, the round-1 logger flows were **not re-run after rounds 2 and 3**.
+The ones I would run first, because they touch things I changed late:
+`program_fidelity` (reads the rest label, from which I removed the pencil character; it uses `startsWith`, so it should pass),
+`safe_area` and `redesign_shots` (screens with the new card edges and tab pills), `rank_toggle` and `import` (list rows and
+dialogs). To run everything: `tool/run_it.sh out.txt $(ls integration_test/*_test.dart | xargs -n1 basename | sed 's/.dart//')`.
+
+### Recordings and screenshots
+- `videos/before/` and `videos/after/`: `logging-a-set`, `finishing-a-workout`, `rank-up`, `switching-tabs`, `exercise-page`
+  (H.264, 588 × 1280), recorded by `integration_test/experience_tour_test.dart` driving the app at a person's pace with
+  `tool/experience_capture.sh`. Same script, same seed, on `cfc91b2` and on this branch.
+- `screenshots/before/` and `screenshots/after/`: 31 screens each, same names. One caveat: `12-exercise-tab-stats.png` shows the
+  empty state in both sets (the seeded history belongs to a differently named library entry than the one the tour opens); the
+  new e1RM chart is in the goldens `experience_screen_exercise_stats*.png`.
+
+### Frame timings (`perf-before.json`, `perf-after.json`)
+Same script before and after, simulator, **debug build** (so several times slower than release on a phone; only the comparison
+means something). Milliseconds, p50 / p90 / p99.
+
+| Screen | | Frames | Build | Raster | Over 8.3 ms | Over 16.7 ms |
+|---|---|---|---|---|---|---|
+| Home (scroll) | before | 396 | 1.19 / 2.26 / 6.99 | 1.03 / 1.48 / 2.10 | 1.0 % | 0.5 % |
+| | after | 401 | 0.65 / 2.11 / 4.94 | 1.35 / 2.07 / 2.72 | 0.5 % | 0.5 % |
+| Progress → Body (scroll, three mode switches) | before | 599 | 0.62 / 1.65 / 3.91 | 1.85 / 3.02 / 3.86 | 0.7 % | 0.2 % |
+| | after | 598 | 0.74 / 1.69 / 5.53 | 2.08 / 2.82 / 3.55 | 1.2 % | 0.2 % |
+| Logger (scroll, keypad, a set ticked) | before | 879 | 1.11 / 2.01 / 4.89 | 1.98 / 2.51 / 3.44 | 0.8 % | 0.8 % |
+| | after | 893 | 0.94 / 1.85 / 4.09 | 2.12 / 2.78 / 3.53 | 0.8 % | 0.7 % |
+| Tab switches (first frame of each tab) | before | 333 | 0.92 / 2.69 / 43.9 | 1.51 / 5.07 / 8.52 | 9.0 % | 2.7 % |
+| | after | 332 | 0.96 / 2.65 / 53.5 | 1.72 / 3.68 / 9.39 | 7.2 % | 1.5 % |
+
+Reading: nothing regressed. Raster time is up by a few tenths of a millisecond on Home (card gradients and edges) and during
+the body map's cross-fade, far from any budget. The slow frames are the first build of a tab, as before. The rank and e1RM
+charts were not in the timing script; their draw-in repaints one `RepaintBoundary` for 750 ms.
 
 ## 7. Known issues, and what needs a real device
 
@@ -223,9 +309,17 @@ RESULTS_PLACEHOLDER
 - **Recordings are not in git** (`docs/experience/videos/.gitignore`): about 45 MB of binaries. `git add -f` them if you want
   them in history. They were recorded by a scripted tour, so taps are instantaneous and there is no finger: the motion is real,
   the pacing is a script's.
-- **Goldens were regenerated** for the logger (4 files: the progress thread, the Finish halo, the chevron glyph, and the scroll
-  position after the keypad rises) and 5 new ones were added. The diff of `logger_1_active.png` before the thread was added was
-  2 pixels (the chevron), which is how I checked that the logger's resting layout was untouched.
+- **The full integration suite was not run** (section 6). 30 flows have not seen this branch at all.
+- **Goldens were regenerated** for the logger (the progress thread, the Finish halo, the chevron glyph, the edit icon, and the
+  scroll position after the keypad rises). The diff of `logger_1_active.png` before the thread was added was 2 pixels (the
+  chevron), which is how I checked that the logger's resting layout was untouched by the animation work.
+- **Two small text changes** came with the design work: the Lifts card says "1 session" instead of "1 sessions", and the
+  rest row lost its pencil character (it is an icon now). Two new lines of microcopy were added on Train ("Add exercises as you
+  go", "For a session you did not track"). If you count copy as functional, these are the places.
+- **The change pills on the charts** ("+8.6 kg since 21 Sep", "+201 RR") are a subtraction of two points that are already drawn.
+  I treated that as presentation; say so if you would rather not have a number on screen that the domain layer did not produce.
+- **Your Flutter SDK's git remote has a GitHub token embedded in its URL** (it shows in `flutter --version`). Unrelated to this
+  work, but worth rotating and removing.
 - **Entrance replay**: Home's stagger plays once per app session; after a cold start it plays again. That is intended, but if it
   feels like too much on a screen opened twenty times a day, it is one `Entrance` wrapper per card to remove.
 - The `SkeletonList` shown for a moment when the logger opens has not been seen on a slow device; it replaces a centered spinner.
@@ -241,6 +335,8 @@ RESULTS_PLACEHOLDER
   and a story, and it fit in the same 2.6 seconds.
 - Fixing real defects on the way (the hidden "+ Routine" button, the rank sequence layout, the floating Skip), each visible in the
   before / after screenshots.
+- The charts after round three: one component, the line taking the color of the tier it crosses, scrubbing with haptics.
+  It is the part that changed most between "before" and "after".
 - Discipline: no logic touched, a lint test for haptics, Reduce Motion handled in every new widget and tested.
 
 **Still rough**
@@ -252,6 +348,8 @@ RESULTS_PLACEHOLDER
 - The burst is drawn with lines and a ring. It is tasteful but generic; a signature shape (the badge's diamond pips?) would
   make it Spotter's.
 - Motion was verified from contact sheets of the recordings and from goldens at chosen frames, not by eye at full speed.
+- My first round misjudged what you wanted: I polished motion on surfaces that still looked flat, and it took your two
+  comments to get to the design and then the charts. The audit should have ranked "how it looks at rest" above "how it moves".
 
 **With another day**
 1. An hour in a gym with the phone, tuning haptic strengths and the countdown, then a profile run on the two screens named above.

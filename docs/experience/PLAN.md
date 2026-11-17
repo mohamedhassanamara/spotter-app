@@ -70,10 +70,25 @@ the app *move* well on surfaces that were still flat and, in places, awkwardly l
 | **Home: a "Next workout" card** (label, routine name, its exercises as a strip of thumbnails, the one mint button) | The main action of the app was a bare button with a line of grey text under it |
 | **Train**: the two secondary actions as one quiet list card; routine cards with a thumbnail strip, a tidy preview and a full-width tinted Start | Five loud mint buttons, a loosely wrapped preview, a drag handle where the eye starts |
 | **Recovery card**: one band per line with a color bar, muscles in a quieter tone | A paragraph of white text |
-| **Rank evolution**: the app's segmented range picker, an area under the line, a highlighted latest point, a chart that glides between ranges | Outlined boxes and a wire |
 | **Lifts cards**: the best e1RM as a number next to its sparkline | The line wrapped mid-number ("91.9 / kg") |
 | **List rows everywhere**: the subtitle is a quieter second line | In Settings and every sheet, title and subtitle had the same weight and color |
 | Profile's Streak and This-week cards share one height; the tab cross-fade overlaps (no empty moment) | Misaligned cards; a blink between tabs |
+
+### G. Third round: the charts (after your second feedback)
+You were satisfied with round two except for the charts, "lacking a lot". They were three separate `fl_chart` configurations (a
+wire on tinted blocks, outlined range buttons, a tooltip that only tapped). I replaced them with **one hand-drawn chart**
+(`TrendChart`) used by the rank evolution, the exercise e1RM and the Engine history:
+
+| Change | Why |
+|---|---|
+| A smooth line that never overshoots its points, with a glow and an area that fades to the axis | A 3 pt white polyline reads as a wire, not as progress |
+| With tier bands, **the line takes the color of the tier it is crossing**; each band is a quiet tint with a boundary line and its name | The bands and the line were unrelated; now the chart *is* the ladder |
+| It **draws itself** when it appears and when the range or series changes | Charts were the most static thing on screens that now move |
+| **Scrubbing**: drag across the chart and the selection follows the finger, one haptic tick per point; the tooltip glides with it; a guide line drops to the axis | Tap-only charts make you aim at 3 pt dots |
+| A headline for each chart: the current value and a pill with the change over the range shown ("+8.6 kg since 21 Sep", "+201 RR") | The chart made you work out the story yourself |
+| The app's segmented control for the range | Five outlined boxes |
+| Sparklines: a soft curve, a fill, a brighter end with a halo; Lifts cards put the number next to the line | A zig-zag |
+| Cardio heart-rate graph: zone bands as tints, the line colored by the zone it is in, drawn in; zone bars use the app's bar | Flat blocks and a white line; Material progress bars |
 
 ## What I deliberately left out
 
