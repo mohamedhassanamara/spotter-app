@@ -60,6 +60,21 @@ and it must cost nothing in frames.
 3. **The workout's thread**: one thin line under the logger's header for the whole session, and a Finish button that
    breathes when every set is done.
 
+### F. Second round: the design itself (after your feedback)
+You looked at the first round and said the app could still be improved a lot in design and UX. That was fair: round one made
+the app *move* well on surfaces that were still flat and, in places, awkwardly laid out. Round two is about how it looks at rest.
+
+| Change | Why |
+|---|---|
+| **Card depth**: every card catches a little light along its top and has a hairline edge; an accent (a tier color, mint, XP purple) tints the edge and can wash in from a corner | The cards were rectangles of one flat color on a flat page: no layering. The old `accent` / `glow` parameters were still passed by 20 call sites and ignored; they mean something again |
+| **Home: a "Next workout" card** (label, routine name, its exercises as a strip of thumbnails, the one mint button) | The main action of the app was a bare button with a line of grey text under it |
+| **Train**: the two secondary actions as one quiet list card; routine cards with a thumbnail strip, a tidy preview and a full-width tinted Start | Five loud mint buttons, a loosely wrapped preview, a drag handle where the eye starts |
+| **Recovery card**: one band per line with a color bar, muscles in a quieter tone | A paragraph of white text |
+| **Rank evolution**: the app's segmented range picker, an area under the line, a highlighted latest point, a chart that glides between ranges | Outlined boxes and a wire |
+| **Lifts cards**: the best e1RM as a number next to its sparkline | The line wrapped mid-number ("91.9 / kg") |
+| **List rows everywhere**: the subtitle is a quieter second line | In Settings and every sheet, title and subtitle had the same weight and color |
+| Profile's Streak and This-week cards share one height; the tab cross-fade overlaps (no empty moment) | Misaligned cards; a blink between tabs |
+
 ## What I deliberately left out
 
 | Left out | Why |

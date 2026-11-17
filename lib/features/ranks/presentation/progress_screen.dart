@@ -59,7 +59,9 @@ class ProgressScreen extends StatelessWidget {
         appBar: AppBar(
           title: const Text('Progress'),
           bottom: const TabBar(
-            labelStyle: TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
+            padding: EdgeInsets.symmetric(horizontal: 12),
+            indicatorPadding: EdgeInsets.symmetric(horizontal: 2, vertical: 6),
+            labelStyle: TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
             tabs: [Tab(text: 'Body'), Tab(text: 'Ranks'), Tab(text: 'Lifts'), Tab(text: 'History')],
           ),
         ),

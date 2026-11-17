@@ -235,11 +235,17 @@ ThemeData buildAppTheme() {
       surfaceTintColor: Colors.transparent,
       indicatorColor: AppColors.primary,
     ),
-    tabBarTheme: const TabBarThemeData(
+    // Tabs inside a page: the selected one sits on a soft raised pill (the same idea as the floating tab bar), no underline.
+    tabBarTheme: TabBarThemeData(
       labelColor: AppColors.textPrimary,
       unselectedLabelColor: AppColors.textSecondary,
       indicatorColor: AppColors.primary,
-      dividerColor: AppColors.outline,
+      indicatorSize: TabBarIndicatorSize.tab,
+      indicator: BoxDecoration(color: AppColors.surfaceTop, borderRadius: BorderRadius.circular(Radii.control)),
+      indicatorAnimation: TabIndicatorAnimation.elastic,
+      splashFactory: NoSplash.splashFactory,
+      overlayColor: const WidgetStatePropertyAll(Colors.transparent),
+      dividerColor: Colors.transparent,
       labelStyle: TextStyle(fontFamily: AppType.ui, fontWeight: FontWeight.w600, fontSize: 15),
       unselectedLabelStyle: TextStyle(fontFamily: AppType.ui, fontWeight: FontWeight.w500, fontSize: 15),
     ),
@@ -261,6 +267,16 @@ ThemeData buildAppTheme() {
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.card + 4)),
       titleTextStyle: const TextStyle(fontFamily: AppType.display, fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
+    ),
+    // The floating action button is a pill, like the tab bar it floats above.
+    floatingActionButtonTheme: const FloatingActionButtonThemeData(
+      backgroundColor: AppColors.primary,
+      foregroundColor: AppColors.onPrimary,
+      elevation: 6,
+      highlightElevation: 2,
+      shape: StadiumBorder(),
+      extendedPadding: EdgeInsets.symmetric(horizontal: 20),
+      extendedTextStyle: TextStyle(fontFamily: AppType.ui, fontSize: 16, fontWeight: FontWeight.w600),
     ),
     dividerTheme: const DividerThemeData(color: AppColors.outline, space: 1, thickness: 0.5),
     // Rows: the title leads, the subtitle is a quieter second line (it used to have the title's weight and color).

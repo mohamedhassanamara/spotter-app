@@ -11,6 +11,32 @@ Evidence: `screenshots/before|after/`, `videos/before|after/` (on disk, not in g
 
 ## 1. What changed, by impact
 
+The work happened in two rounds. Round one (items 1 to 5) is motion, feedback and the moments. You then looked at it and said
+the design and UX could still be improved a lot, and asked me to stop running the full test suite and spend the time there:
+round two (item 0, first because it is what you see first) is the design pass. Section 6 says exactly what was and was not
+verified because of that.
+
+### 0. The design pass (round two)
+`screenshots/before|after/01-home.png`, `02-train.png`, `06-progress-ranks.png`, `07-progress-lifts.png`, `10-settings.png`,
+goldens `experience_screen_*.png`
+
+- **Cards have depth.** Every card catches a little light along its top and has a hairline edge, so it sits on the page instead
+  of being painted into it. An accent tints the edge and, for the cards that deserve it, washes in from a corner: the overall
+  rank in its tier color, the level in XP purple, records in gold, the next workout in mint. (`cardDecoration` in
+  `lib/core/ui/surfaces.dart`; the `accent` and `glow` arguments were already passed by 20 call sites and had been ignored since
+  the flat redesign.)
+- **Home has a "Next workout" card**: the label, the routine's name, its exercises as a strip of overlapping thumbnails, and the
+  one solid mint button of the screen. It replaces a bare button with a grey line under it.
+- **Train**: "Start empty workout" and "Log a past workout" are one quiet list card with icons and a line of explanation; each
+  routine card has a thumbnail strip, a tidy preview and a full-width mint-tinted Start (one solid mint button per screen is
+  enough; there were five). The reorder handle moved to the trailing edge.
+- **Recovery card**: one band per line with a bar in the band's color and the muscles in a quieter tone, instead of a paragraph.
+- **Rank evolution chart**: the app's segmented control for the range, a soft area under the line, a highlighted latest point,
+  quieter tier bands, and the chart glides to its new shape when the range or the series changes.
+- **Lifts cards**: the best e1RM is a number next to its sparkline; the text no longer wraps mid-number.
+- **Every list row** (Settings, sheets, menus): the subtitle is now a quieter second line. It had the title's weight and color.
+- Profile's two stat cards share one height; the fade between tabs overlaps, so the screen is never empty for a moment.
+
 ### 1. Ticking a set is now a moment (the logger)
 `videos/after/logging-a-set.mp4`, `screenshots/after/22-logger-set-done.png`
 

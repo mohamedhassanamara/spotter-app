@@ -37,7 +37,7 @@ class ReadinessCard extends ConsumerWidget {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(
                 'Readiness: no recovery data from ${source.name}. Suggestions use a neutral readiness.',
-                style: AppType.bodyS.copyWith(color: AppColors.textSecondary),
+                style: AppType.bodyS.copyWith(fontSize: 13, color: AppColors.textSecondary),
               ),
               if (body.isNotEmpty) ...[const SizedBox(height: 4), bodyLine],
             ]),

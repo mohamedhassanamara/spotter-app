@@ -141,7 +141,7 @@ class _DetailViewState extends ConsumerState<_DetailView> {
                 ]),
               ),
             ),
-          const TabBar(tabs: [
+          const TabBar(padding: EdgeInsets.symmetric(horizontal: 12), indicatorPadding: EdgeInsets.symmetric(horizontal: 2, vertical: 6), tabs: [
             Tab(key: ValueKey('tab-about'), text: 'About'),
             Tab(key: ValueKey('tab-rank'), text: 'Rank'),
             Tab(key: ValueKey('tab-stats'), text: 'Stats'),
