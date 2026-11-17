@@ -147,8 +147,10 @@ class ProfileScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 12),
-          // Streak + this week
-          Row(
+          // Streak + this week: two cards of the same height.
+          IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Expanded(
                 child: AppCard(
@@ -192,6 +194,7 @@ class ProfileScreen extends ConsumerWidget {
                 ),
               ),
             ],
+          ),
           ),
           const SizedBox(height: 12),
           _DisciplineCard(pct: discipline),

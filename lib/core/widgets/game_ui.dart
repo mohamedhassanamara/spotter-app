@@ -38,8 +38,8 @@ class GameCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Flat Mint Dark card: borderless, no glow; [accent] and [glow] are kept for old call sites and ignored.
-    return SCard(onTap: onTap, padding: padding, color: fill, child: child);
+    // The Mint Dark card with its depth: [accent] tints the hairline edge, [glow] lets it wash in from a corner.
+    return SCard(onTap: onTap, padding: padding, color: fill, accent: accent, glow: glow, child: child);
   }
 }
 

@@ -146,8 +146,9 @@ class _FadeBranchesState extends State<FadeBranches> with SingleTickerProviderSt
 
   @override
   Widget build(BuildContext context) {
-    final outgoing = CurvedAnimation(parent: _c, curve: const Interval(0, 0.3, curve: Curves.easeIn));
-    final incoming = CurvedAnimation(parent: _c, curve: const Interval(0.3, 1, curve: Curves.easeOut));
+    // The two fades overlap: the new tab is already arriving while the old one leaves, so the screen is never empty.
+    final outgoing = CurvedAnimation(parent: _c, curve: const Interval(0, 0.5, curve: Curves.easeIn));
+    final incoming = CurvedAnimation(parent: _c, curve: const Interval(0.08, 1, curve: Curves.easeOutCubic));
     return Stack(
       fit: StackFit.expand,
       children: [

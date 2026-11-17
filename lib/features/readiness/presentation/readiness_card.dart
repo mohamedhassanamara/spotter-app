@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../../../app_providers.dart';
 import '../../../core/domain/dates.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/ui/surfaces.dart' show IconChip;
 import '../../../core/widgets/common.dart';
 import '../domain/readiness.dart';
 
@@ -30,8 +31,8 @@ class ReadinessCard extends ConsumerWidget {
       return GameCard(
         padding: const EdgeInsets.fromLTRB(16, 10, 8, 10),
         child: Row(children: [
-          const Icon(Icons.favorite_border_rounded, color: AppColors.textSecondary),
-          const SizedBox(width: 10),
+          const IconChip(icon: Icons.favorite_border_rounded, color: AppColors.textSecondary, size: 34),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(

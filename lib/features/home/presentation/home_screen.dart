@@ -7,7 +7,9 @@ import '../../../app_providers.dart';
 import '../../../core/domain/dates.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/ui/entrance.dart';
+import '../../../core/ui/surfaces.dart' show SLabel;
 import '../../../core/ui/tilt.dart';
+import '../../library/presentation/exercise_thumb.dart';
 import '../../../core/widgets/common.dart';
 import '../../../router.dart';
 import '../../cardio/data/cardio_providers.dart';
@@ -175,29 +177,45 @@ class _PrimaryAction extends ConsumerWidget {
     if (next == null) {
       return BigButton(label: 'Create your first routine', icon: Icons.add_rounded, onPressed: () => context.go(Routes.train));
     }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        BigButton(
-          label: 'Start ${next.routine.name}',
-          icon: Icons.play_arrow_rounded,
-          onPressed: next.exercises.isEmpty ? null : () => startWorkout(context, ref, routine: next),
-        ),
-        const SizedBox(height: 8),
-        Row(
-          children: [
+    // The next workout as a card of its own: what it is, what is in it, and the one mint button of the screen.
+    return GameCard(
+      accent: AppColors.primary,
+      glow: true,
+      padding: const EdgeInsets.fromLTRB(18, 14, 18, 18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(children: [
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                const SLabel('Next workout', color: AppColors.primary),
+                const SizedBox(height: 2),
+                Text(next.routine.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppType.titleL),
+              ]),
+            ),
+            TextButton(onPressed: () => context.go(Routes.train), child: const Text('Other')),
+          ]),
+          const SizedBox(height: 10),
+          Row(children: [
+            ExerciseThumbStrip(exercises: [for (final e in next.exercises) ?catalog[e.exerciseId]], size: 38, max: 4),
+            const SizedBox(width: 12),
             Expanded(
               child: Text(
                 next.exercises.map((e) => e.displayName ?? catalog[e.exerciseId]?.name ?? e.exerciseId).join(' · '),
-                maxLines: 1,
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: AppType.bodyS.copyWith(color: AppColors.textSecondary),
+                style: AppType.bodyS.copyWith(fontSize: 13, color: AppColors.textSecondary),
               ),
             ),
-            TextButton(onPressed: () => context.go(Routes.train), child: const Text('Other')),
-          ],
-        ),
-      ],
+          ]),
+          const SizedBox(height: 16),
+          BigButton(
+            label: 'Start ${next.routine.name}',
+            icon: Icons.play_arrow_rounded,
+            onPressed: next.exercises.isEmpty ? null : () => startWorkout(context, ref, routine: next),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -17,6 +17,10 @@ abstract final class AppColors {
   static const outline = Color(0xFF262930); // hairlines
   static const outlineBright = Color(0xFF363A44);
 
+  /// Depth on a flat card: the light a card catches along its top (blended over its fill) and the hairline around its edge.
+  static const cardLight = Color(0x0AFFFFFF);
+  static const cardEdge = Color(0x0FFFFFFF);
+
   /// The wash over a row while it is pressed.
   static const pressHighlight = Color(0x12FFFFFF);
   static const primary = Color(0xFF7EF29A); // mint

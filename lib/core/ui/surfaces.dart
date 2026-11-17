@@ -3,9 +3,24 @@ import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import 'pressable.dart';
 
-/// The card: flat, borderless, 20 pt corners, generous padding, no shadow. Tappable cards press down a little.
+/// The look of a card surface: its fill catches a little light along the top (a barely-there vertical gradient) and a hairline
+/// defines its edge, so cards sit *on* the page instead of being painted into it. With an [accent] the edge takes that color
+/// and, with [glow], the accent washes in softly from the top-left corner (a rank's tier color, the gold of a record).
+BoxDecoration cardDecoration({required Color fill, double radius = Radii.card, Color? accent, bool glow = false, BorderRadius? borderRadius}) {
+  final top = Color.alphaBlend(AppColors.cardLight, fill);
+  return BoxDecoration(
+    borderRadius: borderRadius ?? BorderRadius.circular(radius),
+    border: Border.all(color: accent == null ? AppColors.cardEdge : accent.withValues(alpha: glow ? 0.34 : 0.22), width: accent == null ? 0.5 : 1),
+    gradient: accent != null && glow
+        ? RadialGradient(center: const Alignment(-0.9, -1.1), radius: 1.5, colors: [Color.alphaBlend(accent.withValues(alpha: 0.16), top), fill], stops: const [0, 0.75])
+        : LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [top, fill]),
+  );
+}
+
+/// The card: 20 pt corners, generous padding, a soft top light and a hairline edge (see [cardDecoration]), no shadow.
+/// Tappable cards press down a little.
 class SCard extends StatelessWidget {
-  const SCard({super.key, required this.child, this.onTap, this.padding, this.color, this.gradient, this.radius = Radii.card, this.haptic = false, this.semanticLabel});
+  const SCard({super.key, required this.child, this.onTap, this.padding, this.color, this.gradient, this.radius = Radii.card, this.haptic = false, this.semanticLabel, this.accent, this.glow = false});
   final Widget child;
   final VoidCallback? onTap;
   final EdgeInsetsGeometry? padding;
@@ -15,14 +30,19 @@ class SCard extends StatelessWidget {
   final bool haptic;
   final String? semanticLabel;
 
+  /// Tints the card's edge (a tier, a state); with [glow] it also washes in from the top-left corner.
+  final Color? accent;
+  final bool glow;
+
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
     final shape = BorderRadius.circular(radius);
-    // A Material (not a DecoratedBox) when there is no gradient: ListTiles and ink inside the card need a Material ancestor.
-    final Widget card = gradient == null
-        ? Material(color: color ?? t.card, borderRadius: shape, child: Padding(padding: padding ?? t.cardPadding, child: child))
-        : DecoratedBox(decoration: BoxDecoration(gradient: gradient, borderRadius: shape), child: Padding(padding: padding ?? t.cardPadding, child: child));
+    // A transparent Material inside the decoration: ListTiles and ink inside the card need a Material ancestor.
+    final Widget card = DecoratedBox(
+      decoration: gradient == null ? cardDecoration(fill: color ?? t.card, radius: radius, accent: accent, glow: glow) : BoxDecoration(gradient: gradient, borderRadius: shape),
+      child: Material(type: MaterialType.transparency, borderRadius: shape, child: Padding(padding: padding ?? t.cardPadding, child: child)),
+    );
     return Pressable(onTap: onTap, haptic: haptic, semanticLabel: semanticLabel, child: card);
   }
 }
@@ -142,7 +162,7 @@ class ListCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.tokens;
     return DecoratedBox(
-      decoration: BoxDecoration(color: t.card, borderRadius: BorderRadius.circular(t.cardRadius)),
+      decoration: cardDecoration(fill: t.card, radius: t.cardRadius),
       child: Padding(
         padding: padding,
         child: ClipRRect(
