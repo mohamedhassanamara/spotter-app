@@ -162,3 +162,23 @@ List<Muscle> fatiguedPrimaries(RecoveryState state, Iterable<MuscleTargets> exer
   final primary = <Muscle>{for (final t in exercises) ...t.primary};
   return [for (final m in Muscle.values) if (primary.contains(m) && state.of(m).band == RecoveryBand.fatigued) m];
 }
+
+/// Share of its weight a synergist's fatigue counts for next to the prime mover's (which counts fully).
+const double synergistFatigueWeight = 0.5;
+
+/// The "Fatigued" muscles that matter for one exercise: its prime mover counts directly, its other primary muscles (synergists) at half
+/// weight. The exercise is Fatigued when the weighted recovery of its primary muscles is under the Recovering band; the muscles named are
+/// those that are themselves Fatigued. Empty when the exercise is not Fatigued.
+List<Muscle> fatiguedMuscles(RecoveryState state, MuscleTargets targets) {
+  final primary = targets.primary;
+  if (primary.isEmpty) return const [];
+  final top = targets.ranked.first.key;
+  var sum = 0.0, wsum = 0.0;
+  for (final m in primary) {
+    final w = m == top ? 1.0 : synergistFatigueWeight;
+    sum += w * state.of(m).pct;
+    wsum += w;
+  }
+  if (wsum == 0 || sum / wsum >= RecoveryConfig.recoveringAt) return const [];
+  return [for (final m in Muscle.values) if (primary.contains(m) && state.of(m).band == RecoveryBand.fatigued) m];
+}

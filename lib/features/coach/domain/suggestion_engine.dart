@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import '../../../core/domain/equipment.dart';
 import '../../../core/domain/gym.dart';
+import '../../../core/domain/plates.dart';
 import '../../../core/domain/training.dart';
 import '../../readiness/domain/readiness.dart';
 import 'energy.dart';
@@ -72,11 +73,22 @@ class SuggestionInput {
     this.fatigued = const [],
     this.energy = EnergyContext.none,
     this.formReset,
+    this.efforts,
+    this.model,
+    this.deload = false,
+    this.recoveryGates = SuggestionEngine.recoveryGatesSuggestion,
+    this.earlierToday = 0,
   });
 
+  /// The slot's prescribed rep range. A single number (20) has an internal band of ±10 % ([SuggestionEngine.bandOf]).
   final RepRange range;
   final int targetSets;
+
+  /// Reps in reserve of the slot's first set (0 = failure).
   final int targetRir;
+
+  /// Reps in reserve prescribed for each of the [targetSets] sets (F/2, F/1/1, 1/2 …); null = [targetRir] for all.
+  final List<int>? efforts;
 
   /// Used only when no [grid] is given (a plain grid in this step from 0).
   final double increment;
@@ -101,15 +113,69 @@ class SuggestionInput {
   /// The loads that exist for this exercise (Settings → My gym equipment + weights you've logged).
   final WeightGrid? grid;
 
+  /// How the weight changes between sets (plates to move, or a pin / another dumbbell). Null = always easy.
+  final LoadModel? model;
+
   /// Compound lifts may drop one step on a Red day; isolations never go below last session.
   final bool compound;
 
   /// Prime-mover muscles that are Fatigued right now (muscle recovery).
   final List<String> fatigued;
 
+  /// Whether Fatigued muscles may turn the day into a Repeat; false = information only (a badge and the why text).
+  final bool recoveryGates;
+
   /// Bodyweight trend and nutrition from Apple Health.
   final EnergyContext energy;
   final FormReset? formReset;
+
+  /// A deload week you accepted: about 87.5 % of last weight, 3 reps before failure, and not a base for progression.
+  final bool deload;
+
+  /// How many times this exercise was already done earlier in the same workout.
+  final int earlierToday;
+}
+
+/// What one working set should aim for.
+class SetTarget {
+  const SetTarget({required this.weight, required this.reps, required this.repsHi, required this.rir, this.note, this.weightNote});
+
+  final double weight;
+
+  /// The rep target (the low end of the band: the number to reach).
+  final int reps;
+
+  /// The high end of the band; equal to [reps] when the target is one number.
+  final int repsHi;
+
+  /// Reps in reserve prescribed for this set (0 = failure).
+  final int rir;
+
+  /// "fatigue expected": this set is expected to land below the range.
+  final String? note;
+
+  /// Why this set's weight differs from the one before ("set 2 stays at 55: removing 2.5 each side is easy").
+  final String? weightNote;
+
+  String get repsText => reps == repsHi ? '$reps' : '$reps–$repsHi';
+
+  Map<String, Object> toJson() => {
+        'w': weight,
+        'r': reps,
+        'h': repsHi,
+        'e': rir,
+        'n': ?note,
+        'wn': ?weightNote,
+      };
+
+  static SetTarget fromJson(Map<String, dynamic> j) => SetTarget(
+        weight: (j['w'] as num).toDouble(),
+        reps: (j['r'] as num).toInt(),
+        repsHi: (j['h'] as num).toInt(),
+        rir: (j['e'] as num?)?.toInt() ?? 0,
+        note: j['n'] as String?,
+        weightNote: j['wn'] as String?,
+      );
 }
 
 class Suggestion {
@@ -128,17 +194,32 @@ class Suggestion {
     this.maxReached = false,
     this.downNote,
     this.lighterOption,
+    this.setTargets = const [],
+    this.repBand,
+    this.fastTrack = false,
+    this.stepAdvice,
+    this.redOption,
+    this.reanchored = false,
+    this.repeat,
+    this.recoveryInfo,
   });
 
   final SuggestionKind kind;
+
+  /// Set 1's weight and rep target (see [setTargets] for every set).
   final double weight;
   final int reps;
+
+  /// The number of working sets (always the routine's).
   final int sets;
   final int rir;
   final String headline;
 
+  /// The target of every working set, in order ([sets] entries); empty only for old stored suggestions.
+  final List<SetTarget> setTargets;
+
   /// The chain behind the number, one step per line, each starting with its stage:
-  /// "Base:", "Rule:", "Readiness:", "Recovery:", "Nutrition:", "Weight:".
+  /// "Base:", "Rule:", "Sets:", "Equipment:", "Readiness:", "Recovery:", "Nutrition:", "Weight:".
   final List<String> why;
   final bool techniqueDay;
 
@@ -157,8 +238,34 @@ class Suggestion {
   /// bug (asserted in debug builds and in tests).
   final String? downNote;
 
-  /// After three sessions in a row below the range at one weight: a lighter weight the lifter may choose. Never applied.
+  /// After three sessions in a row below the range at one weight (two in a deficit): a lighter weight the lifter may choose. Never applied.
   final double? lighterOption;
+
+  /// The rep band a single-number slot is judged by (20 → 18–22); null for a normal range.
+  final RepRange? repBand;
+
+  /// Set 1 beat the range by a lot: the next weight came from the e1RM, not a single step.
+  final bool fastTrack;
+
+  /// The step to the next weight is too big for the extended reps to bridge: what to do about it.
+  final String? stepAdvice;
+
+  /// On a Red day: the option of stopping one rep short, at the same weight.
+  final String? redOption;
+
+  /// The weight was re-derived from e1RM (no history at this slot).
+  final bool reanchored;
+
+  /// 'readiness' | 'recovery' when the day was turned into a Repeat.
+  final String? repeat;
+
+  /// "Fatigued" muscles named when recovery is information only.
+  final String? recoveryInfo;
+
+  /// The targets of the sets, from [setTargets] or, for a stored suggestion without them, set 1's weight and reps repeated.
+  List<SetTarget> get perSet => setTargets.isNotEmpty
+      ? setTargets
+      : [for (var i = 0; i < sets; i++) SetTarget(weight: weight, reps: reps, repsHi: reps, rir: rir)];
 }
 
 /// Shown at max load, in the logger and in the suggestion's explanation.
@@ -177,8 +284,10 @@ String formatKg(double kg) {
 
 String formatRpe(double rpe) => rpe == rpe.roundToDouble() ? rpe.toStringAsFixed(0) : rpe.toStringAsFixed(1);
 
-/// Double progression on the weights that exist, then readiness / recovery / nutrition, never more
-/// than one step of softening, and no drop spirals. Every step is explained in [Suggestion.why].
+/// Double progression on the weights that exist, driven by **set 1**: the weight goes up when set 1 reaches the top of its range at its
+/// prescribed effort and every later set stays within one rep of the bottom; it is "failed" only when set 1 misses the bottom. Every
+/// working set has its own target. Readiness / recovery / nutrition never lower the weight or the volume. Every step is explained in
+/// [Suggestion.why].
 class SuggestionEngine {
   const SuggestionEngine();
 
@@ -189,12 +298,58 @@ class SuggestionEngine {
   /// A jump to the next available weight bigger than this (relative) waits for extended reps.
   static const double bigJump = 0.10;
 
-  /// Extended rep target before a big jump: top of the range + 2 (aim up to + 3).
-  static const int extendBy = 2;
-  static const int extendMax = 3;
+  /// The extended rep target before a big jump never goes beyond top of the range + this.
+  static const int extendCap = 6;
 
-  /// Sessions in a row below the range, at the same weight, before a lighter weight is offered (never applied).
+  /// Sessions in a row below the range, at the same weight, before a lighter weight is offered (never applied); two in a detected deficit.
   static const int lighterOptionAfter = 3;
+  static const int lighterOptionAfterDeficit = 2;
+
+  /// A later set may land this many reps under the bottom of the range and still let set 1's weight go up.
+  static const int laterSetSlack = 1;
+
+  /// A single-number slot (20) is judged by a band of this much either side (18–22).
+  static const double singleBand = 0.10;
+
+  /// Overshoot fast-track: set 1 beat the top by this many reps, or reached it with this many more reps in reserve than prescribed.
+  static const int overshootReps = 3;
+  static const int overshootExtraRir = 2;
+
+  /// The fast-track weight never exceeds this fraction above last time's or this many grid steps.
+  static const double fastTrackMaxRise = 0.15;
+  static const int fastTrackMaxSteps = 3;
+
+  /// Re-anchoring from e1RM, slots of this many reps or more: Epley overstates high-rep maxes.
+  static const int highRepFrom = 15;
+  static const double highRepFactor = 0.9;
+
+  /// …and when the same exercise was already done earlier in the workout.
+  static const double sameWorkoutFactor = 0.9;
+
+  /// A deload week you accept: weights at this fraction (snapped to your grid), this many reps before failure.
+  static const double deloadFactor = 0.875;
+  static const int deloadRir = 3;
+
+  /// Whether Fatigued muscles may turn a day into a Repeat. The backtest (docs/engine/BACKTEST_AFTER.md) found recovery forced a
+  /// Repeat on far less than 20 % of the suggestions of every routine day, so it stays a gate (counting the prime mover directly and
+  /// synergists at half weight); above 20 % for any day it would be information only.
+  static const bool recoveryGatesSuggestion = true;
+
+  /// The rep band a slot is judged by: the range itself, or for a single number n the band n ± 10 % (10 → 9–11, 20 → 18–22, 30 → 27–33).
+  static RepRange bandOf(RepRange r) {
+    if (r.min != r.max) return r;
+    final n = r.min;
+    final lo = math.max(1, (n * (1 - singleBand)).round());
+    final hi = math.max(n, (n * (1 + singleBand)).round());
+    return RepRange(math.min(lo, n), hi);
+  }
+
+  /// Reps you can do at [weight] (effective load) at [rir] reps in reserve, given an e1RM; at least 1.
+  static int repsAt(double e1rm, double weight, int rir) {
+    if (weight <= 0) return 1;
+    final r = ((e1rm / weight) - 1) * 30 - rir;
+    return math.max(1, (r + 1e-6).floor());
+  }
 
   Suggestion suggest(SuggestionInput input) {
     final grid = input.grid ?? _plainGrid(input);
@@ -203,121 +358,273 @@ class SuggestionEngine {
     if (reset != null) all = [for (final l in all) if (!dateOnlyOf(l.date).isBefore(dateOnlyOf(reset.at))) l];
     if (all.isEmpty && reset == null) return _calibration(input, grid);
 
-    // Readiness is applied after progression, so a small-deload day (load cut for recovery,
-    // not performance) is not the progression base. Use the last normal session instead.
+    // Readiness is applied after progression, so a small-deload day (load cut for recovery, not performance) or a deload week is not the
+    // progression base. Use the last normal session instead.
     final normal = all.where((l) => !l.techniqueDay).toList();
     final logs = normal.isEmpty ? all : normal;
-    final range = input.range;
+    final slot = input.range;
+    final range = bandOf(slot);
+    final single = slot.min == slot.max;
+    // Where a set aims after the weight changes: the bottom of a range, the number itself for a single-number slot.
+    final aim = single ? slot.min : range.min;
+    final n = input.targetSets;
+    final efforts = [for (var k = 0; k < n; k++) _rirOf(input, k)];
+    final bw = input.bodyweight;
     final why = <String>[];
     final energy = input.energy;
+    if (single) why.add('Band: $slot is judged as ${range.min}–${range.max} (±${(singleBand * 100).round()} %).');
 
     SuggestionKind kind;
-    double weight;
-    int reps;
     double lastTop;
     double? resetHint;
     double? lighter;
+    var reanchored = false;
+    var fastTrack = false;
+    String? stepAdvice;
+
+    // Per-set plan before readiness: weights and (low, high) rep targets.
+    late List<double> weights;
+    late List<(int, int)> reps;
+    final notes = List<String?>.filled(n, null);
+    final weightNotes = List<String?>.filled(n, null);
 
     // Why the target may sit below last time's weight. Every decrease must have one (asserted below); there is no
     // silent way down.
     String? decreaseWhy;
+    ExerciseSessionLog? last;
 
     if (logs.isEmpty) {
       // Form reset with nothing logged since: start from the reset weight.
       lastTop = reset!.weight;
-      weight = reset.weight;
-      reps = range.min;
+      weights = List.filled(n, reset.weight);
+      reps = List.filled(n, (aim, aim));
       kind = SuggestionKind.seeded;
       why.add('Base: form reset on ${_d(reset.at)} at ${_loadText(reset.weight)}; nothing logged since.');
-      why.add('Rule: progression restarts from the reset weight at ${range.min} reps.');
+      why.add('Rule: progression restarts from the reset weight at $aim reps.');
     } else {
-      final last = logs.last;
-      lastTop = last.topWeight;
+      last = logs.last;
+      final working = last.workingSets;
+      final s1 = working.first;
+      // Progression reads from set 1: a lighter later set that was chosen on purpose is not a regression.
+      lastTop = s1.weight;
       why.add('Base: ${_describe('last session', last)}${reset != null ? ' (since your form reset on ${_d(reset.at)})' : ''}');
 
       if (last.suggestionKind == SuggestionKind.calibration || !input.rangeMatched) {
         final recent = logs.sublist(math.max(0, logs.length - 3));
-        final best = recent.map((l) => _bestSet(l, input.bodyweight)).reduce(
-            (a, b) => b.e1rm(bodyweight: input.bodyweight) > a.e1rm(bodyweight: input.bodyweight) ? b : a);
-        final e1rm = best.e1rm(bodyweight: input.bodyweight);
-        weight = e1rm / (1 + (range.min + input.targetRir) / 30) - input.bodyweight;
-        reps = range.min;
+        final best = recent.map((l) => _bestSet(l, bw)).reduce((a, b) => b.e1rm(bodyweight: bw) > a.e1rm(bodyweight: bw) ? b : a);
+        final e1rm = best.e1rm(bodyweight: bw);
+        var w = e1rm / (1 + (aim + efforts[0]) / 30) - bw;
         kind = SuggestionKind.seeded;
+        reanchored = true;
         why.add(last.suggestionKind == SuggestionKind.calibration
             ? 'Rule: calibration best set ${_loadText(best.weight)} × ${best.reps} @ RPE ${formatRpe(best.effectiveRpe)} '
-                '→ e1RM ${e1rm.toStringAsFixed(1)} kg → ${formatKg(weight)} kg for ${range.min} reps at ${input.targetRir} RIR.'
-            : 'Rule: no recent sets at $range. Best of the last ${recent.length} session(s): ${_loadText(best.weight)} × ${best.reps} '
-                '@ RPE ${formatRpe(best.effectiveRpe)} → e1RM ${e1rm.toStringAsFixed(1)} kg → ${formatKg(weight)} kg for ${range.min} reps at ${input.targetRir} RIR.');
+                '→ e1RM ${e1rm.toStringAsFixed(1)} kg → ${formatKg(w)} kg for $aim reps at ${efforts[0]} RIR.'
+            : 'Rule: no recent sets at $slot. Best of the last ${recent.length} session(s): ${_loadText(best.weight)} × ${best.reps} '
+                '@ RPE ${formatRpe(best.effectiveRpe)} → e1RM ${e1rm.toStringAsFixed(1)} kg → ${formatKg(w)} kg for $aim reps at ${efforts[0]} RIR.');
+        // High-rep slots: Epley overstates the max, and a second set of the same exercise in one workout starts fatigued.
+        if (last.suggestionKind != SuggestionKind.calibration && slot.min >= highRepFrom) {
+          final before = w;
+          w = (w + bw) * highRepFactor - bw;
+          why.add('Rule: $slot is a high-rep slot, so the e1RM weight is cut ${((1 - highRepFactor) * 100).round()} % '
+              '(${formatKg(before)} → ${formatKg(w)} kg).');
+          if (input.earlierToday > 0) {
+            final b2 = w;
+            w = (w + bw) * sameWorkoutFactor - bw;
+            why.add('Rule: this exercise was already done earlier in the workout, so another ${((1 - sameWorkoutFactor) * 100).round()} % off '
+                '(${formatKg(b2)} → ${formatKg(w)} kg).');
+          }
+        }
         decreaseWhy = last.suggestionKind == SuggestionKind.calibration
-            ? 'your calibration sets set the starting load for $range'
-            : 'you have no recent sets at $range, so it starts from your best estimated max';
+            ? 'your calibration sets set the starting load for $slot'
+            : 'you have no recent sets at $slot, so it starts from your best estimated max';
+        weights = List.filled(n, w);
+        reps = List.filled(n, (aim, aim));
       } else {
-        final working = last.workingSets;
-        // Effort is judged against the prescription: going to failure is never a failed set, only
-        // missing the bottom of the range is. The top only counts at the prescribed effort.
-        final maxRpe = 10.0 - input.targetRir;
-        final failed = working.any((s) => s.reps < range.min);
-        final allTop = working.every((s) => s.reps >= range.max && s.effectiveRpe <= maxRpe);
-        final minTopReps = last.topSets.map((s) => s.reps).reduce(math.min);
+        // Effort is judged against the prescription: going to failure is never a failed set, only missing the bottom of the range is.
+        // The top only counts at the prescribed effort; a set logged without effort counts at the prescribed effort.
+        final maxRpe0 = 10.0 - efforts[0];
+        final set1Failed = s1.reps < range.min;
+        final set1Top = s1.reps >= range.max && s1.effectiveRpe <= maxRpe0 + 1e-9;
+        // Later sets (at their own prescribed effort) must stay within a rep of the bottom: fatigue under the range is expected.
+        int? badSet;
+        for (var k = 1; k < working.length; k++) {
+          final w = working[k];
+          final maxRpe = 10.0 - _rirOf(input, k);
+          if (w.reps < range.min - laterSetSlack || w.effectiveRpe > maxRpe + 1e-9) {
+            badSet = k;
+            break;
+          }
+        }
+        final rir0 = efforts[0];
+        final e1rm1 = s1.e1rm(bodyweight: bw);
 
-        if (failed) {
-          // Missing reps never lowers the weight by itself: hold it and try again. A lighter weight is only offered
-          // (as an optional choice, never applied) after three sessions in a row below the range at this weight.
+        if (set1Failed) {
+          // Only set 1 missing the bottom is a failed session. Missing reps never lowers the weight by itself: hold it and try again.
           kind = SuggestionKind.addReps;
-          weight = lastTop;
-          reps = range.min;
-          why.add('Rule: a working set fell below $range → hold ${_loadText(lastTop)} and try again for ${range.min} reps '
+          weights = List.filled(n, lastTop);
+          reps = List.filled(n, (aim, aim));
+          why.add('Rule: set 1 (${s1.reps} reps) fell below $range → hold ${_loadText(lastTop)} and try again for $aim reps '
               '(the weight only goes down if you choose it).');
-          if (_belowRangeStreak(logs, range) >= lighterOptionAfter) {
+          final after = energy.deficit ? lighterOptionAfterDeficit : lighterOptionAfter;
+          if (_belowRangeStreak(logs, range) >= after) {
             lighter = _reduced(input, grid, lastTop, failureReduction);
             if (lighter >= lastTop - 0.01) lighter = null;
             if (lighter != null) {
-              why.add('Option: three sessions in a row below $range at ${_loadText(lastTop)} → a lighter option, ${_loadText(lighter)}, '
-                  'is offered. It is never applied for you.');
+              why.add('Option: $after sessions in a row below $range at ${_loadText(lastTop)}${energy.deficit ? ' (in a deficit it is offered sooner)' : ''} → a lighter option, '
+                  '${_loadText(lighter)}, is offered. It is never applied for you.');
             }
           }
-        } else if (allTop) {
+        } else if (set1Top && badSet == null) {
           final next = grid.next(lastTop);
-          final jump = grid.nextJump(lastTop, bodyweight: input.bodyweight);
-          final target = range.max + extendBy;
+          final jump = grid.nextJump(lastTop, bodyweight: bw);
+          final overshoot = s1.reps >= range.max + overshootReps || s1.effectiveRpe <= maxRpe0 - overshootExtraRir + 1e-9;
           if (next == null && grid.atMax(lastTop)) {
             // The machine's max load: reps keep progressing past the range, with no cap.
             kind = SuggestionKind.addReps;
-            weight = lastTop;
-            reps = minTopReps + 1;
-            why.add('Rule: top of $range at the max load (${_loadText(lastTop)}) → same weight, aim for $reps reps. $maxReachedMessage.');
+            weights = List.filled(n, lastTop);
+            reps = List.filled(n, (s1.reps + 1, s1.reps + 1));
+            why.add('Rule: top of $range at the max load (${_loadText(lastTop)}) → same weight, aim for ${s1.reps + 1} reps. $maxReachedMessage.');
           } else if (next == null) {
             kind = SuggestionKind.addReps;
-            weight = lastTop;
-            reps = math.min(range.max + extendMax, minTopReps + 1);
+            weights = List.filled(n, lastTop);
+            final t = math.min(range.max + extendCap, s1.reps + 1);
+            reps = List.filled(n, (t, t));
             why.add('Rule: top of $range, but ${_loadText(lastTop)} is the heaviest you have → keep it and add reps.');
-          } else if (jump != null && jump > bigJump && minTopReps < target) {
-            kind = SuggestionKind.addReps;
-            weight = lastTop;
-            reps = math.min(range.max + extendMax, math.max(range.max + 1, minTopReps + 1));
-            why.add('Rule: top of $range, but the next weight (${_loadText(next)}) is +${(jump * 100).round()} % '
-                '→ extend to $target–${range.max + extendMax} reps at ${_loadText(lastTop)} before jumping.');
           } else {
-            kind = SuggestionKind.increase;
-            weight = next;
-            reps = range.min;
-            why.add('Rule: all working sets hit the top of $range at the prescribed effort '
-                '(${input.targetRir == 0 ? 'failure' : 'RPE ≤ ${formatRpe(maxRpe)}'})${jump != null && jump > bigJump ? ' and the extended reps' : ''} '
-                '→ next available weight ${_loadText(next)}, reps reset to ${range.min}.');
+            // The weight to go to: the next one, or (overshoot) what the e1RM says, capped at +15 % or 3 grid steps.
+            var target = next;
+            String? ftWhy;
+            if (overshoot && e1rm1 > 0) {
+              final wNeed = e1rm1 / (1 + (aim + rir0) / 30) - bw;
+              final capPct = lastTop + fastTrackMaxRise * math.max(1.0, lastTop + bw);
+              var capSteps = lastTop;
+              for (var i = 0; i < fastTrackMaxSteps; i++) {
+                capSteps = grid.next(capSteps) ?? capSteps;
+              }
+              final cap = math.min(capPct, capSteps);
+              final cand = grid.snapDown(math.min(wNeed, cap));
+              if (cand > next + 0.01) {
+                target = cand;
+                fastTrack = true;
+                ftWhy = s1.reps >= range.max + overshootReps
+                    ? 'you beat the range by ${s1.reps - range.max} reps'
+                    : 'you hit the top with ${(maxRpe0 - s1.effectiveRpe).round()} more in reserve than prescribed';
+                why.add('Overshoot: $ftWhy → the e1RM (${e1rm1.toStringAsFixed(1)} kg) supports ${formatKg(wNeed)} kg for $aim reps; '
+                    'capped at ${(fastTrackMaxRise * 100).round()} % or $fastTrackMaxSteps steps → ${_loadText(target)}.');
+              }
+            }
+            final bigJumpTest = !fastTrack && jump != null && jump > bigJump && lastTop + bw > 0;
+            // The reps at today's weight whose e1RM supports the bottom of the range at the next weight.
+            final needed = bigJumpTest
+                ? (30 * ((next + bw) * (1 + (aim + rir0) / 30) / (lastTop + bw) - 1) - rir0).ceil()
+                : 0;
+            if (bigJumpTest && repsAt(e1rm1, next + bw, rir0) < aim && s1.reps < range.max + extendCap) {
+              kind = SuggestionKind.addReps;
+              weights = List.filled(n, lastTop);
+              final cap = range.max + extendCap;
+              final t = math.min(cap, math.max(needed, s1.reps + 1));
+              reps = List.filled(n, (t, t));
+              why.add('Rule: top of $range, but the next weight (${_loadText(next)}) is +${(jump * 100).round()} %. At the e1RM, $needed reps at '
+                  '${_loadText(lastTop)} would support $aim at ${_loadText(next)}${needed > cap ? ' (capped at top + $extendCap = $cap)' : ''} '
+                  '→ aim for $t reps at ${_loadText(lastTop)} before jumping.');
+              if (needed > cap) {
+                final bridged = repsAt(_e1rmAt(lastTop, cap, rir0, bw), next + bw, rir0);
+                stepAdvice = 'Even $cap reps at ${_loadText(lastTop)} only supports about $bridged at ${_loadText(next)}, under $aim: this step is too big. '
+                    'Add a smaller add-on (a 1.25 or 2.5 kg magnet, fractional plates) or use a smaller step.';
+                why.add('Rule: $stepAdvice');
+              }
+            } else {
+              kind = SuggestionKind.increase;
+              weights = List.filled(n, target);
+              why.add('Rule: set 1 hit the top of $range at the prescribed effort '
+                  '(${rir0 == 0 ? 'failure' : 'RPE ≤ ${formatRpe(maxRpe0)}'})'
+                  '${working.length > 1 ? ' and the later sets stayed within $laterSetSlack rep of the bottom' : ''}'
+                  '${bigJumpTest ? (repsAt(e1rm1, next + bw, rir0) >= aim ? ' and ${s1.reps} reps at ${_loadText(lastTop)} supports the ${(jump * 100).round()} % jump' : ' and you have reached top + $extendCap reps: the ${(jump * 100).round()} % step is bigger than the reps can bridge, so expect fewer reps at first') : ''} '
+                  '→ ${fastTrack ? 'overshoot weight' : 'next available weight'} ${_loadText(target)}.');
+              reps = List.filled(n, (aim, aim));
+            }
           }
         } else {
           kind = SuggestionKind.addReps;
-          weight = lastTop;
-          reps = math.min(range.max, minTopReps + 1);
-          why.add(minTopReps >= range.max
-              ? 'Rule: top of $range reached but past the prescribed effort → same weight, own the reps.'
-              : 'Rule: within $range → same weight, beat last time\'s reps on at least one set.');
+          weights = List.filled(n, lastTop);
+          final t = math.min(range.max, s1.reps + 1);
+          reps = List.filled(n, (t, t));
+          if (set1Top && badSet != null) {
+            why.add('Rule: set 1 hit the top of $range but set ${badSet + 1} (${working[badSet].reps} reps${working[badSet].effectiveRpe > 10 - _rirOf(input, badSet) + 1e-9 ? ' past its prescribed effort' : ''}) '
+                'fell more than $laterSetSlack rep under the bottom → same weight, bring the later sets up first.');
+          } else {
+            why.add(s1.reps >= range.max
+                ? 'Rule: top of $range reached but past the prescribed effort → same weight, own the reps.'
+                : 'Rule: set 1 within $range → same weight, beat last time\'s ${s1.reps} reps.');
+          }
+        }
+
+        // The per-set targets: each set from its own last performance, at its own prescribed effort.
+        final base = weights.first;
+        final raised = base > lastTop + 0.01;
+        var lowered = false;
+        final chainLoads = <Loadout?>[];
+        for (var k = 0; k < n; k++) {
+          final src = k < working.length ? working[k] : (working.length > 1 ? working.last : s1);
+          final rir = efforts[k];
+          final srcE1 = src.e1rm(bodyweight: bw);
+          var wk = base;
+          // After an increase, set 2+ may stay at last time's weight when the new one would push them under the range, but only when
+          // changing the weight is easy (a pin, another pair of dumbbells, or only adding / removing plates).
+          if (k > 0 && raised) {
+            final estNew = repsAt(srcE1, base + bw, rir);
+            final estOld = repsAt(srcE1, lastTop + bw, rir);
+            if (lowered || (estNew < range.min && estOld >= range.min)) {
+              final model = input.model;
+              final from = k == 0 ? null : (chainLoads.isEmpty ? null : chainLoads.last);
+              final easy = model == null || model.easy(from, lastTop);
+              if (easy) {
+                lowered = true;
+                wk = lastTop;
+                final mv = model?.move(from, lastTop);
+                weightNotes[k] = model != null && model.plateBased && mv != null
+                    ? 'set ${k + 1} stays at ${_loadText(lastTop)} (${mv.text}) so it can stay in the range'
+                    : 'set ${k + 1} stays at ${_loadText(lastTop)} (change the pin / dumbbells) so it can stay in the range';
+              } else {
+                why.add('Equipment: set ${k + 1} would stay in the range at ${_loadText(lastTop)}, but going back is awkward on this machine '
+                    '(plates come off and others go on), so all sets use ${_loadText(base)}.');
+              }
+            }
+          }
+          weights[k] = wk;
+          final model = input.model;
+          if (model != null && model.plateBased) {
+            final from = chainLoads.isEmpty ? null : chainLoads.last;
+            chainLoads.add(model.move(from, wk)?.to ?? from);
+          }
+          // Reps. Set 1 aims to beat its reps; later sets show a realistic band from their own history.
+          if (k == 0) {
+            if (kind == SuggestionKind.increase) {
+              final est = repsAt(srcE1, wk + bw, rir);
+              reps[0] = (aim, math.max(aim, math.min(range.max, est)));
+            }
+            // otherwise set 1's target was set by the rule above
+          } else {
+            var int0 = repsAt(srcE1, wk + bw, rir) - (k >= working.length && working.length == 1 ? math.min<int>(k, 3) : 0);
+            // After the weight went up, a later set never aims above set 1's band (fatigue only takes reps away).
+            if (kind == SuggestionKind.increase && (wk - weights[0]).abs() < 0.01) int0 = math.min<int>(int0, reps[0].$2);
+            final int est = int0;
+            final int lo = math.max<int>(1, est);
+            final atHeld = kind == SuggestionKind.addReps && (wk - lastTop).abs() < 0.01;
+            final int hiCap = math.max<int>(lo, range.max);
+            final int hi = (atHeld || lowered) ? math.min<int>(hiCap, lo + 1) : lo;
+            reps[k] = (lo, math.max<int>(lo, hi));
+            if (lo < range.min) notes[k] = 'fatigue expected';
+          }
+        }
+        if (n > 1) {
+          why.add('Sets: ${[for (var k = 0; k < n; k++) 'set ${k + 1} ${formatKg(weights[k])} kg × ${reps[k].$1 == reps[k].$2 ? reps[k].$1 : '${reps[k].$1}–${reps[k].$2}'}${notes[k] == null ? '' : ' (${notes[k]})'}'].join(', ')}.');
         }
 
         // A deliberate step down at the top of the range looks like a form reset.
         final previous = logs.length > 1 ? logs.sublist(math.max(0, logs.length - 4), logs.length - 1) : const <ExerciseSessionLog>[];
-        final prevBest = previous.isEmpty ? null : previous.map((l) => l.topWeight).reduce(math.max);
-        final hitTop = last.topSets.any((s) => s.reps >= range.max);
+        final prevBest = previous.isEmpty ? null : previous.map((l) => l.workingSets.first.weight).reduce(math.max);
+        final hitTop = working.any((x) => (x.weight - lastTop).abs() < 0.01 && x.reps >= range.max);
         if (prevBest != null && grid.previous(prevBest) != null && lastTop <= grid.previous(prevBest)! + 0.01 && hitTop && !last.techniqueDay) {
           resetHint = lastTop;
           why.add('Form reset? You went from ${_loadText(prevBest)} to ${_loadText(lastTop)} and hit ${range.max}+ reps. If that was on purpose, '
@@ -327,51 +634,99 @@ class SuggestionEngine {
     }
 
     // The routine's set count is never changed by any coaching input.
-    final sets = input.targetSets;
-    // "Repeat" means last session's top weight for its best reps at that weight, kept inside the range
-    // (up to the extended target) so a short session never becomes today's goal.
-    final repeatReps = logs.isEmpty
-        ? range.min
-        : logs.last.topSets.map((s) => s.reps).reduce(math.max).clamp(range.min, range.max + extendMax).toInt();
+    final sets = n;
 
     // Ego freeze overrides progression: the one deliberate way down, always shown.
     final freeze = input.freeze;
     if (freeze != null && freeze.isActive(input.now)) {
-      final frozen = grid.snapDown((freeze.baseWeight + input.bodyweight) * (1 - freezeReduction) - input.bodyweight);
-      if (frozen < weight - 0.01) decreaseWhy = 'ego flag: progression is frozen ${freeze.daysLeft(input.now)} more day(s) at 5 % below ${formatKg(freeze.baseWeight)} kg';
-      weight = math.min(weight, frozen);
+      final frozen = grid.snapDown((freeze.baseWeight + bw) * (1 - freezeReduction) - bw);
+      if (frozen < weights.first - 0.01) decreaseWhy = 'ego flag: progression is frozen ${freeze.daysLeft(input.now)} more day(s) at 5 % below ${formatKg(freeze.baseWeight)} kg';
+      weights = [for (final w in weights) math.min(w, frozen)];
       kind = SuggestionKind.egoFreeze;
-      reps = range.min;
+      reps = List.filled(n, (aim, aim));
+      fastTrack = false;
       why.add('Rule: ego flag, progression frozen for ${freeze.daysLeft(input.now)} more day(s) '
           '→ 5 % below ${formatKg(freeze.baseWeight)} kg.');
     }
 
     // Readiness + recovery adjust the target, never the weight downwards and never the volume: a day that isn't
-    // Green (or a Fatigued muscle) means "repeat" (last session's weight and reps, no progression).
+    // Green (or, when recovery gates, a Fatigued muscle) means "repeat": what you actually did on each set last time.
     final r = input.readiness;
     final band = r.band;
     var adjustment = '';
+    String? repeat;
+    String? redOption;
+    String? recoveryInfo;
     if (r.loadPenaltyGroups.isNotEmpty) {
       why.add('Readiness: ${r.loadPenaltyGroups.join(', ')} volume over the last 7 days is above 1.5× your 4-week average '
           '→ readiness −${ReadinessCalculator.loadPenalty} for this exercise.');
     }
     final scoreText = r.calibrating ? 'calibrating, treated as Green' : '${r.adjustedScore}';
-    final fatigued = input.fatigued.isNotEmpty;
+    final fatiguedNames = input.fatigued.map((m) => m.toLowerCase()).join(', ');
+    final gating = input.fatigued.isNotEmpty && input.recoveryGates;
+    if (input.fatigued.isNotEmpty && !input.recoveryGates) recoveryInfo = fatiguedNames;
     final cause = [
       if (band != ReadinessBand.green) 'Readiness ${band.label} ($scoreText)',
-      if (fatigued) '${input.fatigued.map((m) => m.toLowerCase()).join(', ')} Fatigued',
+      if (gating) '$fatiguedNames Fatigued',
     ].join(' + ');
-    if (!fatigued && band == ReadinessBand.green) {
+    final lastSets = last?.workingSets ?? const <LoggedSet>[];
+    if (band == ReadinessBand.green && !gating) {
       why.add('Readiness: Green ($scoreText) → no change.');
-    } else if (weight >= lastTop - 0.01 && kind != SuggestionKind.egoFreeze) {
-      weight = lastTop;
-      reps = repeatReps;
+      if (recoveryInfo != null) why.add('Recovery: $fatiguedNames Fatigued (information only, the suggestion is not changed).');
+    } else if (weights.first >= lastTop - 0.01 && kind != SuggestionKind.egoFreeze && kind != SuggestionKind.seeded && lastSets.isNotEmpty) {
+      // Repeat = each set as it was last time (its own weight and reps), never the best reps on every set.
+      final rw = <double>[], rr = <(int, int)>[];
+      for (var k = 0; k < n; k++) {
+        final src = lastSets[math.min(k, lastSets.length - 1)];
+        rw.add(src.weight);
+        rr.add((src.reps, src.reps));
+      }
+      weights = rw;
+      reps = rr;
+      for (var k = 0; k < n; k++) {
+        notes[k] = null;
+        weightNotes[k] = null;
+      }
+      fastTrack = false;
+      stepAdvice = null;
       if (kind == SuggestionKind.increase) kind = SuggestionKind.addReps;
       adjustment = 'Repeat';
-      why.add('${band == ReadinessBand.green ? 'Recovery' : 'Readiness'}: $cause → repeat last session (${_loadText(weight)} × $reps), all $sets sets. '
-          'The weight is never lowered for readiness.');
+      repeat = band == ReadinessBand.green ? 'recovery' : 'readiness';
+      why.add('${band == ReadinessBand.green ? 'Recovery' : 'Readiness'}: $cause → repeat last session, each set as you did it '
+          '(${[for (var k = 0; k < n; k++) '${formatKg(weights[k])} × ${reps[k].$1}'].join(', ')}), all $sets sets. The weight is never lowered for readiness.');
+      if (band == ReadinessBand.red) {
+        redOption = 'Red day: you can also stop 1 rep before failure today, same weight.';
+        why.add('Readiness: $redOption');
+      }
     } else {
       why.add('${band == ReadinessBand.green ? 'Recovery' : 'Readiness'}: $cause → no extra change.');
+      if (band == ReadinessBand.red) {
+        redOption = 'Red day: you can also stop 1 rep before failure today, same weight.';
+        why.add('Readiness: $redOption');
+      }
+    }
+
+    // A deload week you accepted: lighter, stopping short of failure, and not a base for progression.
+    var techniqueDay = false;
+    if (input.deload && lastSets.isNotEmpty && kind != SuggestionKind.egoFreeze) {
+      final dw = <double>[], dr = <(int, int)>[];
+      for (var k = 0; k < n; k++) {
+        final src = lastSets[math.min(k, lastSets.length - 1)];
+        final w = grid.snap((src.weight + bw) * deloadFactor - bw);
+        dw.add(math.max(w, _minLoad(input)));
+        final est = repsAt(src.e1rm(bodyweight: bw), dw.last + bw, deloadRir);
+        dr.add((math.min(est, math.max(range.max, src.reps)), math.min(est, math.max(range.max, src.reps))));
+      }
+      weights = dw;
+      reps = dr;
+      kind = SuggestionKind.plateauDeload;
+      techniqueDay = true;
+      fastTrack = false;
+      stepAdvice = null;
+      adjustment = 'Deload';
+      decreaseWhy = 'deload week you accepted: about ${(deloadFactor * 100).toStringAsFixed(1).replaceFirst('.0', '')} % of last weight, $deloadRir reps before failure';
+      why.add('Rule: deload week (you accepted it) → about ${(deloadFactor * 100).toStringAsFixed(1).replaceFirst('.0', '')} % of last session, '
+          'stop $deloadRir–${deloadRir + 1} reps before failure. These sessions are not a base for progression.');
     }
 
     // Nutrition: modest, transparent, never a reason to add or cut load.
@@ -389,10 +744,17 @@ class SuggestionEngine {
     }
 
     // Only weights that exist.
-    weight = math.max(weight, _minLoad(input));
-    final exact = weight;
-    weight = grid.contains(exact) ? grid.snap(exact) : grid.snapDown(exact);
-    if (weight < _minLoad(input)) weight = grid.snapUp(_minLoad(input));
+    final exactFirst = math.max(weights.first, _minLoad(input));
+    final snapped = <double>[];
+    for (final w in weights) {
+      final e = math.max(w, _minLoad(input));
+      var s = grid.contains(e) ? grid.snap(e) : grid.snapDown(e);
+      if (s < _minLoad(input)) s = grid.snapUp(_minLoad(input));
+      snapped.add(s);
+    }
+    weights = snapped;
+    final weight = weights.first;
+    final exact = exactFirst;
     why.add(grid.contains(exact)
         ? 'Weight: ${_loadText(weight)} exists in your gym.'
         : 'Weight: ${formatKg(exact)} kg isn\'t available → ${_loadText(weight)} (the next lighter one you have).');
@@ -400,37 +762,62 @@ class SuggestionEngine {
     // The visible reason whenever the target is below last time's weight *for this slot*. Nothing else may lower it.
     // A slot with no sets at its rep range yet (a back-off set after top sets) has no "last time" to be below.
     String? downNote;
-    if (logs.isNotEmpty && input.rangeMatched && weight < lastTop - 0.01) {
+    // A later set is judged against what that set did last time (a lighter later set you chose is not a regression to undo).
+    bool down(int k) => weights[k] < (k == 0 || lastSets.isEmpty ? lastTop : math.min(lastTop, lastSets[math.min(k, lastSets.length - 1)].weight)) - 0.01;
+    if (logs.isNotEmpty && input.rangeMatched && List.generate(n, down).any((d) => d)) {
       if (decreaseWhy == null && grid.maxLoad != null && lastTop > grid.maxLoad! + 0.01) decreaseWhy = 'your max load for this exercise is ${formatKg(grid.maxLoad!)} kg';
       if (decreaseWhy == null && !grid.contains(exact) && exact >= lastTop - 0.01) decreaseWhy = 'that weight isn\'t available in your gym';
       assert(decreaseWhy != null,
-          'Unexplained decrease: ${_loadText(lastTop)} → ${_loadText(weight)} (${kind.name}). Every decrease needs a stated rule.');
+          'Unexplained decrease: ${_loadText(lastTop)} → ${weights.map(_loadText).join(', ')} (${kind.name}). Every decrease needs a stated rule.');
       downNote = '↓ from ${_loadText(lastTop)}: ${decreaseWhy ?? 'see the explanation'}';
     }
 
+    final targets = [
+      for (var k = 0; k < n; k++)
+        SetTarget(weight: weights[k], reps: reps[k].$1, repsHi: reps[k].$2, rir: input.deload ? deloadRir : efforts[k], note: notes[k], weightNote: weightNotes[k]),
+    ];
     return Suggestion(
       kind: kind,
       weight: weight,
-      reps: reps,
+      reps: reps.first.$1,
       sets: sets,
-      rir: input.targetRir,
+      rir: input.deload ? deloadRir : efforts.first,
       band: band,
-      headline: _headline(weight, reps, sets, input.targetRir, adjustment, input.equipment),
+      headline: _headline(targets, adjustment, input.equipment, single ? slot : null),
       why: why,
+      techniqueDay: techniqueDay,
       formResetHint: resetHint,
       maxReached: grid.atMax(weight),
       downNote: downNote,
       lighterOption: lighter,
+      setTargets: targets,
+      repBand: single ? range : null,
+      fastTrack: fastTrack,
+      stepAdvice: stepAdvice,
+      redOption: redOption,
+      reanchored: reanchored,
+      repeat: repeat,
+      recoveryInfo: recoveryInfo,
     );
   }
 
-  /// Sessions in a row, ending with the last, that fell below [range] at the last session's top weight.
+  static int _rirOf(SuggestionInput input, int k) {
+    final e = input.efforts;
+    if (e == null || e.isEmpty) return input.targetRir;
+    return e[math.min(k, e.length - 1)];
+  }
+
+  /// e1RM of [reps] reps at [weight] (plus [bw]) done [rir] reps from failure.
+  static double _e1rmAt(double weight, int reps, int rir, double bw) => (weight + bw) * (1 + (reps + rir) / 30);
+
+  /// Sessions in a row, ending with the last, whose set 1 fell below [range] at the last session's set-1 weight.
   static int _belowRangeStreak(List<ExerciseSessionLog> logs, RepRange range) {
-    final w = logs.last.topWeight;
+    final w = logs.last.workingSets.first.weight;
     var n = 0;
     for (var i = logs.length - 1; i >= 0; i--) {
       final l = logs[i];
-      if ((l.topWeight - w).abs() > 0.01 || !l.workingSets.any((s) => s.reps < range.min)) break;
+      final first = l.workingSets.first;
+      if ((first.weight - w).abs() > 0.01 || first.reps >= range.min) break;
       n++;
     }
     return n;
@@ -462,13 +849,30 @@ class SuggestionEngine {
       band: r.band,
       headline: 'Calibration: start at $loadText and ramp up, $sets sets, stop each set at RPE 8',
       why: why,
+      setTargets: [for (var k = 0; k < sets; k++) SetTarget(weight: start, reps: input.range.min, repsHi: input.range.min, rir: 2)],
     );
   }
 
-  /// "Today: …", or "Repeat: …" / "Small deload: …" when readiness or recovery adjusted the target.
-  static String _headline(double w, int reps, int sets, int rir, String adjustment, EquipmentKind eq) {
-    final load = (w == 0 && eq == EquipmentKind.bodyweight) ? 'Bodyweight' : (w < 0 ? '${formatKg(-w)} kg assistance' : '${formatKg(w)} kg');
-    final core = '$load × $reps, $sets ${sets == 1 ? 'set' : 'sets'}, stop at $rir reps in reserve';
+  /// "Today: …", or "Repeat: …" / "Deload: …" when readiness, recovery or a deload week adjusted the target.
+  static String _headline(List<SetTarget> t, String adjustment, EquipmentKind eq, RepRange? single) {
+    String load(double w) => (w == 0 && eq == EquipmentKind.bodyweight) ? 'Bodyweight' : (w < 0 ? '${formatKg(-w)} kg assistance' : '${formatKg(w)} kg');
+    final first = t.first;
+    final sets = t.length;
+    String reps(SetTarget x) => single != null && adjustment.isEmpty ? '${x.reps} (${bandOf(single).min}–${bandOf(single).max})' : '${x.reps}';
+    final sameWeight = t.every((x) => (x.weight - first.weight).abs() < 0.01);
+    String core;
+    if (sameWeight) {
+      core = '${load(first.weight)} × ${reps(first)}, $sets ${sets == 1 ? 'set' : 'sets'}, stop at ${first.rir} reps in reserve';
+    } else {
+      // Per-set weights: the weight of each run of sets, with the reps of its first set.
+      final parts = <String>[];
+      double? prev;
+      for (final x in t) {
+        if (prev == null || (x.weight - prev).abs() >= 0.01) parts.add('${load(x.weight)} × ${reps(x)}');
+        prev = x.weight;
+      }
+      core = '${parts.join(', then ')}, $sets sets, stop at ${first.rir} reps in reserve';
+    }
     return '${adjustment.isEmpty ? 'Today' : adjustment}: $core';
   }
 
@@ -491,7 +895,6 @@ class SuggestionEngine {
     return math.max(w, _minLoad(input));
   }
 
-
   /// Plain lifts can't go below 0 kg; assisted lifts can add assistance down to full bodyweight.
   static double _minLoad(SuggestionInput input) => input.assisted ? -input.bodyweight : 0;
 
@@ -511,7 +914,7 @@ class SuggestionEngine {
     final w = log.workingSets;
     final weights = w.map((s) => s.weight).toSet();
     final reps = w.map((s) => s.reps).join(', ');
-    final rpes = w.map((s) => s.rpe == null ? '–' : formatRpe(s.rpe!)).join(', ');
+    final rpes = w.map((s) => s.rpe == null ? (s.slotRir != null ? '${formatRpe(s.effectiveRpe)}*' : '–') : formatRpe(s.rpe!)).join(', ');
     final load = weights.length == 1
         ? '${formatKg(weights.first)} kg × $reps'
         : w.map((s) => '${formatKg(s.weight)}×${s.reps}').join(', ');

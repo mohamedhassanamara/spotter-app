@@ -1,7 +1,8 @@
 /// Pure training models shared by the coach, ranks and gamification logic.
 library;
 
-/// RPE assumed when the lifter didn't log one.
+/// RPE assumed when the lifter didn't log one, for a set outside a program slot. A set of a program slot that was logged without
+/// effort counts at the slot's prescribed effort instead ([LoggedSet.slotRir]: failure for an F slot).
 const double defaultRpe = 9.0;
 
 /// RPE at or above which an override set counts as an ego set.
@@ -59,6 +60,7 @@ class LoggedSet {
     this.targetMin,
     this.targetMax,
     this.targetRir,
+    this.slotRir,
   });
 
   final double weight;
@@ -94,10 +96,15 @@ class LoggedSet {
   /// Reps in reserve prescribed for this set (0 = to failure), when known.
   final int? targetRir;
 
+  /// The reps in reserve prescribed by the program slot this set belongs to (its own stored value; null outside a program slot).
+  /// It is what a set logged without effort counts as.
+  final int? slotRir;
+
   /// Completed, not a warm-up (drop sets included: they count for volume).
   bool get isWorking => !isWarmup && completed;
 
-  double get effectiveRpe => rpe ?? defaultRpe;
+  /// The logged effort; when none was logged, the slot's prescribed effort (failure for an F slot), else [defaultRpe] (outside a program slot).
+  double get effectiveRpe => rpe ?? (slotRir != null ? (10 - slotRir!).toDouble() : defaultRpe);
 
   bool get belowRange => targetMin != null && reps < targetMin!;
 
@@ -114,7 +121,7 @@ class LoggedSet {
   bool get isValidForRecords => isWorking && !isFollowUp && !isEgoSet;
 
   /// e1RM including [bodyweight] for bodyweight-loaded lifts.
-  double e1rm({double bodyweight = 0}) => estimateOneRm(weight + bodyweight, reps, rpe);
+  double e1rm({double bodyweight = 0}) => estimateOneRm(weight + bodyweight, reps, effectiveRpe);
 
   /// Discipline: load within ±5 % of the suggestion and reps inside the prescribed range, or a good override.
   bool get isDisciplined => followedSuggestion || isGoodOverride;

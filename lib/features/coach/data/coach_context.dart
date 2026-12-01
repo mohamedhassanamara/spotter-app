@@ -4,6 +4,7 @@ import '../../../core/domain/gym.dart';
 import '../../../core/domain/load_types.dart';
 import '../../../core/domain/history.dart';
 import '../../../core/domain/muscles.dart';
+import '../../../core/domain/plates.dart';
 import '../../../core/domain/training.dart';
 import '../../library/domain/exercise_info.dart';
 import '../../library/domain/load_kinds.dart';
@@ -109,6 +110,9 @@ class CoachContext {
   /// The loads that exist for [info]: the gym's grid plus every weight logged on it.
   WeightGrid gridFor(ExerciseInfo info) => gridForExercise(gym, history, info);
 
+  /// How the weight changes between sets of [info] (plates to move, or a pin / another dumbbell).
+  LoadModel modelFor(ExerciseInfo info) => gym.modelFor(info.id, gym.resolveType(info.id, kind: info.equipmentKind, type: loadTypeOf(info), assisted: isAssisted(info.id)));
+
   static const _engine = SuggestionEngine();
 
   FreezeState? freezeFor(String exerciseId) {
@@ -118,24 +122,38 @@ class CoachContext {
     return s.isActive(now) ? s : null;
   }
 
-  Suggestion suggest(ExerciseInfo info, RepRange range, int targetSets, int targetRir) => _engine.suggest(SuggestionInput(
+  Suggestion suggest(
+    ExerciseInfo info,
+    RepRange range,
+    int targetSets,
+    int targetRir, {
+    List<int>? efforts,
+    int earlierToday = 0,
+    bool deload = false,
+    Iterable<RepRange> slots = const [],
+  }) =>
+      _engine.suggest(SuggestionInput(
         range: range,
         targetSets: targetSets,
         targetRir: targetRir,
+        efforts: efforts,
+        earlierToday: earlierToday,
+        deload: deload,
+        model: modelFor(info),
         increment: increments.of(info.equipmentKind),
         equipment: info.equipmentKind,
-        history: history.logsForRange(info.id, range),
+        history: history.logsForRange(info.id, range, slots: slots),
         readiness: exerciseReadiness(readiness, overloaded, info.targets),
         now: now,
         freeze: freezeFor(info.id),
         bodyweight: bodyweightLoaded.contains(info.id) ? bodyweight : 0,
         assisted: isAssisted(info.id),
-        rangeMatched: history.logsFor(info.id).isEmpty || history.hasLogsAtRange(info.id, range),
+        rangeMatched: history.logsFor(info.id).isEmpty || history.hasLogsAtRange(info.id, range, slots: slots),
         grid: gridFor(info),
         compound: info.isCompound,
         fatigued: [
           if (recovery != null)
-            for (final m in fatiguedPrimaries(recovery!, [info.targets])) m.label,
+            for (final m in fatiguedMuscles(recovery!, info.targets)) m.label,
         ],
         energy: energy,
         formReset: formResets[info.id],

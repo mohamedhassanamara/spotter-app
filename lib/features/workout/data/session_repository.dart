@@ -1,9 +1,11 @@
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:drift/drift.dart';
 
 import '../../../core/db/database.dart';
 import '../../../core/domain/gym.dart';
+import '../../../core/domain/plates.dart';
 import '../../../core/domain/training.dart';
 import '../../coach/data/coach_context.dart';
 import '../../coach/domain/guardrail.dart';
@@ -37,6 +39,13 @@ class StoredSuggestion {
     this.maxReached = false,
     this.downNote,
     this.lighterOption,
+    this.setTargets = const [],
+    this.repBand,
+    this.fastTrack = false,
+    this.stepAdvice,
+    this.redOption,
+    this.recoveryInfo,
+    this.repeat,
   });
 
   final SuggestionKind kind;
@@ -62,6 +71,26 @@ class StoredSuggestion {
   /// A lighter weight the lifter may choose after three sessions below the range (never applied for them).
   final double? lighterOption;
 
+  /// The target of every working set of the exercise, in order (across its slots); empty for suggestions stored before per-set targets.
+  final List<SetTarget> setTargets;
+
+  /// The band a single-number slot is judged by (20 → 18–22).
+  final RepRange? repBand;
+  final bool fastTrack;
+
+  /// The step to the next weight is too big for the extended reps: what to do.
+  final String? stepAdvice;
+
+  /// Red day: the option to stop one rep short.
+  final String? redOption;
+
+  /// Muscles named Fatigued when recovery is information only.
+  final String? recoveryInfo;
+  final String? repeat;
+
+  /// The target of working set [i] (0-based), or null for stored suggestions without per-set targets.
+  SetTarget? target(int i) => i >= 0 && i < setTargets.length ? setTargets[i] : null;
+
   static String encode(Suggestion s) => jsonEncode({
         'headline': s.headline,
         'why': s.why,
@@ -72,6 +101,13 @@ class StoredSuggestion {
         if (s.maxReached) 'max': true,
         if (s.downNote != null) 'down': s.downNote,
         if (s.lighterOption != null) 'lighter': s.lighterOption,
+        if (s.setTargets.isNotEmpty) 'sets': [for (final t in s.setTargets) t.toJson()],
+        if (s.repBand != null) 'band_reps': [s.repBand!.min, s.repBand!.max],
+        if (s.fastTrack) 'fast': true,
+        'advice': ?s.stepAdvice,
+        'red': ?s.redOption,
+        'recovery_info': ?s.recoveryInfo,
+        'repeat': ?s.repeat,
       });
 
   static StoredSuggestion? fromRow(SessionExercise e) {
@@ -92,6 +128,13 @@ class StoredSuggestion {
       maxReached: j['max'] as bool? ?? false,
       downNote: j['down'] as String?,
       lighterOption: (j['lighter'] as num?)?.toDouble(),
+      setTargets: [for (final t in (j['sets'] as List<dynamic>? ?? const [])) SetTarget.fromJson(t as Map<String, dynamic>)],
+      repBand: j['band_reps'] == null ? null : RepRange((j['band_reps'] as List)[0] as int, (j['band_reps'] as List)[1] as int),
+      fastTrack: j['fast'] as bool? ?? false,
+      stepAdvice: j['advice'] as String?,
+      redOption: j['red'] as String?,
+      recoveryInfo: j['recovery_info'] as String?,
+      repeat: j['repeat'] as String?,
     );
   }
 }
@@ -312,7 +355,7 @@ class SessionRepository {
         displayName: displayName,
       );
     }
-    final s = coach.suggest(info, range, targetSets, targetRir);
+    final s = coach.suggest(info, range, targetSets, targetRir, earlierToday: await _earlierToday(sessionId, info.id, position));
     final exId = await _db.into(_db.sessionExercises).insert(SessionExercisesCompanion.insert(
           sessionId: sessionId,
           exerciseId: info.id,
@@ -329,18 +372,27 @@ class SessionRepository {
           suggestionJson: Value(StoredSuggestion.encode(s)),
         ));
     // Calibration sets ramp freely, so they carry no suggested weight (no override detection).
-    final suggested = s.rampUp ? null : s.weight;
+    final targets = s.perSet;
     for (var i = 0; i < s.sets; i++) {
+      final t = targets[math.min(i, targets.length - 1)];
       await _db.into(_db.workoutSets).insert(WorkoutSetsCompanion.insert(
             sessionExerciseId: exId,
             position: i,
-            weight: Value(s.weight),
-            reps: Value(s.reps),
-            suggestedWeight: Value(suggested),
-            suggestedReps: Value(s.reps),
+            weight: Value(t.weight),
+            reps: Value(t.reps),
+            suggestedWeight: Value(s.rampUp ? null : t.weight),
+            suggestedReps: Value(t.reps),
           ));
     }
     return exId;
+  }
+
+  /// How many times [exerciseId] already appears earlier in the workout (for the same-workout correction when a slot is re-anchored).
+  Future<int> _earlierToday(int sessionId, String exerciseId, int position) async {
+    final rows = await (_db.select(_db.sessionExercises)
+          ..where((t) => t.sessionId.equals(sessionId) & t.exerciseId.equals(exerciseId) & t.position.isSmallerThanValue(position)))
+        .get();
+    return rows.length;
   }
 
   /// A routine row that follows a program: per-set prescriptions from the canonical week (rep range, RIR,
@@ -370,8 +422,19 @@ class SessionRepository {
       if (groups.isEmpty || groups.last.first.slotId != p.slotId) groups.add([]);
       groups.last.add(p);
     }
+    final earlier = await _earlierToday(sessionId, info.id, position);
+    final slotRanges = [for (final g in groups) g.first.repRange];
     final suggestions = [
-      for (final g in groups) coach.suggest(info, g.first.repRange, g.length, g.first.targetRir ?? 0),
+      for (var gi = 0; gi < groups.length; gi++)
+        coach.suggest(
+          info,
+          groups[gi].first.repRange,
+          groups[gi].length,
+          groups[gi].first.targetRir ?? 0,
+          efforts: [for (final p in groups[gi]) p.targetRir ?? 0],
+          earlierToday: earlier + gi,
+          slots: slotRanges,
+        ),
     ];
     final main = suggestions.first;
     final firstSlot = program.slot(groups.first.first.slotId)!;
@@ -390,7 +453,6 @@ class SessionRepository {
       rir: main.rir,
       headline: headline.toString(),
       why: why,
-      techniqueDay: main.techniqueDay,
       rampUp: main.rampUp,
       band: main.band,
       formResetHint: main.formResetHint,
@@ -401,6 +463,14 @@ class SessionRepository {
           if (suggestions[i].downNote != null) '${groups[i].first.repRange} sets: ${suggestions[i].downNote}',
       ].join('\n').ifEmpty(),
       lighterOption: main.lighterOption,
+      setTargets: [for (final x in suggestions) ...x.perSet],
+      repBand: main.repBand,
+      fastTrack: main.fastTrack,
+      stepAdvice: main.stepAdvice,
+      redOption: main.redOption,
+      repeat: main.repeat,
+      recoveryInfo: main.recoveryInfo,
+      techniqueDay: main.techniqueDay,
     );
     final exId = await _db.into(_db.sessionExercises).insert(SessionExercisesCompanion.insert(
           sessionId: sessionId,
@@ -423,18 +493,27 @@ class SessionRepository {
     // Warm-ups (not for calibration, where the lifter ramps up anyway).
     if (!main.rampUp) {
       final count = warmupOverride ?? warmupCountFor(firstSlot, firstOfDay: position == 0, compound: info.isCompound);
-      for (final w in warmupSets(
+      final warm = warmupSets(
         program: program,
         count: count,
         workingWeight: main.weight,
         increment: coach.increments.of(info.equipmentKind),
-      )) {
+      );
+      final grid = coach.gridFor(info);
+      // Plate-loaded equipment: weights that only ever add plates, from the first warm-up up to the working loadout, as close to the
+      // program's percentages as the plates allow. Stacks, cables and dumbbells snap to the nearest weight that exists.
+      final model = coach.modelFor(info);
+      final path = model.plateBased && main.weight > 0 && warm.isNotEmpty
+          ? PlateMath.addOnlyPath(main.weight, [for (final w in warm) main.weight * w.pct / 100], model.plate!, model.inventory)
+          : null;
+      for (var i = 0; i < warm.length; i++) {
+        final w = warm[i];
         await _db.into(_db.workoutSets).insert(WorkoutSetsCompanion.insert(
               sessionExerciseId: exId,
               position: pos++,
               isWarmup: const Value(true),
               // Warm-ups land on weights that exist too.
-              weight: Value(main.weight > 0 ? coach.gridFor(info).snap(w.weight) : w.weight),
+              weight: Value(path != null ? path[i].weight : (main.weight > 0 ? grid.snap(w.weight) : w.weight)),
               reps: Value(w.reps),
               targetRepMin: Value(w.repRange.min),
               targetRepMax: Value(w.repRange.max),
@@ -443,16 +522,18 @@ class SessionRepository {
     }
     for (var g = 0; g < groups.length; g++) {
       final s = suggestions[g];
+      final targets = s.perSet;
       // Every prescribed set, always: coaching inputs change targets, never the routine's volume.
       for (var i = 0; i < groups[g].length; i++) {
         final p = groups[g][i];
+        final t = targets[math.min(i, targets.length - 1)];
         await _db.into(_db.workoutSets).insert(WorkoutSetsCompanion.insert(
               sessionExerciseId: exId,
               position: pos++,
-              weight: Value(s.weight),
-              reps: Value(s.reps),
-              suggestedWeight: Value(s.rampUp ? null : s.weight),
-              suggestedReps: Value(s.reps),
+              weight: Value(t.weight),
+              reps: Value(t.reps),
+              suggestedWeight: Value(s.rampUp ? null : t.weight),
+              suggestedReps: Value(t.reps),
               targetRepMin: Value(p.repRange.min),
               targetRepMax: Value(p.repRange.max),
               targetRir: Value(p.targetRir),

@@ -59,11 +59,11 @@ void main() {
       expect(s.why.first, 'Base: last session (1/5): 80 kg × 10, 10, 10 @ RPE 8, 8, 7.5.');
     });
 
-    test('within the range → same weight, +1 rep on the weakest set', () {
+    test('within the range → same weight, set 1 beats its reps (later sets are judged on their own)', () {
       final s = run([log([(80, 8, 8), (80, 8, 8), (80, 7, 8)])]);
       expect(s.kind, SuggestionKind.addReps);
       expect(s.weight, 80);
-      expect(s.reps, 8);
+      expect(s.reps, 9);
     });
 
     test('top of range at RPE > 8 → hold weight', () {
@@ -79,14 +79,21 @@ void main() {
       expect(s.weight, 80);
     });
 
-    test('a set below the bottom of the range → hold the weight and try again (never lowered automatically)', () {
-      final s = run([log([(80, 7, 9), (80, 6, 9.5), (80, 5, 10)])]);
+    test('set 1 below the bottom of the range → hold the weight and try again (never lowered automatically)', () {
+      final s = run([log([(80, 5, 9), (80, 6, 9.5), (80, 5, 10)])]);
       expect(s.kind, SuggestionKind.addReps);
       expect(s.weight, 80);
       expect(s.reps, 6);
       expect(s.downNote, isNull);
       expect(s.lighterOption, isNull, reason: 'one session below the range is not enough for the option');
       expect(s.why.join(' '), contains('hold 80 kg and try again'));
+    });
+
+    test('only set 1 can fail: later sets under the range are expected fatigue', () {
+      final s = run([log([(80, 8, 9), (80, 5, 10), (80, 4, 10)])]);
+      expect(s.why.join(' '), isNot(contains('try again')));
+      expect(s.weight, 80);
+      expect(s.reps, 9);
     });
 
     test('three sessions in a row below the range at one weight → a lighter OPTION is offered, the target stays', () {
@@ -162,7 +169,7 @@ void main() {
       ]);
       expect(s.kind, SuggestionKind.addReps);
       expect(s.weight, 72.5);
-      expect(s.reps, 9);
+      expect(s.reps, 10);
     });
 
     test('warm-up sets are ignored', () {
@@ -193,10 +200,10 @@ void main() {
 
     test('a big relative jump (+20 %) waits for extended reps, then jumps one increment', () {
       final s = run([log([(10, 15, 7), (10, 15, 7)])], range: RepRange.isolation, eq: EquipmentKind.dumbbell);
-      expect(s.weight, 10, reason: '15 reps = top, not yet top + 2');
-      expect(s.reps, 16);
-      expect(s.why.any((w) => w.contains('extend')), isTrue);
-      final after = run([log([(10, 17, 7), (10, 17, 7)])], range: RepRange.isolation, eq: EquipmentKind.dumbbell);
+      expect(s.weight, 10, reason: 'at 12 kg these reps would not support the bottom of the range yet');
+      expect(s.reps, 19, reason: 'the reps whose e1RM supports 10 reps at 12 kg (capped at top + 6 = 21)');
+      expect(s.why.any((w) => w.contains('19 reps')), isTrue);
+      final after = run([log([(10, 19, 8), (10, 19, 8)])], range: RepRange.isolation, eq: EquipmentKind.dumbbell);
       expect(after.weight, 12);
     });
 
@@ -276,7 +283,7 @@ void main() {
         ));
 
     test('increase = one increment less assistance', () {
-      final s = assisted([log([(-25, 6, 8), (-25, 6, 8), (-25, 6, 8)])]);
+      final s = assisted([log([(-25, 6, 10), (-25, 6, 10), (-25, 6, 10)])]);
       expect(s.kind, SuggestionKind.increase);
       expect(s.weight, -22.5);
     });

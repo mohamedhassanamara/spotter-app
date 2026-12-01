@@ -87,13 +87,14 @@ void main() {
         expect(s.sets, 3, reason: 'the routine\'s sets, always');
         expect(dumbbells.contains(s.weight), isTrue);
         expect(s.why.first, startsWith('Base: last session (6/10)'));
-        expect(s.why.any((w) => w.startsWith('Rule: within 10–12')), isTrue);
+        expect(s.why.any((w) => w.startsWith('Rule: set 1 within 10–12')), isTrue);
         expect(s.why.last, 'Weight: 7.5 kg exists in your gym.');
         if (r == green) {
           expect(s.reps, 11, reason: 'beat last time\'s reps');
         } else {
-          expect(s.reps, 12, reason: 'repeat last session: 7.5 kg × 12');
-          expect(s.why.any((w) => w.contains('repeat last session (7.5 kg × 12), all 3 sets')), isTrue);
+          expect(s.reps, 10, reason: 'repeat what set 1 did last time, not the best reps of the session');
+          expect(s.perSet.map((t) => (t.weight, t.reps)), [(7.5, 10), (7.5, 12), (5.0, 15)], reason: 'each set as it was done');
+          expect(s.why.any((w) => w.contains('each set as you did it (7.5 × 10, 7.5 × 12, 5 × 15), all 3 sets')), isTrue);
         }
       });
     }
@@ -195,12 +196,15 @@ void main() {
       expect(s.downNote, startsWith('↓ from 10 kg: ego flag'));
     });
 
-    test('big jump (7.5 → 10 kg dumbbells = +33 %): extend reps past the range first, then jump', () {
+    test('big jump (7.5 → 10 kg dumbbells = +33 %): extend reps by the e1RM math, say plainly when it cannot be bridged, jump at top + 6', () {
       final atTop = suggest([log(now.subtract(const Duration(days: 7)), [(7.5, 12), (7.5, 12)])]);
       expect(atTop.weight, 7.5);
-      expect(atTop.reps, 13);
-      expect(atTop.why.any((w) => w.contains('+33 %') && w.contains('extend to 14–15 reps')), isTrue);
-      final extended = suggest([log(now.subtract(const Duration(days: 7)), [(7.5, 14), (7.5, 14)])]);
+      expect(atTop.reps, 18, reason: 'capped at top + 6');
+      expect(atTop.why.any((w) => w.contains('+33 %') && w.contains('capped at top + 6 = 18')), isTrue);
+      expect(atTop.stepAdvice, contains('too big'));
+      expect(atTop.stepAdvice, contains('add-on'));
+      // Reaching top + 6 reps releases the jump anyway (there is nothing else to progress with).
+      final extended = suggest([log(now.subtract(const Duration(days: 7)), [(7.5, 18), (7.5, 18)])]);
       expect(extended.weight, 10);
       expect(extended.kind, SuggestionKind.increase);
     });
@@ -242,7 +246,7 @@ void main() {
       expect(suggest(topReached).weight, 42.5);
       final s = suggest(topReached, fatigued: const ['Biceps']);
       expect(s.weight, 40);
-      expect(s.why.any((w) => w.startsWith('Recovery: biceps Fatigued → repeat last session (40 kg × 12)')), isTrue);
+      expect(s.why.any((w) => w.startsWith('Recovery: biceps Fatigued → repeat last session, each set as you did it (40 × 12, 40 × 12, 40 × 12)')), isTrue);
     });
 
     test('readiness and recovery together repeat, they never lower', () {
@@ -262,7 +266,7 @@ void main() {
       expect(s.weight, 40);
       expect(s.reps, 8);
       expect(s.sets, 3);
-      expect(s.why.any((w) => w.contains('Readiness Red (30) + quadriceps Fatigued → repeat last session (40 kg × 8)')), isTrue);
+      expect(s.why.any((w) => w.contains('Readiness Red (30) + quadriceps Fatigued → repeat last session, each set as you did it (40 × 8, 40 × 7, 40 × 7)')), isTrue);
     });
 
     test('whatever the inputs, never below last time without a freeze', () {
