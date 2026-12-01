@@ -316,12 +316,7 @@ BtResult replay({
 // ---------------------------------------------------------------------------------------------------------------------------
 // Slot assignment check
 
-/// Relative distance of [reps] from [r]: 0 inside the range.
-double repsDistance(int reps, RepRange r) {
-  if (reps < r.min) return (r.min - reps) / math.max(1, r.min);
-  if (reps > r.max) return (reps - r.max) / math.max(1, r.max);
-  return 0;
-}
+double repsDistance(int reps, RepRange r) => r.distanceTo(reps);
 
 SlotCheck checkSlotAssignment(TrainingHistory history, Map<String, ExerciseInfo> catalog) {
   final c = SlotCheck();

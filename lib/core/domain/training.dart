@@ -19,6 +19,16 @@ class RepRange {
   final int min;
   final int max;
 
+  /// How far [reps] is outside this range, relative to the nearest end (0 inside): 20 reps against 4–6 is 2.3, 5 reps against 20 is 0.75.
+  double distanceTo(int reps) {
+    if (reps < min) return (min - reps) / (min < 1 ? 1 : min);
+    if (reps > max) return (reps - max) / (max < 1 ? 1 : max);
+    return 0;
+  }
+
+  /// A set with no stored range of its own belongs to a slot only when its reps are within this distance of it.
+  static const double slotTolerance = 0.5;
+
   static const compound = RepRange(6, 10);
   static const isolation = RepRange(10, 15);
 
