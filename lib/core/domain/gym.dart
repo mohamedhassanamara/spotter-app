@@ -177,6 +177,11 @@ class GymEquipment {
     };
   }
 
+  double _countedBase(String exerciseId, LoadType type) {
+    final spec = plateSpecFor(exerciseId, type);
+    return spec != null && spec.baseIncluded ? spec.base : 0;
+  }
+
   /// How changing the weight between sets works for one exercise (see [LoadModel]).
   LoadModel modelFor(String exerciseId, LoadType type) => LoadModel(plate: plateSpecFor(exerciseId, type), inventory: plates);
 
@@ -213,9 +218,12 @@ class GymEquipment {
       case LoadType.barbell:
         stepped(barWeight, barbellStep, math.min(400, barWeight + 2 * plates.loadable(twoSided: true)));
       case LoadType.plateBothSides:
-        stepped(barbellStep, barbellStep, math.min(600, 2 * plates.loadable(twoSided: true)));
+        // When the bar / sled counts in the logged number (your setting), every weight starts from it.
+        final b = _countedBase(exerciseId, loadType);
+        stepped(b == 0 ? barbellStep : b, barbellStep, b + math.min(600, 2 * plates.loadable(twoSided: true)));
       case LoadType.plateOneSide:
-        stepped(smallestPlate, smallestPlate, math.min(400, plates.loadable(twoSided: false)));
+        final b = _countedBase(exerciseId, loadType);
+        stepped(b == 0 ? smallestPlate : b, smallestPlate, b + math.min(400, plates.loadable(twoSided: false)));
       case LoadType.stack:
         final st = stackFor(exerciseId);
         final base = <double>{};

@@ -9,6 +9,7 @@ import '../../../core/domain/equipment.dart';
 import '../../../core/domain/training.dart';
 import '../../../core/widgets/common.dart';
 import '../../../router.dart';
+import '../../coach/data/coach_context.dart' show loadTypeOf;
 import '../../coach/domain/suggestion_engine.dart';
 import '../../library/domain/exercise_info.dart';
 import '../../library/domain/load_kinds.dart';
@@ -170,6 +171,15 @@ class _ExerciseBlockState extends ConsumerState<ExerciseBlock> {
     final t = context.tokens;
     final working = [for (final x in ex.sets) if (!x.isWarmup) x];
     final doneCount = working.where((x) => x.completed).length;
+    // Plate-loaded equipment: what to load for each set, or the change from the set before (follow-ups hang under their set and
+    // never move the plates). It follows the weights as logged, so a set you did at another weight changes what comes next.
+    final plates = _plateMoves();
+    // The target of each working set (band, fatigue note, why this set's weight differs), from the coach's plan.
+    final targets = <int, String>{};
+    var wi = 0;
+    for (final s in ex.sets) {
+      if (s.isWorkingSet) targets[s.id] = _targetLine(ex.suggestion?.target(wi++), plated: plates[s.id] != null);
+    }
 
     final body = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       SExpand(
@@ -202,6 +212,25 @@ class _ExerciseBlockState extends ConsumerState<ExerciseBlock> {
                 const SizedBox(width: 6),
                 Expanded(child: Text(ex.suggestion!.downNote!, key: ValueKey('down-note-${ex.row.id}'), style: AppType.bodyS.copyWith(color: AppColors.warning))),
               ]),
+            ),
+          if (ex.suggestion?.stepAdvice != null && !ex.sets.any((s) => s.completed))
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                const Icon(Icons.straighten_rounded, size: 16, color: AppColors.warning),
+                const SizedBox(width: 6),
+                Expanded(child: Text(ex.suggestion!.stepAdvice!, key: ValueKey('step-advice-${ex.row.id}'), style: AppType.bodyS.copyWith(color: AppColors.warning))),
+              ]),
+            ),
+          if (ex.suggestion?.redOption != null && !ex.sets.any((s) => s.completed))
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Text(ex.suggestion!.redOption!, key: ValueKey('red-option-${ex.row.id}'), style: AppType.bodyS.copyWith(color: AppColors.warning)),
+            ),
+          if (ex.suggestion?.recoveryInfo != null && !ex.sets.any((s) => s.completed))
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Text('Fatigued: ${ex.suggestion!.recoveryInfo!} (information only)', key: ValueKey('recovery-info-${ex.row.id}'), style: AppType.bodyS.copyWith(color: AppColors.textSecondary)),
             ),
           if (ex.suggestion?.lighterOption != null && !ex.sets.any((s) => s.completed))
             Align(
@@ -254,6 +283,7 @@ class _ExerciseBlockState extends ConsumerState<ExerciseBlock> {
                     assisted: isAssisted(ex.row.exerciseId),
                     ctx: ctx,
                     onSetMenu: () => _setMenu(s),
+                    targetLine: [if (targets[s.id]?.isNotEmpty ?? false) targets[s.id]!, if (plates[s.id] != null) plates[s.id]!].join(' · '),
                   ),
                 ),
                 // End of a drop / myo chain: one tap for another drop or cycle.
@@ -322,6 +352,32 @@ class _ExerciseBlockState extends ConsumerState<ExerciseBlock> {
 
   /// A set that was added after the block opened fades up into its place (once); the sets it opened with are simply there.
   Widget _entering(int setId, Widget row) => _initialSets.contains(setId) ? row : FadeUp(key: ValueKey('enter-$setId'), child: row);
+
+  /// Plate change per set id for plate-loaded equipment ("Load 20 + 5 each side", "+5 each side", "remove 2.5 each side").
+  Map<int, String> _plateMoves() {
+    final info = widget.info;
+    final gym = ref.read(gymEquipmentProvider).value;
+    if (info == null || gym == null) return const {};
+    final model = gym.modelFor(info.id, gym.resolveType(info.id, kind: info.equipmentKind, type: loadTypeOf(info), assisted: isAssisted(info.id)));
+    if (!model.plateBased) return const {};
+    final sets = [for (final s in ex.sets) if (!s.kind.isFollowUp && s.weight > 0) s];
+    final chain = model.chain([for (final s in sets) s.weight]);
+    return {
+      for (var i = 0; i < sets.length; i++)
+        if (chain[i] != null) sets[i].id: chain[i]!.text,
+    };
+  }
+
+  /// "4–5 · fatigue expected" / "20 (18–22)" / "set 2 stays at 55 kg (remove 2.5 each side)…": what this set aims for beyond its weight and reps.
+  String _targetLine(SetTarget? t, {required bool plated}) {
+    if (t == null) return '';
+    final band = t.band;
+    return [
+      if (band != null) '${t.reps} (${band.min}–${band.max})' else if (t.repsHi != t.reps) 'aim ${t.repsText}',
+      if (t.note != null) t.note!,
+      if (!plated && t.weightNote != null) t.weightNote!,
+    ].join(' · ');
+  }
 
   static RepRange? _rangeOf(WorkoutSet s) =>
       s.targetRepMin == null || s.targetRepMax == null ? null : RepRange(s.targetRepMin!, s.targetRepMax!);
@@ -542,7 +598,7 @@ class _ExerciseBlockState extends ConsumerState<ExerciseBlock> {
         for (final l in lines)
           Padding(
             padding: const EdgeInsets.only(top: 3),
-            child: switch (RegExp(r'^(Base|Rule|Readiness|Recovery|Nutrition|Weight|Form reset\?)(?::\s?|\s)').firstMatch(l)) {
+            child: switch (RegExp(r'^(Base|Rule|Band|Sets|Equipment|Overshoot|Option|Readiness|Recovery|Nutrition|Weight|Form reset\?)(?::\s?|\s)').firstMatch(l)) {
               final m? => Text.rich(TextSpan(children: [
                   TextSpan(text: '${m.group(1)}  ', style: style.copyWith(fontWeight: FontWeight.w800, color: AppColors.accent)),
                   TextSpan(text: l.substring(m.end)),
@@ -847,7 +903,11 @@ class _SetRow extends ConsumerWidget {
     required this.assisted,
     required this.ctx,
     required this.onSetMenu,
+    this.targetLine = '',
   });
+
+  /// "4–5 · fatigue expected · +5 each side": the set's own target beyond its weight and reps, and the plates to move.
+  final String targetLine;
 
   final WorkoutSet set;
 
@@ -1076,6 +1136,11 @@ class _SetRow extends ConsumerWidget {
           ),
           ),
         ),
+        if (targetLine.isNotEmpty && (!done || s.isWarmup))
+          Padding(
+            padding: EdgeInsets.fromLTRB(follow ? 10 : 44, 0, 8, 2),
+            child: Text(targetLine, key: ValueKey('target-line-${s.id}'), maxLines: 1, overflow: TextOverflow.ellipsis, style: AppType.bodyS.copyWith(fontSize: 11, color: t.textSecondary)),
+          ),
         if (s.adjustReason != null)
           GestureDetector(
             key: ValueKey('adjusted-caption-${s.id}'),

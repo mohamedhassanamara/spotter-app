@@ -138,7 +138,10 @@ class SuggestionInput {
 
 /// What one working set should aim for.
 class SetTarget {
-  const SetTarget({required this.weight, required this.reps, required this.repsHi, required this.rir, this.note, this.weightNote});
+  const SetTarget({required this.weight, required this.reps, required this.repsHi, required this.rir, this.note, this.weightNote, this.band});
+
+  /// The band of a single-number slot (20 → 18–22); null for a normal range.
+  final RepRange? band;
 
   final double weight;
 
@@ -166,6 +169,7 @@ class SetTarget {
         'e': rir,
         'n': ?note,
         'wn': ?weightNote,
+        if (band != null) 'b': [band!.min, band!.max],
       };
 
   static SetTarget fromJson(Map<String, dynamic> j) => SetTarget(
@@ -175,6 +179,7 @@ class SetTarget {
         rir: (j['e'] as num?)?.toInt() ?? 0,
         note: j['n'] as String?,
         weightNote: j['wn'] as String?,
+        band: j['b'] == null ? null : RepRange((j['b'] as List)[0] as int, (j['b'] as List)[1] as int),
       );
 }
 
@@ -585,9 +590,10 @@ class SuggestionEngine {
                 lowered = true;
                 wk = lastTop;
                 final mv = model?.move(from, lastTop);
-                weightNotes[k] = model != null && model.plateBased && mv != null
-                    ? 'set ${k + 1} stays at ${_loadText(lastTop)} (${mv.text}) so it can stay in the range'
-                    : 'set ${k + 1} stays at ${_loadText(lastTop)} (change the pin / dumbbells) so it can stay in the range';
+                final plate = model != null && model.plateBased && mv != null;
+                weightNotes[k] = plate ? mv.text : 'at ${_loadText(lastTop)}';
+                why.add('Equipment: set ${k + 1} stays at ${_loadText(lastTop)} (the new ${_loadText(base)} would push it under $range) because '
+                    '${plate ? 'only plates ${mv.remove.count > 0 ? 'come off' : 'go on'} (${mv.text})' : 'changing the pin / dumbbells is easy'}.');
               } else {
                 why.add('Equipment: set ${k + 1} would stay in the range at ${_loadText(lastTop)}, but going back is awkward on this machine '
                     '(plates come off and others go on), so all sets use ${_loadText(base)}.');
@@ -777,7 +783,7 @@ class SuggestionEngine {
 
     final targets = [
       for (var k = 0; k < n; k++)
-        SetTarget(weight: weights[k], reps: reps[k].$1, repsHi: reps[k].$2, rir: input.deload ? deloadRir : efforts[k], note: notes[k], weightNote: weightNotes[k]),
+        SetTarget(weight: weights[k], reps: reps[k].$1, repsHi: reps[k].$2, rir: input.deload ? deloadRir : efforts[k], note: notes[k], weightNote: weightNotes[k], band: single ? range : null),
     ];
     return Suggestion(
       kind: kind,

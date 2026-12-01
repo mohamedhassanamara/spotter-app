@@ -3,6 +3,7 @@ import 'dart:convert';
 import '../../../core/db/database.dart';
 import '../../../core/domain/gym.dart';
 import '../../../core/domain/load_types.dart';
+import '../../../core/domain/plates.dart';
 import '../domain/deload.dart';
 import '../domain/suggestion_engine.dart';
 
@@ -46,6 +47,14 @@ class GymRepository {
     final over = {...g.typeOverrides};
     type == null ? over.remove(exerciseId) : over[exerciseId] = type;
     await save(g.copyWith(typeOverrides: over));
+  }
+
+  /// Exercise menu → Weight steps: the plate-loaded setup (sled / base weight, whether it counts). Null goes back to the defaults.
+  Future<void> setPlateSpec(String exerciseId, PlateSpec? spec) async {
+    final g = await load();
+    final m = {...g.plateSpecs};
+    spec == null ? m.remove(exerciseId) : m[exerciseId] = spec;
+    await save(g.copyWith(plateSpecs: m));
   }
 
   /// Exercise menu → Weight steps → Max load. Null (or ≤ 0) clears it: unlimited.

@@ -804,16 +804,19 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
           stack: g.stackFor(info.id),
           plate: g.smallestPlate,
           maxLoad: g.maxLoads[info.id],
+          plateSpec: g.plateSpecs[info.id] ?? g.plateSpecFor(info.id, g.typeFor(info.id, loadTypeOf(info))),
         );
         if (choice == null) return;
         if (choice.reset) {
           await gymRepo.setStack(info.id, null);
           await gymRepo.setLoadType(info.id, null);
           await gymRepo.setMaxLoad(info.id, null);
+          await gymRepo.setPlateSpec(info.id, null);
         } else {
           await gymRepo.setLoadType(info.id, choice.type);
           await gymRepo.setStack(info.id, choice.stack);
           await gymRepo.setMaxLoad(info.id, choice.maxLoad);
+          await gymRepo.setPlateSpec(info.id, choice.plate);
         }
       case 'reorder':
         await _reorderSheet(session, catalog);
