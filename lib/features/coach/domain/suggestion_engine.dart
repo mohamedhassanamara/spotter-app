@@ -448,9 +448,8 @@ class SuggestionEngine {
         // Later sets (at their own prescribed effort) must stay within a rep of the bottom: fatigue under the range is expected.
         int? badSet;
         for (var k = 1; k < working.length; k++) {
-          final w = working[k];
-          final maxRpe = 10.0 - _rirOf(input, k);
-          if (w.reps < range.min - laterSetSlack || w.effectiveRpe > maxRpe + 1e-9) {
+          // Judged at its own prescribed effort: a set taken harder than prescribed counts for the reps that effort would have given.
+          if (_reps(working[k], _rirOf(input, k)) < range.min - laterSetSlack) {
             badSet = k;
             break;
           }
@@ -550,7 +549,7 @@ class SuggestionEngine {
           final t = math.min(range.max, s1.reps + 1);
           reps = List.filled(n, (t, t));
           if (set1Top && badSet != null) {
-            why.add('Rule: set 1 hit the top of $range but set ${badSet + 1} (${working[badSet].reps} reps${working[badSet].effectiveRpe > 10 - _rirOf(input, badSet) + 1e-9 ? ' past its prescribed effort' : ''}) '
+            why.add('Rule: set 1 hit the top of $range but set ${badSet + 1} (${working[badSet].reps} reps${_reps(working[badSet], _rirOf(input, badSet)) != working[badSet].reps ? ', ${_reps(working[badSet], _rirOf(input, badSet))} at its prescribed effort' : ''}) '
                 'fell more than $laterSetSlack rep under the bottom → same weight, bring the later sets up first.');
           } else {
             why.add(s1.reps >= range.max
@@ -568,15 +567,19 @@ class SuggestionEngine {
           final src = k < working.length ? working[k] : (working.length > 1 ? working.last : s1);
           final rir = efforts[k];
           final srcE1 = src.e1rm(bodyweight: bw);
-          var wk = base;
-          // After an increase, set 2+ may stay at last time's weight when the new one would push them under the range, but only when
-          // changing the weight is easy (a pin, another pair of dumbbells, or only adding / removing plates).
-          if (k > 0 && raised) {
+          // A later set keeps the weight it had last time (a lighter set you chose, or a ramp up); only a set that was at set 1's weight
+          // moves with it.
+          var wk = k == 0 ? base : (src.weight);
+          final atTop = (src.weight - lastTop).abs() < 0.01;
+          if (k > 0 && atTop) wk = base;
+          // After an increase, a set that was at set 1's weight may stay at last time's weight when the new one would push it under the
+          // range, but only when changing the weight is easy (a pin, another pair of dumbbells, or only adding / removing plates).
+          if (k > 0 && raised && atTop) {
             final estNew = repsAt(srcE1, base + bw, rir);
             final estOld = repsAt(srcE1, lastTop + bw, rir);
             if (lowered || (estNew < range.min && estOld >= range.min)) {
               final model = input.model;
-              final from = k == 0 ? null : (chainLoads.isEmpty ? null : chainLoads.last);
+              final from = chainLoads.isEmpty ? null : chainLoads.last;
               final easy = model == null || model.easy(from, lastTop);
               if (easy) {
                 lowered = true;
@@ -610,7 +613,7 @@ class SuggestionEngine {
             if (kind == SuggestionKind.increase && (wk - weights[0]).abs() < 0.01) int0 = math.min<int>(int0, reps[0].$2);
             final int est = int0;
             final int lo = math.max<int>(1, est);
-            final atHeld = kind == SuggestionKind.addReps && (wk - lastTop).abs() < 0.01;
+            final atHeld = kind == SuggestionKind.addReps && (wk - src.weight).abs() < 0.01;
             final int hiCap = math.max<int>(lo, range.max);
             final int hi = (atHeld || lowered) ? math.min<int>(hiCap, lo + 1) : lo;
             reps[k] = (lo, math.max<int>(lo, hi));
@@ -806,6 +809,9 @@ class SuggestionEngine {
     if (e == null || e.isEmpty) return input.targetRir;
     return e[math.min(k, e.length - 1)];
   }
+
+  /// The reps of [s] at [rir] reps in reserve: a set taken harder than that counts for the reps the lighter effort would have given.
+  static int _reps(LoggedSet s, int rir) => s.reps - math.max(0, rir - (10 - s.effectiveRpe).round());
 
   /// e1RM of [reps] reps at [weight] (plus [bw]) done [rir] reps from failure.
   static double _e1rmAt(double weight, int reps, int rir, double bw) => (weight + bw) * (1 + (reps + rir) / 30);

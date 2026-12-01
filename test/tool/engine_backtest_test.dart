@@ -16,9 +16,13 @@ import 'package:spotter/core/db/database.dart';
 import 'package:spotter/core/domain/gym.dart';
 import 'package:spotter/core/settings/app_settings.dart';
 import 'package:spotter/features/coach/domain/energy.dart';
+import 'package:spotter/features/coach/domain/suggestion_engine.dart' show SuggestionEngine;
 import 'package:spotter/features/import/data/liftoff_import_service.dart';
 import 'package:spotter/features/library/data/exercise_repository.dart';
+import 'package:spotter/core/domain/muscles.dart';
+import 'package:spotter/features/library/domain/exercise_info.dart';
 import 'package:spotter/features/ranks/data/ranks_repository.dart';
+import 'package:spotter/features/recovery/domain/recovery.dart';
 import 'package:spotter/features/readiness/data/readiness_repository.dart';
 import 'package:spotter/features/workout/data/history_repository.dart';
 
@@ -32,7 +36,7 @@ void main() {
   final path = env['LIFTOFF_CSV']?.replaceFirst('~', env['HOME'] ?? '~');
 
   test('engine backtest → docs/engine/BACKTEST_*.md', () async {
-    final now = DateTime(2026, 11, 30, 9);
+    final now = DateTime(2026, 12, 1, 9);
     final weighIns = [
       for (final part in (env['LIFTOFF_BW'] ?? '106').split(','))
         part.contains('@') ? (double.parse(part.split('@')[0]), DateTime.parse(part.split('@')[1])) : (double.parse(part), now),
@@ -55,8 +59,8 @@ void main() {
     const gym = GymEquipment.defaults;
     final which = env['BACKTEST'] ?? 'before';
 
-    BtResult run(String name, BtEngine e, BtAssign assign) => replay(
-        name: name, history: history, catalog: cat, bodyweightLoaded: bwLoaded, weighIns: weighIns, gym: gym, engine: e, assign: assign);
+    BtResult run(String name, BtEngine e, BtAssign assign, {List<Muscle> Function(RecoveryState, ExerciseInfo)? fatiguedOf}) => replay(
+        name: name, history: history, catalog: cat, bodyweightLoaded: bwLoaded, weighIns: weighIns, gym: gym, engine: e, assign: assign, fatiguedOf: fatiguedOf);
 
     final efforts = csvEffortStats(csv);
     final app = appEffortStats(history);
@@ -113,6 +117,8 @@ void main() {
     }
     if (which == 'after' || which == 'both') {
       await writeAfter(env: env, history: history, cat: cat, bwLoaded: bwLoaded, weighIns: weighIns, gym: gym, db: db, now: now, before: before, run: run, effortText: effortText);
+      final decision = File('docs/engine/recovery_decision.txt').readAsStringSync();
+      expect(SuggestionEngine.recoveryGatesSuggestion, decision == 'gates', reason: 'the engine constant must follow the backtest\'s recovery decision ($decision)');
     }
   }, skip: path == null ? 'set LIFTOFF_CSV to the Liftoff export' : null, timeout: const Timeout(Duration(minutes: 20)));
 }

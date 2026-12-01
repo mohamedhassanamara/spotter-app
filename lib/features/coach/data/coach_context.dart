@@ -68,6 +68,7 @@ class CoachContext {
     this.energy = EnergyContext.none,
     this.recovery,
     this.formResets = const {},
+    this.deload = false,
   });
 
   final TrainingHistory history;
@@ -91,6 +92,9 @@ class CoachContext {
   final RecoveryState? recovery;
   final Map<String, FormReset> formResets;
 
+  /// A deload week you accepted is running: weights about 87.5 %, 3 reps before failure, not a base for progression.
+  final bool deload;
+
   /// The same context with other gym equipment (a Weight steps change during a workout: the one exception to the frozen plan).
   CoachContext withGym(GymEquipment g) => CoachContext(
         history: history,
@@ -105,6 +109,7 @@ class CoachContext {
         energy: energy,
         recovery: recovery,
         formResets: formResets,
+        deload: deload,
       );
 
   /// The loads that exist for [info]: the gym's grid plus every weight logged on it.
@@ -129,7 +134,6 @@ class CoachContext {
     int targetRir, {
     List<int>? efforts,
     int earlierToday = 0,
-    bool deload = false,
     Iterable<RepRange> slots = const [],
   }) =>
       _engine.suggest(SuggestionInput(

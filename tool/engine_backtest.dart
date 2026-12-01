@@ -15,6 +15,8 @@ import 'dart:math' as math;
 
 import 'package:spotter/core/domain/gym.dart';
 import 'package:spotter/core/domain/history.dart';
+import 'package:spotter/core/domain/muscles.dart';
+import 'package:spotter/core/domain/plates.dart';
 import 'package:spotter/core/domain/training.dart';
 import 'package:spotter/features/coach/data/coach_context.dart';
 import 'package:spotter/features/coach/domain/suggestion_engine.dart' show formatKg;
@@ -40,7 +42,11 @@ class BtInput {
     required this.now,
     required this.efforts,
     required this.dayExercisesBefore,
+    required this.model,
   });
+
+  /// How weight changes between sets of this exercise (plates to move, or a pin / pair of dumbbells).
+  final LoadModel model;
 
   final ExerciseInfo info;
   final RepRange range;
@@ -236,6 +242,7 @@ BtResult replay({
   required GymEquipment gym,
   required BtEngine engine,
   required BtAssign assign,
+  List<Muscle> Function(RecoveryState, ExerciseInfo)? fatiguedOf,
 }) {
   final rows = <BtRow>[];
   var calibration = 0;
@@ -275,8 +282,9 @@ BtResult replay({
               readinessScore: s.readinessScore ?? 60,
               now: s.startedAt,
               dayExercisesBefore: seen[info.id] ?? 0,
+              model: gym.modelFor(info.id, gym.resolveType(info.id, kind: info.equipmentKind, type: loadTypeOf(info), assisted: isAssisted(info.id))),
             );
-        final fatigued = [for (final m in fatiguedPrimaries(recovery, [info.targets])) m.label];
+        final fatigued = [for (final m in (fatiguedOf != null ? fatiguedOf(recovery, info) : fatiguedPrimaries(recovery, [info.targets]))) m.label];
         final out = engine(input(fatigued));
         final plain = fatigued.isEmpty ? out : engine(input(const []));
         final normal = logs.where((l) => l.hasWorkingSets && !l.techniqueDay).toList();

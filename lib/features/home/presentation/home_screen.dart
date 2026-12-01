@@ -16,6 +16,7 @@ import '../../cardio/data/cardio_providers.dart';
 import '../../cardio/domain/engine_rank.dart';
 import '../../cardio/presentation/engine_orb.dart';
 import '../../coach/domain/suggestion_engine.dart';
+import '../../coach/presentation/deload_card.dart';
 import '../../gamification/domain/streaks.dart';
 import '../../ranks/presentation/progress_screen.dart' show enterBodyweight;
 import '../../ranks/presentation/rank_badge.dart';
@@ -58,6 +59,7 @@ class HomeScreen extends ConsumerWidget {
             const Entrance(index: 1, child: ReadinessCard()),
             const SizedBox(height: 12),
             const Entrance(index: 2, child: RecoveryCard()),
+            const Entrance(index: 2, child: DeloadCard()),
             if (bodyweight.hasValue && bodyweight.value == null) ...[
               const SizedBox(height: 12),
               GameCard(

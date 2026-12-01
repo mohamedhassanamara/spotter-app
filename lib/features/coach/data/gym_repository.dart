@@ -3,6 +3,7 @@ import 'dart:convert';
 import '../../../core/db/database.dart';
 import '../../../core/domain/gym.dart';
 import '../../../core/domain/load_types.dart';
+import '../domain/deload.dart';
 import '../domain/suggestion_engine.dart';
 
 /// Settings → My gym equipment, per-exercise stack overrides, and form resets.
@@ -54,6 +55,26 @@ class GymRepository {
     kg == null || kg <= 0 ? m.remove(exerciseId) : m[exerciseId] = kg;
     await save(g.copyWith(maxLoads: m));
   }
+
+  // ── Deload week (suggested, never automatic) ──────────────────────────────────────────────────────────────────────────────────
+  static const deloadUntilKey = 'deload_until';
+  static const deloadQuietKey = 'deload_quiet_until';
+
+  /// The deload state in a settings map: the week you accepted (until this date) and the date before which no new one is suggested.
+  static ({DateTime? until, DateTime? quiet}) deloadFrom(Map<String, String> settings) =>
+      (until: DateTime.tryParse(settings[deloadUntilKey] ?? ''), quiet: DateTime.tryParse(settings[deloadQuietKey] ?? ''));
+
+  /// You accepted the suggestion: a deload week from [now]; nothing more is suggested for [DeloadAdvisor.cooldown] after it.
+  Future<void> startDeload(DateTime now) async {
+    final end = DeloadAdvisor.weekEnd(now);
+    await _db.putSetting(deloadUntilKey, end.toIso8601String());
+    await _db.putSetting(deloadQuietKey, end.add(DeloadAdvisor.cooldown).toIso8601String());
+  }
+
+  Future<void> endDeload() => _db.putSetting(deloadUntilKey, '');
+
+  /// "Not now": nothing is suggested again for [DeloadAdvisor.cooldown].
+  Future<void> dismissDeload(DateTime now) => _db.putSetting(deloadQuietKey, now.add(DeloadAdvisor.cooldown).toIso8601String());
 
   static const platesMigratedKey = 'smallest_plate_2_5';
 

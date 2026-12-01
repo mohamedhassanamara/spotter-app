@@ -21,6 +21,7 @@ import 'features/cardio/data/cardio_rewards.dart';
 import 'core/domain/gym.dart';
 import 'core/domain/weight_step.dart';
 import 'features/coach/data/gym_repository.dart';
+import 'features/coach/domain/deload.dart';
 import 'features/coach/domain/energy.dart';
 import 'features/coach/domain/suggestion_engine.dart' show FormReset;
 import 'features/recovery/domain/recovery.dart';
@@ -236,8 +237,38 @@ final coachContextBuilderProvider = Provider<Future<CoachContext> Function()>((r
       now: now,
       bodyweight: (await ref.read(bodyWeightRepositoryProvider).latest())?.kg ?? 0,
       bodyweightLoaded: await ref.read(bodyweightLoadedIdsProvider.future),
+      deload: _deloadRunning(await ref.read(databaseProvider).getSetting(GymRepository.deloadUntilKey), now),
     );
   };
+});
+
+bool _deloadRunning(String? until, DateTime now) {
+  final end = DateTime.tryParse(until ?? '');
+  return end != null && now.isBefore(end);
+}
+
+/// The deload week state (accepted until / quiet until), live from the settings.
+final deloadStateProvider = StreamProvider<({DateTime? until, DateTime? quiet})>(
+  (ref) => ref.watch(databaseProvider).watchSettings().map(GymRepository.deloadFrom),
+);
+
+/// A deload week worth suggesting now (3+ exercises stalled or regressed this week, or Red three days in a row); null otherwise.
+final deloadAdviceProvider = Provider<DeloadAdvice?>((ref) {
+  final history = ref.watch(historyProvider).value;
+  final rows = ref.watch(dailyMetricsProvider).value;
+  final state = ref.watch(deloadStateProvider).value;
+  if (history == null) return null;
+  final now = ref.watch(clockProvider)();
+  if (state?.until != null && now.isBefore(state!.until!)) return null;
+  final repo = ref.watch(readinessRepositoryProvider);
+  final bands = <ReadinessBand?>[];
+  if (rows != null) {
+    for (var i = DeloadAdvisor.redDays - 1; i >= 0; i--) {
+      final r = repo.computeFor(addDays(now, -i), rows);
+      bands.add(r.calibrating || r.missing.length == 3 ? null : r.band);
+    }
+  }
+  return DeloadAdvisor.advise(history: history, now: now, redStreakBands: bands, quietUntil: state?.quiet);
 });
 
 /// The coach inputs (readiness, recovery, nutrition, freezes…) a workout was planned with, kept for the
