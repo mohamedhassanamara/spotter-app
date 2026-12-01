@@ -1,201 +1,113 @@
-# Weight and rep recommendation: the full algorithm
+# Weight and rep recommendation: the full algorithm (engine v2)
 
-How Spotter decides the weight and reps it shows for each exercise, every input it uses, and the five default routines with the author's prescribed rep ranges and warm-up sets.
+How Spotter decides the weight and reps it shows for each working set of an exercise, every input it uses, and the five default routines with the author's prescribed rep ranges and warm-up sets.
 
-Sources (all verified against the code on branch `app-fable-experience`):
-`lib/features/coach/domain/suggestion_engine.dart`, `coach_context.dart`, `energy.dart`, `lib/features/readiness/domain/readiness.dart`, `lib/features/recovery/`, `lib/core/domain/{training,gym,equipment}.dart`, `lib/features/program/domain/program.dart`, `assets/programs/min_max_canonical.json`, `assets/programs/my_routines.json`.
+Sources (verified against the code on branch `engine-v2`):
+`lib/features/coach/domain/{suggestion_engine,deload,energy}.dart`, `coach_context.dart`, `lib/core/domain/{training,gym,plates,history,equipment,load_types}.dart`, `lib/features/readiness/domain/readiness.dart`, `lib/features/recovery/domain/recovery.dart`, `lib/features/program/domain/program.dart`, `assets/programs/*.json`. Measured with `tool/engine_backtest.dart` (reports in `docs/engine/`).
 
 ---
 
 ## 1. Big picture
 
-The engine is **double progression on the weights that physically exist in your gym**, followed by three *softening* layers (readiness, muscle recovery, nutrition) that can only make a day **repeat** and never lower the weight. Every number comes with a written explanation (`why`) listing its stages: `Base → Rule → Readiness → Recovery → Nutrition → Weight`.
+**Double progression driven by set 1, on the weights that physically exist in your gym, with a target for every working set**, followed by softening layers (readiness, muscle recovery, nutrition) that can only make a day **repeat** and never lower the weight. Every number has a written `why` with stages: `Base → Band → Rule → Overshoot → Sets → Equipment → Readiness → Recovery → Nutrition → Weight`.
 
-Design guarantees:
+Guarantees:
 
-- The **number of sets is never changed** by any coaching input. It always comes from your routine.
-- The **weight is never lowered by readiness, recovery, nutrition or missed reps.** The only ways down are listed in section 6 and each one shows a `↓ from X kg: reason` note. A decrease without a stated rule is a bug (asserted in debug builds and tests).
-- Suggestions only land on **weights that exist** (your gym equipment grid plus any weight you have ever logged on that exercise).
+- The **number of sets is never changed** by any coaching input (it comes from the routine).
+- The **weight is never lowered by readiness, recovery, nutrition or missed reps.** Every decrease shows `↓ from X kg: reason` and is asserted in debug builds and tests. Documented reasons: ego freeze, calibration seeding, no sets at this slot yet (re-anchor), max load, weight not available, a deload week you accepted, and your own choices.
+- Only **weights that exist** are suggested (gym grid + weights you logged), for every set.
 
-One suggestion is produced **per program slot**, so a 4–6 slot and a 1×20 slot of the same exercise each get their own weight, using only history done at that same rep range.
+One suggestion per **program slot**: a 4–6 slot and a 1×20 slot of the same exercise are separate and use only their own history.
 
 ## 2. Inputs
 
-| Input | Where it comes from | Used for |
+| Input | Source | Used for |
 |---|---|---|
-| Rep range (min–max) | Program slot, or your routine override, or Settings default (compound 6–10, isolation 10–15) | The progression target |
-| Target sets | Routine row | Copied through unchanged |
-| Target RIR (reps in reserve) | Program slot per set (0 = failure); default 2 for ad-hoc | The effort the top of the range must be hit at |
-| History | Finished sessions of this exercise **at this rep range** (`logsForRange`); falls back to all logs if never done at that range | The base session |
-| Weight grid | Settings → My gym equipment, load type, step, max load, plus every logged working weight | Which weights exist |
-| Readiness | HRV, resting HR, sleep vs. your 30-day baseline, plus a training-load penalty | Green/Yellow/Red day |
-| Muscle recovery | Fatigue model per muscle | "Fatigued" prime movers |
-| Ego freeze | Ego flag on this exercise | The one deliberate drop |
-| Form reset | You chose a lighter weight on purpose | Restart progression from that weight |
-| Bodyweight | Latest bodyweight, only for bodyweight-loaded lifts (pull-ups, dips, assisted) | Percentages and e1RM use bodyweight + added load |
-| Energy | Bodyweight trend and nutrition (Apple Health) | Explanatory notes only |
-| Compound flag | Exercise library | Compound vs. isolation defaults, warm-up count |
+| Rep range, target sets | Program slot / routine override / Settings default (compound 6–10, isolation 10–15) | Targets; sets copied unchanged |
+| Effort per set | Program slot per set (`F/2`, `F/1/1`, `1/2`; 0 = failure); default 2 ad-hoc | Each set's effort |
+| History | Finished sessions of this exercise **at this slot** (2.1) | Base session |
+| Weight grid | Settings → My gym equipment (plates, stack + add-ons, dumbbells), per-exercise overrides, logged weights | Which weights exist |
+| Load model | Same settings (section 6) | Plate loadouts and whether changing weight is easy |
+| Readiness, recovery | HRV/RHR/sleep; fatigue model | Repeat days |
+| Ego freeze, form reset | Ego flags; your choice | The deliberate drop / restart |
+| Deload week | You accept a suggestion | Section 4.8 |
+| Bodyweight | Latest, for bodyweight-loaded lifts | e1RM and percentages |
+| Energy | Bodyweight trend, nutrition | Notes; deficit shortens the lighter option |
+
+### 2.1 Which sets belong to a slot
+
+Each set carries the range it was prescribed (by position when created: the program's per-set prescription, or the Liftoff note scheme `2*6-8/20`) and belongs to the slot with that range. A set of a Liftoff import **without** a note scheme has no range of its own (the row only records what was observed); it is assigned **by its reps** to the slot when its reps are closer than 50 % (`RepRange.distanceTo`) and no other slot fits better. Before engine v2 such sets matched no slot, so history was ignored (42 % of replayed suggestions re-anchored) and a 20-rep set could seed the 4–6 slot.
 
 ## 3. Effort and e1RM
 
-- **Effort** is stored as RPE and chosen with a one-tap selector: `F` = RPE 10 (failure), `1` = 9, `2` = 8, `3+` = 7. RIR = 10 − RPE. A set logged without effort is assumed **RPE 9**.
-- **Estimated 1RM** (Epley on effective reps): `e1RM = weight × (1 + (reps + RIR) / 30)`, with `RIR = 10 − RPE`. For bodyweight-loaded lifts, `weight` is bodyweight + added load.
-- **Working sets** are completed, non-warm-up sets that are not drop sets, myo-reps or static holds. Only working sets drive progression.
+- Effort is stored as RPE (`F` 10, `1` 9, `2` 8, `3+` 7); RIR = 10 − RPE.
+- **A set logged without effort counts at its slot's prescribed effort** (failure for an F slot, RPE 8 for 2 left). Only a set outside a program slot defaults to RPE 9.
+- `e1RM = weight × (1 + (reps + RIR) / 30)` (bodyweight added for bodyweight-loaded lifts). `repsAt(e1RM, weight, RIR) = ⌊(e1RM / weight − 1) × 30 − RIR⌋`, at least 1.
+- Working sets: completed, not warm-up, not drop / myo / hold.
 
-## 4. The weight and rep algorithm, step by step
+## 4. The algorithm, step by step
 
-### Step 0. Pick the base session
+### 4.0 Base session and rep band
 
-1. Take finished sessions of this exercise at this slot's rep range that have working sets.
-2. If a **form reset** exists, ignore sessions before its date.
-3. If there is **no history at all** (and no reset) → go to *Calibration* (4.1).
-4. Sessions the coach marked as a "technique day" are skipped as a base (use the last normal session instead). If none exist, all sessions are used.
-5. The **last** remaining session is the base. `lastTop` is its heaviest working weight.
+Base = last normal session at this slot (technique days and deload sessions are skipped; a form reset ignores older sessions). No history at all → calibration (4.1). **Progression reads set 1's weight** (`lastTop`): a lighter later set you chose is not a regression.
+
+**Rep band for single-number slots**: 10 → 9–11, 20 → 18–22, 30 → 27–33, "10 per leg" → 9–11 (±10 %, rounded). Below the band = failed, top of the band = increase. The UI shows `20 (18–22)`. Ranges (4–6) are used as they are.
 
 ### 4.1 Calibration (first time ever)
 
-- Start weight by equipment: barbell **20 kg** (empty bar), dumbbell = **smallest step**, machine/cable = **2 × the increment**, kettlebell **8 kg**, bodyweight/other **0**. It is snapped up onto the grid.
-- **Assisted machines** start at about **half of bodyweight** as assistance, snapped down.
-- The sets ramp up: add weight each set while form stays clean and stop every set at **RPE 8 (2 reps left)**. Reps shown = bottom of the range.
-- The best working set of that session seeds the next suggestion (4.2, seeded branch).
+Start weight by equipment (bar 20 kg, smallest dumbbell, 2 × step on machines, kettlebell 8 kg, assisted ≈ half bodyweight as assistance), ramp up each set, stop at RPE 8. The best set seeds the next suggestion.
 
-### 4.2 Re-anchoring: after calibration, or when no recent sets exist at this rep range
+### 4.2 Re-anchoring (no history at this slot, or after calibration)
 
-Take the best set (highest e1RM) of the **last 3 sessions** and solve for the weight that gives `range.min` reps at the target RIR:
+Best set (highest e1RM) of the last 3 sessions → `weight = e1RM / (1 + (min + RIR) / 30) − bodyweight`. Corrections, only here:
 
-```
-weight = e1RM / (1 + (range.min + targetRIR) / 30) − bodyweight
-reps   = range.min
-```
+- slot of **15+ reps**: ×0.9 (Epley overstates high-rep maxes);
+- the same exercise already done **earlier in the workout**: another ×0.9 (15+ slots).
 
-This is the only place a number is *derived* rather than stepped. Because it can come out lower than last time (for example imported 10–12 work reused for a 4–6 slot), it carries the reason "you have no recent sets at this range, so it starts from your best estimated max".
+### 4.3 Progression (history exists at this slot)
 
-### 4.3 Normal progression (history exists at this range)
+Let `set1` be the base session's first working set, `later` the others, `min/max` the (band) range.
 
-Let `maxRpe = 10 − targetRIR`, `failed` = any working set below `range.min`, `allTop` = every working set reached `range.max` at RPE ≤ `maxRpe`, and `minTopReps` = the fewest reps among the sets at the top weight.
-
-| Case | Condition | Weight | Reps |
-|---|---|---|---|
-| **Failed** | Any working set < `range.min` | Hold `lastTop` | `range.min` |
-| **Increase** | All sets at the top of the range at the prescribed effort | Next available weight on the grid | `range.min` |
-| **Extend (big jump)** | Top reached, but next weight is more than **+10 %** heavier and `minTopReps < range.max + 2` | Hold `lastTop` | `min(range.max + 3, max(range.max + 1, minTopReps + 1))` (aims for top + 2, up to top + 3) |
-| **Heaviest you have** | Top reached, no heavier weight exists | Hold | `min(range.max + 3, minTopReps + 1)` |
-| **Machine max** | Top reached at the max load | Hold | `minTopReps + 1`, no cap ("Machine max reached: progress with reps or switch variation") |
-| **Within range** | Otherwise | Hold `lastTop` | `min(range.max, minTopReps + 1)` (beat last time on one set) |
-
-Notes on the rules:
-
-- **Going to failure is never a failed set.** Only missing the *bottom* of the range counts as failed. The *top* only counts when hit at the prescribed effort (for RIR 0, any set that reaches the top reps; for RIR 2, RPE ≤ 8).
-- **Missing reps never lowers the weight.** It holds and retries. After **3 sessions in a row below the range at the same weight**, a lighter option (5 % less on the effective load, snapped down, at least one step) is *offered*. It is never applied automatically.
-- **Big-jump test:** `jump = (nextWeight − lastTop) / max(1, lastTop + bodyweight)`. Anything above 0.10 makes you earn extra reps first. This is the author's fallback rule ("if adding weight drops you below the range, keep the weight and extend the range slightly, e.g. 6–8 → 6–10").
-- **Form-reset hint:** if the last session was one grid step below the best of the 3 sessions before it *and* hit the top of the range, the app suggests using "Form reset" so progression restarts from that lighter weight. It never applies it.
-
-The author's rule behind all of this: *"Once you can perform all working sets at the top of the rep range, increase the load next session."*
-
-### Step 5. Ego freeze (the one deliberate way down)
-
-If an ego flag is active for this exercise, progression is frozen for its duration:
-
-```
-frozen = snapDown((baseWeight + bodyweight) × 0.95 − bodyweight)
-weight = min(weight, frozen);  reps = range.min;  kind = egoFreeze
-```
-
-An **ego set** is: override of the suggestion **and** reps below the bottom of the range (too heavy). Going to failure inside the range is never ego lifting. A **good override** (heavier than the suggestion by more than 5 %, still inside the range, at the prescribed effort) counts as disciplined and is never flagged.
-
-### Step 6. Readiness (never lowers the weight)
-
-**Daily readiness score (0–100)** from three metrics compared with your own 30-day baseline (mean and standard deviation):
-
-| Metric | Weight | Direction |
+| Case | Condition | Set 1 target |
 |---|---|---|
-| HRV | 0.4 | higher is better |
-| Resting heart rate | 0.3 | lower is better (z inverted) |
-| Sleep | 0.3 | longer is better; under 6 h adds an extra −1.0 z per missing hour |
+| **Failed** | set 1 below `min` (only set 1 can fail) | Hold weight, aim `min` |
+| **Increase** | set 1 ≥ `max` at its prescribed effort **and** every later set ≥ `min − 1` at **its own** prescribed effort | Next weight, aim `min` up to what the e1RM says |
+| **Overshoot fast-track** | Increase, and set 1 beat `max` by ≥ 3 reps or reached it with ≥ 2 more in reserve than prescribed | Weight from e1RM (`min` reps at set 1's effort), capped at **+15 % or 3 grid steps**, never below the next step |
+| **Extend (big jump)** | Increase, next weight > +10 % and set 1's e1RM does not support `min` reps there | Hold; reps = the reps whose e1RM supports `min` at the next weight, **capped at top + 6**; at top + 6 the jump is released |
+| **Cannot be bridged** | even the capped reps will not land the jump | Same, and it says so plainly and suggests an add-on, fractional plates or a smaller step |
+| **Within range** | otherwise (incl. set 1 at the top but a later set > 1 rep under the bottom) | Hold; set 1 aims `reps + 1` |
+| **Heaviest you have / machine max** | top reached, no heavier weight | Hold, add reps (cap top + 6; none at max load) |
 
-`combinedZ` = weighted mean of the available z-scores, clamped to [−2, 2]. A metric needs at least 3 baseline samples. Score = `60 + z × 30` for z ≤ 0 and `60 + z × 20` for z > 0, rounded and clamped to 0–100, so a normal day is **60**.
+A later set judged "at its own prescribed effort": taken harder than prescribed, it counts for the reps that lighter effort would have given. Going to failure is never a failed set; missing reps never lowers the weight. After **3** sessions in a row with set 1 below the range at one weight (**2** in a detected deficit) a lighter option (−5 %) is *offered*, never applied.
 
-| Band | Score |
-|---|---|
-| Green | ≥ 55 |
-| Yellow | 40–54 |
-| Red | < 40 |
+### 4.4 A target for every set
 
-- **Calibration:** with fewer than **14 days** of data the day is treated as Green (neutral score 60). Missing data is also neutral.
-- **Training-load modifier:** if a prime-mover muscle group's working sets in the last 7 days exceed **1.5×** its weekly average over the 28 days before that, the exercise's readiness gets **−10**.
+Each later set aims from **its own last performance** at its own prescribed effort (mixed slots F/2, F/1/1, 1/2 each get their own): set 1 aims to beat its reps; set *k* shows a band `[est, est + 1]` (or just `est` after a weight rise), `est` = `repsAt` of that set's e1RM at today's weight and its effort, never above set 1's band after an increase. A set expected under the range is marked `fatigue expected`. A later set keeps the weight it had last time (a lighter set you chose, a ramp); only a set that was at set 1's weight moves with it.
 
-**Effect:** if the day is not Green, or a prime mover is **Fatigued** (see below), the suggestion becomes **Repeat**: last session's top weight and its best reps at that weight (clamped to `range.min … range.max + 3`), all sets. An "increase" becomes "add reps". The weight is never lowered for readiness.
+**Per-set weights, only when cheap.** After an increase, a set that was at set 1's weight would fall out of the range at the new weight but stays in it at last time's weight: it is suggested at the old weight **only if the change is easy** (4.6/6): a pin move, another pair of dumbbells, or only adding / removing ≤ 2 plates per side. Otherwise every set uses the new weight ("Equipment: … going back is awkward").
 
-### Step 7. Muscle recovery
+### 4.5 Repeat (readiness and recovery days)
 
-Each working set adds fatigue to the muscles it hits, scaled by effort (failure 1.0, 1 left 0.85, 2 left 0.7, 3+ left 0.5; drop/myo/hold = 0.5; unknown effort counts as failure). Fatigue decays exponentially with a half-life of **48 h** for large muscles (quads, hamstrings, glutes, lats…) and **30 h** for small ones. Recovery percentage bands: **Ready ≥ 90 %**, **Recovering ≥ 60 %**, **Fatigued < 60 %**. Only a muscle that received at least half a set's contribution counts as "hit". If a **prime mover** of the exercise is Fatigued, the same "Repeat" rule as Step 6 applies.
+If the day is not Green, or (when recovery gates) the exercise is Fatigued, the suggestion is a **Repeat: each set as you actually did it last time** (its own weight and reps), never the best reps on every set. The weight is never lowered. On **Red** days it also offers *stopping 1 rep before failure*, same weight. Seeded (re-anchored) targets are not repeated.
 
-### Step 8. Nutrition and bodyweight trend (explanatory, modest)
+### 4.6 Ego freeze, readiness, recovery, nutrition
 
-| Signal | Rule | Effect |
-|---|---|---|
-| Bodyweight trend | Slope over 28 days, needs ≥ 4 weigh-ins over ≥ 14 days. Below −0.2 kg/week = losing, above +0.2 = gaining | Note only |
-| Deficit | Losing ≥ 0.25 kg/week, or 7-day intake ≤ 85 % of the 28-day average (needs ≥ 4 logged days in 7 and ≥ 10 in 28) | Note: stalls are expected, missed reps hold the weight and nothing is lowered |
-| Protein | 7-day protein under **1.6 g/kg** | One-line note, loads unchanged |
+- **Ego freeze:** an active flag caps every set at 95 % of the frozen base weight (the one deliberate drop besides a deload).
+- **Readiness (0–100):** HRV 0.4, resting HR 0.3, sleep 0.3 against your 30-day baseline; Green ≥ 55, Yellow 40–54, Red < 40; neutral 60 with < 14 days of data; −10 when a prime mover's last-7-day volume > 1.5× its 4-week average.
+- **Recovery decision (from the backtest):** if "Fatigued" forced a Repeat on more than 20 % of the suggestions of any routine day it becomes information only (a badge and the why text). The backtest (`BACKTEST_AFTER.md`) found 0 % on every routine day, so **it stays a gate**, but counts only the exercise's **prime mover directly and its other primary muscles (synergists) at 0.5**: the exercise is Fatigued when their weighted recovery is under 60 %. Fatigue: half-life 48 h large / 30 h small muscles; Ready ≥ 90 %, Recovering ≥ 60 %, Fatigued < 60 %.
+- **Nutrition:** notes only; a deficit (≤ −0.25 kg/week or intake ≤ 85 %) explains stalls and shortens the lighter option; protein < 1.6 g/kg is a note.
 
-Nutrition never adds or cuts load.
+### 4.7 Snap and the decrease rule
 
-### Step 9. Snap to the grid
+Every set weight is snapped to the grid (exact weight if it exists, else the next lighter; never below the minimum load). A set below what that set did last time (set 1 vs `lastTop`) must show one of the documented reasons.
 
-```
-weight = max(weight, minLoad)            // 0 kg, or −bodyweight for assisted
-if weight exists on the grid: use it
-else: snapDown(weight)                    // the next lighter weight you have
-if below minLoad: snapUp(minLoad)
-```
+### 4.8 Deload (suggested, never forced)
 
-Grid per load type (smallest plate default 2.5 kg):
+`DeloadAdvisor` *suggests* (Home card: accept / not now) when **3+ exercises stall or regress in the same week** (set 1 not heavier, not more reps, best e1RM not higher) or **readiness is Red for 3 days in a row**; quiet for 21 days after an acceptance or dismissal. An accepted week (7 days): every set at about **87.5 %** of last time (snapped to your grid), **3 reps before failure**, kind `plateauDeload`, flagged as a technique day so it is **not a base for progression**; the decrease note says "deload week you accepted".
 
-| Load type | Available weights |
-|---|---|
-| Plate-loaded, one side | multiples of the smallest plate (2.5 kg) |
-| Plate-loaded both sides, barbell | steps of a pair of plates (5 kg); barbell starts at the 20 kg bar |
-| Stack / cable | from 5 kg in 5 kg steps (default; per-exercise override) |
-| Dumbbell | your dumbbell list (default 2.5–50 kg in 2.5 kg steps) |
-| Assisted machine | 0 and negative stack positions (assistance) |
-| Bodyweight | 0 and added load in 2.5 kg steps |
-| Max load | A cap per exercise: nothing above it |
+## 5. Warm-ups
 
-Every weight you have logged on an exercise also counts as available, unless you set that exercise's load type or stack by hand.
-
-### Step 10. The decrease rule
-
-If the final weight is below `lastTop` (and the rep range matched), one of these reasons must be shown: calibration seeding, no recent sets at this range, ego freeze, max load below last weight, or "that weight isn't available in your gym".
-
-### Output
-
-`Today: 60 kg × 6, 2 sets, stop at 0 reps in reserve`, or `Repeat: …` when readiness or recovery held the day. Also returned: kind (calibration, seeded, increase, addReps, egoFreeze), band, form-reset hint, max-reached flag, down note and the optional lighter option.
-
-### Quick worked example
-
-Chest press, slot 4–6 reps, RIR 0, one-side plate machine (2.5 kg steps), last session 57.5 kg × 6, 6 (both at failure), readiness Green:
-`allTop` is true and the next available weight is 60 kg, a 4.3 % jump (under 10 %). Result: **60 kg × 4, 2 sets**.
-
-- Same session but readiness Yellow: **Repeat 57.5 kg × 6**, the weight is not lowered.
-- Same session but last time was 57.5 kg × 5, 4: within the range, so **57.5 kg × 5** (beat last time on one set).
-- A 20 kg → 25 kg stack jump (+25 %) would instead say "extend to 8–9 reps at 20 kg first" before moving up.
-
-## 5. Warm-up recommendation
-
-Warm-ups come from the **author's percentage pyramid** applied to today's suggested working weight of the slot's first working set. They are skipped on calibration days (no known working weight).
-
-### 5.1 How many warm-up sets
-
-Each slot has a range `min–max` (see the routine tables). The count used is:
-
-```
-count = max   if (it is the first exercise of the day) or (the exercise is a compound)
-        min   otherwise (isolation work: get to the work sets fast)
-```
-
-A count of 0 means no warm-up sets. Counts above 4 use the 4-set pyramid.
-
-### 5.2 The pyramid (percent of today's working weight)
+From the author's percentage pyramid applied to today's working weight (skipped on calibration days). Count = max of the slot's range for the first exercise of the day or a compound, else min.
 
 | Warm-up sets | Set 1 | Set 2 | Set 3 | Set 4 |
 |---|---|---|---|---|
@@ -204,25 +116,37 @@ A count of 0 means no warm-up sets. Counts above 4 use the 4-set pyramid.
 | 3 | 45 % × 6–10 | 65 % × 4–6 | 85 % × 3–4 | |
 | 4 | 45 % × 6–10 | 60 % × 4–6 | 75 % × 3–5 | 85 % × 2–4 |
 
-- The reps are **prefilled at the low end** of each range (for example 6, then 4, then 3).
-- Weight = `max(increment, roundToIncrement(workingWeight × pct))`, then snapped to the weights that exist in your gym (never below one increment when the working weight is loaded; bodyweight exercises stay at 0).
-- Effort: light and not fatiguing. Rest between warm-up sets: **0–60 s**. Warm-ups never count for e1RM, ranks, PRs or progression.
-- Example: working weight 100 kg, 3 warm-up sets: 45 kg × 6, 65 kg × 4, 85 kg × 3.
+Reps are prefilled at the low end. **Plate-loaded equipment** (barbell, Smith, plate machines, belts): the weights form an **add-only plate path** from the first warm-up to the working loadout (each set only adds plates to the previous one; the working weight's plates are taken in the order, and in the decomposition, that lands closest to the pyramid; a machine needs at least one plate, a barbell may start empty). Each warm-up row shows its plate change (`Load 15 each side`, `+5 each side`). **Stacks, cables, dumbbells** snap to the nearest weight that exists. Warm-ups never count for e1RM, ranks, PRs or progression.
 
-### 5.3 General warm-up (before the session)
+General warm-up: 5–10 min light cardio, then optional arm swings/circles, leg swings, cable external rotation.
 
-5–10 min of light cardio (treadmill, stairmaster, elliptical, bike), then optionally: arm swings and arm circles (10 per side), front-to-back and side-to-side leg swings (10 per side), cable external rotation (15 per side). Tip from the author: do the dynamic stretches during the warm-up sets of the first exercise to save time.
+## 6. Equipment model
 
-## 6. Every way the weight can go down
+Settings → My gym equipment (and the exercise menu → Weight steps…):
+
+| Load type | How weights are made | Change between sets |
+|---|---|---|
+| **Stack / cable** | Fixed stack steps (per-exercise override) plus optional **add-on weights** (e.g. 1.25, 2.5 kg): any stack position + any combination of add-ons | Always easy (move the pin) |
+| **Plate-loaded, one side** | Plates on one horn; base/sled weight (default not counted: "How to log" convention) | Plates: easy / awkward |
+| **Plate-loaded, two sides / Smith** | Plates both sides (half of each plate count per side); Smith bar kept for reference, counted only if you say so | Plates |
+| **Barbell** | Bar (20 kg, included in the number) + plates both sides | Plates |
+| **Dumbbells** | Your dumbbell list | Always easy |
+| **Assisted / bodyweight** | Assistance stack (pin = easy, add-ons too) or added plates on a belt | Pin easy; belt plates |
+
+**Plate inventory** (gym-wide, editable): 20, 15, 10, 5, 2.5, 1.25 kg with counts; default 10/8/8/8/6 and **0 of 1.25 kg** (this gym's smallest plate is 2.5 kg, so the grid is unchanged until fractional plates are added; settings saved before the inventory keep their smallest plate). The grid stops at what the plates can load.
+
+**Plate math (`plates.dart`).** `Loadout` = plates per side / on the horn. `loadoutFor(weight)` is the fewest plates (heaviest first on ties) within the counts. **Transition from the current loadout to a weight:** *easy* when it only **adds** plates (going up) or only **removes** plates (going down) with at most **2 plates per side**; *awkward* otherwise (take some off and put others on, or more than 2) — it then picks the loadout that moves the fewest plates. The logger tracks the loadout set by set from the weights as logged and shows `Load 20 + 5 each side`, `+5 each side`, `remove 2.5 each side`.
+
+## 6b. Every way the weight can go down
 
 | Reason | Applies when |
 |---|---|
-| Ego freeze | An ego flag is active: 5 % below the frozen base weight until it expires |
-| Calibration seeding | First session after calibration: weight comes from e1RM |
-| No recent sets at this range | History exists only at other rep ranges: weight re-derived from the best e1RM of the last 3 sessions |
-| Max load | The exercise's max load is below the last weight |
-| Weight not available | The exact target does not exist on your grid and the next lighter one is used |
-| Your choice | The "lighter option" after 3 sessions below range, or a Form reset: only if you pick it |
+| Ego freeze | Active flag: 5 % below the frozen base |
+| Calibration seeding | First session after calibration |
+| No sets at this slot | History only at other ranges: re-derived from e1RM (with the high-rep and same-workout corrections) |
+| Max load / weight not available | Cap below last weight / exact weight not on the grid |
+| Deload week | You accepted it: ≈ 87.5 %, 3 reps before failure |
+| Your choice | Lighter option, form reset, a lighter set you log yourself |
 
 Readiness, recovery, nutrition and missed reps **never** lower the weight.
 
@@ -306,13 +230,12 @@ How to read the tables:
 
 | Setting | Default |
 |---|---|
-| Compound rep range | 6–10 |
-| Isolation rep range | 10–15 |
+| Compound / isolation rep range | 6–10 / 10–15 |
 | Default RIR | 2 |
-| Default rest, compound / isolation | 150 s / 90 s |
-| Smallest plate | 2.5 kg |
-| Bar weight | 20 kg |
-| Default stack | starts at 5 kg, 5 kg steps |
+| Default rest | 150 s / 90 s |
+| Plates | 20×10, 15×8, 10×8, 5×8, 2.5×6, 1.25×0 |
+| Bar / Smith bar | 20 kg / 15 kg |
+| Default stack | starts at 5 kg, 5 kg steps, no add-ons |
 | Dumbbells | 2.5–50 kg in 2.5 kg steps |
 
 An exercise that is not in a routine is planned as 3 sets at the suggestion for the default range, with no warm-ups.
@@ -321,17 +244,20 @@ An exercise that is not in a routine is planned as 3 sets at the suggestion for 
 
 | Constant | Value |
 |---|---|
-| Failure reduction (lighter option) | 5 % |
+| Single-number band | ±10 %, rounded (20 → 18–22) |
+| Later-set slack for an increase | 1 rep under the bottom, at its own effort |
+| Big jump threshold | +10 % |
+| Extension cap | top + 6 reps |
+| Overshoot | top + 3 reps, or 2 more in reserve; cap +15 % or 3 grid steps |
+| Easy plate change | add-only or remove-only, ≤ 2 plates per side |
+| Lighter option after | 3 sessions (2 in a deficit), −5 % |
 | Ego freeze reduction | 5 % |
+| Re-anchor corrections | ×0.9 for 15+ reps, ×0.9 again if done earlier in the workout |
 | Calibration stop effort | RPE 8 |
-| Big jump threshold | 10 % |
-| Extended reps before a big jump | top + 2 (up to top + 3) |
-| Sessions below range before a lighter option | 3 |
-| Default RPE if not logged | 9 |
-| Readiness bands | Green ≥ 55, Yellow ≥ 40, Red < 40 (neutral 60) |
-| Readiness calibration | 14 days; baseline window 30 days |
-| Training-load penalty | −10 when last 7 days > 1.5× weekly average |
-| Recovery bands | Ready ≥ 90 %, Recovering ≥ 60 %, Fatigued < 60 % |
-| Recovery half-life | 48 h large muscles, 30 h small |
-| Deficit | ≤ −0.25 kg/week or intake ≤ 85 % of average |
+| Unlogged effort | the slot's prescribed effort; RPE 9 outside a program slot |
+| Readiness bands | Green ≥ 55, Yellow ≥ 40, Red < 40 (neutral 60); 14 days to calibrate |
+| Training-load penalty | −10 above 1.5× the weekly average |
+| Recovery | Ready ≥ 90 %, Recovering ≥ 60 %, Fatigued < 60 %; half-life 48 / 30 h; synergist weight 0.5; gate stays if ≤ 20 % of any day |
+| Deload | 87.5 %, 3 reps before failure, 7 days; suggested at 3+ stalled exercises in a week or 3 Red days; 21 days quiet |
+| Deficit | ≤ −0.25 kg/week or intake ≤ 85 % |
 | Low protein | < 1.6 g/kg |
