@@ -3,21 +3,44 @@ import 'dart:math' as math;
 
 import 'equipment.dart';
 import 'load_types.dart';
+import 'plates.dart';
 
-/// A machine's or cable's weight stack: the first plate and the step between plates.
+/// A machine's or cable's weight stack: the first plate and the step between plates, plus optional add-on weights (a magnetic 1.25
+/// or 2.5 kg plate on top of the stack) that make the steps finer.
 class StackSpec {
-  const StackSpec({required this.start, required this.step});
+  const StackSpec({required this.start, required this.step, this.addOns = const []});
   final double start;
   final double step;
 
-  Map<String, Object> toJson() => {'start': start, 'step': step};
-  static StackSpec fromJson(Map<String, dynamic> j) => StackSpec(start: (j['start'] as num).toDouble(), step: (j['step'] as num).toDouble());
+  /// Add-on weights that can be added to any stack position, ascending (any combination of them).
+  final List<double> addOns;
+
+  /// Every extra weight the add-ons can make on top of a stack position (0 first).
+  List<double> get addOnSums {
+    var sums = <double>{0};
+    for (final a in addOns) {
+      sums = {...sums, for (final x in sums) GymEquipment.q(x + a)};
+    }
+    return sums.toList()..sort();
+  }
+
+  Map<String, Object> toJson() => {'start': start, 'step': step, if (addOns.isNotEmpty) 'add_ons': addOns};
+  static StackSpec fromJson(Map<String, dynamic> j) => StackSpec(
+        start: (j['start'] as num).toDouble(),
+        step: (j['step'] as num).toDouble(),
+        addOns: [for (final a in (j['add_ons'] as List<dynamic>? ?? const [])) (a as num).toDouble()]..sort(),
+      );
+
+  StackSpec copyWith({double? start, double? step, List<double>? addOns}) =>
+      StackSpec(start: start ?? this.start, step: step ?? this.step, addOns: addOns ?? this.addOns);
 
   @override
-  bool operator ==(Object other) => other is StackSpec && other.start == start && other.step == step;
+  bool operator ==(Object other) => other is StackSpec && other.start == start && other.step == step && _listEq(other.addOns, addOns);
 
   @override
-  int get hashCode => Object.hash(start, step);
+  int get hashCode => Object.hash(start, step, Object.hashAll(addOns));
+
+  static bool _listEq(List<double> a, List<double> b) => a.length == b.length && [for (var i = 0; i < a.length; i++) a[i] == b[i]].every((x) => x);
 }
 
 /// Settings → My gym equipment: the weights that physically exist. Suggestions only ever land on
@@ -25,20 +48,37 @@ class StackSpec {
 class GymEquipment {
   const GymEquipment({
     this.dumbbells = defaultDumbbells,
-    this.smallestPlate = defaultSmallestPlate,
+    double smallestPlate = defaultSmallestPlate,
+    this.plateInventory,
+    this.smithBar = 15,
+    this.plateSpecs = const {},
     this.barWeight = 20,
     this.stack = const StackSpec(start: 5, step: 5),
     this.perExercise = const {},
     this.typeOverrides = const {},
     this.maxLoads = const {},
-  });
+  }) : _smallest = smallestPlate;
 
   /// Dumbbell weights available (per hand), ascending.
   final List<double> dumbbells;
 
+  final double _smallest;
+
+  /// The plates you have and how many of each; null = the default plates from [smallestPlate] up.
+  final PlateInventory? plateInventory;
+
+  /// The plates in effect (the inventory, or the default plates from the old single "smallest plate" setting).
+  PlateInventory get plates => plateInventory ?? PlateInventory.fromSmallest(_smallest);
+
   /// Smallest plate in your gym. A one-sided plate machine moves in steps of this, a two-sided one (and a
   /// barbell) in steps of 2 × this (a pair).
-  final double smallestPlate;
+  double get smallestPlate => plateInventory?.smallest ?? _smallest;
+
+  /// The Smith machine's bar (counterbalanced); only matters when its weight is part of what you log.
+  final double smithBar;
+
+  /// Plate-loaded setup per exercise, by hand (exercise menu → Weight steps): one horn or two, the sled's weight, whether it counts.
+  final Map<String, PlateSpec> plateSpecs;
   final double barWeight;
 
   /// Default machine / cable stack.
@@ -68,6 +108,9 @@ class GymEquipment {
   GymEquipment copyWith({
     List<double>? dumbbells,
     double? smallestPlate,
+    PlateInventory? plates,
+    double? smithBar,
+    Map<String, PlateSpec>? plateSpecs,
     StackSpec? stack,
     Map<String, StackSpec>? perExercise,
     Map<String, LoadType>? typeOverrides,
@@ -75,7 +118,11 @@ class GymEquipment {
   }) =>
       GymEquipment(
         dumbbells: dumbbells ?? this.dumbbells,
-        smallestPlate: smallestPlate ?? this.smallestPlate,
+        smallestPlate: smallestPlate ?? _smallest,
+        // Setting a smallest plate by hand drops the inventory (it is derived again); setting plates keeps them.
+        plateInventory: plates ?? (smallestPlate != null ? null : plateInventory),
+        smithBar: smithBar ?? this.smithBar,
+        plateSpecs: plateSpecs ?? this.plateSpecs,
         barWeight: barWeight,
         stack: stack ?? this.stack,
         perExercise: perExercise ?? this.perExercise,
@@ -97,6 +144,42 @@ class GymEquipment {
 
   StackSpec stackFor(String exerciseId) => perExercise[exerciseId] ?? stack;
 
+  /// The load type in effect for one exercise: your override, else [type], else what [kind] and [assisted] imply.
+  LoadType resolveType(String exerciseId, {EquipmentKind? kind, LoadType? type, bool assisted = false}) =>
+      typeOverrides[exerciseId] ??
+      type ??
+      (assisted
+          ? LoadType.assisted
+          : switch (kind) {
+              EquipmentKind.barbell => LoadType.barbell,
+              EquipmentKind.dumbbell => LoadType.dumbbell,
+              EquipmentKind.kettlebell => LoadType.kettlebell,
+              EquipmentKind.bodyweight => LoadType.bodyweight,
+              EquipmentKind.machineCable => LoadType.stack,
+              _ => LoadType.other,
+            });
+
+  /// How a plate-loaded exercise is loaded, or null when it isn't plate-based (stack, cable, dumbbell, assisted stack: moving the
+  /// pin or grabbing another pair is always easy). Your per-exercise setup wins; otherwise:
+  /// - barbell: plates on both sides, the bar is part of the logged number;
+  /// - plate-loaded both sides (Smith, leg press, hack squat, sleds): both sides, plates only (the "How to log" convention), the Smith bar kept for reference;
+  /// - plate-loaded one side (T-bar, pendulum, belt squat): one horn, plates only;
+  /// - bodyweight with added load (belt, vest): plates on one chain.
+  PlateSpec? plateSpecFor(String exerciseId, LoadType type) {
+    final own = plateSpecs[exerciseId];
+    if (own != null) return own;
+    return switch (type) {
+      LoadType.barbell => PlateSpec(twoSided: true, base: barWeight, baseIncluded: true),
+      LoadType.plateBothSides => PlateSpec(twoSided: true, base: exerciseId.contains('smith') ? smithBar : 0),
+      LoadType.plateOneSide => const PlateSpec(twoSided: false),
+      LoadType.bodyweight => const PlateSpec(twoSided: false),
+      _ => null,
+    };
+  }
+
+  /// How changing the weight between sets works for one exercise (see [LoadModel]).
+  LoadModel modelFor(String exerciseId, LoadType type) => LoadModel(plate: plateSpecFor(exerciseId, type), inventory: plates);
+
   /// The loads that exist for one exercise. [logged] are weights you've lifted on it (they exist
   /// in your gym even if the settings don't list them, e.g. a 72 kg stack position).
   WeightGrid gridFor({
@@ -106,18 +189,7 @@ class GymEquipment {
     bool assisted = false,
     Iterable<double> logged = const [],
   }) {
-    final loadType = typeOverrides[exerciseId] ??
-        type ??
-        (assisted
-            ? LoadType.assisted
-            : switch (kind) {
-                EquipmentKind.barbell => LoadType.barbell,
-                EquipmentKind.dumbbell => LoadType.dumbbell,
-                EquipmentKind.kettlebell => LoadType.kettlebell,
-                EquipmentKind.bodyweight => LoadType.bodyweight,
-                EquipmentKind.machineCable => LoadType.stack,
-                _ => LoadType.other,
-              });
+    final loadType = resolveType(exerciseId, kind: kind, type: type, assisted: assisted);
     final values = <double>{};
     void stepped(double start, double step, double top) {
       if (step <= 0) return;
@@ -132,19 +204,30 @@ class GymEquipment {
         final st = stackFor(exerciseId);
         values.add(0);
         for (var w = st.start; w <= 150; w += st.step) {
-          values.add(_q(-w));
+          for (final a in st.addOnSums) {
+            values.add(_q(-(w + a)));
+          }
         }
       case LoadType.dumbbell:
         values.addAll(dumbbells);
       case LoadType.barbell:
-        stepped(barWeight, barbellStep, 400);
+        stepped(barWeight, barbellStep, math.min(400, barWeight + 2 * plates.loadable(twoSided: true)));
       case LoadType.plateBothSides:
-        stepped(barbellStep, barbellStep, 600);
+        stepped(barbellStep, barbellStep, math.min(600, 2 * plates.loadable(twoSided: true)));
       case LoadType.plateOneSide:
-        stepped(smallestPlate, smallestPlate, 400);
+        stepped(smallestPlate, smallestPlate, math.min(400, plates.loadable(twoSided: false)));
       case LoadType.stack:
         final st = stackFor(exerciseId);
-        stepped(st.start, st.step, 300);
+        final base = <double>{};
+        for (var w = st.start; w <= 300 + 1e-9; w += st.step) {
+          base.add(_q(w));
+        }
+        // Add-on weights (a magnetic 1.25 kg plate on the stack) make every stack position finer.
+        for (final b in base) {
+          for (final a in st.addOnSums) {
+            values.add(_q(b + a));
+          }
+        }
       case LoadType.kettlebell:
         values.addAll(const [4, 6, 8, 10, 12, 14, 16, 20, 24, 28, 32, 36, 40, 48]);
       case LoadType.bodyweight:
@@ -172,12 +255,18 @@ class GymEquipment {
   /// Weights near zero rounding noise (Liftoff's pound conversions) are kept to 0.05 kg.
   static double _q(double w) => (w * 20).roundToDouble() / 20;
 
+  /// [_q] for other files.
+  static double q(double w) => _q(w);
+
   // Settings encoding.
   static const key = 'gym_equipment';
 
   String encode() => jsonEncode({
         'dumbbells': dumbbells,
         'smallest_plate': smallestPlate,
+        'plates': plates.toJson(),
+        'smith_bar': smithBar,
+        if (plateSpecs.isNotEmpty) 'plate_specs': {for (final e in plateSpecs.entries) e.key: e.value.toJson()},
         'bar': barWeight,
         'stack': stack.toJson(),
         'per_exercise': {for (final e in perExercise.entries) e.key: e.value.toJson()},
@@ -188,9 +277,16 @@ class GymEquipment {
   static GymEquipment decode(String? raw) {
     if (raw == null || raw.isEmpty) return defaults;
     final j = jsonDecode(raw) as Map<String, dynamic>;
+    // Settings saved before the plate inventory only knew a smallest plate (default 2.5 kg): keep exactly that gym.
+    final legacySmallest = (j['smallest_plate'] as num?)?.toDouble() ?? 2.5;
     return GymEquipment(
       dumbbells: [for (final d in (j['dumbbells'] as List<dynamic>? ?? defaultDumbbells)) (d as num).toDouble()]..sort(),
-      smallestPlate: (j['smallest_plate'] as num?)?.toDouble() ?? defaultSmallestPlate,
+      smallestPlate: legacySmallest,
+      plateInventory: j['plates'] == null ? PlateInventory.fromSmallest(legacySmallest) : PlateInventory.fromJson(j['plates'] as Map<String, dynamic>),
+      smithBar: (j['smith_bar'] as num?)?.toDouble() ?? 15,
+      plateSpecs: {
+        for (final e in ((j['plate_specs'] as Map<String, dynamic>?) ?? const {}).entries) e.key: PlateSpec.fromJson(e.value as Map<String, dynamic>),
+      },
       barWeight: (j['bar'] as num?)?.toDouble() ?? 20,
       stack: j['stack'] == null ? const StackSpec(start: 5, step: 5) : StackSpec.fromJson(j['stack'] as Map<String, dynamic>),
       perExercise: {
