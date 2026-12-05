@@ -1,0 +1,5 @@
+{
+ "schema_version": 1,
+ "description": "Media ids whose GIF returns HTTP 404 at the pinned commit (written by tool/library/verify_media.dart). The library build marks them \"no animation\".",
+ "missing": []
+}

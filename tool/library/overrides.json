@@ -1,0 +1,18 @@
+{
+ "schema_version": 1,
+ "description": "Quick fixes from Settings -> Debug -> Library review (export there, paste here), keyed by dataset media id. Fields: name, primary (one of the 20 muscle keys), reject_gif, approve (accept a review-queue entry), exclude. Applied by every rebuild.",
+ "overrides": {
+  "0CXGHya": {
+   "name": "Cable Crossover"
+  },
+  "WhuFnR7": {
+   "name": "Flat Bench Lying Leg Raise"
+  },
+  "TFqbd8t": {
+   "name": "Crunch"
+  },
+  "eYnzaCm": {
+   "name": "Cable Wide-Grip Lat Pulldown"
+  }
+ }
+}
