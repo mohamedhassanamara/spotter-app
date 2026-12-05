@@ -17,6 +17,7 @@ import 'package:spotter/features/program/data/program_repository.dart';
 import 'package:spotter/features/program/domain/program.dart';
 import 'package:spotter/features/recovery/domain/recovery.dart';
 import 'package:spotter/features/workout/data/routine_repository.dart';
+import 'package:spotter/features/workout/domain/drop_suggestions.dart';
 
 import '../../tool/engine_backtest.dart';
 import 'legacy/suggestion_engine_r3.dart' as old;
@@ -101,6 +102,7 @@ BtEngine liveEngine() => (BtInput i) {
         fatigued: i.fatigued,
         energy: EnergyContext.none,
         earlierToday: i.dayExercisesBefore,
+        failureAllowed: failureAllowed(exerciseName: i.info.name),
       ));
       return BtOut(
         rule: ruleTagV2(s),
@@ -122,8 +124,8 @@ String ruleTagV2(v2.Suggestion s) {
   if (s.kind == SuggestionKind.plateauDeload) return 'Deload';
   if (rule.contains('fell below')) return 'Failed';
   if (rule.contains(' but set ')) return 'Within range';
+  if (rule.contains('first session after the big jump')) return 'Within range';
   if (rule.contains('hit the top')) return 'Increase';
-  if (rule.contains('but the next weight')) return 'Extend';
   if (rule.contains('heaviest you have') || rule.contains('max load')) return 'Top (no heavier weight)';
   if (rule.contains('within') || rule.contains('own the reps')) return 'Within range';
   return 'Other';
@@ -173,6 +175,7 @@ Future<void> writeAfter({
   final routines = await RoutineRepository(db).watchRoutines().first;
   final recovery = computeRecovery(history, now: now);
   final rows = <String>[];
+  final v3Rows = <String>[];
   var changed = 0;
   for (final r in routines) {
     final seen = <String, int>{};
@@ -234,6 +237,7 @@ Future<void> writeAfter({
         final reasons = [
           ...a.why.where((w) => w.startsWith('Rule:') || w.startsWith('Overshoot:') || w.startsWith('Equipment:') || w.startsWith('Band:')),
         ].map((w) => w.replaceAll('|', '/')).join(' ');
+        v3Rows.add('| ${r.routine.name} | ${re.displayName ?? info.name} | $range | ${_v3Rule(a, info, range, input(true).grid, body, g.first.targetRir ?? 0)} |');
         rows.add('| ${r.routine.name} | ${re.displayName ?? info.name} | $range | ${_fmtSets(b.sets)}${b.repeat != null ? ' (repeat)' : ''} | '
             '**${_fmtSets(a.sets)}**${a.repeat != null ? ' (repeat)' : ''} | ${plates.isEmpty ? '–' : plates} | ${diff ? reasons : 'same'} |');
         gi++;
@@ -293,7 +297,99 @@ Future<void> writeAfter({
     ..writeln('| Routine | Exercise | Reps | Before | After | Plates | Why it changed |')
     ..writeln('|---|---|---|---|---|---|---|');
   rows.forEach(out.writeln);
+  out
+    ..writeln()
+    ..writeln('## 7. Logger v3: big jumps, drop sets, and how often each new rule fired')
+    ..writeln()
+    ..write(_v3Counts(after.rows))
+    ..writeln()
+    ..writeln('Which big-jump rule applies to each routine exercise, from today\'s suggestion: the next step up from set 1\'s weight on the '
+        'default gym, and set 1\'s reps there by the e1RM when the top of the range is reached at the prescribed effort. Within 2 under the '
+        'range → take the jump, drop sets fill the volume (and that first session is not Failed); more than 2 under → the jump with a clear '
+        'note, or add-ons for a smaller step; a step of 10 % or less is an ordinary increase.')
+    ..writeln()
+    ..writeln('| Routine | Exercise | Reps | Rule |')
+    ..writeln('|---|---|---|---|');
+  v3Rows.forEach(out.writeln);
   writeFile('docs/engine/BACKTEST_AFTER.md', out.toString());
   // ignore: unused_local_variable
   final _ = File('docs/engine/BACKTEST_AFTER.md');
+}
+
+/// The big-jump rule for one routine slot, from today's suggestion [a].
+String _v3Rule(BtOut a, ExerciseInfo info, RepRange range, WeightGrid grid, double bw, int rir) {
+  final safe = failureAllowed(exerciseName: info.name);
+  final safety = safe ? '' : ' · **safety: no drop sets** (rest and repeat)';
+  if (a.why.any((w) => w.startsWith('Big jump → take it'))) {
+    return a.why.any((w) => w.contains('more than 2 under')) ? 'big jump now: **hard cap note** (or add-ons)$safety' : 'big jump now: **take it + drop sets**$safety';
+  }
+  if (a.why.any((w) => w.startsWith('Drop sets:'))) return 'after a big jump, set 1 still under the range: **drops continue**$safety';
+  if (a.why.any((w) => w.contains('is expected, not Failed'))) return 'first session after a big jump: **2 under is not Failed**$safety';
+  if (a.sets.isEmpty || a.sets.first.$1 <= 0) return 'no weight yet (calibration)$safety';
+  final w = a.sets.first.$1;
+  final next = grid.next(w);
+  if (next == null) return 'heaviest weight on the grid$safety';
+  final jump = (next - w) / math.max(1.0, w + bw);
+  final pctText = '${formatKgText(w)} → ${formatKgText(next)} (+${(jump * 100).round()} %)';
+  if (jump <= v2.SuggestionEngine.bigJump) return '$pctText: ordinary increase$safety';
+  final e1rm = (w + bw) * (1 + (range.max + rir) / 30);
+  final est = v2.SuggestionEngine.repsAt(e1rm, next + bw, rir);
+  return est >= range.min - v2.SuggestionEngine.bigJumpBelow
+      ? '$pctText, set 1 ≈ $est: **take it + drop sets**$safety'
+      : '$pctText, set 1 ≈ $est: **hard cap note** (or add-ons)$safety';
+}
+
+String formatKgText(double kg) => '${v2.formatKg(kg)} kg';
+
+/// How often each logger v3 rule would have fired over the replay.
+String _v3Counts(List<BtRow> rows) {
+  var jump = 0, capped = 0, allowance = 0, dropSessions = 0, dropSets = 0, continuing = 0, safety = 0;
+  var missedSessions = 0, missedSets = 0, missedUnsafe = 0, warmMissed = 0;
+  for (final r in rows) {
+    final why = r.out.why;
+    final isJump = why.any((w) => w.startsWith('Big jump → take it'));
+    if (isJump) jump++;
+    if (why.any((w) => w.startsWith('Rule: At ') && w.contains('more than 2 under'))) capped++;
+    if (why.any((w) => w.contains('is expected, not Failed'))) allowance++;
+    final drops = why.where((w) => w.startsWith('Drop sets:')).firstOrNull;
+    if (drops != null) {
+      dropSessions++;
+      dropSets += RegExp(r'set \d+ →').allMatches(drops).length;
+      if (!isJump) continuing++;
+    }
+    if (why.any((w) => w.contains('no drop set here'))) safety++;
+    // Missed minimum (logger): every working set actually logged below the bottom of its range would have got a suggested drop.
+    var missed = 0;
+    for (final x in r.actual) {
+      if (x.isWarmup) {
+        if (x.completed && x.reps < (x.targetMin ?? r.range.min)) warmMissed++;
+        continue;
+      }
+      if (!x.isWorking || x.isFollowUp) continue;
+      if (x.reps < (x.targetMin ?? r.range.min)) missed++;
+    }
+    if (missed > 0) {
+      if (failureAllowed(exerciseName: r.exercise)) {
+        missedSessions++;
+        missedSets += missed;
+      } else {
+        missedUnsafe += missed;
+      }
+    }
+  }
+  final n = rows.length;
+  return [
+    '| Rule | Fired | Share of $n replayed suggestions |',
+    '|---|---|---|',
+    '| Big jump → take it, drop set to fill the volume | $jump | ${pct(jump, n)} |',
+    '| … of which hard cap (set 1 more than 2 under the range: clear note, or add-ons) | $capped | ${pct(capped, n)} |',
+    '| First session after the jump: down to 2 under is not Failed | $allowance | ${pct(allowance, n)} |',
+    '| Planned drop sets (suggestions with any) | $dropSessions ($dropSets drop sets) | ${pct(dropSessions, n)} |',
+    '| … of which drops continuing on a later session (set 1 still under the range) | $continuing | ${pct(continuing, n)} |',
+    '| Safety: no drop on a lift never taken to failure (rest and repeat instead) | $safety | ${pct(safety, n)} |',
+    '| Missed minimum: working sets logged under the range → suggested drop | $missedSets sets in $missedSessions slots | ${pct(missedSessions, n)} of slots |',
+    '| … missed sets on no-failure lifts (rest-and-repeat note instead) | $missedUnsafe | |',
+    '| Warm-ups under their range (never a drop) | $warmMissed | |',
+    '',
+  ].join('\n');
 }

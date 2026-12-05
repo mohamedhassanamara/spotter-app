@@ -5,6 +5,7 @@ import '../../../core/domain/gym.dart';
 import '../../../core/domain/plates.dart';
 import '../../../core/domain/training.dart';
 import '../../readiness/domain/readiness.dart';
+import '../../workout/domain/drop_suggestions.dart';
 import 'energy.dart';
 
 /// An active progression freeze caused by an ego flag.
@@ -78,6 +79,7 @@ class SuggestionInput {
     this.deload = false,
     this.recoveryGates = SuggestionEngine.recoveryGatesSuggestion,
     this.earlierToday = 0,
+    this.failureAllowed = true,
   });
 
   /// The slot's prescribed rep range. A single number (20) has an internal band of ±10 % ([SuggestionEngine.bandOf]).
@@ -134,11 +136,29 @@ class SuggestionInput {
 
   /// How many times this exercise was already done earlier in the same workout.
   final int earlierToday;
+
+  /// False where the program forbids attempting failure (Hack / pendulum squat, Smith bench): no drop sets are suggested there.
+  final bool failureAllowed;
+}
+
+/// A suggested drop set right after a working set: lighter, to failure, no rest; "aim [reps]+".
+class DropTarget {
+  const DropTarget({required this.weight, required this.reps, required this.why});
+  final double weight;
+  final int reps;
+  final String why;
+
+  Map<String, Object> toJson() => {'w': weight, 'r': reps, 'y': why};
+  static DropTarget fromJson(Map<String, dynamic> j) =>
+      DropTarget(weight: (j['w'] as num).toDouble(), reps: (j['r'] as num).toInt(), why: j['y'] as String? ?? '');
 }
 
 /// What one working set should aim for.
 class SetTarget {
-  const SetTarget({required this.weight, required this.reps, required this.repsHi, required this.rir, this.note, this.weightNote, this.band});
+  const SetTarget({required this.weight, required this.reps, required this.repsHi, required this.rir, this.note, this.weightNote, this.band, this.drop});
+
+  /// A suggested drop set after this set (first sessions at a weight reached by a big jump); null = none.
+  final DropTarget? drop;
 
   /// The band of a single-number slot (20 → 18–22); null for a normal range.
   final RepRange? band;
@@ -170,6 +190,7 @@ class SetTarget {
         'n': ?note,
         'wn': ?weightNote,
         if (band != null) 'b': [band!.min, band!.max],
+        if (drop != null) 'd': drop!.toJson(),
       };
 
   static SetTarget fromJson(Map<String, dynamic> j) => SetTarget(
@@ -180,6 +201,7 @@ class SetTarget {
         note: j['n'] as String?,
         weightNote: j['wn'] as String?,
         band: j['b'] == null ? null : RepRange((j['b'] as List)[0] as int, (j['b'] as List)[1] as int),
+        drop: j['d'] == null ? null : DropTarget.fromJson(j['d'] as Map<String, dynamic>),
       );
 }
 
@@ -207,6 +229,7 @@ class Suggestion {
     this.reanchored = false,
     this.repeat,
     this.recoveryInfo,
+    this.dropNote,
   });
 
   final SuggestionKind kind;
@@ -252,7 +275,7 @@ class Suggestion {
   /// Set 1 beat the range by a lot: the next weight came from the e1RM, not a single step.
   final bool fastTrack;
 
-  /// The step to the next weight is too big for the extended reps to bridge: what to do about it.
+  /// The jump to the next weight would put set 1 more than 2 under the range (hard cap): take it knowing, or use add-ons.
   final String? stepAdvice;
 
   /// On a Red day: the option of stopping one rep short, at the same weight.
@@ -266,6 +289,9 @@ class Suggestion {
 
   /// "Fatigued" muscles named when recovery is information only.
   final String? recoveryInfo;
+
+  /// A drop set would be suggested, but this lift is never taken to failure: rest and repeat instead.
+  final String? dropNote;
 
   /// The targets of the sets, from [setTargets] or, for a stored suggestion without them, set 1's weight and reps repeated.
   List<SetTarget> get perSet => setTargets.isNotEmpty
@@ -300,10 +326,15 @@ class SuggestionEngine {
   static const double freezeReduction = 0.05;
   static const double calibrationStopRpe = 8;
 
-  /// A jump to the next available weight bigger than this (relative) waits for extended reps.
+  /// A jump to the next available weight bigger than this (relative) is a big jump: it is taken anyway, with a drop set after each
+  /// working set to fill the volume while set 1 is below the range at the new weight.
   static const double bigJump = 0.10;
 
-  /// The extended rep target before a big jump never goes beyond top of the range + this.
+  /// On the first session at a weight reached by a big jump, set 1 may land this many reps under the bottom of the range (or band)
+  /// without counting as Failed. A jump expected to land further under is still offered, with a plain note.
+  static const int bigJumpBelow = 2;
+
+  /// When no heavier weight exists, reps keep going up to the top of the range + this.
   static const int extendCap = 6;
 
   /// Sessions in a row below the range, at the same weight, before a lighter weight is offered (never applied); two in a detected deficit.
@@ -386,6 +417,11 @@ class SuggestionEngine {
     var reanchored = false;
     var fastTrack = false;
     String? stepAdvice;
+    // Big jump: the weight before it, for the drop sets; and set 1's expected reps at the new weight (an increase this session).
+    double? dropFrom;
+    int? jumpEst;
+    // Sessions after the jump, still under the range: what each set did last time at the new weight (what the drop makes up for).
+    List<int>? repsAtJump;
 
     // Per-set plan before readiness: weights and (low, high) rep targets.
     late List<double> weights;
@@ -448,7 +484,21 @@ class SuggestionEngine {
         // Effort is judged against the prescription: going to failure is never a failed set, only missing the bottom of the range is.
         // The top only counts at the prescribed effort; a set logged without effort counts at the prescribed effort.
         final maxRpe0 = 10.0 - efforts[0];
-        final set1Failed = s1.reps < range.min;
+        // The weight before the last change of set 1's weight, when that change was a big jump up.
+        double? jumpedFrom;
+        var firstAtJump = false;
+        for (var i = logs.length - 2; i >= 0; i--) {
+          final w0 = logs[i].workingSets.first.weight;
+          if ((w0 - lastTop).abs() < 0.01) continue;
+          if (w0 < lastTop && (lastTop - w0) / math.max(1.0, w0 + bw) > bigJump) {
+            jumpedFrom = w0;
+            firstAtJump = i == logs.length - 2;
+          }
+          break;
+        }
+        // First session after a big jump: down to [bigJumpBelow] reps under the range is expected, not a failure.
+        final expectedShort = jumpedFrom != null && firstAtJump && s1.reps < range.min && s1.reps >= range.min - bigJumpBelow;
+        final set1Failed = s1.reps < range.min && !expectedShort;
         final set1Top = s1.reps >= range.max && s1.effectiveRpe <= maxRpe0 + 1e-9;
         // Later sets (at their own prescribed effort) must stay within a rep of the bottom: fatigue under the range is expected.
         int? badSet;
@@ -462,6 +512,10 @@ class SuggestionEngine {
         final rir0 = efforts[0];
         final e1rm1 = s1.e1rm(bodyweight: bw);
 
+        if (jumpedFrom != null && s1.reps < range.min) {
+          dropFrom = jumpedFrom;
+          repsAtJump = [for (final w in working) w.reps];
+        }
         if (set1Failed) {
           // Only set 1 missing the bottom is a failed session. Missing reps never lowers the weight by itself: hold it and try again.
           kind = SuggestionKind.addReps;
@@ -518,35 +572,30 @@ class SuggestionEngine {
               }
             }
             final bigJumpTest = !fastTrack && jump != null && jump > bigJump && lastTop + bw > 0;
-            // The reps at today's weight whose e1RM supports the bottom of the range at the next weight.
-            final needed = bigJumpTest
-                ? (30 * ((next + bw) * (1 + (aim + rir0) / 30) / (lastTop + bw) - 1) - rir0).ceil()
-                : 0;
-            if (bigJumpTest && repsAt(e1rm1, next + bw, rir0) < aim && s1.reps < range.max + extendCap) {
-              kind = SuggestionKind.addReps;
-              weights = List.filled(n, lastTop);
-              final cap = range.max + extendCap;
-              final t = math.min(cap, math.max(needed, s1.reps + 1));
-              reps = List.filled(n, (t, t));
-              why.add('Rule: top of $range, but the next weight (${_loadText(next)}) is +${(jump * 100).round()} %. At the e1RM, $needed reps at '
-                  '${_loadText(lastTop)} would support $aim at ${_loadText(next)}${needed > cap ? ' (capped at top + $extendCap = $cap)' : ''} '
-                  '→ aim for $t reps at ${_loadText(lastTop)} before jumping.');
-              if (needed > cap) {
-                final bridged = repsAt(_e1rmAt(lastTop, cap, rir0, bw), next + bw, rir0);
-                stepAdvice = 'Even $cap reps at ${_loadText(lastTop)} only supports about $bridged at ${_loadText(next)}, under $aim: this step is too big. '
-                    'Add a smaller add-on (a 1.25 or 2.5 kg magnet, fractional plates) or use a smaller step.';
+            // Big jump: take it anyway. Set 1's reps at the new weight, from today's e1RM (the band's bottom is what counts as made).
+            final est = bigJumpTest ? repsAt(e1rm1, next + bw, rir0) : null;
+            kind = SuggestionKind.increase;
+            weights = List.filled(n, target);
+            why.add('Rule: set 1 hit the top of $range at the prescribed effort '
+                '(${rir0 == 0 ? 'failure' : 'RPE ≤ ${formatRpe(maxRpe0)}'})'
+                '${working.length > 1 ? ' and the later sets stayed within $laterSetSlack rep of the bottom' : ''} '
+                '→ ${fastTrack ? 'overshoot weight' : 'next available weight'} ${_loadText(target)}.');
+            if (est != null) {
+              why.add('Big jump → take it, drop set to fill the volume: ${_loadText(next)} is +${(jump! * 100).round()} %, and the e1RM says about '
+                  '$est rep${est == 1 ? '' : 's'} there${est < range.min ? ' (under $range: down to ${range.min - bigJumpBelow} is expected today and is not Failed)' : ''}.');
+              if (est < range.min) {
+                dropFrom = lastTop;
+                jumpEst = est;
+                notes[0] = 'under the range is expected after the jump';
+              }
+              if (est < range.min - bigJumpBelow) {
+                stepAdvice = 'At ${_loadText(next)} set 1 is likely to land around $est rep${est == 1 ? '' : 's'}, more than $bigJumpBelow under $range: this step is very '
+                    'big. Take it knowing set 1 will be short (the drop sets fill the volume), or add a smaller add-on (a 1.25 or 2.5 kg magnet, '
+                    'fractional plates) for a smaller step.';
                 why.add('Rule: $stepAdvice');
               }
-            } else {
-              kind = SuggestionKind.increase;
-              weights = List.filled(n, target);
-              why.add('Rule: set 1 hit the top of $range at the prescribed effort '
-                  '(${rir0 == 0 ? 'failure' : 'RPE ≤ ${formatRpe(maxRpe0)}'})'
-                  '${working.length > 1 ? ' and the later sets stayed within $laterSetSlack rep of the bottom' : ''}'
-                  '${bigJumpTest ? (repsAt(e1rm1, next + bw, rir0) >= aim ? ' and ${s1.reps} reps at ${_loadText(lastTop)} supports the ${(jump * 100).round()} % jump' : ' and you have reached top + $extendCap reps: the ${(jump * 100).round()} % step is bigger than the reps can bridge, so expect fewer reps at first') : ''} '
-                  '→ ${fastTrack ? 'overshoot weight' : 'next available weight'} ${_loadText(target)}.');
-              reps = List.filled(n, (aim, aim));
             }
+            reps = List.filled(n, (aim, aim));
           }
         } else {
           kind = SuggestionKind.addReps;
@@ -557,9 +606,12 @@ class SuggestionEngine {
             why.add('Rule: set 1 hit the top of $range but set ${badSet + 1} (${working[badSet].reps} reps${_reps(working[badSet], _rirOf(input, badSet)) != working[badSet].reps ? ', ${_reps(working[badSet], _rirOf(input, badSet))} at its prescribed effort' : ''}) '
                 'fell more than $laterSetSlack rep under the bottom → same weight, bring the later sets up first.');
           } else {
-            why.add(s1.reps >= range.max
-                ? 'Rule: top of $range reached but past the prescribed effort → same weight, own the reps.'
-                : 'Rule: set 1 within $range → same weight, beat last time\'s ${s1.reps} reps.');
+            why.add(expectedShort
+                ? 'Rule: first session after the big jump (${_loadText(jumpedFrom)} → ${_loadText(lastTop)}): ${s1.reps} reps, under $range by no more '
+                    'than $bigJumpBelow, is expected, not Failed → same weight, beat ${s1.reps} reps.'
+                : s1.reps >= range.max
+                    ? 'Rule: top of $range reached but past the prescribed effort → same weight, own the reps.'
+                    : 'Rule: set 1 within $range → same weight, beat last time\'s ${s1.reps} reps.');
           }
         }
 
@@ -781,9 +833,53 @@ class SuggestionEngine {
       downNote = '↓ from ${_loadText(lastTop)}: ${decreaseWhy ?? 'see the explanation'}';
     }
 
+    // Big jump: a suggested drop set after each working set while set 1 is below the range at the new weight, back at (or an easy step
+    // under) the weight before the jump, aiming for the reps the set is short of the range plus a couple. Never on a Repeat, deload or ego
+    // freeze, and never on a lift that is not taken to failure (rest and repeat instead).
+    final drops = List<DropTarget?>.filled(n, null);
+    String? dropNote;
+    final from = dropFrom;
+    if (from != null && repeat == null && !techniqueDay && kind != SuggestionKind.egoFreeze) {
+      if (!input.failureAllowed) {
+        dropNote = restAndRepeatNote;
+        why.add('Big jump → no drop set here: $restAndRepeatNote');
+      } else {
+        final parts = <String>[];
+        for (var k = 0; k < n; k++) {
+          if (weights[k] <= from + 0.01) continue;
+          final last = repsAtJump;
+          // The jump session: every set is expected near the e1RM estimate at the new weight (later sets no better than set 1).
+          final est = jumpEst;
+          final expected = est != null
+              ? math.min(reps[k].$1, est)
+              : (last != null && k < last.length ? math.min(reps[k].$1, last[k]) : reps[k].$1);
+          final missing = range.min - expected;
+          if (missing <= 0) continue;
+          final dw = easyDropWeight(from: weights[k], target: from, ceiling: from, grid: grid, model: input.model);
+          final fit = dropAim(weight: weights[k] + bw, reps: expected, dropWeight: dw + bw);
+          final aimDrop = math.max(2, math.min(missing + 2, fit));
+          drops[k] = DropTarget(weight: dw, reps: aimDrop, why: 'Big jump → take it, drop set to fill the volume');
+          parts.add('set ${k + 1} → ${formatKg(dw)} kg × $aimDrop+');
+        }
+        if (parts.isNotEmpty) {
+          why.add('Drop sets: ${parts.join(', ')} (to failure, no rest; the reps the new weight leaves short of $range plus a couple). '
+              'They stop once set 1 is back inside the range.');
+        }
+      }
+    }
+
     final targets = [
       for (var k = 0; k < n; k++)
-        SetTarget(weight: weights[k], reps: reps[k].$1, repsHi: reps[k].$2, rir: input.deload ? deloadRir : efforts[k], note: notes[k], weightNote: weightNotes[k], band: single ? range : null),
+        SetTarget(
+          weight: weights[k],
+          reps: reps[k].$1,
+          repsHi: reps[k].$2,
+          rir: input.deload ? deloadRir : efforts[k],
+          note: notes[k],
+          weightNote: weightNotes[k],
+          band: single ? range : null,
+          drop: drops[k],
+        ),
     ];
     return Suggestion(
       kind: kind,
@@ -807,6 +903,7 @@ class SuggestionEngine {
       reanchored: reanchored,
       repeat: repeat,
       recoveryInfo: recoveryInfo,
+      dropNote: dropNote,
     );
   }
 
@@ -819,8 +916,6 @@ class SuggestionEngine {
   /// The reps of [s] at [rir] reps in reserve: a set taken harder than that counts for the reps the lighter effort would have given.
   static int _reps(LoggedSet s, int rir) => s.reps - math.max(0, rir - (10 - s.effectiveRpe).round());
 
-  /// e1RM of [reps] reps at [weight] (plus [bw]) done [rir] reps from failure.
-  static double _e1rmAt(double weight, int reps, int rir, double bw) => (weight + bw) * (1 + (reps + rir) / 30);
 
   /// Sessions in a row, ending with the last, whose set 1 fell below [range] at the last session's set-1 weight.
   static int _belowRangeStreak(List<ExerciseSessionLog> logs, RepRange range) {

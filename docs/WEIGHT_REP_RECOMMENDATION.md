@@ -70,13 +70,23 @@ Let `set1` be the base session's first working set, `later` the others, `min/max
 
 | Case | Condition | Set 1 target |
 |---|---|---|
-| **Failed** | set 1 below `min` (only set 1 can fail) | Hold weight, aim `min` |
+| **Failed** | set 1 below `min` (only set 1 can fail), except the allowance after a big jump below | Hold weight, aim `min` |
 | **Increase** | set 1 ≥ `max` at its prescribed effort **and** every later set ≥ `min − 1` at **its own** prescribed effort | Next weight, aim `min` up to what the e1RM says |
 | **Overshoot fast-track** | Increase, and set 1 beat `max` by ≥ 3 reps or reached it with ≥ 2 more in reserve than prescribed | Weight from e1RM (`min` reps at set 1's effort), capped at **+15 % or 3 grid steps**, never below the next step |
-| **Extend (big jump)** | Increase, next weight > +10 % and set 1's e1RM does not support `min` reps there | Hold; reps = the reps whose e1RM supports `min` at the next weight, **capped at top + 6**; at top + 6 the jump is released |
-| **Cannot be bridged** | even the capped reps will not land the jump | Same, and it says so plainly and suggests an add-on, fractional plates or a smaller step |
+| **Big jump → take it, drop set to fill the volume** | Increase, next weight > +10 % | Next weight, aim `min`. When set 1's e1RM puts it under `min` there, a **suggested drop** follows each working set at the new weight (4.9) |
+| **Big jump, first session: not Failed** | the session right after the jump, set 1 down to **2** under `min` | Not Failed: hold, set 1 aims `reps + 1`; the drops continue |
+| **Big jump, hard cap** | set 1 would land **more than 2** under `min` at the next weight | The jump with a clear note (set 1 will be short, the drops fill the volume), or an add-on / fractional plates for a smaller step |
 | **Within range** | otherwise (incl. set 1 at the top but a later set > 1 rep under the bottom) | Hold; set 1 aims `reps + 1` |
 | **Heaviest you have / machine max** | top reached, no heavier weight | Hold, add reps (cap top + 6; none at max load) |
+
+There is **no rep extension** any more (logger v3): a big jump is taken at once and drop sets make up the volume it costs. The old
+"Extend" rule held the weight and asked for the reps whose e1RM would support the next weight, which caused the ×20 bug below.
+
+**The ×20 bug (Chest Press, 35 × 22 → "35 × 28").** Why chain: (1) 35 → 40 kg is +14 %, a big jump; (2) the extension aimed at the
+slot's *nominal* 20 reps at 40 kg (`aim = slot.min`), not the band's bottom 18 (what counts as made): 30 × (40 × (1 + 20/30) / 35 − 1)
+= 27.1 → 28; (3) its cap, top + 6, was measured from the band top (22 + 6 = 28), so nothing kept a band slot near its target; even with
+18, the answer (25) would have been outside the band. Fix: the extension is gone; after 35 × 22 a ×20 slot asks for **40 × 20** with a
+drop to 35 kg (regression test: `engine_v2_test.dart`, "×20 slot after 35 × 22").
 
 A later set judged "at its own prescribed effort": taken harder than prescribed, it counts for the reps that lighter effort would have given. Going to failure is never a failed set; missing reps never lowers the weight. After **3** sessions in a row with set 1 below the range at one weight (**2** in a detected deficit) a lighter option (−5 %) is *offered*, never applied.
 
@@ -104,6 +114,24 @@ Every set weight is snapped to the grid (exact weight if it exists, else the nex
 ### 4.8 Deload (suggested, never forced)
 
 `DeloadAdvisor` *suggests* (Home card: accept / not now) when **3+ exercises stall or regress in the same week** (set 1 not heavier, not more reps, best e1RM not higher) or **readiness is Red for 3 days in a row**; quiet for 21 days after an acceptance or dismissal. An accepted week (7 days): every set at about **87.5 %** of last time (snapped to your grid), **3 reps before failure**, kind `plateauDeload`, flagged as a technique day so it is **not a base for progression**; the decrease note says "deload week you accepted".
+
+### 4.9 Suggested drop sets
+
+A suggested drop is a normal drop row (`setType 'drop'`, technique `suggested_drop`) taken **to failure with no rest** after its set.
+It is labeled **Suggested drop** and dimmed until ticked, removable by swipe, and pruned at Finish when ignored. Ignoring one never
+counts against you (no discipline, ego or XP effect). Like every drop set it counts for **volume only**, never for e1RM, ranks or PRs.
+Never on warm-ups.
+
+- **Big jump (planned by the engine).** After each working set at the new weight while set 1 is under the range there: back to the
+  weight before the jump, or the lighter of it and an easy step down (only removing plates, a pin or dumbbell change). Rep target:
+  the reps the new weight leaves short of `min` plus a couple, never more than the e1RM allows after the set ("aim 4+"). They stop once
+  set 1 is back inside the range.
+- **Missed minimum (added by the logger).** As soon as a working set is logged under `min` (or the band), a drop goes directly under it:
+  **20–25 % lighter**, an easy change preferred (an easy change up to 7 points outside the window beats a swap inside it), rep target
+  from the set's e1RM at the drop weight minus the reps already done ("aim 8+"; 50 × 3 → 40 × 8+). It carries the "target changed"
+  marker: "missed the range: drop set to finish the job". The Failed rule for the next session is unchanged.
+- **Safety.** Never on slots where failure is forbidden (Hack Squat and its Pendulum stand-in, Smith Machine Bench Press, any program
+  slot with `rir0_attempt_failure: false`): the logger shows "Rest 2–3 min and repeat the weight instead" there.
 
 ## 5. Warm-ups
 
@@ -247,7 +275,10 @@ An exercise that is not in a routine is planned as 3 sets at the suggestion for 
 | Single-number band | ±10 %, rounded (20 → 18–22) |
 | Later-set slack for an increase | 1 rep under the bottom, at its own effort |
 | Big jump threshold | +10 % |
-| Extension cap | top + 6 reps |
+| Big jump, expected short | first session at the new weight: down to 2 under the range is not Failed; more than 2 → hard cap note |
+| Suggested drop (missed minimum) | 20–25 % lighter, easy change preferred (7-point slack), to failure, aim from e1RM |
+| Suggested drop (big jump) | back to the old weight or an easy step under it; aim = reps short of the range + 2, within the e1RM |
+| Rep cap at the heaviest weight you have | top + 6 reps |
 | Overshoot | top + 3 reps, or 2 more in reserve; cap +15 % or 3 grid steps |
 | Easy plate change | add-only or remove-only, ≤ 2 plates per side |
 | Lighter option after | 3 sessions (2 in a deficit), −5 % |

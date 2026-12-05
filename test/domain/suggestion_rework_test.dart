@@ -196,17 +196,15 @@ void main() {
       expect(s.downNote, startsWith('↓ from 10 kg: ego flag'));
     });
 
-    test('big jump (7.5 → 10 kg dumbbells = +33 %): extend reps by the e1RM math, say plainly when it cannot be bridged, jump at top + 6', () {
+    test('big jump (7.5 → 10 kg dumbbells = +33 %): take it, say plainly that set 1 will land well under the range, drops fill the volume', () {
       final atTop = suggest([log(now.subtract(const Duration(days: 7)), [(7.5, 12), (7.5, 12)])]);
-      expect(atTop.weight, 7.5);
-      expect(atTop.reps, 18, reason: 'capped at top + 6');
-      expect(atTop.why.any((w) => w.contains('+33 %') && w.contains('capped at top + 6 = 18')), isTrue);
-      expect(atTop.stepAdvice, contains('too big'));
+      expect(atTop.weight, 10);
+      expect(atTop.kind, SuggestionKind.increase);
+      expect(atTop.why.any((w) => w.contains('+33 %') && w.startsWith('Big jump → take it')), isTrue);
+      expect(atTop.stepAdvice, contains('more than 2 under'));
       expect(atTop.stepAdvice, contains('add-on'));
-      // Reaching top + 6 reps releases the jump anyway (there is nothing else to progress with).
-      final extended = suggest([log(now.subtract(const Duration(days: 7)), [(7.5, 18), (7.5, 18)])]);
-      expect(extended.weight, 10);
-      expect(extended.kind, SuggestionKind.increase);
+      // A drop back to 7.5 after each working set at the new weight; sets 2 and 3 stay at 7.5 (cheap dumbbell change), so no drop.
+      expect([for (final t in atTop.perSet) (t.weight, t.drop?.weight)], [(10, 7.5), (7.5, null), (7.5, null)]);
     });
 
     test('small jumps (a barbell +2 %) go up at the top of the range as before', () {

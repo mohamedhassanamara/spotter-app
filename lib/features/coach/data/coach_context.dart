@@ -13,6 +13,7 @@ import '../../readiness/domain/readiness.dart';
 import '../../recovery/domain/recovery.dart';
 import '../domain/energy.dart';
 import '../domain/suggestion_engine.dart';
+import '../../workout/domain/drop_suggestions.dart' show failureAllowed;
 
 class EgoFreezeRepository {
   EgoFreezeRepository(this._db);
@@ -136,8 +137,10 @@ class CoachContext {
     List<int>? efforts,
     int earlierToday = 0,
     Iterable<RepRange> slots = const [],
+    bool slotAllowsFailure = true,
   }) =>
       _engine.suggest(SuggestionInput(
+        failureAllowed: failureAllowed(exerciseName: info.name, slotAllowsFailure: slotAllowsFailure),
         range: range,
         targetSets: targetSets,
         targetRir: targetRir,
