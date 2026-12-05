@@ -156,8 +156,11 @@ void main() {
     await tester.tap(find.text('Felt strong'));
     await settle(tester);
     rows = await tester.runAsync(() => db.select(db.workoutSets).get());
-    expect(rows!.last.completed, isTrue);
-    expect(rows.last.overrideReason, 'feltStrong');
+    final second = rows!.firstWhere((r) => r.id == sets[1].id);
+    expect(second.completed, isTrue);
+    expect(second.overrideReason, 'feltStrong');
+    // Logger v3: below the range → a suggested drop right under it (not ticked).
+    expect(rows.where((r) => r.setType == 'drop' && !r.completed), hasLength(1));
     // Unmount first so no provider has a query in flight in the fake-async zone.
     await tester.pumpWidget(const SizedBox());
     await settle(tester);

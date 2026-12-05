@@ -86,19 +86,19 @@ void main() {
     }
     expect(warm.last.weight, lessThan(65));
 
-    debugPrint('STEP the logger shows the plates and the change on every set row');
+    debugPrint('STEP logger v3: no caption lines; the plate chip on the active set only, and its sheet');
     await h.scrollToTop();
-    String line(int id) => tester.widget<Text>(find.byKey(ValueKey('target-line-$id'))).data!;
-    expect(line(working[0].id), contains('each side'));
-    expect(line(working[1].id), contains('remove 2.5 each side'));
-    expect(line(working[1].id), isNot(contains('fatigue expected')), reason: 'at 60 kg set 2 stays in the range');
+    expect(find.byKey(ValueKey('target-line-${working[0].id}')), findsNothing);
     if (find.textContaining('warm-ups hidden').evaluate().isNotEmpty) {
       await h.tap(find.textContaining('warm-ups hidden'));
     }
-    for (final w in warm) {
-      await h.waitFor(find.byKey(ValueKey('target-line-${w.id}')), reason: 'each warm-up shows its plate change');
-    }
-    expect(line(warm.first.id), startsWith('Load'));
+    await h.waitFor(find.byKey(ValueKey('plate-chip-${warm.first.id}')), reason: 'the active warm-up shows its plates');
+    expect(find.byWidgetPredicate((w) => w.key is ValueKey<String> && (w.key! as ValueKey<String>).value.startsWith('plate-chip-')), findsOneWidget);
+    expect(find.descendant(of: find.byKey(ValueKey('plate-chip-${warm.first.id}')), matching: find.textContaining('Load')), findsOneWidget);
+    await h.tap(find.byKey(ValueKey('plate-chip-${warm.first.id}')));
+    await h.waitFor(find.byKey(const ValueKey('plate-sheet')), scroll: false);
+    await tester.tapAt(const Offset(10, 60));
+    await h.settle(6);
     await h.shot('engine-v2-plates');
 
     debugPrint('STEP the why trail names the new stages');

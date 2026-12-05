@@ -52,13 +52,14 @@ void main() {
 
   for (final width in [320.0, 375.0, 430.0]) {
     for (final scale in [1.0, 1.5, 2.5]) {
-      testWidgets('width $width, text ×$scale: one text line, same height in Lift and BW, ranked/unranked/no-bodyweight', (tester) async {
+      testWidgets('width $width, text ×$scale: one text line, same height and lift text whatever the mode, ranked/unranked/no-bodyweight', (tester) async {
         final heights = <double>[];
         for (final st in [
           state(score: RankScore.of(Tier.platinum, division: 3, rr: 80)),
           state(score: null),
           state(score: RankScore.of(Tier.gold, division: 2), bw: 0),
         ]) {
+          final texts = <String>[];
           for (final mode in RankTargetMode.values) {
             final size = await pump(tester, width: width, scale: scale, mode: mode, st: st);
             heights.add(size.height);
@@ -67,11 +68,12 @@ void main() {
             final oneLine = tester.widget<Text>(find.descendant(of: find.byKey(const ValueKey('rank-gap-x')), matching: find.byType(Text)));
             expect(oneLine.maxLines, 1);
             expect(line.height, lessThan(30 * 1.3 * 1.3 * 1.5), reason: 'a single line tall');
-            // The control keeps its width and sits at the right edge of the card.
-            final toggle = tester.getRect(find.byKey(const ValueKey('rank-mode-toggle')));
-            expect(toggle.width, rankModeToggleWidth);
-            expect(toggle.right, closeTo(width - 16, 0.6));
+            // Logger v3: no Lift/BW toggle on the strip; the bar runs to the right edge of the card.
+            expect(find.byKey(const ValueKey('rank-mode-toggle')), findsNothing);
+            expect(tester.getRect(find.byKey(const ValueKey('rank-strip-lp-x'))).right, closeTo(width - 16, 0.6));
+            texts.add(oneLine.data ?? oneLine.textSpan!.toPlainText());
           }
+          expect(texts.toSet().length, 1, reason: 'the strip shows the lift target whatever the global mode: $texts');
         }
         expect(heights.toSet().length, 1, reason: 'card height identical across modes and states: $heights');
       });

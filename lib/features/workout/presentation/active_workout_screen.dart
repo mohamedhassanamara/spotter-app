@@ -25,6 +25,7 @@ import '../../recovery/domain/recovery.dart';
 import '../../recovery/presentation/recovery_card.dart' show muscleNames;
 import '../data/routine_sync.dart';
 import '../data/session_repository.dart';
+import '../domain/drop_suggestions.dart' show failureAllowed;
 import '../domain/set_kinds.dart';
 import '../domain/superset_rounds.dart';
 import '../data/finish_service.dart';
@@ -611,9 +612,32 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
     // Missed reps change the later sets of this exercise (and only those).
     await repo.adaptLaterSets(s,
         grid: ref.read(exerciseGridProvider(ex.row.exerciseId)), exerciseRepMin: ex.row.repMin);
+    // A working set below the range gets a suggested drop right under it (or the rest-and-repeat note where failure is unsafe).
+    final dropped = await _suggestMissedDrop(ex, s);
     await _maybePraise(session, ex, s.id);
-    await _startRest(session, ex, s);
+    // No rest between a set and its drop (the session read above does not have the new row yet).
+    dropped ? await ref.read(restTimerProvider).stop() : await _startRest(session, ex, s);
     await _maybeOfferFormReset(ex, s);
+  }
+
+  Future<bool> _suggestMissedDrop(ActiveExercise ex, WorkoutSet s) async {
+    final info = ref.read(catalogProvider).value?[ex.row.exerciseId];
+    final gym = ref.read(gymEquipmentProvider).value;
+    final model = info == null || gym == null
+        ? null
+        : gym.modelFor(info.id, gym.resolveType(info.id, kind: info.equipmentKind, type: loadTypeOf(info), assisted: isAssisted(info.id)));
+    final slots = decodeSlots(ex.row.programSlots);
+    final program = slots.isEmpty ? null : await ref.read(programProvider.future);
+    final slotOk = program?.slot(slots.first)?.rir0AttemptFailure ?? true;
+    final r = await ref.read(sessionRepositoryProvider).suggestMissedDrop(
+          s,
+          grid: ref.read(exerciseGridProvider(ex.row.exerciseId)),
+          model: model,
+          exerciseRepMin: ex.row.repMin,
+          failureAllowed: failureAllowed(exerciseName: ex.row.displayName ?? info?.name ?? '', slotAllowsFailure: slotOk),
+        );
+    if (r.note != null && mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(r.note!)));
+    return r.id != null;
   }
 
   /// When the rest before [s] was skipped, if it was: the previous done set of the exercise is where that rest started.

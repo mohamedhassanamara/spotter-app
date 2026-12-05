@@ -14,60 +14,18 @@ import '../domain/ranks.dart';
 import 'progress_screen.dart' show enterBodyweight;
 import 'rank_badge.dart';
 
-/// Width of the [Lift | BW] control, the same in every state so line 1 never shifts.
-const double rankModeToggleWidth = 88;
-
-/// Height of line 1 (badge, rank, bar, toggle).
+/// Height of line 1 (badge, rank, bar).
 const double rankRowLineOneHeight = 26;
 
 /// The largest text scale the rank row grows to: past it the row keeps its size (its text shrinks and cuts instead), so the card height is stable.
 const double rankRowMaxTextScale = 1.3;
 
-/// Compact segmented control: [Lift | BW]. Fixed width, right-aligned by its parent. One global mode for every rank target.
-class RankModeSegmented extends ConsumerWidget {
-  const RankModeSegmented({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final mode = ref.watch(rankTargetModeProvider);
-    Widget seg(RankTargetMode m, String label, String key) {
-      final on = mode == m;
-      return Expanded(
-        child: InkWell(
-          key: ValueKey(key),
-          borderRadius: BorderRadius.circular(7),
-          onTap: () => ref.read(rankTargetModeProvider.notifier).set(m),
-          child: Container(
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: on ? AppColors.primary.withValues(alpha: 0.20) : Colors.transparent,
-              borderRadius: BorderRadius.circular(7),
-            ),
-            child: Text(label, maxLines: 1, softWrap: false, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: on ? AppColors.primary : AppColors.textTertiary)),
-          ),
-        ),
-      );
-    }
-
-    return Container(
-      key: const ValueKey('rank-mode-toggle'),
-      width: rankModeToggleWidth,
-      height: 24,
-      padding: const EdgeInsets.all(1.5),
-      decoration: BoxDecoration(color: AppColors.surfaceHigh, borderRadius: BorderRadius.circular(8)),
-      child: Row(children: [
-        seg(RankTargetMode.lift, 'Lift', 'rank-target-mode-lift'),
-        seg(RankTargetMode.bodyweight, 'BW', 'rank-target-mode-bodyweight'),
-      ]),
-    );
-  }
-}
-
 /// The rank row of an exercise card, two lines of fixed height:
-///  1. badge, rank name, progress bar (flexible), [Lift | BW];
+///  1. badge, rank name, progress bar (flexible);
 ///  2. one line of target text over the full width (shrinks, then ellipsis); tap it or ⓘ for the full text.
 /// Everything comes from `exerciseRankStateProvider(exerciseId)`: a never-done or just-added exercise shows "Unranked" and its
-/// Bronze 1 target at once. When a set raises the rank the bar fills and the badge pops (with a haptic).
+/// Bronze 1 target at once. The strip always shows the lift target (logger v3): the bodyweight "what if" lives on the exercise
+/// page's Rank tab and the body map. When a set raises the rank the bar fills and the badge pops (with a haptic).
 class RankRow extends ConsumerStatefulWidget {
   const RankRow({super.key, required this.exerciseId, required this.repMin, required this.rir});
   final String exerciseId;
@@ -168,7 +126,7 @@ class _RankRowState extends ConsumerState<RankRow> with SingleTickerProviderStat
   @override
   Widget build(BuildContext context) {
     final st = ref.watch(exerciseRankStateProvider(widget.exerciseId));
-    final bodyweightMode = ref.watch(rankTargetModeProvider) == RankTargetMode.bodyweight;
+    const bodyweightMode = false;
     final live = st.hidden ? null : st.score;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _follow(live);
@@ -195,8 +153,8 @@ class _RankRowState extends ConsumerState<RankRow> with SingleTickerProviderStat
               SizedBox(
                 height: rankRowLineOneHeight,
                 child: LayoutBuilder(builder: (context, c) {
-                  // Badge 22 + three gaps of 8 + the control; the bar keeps at least 24 and the rank name takes what is left (then cuts).
-                  final labelMax = (c.maxWidth - 22 - 24 - rankModeToggleWidth - 24).clamp(0.0, double.infinity);
+                  // Badge 22 + two gaps of 8; the bar keeps at least 64 and the rank name takes what is left (then cuts).
+                  final labelMax = (c.maxWidth - 22 - 16 - 64).clamp(0.0, double.infinity);
                   return Row(children: [
                     Transform.scale(scale: pop, child: RankBadge(key: ValueKey('rank-strip-badge-$id'), score: s, size: BadgeSize.small, width: 22, animate: false)),
                     const SizedBox(width: 8),
@@ -211,8 +169,6 @@ class _RankRowState extends ConsumerState<RankRow> with SingleTickerProviderStat
                     ),
                     const SizedBox(width: 8),
                     Expanded(child: RrBar(key: ValueKey('rank-strip-lp-$id'), progress: s?.divisionProgress ?? 0, color: color, tier: s?.tier ?? Tier.iron, height: 5)),
-                    const SizedBox(width: 8),
-                    Opacity(opacity: st.hidden ? 0 : 1, child: IgnorePointer(ignoring: st.hidden, child: const RankModeSegmented())),
                   ]);
                 }),
               ),
