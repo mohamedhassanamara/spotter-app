@@ -33,6 +33,7 @@ import 'features/gamification/domain/stats.dart';
 import 'features/gamification/domain/streaks.dart';
 import 'features/gamification/domain/xp.dart';
 import 'features/library/domain/exercise_aliases.dart';
+import 'features/library/domain/v2/library_meta.dart';
 import 'features/library/data/exercise_repository.dart';
 import 'features/library/domain/exercise_info.dart';
 import 'features/program/data/program_repository.dart';
@@ -122,12 +123,18 @@ final exerciseAliasesProvider = FutureProvider<Map<String, Set<String>>>((ref) a
     for (final r in await db.select(db.routineExercises).get()) (exerciseId: r.exerciseId, displayName: r.displayName),
     for (final r in await db.select(db.sessionExercises).get()) (exerciseId: r.exerciseId, displayName: r.displayName),
   ];
-  return buildAliases(
+  final out = buildAliases(
     usedNames: used,
     myRoutines: await asset('assets/programs/my_routines.json'),
     canonicalProgram: await asset('assets/programs/min_max_canonical.json'),
     liftoffMap: await asset('assets/liftoff_name_map.json'),
   );
+  // Library v2: the dataset's original name, the names of merged duplicates and my old names for the exercise.
+  for (final i in LibraryMeta.items) {
+    final names = {...i.aliases, ...i.merged}..remove(i.name);
+    if (names.isNotEmpty) (out[i.id] ??= {}).addAll(names);
+  }
+  return out;
 });
 
 final routinesProvider = StreamProvider<List<RoutineWithExercises>>(

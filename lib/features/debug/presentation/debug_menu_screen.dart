@@ -158,17 +158,11 @@ class _DebugMenuScreenState extends ConsumerState<DebugMenuScreen> {
                 onTap: () => context.push(Routes.errorLog),
               ),
               ListTile(
-                leading: const Icon(Icons.view_in_ar_rounded),
-                title: const Text('Media matching'),
-                subtitle: const Text('Unmatched and low-confidence 3D demos'),
-                onTap: () => context.push(Routes.mediaMatching),
-              ),
-              ListTile(
-                key: const ValueKey('exercise-audit'),
+                key: const ValueKey('library-review-tile'),
                 leading: const Icon(Icons.fact_check_outlined),
-                title: const Text('Exercise audit'),
-                subtitle: const Text('Every exercise I use: GIF, name source, ranking entry, with one-tap fixes'),
-                onTap: () => context.push(Routes.exerciseAudit),
+                title: const Text('Library review'),
+                subtitle: const Text('My routine exercises and the review queue: rename, primary muscle, reject GIF'),
+                onTap: () => context.push(Routes.libraryReview),
               ),
               ListTile(
                 key: const ValueKey('vo2-diagnostics-tile'),

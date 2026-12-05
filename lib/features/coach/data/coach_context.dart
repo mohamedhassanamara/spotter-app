@@ -8,6 +8,7 @@ import '../../../core/domain/plates.dart';
 import '../../../core/domain/training.dart';
 import '../../library/domain/exercise_info.dart';
 import '../../library/domain/load_kinds.dart';
+import '../../library/domain/v2/library_meta.dart';
 import '../../readiness/domain/readiness.dart';
 import '../../recovery/domain/recovery.dart';
 import '../domain/energy.dart';
@@ -165,7 +166,9 @@ class CoachContext {
 }
 
 /// How [info] is loaded (before any override from the exercise menu).
-LoadType loadTypeOf(ExerciseInfo info) => classifyLoad(name: info.name, equipment: info.equipment, assisted: isAssisted(info.id));
+/// The library's load type (v2 entries carry their own; my exercises keep the type they had), else classified from name and equipment.
+LoadType loadTypeOf(ExerciseInfo info) =>
+    LibraryMeta.of(info.id)?.load ?? classifyLoad(name: info.name, equipment: info.equipment, assisted: isAssisted(info.id));
 
 /// The loads that exist for [info]: the gym's grid plus every working weight you've logged on it.
 WeightGrid gridForExercise(GymEquipment gym, TrainingHistory history, ExerciseInfo info) => gym.gridFor(

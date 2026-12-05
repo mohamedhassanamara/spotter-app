@@ -10,7 +10,9 @@ import '../../../router.dart';
 import '../domain/exercise_filter.dart';
 import '../domain/exercise_info.dart';
 import 'exercise_thumb.dart';
-import '../domain/muscle_mapping.dart';
+import '../../../core/domain/muscles.dart';
+import '../../workout/data/routine_repository.dart' show RoutineWithExercises;
+import '../domain/v2/library_meta.dart';
 
 /// Exercise catalogue: search, filter, favorites. In [pickMode] tapping an exercise returns its id.
 class LibraryScreen extends ConsumerStatefulWidget {
@@ -41,22 +43,22 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
       isScrollControlled: true,
       builder: (ctx) => _OptionSheet(
         title: 'Muscle',
-        options: [for (final m in datasetMuscles) (m, _cap(m))],
-        selected: _filter.muscle,
+        options: [for (final m in Muscle.values) (m.key, m.label)],
+        selected: _filter.muscle?.key,
       ),
     );
     if (picked == null) return;
-    setState(() => _filter = _filter.copyWith(muscle: () => picked.isEmpty ? null : picked));
+    setState(() => _filter = _filter.copyWith(muscle: () => picked.isEmpty ? null : Muscle.fromKey(picked)));
   }
 
-  Future<void> _pickEquipment(Map<String, ExerciseInfo> catalog) async {
-    final values = <String>{for (final e in catalog.values) e.equipment ?? ExerciseFilter.noEquipment}.toList()..sort();
+  Future<void> _pickEquipment(Iterable<ExerciseInfo> listed) async {
+    final values = <String>{for (final e in listed) equipmentLabelOf(e)}.toList()..sort();
     final picked = await showAppSheet<String>(
       context: context,
       isScrollControlled: true,
       builder: (ctx) => _OptionSheet(
         title: 'Equipment',
-        options: [for (final v in values) (v, v == ExerciseFilter.noEquipment ? 'None listed' : _cap(v))],
+        options: [for (final v in values) (v, v)],
         selected: _filter.equipment,
       ),
     );
@@ -82,7 +84,10 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
       body: AsyncBody<Map<String, ExerciseInfo>>(
         value: catalog,
         builder: (all) {
-          final results = _filter.apply(all.values, aliases: ref.watch(exerciseAliasesProvider).value ?? const {});
+          // The review queue stays out of the library (unless it is one of mine); customs always show.
+          final listed = [for (final e in all.values) if (e.isCustom || (LibraryMeta.of(e.id)?.listed ?? true)) e];
+          final routineIds = {for (final r in ref.watch(routinesProvider).value ?? const <RoutineWithExercises>[]) ...r.exercises.map((x) => x.exerciseId)};
+          final results = _filter.apply(listed, aliases: ref.watch(exerciseAliasesProvider).value ?? const {}, routineIds: routineIds);
           return Column(
             children: [
               Padding(
@@ -91,7 +96,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                   controller: _search,
                   textInputAction: TextInputAction.search,
                   decoration: InputDecoration(
-                    hintText: 'Search ${all.length} exercises',
+                    hintText: 'Search ${listed.length} exercises',
                     prefixIcon: const Icon(Icons.search_rounded),
                     suffixIcon: _search.text.isEmpty
                         ? null
@@ -120,19 +125,23 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                     ),
                     const SizedBox(width: 8),
                     SChip(
-                      label: Text(_filter.muscle == null ? 'Muscle' : _cap(_filter.muscle!)),
+                      key: const ValueKey('filter-in-routines'),
+                      label: const Text('In my routines'),
+                      avatar: const Icon(Icons.event_repeat_rounded, size: 18),
+                      selected: _filter.inRoutinesOnly,
+                      onSelected: (v) => setState(() => _filter = _filter.copyWith(inRoutinesOnly: v)),
+                    ),
+                    const SizedBox(width: 8),
+                    SChip(
+                      label: Text(_filter.muscle == null ? 'Muscle' : _filter.muscle!.label),
                       selected: _filter.muscle != null,
                       onSelected: (_) => _pickMuscle(),
                     ),
                     const SizedBox(width: 8),
                     SChip(
-                      label: Text(_filter.equipment == null
-                          ? 'Equipment'
-                          : _filter.equipment == ExerciseFilter.noEquipment
-                              ? 'No equipment'
-                              : _cap(_filter.equipment!)),
+                      label: Text(_filter.equipment ?? 'Equipment'),
                       selected: _filter.equipment != null,
-                      onSelected: (_) => _pickEquipment(all),
+                      onSelected: (_) => _pickEquipment(listed),
                     ),
                     if (_filter.isActive) ...[
                       const SizedBox(width: 8),
@@ -223,7 +232,7 @@ class ExerciseListTile extends StatelessWidget {
                   if (alsoKnownAs != null) Text('also known as $alsoKnownAs', key: ValueKey('aka-${e.id}'), style: const TextStyle(color: AppColors.primary, fontSize: 12, fontWeight: FontWeight.w700)),
                   const SizedBox(height: 3),
                   Text(
-                    [_cap(e.muscleSummary), if (e.equipment != null) _cap(e.equipment!), if (e.isCustom) 'Custom'].join(' · '),
+                    [_cap(e.muscleSummary), equipmentLabelOf(e), if (e.isCustom) 'Custom'].join(' · '),
                     style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,

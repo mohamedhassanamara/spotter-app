@@ -15,8 +15,7 @@ import 'features/debug/presentation/component_gallery_screen.dart';
 import 'features/debug/presentation/engine_gallery_screen.dart';
 import 'features/debug/presentation/badge_sheet_screen.dart';
 import 'features/debug/presentation/debug_menu_screen.dart';
-import 'features/debug/presentation/exercise_audit_screen.dart';
-import 'features/debug/presentation/media_matching_screen.dart';
+import 'features/debug/presentation/library_review_screen.dart';
 import 'features/debug/presentation/summary_preview.dart';
 import 'features/import/presentation/liftoff_import_screen.dart';
 import 'features/history/presentation/session_detail_screen.dart';
@@ -61,8 +60,7 @@ abstract final class Routes {
   static const gallery = '/settings/debug/gallery';
   static const badgeSheet = '/settings/debug/badge-sheet';
   static const engineGallery = '/settings/debug/engine';
-  static const mediaMatching = '/settings/debug/media';
-  static const exerciseAudit = '/settings/debug/audit';
+  static const libraryReview = '/settings/debug/library-review';
   static const pickExercise = '/pick-exercise';
   static const ladder = '/ladder';
   static const newExercise = '/exercise-new';
@@ -235,8 +233,7 @@ GoRouter buildRouter(ValueListenable<bool> onboarded) {
                 GoRoute(path: 'gallery', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const ComponentGalleryScreen()),
                 GoRoute(path: 'badge-sheet', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const BadgeSheetScreen()),
                 GoRoute(path: 'engine', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const EngineGalleryScreen()),
-                GoRoute(path: 'media', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const MediaMatchingScreen()),
-                GoRoute(path: 'audit', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const ExerciseAuditScreen()),
+                GoRoute(path: 'library-review', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const LibraryReviewScreen()),
                 GoRoute(path: 'summary-preview', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const SummaryPreviewScreen()),
                 GoRoute(
                   path: 'rank-up-preview',

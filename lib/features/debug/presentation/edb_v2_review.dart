@@ -8,6 +8,7 @@ import '../../../app_providers.dart';
 import '../../../core/db/database.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/common.dart';
+import '../../library/presentation/exercise_thumb.dart';
 import '../../library/domain/exercise_info.dart';
 import '../../tutorials/data/edb_v2/edb_client.dart';
 import '../../tutorials/data/edb_v2/edb_mapping_repository.dart';
@@ -88,12 +89,11 @@ class _QueueCard extends ConsumerWidget {
             for (final c in scoreCandidates(info!, [for (final h in fresh) (id: h.exerciseId, name: h.name)]))
               (id: c.edbId, name: c.name, score: c.score, image: fresh.firstWhere((h) => h.exerciseId == c.edbId).imageUrl),
           ];
-    final ours = info?.imageUrls.firstOrNull;
     return AppCard(
       padding: const EdgeInsets.all(12),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          _Thumb(url: ours),
+          if (info != null) ExerciseThumb(exercise: info!, size: 56) else const _Thumb(url: null),
           const SizedBox(width: 10),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

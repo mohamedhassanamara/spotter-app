@@ -33,19 +33,25 @@ part 'database.g.dart';
   ],
 )
 class AppDatabase extends _$AppDatabase {
-  AppDatabase(super.e, {this.backup});
+  AppDatabase(super.e, {this.backup, this.saveExport});
 
   /// Called with a JSON export of every table before a migration changes anything (see [exportAllTables]).
   final Future<void> Function(int fromVersion, String json)? backup;
 
-  /// The on-device database (Documents/spotter.sqlite). Before the v14 migration it writes `Documents/backups/spotter-before-v14-<time>.json`.
-  factory AppDatabase.open() => AppDatabase(driftDatabase(name: 'spotter'), backup: _writeBackupFile);
+  /// Writes a full export ([exportAllTables]) next to the schema backups, before a data migration (e.g. library v2) changes anything.
+  final Future<void> Function(String label, String json)? saveExport;
 
-  static Future<void> _writeBackupFile(int fromVersion, String json) async {
+  /// The on-device database (Documents/spotter.sqlite). Before the v14 migration it writes `Documents/backups/spotter-before-v14-<time>.json`.
+  factory AppDatabase.open() => AppDatabase(driftDatabase(name: 'spotter'), backup: _writeBackupFile, saveExport: writeExportFile);
+
+  static Future<void> _writeBackupFile(int fromVersion, String json) => writeExportFile('v14-from-v$fromVersion', json);
+
+  /// `Documents/backups/spotter-before-<label>-<time>.json`.
+  static Future<void> writeExportFile(String label, String json) async {
     final dir = Directory('${(await getApplicationDocumentsDirectory()).path}/backups');
     await dir.create(recursive: true);
     final stamp = DateTime.now().toIso8601String().replaceAll(':', '-');
-    await File('${dir.path}/spotter-before-v14-from-v$fromVersion-$stamp.json').writeAsString(json, flush: true);
+    await File('${dir.path}/spotter-before-$label-$stamp.json').writeAsString(json, flush: true);
   }
 
   @override

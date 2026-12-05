@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:math' as math;
 
+import '../../features/library/domain/v2/library_meta.dart' show isSmithExercise;
 import 'equipment.dart';
 import 'load_types.dart';
 import 'plates.dart';
@@ -170,7 +171,7 @@ class GymEquipment {
     if (own != null) return own;
     return switch (type) {
       LoadType.barbell => PlateSpec(twoSided: true, base: barWeight, baseIncluded: true),
-      LoadType.plateBothSides => PlateSpec(twoSided: true, base: exerciseId.contains('smith') ? smithBar : 0),
+      LoadType.plateBothSides => PlateSpec(twoSided: true, base: isSmithExercise(exerciseId) ? smithBar : 0),
       LoadType.plateOneSide => const PlateSpec(twoSided: false),
       LoadType.bodyweight => const PlateSpec(twoSided: false),
       _ => null,

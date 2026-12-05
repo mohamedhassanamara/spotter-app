@@ -23,6 +23,7 @@ import '../../ranks/presentation/rank_badge.dart';
 import '../../ranks/presentation/rank_target_line.dart';
 import '../../tutorials/presentation/exercise_demo.dart';
 import '../domain/exercise_info.dart';
+import '../domain/v2/library_meta.dart';
 import '../domain/load_kinds.dart';
 import '../domain/log_guide.dart';
 
@@ -252,31 +253,15 @@ class _AboutTab extends ConsumerWidget {
         // 6 · Instructions
         const SectionHeader('Instructions'),
         _Steps(info: info),
-        if (info.credits.isNotEmpty || info.source == 'fedb' || info.source == null)
-          Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: Text(_creditLine(info), key: const ValueKey('exercise-credit'), style: const TextStyle(color: AppColors.textTertiary, fontSize: 11)),
-          ),
-        // Photos of real people only here, never as a thumbnail or the main demo.
-        if (info.imageUrls.isNotEmpty) ...[
-          const SectionHeader('Photos'),
-          SizedBox(
-            key: const ValueKey('photos-section'),
-            height: 180,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: info.imageUrls.length,
-              separatorBuilder: (_, _) => const SizedBox(width: 8),
-              itemBuilder: (_, i) => ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: Container(
-                  color: Colors.white,
-                  child: Image.network(info.imageUrls[i], height: 180, fit: BoxFit.cover, errorBuilder: (_, _, _) => const SizedBox(width: 1)),
-                ),
-              ),
+        if (!info.isCustom && LibraryMeta.of(info.id) != null)
+          const Padding(
+            padding: EdgeInsets.only(top: 8),
+            child: Text(
+              'Exercise data: exercises-dataset (MIT). Animation © Gym visual, gymvisual.com',
+              key: ValueKey('exercise-credit'),
+              style: TextStyle(color: AppColors.textTertiary, fontSize: 11),
             ),
           ),
-        ],
       ],
     );
   }
@@ -305,7 +290,7 @@ class _AboutTab extends ConsumerWidget {
       name: info.name,
       equipment: info.equipment,
       assisted: isAssisted(info.id),
-      override: gym.typeOverrides[info.id],
+      override: gym.typeOverrides[info.id] ?? LibraryMeta.of(info.id)?.load,
       barWeight: gym.barWeight,
       bodyweightLoaded: extraBodyweightExerciseIds.contains(info.id),
     );
@@ -546,13 +531,4 @@ class _LadderPosition extends StatelessWidget {
   }
 }
 
-/// "Sources: free-exercise-db (public domain) · wger.de, CC-BY-SA 4.0, author …".
-String _creditLine(ExerciseInfo info) {
-  final parts = <String>[
-    if (info.source == 'fedb' || info.source == null) 'free-exercise-db (public domain)',
-    for (final c in info.credits)
-      [c['source'], c['license'], if ((c['author'] as String? ?? '').isNotEmpty) c['author']].whereType<String>().join(', '),
-  ];
-  return 'Sources: ${parts.toSet().join(' · ')}';
-}
 

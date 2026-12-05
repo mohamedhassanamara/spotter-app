@@ -224,9 +224,10 @@ class SettingsScreen extends ConsumerWidget {
                 leading: Icon(Icons.copyright_rounded),
                 title: Text('Credits'),
                 subtitle: Text(
-                  'Exercises and photos: free-exercise-db (public domain) and wger.de (CC-BY-SA 3.0/4.0, CC-BY 4.0, CC0; '
-                  'authors on each exercise page). Animations: ExerciseDB V1 free data (non-commercial personal use). '
-                  'Program videos: Jeff Nippard, The Min-Max Program (links from your PDF). Body map: react-native-body-highlighter (MIT).',
+                  'Exercise animations © Gym visual — https://gymvisual.com/ (redistributed in exercises-dataset with the rights '
+                  'holder\'s permission; not covered by its MIT license). Exercise data: exercises-dataset by Hasan Emir Yıldırım '
+                  '(github.com/hasaneyldrm/exercises-dataset, MIT). Program videos: Jeff Nippard, The Min-Max Program (links from '
+                  'your PDF). Body map: react-native-body-highlighter (MIT).',
                 ),
               ),
               if (kDebugMode)
