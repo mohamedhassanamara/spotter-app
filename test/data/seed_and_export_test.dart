@@ -19,7 +19,7 @@ void main() {
     final db = AppDatabase(NativeDatabase.memory());
     addTearDown(db.close);
     final exercises = ExerciseRepository(db);
-    await exercises.ensureSeeded(jsonOverride: File('assets/exercises.json').readAsStringSync());
+    await exercises.ensureSeeded();
     final catalog = await exercises.watchCatalog().first;
 
     final now = DateTime(2026, 10, 12, 9);

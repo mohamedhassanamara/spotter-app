@@ -9,6 +9,8 @@ import 'package:spotter/features/gamification/domain/quests.dart';
 import 'package:spotter/features/library/domain/muscle_mapping.dart';
 import 'package:spotter/features/readiness/domain/metrics_aggregator.dart';
 
+import '../support/v2_catalog.dart';
+
 void main() {
   group('daily metrics aggregation', () {
     const agg = DailyMetricsAggregator();
@@ -101,12 +103,11 @@ void main() {
       }
     });
 
-    test('every muscle in the bundled dataset maps somewhere', () {
-      final list = jsonDecode(File('assets/exercises.json').readAsStringSync()) as List<dynamic>;
+    test('every muscle in the bundled library maps somewhere', () {
       final muscles = <String>{
-        for (final e in list.cast<Map<String, dynamic>>())
-          ...[...(e['primaryMuscles'] as List<dynamic>), ...(e['secondaryMuscles'] as List<dynamic>)].cast<String>(),
+        for (final e in v2Catalog().values) ...[...e.primaryMuscles, ...e.secondaryMuscles],
       };
+      expect(muscles, isNotEmpty);
       for (final m in muscles) {
         expect(deriveTargets('x', [m], []).isEmpty, isFalse, reason: m);
       }

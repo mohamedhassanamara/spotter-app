@@ -20,6 +20,8 @@ import 'package:spotter/features/workout/presentation/train_screen.dart';
 
 import 'golden_helpers.dart';
 
+import '../support/library_ids.dart';
+
 class _QuietNotifications extends NotificationService {
   @override
   Future<void> init() async {}
@@ -129,8 +131,8 @@ void main() {
     ('progress_body', const ProgressScreen()),
     ('progress_lifts', const ProgressScreen(initialTab: 2)),
     ('progress_history', const ProgressScreen(initialTab: 3)),
-    ('exercise', const ExerciseDetailScreen(exerciseId: 'Barbell_Curl')),
-    ('exercise_rank', const ExerciseDetailScreen(exerciseId: 'Barbell_Curl', initialTab: ExerciseTab.rank)),
+    ('exercise', ExerciseDetailScreen(exerciseId: v2('Barbell_Curl'))),
+    ('exercise_rank', ExerciseDetailScreen(exerciseId: v2('Barbell_Curl'), initialTab: ExerciseTab.rank)),
     ('settings', const SettingsScreen()),
   ]) {
     testWidgets('$name at rest', (tester) async {

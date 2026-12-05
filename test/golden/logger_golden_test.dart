@@ -1,4 +1,3 @@
-import 'dart:io';
 
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
@@ -18,6 +17,8 @@ import 'package:spotter/features/workout/data/session_repository.dart';
 import 'package:spotter/features/workout/presentation/active_workout_screen.dart';
 
 import 'golden_helpers.dart';
+
+import '../support/library_ids.dart';
 
 class _QuietNotifications extends NotificationService {
   @override
@@ -46,12 +47,12 @@ void main() {
     CoachContext coach() => CoachContext(history: TrainingHistory.empty, readiness: null, overloaded: const {}, freezes: const {}, increments: Increments.defaults, now: now);
     await tester.runAsync(() async {
       final ex = ExerciseRepository(db);
-      await ex.ensureSeeded(jsonOverride: File('assets/exercises.json').readAsStringSync());
+      await ex.ensureSeeded();
       final catalog = await ex.watchCatalog().first;
       final sessions = SessionRepository(db);
       final id = await sessions.start(name: 'Push A', coach: coach(), catalog: catalog);
-      for (final (exerciseId, sets) in [('Barbell_Curl', 3), ('Dumbbell_Bicep_Curl', 2)]) {
-        final info = catalog[exerciseId] ?? catalog['Barbell_Curl']!;
+      for (final (exerciseId, sets) in [(v2('Barbell_Curl'), 3), (v2('Dumbbell_Bicep_Curl'), 2)]) {
+        final info = catalog[exerciseId] ?? catalog[v2('Barbell_Curl')]!;
         await sessions.addExercise(sessionId: id, info: info, range: const RepRange(8, 12), targetSets: sets, restSeconds: 90, targetRir: 2, coach: coach());
       }
     });

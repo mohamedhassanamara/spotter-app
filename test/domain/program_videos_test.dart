@@ -2,36 +2,13 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:spotter/features/library/domain/exercise_info.dart';
 import 'package:spotter/features/program/domain/program.dart';
 import 'package:spotter/features/program/domain/program_videos.dart';
 
-Map<String, ExerciseInfo> catalog() {
-  final raw = [
-    ...(jsonDecode(File('assets/exercises.json').readAsStringSync()) as List<dynamic>),
-    ...((jsonDecode(File('assets/extra_exercises.json').readAsStringSync()) as Map<String, dynamic>)['exercises'] as List<dynamic>),
-  ].cast<Map<String, dynamic>>();
-  return {
-    for (final e in raw)
-      e['id'] as String: ExerciseInfo(
-        id: e['id'] as String,
-        name: e['name'] as String,
-        primaryMuscles: (e['primaryMuscles'] as List<dynamic>).cast<String>(),
-        secondaryMuscles: (e['secondaryMuscles'] as List<dynamic>).cast<String>(),
-        equipment: e['equipment'] as String?,
-        level: null,
-        mechanic: e['mechanic'] as String?,
-        category: null,
-        instructions: const [],
-        images: const [],
-        isCustom: false,
-        isFavorite: false,
-        notes: null,
-      ),
-  };
-}
+import '../support/v2_catalog.dart';
 
 void main() {
+  loadLibraryMeta();
   final program = Program.fromJson(jsonDecode(File('assets/programs/min_max_canonical.json').readAsStringSync()) as Map<String, dynamic>);
   final routines = jsonDecode(File('assets/programs/my_routines.json').readAsStringSync()) as Map<String, dynamic>;
   final rows = [
@@ -45,7 +22,7 @@ void main() {
           slotIds: (e['program_slots'] as List<dynamic>).cast<String>(),
         ),
   ];
-  final videos = programVideos(program: program, rows: rows, catalog: catalog());
+  final videos = programVideos(program: program, rows: rows, catalog: v2Catalog());
 
   test('every program exercise and substitution has a video from the PDF', () {
     for (final d in program.days) {

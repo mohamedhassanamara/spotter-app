@@ -1,4 +1,3 @@
-import 'dart:io';
 
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
@@ -15,7 +14,10 @@ import 'package:spotter/features/workout/data/routine_repository.dart';
 import 'package:spotter/features/workout/data/routine_sync.dart';
 import 'package:spotter/features/workout/data/session_repository.dart';
 
+import '../support/library_ids.dart';
+
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   final now = DateTime(2026, 10, 12, 18);
   final coach = CoachContext(
@@ -36,16 +38,12 @@ void main() {
   setUp(() async {
     db = AppDatabase(NativeDatabase.memory());
     final ex = ExerciseRepository(db);
-    await ex.ensureSeeded(
-      jsonOverride: File('assets/exercises.json').readAsStringSync(),
-      extraJsonOverride: File('assets/extra_exercises.json').readAsStringSync(),
-      sourcesJsonOverride: File('assets/library_sources.json').readAsStringSync(),
-    );
+    await ex.ensureSeeded();
     catalog = await ex.watchCatalog().first;
     routines = RoutineRepository(db);
     sessions = SessionRepository(db);
     routineId = await routines.create('Push', now: now);
-    for (final id in ['Barbell_Bench_Press_-_Medium_Grip', 'Barbell_Curl', 'Dumbbell_Flyes']) {
+    for (final id in ['Barbell_Bench_Press_-_Medium_Grip', v2('Barbell_Curl'), v2('Dumbbell_Flyes')]) {
       await routines.addExercise(routineId, catalog[id]!, const SettingsModel());
     }
   });
@@ -90,7 +88,7 @@ void main() {
 
     await updateRoutineFromSession(db: db, routineId: routineId, session: s.exercises, catalog: catalog);
     final after = await routineRows(db, routineId);
-    expect(after.map((r) => r.exerciseId).take(2), ['Dumbbell_Flyes', 'Barbell_Bench_Press_-_Medium_Grip']);
+    expect(after.map((r) => r.exerciseId).take(2), [v2('Dumbbell_Flyes'), 'Barbell_Bench_Press_-_Medium_Grip']);
     expect(after, hasLength(3));
     expect(after[1].targetSets, 4);
     expect((after[0].repMin, after[0].repMax, after[0].overrideRepMin), (12, 15, 12));
@@ -104,13 +102,13 @@ void main() {
 
   test('a replaced exercise keeps its routine row', () async {
     final s = await startFromRoutine();
-    await sessions.replaceExercise(old: s.exercises[1], info: catalog['Hammer_Curls']!, coach: coach);
+    await sessions.replaceExercise(old: s.exercises[1], info: catalog[dumbbellHammerCurl]!, coach: coach);
     final now2 = (await sessions.watchActive().first)!;
     final diff = diffSessionAgainstRoutine(session: now2.exercises, routine: await routineRows(db, routineId), catalog: catalog);
     expect(diff.replaced.single, startsWith('Barbell Curl → '));
     expect(diff.added, isEmpty);
     await updateRoutineFromSession(db: db, routineId: routineId, session: now2.exercises, catalog: catalog);
     final rows = await routineRows(db, routineId);
-    expect(rows[1].exerciseId, 'Hammer_Curls');
+    expect(rows[1].exerciseId, dumbbellHammerCurl);
   });
 }

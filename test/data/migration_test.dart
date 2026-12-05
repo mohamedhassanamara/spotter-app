@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:drift/drift.dart' show driftRuntimeOptions;
@@ -15,6 +16,7 @@ import '../generated_migrations/schema_v6.dart' as v6;
 import '../generated_migrations/schema_v12.dart' as v12;
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   late SchemaVerifier verifier;
 
@@ -104,18 +106,14 @@ void main() {
     await old.close();
     final db = AppDatabase(schema.newConnection());
     await verifier.migrateAndValidate(db, 14);
-    await ExerciseRepository(db).ensureSeeded(
-      jsonOverride: File('assets/exercises.json').readAsStringSync(),
-      extraJsonOverride: File('assets/extra_exercises.json').readAsStringSync(),
-      sourcesJsonOverride: File('assets/library_sources.json').readAsStringSync(),
-    );
+    await ExerciseRepository(db).ensureSeeded();
     final bench = await (db.select(db.exercises)..where((t) => t.id.equals('Barbell_Bench_Press_-_Medium_Grip'))).getSingle();
     expect(bench.isFavorite, isTrue, reason: 'favorites survive the reseed');
-    expect(bench.source, 'fedb');
+    expect(bench.source, 'library', reason: 'the exercise I use keeps its id and is a library v2 entry');
     expect((await db.select(db.sessionExercises).get()).single.exerciseId, 'Barbell_Bench_Press_-_Medium_Grip');
     final all = await db.select(db.exercises).get();
-    expect(all.length, greaterThan(2000), reason: 'free sources merged in');
-    expect(all.where((e) => e.id.startsWith('wger_')), isNotEmpty);
+    final library = ((jsonDecode(File('assets/library/library.json').readAsStringSync()) as Map<String, dynamic>)['exercises'] as List).length;
+    expect(all.where((e) => e.source == 'library').length, library, reason: 'the whole v2 library is installed');
     expect(all.where((e) => e.id.startsWith('edbv1_')), isNotEmpty);
     await db.close();
   });

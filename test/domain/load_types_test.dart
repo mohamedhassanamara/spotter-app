@@ -1,22 +1,18 @@
-import 'dart:convert';
-import 'dart:io';
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spotter/core/domain/gym.dart';
 import 'package:spotter/core/domain/load_types.dart';
+import 'package:spotter/features/coach/data/coach_context.dart' show loadTypeOf;
+
+import '../support/v2_catalog.dart';
 
 void main() {
-  /// id → (name, equipment) from the bundled library.
-  final lib = <String, (String, String?)>{};
-  for (final e in (jsonDecode(File('assets/exercises.json').readAsStringSync()) as List<dynamic>).cast<Map<String, dynamic>>()) {
-    lib[e['id'] as String] = (e['name'] as String, e['equipment'] as String?);
-  }
-  for (final e in ((jsonDecode(File('assets/extra_exercises.json').readAsStringSync()) as Map<String, dynamic>)['exercises'] as List<dynamic>).cast<Map<String, dynamic>>()) {
-    lib[e['id'] as String] = (e['name'] as String, e['equipment'] as String?);
-  }
-  LoadType of(String id, {bool assisted = false}) => classifyLoad(name: lib[id]!.$1, equipment: lib[id]!.$2, assisted: assisted);
+  // Load types as the app resolves them: the library's own (library.json `load`), else classified from the name and equipment
+  // (custom exercises).
+  loadLibraryMeta();
+  final lib = v2Catalog();
+  LoadType of(String id) => loadTypeOf(lib[id]!);
 
-  group('classification (names + dataset equipment)', () {
+  group('classification (library load types; names + equipment for customs)', () {
     test('one loading horn: T-bar row, pendulum squat, landmine', () {
       expect(of('Lying_T-Bar_Row'), LoadType.plateOneSide);
       expect(of('sp_pendulum_squat'), LoadType.plateOneSide);

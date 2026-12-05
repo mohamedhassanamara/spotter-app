@@ -19,6 +19,8 @@ import 'package:spotter/features/library/domain/exercise_info.dart';
 import 'package:spotter/features/ranks/data/rank_exclusions.dart';
 import 'package:spotter/features/workout/data/history_repository.dart';
 
+import '../support/library_ids.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -141,7 +143,7 @@ void main() {
       'map': {
         'Shoulder Press': {
           'by_weight': [
-            {'min_kg': 80, 'id': 'Machine_Shoulder_Military_Press', 'name': 'Machine Shoulder Press'},
+            {'min_kg': 80, 'id': machineMilitaryPress, 'name': 'Machine Shoulder Press'},
             {'min_kg': 0, 'id': 'Barbell_Shoulder_Press', 'name': 'Barbell Shoulder Press'},
           ],
         },
@@ -153,7 +155,7 @@ void main() {
     await service.commit(p, catalog: catalog, settings: const SettingsModel(), now: now);
     final rows = await (db.select(db.sessionExercises)..orderBy([(t) => OrderingTerm.asc(t.id)])).get();
     final press = rows.where((r) => r.exerciseId != 'One-Legged_Cable_Kickback').toList();
-    expect(press.map((r) => r.exerciseId), ['Barbell_Shoulder_Press', 'Machine_Shoulder_Military_Press']);
+    expect(press.map((r) => r.exerciseId), ['Barbell_Shoulder_Press', machineMilitaryPress]);
     expect(press.map((r) => r.displayName), ['Barbell Shoulder Press', 'Machine Shoulder Press']);
     expect((await RankExclusions(db).load()).contains('One-Legged_Cable_Kickback'), isTrue, reason: 'imported-only exercises are off by default');
   });

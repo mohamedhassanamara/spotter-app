@@ -1,4 +1,3 @@
-import 'dart:io';
 
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
@@ -114,11 +113,7 @@ void main() {
     setUp(() async {
       db = AppDatabase(NativeDatabase.memory());
       final ex = ExerciseRepository(db);
-      await ex.ensureSeeded(
-        jsonOverride: File('assets/exercises.json').readAsStringSync(),
-        extraJsonOverride: File('assets/extra_exercises.json').readAsStringSync(),
-        sourcesJsonOverride: File('assets/library_sources.json').readAsStringSync(),
-      );
+      await ex.ensureSeeded();
       catalog = await ex.watchCatalog().first;
       health = FakeCardioHealthSource(
         profileValue: CardioProfile(dateOfBirth: DateTime(1996, 1, 1), sex: BiologicalSex.male),
