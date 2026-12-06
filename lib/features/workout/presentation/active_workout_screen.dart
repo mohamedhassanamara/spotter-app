@@ -626,6 +626,9 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
     final model = info == null || gym == null
         ? null
         : gym.modelFor(info.id, gym.resolveType(info.id, kind: info.equipmentKind, type: loadTypeOf(info), assisted: isAssisted(info.id)));
+    // The plates on the machine now: the loadouts the logger built up set by set, up to this one (follow-ups never move them).
+    final upTo = [for (final x in ex.sets) if (!x.isFollowUp && x.weight > 0 && x.position <= s.position) x.id == s.id ? s.weight : x.weight];
+    final loaded = model == null || !model.plateBased || upTo.isEmpty ? null : model.chain(upTo).last?.to;
     final slots = decodeSlots(ex.row.programSlots);
     final program = slots.isEmpty ? null : await ref.read(programProvider.future);
     final slotOk = program?.slot(slots.first)?.rir0AttemptFailure ?? true;
@@ -633,6 +636,7 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
           s,
           grid: ref.read(exerciseGridProvider(ex.row.exerciseId)),
           model: model,
+          loaded: loaded,
           exerciseRepMin: ex.row.repMin,
           failureAllowed: failureAllowed(exerciseName: ex.row.displayName ?? info?.name ?? '', slotAllowsFailure: slotOk),
         );

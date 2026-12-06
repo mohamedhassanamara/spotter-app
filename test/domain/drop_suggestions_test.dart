@@ -45,6 +45,14 @@ void main() {
       expect(missedRangeDrop(weight: 90, reps: 5, rangeMin: 6, grid: pairGrid, model: pairs)!.weight, 70);
     });
 
+    test('the plates actually on the machine decide what is easy (built up through the warm-ups, not the simplest loadout)', () {
+      // 65 kg built up as 15 + 5 + 5 + 5 + 2.5 per side: 50 (−23 %) only takes off a 5 and the 2.5. From the simplest 65
+      // (20 + 10 + 2.5) it would need a swap, and the choice would fall to 45 (−31 %).
+      final built = Loadout({15.0: 1, 5.0: 3, 2.5: 1});
+      expect(missedRangeDrop(weight: 65, reps: 2, rangeMin: 4, grid: pairGrid, model: pairs, loaded: built)!.weight, 50);
+      expect(missedRangeDrop(weight: 65, reps: 2, rangeMin: 4, grid: pairGrid, model: pairs)!.weight, 45);
+    });
+
     test('bodyweight-loaded lifts aim from the full load', () {
       final plain = missedRangeDrop(weight: 20, reps: 4, rangeMin: 6, grid: stackGrid)!;
       final bw = missedRangeDrop(weight: 20, reps: 4, rangeMin: 6, grid: stackGrid, bodyweight: 80)!;

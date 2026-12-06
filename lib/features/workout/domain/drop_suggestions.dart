@@ -71,9 +71,13 @@ const double missedDropEasySlack = 0.07;
   required WeightGrid grid,
   LoadModel? model,
   double bodyweight = 0,
+  Loadout? loaded,
 }) {
   if (weight <= 0 || reps <= 0 || reps >= rangeMin) return null;
-  final current = model?.move(null, weight)?.to;
+  // What is on the machine now ([loaded], as the logger built it up set by set), else the simplest loadout of [weight].
+  final spec = model?.plate;
+  final fits = loaded != null && spec != null && (loaded.weight * (spec.twoSided ? 2 : 1) - spec.platesWeight(weight)).abs() < 0.01;
+  final current = fits ? loaded : model?.move(null, weight)?.to;
   // Distance of a weight's cut from the window, in fractions of [weight] (0 inside it).
   double off(double w) {
     final pct = 1 - w / weight;

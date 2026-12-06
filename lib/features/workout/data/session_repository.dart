@@ -876,13 +876,18 @@ class SessionRepository {
   /// has a follow-up keeps it), and never where failure is forbidden: then nothing is added and [restAndRepeatNote] is returned
   /// for the logger to show. Returns the new set's id, or null.
   Future<({int? id, String? note})> suggestMissedDrop(WorkoutSet done,
-      {required WeightGrid? grid, LoadModel? model, required int exerciseRepMin, bool failureAllowed = true, double bodyweight = 0}) async {
+      {required WeightGrid? grid,
+      LoadModel? model,
+      Loadout? loaded,
+      required int exerciseRepMin,
+      bool failureAllowed = true,
+      double bodyweight = 0}) async {
     const none = (id: null, note: null);
     if (done.isWarmup || done.isFollowUp || done.weight <= 0 || done.reps <= 0 || grid == null) return none;
     final min = done.targetRepMin ?? exerciseRepMin;
     if (done.reps >= min) return none;
     if (!failureAllowed) return (id: null, note: restAndRepeatNote);
-    final drop = missedRangeDrop(weight: done.weight, reps: done.reps, rangeMin: min, grid: grid, model: model, bodyweight: bodyweight);
+    final drop = missedRangeDrop(weight: done.weight, reps: done.reps, rangeMin: min, grid: grid, model: model, bodyweight: bodyweight, loaded: loaded);
     if (drop == null) return none;
     return _db.transaction(() async {
       final sets = await _setsOf(done.sessionExerciseId);
