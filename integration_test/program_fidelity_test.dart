@@ -123,7 +123,7 @@ void main() {
         final label = first.superset;
         final pairEnd = label != null && slots.first.rest != null;
         final expRest = label == null
-            ? 'Rest Timer ${_clock(first.rest!.maxSeconds)}'
+            ? 'Rest ${_clock(first.rest!.maxSeconds)}'
             : (pairEnd ? 'Rest ${_clock(first.rest!.maxSeconds)} after the round' : 'No rest →');
 
         // What the logger renders, read off the widgets.

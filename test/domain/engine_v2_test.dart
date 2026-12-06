@@ -1,5 +1,7 @@
 // Engine v2: set-1-driven progression, per-set targets, rep bands, the Repeat fix, the recovery rule, e1RM extension and overshoot,
 // per-set weights that are cheap to change, deload, re-anchoring corrections and the unlogged-effort default.
+import 'dart:math' as math;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spotter/core/domain/equipment.dart';
 import 'package:spotter/core/domain/gym.dart';
@@ -108,12 +110,14 @@ void main() {
   });
 
   group('a target per set', () {
-    test('after an increase set 1 aims for the bottom of the range up to what the e1RM says, later sets show fatigue', () {
+    test('after an increase set 1 aims for what the e1RM says at the new weight (never the nominal number), later sets show fatigue', () {
       final s = run([log([(50, 6, 10), (50, 3, 10)])]);
       expect(s.weight, 55);
       final t = s.perSet;
-      expect(t[0].reps, 4);
-      expect(t[0].repsHi, greaterThanOrEqualTo(4));
+      // 50 × 6 at failure → e1RM 60 → 2.7 reps at 55: aim 2, not "4".
+      expect(t[0].reps, 2);
+      expect(t[0].repsHi, 2);
+      expect(s.why.any((w) => w.startsWith('Target: the e1RM says about 2 reps')), isTrue);
       expect(t[1].reps, lessThan(t[0].reps), reason: 'fatigue takes reps away');
       expect(t[1].note, 'fatigue expected');
     });
@@ -300,51 +304,89 @@ void main() {
     });
   });
 
-  group('big jumps: take it, drop sets fill the volume (logger v3, no rep extensions)', () {
-    // 15–20 on a 5 kg stack: 40 → 45 is +12.5 %. 40 × 20 at failure → e1RM 66.7 → about 14 reps at 45: one under the range.
+  group('big jumps: hold + one drop set until the jump is earned', () {
+    // 15–20 on a 5 kg stack: 40 → 45 is +12.5 %. 45 × 15 needs an e1RM of 67.5 → 20.6 → 21 reps at 40.
     final grid = WeightGrid([30, 35, 40, 45, 50]);
     const range = RepRange(15, 20);
+    ExerciseSessionLog withDrop(double w, int r, double dw, int dr, {int day = 1}) => ExerciseSessionLog(
+          sessionId: day,
+          date: DateTime(2026, 10, day),
+          sets: [LoggedSet(weight: w, reps: r, rpe: 10), LoggedSet(weight: dw, reps: dr, rpe: 10, isDrop: true)],
+        );
 
-    test('the jump is taken at once, with a drop back to the old weight after set 1', () {
-      final s = run([log([(40, 20, 10)])], range: range, efforts: const [0], grid: grid);
-      expect(s.kind, SuggestionKind.increase);
-      expect(s.weight, 45);
-      expect(s.reps, lessThanOrEqualTo(range.max), reason: 'never an extension at today\'s weight');
-      final d = s.perSet.first.drop!;
-      expect(d.weight, 40, reason: 'back to the weight before the jump');
-      // Short by 1 (14 vs 15) plus a couple → 3; the e1RM allows 5 after 14 at 45.
-      expect(d.reps, 3);
-      expect(s.why.any((w) => w.startsWith('Big jump → take it, drop set to fill the volume')), isTrue);
-      expect(s.why.any((w) => w.contains('down to 13 is expected today and is not Failed')), isTrue);
+    test('readiness math: required reps from Epley, effective = set 1 + 0.3 × the drop (70–85 %, to failure)', () {
+      expect(SuggestionEngine.requiredReps(current: 35, next: 40, targetMin: 18), 25, reason: '40 × 18 → 64 → 24.9 → 25 at 35');
+      expect(SuggestionEngine.requiredReps(current: 40, next: 45, targetMin: 15), 21);
+      expect(SuggestionEngine.creditDrop(withDrop(35, 22, 27.5, 10), 35)?.reps, 10, reason: '27.5 is 79 %');
+      expect(SuggestionEngine.creditDrop(withDrop(35, 22, 30, 10), 35), isNull, reason: '30 is 86 %: too light a cut to count');
+      expect(SuggestionEngine.creditDrop(withDrop(35, 22, 20, 10), 35), isNull, reason: '57 %: too far');
+      final easy = ExerciseSessionLog(sessionId: 1, date: DateTime(2026, 10, 1), sets: const [
+        LoggedSet(weight: 35, reps: 22, rpe: 10),
+        LoggedSet(weight: 27.5, reps: 10, rpe: 8, isDrop: true),
+      ]);
+      expect(SuggestionEngine.creditDrop(easy, 35), isNull, reason: 'not to failure');
     });
 
-    test('first session at the new weight: down to 2 under the range is expected, not Failed, and the drops continue', () {
+    test('top of the range but not ready: hold, beat set 1, one drop after the LAST working set, the "Ready for" line', () {
+      final s = run([log([(40, 20, 10), (40, 18, 10)])], range: range, efforts: const [0, 0], grid: grid);
+      expect(s.kind, SuggestionKind.addReps);
+      expect(s.perSet.map((t) => t.weight), [40, 40]);
+      expect(s.reps, 21, reason: 'beat 20; above the range is allowed up to the cap (26)');
+      expect(s.perSet.first.drop, isNull, reason: 'not after every set');
+      final d = s.perSet.last.drop!;
+      expect(d.weight, 30, reason: '−25 %: 35 (−12.5 %) is outside the 70–85 % credit window');
+      expect(d.reps, dropAim(weight: 40, reps: s.perSet.last.reps, dropWeight: 30), reason: 'first time: aim from the e1RM');
+      expect(s.jumpReady!.line, 'Ready for 45 kg: 20 / 21 effective reps');
+      expect(s.why.any((w) => w.startsWith('Ready: Ready for 45 kg')), isTrue);
+      expect(s.why.any((w) => w.startsWith('Drop set: after set 2')), isTrue);
+    });
+
+    test('the drop aims to match last time\'s drop at the same weight', () {
+      // 19 + 0.3 × 6 = 20.8 < 21: hold; the drop at 30 again aims for last time's 6+.
+      final hold = run([withDrop(40, 19, 30, 6)], range: range, efforts: const [0], grid: grid);
+      expect(hold.kind, SuggestionKind.addReps);
+      expect(hold.jumpReady!.effective, closeTo(20.8, 1e-9));
+      expect(hold.jumpReady!.line, 'Ready for 45 kg: 20.8 / 21 effective reps');
+      expect(hold.perSet.single.drop!.weight, 30);
+      expect(hold.perSet.single.drop!.reps, 6);
+      // 20 + 0.3 × 6 = 21.8 ≥ 21: move up.
+      expect(run([withDrop(40, 20, 30, 6)], range: range, efforts: const [0], grid: grid).kind, SuggestionKind.increase);
+    });
+
+    test('ready: the next session moves up, set 1 aims for the e1RM estimate there (under the range is expected, not Failed)', () {
+      final s = run([withDrop(40, 20, 30, 4)], range: range, efforts: const [0], grid: grid);
+      expect(s.kind, SuggestionKind.increase);
+      expect(s.weight, 45);
+      // 40 × 20 → e1RM 66.7 → 14.4 at 45.
+      expect(s.reps, 14);
+      expect(s.perSet.every((t) => t.drop == null), isTrue, reason: 'no drops after the jump');
+      expect(s.jumpReady, isNull);
+      expect(s.why.any((w) => w.contains('down to 13 is expected on this first session')), isTrue);
+    });
+
+    test('first session at the new weight: down to 2 under the range is expected, not Failed; 3 under is Failed', () {
       for (final got in [14, 13]) {
-        final s = run([log([(40, 20, 10)], day: 1), log([(45, got, 10)], day: 2)], range: range, efforts: const [0], grid: grid);
+        final s = run([withDrop(40, 20, 30, 6, day: 1), log([(45, got, 10)], day: 2)], range: range, efforts: const [0], grid: grid);
         expect(s.weight, 45);
         expect(s.reps, got + 1, reason: 'beat last time, not "try again for 15"');
         expect(s.why.any((w) => w.contains('is expected, not Failed')), isTrue, reason: '$got');
-        expect(s.perSet.first.drop?.weight, 40, reason: 'set 1 still under the range → drop again');
-        expect(s.perSet.first.drop!.reps, 15 - got + 2);
+        expect(s.perSet.every((t) => t.drop == null), isTrue);
       }
-      // Three under is beyond the allowance: Failed as usual.
-      final failed = run([log([(40, 20, 10)], day: 1), log([(45, 12, 10)], day: 2)], range: range, efforts: const [0], grid: grid);
+      final failed = run([withDrop(40, 20, 30, 6, day: 1), log([(45, 12, 10)], day: 2)], range: range, efforts: const [0], grid: grid);
       expect(failed.why.any((w) => w.contains('fell below')), isTrue);
     });
 
-    test('the drops stop once set 1 is back inside the range', () {
-      final s = run([log([(40, 20, 10)], day: 1), log([(45, 14, 10)], day: 2), log([(45, 15, 10)], day: 3)], range: range, efforts: const [0], grid: grid);
-      expect(s.perSet.every((t) => t.drop == null), isTrue);
-      expect(s.why.any((w) => w.startsWith('Drop sets')), isFalse);
-    });
-
-    test('hard cap: set 1 would land more than 2 under the range → the jump with a clear note, or add-ons', () {
-      // 8–10 on 5 kg steps 20 → 25 (+25 %): about 2 reps at 25.
-      final s = run([log([(20, 10, 10)])], range: const RepRange(8, 10), efforts: const [0], grid: WeightGrid([15, 20, 25, 30]));
-      expect(s.weight, 25);
-      expect(s.stepAdvice, contains('more than 2 under'));
+    test('cap: when even the cap plus a drop cannot earn it, say so and suggest add-ons; at the cap the jump is taken anyway', () {
+      // 8–10 on 15 / 20 / 30: 20 → 30 is +50 %. 30 × 8 needs 27 reps at 20; the cap is 16 (+ a drop's credit ≈ 3).
+      final g = WeightGrid([10, 15, 20, 30]);
+      final s = run([log([(20, 10, 10)])], range: const RepRange(8, 10), efforts: const [0], grid: g);
+      expect(s.weight, 20);
+      expect(s.jumpReady!.unreachable, isTrue);
+      expect(s.stepAdvice, contains('more than the cap of 16'));
       expect(s.stepAdvice, contains('add-on'));
-      expect(s.perSet.first.drop?.weight, 20);
+      final atCap = run([log([(20, 16, 10)])], range: const RepRange(8, 10), efforts: const [0], grid: g);
+      expect(atCap.weight, 30);
+      expect(atCap.stepAdvice, contains('add-on'));
     });
 
     test('add-ons make the step smaller, so there is no big jump and no drop', () {
@@ -355,25 +397,59 @@ void main() {
       expect(s.perSet.every((t) => t.drop == null), isTrue);
     });
 
-    test('safety: no drop where failure is forbidden; a rest-and-repeat note instead', () {
+    test('safety: no drop where failure is forbidden; a rest-and-repeat note instead (the hold stays)', () {
       final s = run([log([(40, 20, 10)])], range: range, efforts: const [0], grid: grid, failureAllowed: false);
-      expect(s.weight, 45);
+      expect(s.weight, 40);
       expect(s.perSet.every((t) => t.drop == null), isTrue);
       expect(s.dropNote, restAndRepeatNote);
     });
 
-    // Regression (Chest Press ×20, 35 × 22 → "35 × 28"): the old extension aimed at the slot's nominal 20 at the next weight and was
-    // capped from the band top (22 + 6 = 28), so a ×20 slot asked for 28 reps. Now a ×20 slot never asks for more than its band top.
+    // Chest Press ×20 (band 18–22). Logger v3 asked for 40 × 20 after 35 × 22, but 35 × 22 at failure supports only 15.5 reps at 40.
+    // Now: hold 35 with a drop; 22 + 0.3 × 10 = 25 ≥ 25 needed → 40, aiming for the e1RM's 15.
     for (final (name, g) in [('plate pairs', pairGrid), ('stack', stackGrid)]) {
-      test('×20 slot after 35 × 22 asks for 40 × 20, not 35 × 28 ($name)', () {
-        final s = run([log([(35, 22, null)], slotRir: 0)], range: const RepRange(20, 20), efforts: const [0], grid: g);
-        expect(s.kind, SuggestionKind.increase);
-        expect(s.weight, 40);
-        expect(s.reps, 20);
-        expect(s.perSet.every((t) => t.reps <= 22), isTrue);
-        expect(s.perSet.first.drop?.weight, 35);
+      test('×20 slot: 35 × 22 → hold 35 + drop; 22 + 0.3 × 10 ≥ 25 → 40 × 15 ($name)', () {
+        final hold = run([log([(35, 22, null)], slotRir: 0)], range: const RepRange(20, 20), efforts: const [0], grid: g);
+        expect(hold.kind, SuggestionKind.addReps);
+        expect(hold.weight, 35);
+        expect(hold.reps, 23);
+        expect(hold.perSet.single.drop, isNotNull);
+        expect(hold.perSet.single.drop!.weight, inInclusiveRange(35 * 0.70, 35 * 0.85));
+        expect(hold.jumpReady!.line, 'Ready for 40 kg: 22 / 25 effective reps');
+        final ready = run([withDrop(35, 22, 27.5, 10)], range: const RepRange(20, 20), efforts: const [0], grid: g);
+        expect(ready.kind, SuggestionKind.increase);
+        expect(ready.weight, 40);
+        expect(ready.reps, 15, reason: 'the e1RM estimate at 40, not the nominal 20');
       });
     }
+
+    test('realistic targets (property): a new weight never asks for more reps than the base session\'s e1RM supports there', () {
+      final grids = [stackGrid, pairGrid, grid, WeightGrid([for (var w = 2.5; w <= 60; w += 2.5) w]), WeightGrid([10, 15, 20, 30])];
+      final ranges = [const RepRange(4, 6), const RepRange(6, 8), const RepRange(8, 12), const RepRange(15, 20), const RepRange(20, 20), const RepRange(10, 10)];
+      var checked = 0;
+      for (final g in grids) {
+        for (final r in ranges) {
+          for (final w in g.values.where((w) => w >= 10 && w <= 60)) {
+            for (final reps in [r.min, r.max, r.max + 2, r.max + 6]) {
+              for (final drop in [0, 8]) {
+                final h = [
+                  ExerciseSessionLog(sessionId: 1, date: DateTime(2026, 10, 1), sets: [
+                    LoggedSet(weight: w, reps: reps, rpe: 10),
+                    if (drop > 0) LoggedSet(weight: w * 0.8, reps: drop, rpe: 10, isDrop: true),
+                  ]),
+                ];
+                final s = run(h, range: r, efforts: const [0], grid: g);
+                if (s.weight <= w + 0.01) continue;
+                checked++;
+                final e1rm = LoggedSet(weight: w, reps: reps, rpe: 10).e1rm();
+                expect(s.reps, lessThanOrEqualTo(SuggestionEngine.repsAt(e1rm, s.weight, 0)), reason: '$w × $reps ($r) → ${s.weight} × ${s.reps}');
+                expect(s.perSet.first.repsHi, lessThanOrEqualTo(math.max(SuggestionEngine.repsAt(e1rm, s.weight, 0), s.reps)));
+              }
+            }
+          }
+        }
+      }
+      expect(checked, greaterThan(100));
+    });
   });
 
   group('overshoot fast-track', () {

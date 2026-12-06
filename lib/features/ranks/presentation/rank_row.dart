@@ -147,7 +147,12 @@ class _RankRowState extends ConsumerState<RankRow> with SingleTickerProviderStat
           final muted = AppType.bodyS.copyWith(fontSize: 12, color: AppColors.textTertiary);
           final id = widget.exerciseId;
           final label = st.hidden ? 'Off' : (s?.label ?? 'Unranked');
-          return Padding(
+          // The whole strip (badge, bar, target line) opens the rank details: one tap target, no ⓘ of its own (the prescription
+          // line below keeps the card's only ⓘ).
+          return InkWell(
+            key: ValueKey('rank-strip-$id'),
+            onTap: () => _openDetail(st, s, r.text, bodyweightMode),
+            child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 4),
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               SizedBox(
@@ -172,16 +177,12 @@ class _RankRowState extends ConsumerState<RankRow> with SingleTickerProviderStat
                   ]);
                 }),
               ),
-              InkWell(
+              SizedBox(
                 key: ValueKey('rank-row-line2-$id'),
-                onTap: () => _openDetail(st, s, r.text, bodyweightMode),
-                child: Row(children: [
-                  Expanded(child: OneLineFit(r.text.line, key: ValueKey('rank-gap-$id'), style: muted, minScale: 0.8)),
-                  const SizedBox(width: 6),
-                  Icon(Icons.info_outline_rounded, key: ValueKey('rank-info-$id'), size: 15, color: AppColors.textTertiary),
-                ]),
+                child: OneLineFit(r.text.line, key: ValueKey('rank-gap-$id'), style: muted, minScale: 0.8),
               ),
             ]),
+          ),
           );
         },
       ),

@@ -481,43 +481,52 @@ class _ExerciseBlockState extends ConsumerState<ExerciseBlock> {
     if (mounted) context.push(Routes.exercise(ex.row.exerciseId));
   }
 
+  /// "Rest 2:00 ✎" and the on/off switch. The label takes all the width the switch leaves (it was a Flexible next to a Spacer, which
+  /// split the row in half and cut "Rest Timer 2:00" to "Rest Timer 2:…"); tap targets are at least 44 pt tall.
   Widget _restRow() {
     final on = ex.row.restEnabled;
+    final text = ctx.supersetRestNote ?? 'Rest ${formatClock(Duration(seconds: ex.row.restSeconds))}';
     return Row(children: [
       const Icon(Icons.timer_outlined, size: 18, color: AppColors.textSecondary),
       const SizedBox(width: 6),
-      Flexible(
-        child: InkWell(
-          key: ValueKey('rest-edit-${ex.row.id}'),
-          onTap: _editRest,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 6),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Flexible(
-                child: Text(
-                  ctx.supersetRestNote ?? 'Rest Timer ${formatClock(Duration(seconds: ex.row.restSeconds))}',
-                  key: ValueKey('rest-text-${ex.row.id}'),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppType.bodyS.copyWith(color: on ? AppColors.textPrimary : AppColors.textTertiary),
+      Expanded(
+        child: Align(
+          alignment: Alignment.centerLeft,
+          child: InkWell(
+            key: ValueKey('rest-edit-${ex.row.id}'),
+            onTap: _editRest,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 44),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                Flexible(
+                  child: Text(
+                    text,
+                    key: ValueKey('rest-text-${ex.row.id}'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppType.bodyS.copyWith(color: on ? AppColors.textPrimary : AppColors.textTertiary, fontFeatures: AppType.tabular),
+                  ),
                 ),
-              ),
-              // A real icon says "editable" (it was a pencil character in the text).
-              if (ctx.supersetRestNote == null || !ctx.supersetRestNote!.startsWith('No rest')) ...[
-                const SizedBox(width: 6),
-                const Icon(Icons.edit_rounded, size: 14, color: AppColors.textTertiary),
-              ],
-            ]),
+                // A real icon says "editable" (it was a pencil character in the text).
+                if (ctx.supersetRestNote == null || !ctx.supersetRestNote!.startsWith('No rest')) ...[
+                  const SizedBox(width: 6),
+                  Icon(Icons.edit_rounded, key: ValueKey('rest-pencil-${ex.row.id}'), size: 14, color: AppColors.textTertiary),
+                  const SizedBox(width: 6),
+                ],
+              ]),
+            ),
           ),
         ),
       ),
-      const Spacer(),
-      Transform.scale(
-        scale: 0.72,
-        child: Switch(
-          key: ValueKey('rest-switch-${ex.row.id}'),
-          value: on,
-          onChanged: (v) => ref.read(sessionRepositoryProvider).setRest(ex.row.id, enabled: v),
+      SizedBox(
+        height: 44,
+        child: Transform.scale(
+          scale: 0.72,
+          child: Switch(
+            key: ValueKey('rest-switch-${ex.row.id}'),
+            value: on,
+            onChanged: (v) => ref.read(sessionRepositoryProvider).setRest(ex.row.id, enabled: v),
+          ),
         ),
       ),
     ]);
@@ -585,18 +594,39 @@ class _ExerciseBlockState extends ConsumerState<ExerciseBlock> {
     final line = calibration
         ? 'Calibration: ramp up each set, stop 2 reps short'
         : [...parts, if (effort.isNotEmpty) effort, if (techName != null) 'last set: $techName'].join(' · ');
+    // Holding before a big jump: the progress toward it, inside the prescription area (its ⓘ explains it in the why).
+    final ready = sug?.readyLine;
     return InkWell(
       key: ValueKey('prescription-${ex.row.id}'),
       onTap: () => setState(() => _infoOpen = !_infoOpen),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4),
-        child: Row(children: [
-          Expanded(child: Text(line, style: AppType.bodyS.copyWith(color: calibration ? AppColors.accent : AppColors.textSecondary))),
-          AnimatedSwitcher(
-            duration: motion(context, Motion.fast),
-            child: Icon(_infoOpen ? Icons.info_rounded : Icons.info_outline_rounded, key: ValueKey(_infoOpen), size: 18, color: _infoOpen ? AppColors.primary : AppColors.textTertiary),
-          ),
-        ]),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 44),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Row(children: [
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                Text(line, style: AppType.bodyS.copyWith(color: calibration ? AppColors.accent : AppColors.textSecondary)),
+                if (ready != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Text(ready,
+                        key: ValueKey('jump-ready-${ex.row.id}'),
+                        style: AppType.bodyS.copyWith(fontSize: 12, color: context.tokens.mint, fontFeatures: AppType.tabular)),
+                  ),
+              ]),
+            ),
+            // The one ⓘ of the card: program notes and the coach's why. 44 × 44 tap area through the whole line.
+            SizedBox(
+              width: 32,
+              child: AnimatedSwitcher(
+                duration: motion(context, Motion.fast),
+                child: Icon(_infoOpen ? Icons.info_rounded : Icons.info_outline_rounded,
+                    key: ValueKey('prescription-info-${ex.row.id}-$_infoOpen'), size: 18, color: _infoOpen ? AppColors.primary : AppColors.textTertiary),
+              ),
+            ),
+          ]),
+        ),
       ),
     );
   }
@@ -623,7 +653,7 @@ class _ExerciseBlockState extends ConsumerState<ExerciseBlock> {
         for (final l in lines)
           Padding(
             padding: const EdgeInsets.only(top: 3),
-            child: switch (RegExp(r'^(Base|Rule|Band|Sets|Equipment|Overshoot|Option|Readiness|Recovery|Nutrition|Weight|Form reset\?)(?::\s?|\s)').firstMatch(l)) {
+            child: switch (RegExp(r'^(Base|Rule|Band|Sets|Equipment|Overshoot|Option|Ready|Target|Drop set|Readiness|Recovery|Nutrition|Weight|Form reset\?)(?::\s?|\s)').firstMatch(l)) {
               final m? => Text.rich(TextSpan(children: [
                   TextSpan(text: '${m.group(1)}  ', style: style.copyWith(fontWeight: FontWeight.w800, color: AppColors.accent)),
                   TextSpan(text: l.substring(m.end)),

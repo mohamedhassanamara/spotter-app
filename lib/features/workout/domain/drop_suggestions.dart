@@ -95,3 +95,24 @@ const double missedDropEasySlack = 0.07;
   final pick = cands.firstWhere((w) => easy(w) && off(w) <= missedDropEasySlack + 1e-9, orElse: () => cands.first);
   return (weight: pick, aim: dropAim(weight: weight + bodyweight, reps: reps, dropWeight: pick + bodyweight));
 }
+
+/// The hold-phase drop (big jump, see SuggestionEngine): about 20 % lighter than [weight], always inside the 70–85 % window that earns
+/// readiness credit (effective loads, so bodyweight counts), on an easy change from what is loaded ([loaded], else the simplest
+/// loadout): only removing plates, or a pin / dumbbell change. Nearest 20 % among the easy ones; else nearest 20 %. Null when no
+/// weight exists in the window.
+double? holdDropWeight({required double weight, required WeightGrid grid, LoadModel? model, Loadout? loaded, double bodyweight = 0}) {
+  final top = weight + bodyweight;
+  if (top <= 0) return null;
+  const pct = 0.20, lo = 0.70, hi = 0.85;
+  final spec = model?.plate;
+  final fits = loaded != null && spec != null && (loaded.weight * (spec.twoSided ? 2 : 1) - spec.platesWeight(weight)).abs() < 0.01;
+  final current = fits ? loaded : model?.move(null, weight)?.to;
+  double ratio(double w) => (w + bodyweight) / top;
+  final cands = [
+    for (final w in grid.values)
+      if (w > 0 && w < weight - 0.01 && ratio(w) >= lo - 1e-9 && ratio(w) <= hi + 1e-9) w,
+  ]..sort((a, b) => ((1 - ratio(a)) - pct).abs().compareTo(((1 - ratio(b)) - pct).abs()));
+  if (cands.isEmpty) return null;
+  bool easy(double w) => model == null || model.easy(current, w);
+  return cands.firstWhere(easy, orElse: () => cands.first);
+}

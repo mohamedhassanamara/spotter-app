@@ -8,6 +8,7 @@ import '../../../core/domain/history.dart';
 import '../../../core/domain/muscles.dart';
 import '../../../core/domain/training.dart';
 import '../../library/domain/exercise_info.dart';
+import '../domain/set_kinds.dart';
 
 LoggedSet loggedSetFromRow(WorkoutSet s, {int? repMin, int? repMax, int? rir}) => LoggedSet(
       weight: s.weight,
@@ -104,19 +105,30 @@ class HistoryRepository {
                 suggestedWeight: e.suggestedWeight,
                 suggestedReps: e.suggestedReps,
                 notes: e.notes,
-                sets: [
-                  for (final w in setsByEx[e.id] ?? const <WorkoutSet>[])
-                    HistSet(
-                      id: w.id,
-                      set: loggedSetFromRow(w, repMin: e.repMin, repMax: e.repMax, rir: e.targetRir),
-                      completedAt: w.completedAt,
-                      overrideReason: w.overrideReason,
-                      targetRange: w.targetRepMin == null || w.targetRepMax == null ? null : RepRange(w.targetRepMin!, w.targetRepMax!),
-                    ),
-                ],
+                sets: _histSets(e, setsByEx[e.id] ?? const <WorkoutSet>[]),
               ),
           ],
         ),
+    ];
+  }
+
+  /// The sets of [e] in order. A follow-up (drop, myo, hold) carries no range of its own: it belongs to the slot of the working set
+  /// above it, so the drop after a 1×20 back-off set is read with that slot (the big-jump readiness credit needs it).
+  static List<HistSet> _histSets(SessionExercise e, List<WorkoutSet> rows) {
+    RepRange? above;
+    return [
+      for (final w in rows)
+        () {
+          final own = w.targetRepMin == null || w.targetRepMax == null ? null : RepRange(w.targetRepMin!, w.targetRepMax!);
+          if (!w.isFollowUp) above = own;
+          return HistSet(
+            id: w.id,
+            set: loggedSetFromRow(w, repMin: e.repMin, repMax: e.repMax, rir: e.targetRir),
+            completedAt: w.completedAt,
+            overrideReason: w.overrideReason,
+            targetRange: own ?? (w.isFollowUp ? above : null),
+          );
+        }(),
     ];
   }
 

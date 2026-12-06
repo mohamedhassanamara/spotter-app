@@ -1,8 +1,11 @@
 // Logger v3 widgets: the range inside the REPS cell, the plate chip on the active set only, the plate sheet, the suggested drop row,
-// and no overflow at 375 / 430 pt and text ×1.0 / ×1.3.
-import 'package:drift/drift.dart' show OrderingTerm, driftRuntimeOptions;
+// no overflow at 375 / 430 pt and text ×1.0 / ×1.3, the rest row in full, one ⓘ, the rank strip as one tap target, the "Ready for" line.
+import 'dart:convert';
+
+import 'package:drift/drift.dart' show OrderingTerm, Value, driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spotter/app_providers.dart';
@@ -15,6 +18,7 @@ import 'package:spotter/core/theme/app_theme.dart';
 import 'package:spotter/features/coach/data/coach_context.dart';
 import 'package:spotter/features/coach/domain/suggestion_engine.dart' show formatKg;
 import 'package:spotter/features/library/data/exercise_repository.dart';
+import 'package:spotter/features/readiness/data/readiness_repository.dart';
 import 'package:spotter/features/workout/data/session_repository.dart';
 import 'package:spotter/features/workout/domain/drop_suggestions.dart';
 import 'package:spotter/features/workout/domain/set_kinds.dart';
@@ -157,15 +161,64 @@ void main() {
 
   for (final width in [375.0, 430.0]) {
     for (final scale in [1.0, 1.3]) {
-      testWidgets('no overflow at $width pt, text ×$scale', (tester) async {
+      testWidgets('no overflow at $width pt, text ×$scale; "Rest 1:30" in full with the pencil and the switch', (tester) async {
         final db = await open(tester, width: width, scale: scale);
         expect(tester.takeException(), isNull);
         final sets = await rows(tester, db);
         expect(keysStarting('plate-chip-'), hasLength(1));
         final w1 = sets.firstWhere((s) => s.isWorkingSet);
         expect(find.byKey(ValueKey('reps-hint-${w1.id}')), findsOneWidget);
+        // The rest label is never cut: its text fits the box it is laid out in.
+        final id = keysStarting('rest-text-').single;
+        final text = tester.widget<Text>(find.byKey(ValueKey(id)));
+        expect(text.data, 'Rest 1:30');
+        final para = tester.renderObject<RenderParagraph>(find.descendant(of: find.byKey(ValueKey(id)), matching: find.byType(RichText)));
+        expect(para.didExceedMaxLines, isFalse, reason: 'truncated at $width pt ×$scale');
+        expect(keysStarting('rest-pencil-'), hasLength(1));
+        expect(keysStarting('rest-switch-'), hasLength(1));
+        expect(tester.getSize(find.byKey(ValueKey(id.replaceFirst('rest-text-', 'rest-edit-')))).height, greaterThanOrEqualTo(44));
         await close(tester, db);
       });
     }
   }
+
+  testWidgets('one ⓘ per card (the prescription line); tapping anywhere on the rank strip opens the rank details', (tester) async {
+    final db = await open(tester);
+    // With a bodyweight, so the strip opens the rank details (without one it asks for it, from the same tap target).
+    await tester.runAsync(() => BodyWeightRepository(db).addManual(80, at: now));
+    await settle(tester);
+    expect(find.byIcon(Icons.info_outline_rounded), findsOneWidget, reason: 'the rank line has no ⓘ of its own');
+    expect(keysStarting('rank-info-'), isEmpty);
+    final strip = find.byKey(ValueKey(keysStarting('rank-strip-').firstWhere((k) => !k.startsWith('rank-strip-badge') && !k.startsWith('rank-strip-label') && !k.startsWith('rank-strip-lp'))));
+    final pres = find.byKey(ValueKey(keysStarting('prescription-').firstWhere((k) => !k.startsWith('prescription-info'))));
+    // Tap targets: at least 44 pt tall, and they don't overlap.
+    expect(tester.getSize(strip).height, greaterThanOrEqualTo(44));
+    expect(tester.getSize(pres).height, greaterThanOrEqualTo(44));
+    expect(tester.getRect(strip).overlaps(tester.getRect(pres)), isFalse);
+    for (final part in ['rank-strip-badge-', 'rank-strip-lp-', 'rank-row-line2-']) {
+      await tester.tap(find.byKey(ValueKey(keysStarting(part).single)));
+      await settle(tester, 10);
+      expect(find.byKey(const ValueKey('rank-detail-sheet')), findsOneWidget, reason: part);
+      await tester.tapAt(const Offset(10, 10));
+      await settle(tester, 10);
+      expect(find.byKey(const ValueKey('rank-detail-sheet')), findsNothing);
+    }
+    await close(tester, db);
+  });
+
+  testWidgets('holding before a big jump: the "Ready for" line sits in the prescription area', (tester) async {
+    final db = await open(tester);
+    expect(keysStarting('jump-ready-'), isEmpty);
+    await tester.runAsync(() async {
+      final row = await db.select(db.sessionExercises).getSingle();
+      final j = jsonDecode(row.suggestionJson!) as Map<String, dynamic>..['ready'] = 'Ready for 45 kg: 20 / 21 effective reps';
+      await (db.update(db.sessionExercises)..where((t) => t.id.equals(row.id))).write(SessionExercisesCompanion(suggestionJson: Value(jsonEncode(j))));
+    });
+    await settle(tester);
+    final line = find.byKey(ValueKey(keysStarting('jump-ready-').single));
+    expect(tester.widget<Text>(line).data, 'Ready for 45 kg: 20 / 21 effective reps');
+    expect(find.ancestor(of: line, matching: find.byKey(ValueKey(keysStarting('prescription-').firstWhere((k) => !k.startsWith('prescription-info'))))), findsOneWidget);
+    expect(keysStarting('jump-ready-'), hasLength(1), reason: 'one line per slot, not a caption on every row');
+    await close(tester, db);
+  });
 }

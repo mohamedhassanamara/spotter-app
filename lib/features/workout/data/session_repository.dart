@@ -48,6 +48,7 @@ class StoredSuggestion {
     this.recoveryInfo,
     this.repeat,
     this.dropNote,
+    this.readyLine,
   });
 
   final SuggestionKind kind;
@@ -93,6 +94,9 @@ class StoredSuggestion {
   /// A big jump on a lift that is never taken to failure: rest and repeat instead of a drop set.
   final String? dropNote;
 
+  /// Holding before a big jump: "Ready for 40 kg: 22 / 25 effective reps" (one line per slot that holds).
+  final String? readyLine;
+
   /// The target of working set [i] (0-based), or null for stored suggestions without per-set targets.
   SetTarget? target(int i) => i >= 0 && i < setTargets.length ? setTargets[i] : null;
 
@@ -114,6 +118,7 @@ class StoredSuggestion {
         'recovery_info': ?s.recoveryInfo,
         'repeat': ?s.repeat,
         'drop_note': ?s.dropNote,
+        'ready': ?(s.jumpReady?.line ?? s.readyLineOverride),
       });
 
   static StoredSuggestion? fromRow(SessionExercise e) {
@@ -142,6 +147,7 @@ class StoredSuggestion {
       recoveryInfo: j['recovery_info'] as String?,
       repeat: j['repeat'] as String?,
       dropNote: j['drop_note'] as String?,
+      readyLine: j['ready'] as String?,
     );
   }
 }
@@ -454,6 +460,11 @@ class SessionRepository {
       final s = suggestions[i];
       headline.write(' · then ${formatKg(s.weight)} kg × ${groups[i].first.repRange}');
       why.add('${groups[i].first.repRange} set(s): ${s.headline}');
+      // The slot's own rule, big-jump readiness and drop set, so the why sheet explains every slot (e.g. the ×20 hold).
+      for (final w in s.why) {
+        final m = RegExp(r'^(Rule|Ready|Drop set|Target): ').firstMatch(w);
+        if (m != null) why.add('${m.group(1)}: [${groups[i].first.repRange} sets] ${w.substring(m.end)}');
+      }
     }
     final combined = Suggestion(
       kind: main.kind,
@@ -482,6 +493,10 @@ class SessionRepository {
       recoveryInfo: main.recoveryInfo,
       techniqueDay: main.techniqueDay,
       dropNote: [for (final x in suggestions) ?x.dropNote].firstOrNull,
+      readyLineOverride: [
+        for (var i = 0; i < groups.length; i++)
+          if (suggestions[i].jumpReady != null) '${groups.length > 1 ? '${groups[i].length}×${groups[i].first.repRange} · ' : ''}${suggestions[i].jumpReady!.line}',
+      ].join('\n').ifEmpty(),
     );
     final exId = await _db.into(_db.sessionExercises).insert(SessionExercisesCompanion.insert(
           sessionId: sessionId,

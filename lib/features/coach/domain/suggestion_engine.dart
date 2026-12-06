@@ -205,6 +205,30 @@ class SetTarget {
       );
 }
 
+/// Holding at a weight because the next one is a big jump: what earning it takes. [effective] = set 1's reps last time + the credit for
+/// the drop set after it ([SuggestionEngine.dropCredit] × its reps); [required] = the reps at the current weight whose e1RM supports
+/// the bottom of the range at [next].
+class JumpReadiness {
+  const JumpReadiness({required this.next, required this.effective, required this.required, this.unreachable = false});
+  final double next;
+  final double effective;
+  final int required;
+
+  /// Even the rep cap plus a drop set's credit can't reach [required]: add-ons or a smaller step.
+  final bool unreachable;
+
+  bool get ready => effective >= required - 1e-9;
+
+  /// "Ready for 40 kg: 22 / 25 effective reps".
+  String get line => 'Ready for ${formatKg(next)} kg: ${formatReps(effective)} / $required effective reps';
+}
+
+/// Effective reps as shown: whole numbers plain, otherwise one decimal (22.9).
+String formatReps(double r) {
+  final t = (r * 10).floorToDouble() / 10;
+  return t == t.roundToDouble() ? t.toStringAsFixed(0) : t.toStringAsFixed(1);
+}
+
 class Suggestion {
   const Suggestion({
     required this.kind,
@@ -230,6 +254,8 @@ class Suggestion {
     this.repeat,
     this.recoveryInfo,
     this.dropNote,
+    this.jumpReady,
+    this.readyLineOverride,
   });
 
   final SuggestionKind kind;
@@ -293,6 +319,12 @@ class Suggestion {
   /// A drop set would be suggested, but this lift is never taken to failure: rest and repeat instead.
   final String? dropNote;
 
+  /// Holding before a big jump: progress toward earning it ("Ready for 40 kg: 22 / 25 effective reps"); null otherwise.
+  final JumpReadiness? jumpReady;
+
+  /// A suggestion combined from several slots: their [jumpReady] lines, each named by its slot.
+  final String? readyLineOverride;
+
   /// The targets of the sets, from [setTargets] or, for a stored suggestion without them, set 1's weight and reps repeated.
   List<SetTarget> get perSet => setTargets.isNotEmpty
       ? setTargets
@@ -326,16 +358,50 @@ class SuggestionEngine {
   static const double freezeReduction = 0.05;
   static const double calibrationStopRpe = 8;
 
-  /// A jump to the next available weight bigger than this (relative) is a big jump: it is taken anyway, with a drop set after each
-  /// working set to fill the volume while set 1 is below the range at the new weight.
+  /// A jump to the next available weight bigger than this (relative) is a big jump: the weight is held, with one drop set after the
+  /// slot's last working set, until the jump is earned ([JumpReadiness]).
   static const double bigJump = 0.10;
 
   /// On the first session at a weight reached by a big jump, set 1 may land this many reps under the bottom of the range (or band)
-  /// without counting as Failed. A jump expected to land further under is still offered, with a plain note.
+  /// without counting as Failed.
   static const int bigJumpBelow = 2;
 
-  /// When no heavier weight exists, reps keep going up to the top of the range + this.
+  /// Reps above the top of the range (or band) are allowed up to the top + this: while holding before a big jump, and when no heavier
+  /// weight exists.
   static const int extendCap = 6;
+
+  /// Big-jump readiness (a heuristic, not a law): each rep of the drop set after the top set counts this much toward the reps needed
+  /// at the current weight. The drop only counts at [dropCreditMin]–[dropCreditMax] of the top set's load, taken to failure.
+  static const double dropCredit = 0.3;
+  static const double dropCreditMin = 0.70;
+  static const double dropCreditMax = 0.85;
+
+  /// The hold-phase drop set: about this much lighter than the last working set (snapped to an easy change, inside the credit window).
+  static const double holdDropPct = 0.20;
+
+  /// Reps needed at [current] (effective load) for an e1RM (Epley) that supports [targetMin] reps at [next] at [rir] in reserve.
+  /// 35 → 40 kg for 18: 40 × (1 + 18/30) = 64 → 30 × (64 / 35 − 1) = 24.9 → 25.
+  static int requiredReps({required double current, required double next, required int targetMin, int rir = 0}) {
+    if (current <= 0) return 1 << 20;
+    final need = next * (1 + (targetMin + rir) / 30);
+    return math.max(1, (((need / current) - 1) * 30 - rir - 1e-6).ceil());
+  }
+
+  /// The drop set of [log] that earns readiness credit: after a working set, at [dropCreditMin]–[dropCreditMax] of [topWeight]
+  /// (effective loads), taken to failure (RPE 9.5+ or logged without effort). The one with the most reps.
+  static LoggedSet? creditDrop(ExerciseSessionLog log, double topWeight, {double bodyweight = 0}) {
+    LoggedSet? best;
+    final top = topWeight + bodyweight;
+    if (top <= 0) return null;
+    for (final x in log.sets) {
+      if (!x.isDrop || x.isWarmup || !x.completed || x.reps <= 0) continue;
+      final ratio = (x.weight + bodyweight) / top;
+      if (ratio < dropCreditMin - 1e-9 || ratio > dropCreditMax + 1e-9) continue;
+      if (x.rpe != null && x.rpe! < 9.5) continue;
+      if (best == null || x.reps > best.reps) best = x;
+    }
+    return best;
+  }
 
   /// Sessions in a row below the range, at the same weight, before a lighter weight is offered (never applied); two in a detected deficit.
   static const int lighterOptionAfter = 3;
@@ -410,18 +476,18 @@ class SuggestionEngine {
     final energy = input.energy;
     if (single) why.add('Band: $slot is judged as ${range.min}–${range.max} (±${(singleBand * 100).round()} %).');
 
-    SuggestionKind kind;
+    late SuggestionKind kind;
     double lastTop;
     double? resetHint;
     double? lighter;
     var reanchored = false;
     var fastTrack = false;
     String? stepAdvice;
-    // Big jump: the weight before it, for the drop sets; and set 1's expected reps at the new weight (an increase this session).
-    double? dropFrom;
-    int? jumpEst;
-    // Sessions after the jump, still under the range: what each set did last time at the new weight (what the drop makes up for).
-    List<int>? repsAtJump;
+    // Holding before a big jump: progress toward it, and last time's credited drop (its reps are the next drop's aim).
+    JumpReadiness? jumpReady;
+    LoggedSet? lastDrop;
+    // The plates on the machine after the last working set (plate-loaded equipment), for an easy drop.
+    Loadout? lastLoad;
 
     // Per-set plan before readiness: weights and (low, high) rep targets.
     late List<double> weights;
@@ -484,19 +550,20 @@ class SuggestionEngine {
         // Effort is judged against the prescription: going to failure is never a failed set, only missing the bottom of the range is.
         // The top only counts at the prescribed effort; a set logged without effort counts at the prescribed effort.
         final maxRpe0 = 10.0 - efforts[0];
-        // The weight before the last change of set 1's weight, when that change was a big jump up.
+        // The weight before the last change of set 1's weight, when that change was up. Set 1's target at a new weight is the e1RM
+        // estimate there, which can sit under the range, so the first session after any increase gets the allowance below.
         double? jumpedFrom;
         var firstAtJump = false;
         for (var i = logs.length - 2; i >= 0; i--) {
           final w0 = logs[i].workingSets.first.weight;
           if ((w0 - lastTop).abs() < 0.01) continue;
-          if (w0 < lastTop && (lastTop - w0) / math.max(1.0, w0 + bw) > bigJump) {
+          if (w0 < lastTop) {
             jumpedFrom = w0;
             firstAtJump = i == logs.length - 2;
           }
           break;
         }
-        // First session after a big jump: down to [bigJumpBelow] reps under the range is expected, not a failure.
+        // First session after an increase: down to [bigJumpBelow] reps under the range is expected, not a failure.
         final expectedShort = jumpedFrom != null && firstAtJump && s1.reps < range.min && s1.reps >= range.min - bigJumpBelow;
         final set1Failed = s1.reps < range.min && !expectedShort;
         final set1Top = s1.reps >= range.max && s1.effectiveRpe <= maxRpe0 + 1e-9;
@@ -512,10 +579,6 @@ class SuggestionEngine {
         final rir0 = efforts[0];
         final e1rm1 = s1.e1rm(bodyweight: bw);
 
-        if (jumpedFrom != null && s1.reps < range.min) {
-          dropFrom = jumpedFrom;
-          repsAtJump = [for (final w in working) w.reps];
-        }
         if (set1Failed) {
           // Only set 1 missing the bottom is a failed session. Missing reps never lowers the weight by itself: hold it and try again.
           kind = SuggestionKind.addReps;
@@ -572,30 +635,56 @@ class SuggestionEngine {
               }
             }
             final bigJumpTest = !fastTrack && jump != null && jump > bigJump && lastTop + bw > 0;
-            // Big jump: take it anyway. Set 1's reps at the new weight, from today's e1RM (the band's bottom is what counts as made).
-            final est = bigJumpTest ? repsAt(e1rm1, next + bw, rir0) : null;
-            kind = SuggestionKind.increase;
-            weights = List.filled(n, target);
-            why.add('Rule: set 1 hit the top of $range at the prescribed effort '
-                '(${rir0 == 0 ? 'failure' : 'RPE ≤ ${formatRpe(maxRpe0)}'})'
-                '${working.length > 1 ? ' and the later sets stayed within $laterSetSlack rep of the bottom' : ''} '
-                '→ ${fastTrack ? 'overshoot weight' : 'next available weight'} ${_loadText(target)}.');
-            if (est != null) {
-              why.add('Big jump → take it, drop set to fill the volume: ${_loadText(next)} is +${(jump! * 100).round()} %, and the e1RM says about '
-                  '$est rep${est == 1 ? '' : 's'} there${est < range.min ? ' (under $range: down to ${range.min - bigJumpBelow} is expected today and is not Failed)' : ''}.');
-              if (est < range.min) {
-                dropFrom = lastTop;
-                jumpEst = est;
-                notes[0] = 'under the range is expected after the jump';
+            var hold = false;
+            if (bigJumpTest) {
+              // Big jump: hold the weight (with one drop set after the last working set) until set 1's reps, plus the drop's credit,
+              // reach what the bottom of the range at the next weight needs.
+              final (r, credit) = _readiness(last, s1, lastTop, next, range, rir0, bw);
+              final need = r.required;
+              final capReps = range.max + extendCap;
+              final unreachable = r.unreachable;
+              final pct = '+${(jump * 100).round()} %';
+              final how = 'set 1 ${s1.reps}${credit == null ? '' : ' + $dropCredit × ${credit.reps} (drop at ${_loadText(credit.weight)})'} = '
+                  '${formatReps(r.effective)} effective reps; ${_loadText(next)} × ${range.min} needs $need at ${_loadText(lastTop)} (Epley)';
+              if (unreachable) {
+                stepAdvice = '${_loadText(lastTop)} → ${_loadText(next)} is $pct: the bottom of $range there needs $need reps at '
+                    '${_loadText(lastTop)}, more than the cap of $capReps even with a drop set. Add an add-on (a 1.25 or 2.5 kg magnet, '
+                    'fractional plates) or use a smaller step; at $capReps reps the jump is taken anyway.';
               }
-              if (est < range.min - bigJumpBelow) {
-                stepAdvice = 'At ${_loadText(next)} set 1 is likely to land around $est rep${est == 1 ? '' : 's'}, more than $bigJumpBelow under $range: this step is very '
-                    'big. Take it knowing set 1 will be short (the drop sets fill the volume), or add a smaller add-on (a 1.25 or 2.5 kg magnet, '
-                    'fractional plates) for a smaller step.';
-                why.add('Rule: $stepAdvice');
+              if (!r.ready && s1.reps < capReps) {
+                hold = true;
+                jumpReady = r;
+                lastDrop = credit;
+                kind = SuggestionKind.addReps;
+                weights = List.filled(n, lastTop);
+                final t = math.min(capReps, s1.reps + 1);
+                reps = List.filled(n, (t, t));
+                why.add('Rule: set 1 hit the top of $range, but ${_loadText(next)} is a big jump ($pct) → hold ${_loadText(lastTop)}, '
+                    'beat ${s1.reps} reps (up to $capReps), one drop set after the last set, until the jump is earned.');
+                why.add('Ready: ${r.line}: $how. Each drop rep counts $dropCredit (only a drop at '
+                    '${(dropCreditMin * 100).round()}–${(dropCreditMax * 100).round()} % of the top weight, to failure); a heuristic.');
+                if (stepAdvice != null) why.add('Rule: $stepAdvice');
+              } else {
+                why.add('Ready: ${r.ready ? r.line : 'set 1 is at the cap of $capReps reps'}: $how → take the jump.');
+                if (stepAdvice != null) why.add('Rule: $stepAdvice');
               }
             }
-            reps = List.filled(n, (aim, aim));
+            if (!hold) {
+              kind = SuggestionKind.increase;
+              weights = List.filled(n, target);
+              why.add('Rule: set 1 hit the top of $range at the prescribed effort '
+                  '(${rir0 == 0 ? 'failure' : 'RPE ≤ ${formatRpe(maxRpe0)}'})'
+                  '${working.length > 1 ? ' and the later sets stayed within $laterSetSlack rep of the bottom' : ''} '
+                  '→ ${fastTrack ? 'overshoot weight' : 'next available weight'} ${_loadText(target)}.');
+              // Set 1's target at the new weight comes from the e1RM (below), never the slot's nominal number.
+              final est = repsAt(e1rm1, target + bw, rir0);
+              if (est < range.min) {
+                notes[0] = 'under the range is expected after the jump';
+                why.add('Target: the e1RM says about $est rep${est == 1 ? '' : 's'} at ${_loadText(target)}'
+                    ' (under $range: down to ${range.min - bigJumpBelow} is expected on this first session and is not Failed).');
+              }
+              reps = List.filled(n, (aim, aim));
+            }
           }
         } else {
           kind = SuggestionKind.addReps;
@@ -607,11 +696,21 @@ class SuggestionEngine {
                 'fell more than $laterSetSlack rep under the bottom → same weight, bring the later sets up first.');
           } else {
             why.add(expectedShort
-                ? 'Rule: first session after the big jump (${_loadText(jumpedFrom)} → ${_loadText(lastTop)}): ${s1.reps} reps, under $range by no more '
+                ? 'Rule: first session after the increase (${_loadText(jumpedFrom)} → ${_loadText(lastTop)}): ${s1.reps} reps, under $range by no more '
                     'than $bigJumpBelow, is expected, not Failed → same weight, beat ${s1.reps} reps.'
                 : s1.reps >= range.max
                     ? 'Rule: top of $range reached but past the prescribed effort → same weight, own the reps.'
                     : 'Rule: set 1 within $range → same weight, beat last time\'s ${s1.reps} reps.');
+            // Inside the range with a big jump next: still the hold phase (one drop after the last set, the progress line), so a
+            // session that slips under the top keeps working toward the jump. It never moves up from here.
+            final next = grid.next(lastTop);
+            final jump = grid.nextJump(lastTop, bodyweight: bw);
+            if (!expectedShort && s1.reps >= range.min && next != null && jump != null && jump > bigJump && lastTop + bw > 0) {
+              final (r, credit) = _readiness(last, s1, lastTop, next, range, rir0, bw);
+              jumpReady = r;
+              lastDrop = credit;
+              why.add('Ready: ${r.line} (${_loadText(next)} is +${(jump * 100).round()} %, a big jump: one drop set after the last set until it is earned).');
+            }
           }
         }
 
@@ -657,12 +756,15 @@ class SuggestionEngine {
           if (model != null && model.plateBased) {
             final from = chainLoads.isEmpty ? null : chainLoads.last;
             chainLoads.add(model.move(from, wk)?.to ?? from);
+            lastLoad = chainLoads.last;
           }
           // Reps. Set 1 aims to beat its reps; later sets show a realistic band from their own history.
           if (k == 0) {
             if (kind == SuggestionKind.increase) {
+              // A new weight: the e1RM estimate there, clamped to the range (never above what the e1RM supports).
               final est = repsAt(srcE1, wk + bw, rir);
-              reps[0] = (aim, math.max(aim, math.min(range.max, est)));
+              final lo = math.min(aim, est);
+              reps[0] = (lo, math.max(lo, math.min(range.max, est)));
             }
             // otherwise set 1's target was set by the rule above
           } else {
@@ -833,37 +935,27 @@ class SuggestionEngine {
       downNote = '↓ from ${_loadText(lastTop)}: ${decreaseWhy ?? 'see the explanation'}';
     }
 
-    // Big jump: a suggested drop set after each working set while set 1 is below the range at the new weight, back at (or an easy step
-    // under) the weight before the jump, aiming for the reps the set is short of the range plus a couple. Never on a Repeat, deload or ego
-    // freeze, and never on a lift that is not taken to failure (rest and repeat instead).
+    // Holding before a big jump: one suggested drop set after the slot's last working set, about 20 % lighter on an easy change, to
+    // failure, "aim N+" from last time's drop (or the e1RM the first time). Never on a Repeat, deload or ego freeze, and never on a lift
+    // that is not taken to failure (rest and repeat instead).
     final drops = List<DropTarget?>.filled(n, null);
     String? dropNote;
-    final from = dropFrom;
-    if (from != null && repeat == null && !techniqueDay && kind != SuggestionKind.egoFreeze) {
+    if (jumpReady != null && repeat == null && !techniqueDay && kind != SuggestionKind.egoFreeze) {
       if (!input.failureAllowed) {
         dropNote = restAndRepeatNote;
-        why.add('Big jump → no drop set here: $restAndRepeatNote');
+        why.add('Drop set: none here: $restAndRepeatNote');
       } else {
-        final parts = <String>[];
-        for (var k = 0; k < n; k++) {
-          if (weights[k] <= from + 0.01) continue;
-          final last = repsAtJump;
-          // The jump session: every set is expected near the e1RM estimate at the new weight (later sets no better than set 1).
-          final est = jumpEst;
-          final expected = est != null
-              ? math.min(reps[k].$1, est)
-              : (last != null && k < last.length ? math.min(reps[k].$1, last[k]) : reps[k].$1);
-          final missing = range.min - expected;
-          if (missing <= 0) continue;
-          final dw = easyDropWeight(from: weights[k], target: from, ceiling: from, grid: grid, model: input.model);
-          final fit = dropAim(weight: weights[k] + bw, reps: expected, dropWeight: dw + bw);
-          final aimDrop = math.max(2, math.min(missing + 2, fit));
-          drops[k] = DropTarget(weight: dw, reps: aimDrop, why: 'Big jump → take it, drop set to fill the volume');
-          parts.add('set ${k + 1} → ${formatKg(dw)} kg × $aimDrop+');
-        }
-        if (parts.isNotEmpty) {
-          why.add('Drop sets: ${parts.join(', ')} (to failure, no rest; the reps the new weight leaves short of $range plus a couple). '
-              'They stop once set 1 is back inside the range.');
+        final k = n - 1;
+        final top = weights[k];
+        final dw = holdDropWeight(weight: top, grid: grid, model: input.model, loaded: lastLoad, bodyweight: bw);
+        if (dw != null) {
+          final prev = lastDrop;
+          final aimDrop = prev != null && (prev.weight - dw).abs() < 0.01
+              ? prev.reps
+              : dropAim(weight: top + bw, reps: reps[k].$1, dropWeight: dw + bw);
+          drops[k] = DropTarget(weight: dw, reps: aimDrop, why: 'Big jump → hold, one drop set until the jump is earned');
+          why.add('Drop set: after set ${k + 1}, ${_loadText(dw)} × $aimDrop+ (${((1 - (dw + bw) / (top + bw)) * 100).round()} % lighter, '
+              'an easy change; to failure, no rest; ${prev != null && (prev.weight - dw).abs() < 0.01 ? 'match or beat last time' : 'aim from the e1RM'}).');
         }
       }
     }
@@ -904,7 +996,19 @@ class SuggestionEngine {
       repeat: repeat,
       recoveryInfo: recoveryInfo,
       dropNote: dropNote,
+      jumpReady: jumpReady,
     );
+  }
+
+  /// Progress toward the big jump [lastTop] → [next]: set 1's reps in [last] plus the credit of its drop, against the reps needed.
+  static (JumpReadiness, LoggedSet?) _readiness(ExerciseSessionLog last, LoggedSet s1, double lastTop, double next, RepRange range, int rir0, double bw) {
+    final need = requiredReps(current: lastTop + bw, next: next + bw, targetMin: range.min, rir: rir0);
+    final credit = creditDrop(last, lastTop, bodyweight: bw);
+    final effective = s1.reps + (credit == null ? 0.0 : dropCredit * credit.reps);
+    final capReps = range.max + extendCap;
+    final bestDrop = dropAim(weight: lastTop + bw, reps: capReps, dropWeight: (lastTop + bw) * (1 - holdDropPct));
+    final unreachable = need > capReps + dropCredit * bestDrop + 1e-9;
+    return (JumpReadiness(next: next, effective: effective, required: need, unreachable: unreachable), credit);
   }
 
   static int _rirOf(SuggestionInput input, int k) {

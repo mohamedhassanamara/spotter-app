@@ -124,7 +124,8 @@ String ruleTagV2(v2.Suggestion s) {
   if (s.kind == SuggestionKind.plateauDeload) return 'Deload';
   if (rule.contains('fell below')) return 'Failed';
   if (rule.contains(' but set ')) return 'Within range';
-  if (rule.contains('first session after the big jump')) return 'Within range';
+  if (rule.contains('first session after the')) return 'Within range';
+  if (rule.contains('until the jump is earned')) return 'Hold for a big jump';
   if (rule.contains('hit the top')) return 'Increase';
   if (rule.contains('heaviest you have') || rule.contains('max load')) return 'Top (no heavier weight)';
   if (rule.contains('within') || rule.contains('own the reps')) return 'Within range';
@@ -299,14 +300,15 @@ Future<void> writeAfter({
   rows.forEach(out.writeln);
   out
     ..writeln()
-    ..writeln('## 7. Logger v3: big jumps, drop sets, and how often each new rule fired')
+    ..writeln('## 7. Big jumps: hold + one drop set until earned, and how often each rule fired')
     ..writeln()
     ..write(_v3Counts(after.rows))
     ..writeln()
-    ..writeln('Which big-jump rule applies to each routine exercise, from today\'s suggestion: the next step up from set 1\'s weight on the '
-        'default gym, and set 1\'s reps there by the e1RM when the top of the range is reached at the prescribed effort. Within 2 under the '
-        'range → take the jump, drop sets fill the volume (and that first session is not Failed); more than 2 under → the jump with a clear '
-        'note, or add-ons for a smaller step; a step of 10 % or less is an ordinary increase.')
+    ..writeln('The history was logged without the hold-phase drop sets, so the readiness credit (0.3 × drop reps) rarely applies in the replay: '
+        'the sessions on hold are an upper bound for someone who does the drops. Which big-jump rule applies to each routine exercise, from '
+        'today\'s suggestion: a step up of more than 10 % from set 1\'s weight is a big jump → hold the weight with one drop set after the last '
+        'set until set 1\'s reps + 0.3 × the drop\'s reps reach what the bottom of the range at the next weight needs; a step of 10 % or less '
+        'is an ordinary increase.')
     ..writeln()
     ..writeln('| Routine | Exercise | Reps | Rule |')
     ..writeln('|---|---|---|---|');
@@ -316,15 +318,22 @@ Future<void> writeAfter({
   final _ = File('docs/engine/BACKTEST_AFTER.md');
 }
 
+/// Today's suggestion holding before a big jump (top of the range, or inside it with a big jump next).
+bool _holds(List<String> why) =>
+    why.any((w) => w.contains('until the jump is earned')) || why.any((w) => w.startsWith('Ready: ') && w.contains('a big jump: one drop set'));
+
+/// The suggestion takes a big jump it earned (or reached the cap).
+bool _takes(List<String> why) => why.any((w) => w.startsWith('Ready: ') && w.endsWith('→ take the jump.'));
+
 /// The big-jump rule for one routine slot, from today's suggestion [a].
 String _v3Rule(BtOut a, ExerciseInfo info, RepRange range, WeightGrid grid, double bw, int rir) {
   final safe = failureAllowed(exerciseName: info.name);
-  final safety = safe ? '' : ' · **safety: no drop sets** (rest and repeat)';
-  if (a.why.any((w) => w.startsWith('Big jump → take it'))) {
-    return a.why.any((w) => w.contains('more than 2 under')) ? 'big jump now: **hard cap note** (or add-ons)$safety' : 'big jump now: **take it + drop sets**$safety';
-  }
-  if (a.why.any((w) => w.startsWith('Drop sets:'))) return 'after a big jump, set 1 still under the range: **drops continue**$safety';
-  if (a.why.any((w) => w.contains('is expected, not Failed'))) return 'first session after a big jump: **2 under is not Failed**$safety';
+  final safety = safe ? '' : ' · **safety: no drop set** (rest and repeat)';
+  final ready = a.why.where((w) => w.startsWith('Ready: ')).map((w) => RegExp(r'Ready for [^:]+: [\d.]+ / \d+ effective reps').firstMatch(w)?.group(0)).whereType<String>().firstOrNull;
+  final cap = a.why.any((w) => w.contains('more than the cap')) ? ' · **cap note** (add-ons or a smaller step)' : '';
+  if (_holds(a.why)) return 'big jump next: **hold + 1 drop set** ($ready)$cap$safety';
+  if (_takes(a.why)) return 'big jump **earned → take it** (set 1 aims for the e1RM estimate)$cap$safety';
+  if (a.why.any((w) => w.contains('is expected, not Failed'))) return 'first session after an increase: **2 under is not Failed**$safety';
   if (a.sets.isEmpty || a.sets.first.$1 <= 0) return 'no weight yet (calibration)$safety';
   final w = a.sets.first.$1;
   final next = grid.next(w);
@@ -332,32 +341,27 @@ String _v3Rule(BtOut a, ExerciseInfo info, RepRange range, WeightGrid grid, doub
   final jump = (next - w) / math.max(1.0, w + bw);
   final pctText = '${formatKgText(w)} → ${formatKgText(next)} (+${(jump * 100).round()} %)';
   if (jump <= v2.SuggestionEngine.bigJump) return '$pctText: ordinary increase$safety';
-  final e1rm = (w + bw) * (1 + (range.max + rir) / 30);
-  final est = v2.SuggestionEngine.repsAt(e1rm, next + bw, rir);
-  return est >= range.min - v2.SuggestionEngine.bigJumpBelow
-      ? '$pctText, set 1 ≈ $est: **take it + drop sets**$safety'
-      : '$pctText, set 1 ≈ $est: **hard cap note** (or add-ons)$safety';
+  final need = v2.SuggestionEngine.requiredReps(current: w + bw, next: next + bw, targetMin: range.min, rir: rir);
+  return '$pctText: big jump next; **hold + 1 drop set** once set 1 is in the range (needs $need effective reps)$safety';
 }
 
 String formatKgText(double kg) => '${v2.formatKg(kg)} kg';
 
-/// How often each logger v3 rule would have fired over the replay.
+/// How often each rule fired over the replay, and how many sessions a hold lasted before the jump.
 String _v3Counts(List<BtRow> rows) {
-  var jump = 0, capped = 0, allowance = 0, dropSessions = 0, dropSets = 0, continuing = 0, safety = 0;
+  var holds = 0, holdTop = 0, capNote = 0, takes = 0, allowance = 0, drops = 0, safety = 0;
   var missedSessions = 0, missedSets = 0, missedUnsafe = 0, warmMissed = 0;
   for (final r in rows) {
     final why = r.out.why;
-    final isJump = why.any((w) => w.startsWith('Big jump → take it'));
-    if (isJump) jump++;
-    if (why.any((w) => w.startsWith('Rule: At ') && w.contains('more than 2 under'))) capped++;
-    if (why.any((w) => w.contains('is expected, not Failed'))) allowance++;
-    final drops = why.where((w) => w.startsWith('Drop sets:')).firstOrNull;
-    if (drops != null) {
-      dropSessions++;
-      dropSets += RegExp(r'set \d+ →').allMatches(drops).length;
-      if (!isJump) continuing++;
+    if (_holds(why)) {
+      holds++;
+      if (why.any((w) => w.contains('until the jump is earned'))) holdTop++;
+      if (why.any((w) => w.startsWith('Drop set: after set'))) drops++;
+      if (why.any((w) => w.startsWith('Drop set: none here'))) safety++;
     }
-    if (why.any((w) => w.contains('no drop set here'))) safety++;
+    if (why.any((w) => w.contains('more than the cap'))) capNote++;
+    if (_takes(why)) takes++;
+    if (why.any((w) => w.contains('is expected, not Failed'))) allowance++;
     // Missed minimum (logger): every working set actually logged below the bottom of its range would have got a suggested drop.
     var missed = 0;
     for (final x in r.actual) {
@@ -377,19 +381,79 @@ String _v3Counts(List<BtRow> rows) {
       }
     }
   }
+
+  // Hold episodes: consecutive holding suggestions for one exercise slot, at one weight. Each ends when the engine says the jump is
+  // earned (the length is the sessions it took), when the lifter jumped on their own (the next session's set 1 was heavier), when
+  // something else interrupts it (set 1 fell under the range), or it is still open at the end of the history.
+  final bySlot = <String, List<BtRow>>{};
+  for (final r in rows) {
+    (bySlot['${r.exerciseId}|${r.range}'] ??= []).add(r);
+  }
+  final earned = <int>[], ownJump = <int>[], interrupted = <int>[], open = <int>[];
+  for (final series in bySlot.values) {
+    series.sort((a, b) => a.date.compareTo(b.date));
+    var len = 0;
+    double? at;
+    for (var i = 0; i < series.length; i++) {
+      final r = series[i];
+      final w = r.out.sets.isEmpty ? 0.0 : r.out.sets.first.$1;
+      if (_holds(r.out.why) && (at == null || (w - at).abs() < 0.01)) {
+        len++;
+        at = w;
+        continue;
+      }
+      if (len > 0) {
+        if (_takes(r.out.why)) {
+          earned.add(len);
+        } else if (r.lastSets.isNotEmpty && r.lastSets.first.weight > at! + 0.01) {
+          ownJump.add(len);
+        } else {
+          interrupted.add(len);
+        }
+      }
+      len = 0;
+      at = null;
+      if (_holds(r.out.why)) {
+        len = 1;
+        at = w;
+      }
+    }
+    if (len > 0) open.add(len);
+  }
+  String avg(List<int> l) => l.isEmpty ? '–' : (l.reduce((a, b) => a + b) / l.length).toStringAsFixed(1);
+  String dist(List<int> l) {
+    if (l.isEmpty) return '–';
+    final m = <int, int>{};
+    for (final x in l) {
+      m[x] = (m[x] ?? 0) + 1;
+    }
+    final keys = m.keys.toList()..sort();
+    return [for (final k in keys) '$k: ${m[k]}'].join(', ');
+  }
+
   final n = rows.length;
   return [
     '| Rule | Fired | Share of $n replayed suggestions |',
     '|---|---|---|',
-    '| Big jump → take it, drop set to fill the volume | $jump | ${pct(jump, n)} |',
-    '| … of which hard cap (set 1 more than 2 under the range: clear note, or add-ons) | $capped | ${pct(capped, n)} |',
-    '| First session after the jump: down to 2 under is not Failed | $allowance | ${pct(allowance, n)} |',
-    '| Planned drop sets (suggestions with any) | $dropSessions ($dropSets drop sets) | ${pct(dropSessions, n)} |',
-    '| … of which drops continuing on a later session (set 1 still under the range) | $continuing | ${pct(continuing, n)} |',
-    '| Safety: no drop on a lift never taken to failure (rest and repeat instead) | $safety | ${pct(safety, n)} |',
-    '| Missed minimum: working sets logged under the range → suggested drop | $missedSets sets in $missedSessions slots | ${pct(missedSessions, n)} of slots |',
+    '| Big jump next → hold + one drop set after the last set (all holding suggestions) | $holds | ${pct(holds, n)} |',
+    '| … of which set 1 at the top of the range | $holdTop | ${pct(holdTop, n)} |',
+    '| … of which with a planned drop set | $drops | ${pct(drops, n)} |',
+    '| … of which safety: no drop (rest and repeat instead) | $safety | ${pct(safety, n)} |',
+    '| Cap note: even the cap + a drop cannot earn it (add-ons or a smaller step) | $capNote | ${pct(capNote, n)} |',
+    '| Jump earned → take it, set 1 aims for the e1RM estimate | $takes | ${pct(takes, n)} |',
+    '| First session after an increase: down to 2 under is not Failed | $allowance | ${pct(allowance, n)} |',
+    '| Missed minimum: working sets logged under the range → suggested drop (logger, unchanged) | $missedSets sets in $missedSessions slots | ${pct(missedSessions, n)} of slots |',
     '| … missed sets on no-failure lifts (rest-and-repeat note instead) | $missedUnsafe | |',
     '| Warm-ups under their range (never a drop) | $warmMissed | |',
+    '',
+    'Sessions on hold before the jump (episodes = holding suggestions in a row for one slot at one weight):',
+    '',
+    '| Episode ended by | Episodes | Average sessions on hold | Distribution (sessions: episodes) |',
+    '|---|---|---|---|',
+    '| The engine: jump earned | ${earned.length} | ${avg(earned)} | ${dist(earned)} |',
+    '| You jumped on your own (the history went heavier) | ${ownJump.length} | ${avg(ownJump)} | ${dist(ownJump)} |',
+    '| Interrupted (set 1 under the range, a Repeat, …) | ${interrupted.length} | ${avg(interrupted)} | ${dist(interrupted)} |',
+    '| Still holding at the end of the history | ${open.length} | ${avg(open)} | ${dist(open)} |',
     '',
   ].join('\n');
 }

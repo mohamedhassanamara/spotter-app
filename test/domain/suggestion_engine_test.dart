@@ -198,13 +198,13 @@ void main() {
       expect(s.weight, 10);
     });
 
-    test('a big relative jump (+20 %) is taken at once; a drop back to 10 kg fills the volume (no rep extension)', () {
+    test('a big relative jump (+20 %) is held until earned: same weight, beat the reps, one drop after the last set', () {
       final s = run([log([(10, 15, 7), (10, 15, 7)])], range: RepRange.isolation, eq: EquipmentKind.dumbbell);
-      expect(s.kind, SuggestionKind.increase);
-      expect(s.weight, 12);
-      expect(s.reps, lessThanOrEqualTo(RepRange.isolation.max), reason: 'no extension at today\'s weight');
-      expect(s.why.any((w) => w.startsWith('Big jump → take it, drop set to fill the volume')), isTrue);
-      expect(s.perSet.first.drop?.weight, 10);
+      expect(s.kind, SuggestionKind.addReps);
+      expect(s.weight, 10);
+      expect(s.jumpReady?.next, 12);
+      expect(s.perSet.first.drop, isNull);
+      expect(s.perSet.last.drop?.weight, 8, reason: '−20 %, a dumbbell change');
     });
 
     test('helpers', () {
