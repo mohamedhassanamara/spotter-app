@@ -21,7 +21,7 @@ enum MascotState {
 enum MascotConcept {
   blob('Blob', 'A round mint buddy with a coral headband'),
   robot('Robo', 'A small robot trainer with an LED face and a whistle'),
-  coach('Coach', 'A human coach in a cap and a mint track jacket');
+  coach('Coach', 'A gym coach: tank top, whistle, lifting gloves');
 
   const MascotConcept(this.label, this.blurb);
   final String label, blurb;

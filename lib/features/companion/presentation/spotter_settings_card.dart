@@ -70,42 +70,47 @@ class SpotterSettingsCard extends ConsumerWidget {
               ),
               SwitchListTile(
                 key: const ValueKey('spotter-voice'),
-                title: const Text('Voice'),
-                subtitle: const Text('Spoken through headphones or AirPods. Your music dips under it, then comes back.'),
+                secondary: Icon(s.voiceOn ? Icons.volume_up_rounded : Icons.volume_off_rounded, color: s.voiceOn ? t.mint : t.textSecondary),
+                title: const Text('Sound'),
+                subtitle: Text(s.voiceOn
+                    ? 'Spotter talks in your headphones or AirPods. Your music dips under it, then comes back.'
+                    : 'Off: Spotter only shows its lines on screen, never a sound.'),
                 value: s.voiceOn,
                 onChanged: ctrl.setVoiceOn,
               ),
-              SwitchListTile(
-                key: const ValueKey('spotter-speaker'),
-                title: const Text('Speak through the phone speaker'),
-                subtitle: const Text('Off: without headphones, Spotter shows its line and taps you instead. The silent switch mutes it.'),
-                value: s.speakerAllowed,
-                onChanged: s.voiceOn ? ctrl.setSpeakerAllowed : null,
-              ),
-              ListTile(
-                key: const ValueKey('spotter-voice-choice'),
-                enabled: s.voiceOn,
-                title: const Text('Voice choice'),
-                subtitle: _VoiceName(id: s.voiceId),
-                trailing: const Icon(Icons.chevron_right_rounded),
-                onTap: () => _pickVoice(context, ref),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 8, 0),
-                child: Row(children: [
-                  Icon(Icons.volume_down_rounded, color: t.textSecondary, size: 20),
-                  Expanded(
-                    child: Slider(
-                      key: const ValueKey('spotter-volume'),
-                      value: s.volume,
-                      min: 0.1,
-                      max: 1,
-                      onChanged: s.voiceOn ? (v) => ctrl.setVolume(v) : null,
+              if (s.voiceOn) ...[
+                SwitchListTile(
+                  key: const ValueKey('spotter-speaker'),
+                  title: const Text('Speak through the phone speaker'),
+                  subtitle: const Text('Off: without headphones, Spotter shows its line and taps you instead. The silent switch mutes it.'),
+                  value: s.speakerAllowed,
+                  onChanged: s.voiceOn ? ctrl.setSpeakerAllowed : null,
+                ),
+                ListTile(
+                  key: const ValueKey('spotter-voice-choice'),
+                  enabled: s.voiceOn,
+                  title: const Text('Voice choice'),
+                  subtitle: _VoiceName(id: s.voiceId),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => _pickVoice(context, ref),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 8, 0),
+                  child: Row(children: [
+                    Icon(Icons.volume_down_rounded, color: t.textSecondary, size: 20),
+                    Expanded(
+                      child: Slider(
+                        key: const ValueKey('spotter-volume'),
+                        value: s.volume,
+                        min: 0.1,
+                        max: 1,
+                        onChanged: s.voiceOn ? (v) => ctrl.setVolume(v) : null,
+                      ),
                     ),
-                  ),
-                  Icon(Icons.volume_up_rounded, color: t.textSecondary, size: 20),
-                ]),
-              ),
+                    Icon(Icons.volume_up_rounded, color: t.textSecondary, size: 20),
+                  ]),
+                ),
+              ],
               SwitchListTile(
                 key: const ValueKey('spotter-mute-workout'),
                 title: const Text('Mute during this workout'),
