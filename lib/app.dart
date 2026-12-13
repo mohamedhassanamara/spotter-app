@@ -1,3 +1,4 @@
+import 'features/companion/application/spotter_notifications.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -39,9 +40,15 @@ class _SpotterAppState extends ConsumerState<SpotterApp> {
       if (next.hasError) ErrorLog.instance.recordCaught(next.error!, next.stackTrace ?? StackTrace.current);
     });
     // The streak's last-chance reminder follows the streak and the Settings toggle.
-    ref.listenManual(streakReminderProvider, (_, plan) {
+    // In Spotter's voice when Spotter is on.
+    ref.listenManual(spotterStreakReminderProvider, (_, plan) {
       final n = ref.read(notificationServiceProvider);
       _step(() => plan == null ? n.cancelStreakReminder() : n.scheduleStreakReminder(plan.at, body: plan.body));
+    }, fireImmediately: true);
+    // Spotter's rest-day note (21:00 on a day off that keeps the streak).
+    ref.listenManual(spotterRestDayNoteProvider, (_, plan) {
+      final n = ref.read(notificationServiceProvider);
+      _step(() => plan == null ? n.cancelRestDayNote() : n.scheduleRestDayNote(plan.at, body: plan.body));
     }, fireImmediately: true);
     // The workout's Live Activity follows the active session (sets ticked, exercises added) and the rest.
     ref.listenManual(activeSessionProvider, (_, _) => ref.read(workoutActivitySyncProvider).refresh(), fireImmediately: true);

@@ -15,6 +15,8 @@ import '../../gamification/presentation/streak_week.dart';
 import '../../ranks/presentation/rank_sequence_screen.dart';
 import '../../ranks/presentation/rank_up_screen.dart';
 import '../data/finish_service.dart';
+import '../../companion/domain/companion.dart';
+import '../../companion/presentation/spotter_reaction.dart';
 import '../domain/after_workout.dart';
 
 String routeForStep(AfterStep s) => switch (s) {
@@ -63,8 +65,12 @@ class _RankStepScreenState extends ConsumerState<RankStepScreen> {
     final summary = _summary;
     final up = summary?.overallRankUp;
     if (_showRankUp && up != null) {
-      return RankUpScreen(changes: [up], onDone: () => setState(() => _showRankUp = false));
+      return Stack(children: [
+        RankUpScreen(changes: [up], onDone: () => setState(() => _showRankUp = false)),
+        _spotterBar(CompanionEvent.afterRankUp, {'rank': up.to}, rankColor: tierColors[up.toScore.tier.index]),
+      ]);
     }
+    final liftUp = summary?.rankUps.where((r) => r.scope == RankChangeScope.exercise).firstOrNull;
     final gains = summary?.rankGains ?? const <RankChange>[];
     final overall = gains.where((g) => g.scope == RankChangeScope.overall);
     final lifts = gains.where((g) => g.scope == RankChangeScope.exercise);
@@ -75,10 +81,29 @@ class _RankStepScreenState extends ConsumerState<RankStepScreen> {
         gains: [if (up == null) ...overall, ...lifts],
         onDone: () => advanceAfterWorkout(context, summary, AfterStep.rank),
       ),
-      // Top right, on the same line as on the other after-workout screens.
-      const Positioned(top: 0, left: 0, right: 0, child: SafeArea(bottom: false, child: Padding(padding: EdgeInsets.fromLTRB(16, 8, 16, 0), child: AfterSkipButton()))),
+      // Spotter on the left; Skip top right, on the same line as on the other after-workout screens.
+      liftUp != null
+          ? _spotterBar(CompanionEvent.afterRankUp, {'rank': '${liftUp.name} ${liftUp.to}'}, rankColor: tierColors[liftUp.toScore.tier.index])
+          : _spotterBar(CompanionEvent.afterCongrats, {'sets': '${summary?.workingSets ?? 0}'}),
     ]);
   }
+
+  /// Spotter and Skip along the top of a rank screen.
+  Widget _spotterBar(CompanionEvent e, Map<String, String> values, {Color? rankColor}) => Positioned(
+        top: 0,
+        left: 0,
+        right: 0,
+        child: SafeArea(
+          bottom: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 4, 16, 0),
+            child: Row(children: [
+              Expanded(child: SpotterReaction(key: ValueKey('spotter-rank-${e.name}'), event: e, values: values, size: 52, maxLines: 2, rankColor: rankColor)),
+              const AfterSkipButton(),
+            ]),
+          ),
+        ),
+      );
 }
 
 /// Screen 3: the streak. Order: the week calendar appears → today's dumbbell stamp lands (haptic) → the flame flares → the number
@@ -124,7 +149,18 @@ class _StreakStepScreenState extends ConsumerState<StreakStepScreen> with Single
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            const AfterSkipButton(),
+            Row(children: [
+              Expanded(
+                child: SpotterReaction(
+                  key: const ValueKey('spotter-streak'),
+                  event: CompanionEvent.afterStreak,
+                  values: {if (s != null) 'streak': '${s.streakAfter}'},
+                  size: 52,
+                  maxLines: 2,
+                ),
+              ),
+              const AfterSkipButton(),
+            ]),
             const Spacer(),
             Text('STREAK', textAlign: TextAlign.center, style: AppType.displayL.copyWith(letterSpacing: 4, fontSize: 24)),
             const SizedBox(height: 14),

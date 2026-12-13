@@ -15,9 +15,13 @@ import '../../ranks/presentation/rank_badge.dart';
 import '../domain/after_workout.dart';
 import 'after_workout_screens.dart';
 import '../data/finish_service.dart';
+import '../../companion/application/workout_spotter.dart';
+import '../../companion/domain/companion.dart';
+import '../../companion/presentation/spotter_reaction.dart';
 
 /// Celebration after finishing a workout: XP counts up, then PRs, rank changes, discipline and
 /// guardrail notes, with a staggered entrance.
+
 class SummaryScreen extends ConsumerWidget {
   const SummaryScreen({super.key});
 
@@ -38,6 +42,21 @@ class SummaryScreen extends ConsumerWidget {
 
     final sections = <Widget>[
       _Hero(s: s),
+      SpotterReaction(
+        key: const ValueKey('spotter-summary'),
+        event: CompanionEvent.workoutFinished,
+        fallback: CompanionEvent.afterCongrats,
+        situation: CompanionSituation(
+          readiness: switch (ref.read(todayReadinessProvider)) { final r? when !r.calibrating => r.band, _ => null },
+          wins: s.prs.length + WorkoutSpotter.beatsIn(s.sessionId),
+        ),
+        values: {
+          'sets': '${s.workingSets}',
+          'prs': '${s.prs.length}',
+          'beats': '${WorkoutSpotter.beatsIn(s.sessionId)}',
+          'minutes': '${s.duration.inMinutes}',
+        },
+      ),
       _XpCard(s: s),
       _StatsRow(s: s),
       if (s.prs.isNotEmpty) _PrSection(prs: s.prs),

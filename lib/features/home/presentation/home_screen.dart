@@ -1,3 +1,4 @@
+import '../../companion/presentation/home_spotter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -54,6 +55,7 @@ class HomeScreen extends ConsumerWidget {
           padding: EdgeInsets.fromLTRB(16, 4, 16, 28 + MediaQuery.paddingOf(context).bottom),
           // The cards arrive one after the other (once: coming back to the tab does not replay it).
           children: [
+            const Entrance(index: 0, child: HomeSpotter()),
             const Entrance(index: 0, child: _HeroCard()),
             const SizedBox(height: 12),
             const Entrance(index: 1, child: ReadinessCard()),

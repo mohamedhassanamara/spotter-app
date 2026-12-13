@@ -42,6 +42,10 @@ import '../domain/rest_rules.dart';
 import 'rest_timer.dart';
 import 'replace_sheet.dart';
 import 'superset_style.dart';
+import '../../companion/application/companion_controller.dart';
+import '../../companion/application/workout_spotter.dart';
+import '../../companion/presentation/spotter_strip.dart';
+import '../../companion/rig/mascot_pose.dart';
 
 /// The active workout, Liftoff-style: compact set rows, a custom keypad for KG/REPS, rest shown in the
 /// header (never full screen), and a minimize button that leaves a mini bar over the tabs.
@@ -70,6 +74,10 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
 
   /// Scrolls the focused cell into view once the keypad has finished rising.
   Timer? _reveal;
+
+  /// Spotter, the coach mascot: reacts to the workout (never waits on it).
+  late final _spotter = WorkoutSpotter(ref);
+  int? _spotterExercise;
 
   @override
   void initState() {
@@ -152,6 +160,7 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
     final allSets = [for (final e in session.exercises) ...e.sets.where((s) => !s.isWarmup)];
     final setsDone = allSets.where((s) => s.completed).length;
     final allDone = allSets.isNotEmpty && setsDone == allSets.length;
+    _syncSpotter(session, catalog, current, resting: resting, allDone: allDone);
 
     return Scaffold(
       appBar: AppBar(
@@ -199,13 +208,22 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
             padding: EdgeInsets.symmetric(horizontal: t.screenMargin),
             child: SProgressBar(value: setsDone / allSets.length, height: 3, track: t.raised, semanticLabel: 'Workout progress, $setsDone of ${allSets.length} sets'),
           ),
-        if (session.exercises.length > 1)
-          ExerciseNavigator(
-            exercises: session.exercises,
-            catalog: catalog,
-            currentIndex: current < 0 ? 0 : current,
-            onTap: (i) => _jumpTo(session.exercises[i].row.id),
-          ),
+        SpotterStrip(
+          height: ExerciseNavigator.height,
+          resting: resting,
+          restEndsAt: settings.restEndsAt,
+          restTotal: settings.restTotalSeconds,
+          muted: ref.watch(currentCompanionSettingsProvider).mutedFor(session.session.id),
+          onRestPhase: (phase, total) => _spotterRest(phase, total, catalog),
+          child: session.exercises.length > 1
+              ? ExerciseNavigator(
+                  exercises: session.exercises,
+                  catalog: catalog,
+                  currentIndex: current < 0 ? 0 : current,
+                  onTap: (i) => _jumpTo(session.exercises[i].row.id),
+                )
+              : null,
+        ),
         Expanded(
           child: GestureDetector(
             behavior: HitTestBehavior.translucent,
@@ -313,6 +331,40 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
         ),
       ]),
     );
+  }
+
+  /// Spotter follows the workout: greets it once, announces each exercise before its first set, and watches or rests.
+  void _syncSpotter(ActiveSession session, Map<String, ExerciseInfo> catalog, int current, {required bool resting, required bool allDone}) {
+    final ex = current < 0 ? null : session.exercises[current];
+    final changed = ex != null && ex.row.id != _spotterExercise;
+    if (changed) _spotterExercise = ex.row.id;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final c = ref.read(companionProvider.notifier);
+      c.setAmbient(allDone ? MascotState.idle : (resting ? MascotState.resting : MascotState.watching));
+      _spotter.workoutShown(session, catalog);
+      if (changed && !resting) _spotter.exerciseUp(session, ex, catalog);
+    });
+  }
+
+  void _spotterRest(RestPhase phase, int total, Map<String, ExerciseInfo> catalog) {
+    final session = ref.read(activeSessionProvider).value;
+    if (session == null) return;
+    WorkoutSet? last;
+    ActiveExercise? lastEx;
+    for (final e in session.exercises) {
+      for (final s in e.sets) {
+        if (s.completed && s.completedAt != null && (last == null || s.completedAt!.isAfter(last.completedAt!))) {
+          last = s;
+          lastEx = e;
+        }
+      }
+    }
+    final next = last == null || lastEx == null ? null : nextSetAfter(session, lastEx, last);
+    final name = next == null ? null : (next.exercise.row.displayName ?? catalog[next.exercise.row.exerciseId]?.name ?? next.exercise.row.exerciseId);
+    _spotter.rest(phase, session, catalog, seconds: total, next: name == null ? null : '$name, ${loadReps(next!.set)}', nextSetId: next?.set.id);
+    // The rest is over: a new exercise gets its own intro.
+    if (phase == RestPhase.ending && next != null && next.exercise.row.id != lastEx?.row.id) _spotterExercise = null;
   }
 
   /// The exercise the person is on: the one being typed into, else the first with a working set left, else the last. -1 when empty.
@@ -615,6 +667,8 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
     // A working set below the range gets a suggested drop right under it (or the rest-and-repeat note where failure is unsafe).
     final dropped = await _suggestMissedDrop(ex, s);
     await _maybePraise(session, ex, s.id);
+    final logged = await repo.workoutSet(s.id);
+    if (logged != null && mounted) unawaited(_spotter.setDone(session, ex, logged, ref.read(catalogProvider).value ?? const {}, dropped: dropped));
     // No rest between a set and its drop (the session read above does not have the new row yet).
     dropped ? await ref.read(restTimerProvider).stop() : await _startRest(session, ex, s);
     await _maybeOfferFormReset(ex, s);
@@ -665,6 +719,9 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
       seed: session.session.id,
     );
     if (message == null) return;
+    // Spotter says it in its own voice instead.
+    final spotter = ref.read(currentCompanionSettingsProvider);
+    if (spotter.enabled && !spotter.mutedFor(session.session.id)) return;
     ref.read(praiseProvider.notifier).record(session.session.id, ex.row.id);
     Haptics.tap();
     ScaffoldMessenger.of(context)
