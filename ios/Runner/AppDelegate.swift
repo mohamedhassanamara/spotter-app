@@ -6,6 +6,7 @@ import UserNotifications
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
   private var liveActivityBridge: LiveActivityBridge?
   private var cardioHealthBridge: CardioHealthBridge?
+  private var speechBridge: SpeechBridge?
 
   override func application(
     _ application: UIApplication,
@@ -24,6 +25,10 @@ import UserNotifications
     }
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "CardioHealthBridge") {
       cardioHealthBridge = CardioHealthBridge(messenger: registrar.messenger())
+    }
+    // Spotter's voice (text-to-speech, headphone detection).
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "SpeechBridge") {
+      speechBridge = SpeechBridge(messenger: registrar.messenger())
     }
   }
 }

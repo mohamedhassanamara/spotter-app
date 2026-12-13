@@ -14,6 +14,7 @@ import '../../coach/domain/suggestion_engine.dart' show formatKg;
 import '../../export/data/export_service.dart';
 import '../../program/data/program_repository.dart';
 import '../../cardio/data/health_access.dart';
+import '../../companion/presentation/spotter_settings_card.dart';
 import 'cardio_settings_card.dart';
 import 'gym_equipment_card.dart';
 
@@ -138,6 +139,8 @@ class SettingsScreen extends ConsumerWidget {
               ),
             ]),
           ),
+          const SectionHeader('Spotter'),
+          const SpotterSettingsCard(),
           const SectionHeader('Notifications'),
           AppCard(
             padding: const EdgeInsets.symmetric(vertical: 4),
