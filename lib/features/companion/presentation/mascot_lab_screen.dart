@@ -18,6 +18,7 @@ class _MascotLabScreenState extends State<MascotLabScreen> {
   MascotState _state = MascotState.idle;
   double _size = 160;
   double _speed = 1;
+  bool _talking = false;
 
   static final _rank = tierColors[3]; // Gold
 
@@ -50,7 +51,7 @@ class _MascotLabScreenState extends State<MascotLabScreen> {
               SizedBox(
                 height: 210,
                 child: Center(
-                  child: MascotView(concept: _concept, state: _state, size: _size, speed: _speed, rankColor: _rank),
+                  child: MascotView(concept: _concept, state: _state, size: _size, speed: _speed, rankColor: _rank, talking: _talking),
                 ),
               ),
               Wrap(spacing: 6, runSpacing: 6, alignment: WrapAlignment.center, children: [
@@ -62,7 +63,15 @@ class _MascotLabScreenState extends State<MascotLabScreen> {
                     onSelected: (_) => setState(() => _state = s),
                   ),
               ]),
-              const SizedBox(height: 8),
+              const SizedBox(height: 4),
+              SwitchListTile(
+                key: const ValueKey('lab-talk'),
+                dense: true,
+                contentPadding: EdgeInsets.zero,
+                title: Text('Talking', style: t.bodyS),
+                value: _talking,
+                onChanged: (v) => setState(() => _talking = v),
+              ),
               _slider('Size ${_size.round()} pt', _size, 32, 200, (v) => setState(() => _size = v)),
               _slider('Speed ${_speed.toStringAsFixed(2)}×', _speed, 0.25, 2, (v) => setState(() => _speed = v)),
             ]),

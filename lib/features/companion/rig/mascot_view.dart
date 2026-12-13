@@ -1,4 +1,7 @@
+import 'dart:io' show Platform;
 import 'dart:math' as math;
+
+import 'package:flutter/foundation.dart' show kIsWeb;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
@@ -18,6 +21,7 @@ class MascotView extends StatefulWidget {
     this.speed = 1,
     this.rankColor,
     this.animate = true,
+    this.talking = false,
   });
 
   final MascotConcept concept;
@@ -30,6 +34,15 @@ class MascotView extends StatefulWidget {
 
   /// False draws the key pose only (galleries, tests).
   final bool animate;
+
+  /// True while the voice speaks (or a line is being shown): the mouth flaps in syllable-like beats.
+  final bool talking;
+
+  /// Host widget tests (`FLUTTER_TEST`) get still poses, so `pumpAndSettle` on any screen with Spotter settles.
+  /// Tests of the rig itself set this to true.
+  static bool debugForceAnimate = false;
+  static final bool _hostTest = !kIsWeb && Platform.environment.containsKey('FLUTTER_TEST');
+  bool get _runs => animate && (debugForceAnimate || !_hostTest);
 
   @override
   State<MascotView> createState() => _MascotViewState();
@@ -44,23 +57,25 @@ class _MascotViewState extends State<MascotView> with SingleTickerProviderStateM
   MascotPose _from = MascotPose.of(MascotState.idle);
   double _nextBlink = 2.5;
   double _blinkStart = -1;
+  MascotPose? _shown; // the pose on screen last frame: new states blend from here, even mid-blend
+  double _talk = 0; // 0..1, eased toward the talking flag so the mouth settles shut
 
   @override
   void initState() {
     super.initState();
     _from = MascotPose.of(widget.state);
-    if (widget.animate) _ticker.start();
+    if (widget._runs) _ticker.start();
   }
 
   @override
   void didUpdateWidget(MascotView old) {
     super.didUpdateWidget(old);
     if (old.state != widget.state) {
-      _from = _currentPose(old.state);
+      _from = _shown ?? _currentPose(old.state);
       _blendFrom = 0;
     }
-    if (widget.animate && !_ticker.isActive) _ticker.start();
-    if (!widget.animate && _ticker.isActive) _ticker.stop();
+    if (widget._runs && !_ticker.isActive) _ticker.start();
+    if (!widget._runs && _ticker.isActive) _ticker.stop();
   }
 
   void _tick(Duration elapsed) {
@@ -69,6 +84,8 @@ class _MascotViewState extends State<MascotView> with SingleTickerProviderStateM
     setState(() {
       _t += dt;
       if (_blendFrom < 1) _blendFrom = math.min(1, _blendFrom + dt / 0.38);
+      final goal = widget.talking ? 1.0 : 0.0;
+      _talk += (goal - _talk) * math.min(1, dt * 12);
       if (_t >= _nextBlink) {
         _blinkStart = _t;
         _nextBlink = _t + 2.2 + _rnd.nextDouble() * 3.8;
@@ -119,26 +136,30 @@ class _MascotViewState extends State<MascotView> with SingleTickerProviderStateM
 
   @override
   Widget build(BuildContext context) {
-    final still = !widget.animate || reduceMotion(context);
+    final still = !widget._runs || reduceMotion(context);
     final rank = widget.rankColor ?? Theme.of(context).colorScheme.primary;
     if (still) {
       return AnimatedSwitcher(
-        duration: widget.animate ? Motion.medium : Duration.zero,
+        duration: widget._runs ? Motion.medium : Duration.zero,
         child: SizedBox.square(
-          key: ValueKey(widget.state),
+          key: ValueKey((widget.state, widget.talking)),
           dimension: widget.size,
-          child: CustomPaint(painter: MascotPainter(concept: widget.concept, pose: MascotPose.of(widget.state), rankColor: rank)),
+          child: CustomPaint(painter: MascotPainter(concept: widget.concept, pose: MascotPose.of(widget.state), rankColor: rank, talk: widget.talking ? 0.5 : 0)),
         ),
       );
     }
     final target = _currentPose(widget.state);
     final k = Motion.enter.transform(_blendFrom);
     final pose = _blendFrom >= 1 ? target : MascotPose.lerp(_from, target, k);
+    _shown = pose;
+    // Syllable beats: two incommensurate sines, clipped, so the mouth opens and shuts irregularly (~6 per second).
+    final beat = (math.sin(_t * 2 * math.pi * 5.3) * 0.6 + math.sin(_t * 2 * math.pi * 2.9 + 1) * 0.4).clamp(0.0, 1.0);
+    final talk = _talk * (0.25 + 0.75 * beat);
     return RepaintBoundary(
       child: SizedBox.square(
         dimension: widget.size,
         child: CustomPaint(
-          painter: MascotPainter(concept: widget.concept, pose: pose, rankColor: rank, effectT: (_t / 1.6) % 1),
+          painter: MascotPainter(concept: widget.concept, pose: pose, rankColor: rank, effectT: (_t / 1.6) % 1, talk: talk),
         ),
       ),
     );

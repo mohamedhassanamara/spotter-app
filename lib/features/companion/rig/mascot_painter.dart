@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' show Picture, PictureRecorder;
 
 import 'package:flutter/rendering.dart';
 
@@ -42,11 +43,12 @@ class MascotPainter extends CustomPainter {
     canvas.rotate(p.tilt);
     canvas.scale(1 - p.stretch * 0.6, 1 + p.stretch);
     canvas.translate(-50, -95);
+    canvas.drawPicture(_body(concept));
     switch (concept) {
       case MascotConcept.blob:
         _blob(canvas, p);
-      case MascotConcept.dumbbell:
-        _dumbbell(canvas, p);
+      case MascotConcept.coach:
+        _coach(canvas, p);
       case MascotConcept.robot:
         _robot(canvas, p);
     }
@@ -63,7 +65,7 @@ class MascotPainter extends CustomPainter {
       case MascotEffect.zzz:
         _zzz(canvas, effectT);
       case MascotEffect.sweat:
-        _sweat(canvas, Offset(concept == MascotConcept.dumbbell ? 30 : 18, (concept == MascotConcept.dumbbell ? 20 : 30) + 3 * effectT));
+        _sweat(canvas, Offset(concept == MascotConcept.coach ? 21 : 18, (concept == MascotConcept.coach ? 40 : 30) + 3 * effectT));
       case MascotEffect.thought:
         _thought(canvas, effectT);
       case MascotEffect.none:
@@ -71,6 +73,23 @@ class MascotPainter extends CustomPainter {
     }
     canvas.restore();
   }
+
+  /// The parts that never move relative to the body (shell, gear, shading), recorded once per concept and replayed under
+  /// the pose's transform every frame: only the face and arms are drawn live.
+  static final _bodies = <MascotConcept, Picture>{};
+  static Picture _body(MascotConcept c) => _bodies[c] ??= () {
+        final rec = PictureRecorder();
+        final canvas = Canvas(rec);
+        switch (c) {
+          case MascotConcept.blob:
+            _blobStatic(canvas);
+          case MascotConcept.coach:
+            _coachStatic(canvas);
+          case MascotConcept.robot:
+            _robotStatic(canvas);
+        }
+        return rec.endRecording();
+      }();
 
   // ───────────────────────────── Concept A: blob buddy ─────────────────────────────
 
@@ -82,7 +101,7 @@ class MascotPainter extends CustomPainter {
     ..cubicTo(12, 36, 26, 12, 50, 12)
     ..close();
 
-  void _blob(Canvas c, MascotPose p) {
+  static void _blobStatic(Canvas c) {
     final feet = Paint()..color = _P.mintDeep;
     c.drawOval(Rect.fromCenter(center: const Offset(36, 92), width: 18, height: 8), feet);
     c.drawOval(Rect.fromCenter(center: const Offset(64, 92), width: 18, height: 8), feet);
@@ -125,6 +144,9 @@ class MascotPainter extends CustomPainter {
     // Gloss.
     c.drawOval(Rect.fromCenter(center: const Offset(28, 46), width: 7, height: 12), Paint()..color = _P.shine.withValues(alpha: 0.28));
 
+  }
+
+  void _blob(Canvas c, MascotPose p) {
     _brows(c, const Offset(38, 41), const Offset(62, 41), p, len: 10, width: 3.4, color: _P.ink);
     _eye(c, const Offset(38, 54), 8, 9.5, p, lid: _P.mint, outline: _P.mintDeep);
     _eye(c, const Offset(62, 54), 8, 9.5, p, lid: _P.mint, outline: _P.mintDeep);
@@ -136,77 +158,132 @@ class MascotPainter extends CustomPainter {
     _arm(c, const Offset(85, 68), 1, _hand(p.handR, chin), width: 6, color: _P.mint, outline: _P.mintDeep);
   }
 
-  // ───────────────────────────── Concept B: living dumbbell ─────────────────────────────
+  // ───────────────────────────── Concept B: human coach ─────────────────────────────
 
-  static final _grip = RRect.fromLTRBR(26, 24, 74, 86, const Radius.circular(20));
+  static final _jacket = Path()
+    ..moveTo(31, 70)
+    ..quadraticBezierTo(33, 64, 42, 63)
+    ..lineTo(58, 63)
+    ..quadraticBezierTo(67, 64, 69, 70)
+    ..lineTo(67, 89)
+    ..quadraticBezierTo(50, 92, 33, 89)
+    ..close();
+  static final _capDome = Path()
+    ..moveTo(24, 33)
+    ..cubicTo(24, 10, 76, 10, 76, 33)
+    ..close();
 
-  void _dumbbell(Canvas c, MascotPose p) {
-    // The bar runs through everything.
-    c.drawRRect(RRect.fromLTRBR(1, 55, 99, 63, const Radius.circular(2.5)), Paint()..color = _P.steel);
-    c.drawRect(const Rect.fromLTRB(1, 60.5, 99, 63), Paint()..color = _P.steelShade);
-
-    for (final side in [-1.0, 1.0]) {
-      double x(double v) => side < 0 ? v : 100 - v;
-      Rect r(double l, double t, double rr, double b) => Rect.fromLTRB(math.min(x(l), x(rr)), t, math.max(x(l), x(rr)), b);
-      final big = RRect.fromRectAndRadius(r(5, 20, 19, 94), const Radius.circular(6));
-      c.drawRRect(big, Paint()..color = _P.plate);
-      c.drawRRect(RRect.fromRectAndRadius(r(8, 25, 11, 89), const Radius.circular(1.5)), Paint()..color = _P.plateLight);
-      c.drawRRect(big, Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.2
-        ..color = _P.plateRim);
-      final small = RRect.fromRectAndRadius(r(17, 31, 25, 83), const Radius.circular(4));
-      c.drawRRect(small, Paint()..color = _P.plateLight);
-      c.drawRRect(small, Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1
-        ..color = _P.plateRim);
-      c.drawRRect(RRect.fromRectAndRadius(r(24, 49, 28.5, 69), const Radius.circular(1.5)), Paint()..color = _P.steel);
+  static void _coachStatic(Canvas c) {
+    // Legs (joggers) and shoes.
+    final pants = Paint()..color = _P.plate;
+    c.drawRRect(RRect.fromLTRBR(38.5, 84, 48, 95, const Radius.circular(3)), pants);
+    c.drawRRect(RRect.fromLTRBR(52, 84, 61.5, 95, const Radius.circular(3)), pants);
+    for (final x in [42.0, 58.0]) {
+      c.drawRRect(RRect.fromLTRBR(x - 7, 92, x + 6, 98, const Radius.circular(3)), Paint()..color = _P.sclera);
+      c.drawRect(Rect.fromLTRB(x - 7, 96.5, x + 6, 98), Paint()..color = _P.mintShade);
     }
 
-    c.drawRRect(
-      _grip,
+    // Track jacket: mint, zip, collar.
+    c.drawPath(
+      _jacket,
       Paint()
         ..shader = const LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [_P.mintLight, _P.mint, _P.mintShade],
-          stops: [0, 0.4, 1],
-        ).createShader(_grip.outerRect),
+          colors: [_P.mint, _P.mintShade],
+        ).createShader(const Rect.fromLTRB(31, 63, 69, 92)),
     );
-    // Knurling at the bottom of the grip.
-    c.save();
-    c.clipRRect(_grip);
-    final knurl = Paint()
-      ..color = _P.mintShade
-      ..strokeWidth = 1;
-    for (var i = 0; i < 12; i++) {
-      final x0 = 24.0 + i * 4.5;
-      c.drawLine(Offset(x0, 86), Offset(x0 + 5, 79), knurl);
+    c.drawPath(_jacket, Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.2
+      ..color = _P.mintDeep);
+    c.drawLine(const Offset(50, 67), const Offset(50, 90), Paint()
+      ..strokeWidth = 1.3
+      ..color = _P.mintDeep);
+    // Side stripes.
+    final stripe = Paint()
+      ..strokeWidth = 1.6
+      ..strokeCap = StrokeCap.round
+      ..color = _P.stripe;
+    c.drawLine(const Offset(36, 70), const Offset(35, 86), stripe);
+    c.drawLine(const Offset(64, 70), const Offset(65, 86), stripe);
+
+    // Neck and collar.
+    c.drawRect(const Rect.fromLTRB(45, 58, 55, 66), Paint()..color = _P.skinShade);
+    final collar = Paint()..color = _P.mintDeep;
+    c.drawPath(Path()..moveTo(42, 63)..lineTo(50, 69)..lineTo(46, 62)..close(), collar);
+    c.drawPath(Path()..moveTo(58, 63)..lineTo(50, 69)..lineTo(54, 62)..close(), collar);
+
+    // Ears.
+    for (final x in [25.5, 74.5]) {
+      c.drawOval(Rect.fromCenter(center: Offset(x, 43), width: 9, height: 11), Paint()..color = _P.skin);
+      c.drawOval(Rect.fromCenter(center: Offset(x, 43), width: 4, height: 6), Paint()..color = _P.skinShade);
     }
-    // Sweatband across the top.
-    c.drawLine(const Offset(20, 33), const Offset(80, 33), Paint()
-      ..strokeWidth = 8
-      ..color = _P.coral);
-    c.drawLine(const Offset(20, 33), const Offset(80, 33), Paint()
-      ..strokeWidth = 1.8
-      ..color = _P.stripe);
-    c.restore();
-    c.drawRRect(_grip, Paint()
+
+    // Head.
+    const head = Rect.fromLTRB(26, 17, 74, 64);
+    c.drawOval(
+      head,
+      Paint()
+        ..shader = const RadialGradient(center: Alignment(-0.3, -0.4), radius: 0.9, colors: [_P.skinLight, _P.skin, _P.skinShade], stops: [0, 0.55, 1])
+            .createShader(head),
+    );
+    // Sideburns under the cap.
+    final hair = Paint()..color = _P.hair;
+    c.drawPath(Path()..moveTo(26, 34)..quadraticBezierTo(27, 42, 30, 44)..lineTo(31, 33)..close(), hair);
+    c.drawPath(Path()..moveTo(74, 34)..quadraticBezierTo(73, 42, 70, 44)..lineTo(69, 33)..close(), hair);
+
+    // Cap: charcoal dome, mint button and badge, brim toward us.
+    c.drawPath(_capDome, Paint()..color = _P.plate);
+    c.drawPath(Path()..moveTo(50, 14)..quadraticBezierTo(50, 22, 50, 32), Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 0.9
+      ..color = _P.plateRim);
+    c.drawCircle(const Offset(50, 15.5), 2, Paint()..color = _P.mint);
+    c.drawCircle(const Offset(50, 25), 4.2, Paint()..color = _P.mint);
+    c.drawPath(
+      Path()
+        ..moveTo(48, 25.5)
+        ..lineTo(50, 22.5)
+        ..lineTo(52, 25.5),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.3
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round
+        ..color = _P.plate,
+    );
+    final brim = Path()
+      ..moveTo(21, 33)
+      ..quadraticBezierTo(50, 28, 79, 33)
+      ..quadraticBezierTo(80, 37, 76, 37)
+      ..quadraticBezierTo(50, 33, 24, 37)
+      ..quadraticBezierTo(20, 37, 21, 33)
+      ..close();
+    c.drawPath(brim, Paint()..color = _P.plateLight);
+    c.drawPath(Path()..moveTo(22, 33)..quadraticBezierTo(50, 28, 78, 33), Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1
+      ..color = _P.mint);
+
+  }
+
+  void _coach(Canvas c, MascotPose p) {
+    _brows(c, const Offset(40, 39.5), const Offset(60, 39.5), p, len: 8, width: 2.8, color: _P.hair);
+    _eye(c, const Offset(40, 46.5), 5.6, 6.6, p, lid: _P.skin, outline: _P.skinShade);
+    _eye(c, const Offset(60, 46.5), 5.6, 6.6, p, lid: _P.skin, outline: _P.skinShade);
+    // Nose.
+    c.drawPath(Path()..moveTo(49, 50)..quadraticBezierTo(47.5, 53.5, 50.5, 53.8), Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.4
-      ..color = _P.mintDeep);
-    c.drawOval(Rect.fromCenter(center: const Offset(32, 52), width: 4.5, height: 12), Paint()..color = _P.shine.withValues(alpha: 0.3));
+      ..strokeCap = StrokeCap.round
+      ..color = _P.skinShade);
+    _blush(c, const Offset(33, 53), const Offset(67, 53), 7, 4, p.blush);
+    _mouth(c, const Offset(50, 57.5), 12 * p.mouthWidth, p);
 
-    _brows(c, const Offset(41, 43), const Offset(59, 43), p, len: 8, width: 3, color: _P.ink);
-    _eye(c, const Offset(41, 55), 6.6, 8, p, lid: _P.mint, outline: _P.mintDeep);
-    _eye(c, const Offset(59, 55), 6.6, 8, p, lid: _P.mint, outline: _P.mintDeep);
-    _blush(c, const Offset(33, 66), const Offset(67, 66), 7, 4, p.blush);
-    _mouth(c, const Offset(50, 71), 14 * p.mouthWidth, p);
-
-    const chin = Offset(-33, 14);
-    _arm(c, const Offset(3, 59), -1, _hand(p.handL, chin, reach: 0.85), width: 5, color: _P.mint, outline: _P.mintDeep);
-    _arm(c, const Offset(97, 59), 1, _hand(p.handR, chin, reach: 0.85), width: 5, color: _P.mint, outline: _P.mintDeep);
+    const chin = Offset(-12, -9);
+    _arm(c, const Offset(32, 69), -1, _hand(p.handL, chin, reach: 0.8, spread: 0.55), width: 5.5, color: _P.mint, outline: _P.mintDeep, handColor: _P.skin);
+    _arm(c, const Offset(68, 69), 1, _hand(p.handR, chin, reach: 0.8, spread: 0.55), width: 5.5, color: _P.mint, outline: _P.mintDeep, handColor: _P.skin);
   }
 
   // ───────────────────────────── Concept C: robo-coach ─────────────────────────────
@@ -215,7 +292,7 @@ class MascotPainter extends CustomPainter {
   static final _visor = RRect.fromLTRBR(25, 23, 75, 57, const Radius.circular(12));
   static final _torso = RRect.fromLTRBR(31, 63, 69, 92, const Radius.circular(11));
 
-  void _robot(Canvas c, MascotPose p) {
+  static void _robotStatic(Canvas c) {
     final dark = Paint()..color = _P.visorEdge;
     c.drawRRect(RRect.fromLTRBR(37, 86, 46, 97, const Radius.circular(3)), dark);
     c.drawRRect(RRect.fromLTRBR(54, 86, 63, 97, const Radius.circular(3)), dark);
@@ -273,6 +350,9 @@ class MascotPainter extends CustomPainter {
     c.drawCircle(const Offset(48.5, 75.5), 2.8, Paint()..color = _P.steel);
     c.drawCircle(const Offset(48.5, 75.5), 1, Paint()..color = _P.steelShade);
 
+  }
+
+  void _robot(Canvas c, MascotPose p) {
     // LED face, clipped to the visor.
     c.save();
     c.clipRRect(_visor);

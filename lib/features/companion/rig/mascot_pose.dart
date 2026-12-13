@@ -17,11 +17,11 @@ enum MascotState {
   final String label;
 }
 
-/// The three concepts of the Mascot lab.
+/// Spotter's looks (Settings → Spotter → Character). Same rig, same states, three bodies.
 enum MascotConcept {
-  blob('Blob buddy', 'A round mint buddy with a coral headband'),
-  dumbbell('Dumbbell', 'A living dumbbell: mint grip, iron plates for shoulders'),
-  robot('Robo-coach', 'A small robot trainer with an LED face and a whistle');
+  blob('Blob', 'A round mint buddy with a coral headband'),
+  robot('Robo', 'A small robot trainer with an LED face and a whistle'),
+  coach('Coach', 'A human coach in a cap and a mint track jacket');
 
   const MascotConcept(this.label, this.blurb);
   final String label, blurb;

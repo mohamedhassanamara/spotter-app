@@ -30,6 +30,12 @@ abstract final class MascotPalette {
   static const steel = Color(0xFFC9D1DA);
   static const steelShade = Color(0xFF8E98A4);
 
+  // Coach: skin and hair.
+  static const skin = Color(0xFFE9B68C);
+  static const skinLight = Color(0xFFF6CFAA);
+  static const skinShade = Color(0xFFC98E64);
+  static const hair = Color(0xFF3A2A22);
+
   // Robot shell and visor.
   static const shell = Color(0xFFE3E9EE);
   static const shellShade = Color(0xFFB3BEC8);

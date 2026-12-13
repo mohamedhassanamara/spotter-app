@@ -17,6 +17,9 @@ Widget _app(Widget child, {bool reduce = false, double width = 375}) => Material
     );
 
 void main() {
+  setUp(() => MascotView.debugForceAnimate = true);
+  tearDown(() => MascotView.debugForceAnimate = false);
+
   testWidgets('the Mascot lab renders every state of every concept, and the stage switches state', (tester) async {
     tester.view.physicalSize = const Size(375 * 3, 812 * 3);
     tester.view.devicePixelRatio = 3;
