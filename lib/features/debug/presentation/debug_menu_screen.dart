@@ -184,6 +184,13 @@ class _DebugMenuScreenState extends ConsumerState<DebugMenuScreen> {
                 onTap: () => context.push(Routes.badgeGallery),
               ),
               ListTile(
+                key: const ValueKey('mascot-lab-tile'),
+                leading: const Icon(Icons.emoji_emotions_rounded),
+                title: const Text('Mascot lab'),
+                subtitle: const Text('Spotter concepts, every state, live rig'),
+                onTap: () => context.push(Routes.mascotLab),
+              ),
+              ListTile(
                 key: const ValueKey('engine-gallery-tile'),
                 leading: const Icon(Icons.local_fire_department_rounded),
                 title: const Text('Engine forms'),

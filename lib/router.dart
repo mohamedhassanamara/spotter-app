@@ -10,6 +10,7 @@ import 'features/cardio/presentation/cardio_details_screen.dart';
 import 'features/cardio/presentation/engine_rank_up_screen.dart';
 import 'features/cardio/presentation/cardio_screen.dart';
 import 'features/cardio/presentation/engine_screen.dart';
+import 'features/companion/presentation/mascot_lab_screen.dart';
 import 'features/debug/presentation/badge_gallery_screen.dart';
 import 'features/debug/presentation/component_gallery_screen.dart';
 import 'features/debug/presentation/engine_gallery_screen.dart';
@@ -60,6 +61,7 @@ abstract final class Routes {
   static const gallery = '/settings/debug/gallery';
   static const badgeSheet = '/settings/debug/badge-sheet';
   static const engineGallery = '/settings/debug/engine';
+  static const mascotLab = '/settings/debug/mascot-lab';
   static const libraryReview = '/settings/debug/library-review';
   static const pickExercise = '/pick-exercise';
   static const ladder = '/ladder';
@@ -233,6 +235,7 @@ GoRouter buildRouter(ValueListenable<bool> onboarded) {
                 GoRoute(path: 'gallery', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const ComponentGalleryScreen()),
                 GoRoute(path: 'badge-sheet', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const BadgeSheetScreen()),
                 GoRoute(path: 'engine', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const EngineGalleryScreen()),
+                GoRoute(path: 'mascot-lab', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const MascotLabScreen()),
                 GoRoute(path: 'library-review', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const LibraryReviewScreen()),
                 GoRoute(path: 'summary-preview', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const SummaryPreviewScreen()),
                 GoRoute(
