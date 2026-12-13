@@ -115,8 +115,13 @@ class CompanionController extends Notifier<SpotterState> {
     final s = _settings;
     if (!s.enabled) return null;
     if (e.inWorkout && s.mutedFor(_workout)) return null;
-    final library = ref.read(messageLibraryProvider).value;
-    if (library == null) return null;
+    // Loads once (the first line of a session may wait a few milliseconds for it).
+    final MessageLibrary library;
+    try {
+      library = ref.read(messageLibraryProvider).value ?? await ref.read(messageLibraryProvider.future);
+    } catch (_) {
+      return null;
+    }
     final now = ref.read(clockProvider)();
     director.frequency = s.frequency;
     if (!director.allows(e, now, slot: slot)) return null;
