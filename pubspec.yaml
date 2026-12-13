@@ -49,6 +49,7 @@ flutter:
   assets:
     - assets/
     - assets/programs/
+    - assets/companion/
     - assets/library/
     - assets/library/thumbs/
     - assets/library/gifs/

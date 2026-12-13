@@ -1,0 +1,303 @@
+{
+  "_comment": "Spotter's lines, keyed by event then tone. {placeholders} come from real data; a variant is used only when all of its placeholders have values. Never praise obedience to suggestions: praise effort, progress and consistency (test/companion/messages_test.dart scans for it).",
+
+  "workoutStart": {
+    "focused": [
+      "{routine}. Readiness is {readiness}. Let's get to work.",
+      "{routine} day. {exercises} exercises, zero wasted sets.",
+      "Body says {readiness}. Plates say hello. {routine}, go.",
+      "Phone down after this one. {routine} is waiting.",
+      "{routine}. Warm up like you mean it, then we hunt numbers.",
+      "Clock's running. {routine}: {exercises} lifts, one good session."
+    ],
+    "calm": [
+      "Readiness is {readiness} today. We train, we don't prove anything.",
+      "{routine}, easy on the throttle. Quality reps, long exhales.",
+      "Body's a bit flat today. Smooth reps count. Ugly grinders don't.",
+      "{readiness} light. We still show up, we just don't redline.",
+      "Gentle day, {routine}. Leave a rep or two in the tank.",
+      "Today's job: move well and leave fresher than you came in."
+    ]
+  },
+
+  "firstSet": {
+    "focused": [
+      "{exercise}. Last time {lastWeight} × {lastReps}. One more rep beats it.",
+      "{exercise}: {lastWeight} {unit} for {lastReps} last time. Make today's version louder.",
+      "Last {exercise}: {lastWeight} × {lastReps}. You know the number. Beat it.",
+      "{lastWeight} × {lastReps} is the ghost to beat on {exercise}. Chase it.",
+      "{exercise}. Same bar, stronger you. {lastWeight} × {lastReps} is the floor.",
+      "{exercise} time. Brace, breathe, own the first rep."
+    ],
+    "calm": [
+      "{exercise}. Last time {lastWeight} × {lastReps}. Matching it today is a win.",
+      "{exercise}: smooth first set. Feel it out before you push.",
+      "{lastWeight} × {lastReps} last time on {exercise}. No need to chase it today.",
+      "{exercise}. Crisp reps, full range, no heroics.",
+      "Easy start on {exercise}. Let the first set tell you how today feels.",
+      "{exercise}: tempo over ego. Same numbers are fine."
+    ]
+  },
+
+  "rankWithinReach": {
+    "focused": [
+      "{reps} reps from {nextRank} on {exercise}. Just saying.",
+      "{nextRank} is {reps} reps away. It's right there.",
+      "Psst. {reps} more reps and {exercise} hits {nextRank}.",
+      "{exercise} is knocking on {nextRank}'s door. {reps} reps to go.",
+      "Rank alert: {nextRank} is {reps} reps out. Go get it.",
+      "You're {reps} reps short of {nextRank}. I'd go get them."
+    ],
+    "calm": [
+      "{nextRank} is {reps} reps away. No rush, it'll still be there next week.",
+      "{exercise} is close to {nextRank}. Good reps today, the rank follows.",
+      "{reps} reps from {nextRank}. If it's there today, great. If not, soon.",
+      "{nextRank} is in sight. Don't force it on a flat day.",
+      "Close to {nextRank} on {exercise}. Clean reps get you there.",
+      "{nextRank} can wait for a fresh day. You're {reps} reps out."
+    ]
+  },
+
+  "beatLastTime": {
+    "hype": [
+      "{weight} × {reps}! You beat last time. That's how it's done.",
+      "Better than last time. The graph just went up.",
+      "{exercise} went up. Past you is shaking.",
+      "That's a new high-water mark over {lastWeight} × {lastReps}. Love it.",
+      "More than last time. Do that forever and you're a monster.",
+      "Progress, live and in person. {weight} × {reps}."
+    ]
+  },
+
+  "pr": {
+    "hype": [
+      "PR! {exercise}, {prLabel}. Frame that one.",
+      "NEW PERSONAL RECORD. {prLabel} on {exercise}!",
+      "That's a PR. Strongest you've ever been on {exercise}.",
+      "{prLabel}. Nobody has seen you lift like that. Not even you.",
+      "Record broken. {exercise} will never be the same.",
+      "PR on {exercise}! I'm doing a little dance in here."
+    ]
+  },
+
+  "goodOverride": {
+    "hype": [
+      "You went heavier and still hit the range. Big call, great set.",
+      "{weight} {unit} and the reps held. Your call, and it paid off.",
+      "Bold jump to {weight}, clean reps. That's earned strength.",
+      "Heavier than suggested and you owned it. Noted.",
+      "You read your body right. {weight} × {reps} in range.",
+      "Took the heavier road and made it look easy. Respect."
+    ]
+  },
+
+  "missedMinimum": {
+    "encouraging": [
+      "{reps} of {minReps}. Drop set below, finish the job.",
+      "Short of {minReps} this time. There's a drop to {dropWeight} {unit} ready. Go take it.",
+      "Bar won that round. Drop to {dropWeight} and win the next one.",
+      "{reps} reps still counts. Lighter set below, finish strong.",
+      "Missed the range, not the workout. Drop set's waiting.",
+      "That one fought back. {dropWeight} {unit} below, finish the volume."
+    ]
+  },
+
+  "egoSet": {
+    "firm": [
+      "That was ego, not training. Lighter next set, own every rep.",
+      "{weight} {unit} moved you, not the other way round. Let's bring it down.",
+      "I love the courage. Let's keep the joints. Back off a little.",
+      "Form slipped for that number. Strength comes from reps you control.",
+      "Heavy is fun. Hurt is not. Smaller jump next time.",
+      "That's a number for your ego, not your muscles. Next set, cleaner."
+    ]
+  },
+
+  "restStart": {
+    "focused": [
+      "Rest {seconds}s. Breathe in through the nose.",
+      "Good set. {seconds}s, then we go again.",
+      "Rest up. Shake it out, sip some water.",
+      "{seconds} seconds. Recover, don't scroll.",
+      "Clock's on. Slow breaths, loose shoulders.",
+      "Rest. The next set is built right now."
+    ],
+    "calm": [
+      "Take the full {seconds}s. No rush today.",
+      "Rest long, breathe slow. Quality over speed.",
+      "Sit, sip, reset. {seconds}s.",
+      "Easy breaths. Your heart rate will thank you.",
+      "Take your time. Good reps need a recovered body.",
+      "Full rest today. We're not racing anyone."
+    ]
+  },
+
+  "rest30s": {
+    "focused": [
+      "30 seconds. Chalk up, mentally.",
+      "Half a minute. Next up: {next}.",
+      "30 left. Get your grip ready.",
+      "30 seconds. Start getting angry. Politely.",
+      "Thirty. Stand up, shake out, focus.",
+      "30 to go. Picture the first rep."
+    ],
+    "calm": [
+      "30 seconds. Take an extra breath if you need it.",
+      "Half a minute left. No rush, settle in.",
+      "30 left. Shoulders down, jaw loose.",
+      "30 seconds. Smooth set coming up.",
+      "Thirty to go. Keep it easy.",
+      "30 left. Next: {next}, nice and controlled."
+    ]
+  },
+
+  "restNext": {
+    "focused": [
+      "Next: {next}. Let's go.",
+      "Up: {next}. Lock in.",
+      "{next} is up. You know what to do.",
+      "Time. {next}, make it count.",
+      "Back to it: {next}.",
+      "Rest's over. {next}, let's move."
+    ],
+    "calm": [
+      "Next: {next}. Smooth and steady.",
+      "{next} when you're ready.",
+      "Up next, {next}. Easy does it.",
+      "{next}. Clean reps, nothing forced.",
+      "Ready when you are. {next}.",
+      "{next}. Same calm energy."
+    ]
+  },
+
+  "lastExercise": {
+    "focused": [
+      "Last one: {exercise}. Empty the tank.",
+      "{exercise} closes it out. Finish like you started.",
+      "Final exercise. Leave nothing on the bar.",
+      "Last stop, {exercise}. Make it a good memory.",
+      "One more exercise between you and the couch. {exercise}.",
+      "{exercise} and we're done. Bring it home."
+    ],
+    "calm": [
+      "Last one, {exercise}. Clean reps and we're done.",
+      "Final exercise. Nothing to prove, just finish well.",
+      "{exercise} to close. Keep it smooth.",
+      "Almost done. {exercise}, controlled.",
+      "Last stop. Easy, steady, finished.",
+      "{exercise}, then rest well tonight."
+    ]
+  },
+
+  "workoutFinished": {
+    "hype": [
+      "Done! {sets} sets, {prs} PRs, {beats} lifts beat last time. Legendary.",
+      "That's a wrap. {beats} lifts went up today. I saw everything.",
+      "{minutes} minutes, {sets} sets, and you got stronger. Go eat.",
+      "Workout done. {prs} PRs! Tell someone. Tell everyone.",
+      "Finished, and better than last time. That's the whole game.",
+      "{sets} sets in the bank and new numbers on the board. Elite."
+    ],
+    "focused": [
+      "Done. {sets} sets in {minutes} minutes. Solid work.",
+      "Workout logged. {sets} sets that count. Recover well.",
+      "That's it. Consistency like this builds the big days.",
+      "{minutes} minutes well spent. Protein, water, sleep.",
+      "Session done. Not every day is a PR day. Every day counts.",
+      "Logged and done. Same time next session?"
+    ],
+    "calm": [
+      "Done. You trained on a tough day. That's discipline.",
+      "Finished. Low battery and you still showed up. Respect.",
+      "{sets} sets on a flat day. Rest well, come back stronger.",
+      "That's a wrap. Easy day banked, recovery starts now.",
+      "Done and dusted. Tonight: food, water, early bed.",
+      "Showing up on a red day is the real flex. Rest up."
+    ]
+  },
+
+  "afterCongrats": {
+    "hype": [
+      "Look at that summary. Look at it!",
+      "Screenshot this one. Future you will want it.",
+      "{sets} sets. Every one counted.",
+      "Another one in the books. You keep stacking these.",
+      "That's what showing up looks like.",
+      "Great session. I'm proud, and I'm a cartoon."
+    ]
+  },
+
+  "afterRankUp": {
+    "hype": [
+      "{rank}! New rank, new you.",
+      "RANK UP! Welcome to {rank}.",
+      "{rank} unlocked. You earned every rep of it.",
+      "Say hello to {rank}. You climbed that.",
+      "{rank}! I knew those reps were going somewhere.",
+      "Promoted to {rank}. Wear it with pride."
+    ]
+  },
+
+  "afterStreak": {
+    "hype": [
+      "{streak} in a row! The streak lives.",
+      "Streak: {streak}. You're on fire. Literally, look at it.",
+      "{streak} and counting. Habits beat motivation.",
+      "{streak}! Don't break the chain.",
+      "Another link: {streak}. Consistency is your superpower.",
+      "The fire grows. {streak} strong."
+    ]
+  },
+
+  "homeGreeting": {
+    "playful": [
+      "Readiness {readiness}. Streak {streak}. {routine} is calling.",
+      "Hey you. {routine} today? I already stretched.",
+      "{streak} in a row. Let's make it one more.",
+      "Body's {readiness}. Plates are bored. {routine}?",
+      "I've been waiting all day. {routine} time?",
+      "Good to see you. {routine} is next on the list."
+    ],
+    "calm": [
+      "Readiness is {readiness}. A lighter {routine} or a rest day, your call.",
+      "Running a bit low today. Gentle session or a good rest, both count.",
+      "{readiness} today. Listen to your body, it's smart.",
+      "Recovery's still catching up. Easy does it today.",
+      "Low battery day. Mobility, a walk, or a calm {routine}.",
+      "Readiness {readiness}. Sleep and food are training too."
+    ]
+  },
+
+  "streakLastChance": {
+    "playful": [
+      "Your {streak} streak ends tonight unless we move. Quick session?",
+      "{streak} in a row, hanging by a thread. Save it!",
+      "Last call for the streak. Even 20 minutes keeps it alive.",
+      "The streak is getting nervous. {streak} days. Don't leave it hanging.",
+      "Tick tock. Train today and the {streak} streak lives.",
+      "I'm not saying I'll cry if the streak breaks. But I might."
+    ]
+  },
+
+  "restDay": {
+    "playful": [
+      "Rest day. Muscles grow while you nap. Science!",
+      "No lifting today. Eat something tasty and sleep like a log.",
+      "Rest day. I'm taking one too. Zzz.",
+      "Day off. Your streak is safe, your muscles are rebuilding.",
+      "Recovery mode. Walk, stretch, hydrate, repeat.",
+      "Rest is part of the program. Enjoy it, guilt-free."
+    ]
+  },
+
+  "comeback": {
+    "playful": [
+      "{days} days! I missed you. Let's ease back in.",
+      "Look who's back! Light weights first, ego later.",
+      "Welcome back. First session back is the hardest. Let's do it.",
+      "{days} days off. Your muscles remember. Gently now.",
+      "You're back! Shake off the rust, no PR hunting today.",
+      "Hey stranger. Missed you. Ready for a gentle restart?"
+    ]
+  }
+}
