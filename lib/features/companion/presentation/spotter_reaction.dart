@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/ui/ui.dart';
 import '../application/companion_controller.dart';
 import '../domain/companion.dart';
+import '../domain/message_library.dart';
 import '../rig/mascot_pose.dart';
 import '../rig/mascot_view.dart';
 import 'spotter_strip.dart' show SpotterBubble;
@@ -23,6 +24,7 @@ class SpotterReaction extends ConsumerStatefulWidget {
     this.restingPose,
     this.maxLines = 3,
     this.speak = true,
+    this.held,
   });
 
   final CompanionEvent event;
@@ -39,6 +41,9 @@ class SpotterReaction extends ConsumerStatefulWidget {
   /// False: the mascot only (the line was already said, e.g. Home's greeting earlier today).
   final bool speak;
 
+  /// A line that stays in the bubble (Home's line of the day); with [speak], it is the line spoken.
+  final CompanionLine? held;
+
   @override
   ConsumerState<SpotterReaction> createState() => _SpotterReactionState();
 }
@@ -50,6 +55,10 @@ class _SpotterReactionState extends ConsumerState<SpotterReaction> {
     if (!widget.speak) return;
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
+      if (widget.held != null) {
+        await ref.read(companionProvider.notifier).sayLine(widget.held!);
+        return;
+      }
       // The library may still be loading on a cold start.
       await ref.read(messageLibraryProvider.future);
       if (!mounted) return;
@@ -67,34 +76,44 @@ class _SpotterReactionState extends ConsumerState<SpotterReaction> {
     if (!settings.enabled) return const SizedBox.shrink();
     final spot = ref.watch(companionProvider);
     final ctrl = ref.read(companionProvider.notifier);
-    final line = spot.line;
+    final line = widget.held ?? spot.line;
     final tone = toneFor(widget.event, widget.situation);
     final pose = spot.reaction ?? widget.restingPose ?? stateFor(widget.event, tone);
-    return Row(
-      key: ValueKey('spotter-reaction-${widget.event.name}'),
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        GestureDetector(
-          onTap: ctrl.repeatLast,
-          child: MascotView(concept: settings.character, state: pose, size: widget.size, talking: spot.talking, rankColor: widget.rankColor),
-        ),
-        const SizedBox(width: 2),
-        Expanded(
-          child: AnimatedSwitcher(
-            duration: motion(context, Motion.medium),
-            switchInCurve: Motion.enter,
-            switchOutCurve: Motion.exit,
-            layoutBuilder: (current, previous) => Stack(alignment: Alignment.centerLeft, children: [...previous, ?current]),
-            child: line == null
-                ? SizedBox(key: const ValueKey('none'), height: widget.size * 0.7)
-                : ConstrainedBox(
-                    key: ValueKey('bubble-${spot.seq}'),
-                    constraints: BoxConstraints(minHeight: widget.size * 0.55),
-                    child: SpotterBubble(text: line.text, tail: AxisDirection.left, maxLines: widget.maxLines, onTap: ctrl.dismiss),
-                  ),
+    // Its own (transparent) Material: on the rank screens it floats in a Stack above the screen's Scaffold, where text
+    // without one gets Flutter's yellow "no Material" underline.
+    return Material(
+      type: MaterialType.transparency,
+      child: Row(
+        key: ValueKey('spotter-reaction-${widget.event.name}'),
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          GestureDetector(
+            onTap: widget.held != null ? () => ctrl.sayLine(widget.held!) : ctrl.repeatLast,
+            child: MascotView(concept: settings.character, state: pose, size: widget.size, talking: spot.talking, rankColor: widget.rankColor),
           ),
-        ),
-      ],
+          const SizedBox(width: 2),
+          Expanded(
+            child: AnimatedSwitcher(
+              duration: motion(context, Motion.medium),
+              switchInCurve: Motion.enter,
+              switchOutCurve: Motion.exit,
+              layoutBuilder: (current, previous) => Stack(alignment: Alignment.centerLeft, children: [...previous, ?current]),
+              child: line == null
+                  ? SizedBox(key: const ValueKey('none'), height: widget.size * 0.7)
+                  : ConstrainedBox(
+                      key: ValueKey(widget.held != null ? 'bubble-held' : 'bubble-${spot.seq}'),
+                      constraints: BoxConstraints(minHeight: widget.size * 0.55),
+                      child: SpotterBubble(
+                        text: line.text,
+                        tail: AxisDirection.left,
+                        maxLines: widget.maxLines,
+                        onTap: widget.held != null ? ctrl.repeatLast : ctrl.dismiss,
+                      ),
+                    ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

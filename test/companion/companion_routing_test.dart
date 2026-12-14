@@ -90,4 +90,15 @@ void main() {
       expect(spotterNotificationLine(lib, CompanionEvent.restDay, day, {'streak': '12'}), isNotNull);
     });
   });
+
+  test('Home always has a line of the day, even for a new user (no readiness, no streak)', () {
+    final lib = MessageLibrary.parse(File('assets/companion/messages.json').readAsStringSync());
+    final day = DateTime(2026, 12, 14, 9);
+    for (final e in [CompanionEvent.homeGreeting, CompanionEvent.restDay, CompanionEvent.comeback, CompanionEvent.streakLastChance]) {
+      final a = spotterDailyLine(lib, e, day, {'routine': 'Push', 'days': '9', 'streak': '3'});
+      expect(a, isNotNull, reason: e.name);
+      expect(spotterDailyLine(lib, e, day.add(const Duration(hours: 5)), {'routine': 'Push', 'days': '9', 'streak': '3'})?.id, a!.id, reason: 'same all day');
+    }
+    expect(spotterDailyLine(lib, CompanionEvent.homeGreeting, day, {'routine': 'Push'}), isNotNull);
+  });
 }

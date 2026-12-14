@@ -139,6 +139,13 @@ class CompanionController extends Notifier<SpotterState> {
     return line;
   }
 
+  /// Says a line chosen by the screen (Home's line of the day): shown and spoken, no frequency check.
+  Future<void> sayLine(CompanionLine line) async {
+    if (!_settings.enabled) return;
+    _show(line, stateFor(line.event, line.tone), showFor(line.text));
+    await _voice(line);
+  }
+
   /// Tap on the mascot: the last line again (no frequency check, it was asked for).
   Future<void> repeatLast() async {
     final line = state.lastLine;

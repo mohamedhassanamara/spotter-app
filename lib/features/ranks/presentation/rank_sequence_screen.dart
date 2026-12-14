@@ -14,9 +14,12 @@ import 'rank_badge.dart';
 /// advances by itself: a tap fast-forwards the animation and, once it is done, a Continue button appears. [onDone] is
 /// called once, by that button.
 class RankSequenceScreen extends StatefulWidget {
-  const RankSequenceScreen({super.key, required this.gains, required this.onDone, this.title = 'RANK PROGRESS'});
+  const RankSequenceScreen({super.key, required this.gains, required this.onDone, this.title = 'RANK PROGRESS', this.topInset = 52});
 
   final String title;
+
+  /// Room at the top for what its parent lays over it (the Skip button; Spotter and Skip after a workout).
+  final double topInset;
 
   /// [SessionSummary.rankGains]: lifts, muscles, regions, overall, in that order.
   final List<RankChange> gains;
@@ -130,7 +133,7 @@ class _RankSequenceScreenState extends State<RankSequenceScreen> with SingleTick
         child: SafeArea(
           child: Padding(
             // The first line is the Skip button's (top right, laid over this screen by its parent).
-            padding: const EdgeInsets.fromLTRB(16, 52, 16, 12),
+            padding: EdgeInsets.fromLTRB(16, widget.topInset, 16, 12),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Text(widget.title, textAlign: TextAlign.center, style: AppType.displayL.copyWith(letterSpacing: 4, fontSize: 24)),
               const SizedBox(height: 4),

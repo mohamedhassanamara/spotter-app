@@ -66,7 +66,7 @@ void main() {
       await h.swipe(-500, ms: 400);
       await h.wait(700);
       await h.snap('12-${concept.name}-small');
-      await h.swipe(1400, ms: 400);
+      await h.scrollToTop();
       await h.wait(500);
     }
     // Reduce Motion: static poses with fades.

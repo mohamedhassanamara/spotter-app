@@ -8,6 +8,7 @@ import '../../workout/presentation/workout_actions.dart' show nextRoutine;
 import '../application/companion_controller.dart';
 import '../domain/companion.dart';
 import '../rig/mascot_pose.dart';
+import '../application/spotter_notifications.dart' show spotterDailyLine;
 import 'spotter_reaction.dart';
 
 /// Days without a workout that make the next visit a comeback.
@@ -54,21 +55,25 @@ class HomeSpotter extends ConsumerWidget {
     final key = '${now.year}-${now.month}-${now.day}:${event.name}';
     final speak = !_said.contains(key);
     if (speak) _said.add(key);
+    final values = <String, String>{
+      if (band != null) 'readiness': band.name,
+      if (streak != null && streak.days > 0) 'streak': '${streak.days}',
+      if (next != null) 'routine': next.routine.name,
+      if (last != null) 'days': '${dateOnly(now).difference(dateOnly(last)).inDays}',
+    };
+    final situation = CompanionSituation(readiness: band);
+    final line = spotterDailyLine(lib, event, now, values, situation: situation) ?? spotterDailyLine(lib, CompanionEvent.homeGreeting, now, values);
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: SpotterReaction(
         key: ValueKey('home-spotter-${event.name}'),
         event: event,
         speak: speak,
+        held: line,
         size: 88,
         restingPose: event == CompanionEvent.restDay ? MascotState.sleepy : (event == CompanionEvent.homeGreeting ? MascotState.idle : null),
-        situation: CompanionSituation(readiness: band),
-        values: {
-          if (band != null) 'readiness': band.name,
-          if (streak != null && streak.days > 0) 'streak': '${streak.days}',
-          if (next != null) 'routine': next.routine.name,
-          if (last != null) 'days': '${dateOnly(now).difference(dateOnly(last)).inDays}',
-        },
+        situation: situation,
+        values: values,
       ),
     );
   }

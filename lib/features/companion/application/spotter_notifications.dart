@@ -10,10 +10,15 @@ import '../domain/message_library.dart';
 import 'companion_controller.dart';
 
 /// A line for a notification: the same line all day (seeded by the date), so rescheduling doesn't reshuffle it.
-String? spotterNotificationLine(MessageLibrary? library, CompanionEvent e, DateTime day, Map<String, String> values) {
+String? spotterNotificationLine(MessageLibrary? library, CompanionEvent e, DateTime day, Map<String, String> values) =>
+    spotterDailyLine(library, e, day, values)?.text;
+
+/// The line of the day for [e]: the same all day (Home and notifications), a different one tomorrow.
+CompanionLine? spotterDailyLine(MessageLibrary? library, CompanionEvent e, DateTime day, Map<String, String> values,
+    {CompanionSituation situation = const CompanionSituation()}) {
   if (library == null) return null;
   final seed = day.year * 10000 + day.month * 100 + day.day + e.index * 7;
-  return library.pick(e, toneFor(e, const CompanionSituation()), values: values, random: math.Random(seed))?.text;
+  return library.pick(e, toneFor(e, situation), values: values, random: math.Random(seed));
 }
 
 /// The streak's last-chance reminder, in Spotter's voice when Spotter is on.

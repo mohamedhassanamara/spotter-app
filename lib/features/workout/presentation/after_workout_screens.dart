@@ -77,6 +77,8 @@ class _RankStepScreenState extends ConsumerState<RankStepScreen> {
     return Stack(children: [
       RankSequenceScreen(
         title: 'RANK PROGRESS',
+        // Spotter's line (two lines beside a 52 pt mascot) and Skip sit above the title.
+        topInset: 84,
         // The overall rank leads; after its rank-up screen only the lifts follow.
         gains: [if (up == null) ...overall, ...lifts],
         onDone: () => advanceAfterWorkout(context, summary, AfterStep.rank),
