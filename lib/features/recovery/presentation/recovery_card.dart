@@ -51,7 +51,7 @@ class RecoveryCard extends ConsumerWidget {
                 child: Text.rich(
                   TextSpan(children: [
                     TextSpan(text: '${b.label}: ', style: TextStyle(color: recoveryColor(b), fontWeight: FontWeight.w700)),
-                    TextSpan(text: muscleNames(ms), style: const TextStyle(color: AppColors.textSecondary)),
+                    TextSpan(text: muscleNames(ms), style: TextStyle(color: AppColors.textSecondary)),
                   ]),
                   key: ValueKey('recovery-${b.name}'),
                   style: AppType.bodyS.copyWith(height: 1.4),
@@ -79,7 +79,7 @@ class RecoveryCard extends ConsumerWidget {
             if (fatigued.isNotEmpty) line(RecoveryBand.fatigued, fatigued),
           ]),
         ),
-        const Icon(Icons.chevron_right_rounded, color: AppColors.textTertiary),
+        Icon(Icons.chevron_right_rounded, color: AppColors.textTertiary),
       ]),
     );
   }

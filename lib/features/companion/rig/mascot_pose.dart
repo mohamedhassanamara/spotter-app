@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show ValueNotifier, immutable;
 import 'dart:ui' show Offset, lerpDouble;
 
 /// What Spotter is doing. One state machine; the rig blends between any two poses.
@@ -245,3 +246,23 @@ class MascotPose {
           ),
       };
 }
+
+/// What Spotter wears from the store, one cosmetic id per slot (null: nothing there). Drawn on the coach.
+@immutable
+class MascotOutfit {
+  const MascotOutfit({this.head, this.neck, this.wrists, this.back, this.top});
+  final String? head, neck, wrists, back, top;
+
+  static const none = MascotOutfit();
+  bool get isEmpty => head == null && neck == null && wrists == null && back == null && top == null;
+
+  @override
+  bool operator ==(Object other) =>
+      other is MascotOutfit && other.head == head && other.neck == neck && other.wrists == wrists && other.back == back && other.top == top;
+
+  @override
+  int get hashCode => Object.hash(head, neck, wrists, back, top);
+}
+
+/// The outfit Spotter wears everywhere in the app (kept in step with the store's equipped cosmetics by SpotterApp).
+final ValueNotifier<MascotOutfit> spotterWardrobe = ValueNotifier(MascotOutfit.none);

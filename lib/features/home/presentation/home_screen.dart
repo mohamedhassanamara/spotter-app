@@ -21,8 +21,10 @@ import '../../coach/presentation/deload_card.dart';
 import '../../gamification/domain/streaks.dart';
 import '../../ranks/presentation/progress_screen.dart' show enterBodyweight;
 import '../../ranks/presentation/rank_badge.dart';
+import '../../ranks/presentation/rank_hero_card.dart';
 import '../../readiness/presentation/readiness_card.dart';
 import '../../recovery/presentation/recovery_card.dart';
+import '../../store/presentation/store_widgets.dart' show CreditsChip, ShieldUsedNotice;
 import '../../workout/presentation/workout_actions.dart';
 
 class HomeScreen extends ConsumerWidget {
@@ -40,6 +42,8 @@ class HomeScreen extends ConsumerWidget {
           Text(DateFormat('d MMMM').format(now), style: AppType.titleL),
         ]),
         actions: [
+          const CreditsChip(),
+          const SizedBox(width: 4),
           IconButton(
             tooltip: 'Settings',
             iconSize: 26,
@@ -57,6 +61,7 @@ class HomeScreen extends ConsumerWidget {
           children: [
             const Entrance(index: 0, child: HomeSpotter()),
             const Entrance(index: 0, child: _HeroCard()),
+            const ShieldUsedNotice(),
             const SizedBox(height: 12),
             const Entrance(index: 1, child: ReadinessCard()),
             const SizedBox(height: 12),
@@ -67,7 +72,7 @@ class HomeScreen extends ConsumerWidget {
               GameCard(
                 accent: AppColors.warning,
                 onTap: () => enterBodyweight(context, ref),
-                child: const Row(children: [
+                child: Row(children: [
                   Icon(Icons.monitor_weight_outlined, color: AppColors.warning),
                   SizedBox(width: 12),
                   Expanded(child: Text('No bodyweight in Apple Health. Tap to enter it so your lifts can be ranked.')),
@@ -98,9 +103,8 @@ class _HeroCard extends ConsumerWidget {
     final overall = ranks.value?.overall;
     final color = overall == null ? AppColors.unranked : tierColors[overall.tier.index];
     if (ranks.isLoading && !ranks.hasValue) return const Skeleton(height: 190, radius: Radii.card);
-    return GameCard(
-      accent: color,
-      glow: overall != null,
+    return RankHeroFrame(
+      tierColor: overall == null ? null : color,
       onTap: () => context.go(Routes.progress),
       child: Column(
         children: [
@@ -117,13 +121,13 @@ class _HeroCard extends ConsumerWidget {
                     const SizedBox(height: 2),
                     Text(
                       overall?.label ?? 'Unranked',
-                      style: AppType.displayL.copyWith(fontSize: 28, color: overall == null ? AppColors.textSecondary : color),
+                      style: AppType.displayL.copyWith(fontSize: 28, color: overall == null ? AppColors.textSecondary : AppColors.ink(color)),
                     ),
                     const SizedBox(height: 10),
                     if (overall != null)
                       RrBar(progress: overall.divisionProgress, color: color, tier: overall.tier, rr: overall.rr)
                     else
-                      const Text('Log a ranked lift to place on the ladder.', style: TextStyle(color: AppColors.textSecondary)),
+                      Text('Log a ranked lift to place on the ladder.', style: TextStyle(color: AppColors.textSecondary)),
                   ],
                 ),
               ),
@@ -192,7 +196,7 @@ class _PrimaryAction extends ConsumerWidget {
           Row(children: [
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const SLabel('Next workout', color: AppColors.primary),
+                SLabel('Next workout', color: AppColors.primary),
                 const SizedBox(height: 2),
                 Text(next.routine.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppType.titleL),
               ]),
@@ -266,7 +270,7 @@ class _Quests extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SectionLabel('Weekly challenges',
+        SectionLabel('Weekly challenges',
             trailing: Text('+40 XP each', style: TextStyle(color: AppColors.xp, fontWeight: FontWeight.w700))),
         quests.when(
           loading: () => const Skeleton(height: 170, radius: Radii.card),
@@ -392,7 +396,7 @@ class _StreakState extends ConsumerState<_Streak> {
             children: [
               Row(
                 children: [
-                  const Icon(Icons.local_fire_department_rounded, color: AppColors.warning, size: 34),
+                  Icon(Icons.local_fire_department_rounded, color: AppColors.warning, size: 34),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -451,7 +455,7 @@ class _EngineCard extends ConsumerWidget {
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('Engine', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+              Text('Engine', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
               Text(rank.name, key: const ValueKey('home-engine-name'), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18)),
             ]),
           ),

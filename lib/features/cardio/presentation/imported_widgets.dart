@@ -11,7 +11,7 @@ import '../domain/zones.dart';
 import 'engine_orb.dart';
 
 /// Colour of each heart-rate zone (Zone 1 … 5), from the app palette.
-const zoneColors = [AppColors.textTertiary, AppColors.primary, AppColors.accent, AppColors.warning, AppColors.danger];
+List<Color> get zoneColors => [AppColors.textTertiary, AppColors.primary, AppColors.accent, AppColors.warning, AppColors.danger];
 
 /// The small orb in the Engine colour of a session's label: Recovery → Spark … Peak → Inferno.
 class ScoreOrb extends StatelessWidget {
@@ -136,7 +136,7 @@ class ZoneBreakdown extends StatelessWidget {
                 semanticLabel: 'Zone $z',
               ),
             ),
-            SizedBox(width: 92, child: Text('${durationText((zoneSeconds[z] ?? 0).round())} · ${total <= 0 ? 0 : ((zoneSeconds[z] ?? 0) / total * 100).round()}%', textAlign: TextAlign.right, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary))),
+            SizedBox(width: 92, child: Text('${durationText((zoneSeconds[z] ?? 0).round())} · ${total <= 0 ? 0 : ((zoneSeconds[z] ?? 0) / total * 100).round()}%', textAlign: TextAlign.right, style: TextStyle(fontSize: 12, color: AppColors.textSecondary))),
           ]),
         ),
     ]);

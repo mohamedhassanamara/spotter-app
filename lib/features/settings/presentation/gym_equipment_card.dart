@@ -19,7 +19,7 @@ class GymEquipmentCard extends ConsumerWidget {
     final g = ref.watch(gymEquipmentProvider).value ?? GymEquipment.defaults;
     final repo = ref.read(gymRepositoryProvider);
     final catalog = ref.watch(catalogProvider).value ?? const {};
-    const value = TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.w700);
+    final value = TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.w700);
     return AppCard(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Column(children: [
@@ -370,7 +370,7 @@ class _PlatesDialogState extends State<_PlatesDialog> {
       title: const Text('Plates I have'),
       content: SingleChildScrollView(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          const Text('How many of each plate the gym has in total. Two-sided machines and barbells use half of them on each side.',
+          Text('How many of each plate the gym has in total. Two-sided machines and barbells use half of them on each side.',
               style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
           for (final p in plates)
             Row(children: [

@@ -22,7 +22,11 @@ class MascotView extends StatefulWidget {
     this.rankColor,
     this.animate = true,
     this.talking = false,
+    this.outfit,
   });
+
+  /// What Spotter wears; null: the store's equipped cosmetics ([spotterWardrobe]).
+  final MascotOutfit? outfit;
 
   final MascotConcept concept;
   final MascotState state;
@@ -136,15 +140,20 @@ class _MascotViewState extends State<MascotView> with SingleTickerProviderStateM
 
   @override
   Widget build(BuildContext context) {
+    if (widget.outfit != null) return _build(context, widget.outfit!);
+    return ValueListenableBuilder<MascotOutfit>(valueListenable: spotterWardrobe, builder: (context, o, _) => _build(context, o));
+  }
+
+  Widget _build(BuildContext context, MascotOutfit outfit) {
     final still = !widget._runs || reduceMotion(context);
     final rank = widget.rankColor ?? Theme.of(context).colorScheme.primary;
     if (still) {
       return AnimatedSwitcher(
         duration: widget._runs ? Motion.medium : Duration.zero,
         child: SizedBox.square(
-          key: ValueKey((widget.state, widget.talking)),
+          key: ValueKey((widget.state, widget.talking, outfit)),
           dimension: widget.size,
-          child: CustomPaint(painter: MascotPainter(concept: widget.concept, pose: MascotPose.of(widget.state), rankColor: rank, talk: widget.talking ? 0.5 : 0)),
+          child: CustomPaint(painter: MascotPainter(concept: widget.concept, pose: MascotPose.of(widget.state), rankColor: rank, talk: widget.talking ? 0.5 : 0, outfit: outfit)),
         ),
       );
     }
@@ -159,7 +168,7 @@ class _MascotViewState extends State<MascotView> with SingleTickerProviderStateM
       child: SizedBox.square(
         dimension: widget.size,
         child: CustomPaint(
-          painter: MascotPainter(concept: widget.concept, pose: pose, rankColor: rank, effectT: (_t / 1.6) % 1, talk: talk),
+          painter: MascotPainter(concept: widget.concept, pose: pose, rankColor: rank, effectT: (_t / 1.6) % 1, talk: talk, outfit: outfit),
         ),
       ),
     );

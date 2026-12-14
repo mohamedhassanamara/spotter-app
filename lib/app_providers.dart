@@ -16,6 +16,7 @@ import 'core/health/healthkit_data_source.dart';
 import 'core/live_activity/live_activity_service.dart';
 import 'core/notifications/notification_service.dart';
 import 'core/providers.dart';
+import 'features/store/data/store_providers.dart';
 import 'features/cardio/data/imported_providers.dart';
 import 'features/cardio/data/cardio_rewards.dart';
 import 'core/domain/gym.dart';
@@ -454,6 +455,7 @@ final dayStreakProvider = Provider<DayStreak?>((ref) {
     workoutStarts: [...streakWorkoutStarts(history), ...importedStarts(ref)],
     now: ref.watch(clockProvider)(),
     offset: ref.watch(streakOffsetProvider).value,
+    shieldDays: ref.watch(shieldDaysProvider),
   );
 });
 
@@ -466,6 +468,7 @@ final streakMarksProvider = Provider<Map<DateTime, StreakDayMark>>((ref) {
     workoutStarts: [...streakWorkoutStarts(history), ...importedStarts(ref)],
     now: ref.watch(clockProvider)(),
     offset: ref.watch(streakOffsetProvider).value,
+    shieldDays: ref.watch(shieldDaysProvider),
   );
 });
 

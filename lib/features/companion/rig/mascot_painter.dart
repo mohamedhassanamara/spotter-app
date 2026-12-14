@@ -17,6 +17,7 @@ class MascotPainter extends CustomPainter {
     this.effectT = 0.35,
     this.rankColor = _P.spark,
     this.talk = 0,
+    this.outfit = MascotOutfit.none,
   });
 
   final MascotConcept concept;
@@ -24,6 +25,9 @@ class MascotPainter extends CustomPainter {
   final double effectT;
   final Color rankColor;
   final double talk;
+
+  /// Store cosmetics Spotter wears (drawn on the coach).
+  final MascotOutfit outfit;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -43,12 +47,16 @@ class MascotPainter extends CustomPainter {
     canvas.rotate(p.tilt);
     canvas.scale(1 - p.stretch * 0.6, 1 + p.stretch);
     canvas.translate(-50, -95);
+    final dressed = concept == MascotConcept.coach && !outfit.isEmpty;
+    if (dressed && outfit.back != null) _cape(canvas);
     canvas.drawPicture(_body(concept));
+    if (dressed) _wear(canvas, outfit);
     switch (concept) {
       case MascotConcept.blob:
         _blob(canvas, p);
       case MascotConcept.coach:
         _coach(canvas, p);
+        if (dressed && outfit.wrists != null) _sweatbands(canvas, p);
       case MascotConcept.robot:
         _robot(canvas, p);
     }
@@ -630,6 +638,202 @@ class MascotPainter extends CustomPainter {
     c.drawCircle(h, width * 0.85, Paint()..color = handColor ?? color);
   }
 
+  // ───────────────────────────── Store cosmetics (coach) ─────────────────────────────
+
+  /// The cape, behind the body: from the shoulders to the calves, with a gold clasp.
+  static void _cape(Canvas c) {
+    final cape = Path()
+      ..moveTo(33, 47)
+      ..lineTo(67, 47)
+      ..quadraticBezierTo(76, 70, 79, 93)
+      ..quadraticBezierTo(50, 97, 21, 93)
+      ..quadraticBezierTo(24, 70, 33, 47)
+      ..close();
+    c.drawPath(
+      cape,
+      Paint()
+        ..shader = const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [_P.capeRed, _P.capeShade])
+            .createShader(const Rect.fromLTRB(21, 47, 79, 95)),
+    );
+    c.drawPath(cape, Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1
+      ..color = _P.capeShade);
+  }
+
+  /// Everything worn over the body picture: a premium tank, the chain, the headwear, the cape's clasps.
+  static void _wear(Canvas c, MascotOutfit o) {
+    if (o.top != null) _tankTop(c, o.top!);
+    if (o.back != null) {
+      for (final x in [37.0, 63.0]) {
+        c.drawCircle(Offset(x, 48.5), 2.2, Paint()..color = _P.gold);
+        c.drawCircle(Offset(x - 0.6, 47.9), 0.8, Paint()..color = _P.goldLight);
+      }
+    }
+    if (o.neck != null) _chain(c);
+    switch (o.head) {
+      case 'cos:headband_classic':
+        _headband(c);
+      case 'cos:cap':
+        _cap(c);
+      case 'cos:santa_hat':
+        _santaHat(c);
+      case 'cos:beanie':
+        _beanie(c);
+      default:
+        break;
+    }
+  }
+
+  static void _tankTop(Canvas c, String id) {
+    final (List<Color> fill, Color edge, Color trim) = switch (id) {
+      'top_neon' => (const [_P.neonPink, _P.neonViolet], _P.neonViolet, _P.neonCyan),
+      'top_gold' => (const [_P.tankBlack, _P.tankBlackShade], _P.tankBlackShade, _P.gold),
+      _ => (const [_P.ironTank, _P.ironTankShade], _P.ironTankShade, _P.steel),
+    };
+    c.drawPath(
+      _tank,
+      Paint()..shader = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: fill).createShader(const Rect.fromLTRB(31, 46, 69, 77)),
+    );
+    c.drawPath(_tank, Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.1
+      ..color = edge);
+    // Trim along the neckline and the hem.
+    final trimPaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.3
+      ..color = trim;
+    c.drawPath(Path()..moveTo(41, 47)..quadraticBezierTo(50, 57.5, 59, 47), trimPaint);
+    c.drawLine(const Offset(38.5, 75.5), const Offset(61.5, 75.5), trimPaint);
+    // The whistle and its cord again, over the new fabric.
+    final cord = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1
+      ..color = trim;
+    c.drawPath(Path()..moveTo(44.5, 45)..quadraticBezierTo(45.5, 55, 50, 59.5), cord);
+    c.drawPath(Path()..moveTo(55.5, 45)..quadraticBezierTo(54.5, 55, 50, 59.5), cord);
+    c.drawRRect(RRect.fromLTRBR(47.5, 59, 53.5, 63, const Radius.circular(2)), Paint()..color = _P.steel);
+  }
+
+  static void _chain(Canvas c) {
+    final chain = Path()
+      ..moveTo(42.5, 45.5)
+      ..quadraticBezierTo(50, 58, 57.5, 45.5);
+    c.drawPath(chain, Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2
+      ..color = _P.goldShade);
+    c.drawPath(chain, Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.1
+      ..color = _P.gold);
+    // Links: small bright dots along the chain.
+    for (final m in chain.computeMetrics()) {
+      for (var d = 1.5; d < m.length; d += 2.6) {
+        final t = m.getTangentForOffset(d);
+        if (t != null) c.drawCircle(t.position, 0.45, Paint()..color = _P.goldLight);
+      }
+    }
+    // Pendant: a small plate.
+    c.drawCircle(const Offset(50, 53.5), 2.6, Paint()..color = _P.goldShade);
+    c.drawCircle(const Offset(50, 53.5), 2, Paint()..color = _P.gold);
+    c.drawCircle(const Offset(50, 53.5), 0.8, Paint()..color = _P.goldShade);
+  }
+
+  static void _headband(Canvas c) {
+    c.save();
+    c.clipPath(_coachHead);
+    final band = Path()
+      ..moveTo(35, 21.5)
+      ..quadraticBezierTo(50, 16, 65, 21.5);
+    c.drawPath(band, Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 4.2
+      ..color = _P.coral);
+    c.drawPath(band, Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 0.9
+      ..color = _P.stripe);
+    c.restore();
+  }
+
+  static void _cap(Canvas c) {
+    final dome = Path()
+      ..moveTo(35.8, 22)
+      ..cubicTo(35.5, 7, 64.5, 7, 64.2, 22)
+      ..quadraticBezierTo(50, 18.5, 35.8, 22)
+      ..close();
+    c.drawPath(dome, Paint()..color = _P.capBlue);
+    c.drawPath(Path()..moveTo(50, 10)..lineTo(50, 19.5), Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 0.7
+      ..color = _P.capShade);
+    // Brim, facing the viewer: a flat ellipse under the dome.
+    c.drawOval(Rect.fromCenter(center: const Offset(50, 21.2), width: 31, height: 4.6), Paint()..color = _P.capShade);
+    c.drawCircle(const Offset(50, 9.6), 1.2, Paint()..color = _P.capShade);
+    c.drawPath(Path()..moveTo(41, 15)..quadraticBezierTo(50, 11.5, 59, 15), Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.6
+      ..color = _P.coral);
+  }
+
+  static void _santaHat(Canvas c) {
+    final hat = Path()
+      ..moveTo(36, 20)
+      ..cubicTo(38, 6, 56, 2, 70, 9)
+      ..quadraticBezierTo(66, 12, 64, 20)
+      ..close();
+    c.drawPath(
+      hat,
+      Paint()..shader = const LinearGradient(colors: [_P.santaRed, _P.santaShade]).createShader(const Rect.fromLTRB(36, 2, 70, 20)),
+    );
+    c.drawRRect(RRect.fromLTRBR(34.5, 17.5, 65.5, 23, const Radius.circular(2.8)), Paint()..color = _P.fur);
+    c.drawCircle(const Offset(70.5, 9.5), 3.3, Paint()..color = _P.fur);
+  }
+
+  static void _beanie(Canvas c) {
+    final dome = Path()
+      ..moveTo(36, 21)
+      ..cubicTo(35, 5, 65, 5, 64, 21)
+      ..close();
+    c.drawPath(dome, Paint()..color = _P.beanie);
+    final rib = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 0.6
+      ..color = _P.beanieShade;
+    for (var x = 40.0; x <= 60; x += 4) {
+      c.drawLine(Offset(x, 10 + (x - 50).abs() * 0.25), Offset(x, 18), rib);
+    }
+    c.drawRRect(RRect.fromLTRBR(35, 17, 65, 23.5, const Radius.circular(2.5)), Paint()..color = _P.beanieShade);
+    c.drawCircle(const Offset(50, 6), 3, Paint()..color = _P.fur);
+  }
+
+  /// Sweatbands just above each hand, along the forearm.
+  void _sweatbands(Canvas c, MascotPose p) {
+    const chin = Offset(-14, -9.5);
+    for (final (shoulder, side, hand) in [(const Offset(29.5, 55), -1.0, p.handL), (const Offset(70.5, 55), 1.0, p.handR)]) {
+      final rel = _hand(hand, chin, reach: 1.25, spread: 0.3);
+      final h = shoulder + Offset(side * rel.dx, rel.dy);
+      final mid = Offset((shoulder.dx + h.dx) / 2 + side * 3.5, (shoulder.dy + h.dy) / 2 + 2.5);
+      final dir = mid - h;
+      final n = dir / math.max(0.001, dir.distance);
+      final a = h + n * 5.2, b = h + n * 8.4;
+      c.drawLine(a, b, Paint()
+        ..strokeWidth = 8.4
+        ..strokeCap = StrokeCap.butt
+        ..color = _P.coralShade);
+      c.drawLine(a, b, Paint()
+        ..strokeWidth = 7.4
+        ..strokeCap = StrokeCap.butt
+        ..color = _P.coral);
+      final s1 = a + (b - a) * 0.5;
+      c.drawLine(s1 - Offset(-n.dy, n.dx) * 3.6, s1 + Offset(-n.dy, n.dx) * 3.6, Paint()
+        ..strokeWidth = 0.8
+        ..color = _P.stripe);
+    }
+  }
+
   // ───────────────────────────── Effects ─────────────────────────────
 
   static void _rankGlow(Canvas c, Color color, double t) {
@@ -741,5 +945,5 @@ class MascotPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(MascotPainter old) =>
-      old.pose != pose || old.effectT != effectT || old.concept != concept || old.rankColor != rankColor || old.talk != talk;
+      old.pose != pose || old.effectT != effectT || old.concept != concept || old.rankColor != rankColor || old.talk != talk || old.outfit != outfit;
 }

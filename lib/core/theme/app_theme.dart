@@ -1,71 +1,89 @@
 import 'package:animations/animations.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 
 import '../motion.dart';
+import 'active_theme.dart';
+import 'theme_pack.dart';
 import 'tokens.dart';
 
 export '../motion.dart' show Motion;
+export 'active_theme.dart';
+export 'theme_pack.dart';
 export 'tokens.dart';
 
-/// "Mint Dark": flat, calm, iOS-like. The one palette of the app (docs/redesign). Mint is only for primary actions, progress and the
+/// The color tokens. They read the active theme ([ActiveTheme.pack], a data file in assets/themes/), so every screen that uses them
+/// follows the theme the lifter equipped. "Mint Dark" is the default (docs/redesign): mint only for primary actions, progress and the
 /// active navigation item; orange only for the streak; the tier colors only for rank things.
 abstract final class AppColors {
-  static const background = Color(0xFF0E0F12);
-  static const surface = Color(0xFF17191E); // cards
-  static const surfaceHigh = Color(0xFF1E2026); // raised: tab bar, chips, inputs
-  static const surfaceTop = Color(0xFF2A2D35); // tracks, wells
-  static const outline = Color(0xFF262930); // hairlines
-  static const outlineBright = Color(0xFF363A44);
+  static ThemeColors get _c => ActiveTheme.pack.colors;
+
+  static Color get background => _c.background;
+  static Color get surface => _c.surface; // cards
+  static Color get surfaceHigh => _c.surfaceHigh; // raised: tab bar, chips, inputs
+  static Color get surfaceTop => _c.surfaceTop; // tracks, wells
+  static Color get outline => _c.outline; // hairlines
+  static Color get outlineBright => _c.outlineBright;
 
   /// Depth on a flat card: the light a card catches along its top (blended over its fill) and the hairline around its edge.
-  static const cardLight = Color(0x0AFFFFFF);
-  static const cardEdge = Color(0x0FFFFFFF);
+  static Color get cardLight => _c.cardLight;
+  static Color get cardEdge => _c.cardEdge;
 
   /// The wash over a row while it is pressed.
-  static const pressHighlight = Color(0x12FFFFFF);
-  static const primary = Color(0xFF7EF29A); // mint
-  static const onPrimary = Color(0xFF0E0F12); // dark text on mint and on tier cards
-  /// The old blue is gone: what used it is mint now.
-  static const accent = primary;
-  static const warning = Color(0xFFFFC145);
-  static const danger = Color(0xFFFF5D6C);
-  static const streak = Color(0xFFFF8A3D);
-  static const textPrimary = Color(0xFFFFFFFF);
-  static const textSecondary = Color(0xFF9AA0A6);
-  static const textTertiary = Color(0xFF8A9097); // >= 4.5:1 on the card color
-  static const xp = Color(0xFFB98CFF);
-  static const hold = Color(0xFF4FD8C4); // static-hold sets
+  static Color get pressHighlight => _c.pressHighlight;
+  static Color get primary => _c.primary; // mint in the default theme
+  static Color get onPrimary => _c.onPrimary; // text on primary
+  /// The old blue is gone: what used it is the primary color now.
+  static Color get accent => primary;
+  static Color get warning => _c.warning;
+  static Color get danger => _c.danger;
+  static Color get streak => _c.streak;
+  static Color get textPrimary => _c.textPrimary;
+  static Color get textSecondary => _c.textSecondary;
+  static Color get textTertiary => _c.textTertiary; // >= 4.5:1 on the card color
+  static Color get xp => _c.xp;
+  static Color get hold => _c.hold; // static-hold sets
+
+  /// Credits (the store's coins): the theme's amber.
+  static Color get credit => _c.warning;
 
   /// Volume levels of the body map, cool → warm (no blue): under-trained → high.
-  static const volumeUnder = Color(0xFF7A6BDC);
-  static const volumeLow = Color(0xFFB7A8FF);
+  static Color get volumeUnder => _c.volumeUnder;
+  static Color get volumeLow => _c.volumeLow;
 
-  /// The light backdrop of exercise GIFs and its shimmer highlight.
+  /// The light backdrop of exercise GIFs and its shimmer highlight (the GIFs are drawn on white in every theme).
   static const gifBackdrop = Color(0xFFE9ECF2);
   static const gifBackdropHigh = Color(0xFFF7F8FB);
 
   /// Body-map silhouette parts that are not muscles.
-  static const bodyStructure = Color(0xFF232A3A);
+  static Color get bodyStructure => _c.bodyStructure;
 
-  static const green = Color(0xFF3DDC84);
-  static const yellow = Color(0xFFFFC145);
-  static const red = Color(0xFFFF5D6C);
+  static Color get green => _c.green;
+  static Color get yellow => _c.yellow;
+  static Color get red => _c.red;
 
-  /// Heart-rate zone hints (Z1 → Z5): calm grey, mint, yellow, orange, red.
+  /// A shadow under raised things.
+  static Color get shadow => _c.shadow;
+
+  /// Heart-rate zone hints (Z1 → Z5): calm grey, mint, yellow, orange, red. Data colors: the same in every theme.
   static const zones = [Color(0xFF9AA0A6), Color(0xFF7EF29A), Color(0xFFFFC145), Color(0xFFFF8A3D), Color(0xFFFF5D6C)];
   static Color zone(int z) => zones[(z - 1).clamp(0, 4)];
 
   /// The zone gauge's segments (Z1 -> Z5): slate, green, yellow, orange, red. Z2 is green, not mint, so the mint outline of the target stays visible.
-  static const gaugeZones = [textSecondary, green, yellow, streak, red];
+  static List<Color> get gaugeZones => [textSecondary, green, yellow, streak, red];
 
   /// "Speed up": a cool tone that is neither mint nor blue (the old blue is gone).
-  static const cool = volumeLow;
+  static Color get cool => volumeLow;
 
   /// Unranked muscles: a dark slate, clearly darker than any tier color.
-  static const unranked = Color(0xFF3A4255);
+  static Color get unranked => _c.unranked;
 
   /// Non-muscle parts of the body map (head, hair, hands, feet, knees): the silhouette.
-  static const bodyBase = Color(0xFF1C2230);
+  static Color get bodyBase => _c.bodyBase;
+
+  /// [c] as text on the theme's cards: unchanged when it already reads at 4.5:1, else the same hue darkened (light themes) or
+  /// lightened. Tier colors used as text go through this, so "Gold II" stays gold and readable in every theme.
+  static Color ink(Color c, {Color? on}) => readableOn(c, on ?? surface);
 }
 
 /// Type scale (SF Pro: the iOS system font; Flutter resolves these names on iOS). One scale for the whole app: [AppType.largeTitle],
@@ -126,12 +144,15 @@ const List<(Color, Color)> tierGradients = [
   (Color(0xFFFF6E8E), Color(0xFFA02D55)), // Immortal: rose → deep crimson
 ];
 
-ThemeData buildAppTheme() {
-  const scheme = ColorScheme.dark(
+/// The app's ThemeData for [pack] (the active theme by default).
+ThemeData buildAppTheme([ThemePack? pack]) {
+  final p = pack ?? ActiveTheme.pack;
+  final light = p.isLight;
+  final scheme = (light ? const ColorScheme.light() : const ColorScheme.dark()).copyWith(
     primary: AppColors.primary,
     onPrimary: AppColors.onPrimary,
     secondary: AppColors.accent,
-    onSecondary: Color(0xFF04203A),
+    onSecondary: AppColors.onPrimary,
     surface: AppColors.surface,
     onSurface: AppColors.textPrimary,
     surfaceContainerHighest: AppColors.surfaceHigh,
@@ -141,7 +162,7 @@ ThemeData buildAppTheme() {
     outline: AppColors.outline,
     outlineVariant: AppColors.outline,
   );
-  final base = ThemeData(useMaterial3: true, colorScheme: scheme, brightness: Brightness.dark, fontFamily: AppType.ui);
+  final base = ThemeData(useMaterial3: true, colorScheme: scheme, brightness: p.brightness, fontFamily: AppType.ui);
   final text = base.textTheme.apply(bodyColor: AppColors.textPrimary, displayColor: AppColors.textPrimary);
   TextStyle? disp(TextStyle? s, double size, FontWeight w) => s?.copyWith(fontFamily: AppType.display, fontSize: size, fontWeight: w, letterSpacing: 0);
   return base.copyWith(
@@ -149,7 +170,7 @@ ThemeData buildAppTheme() {
     splashFactory: NoSplash.splashFactory, // flat: press feedback is a scale, not a ripple
     // A raw InkWell or ListTile lights up a little while pressed (no ripple): nothing tappable is ever dead under the finger.
     highlightColor: AppColors.pressHighlight,
-    extensions: const [SpotterTokens.mintDark],
+    extensions: [SpotterTokens.fromPack(p)],
     textTheme: text.copyWith(
       displayLarge: disp(text.displayLarge, 44, FontWeight.w700),
       displayMedium: disp(text.displayMedium, 36, FontWeight.w700),
@@ -167,13 +188,14 @@ ThemeData buildAppTheme() {
       TargetPlatform.iOS: SharedAxisIosTransitions(), // horizontal shared axis, keeps the edge swipe-back
       TargetPlatform.android: ReduceMotionTransitions(SharedAxisPageTransitionsBuilder(transitionType: SharedAxisTransitionType.horizontal)),
     }),
-    appBarTheme: const AppBarTheme(
+    appBarTheme: AppBarTheme(
       backgroundColor: AppColors.background,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       // Depth: once content scrolls under the bar, the bar casts a soft shadow on it (same color, no tint).
       scrolledUnderElevation: 4,
-      shadowColor: Color(0x99000000),
+      shadowColor: AppColors.shadow,
+      systemOverlayStyle: light ? SystemUiOverlayStyle.dark : SystemUiOverlayStyle.light,
       centerTitle: false,
       titleTextStyle: TextStyle(fontFamily: AppType.display, fontSize: 22, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
     ),
@@ -226,7 +248,7 @@ ThemeData buildAppTheme() {
       enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(Radii.control), borderSide: BorderSide.none),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(Radii.control),
-        borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+        borderSide: BorderSide(color: AppColors.primary, width: 1.5),
       ),
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
     ),
@@ -255,7 +277,7 @@ ThemeData buildAppTheme() {
       labelStyle: const TextStyle(fontFamily: AppType.ui, fontWeight: FontWeight.w500),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.chip)),
     ),
-    bottomSheetTheme: const BottomSheetThemeData(
+    bottomSheetTheme: BottomSheetThemeData(
       backgroundColor: AppColors.surface,
       surfaceTintColor: Colors.transparent,
       showDragHandle: true,
@@ -266,10 +288,10 @@ ThemeData buildAppTheme() {
       backgroundColor: AppColors.surfaceHigh,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.card + 4)),
-      titleTextStyle: const TextStyle(fontFamily: AppType.display, fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
+      titleTextStyle: TextStyle(fontFamily: AppType.display, fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
     ),
     // The floating action button is a pill, like the tab bar it floats above.
-    floatingActionButtonTheme: const FloatingActionButtonThemeData(
+    floatingActionButtonTheme: FloatingActionButtonThemeData(
       backgroundColor: AppColors.primary,
       foregroundColor: AppColors.onPrimary,
       elevation: 6,
@@ -278,9 +300,9 @@ ThemeData buildAppTheme() {
       extendedPadding: EdgeInsets.symmetric(horizontal: 20),
       extendedTextStyle: TextStyle(fontFamily: AppType.ui, fontSize: 16, fontWeight: FontWeight.w600),
     ),
-    dividerTheme: const DividerThemeData(color: AppColors.outline, space: 1, thickness: 0.5),
+    dividerTheme: DividerThemeData(color: AppColors.outline, space: 1, thickness: 0.5),
     // Rows: the title leads, the subtitle is a quieter second line (it used to have the title's weight and color).
-    listTileTheme: const ListTileThemeData(
+    listTileTheme: ListTileThemeData(
       minVerticalPadding: 12,
       titleTextStyle: TextStyle(fontFamily: AppType.ui, fontSize: 16, fontWeight: FontWeight.w500, height: 1.25, color: AppColors.textPrimary),
       subtitleTextStyle: TextStyle(fontFamily: AppType.ui, fontSize: 13.5, fontWeight: FontWeight.w400, height: 1.35, color: AppColors.textSecondary),
@@ -289,10 +311,10 @@ ThemeData buildAppTheme() {
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
       backgroundColor: AppColors.surfaceTop,
-      contentTextStyle: const TextStyle(fontFamily: AppType.ui, fontSize: 14, fontWeight: FontWeight.w500, color: AppColors.textPrimary),
+      contentTextStyle: TextStyle(fontFamily: AppType.ui, fontSize: 14, fontWeight: FontWeight.w500, color: AppColors.textPrimary),
       actionTextColor: AppColors.primary,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.control)),
     ),
-    progressIndicatorTheme: const ProgressIndicatorThemeData(color: AppColors.primary),
+    progressIndicatorTheme: ProgressIndicatorThemeData(color: AppColors.primary),
   );
 }

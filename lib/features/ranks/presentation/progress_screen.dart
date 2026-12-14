@@ -82,7 +82,7 @@ class _BodyweightCard extends ConsumerWidget {
     return AppCard(
       borderColor: AppColors.warning,
       onTap: () => enterBodyweight(context, ref),
-      child: const Row(
+      child: Row(
         children: [
           Icon(Icons.monitor_weight_outlined, color: AppColors.warning, size: 32),
           SizedBox(width: 14),
@@ -383,7 +383,7 @@ class _VolumeLegend extends StatelessWidget {
           Row(mainAxisSize: MainAxisSize.min, children: [
             Container(width: 12, height: 12, decoration: BoxDecoration(color: volumeColor(l), shape: BoxShape.circle)),
             const SizedBox(width: 6),
-            Text(volumeLabel(l), style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+            Text(volumeLabel(l), style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
           ]),
       ],
     );
@@ -777,7 +777,7 @@ class _LiftsTab extends ConsumerWidget {
                       builder: (_, t) => CustomPaint(painter: SparklinePainter(it.points.length > 12 ? it.points.sublist(it.points.length - 12) : it.points, progress: t)),
                     ),
                   ),
-                  const Icon(Icons.chevron_right_rounded, color: AppColors.textSecondary),
+                  Icon(Icons.chevron_right_rounded, color: AppColors.textSecondary),
                 ],
               ),
               ),
@@ -800,9 +800,10 @@ class _LiftItem {
 
 /// Minimal trend line.
 class SparklinePainter extends CustomPainter {
-  SparklinePainter(this.values, {this.color = AppColors.primary, this.progress = 1});
+  SparklinePainter(this.values, {this._color, this.progress = 1});
   final List<double> values;
-  final Color color;
+  final Color? _color;
+  Color get color => _color ?? AppColors.primary;
 
   /// 0 → 1: how much of the line is drawn (left to right); the end dot appears with the last stretch.
   final double progress;
@@ -939,7 +940,7 @@ class _HistoryTabState extends ConsumerState<_HistoryTab> {
                             Text(DateFormat('MMMM yyyy').format(_month),
                                 style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
                             Text('$monthCount session${monthCount == 1 ? '' : 's'}',
-                                style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
+                                style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
                           ],
                         ),
                       ),
@@ -952,10 +953,10 @@ class _HistoryTabState extends ConsumerState<_HistoryTab> {
                       for (final d in const ['M', 'T', 'W', 'T', 'F', 'S', 'S'])
                         Expanded(
                           child: Center(
-                            child: Text(d, style: const TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.w700)),
+                            child: Text(d, style: TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.w700)),
                           ),
                         ),
-                      const SizedBox(width: 28, child: Icon(Icons.flag_rounded, size: 14, color: AppColors.textSecondary)),
+                      SizedBox(width: 28, child: Icon(Icons.flag_rounded, size: 14, color: AppColors.textSecondary)),
                     ],
                   ),
                   const SizedBox(height: 4),
@@ -1026,7 +1027,7 @@ class _HistoryTabState extends ConsumerState<_HistoryTab> {
               ]),
             ),
             if (listed.isEmpty)
-              const AppCard(child: Text('No sessions.', style: TextStyle(color: AppColors.textSecondary))),
+              AppCard(child: Text('No sessions.', style: TextStyle(color: AppColors.textSecondary))),
             for (final (i, s) in listed.indexed) ...[
               Entrance(key: ValueKey('session-${s.id}'), index: i, child: _SessionTile(session: s)),
               const SizedBox(height: 10),
@@ -1134,13 +1135,13 @@ class _SessionTile extends StatelessWidget {
                 Text(
                   '${DateFormat('EEE d MMM, HH:mm').format(s.startedAt)} · ${formatDuration(s.duration)} · '
                   '${s.workingSets.length} sets · ${formatVolume(s.volume)}${s.sourceLabel == null ? '' : ' · ${s.sourceLabel}'}',
-                  style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
+                  style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
                 ),
               ],
             ),
           ),
-          if (s.hasBadOverrides) const Icon(Icons.warning_amber_rounded, color: AppColors.warning, size: 20),
-          const Icon(Icons.chevron_right_rounded, color: AppColors.textSecondary),
+          if (s.hasBadOverrides) Icon(Icons.warning_amber_rounded, color: AppColors.warning, size: 20),
+          Icon(Icons.chevron_right_rounded, color: AppColors.textSecondary),
         ],
       ),
     );

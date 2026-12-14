@@ -28,7 +28,7 @@ class DeloadCard extends ConsumerWidget {
           accent: AppColors.accent,
           child: Row(
             children: [
-              const IconChip(icon: Icons.self_improvement_rounded, color: AppColors.accent, size: 34),
+              IconChip(icon: Icons.self_improvement_rounded, color: AppColors.accent, size: 34),
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
@@ -55,7 +55,7 @@ class DeloadCard extends ConsumerWidget {
           children: [
             Row(
               children: [
-                const IconChip(icon: Icons.self_improvement_rounded, color: AppColors.warning, size: 34),
+                IconChip(icon: Icons.self_improvement_rounded, color: AppColors.warning, size: 34),
                 const SizedBox(width: 12),
                 Expanded(child: Text('A deload week may help', style: AppType.titleL.copyWith(fontSize: 17))),
               ],

@@ -23,6 +23,7 @@ String routeForStep(AfterStep s) => switch (s) {
       AfterStep.congrats => Routes.summary,
       AfterStep.rank => Routes.rankSequence,
       AfterStep.streak => Routes.streak,
+      AfterStep.credits => Routes.creditsEarned,
     };
 
 /// Goes to the step after [from], or Home after the last one.

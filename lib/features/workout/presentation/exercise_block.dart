@@ -212,7 +212,7 @@ class _ExerciseBlockState extends ConsumerState<ExerciseBlock> {
             Padding(
               padding: const EdgeInsets.only(bottom: 4),
               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const Icon(Icons.south_east_rounded, size: 16, color: AppColors.warning),
+                Icon(Icons.south_east_rounded, size: 16, color: AppColors.warning),
                 const SizedBox(width: 6),
                 Expanded(child: Text(ex.suggestion!.downNote!, key: ValueKey('down-note-${ex.row.id}'), style: AppType.bodyS.copyWith(color: AppColors.warning))),
               ]),
@@ -221,7 +221,7 @@ class _ExerciseBlockState extends ConsumerState<ExerciseBlock> {
             Padding(
               padding: const EdgeInsets.only(bottom: 4),
               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const Icon(Icons.straighten_rounded, size: 16, color: AppColors.warning),
+                Icon(Icons.straighten_rounded, size: 16, color: AppColors.warning),
                 const SizedBox(width: 6),
                 Expanded(child: Text(ex.suggestion!.stepAdvice!, key: ValueKey('step-advice-${ex.row.id}'), style: AppType.bodyS.copyWith(color: AppColors.warning))),
               ]),
@@ -487,7 +487,7 @@ class _ExerciseBlockState extends ConsumerState<ExerciseBlock> {
     final on = ex.row.restEnabled;
     final text = ctx.supersetRestNote ?? 'Rest ${formatClock(Duration(seconds: ex.row.restSeconds))}';
     return Row(children: [
-      const Icon(Icons.timer_outlined, size: 18, color: AppColors.textSecondary),
+      Icon(Icons.timer_outlined, size: 18, color: AppColors.textSecondary),
       const SizedBox(width: 6),
       Expanded(
         child: Align(
@@ -695,7 +695,7 @@ class _ExerciseBlockState extends ConsumerState<ExerciseBlock> {
       builder: (ctx) => SafeArea(
         top: false,
         child: ListView(shrinkWrap: true, padding: const EdgeInsets.only(bottom: 16), children: [
-          const ListTile(dense: true, title: Text('SET TYPE', style: TextStyle(fontSize: 12, color: AppColors.textTertiary))),
+          ListTile(dense: true, title: Text('SET TYPE', style: TextStyle(fontSize: 12, color: AppColors.textTertiary))),
           ListTile(key: const ValueKey('kind-working'), title: const Text('Working set'), onTap: () => Navigator.of(ctx).pop('working')),
           ListTile(key: const ValueKey('kind-warmup'), leading: const _KindLetter(SetKind.warmup), title: const Text('Warm-up'), onTap: () => Navigator.of(ctx).pop('warmup')),
           ListTile(
@@ -721,23 +721,23 @@ class _ExerciseBlockState extends ConsumerState<ExerciseBlock> {
           ),
           if (canFollow) ...[
             const Divider(),
-            const ListTile(dense: true, title: Text('ADD UNDER THIS SET', style: TextStyle(fontSize: 12, color: AppColors.textTertiary))),
+            ListTile(dense: true, title: Text('ADD UNDER THIS SET', style: TextStyle(fontSize: 12, color: AppColors.textTertiary))),
             ListTile(
               key: const ValueKey('follow-drop'),
-              leading: const Icon(Icons.south_rounded, color: AppColors.xp),
+              leading: Icon(Icons.south_rounded, color: AppColors.xp),
               title: const Text('Add drop set'),
               subtitle: const Text('Pre-filled 20–25 % lighter'),
               onTap: () => Navigator.of(ctx).pop('follow:drop'),
             ),
             ListTile(
               key: const ValueKey('follow-myo'),
-              leading: const Icon(Icons.replay_rounded, color: AppColors.accent),
+              leading: Icon(Icons.replay_rounded, color: AppColors.accent),
               title: const Text('Add myo-rep cycle'),
               onTap: () => Navigator.of(ctx).pop('follow:myo'),
             ),
             ListTile(
               key: const ValueKey('follow-hold'),
-              leading: const Icon(Icons.pause_circle_outline_rounded, color: AppColors.hold),
+              leading: Icon(Icons.pause_circle_outline_rounded, color: AppColors.hold),
               title: const Text('Add 30 s static hold'),
               onTap: () => Navigator.of(ctx).pop('follow:hold'),
             ),
@@ -753,7 +753,7 @@ class _ExerciseBlockState extends ConsumerState<ExerciseBlock> {
             ),
           if (techniques.isNotEmpty && s.isWorkingSet) ...[
             const Divider(),
-            const ListTile(dense: true, title: Text('PROGRAM TECHNIQUE ON THIS SET', style: TextStyle(fontSize: 12, color: AppColors.textTertiary))),
+            ListTile(dense: true, title: Text('PROGRAM TECHNIQUE ON THIS SET', style: TextStyle(fontSize: 12, color: AppColors.textTertiary))),
             for (final t in techniques.values)
               ListTile(
                 key: ValueKey('technique-${t.id}'),
@@ -763,8 +763,8 @@ class _ExerciseBlockState extends ConsumerState<ExerciseBlock> {
               ),
           ],
           ListTile(
-            leading: const Icon(Icons.delete_outline_rounded, color: AppColors.danger),
-            title: const Text('Delete set', style: TextStyle(color: AppColors.danger)),
+            leading: Icon(Icons.delete_outline_rounded, color: AppColors.danger),
+            title: Text('Delete set', style: TextStyle(color: AppColors.danger)),
             onTap: () => Navigator.of(ctx).pop('delete'),
           ),
         ]),
@@ -912,16 +912,16 @@ class _RestMarker extends StatelessWidget {
       key: ValueKey('rest-marker-${set.id}'),
       padding: const EdgeInsets.symmetric(vertical: 1),
       child: Row(children: [
-        const Expanded(child: Divider(height: 1, color: AppColors.outline)),
+        Expanded(child: Divider(height: 1, color: AppColors.outline)),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
-            const Icon(Icons.timer_outlined, size: 13, color: AppColors.textTertiary),
+            Icon(Icons.timer_outlined, size: 13, color: AppColors.textTertiary),
             const SizedBox(width: 3),
             Text(formatClock(t), style: AppType.bodyS.copyWith(fontSize: 11, color: AppColors.textTertiary, fontFeatures: AppType.tabular)),
           ]),
         ),
-        const Expanded(child: Divider(height: 1, color: AppColors.outline)),
+        Expanded(child: Divider(height: 1, color: AppColors.outline)),
       ]),
       ),
     );

@@ -216,7 +216,7 @@ class _GridState extends ConsumerState<_Grid> {
     return Column(children: [
       Expanded(
         child: ListView(padding: const EdgeInsets.fromLTRB(12, 8, 12, 12), children: [
-          if (widget.replacing) const Padding(padding: EdgeInsets.only(bottom: 8), child: Text('Editing the existing workout: saving replaces it.', style: TextStyle(color: AppColors.warning, fontSize: 13))),
+          if (widget.replacing) Padding(padding: EdgeInsets.only(bottom: 8), child: Text('Editing the existing workout: saving replaces it.', style: TextStyle(color: AppColors.warning, fontSize: 13))),
           for (var i = 0; i < d.exercises.length; i++) _ExerciseCard(
             key: ValueKey('past-ex-$i-${d.exercises[i].exerciseId}'),
             index: i,
@@ -226,7 +226,7 @@ class _GridState extends ConsumerState<_Grid> {
             onReplace: () => _addExercise(replaceAt: i),
           ),
           OutlinedButton.icon(key: const ValueKey('past-add-exercise'), onPressed: _addExercise, icon: const Icon(Icons.add_rounded), label: const Text('Add exercise')),
-          if (d.exercises.isEmpty) const Padding(padding: EdgeInsets.only(top: 12), child: Text('Add the exercises you did.', style: TextStyle(color: AppColors.textSecondary))),
+          if (d.exercises.isEmpty) Padding(padding: EdgeInsets.only(top: 12), child: Text('Add the exercises you did.', style: TextStyle(color: AppColors.textSecondary))),
         ]),
       ),
       Padding(

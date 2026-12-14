@@ -130,13 +130,14 @@ class FadeUp extends StatelessWidget {
 /// It plays once each time [trigger] changes to a new non-null value (and on first build when [playOnBuild]). Painted outside
 /// the child's bounds, never hit-tested, and nothing at all under Reduce Motion.
 class Burst extends StatefulWidget {
-  const Burst({super.key, required this.child, this.trigger, this.playOnBuild = false, this.color = AppColors.primary, this.radius = 44, this.sparks = 10, this.delay = Duration.zero});
+  const Burst({super.key, required this.child, this.trigger, this.playOnBuild = false, this._color, this.radius = 44, this.sparks = 10, this.delay = Duration.zero});
   final Widget child;
 
   /// Change it to play again.
   final Object? trigger;
   final bool playOnBuild;
-  final Color color;
+  final Color? _color;
+  Color get color => _color ?? AppColors.primary;
 
   /// How far the ring and the sparks travel from the child's center.
   final double radius;
@@ -179,18 +180,33 @@ class _BurstState extends State<Burst> with SingleTickerProviderStateMixin {
   Widget build(BuildContext context) {
     final start = widget.delay.inMicroseconds / _c.duration!.inMicroseconds;
     return CustomPaint(
-      foregroundPainter: _BurstPainter(animation: _c, start: start, color: widget.color, radius: widget.radius, sparks: widget.sparks, seed: _seed),
+      foregroundPainter: _BurstPainter(
+        animation: _c,
+        start: start,
+        color: widget.color,
+        radius: widget.radius,
+        sparks: widget.sparks,
+        seed: _seed,
+        style: ActiveTheme.pack.celebration,
+      ),
       child: widget.child,
     );
   }
 }
 
 class _BurstPainter extends CustomPainter {
-  _BurstPainter({required this.animation, required this.start, required this.color, required this.radius, required this.sparks, required this.seed}) : super(repaint: animation);
+  _BurstPainter({required this.animation, required this.start, required this.color, required this.radius, required this.sparks, required this.seed, required this.style})
+      : super(repaint: animation);
   final Animation<double> animation;
   final double start, radius;
   final Color color;
   final int sparks, seed;
+
+  /// The theme's celebration: sparks (original), confetti, embers or coins, in its colors.
+  final CelebrationStyle style;
+
+  Color _pieceColor(math.Random rnd) =>
+      style.colors.isEmpty ? Color.lerp(color, AppColors.textPrimary, rnd.nextDouble() * 0.5)! : style.colors[rnd.nextInt(style.colors.length)];
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -211,22 +227,46 @@ class _BurstPainter extends CustomPainter {
     );
     final rnd = math.Random(seed * 7919 + 13);
     final spark = Paint()..strokeCap = StrokeCap.round;
-    for (var i = 0; i < sparks; i++) {
-      final a = (i + rnd.nextDouble() * 0.6) * 2 * math.pi / sparks;
+    final n = style.effect == CelebrationEffect.sparks ? sparks : sparks + 4;
+    for (var i = 0; i < n; i++) {
+      final a = (i + rnd.nextDouble() * 0.6) * 2 * math.pi / n;
       final reach = radius * (0.75 + rnd.nextDouble() * 0.6);
       final d = base * 0.6 + (reach - base * 0.6) * out;
-      // Thrown outward, then a little gravity.
-      final p = c + Offset(math.cos(a), math.sin(a)) * d + Offset(0, 10 * t * t);
-      final len = (3 + rnd.nextDouble() * 4) * fade;
-      spark
-        ..strokeWidth = 2.2 * fade + 0.4
-        ..color = Color.lerp(color, AppColors.textPrimary, rnd.nextDouble() * 0.5)!.withValues(alpha: fade);
-      canvas.drawLine(p, p + Offset(math.cos(a), math.sin(a)) * len, spark);
+      final pieceColor = _pieceColor(rnd).withValues(alpha: fade);
+      switch (style.effect) {
+        case CelebrationEffect.sparks:
+          // Thrown outward, then a little gravity.
+          final p = c + Offset(math.cos(a), math.sin(a)) * d + Offset(0, 10 * t * t);
+          final len = (3 + rnd.nextDouble() * 4) * fade;
+          spark
+            ..strokeWidth = 2.2 * fade + 0.4
+            ..color = pieceColor;
+          canvas.drawLine(p, p + Offset(math.cos(a), math.sin(a)) * len, spark);
+        case CelebrationEffect.confetti:
+          // Paper squares that tumble as they fall.
+          final p = c + Offset(math.cos(a), math.sin(a)) * d + Offset(0, 22 * t * t);
+          canvas.save();
+          canvas.translate(p.dx, p.dy);
+          canvas.rotate(a + t * 6 * (rnd.nextBool() ? 1 : -1));
+          canvas.drawRect(Rect.fromCenter(center: Offset.zero, width: 5, height: 3), Paint()..color = pieceColor);
+          canvas.restore();
+        case CelebrationEffect.embers:
+          // Glowing dots that drift up instead of falling.
+          final p = c + Offset(math.cos(a) * d * 0.8, math.sin(a) * d * 0.5 - 26 * t);
+          canvas.drawCircle(p, 2.4 * fade + 0.6, Paint()..color = pieceColor);
+          canvas.drawCircle(p, 5 * fade + 1, Paint()..color = pieceColor.withValues(alpha: 0.25 * fade));
+        case CelebrationEffect.coins:
+          // Coins spinning out (an ellipse that narrows and widens) with a highlight.
+          final p = c + Offset(math.cos(a), math.sin(a)) * d + Offset(0, 16 * t * t);
+          final w = 7 * (0.3 + 0.7 * math.cos(t * 10 + i).abs());
+          canvas.drawOval(Rect.fromCenter(center: p, width: w, height: 7), Paint()..color = pieceColor);
+          canvas.drawOval(Rect.fromCenter(center: p - const Offset(0.8, 0.8), width: w * 0.45, height: 2.4), Paint()..color = AppColors.textPrimary.withValues(alpha: 0.6 * fade));
+      }
     }
   }
 
   @override
-  bool shouldRepaint(_BurstPainter old) => old.seed != seed || old.color != color;
+  bool shouldRepaint(_BurstPainter old) => old.seed != seed || old.color != color || old.style != style;
 }
 
 /// One pass of light sweeping across its child (a card that deserves a second look: a personal record, a new badge). Plays once on

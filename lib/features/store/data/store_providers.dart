@@ -1,0 +1,123 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../app_providers.dart';
+import '../../../core/db/database.dart';
+import '../../../core/domain/dates.dart';
+import '../../../core/theme/active_theme.dart';
+import '../../../core/theme/theme_registry.dart';
+import '../../gamification/domain/streaks.dart';
+import '../domain/boosts_shields.dart';
+import '../domain/store_catalog.dart';
+import 'credits_repository.dart';
+import 'store_repository.dart';
+
+final storeRepositoryProvider = Provider((ref) => StoreRepository(ref.watch(databaseProvider)));
+final creditsRepositoryProvider = Provider((ref) => CreditsRepository(ref.watch(databaseProvider)));
+
+final creditsBalanceProvider = StreamProvider<int>((ref) => ref.watch(creditsRepositoryProvider).watchBalance());
+final ledgerProvider = StreamProvider<List<CreditLedgerData>>((ref) => ref.watch(creditsRepositoryProvider).watchLedger());
+final ownedItemsProvider = StreamProvider<Set<String>>((ref) => ref.watch(storeRepositoryProvider).watchOwned());
+final equippedCosmeticsProvider = StreamProvider<Map<CosmeticSlot, String>>((ref) => ref.watch(storeRepositoryProvider).watchCosmetics());
+final boostsProvider = StreamProvider<List<BoostState>>((ref) => ref.watch(storeRepositoryProvider).watchBoosts());
+final shieldsProvider = StreamProvider<List<StreakShield>>((ref) => ref.watch(storeRepositoryProvider).watchShields());
+final rewardsProvider = StreamProvider<List<RealReward>>((ref) => ref.watch(storeRepositoryProvider).watchRewards());
+final redemptionsProvider = StreamProvider<List<RewardRedemption>>((ref) => ref.watch(storeRepositoryProvider).watchRedemptions());
+final weeklyTargetProvider = StreamProvider<int>(
+  (ref) => ref.watch(databaseProvider).watchSettings().map((m) => int.tryParse(m['credits_weekly_target'] ?? '') ?? 3),
+);
+
+/// The boost running now (re-checked every minute so a 24-hour boost ends on screen).
+final activeBoostProvider = Provider<BoostState?>((ref) {
+  ref.watch(_minuteTickProvider);
+  final now = ref.watch(clockProvider)();
+  return (ref.watch(boostsProvider).value ?? const []).where((b) => b.activeAt(now)).firstOrNull;
+});
+
+final _minuteTickProvider = StreamProvider<int>((ref) => Stream.periodic(const Duration(minutes: 1), (i) => i));
+
+/// Shields held (not used yet).
+final heldShieldsProvider = Provider<int>((ref) => (ref.watch(shieldsProvider).value ?? const []).where((s) => s.usedForDay == null).length);
+
+/// Days a shield covered: the streak counts them as allowed rest days.
+final shieldDaysProvider = Provider<List<DateTime>>(
+  (ref) => [for (final s in ref.watch(shieldsProvider).value ?? const <StreakShield>[]) if (s.usedForDay != null) parseDayKey(s.usedForDay!)],
+);
+
+/// The shield uses not acknowledged yet (Home shows a notice).
+final unseenShieldUsesProvider = Provider<List<StreakShield>>(
+  (ref) => [for (final s in ref.watch(shieldsProvider).value ?? const <StreakShield>[]) if (s.usedForDay != null && !s.noticeSeen) s],
+);
+
+/// Store work at launch and on resume: the one-time starting balance, the starter real-life rewards, and spending a held streak
+/// shield when a missed day would end the streak.
+class StoreStartup {
+  StoreStartup(this._ref);
+  final Ref _ref;
+
+  Future<void> run() async {
+    final repo = _ref.read(storeRepositoryProvider);
+    final now = _ref.read(clockProvider)();
+    final history = await _ref.read(historyProvider.future);
+    final db = _ref.read(databaseProvider);
+    final imported = [for (final r in await db.select(db.importedSessions).get()) r.startedAt];
+    final starts = [...streakWorkoutStarts(history), ...imported];
+    await repo.credits.grantStartingBalance(pastWorkouts: starts.length, at: now);
+    await repo.ensureStarterRewards(now);
+    await consumeShields(starts, now);
+  }
+
+  Future<List<String>> consumeShields(List<DateTime> starts, DateTime now) async {
+    if (starts.isEmpty) return const [];
+    final last = starts.reduce((a, b) => a.isAfter(b) ? a : b);
+    return _ref.read(storeRepositoryProvider).consumeShieldsIfNeeded(lastWorkoutDay: last, now: now);
+  }
+}
+
+final storeStartupProvider = Provider((ref) => StoreStartup(ref));
+
+/// Buying and equipping (the store screen and Settings → Appearance go through here).
+class StoreActions {
+  StoreActions(this._ref);
+  final Ref _ref;
+
+  StoreRepository get _repo => _ref.read(storeRepositoryProvider);
+  DateTime get _now => _ref.read(clockProvider)();
+
+  /// Buys [item] (throws [InsufficientCredits] or [StoreRefusal]).
+  Future<void> buy(StoreItem item) async {
+    switch (item.kind) {
+      case StoreItemKind.theme:
+        final pack = ThemeRegistry.byId(item.themeId);
+        await _repo.buyUnlock(item, at: _now, bundledTop: pack.spotterOutfit);
+      case StoreItemKind.cosmetic:
+        final tier = _ref.read(ranksProvider).value?.overall?.tier.index ?? -1;
+        if (item.minOverallTier != null && tier < item.minOverallTier!) throw const StoreRefusal('Reach an overall Diamond rank first');
+        if (!item.inSeason(_now)) throw const StoreRefusal('Out of season');
+        await _repo.buyUnlock(item, at: _now);
+      case StoreItemKind.boost:
+        await _repo.buyBoost(item, at: _now);
+      case StoreItemKind.shield:
+        await _repo.buyShield(item, at: _now);
+    }
+  }
+
+  /// Equips an owned theme: the whole app redraws in it, and a premium pack dresses Spotter in its top.
+  Future<void> equipTheme(String themeId) async {
+    final pack = ThemeRegistry.byId(themeId);
+    await _repo.equipTheme(pack.id);
+    ActiveTheme.equip(pack);
+    if (pack.spotterOutfit != null) {
+      await _repo.setCosmetic(CosmeticSlot.top, pack.spotterOutfit);
+    } else {
+      final top = (await _repo.watchCosmetics().first)[CosmeticSlot.top];
+      // A pack's top goes with its pack: switching to a plain palette takes it off.
+      if (top != null && StoreCatalog.cosmetics.any((c) => c.id == top && c.bundledWith != null)) await _repo.setCosmetic(CosmeticSlot.top, null);
+    }
+  }
+
+  Future<void> wear(CosmeticSlot slot, String? itemId) => _repo.setCosmetic(slot, itemId);
+}
+
+final storeActionsProvider = Provider((ref) => StoreActions(ref));

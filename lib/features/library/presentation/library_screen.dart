@@ -163,7 +163,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                   alignment: Alignment.centerLeft,
                   child: Text(
                     '${results.length} ${results.length == 1 ? 'exercise' : 'exercises'}',
-                    style: const TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.w600),
+                    style: TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.w600),
                   ),
                 ),
               ),
@@ -229,11 +229,11 @@ class ExerciseListTile extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(e.name, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700), maxLines: 2, overflow: TextOverflow.ellipsis),
-                  if (alsoKnownAs != null) Text('also known as $alsoKnownAs', key: ValueKey('aka-${e.id}'), style: const TextStyle(color: AppColors.primary, fontSize: 12, fontWeight: FontWeight.w700)),
+                  if (alsoKnownAs != null) Text('also known as $alsoKnownAs', key: ValueKey('aka-${e.id}'), style: TextStyle(color: AppColors.primary, fontSize: 12, fontWeight: FontWeight.w700)),
                   const SizedBox(height: 3),
                   Text(
                     [_cap(e.muscleSummary), equipmentLabelOf(e), if (e.isCustom) 'Custom'].join(' · '),
-                    style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
+                    style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -288,7 +288,7 @@ class _OptionSheet extends StatelessWidget {
                     ListTile(
                       minTileHeight: 52,
                       title: Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
-                      trailing: value == selected ? const Icon(Icons.check_rounded, color: AppColors.primary) : null,
+                      trailing: value == selected ? Icon(Icons.check_rounded, color: AppColors.primary) : null,
                       onTap: () => Navigator.of(context).pop(value),
                     ),
                 ],

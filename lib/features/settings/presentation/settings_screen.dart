@@ -15,6 +15,7 @@ import '../../export/data/export_service.dart';
 import '../../program/data/program_repository.dart';
 import '../../cardio/data/health_access.dart';
 import '../../companion/presentation/spotter_settings_card.dart';
+import '../../store/presentation/appearance_card.dart';
 import 'cardio_settings_card.dart';
 import 'gym_equipment_card.dart';
 
@@ -139,6 +140,8 @@ class SettingsScreen extends ConsumerWidget {
               ),
             ]),
           ),
+          const SectionHeader('Appearance'),
+          const AppearanceCard(),
           const SectionHeader('Spotter'),
           const SpotterSettingsCard(),
           const SectionHeader('Notifications'),
@@ -198,7 +201,7 @@ class SettingsScreen extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Text(
+                Text(
                   'All sessions, sets and readiness days, with ISO timestamps and a schema_version.',
                   style: TextStyle(color: AppColors.textSecondary),
                 ),
@@ -235,11 +238,19 @@ class SettingsScreen extends ConsumerWidget {
               ),
               if (kDebugMode)
                 ListTile(
-                  leading: const Icon(Icons.bug_report_outlined, color: AppColors.warning),
+                  leading: Icon(Icons.bug_report_outlined, color: AppColors.warning),
                   title: const Text('Debug menu'),
                   subtitle: const Text('Seed data, fake Health toggle (debug builds only)'),
                   trailing: const Icon(Icons.chevron_right_rounded),
                   onTap: () => context.push(Routes.debug),
+                ),
+              if (kDebugMode)
+                ListTile(
+                  key: const ValueKey('debug-balance'),
+                  leading: Icon(Icons.toll_rounded, color: AppColors.warning),
+                  title: const Text('Credits balance'),
+                  subtitle: const Text('Set the balance (debug builds only, recorded in the wallet)'),
+                  onTap: () => editBalanceDebug(context, ref),
                 ),
             ]),
           ),
@@ -415,7 +426,7 @@ class _StreakOffsetTile extends ConsumerWidget {
     final offset = ref.watch(streakOffsetProvider).value;
     return ListTile(
       key: const ValueKey('streak-offset'),
-      leading: const Icon(Icons.local_fire_department_rounded, color: AppColors.warning),
+      leading: Icon(Icons.local_fire_department_rounded, color: AppColors.warning),
       title: const Text('Carried-over streak'),
       subtitle: Text(offset == null
           ? 'None. Set the day streak you had in another app; it continues from today.'

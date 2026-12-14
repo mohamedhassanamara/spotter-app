@@ -21,6 +21,10 @@ import '../../ranks/data/rank_exclusions.dart';
 import '../../ranks/data/ranks_repository.dart';
 import '../../ranks/domain/ranks.dart';
 import '../../readiness/data/readiness_repository.dart';
+import '../../store/data/credits_repository.dart';
+import '../../store/data/store_repository.dart';
+import '../../store/domain/boosts_shields.dart';
+import '../../store/domain/credit_rules.dart';
 import 'history_repository.dart';
 
 enum RankChangeScope { exercise, muscle, region, overall }
@@ -72,6 +76,8 @@ class SessionSummary {
     this.avgEffort,
     this.streakBefore = 0,
     this.streakAfter = 0,
+    this.credits = const [],
+    this.xpBoost = 0,
   });
 
   final int sessionId;
@@ -108,6 +114,13 @@ class SessionSummary {
 
   bool get streakGrew => streakAfter > streakBefore;
 
+  /// Credits this workout paid (the after-workout count-up step and its breakdown).
+  final List<PaidCredit> credits;
+  int get creditsTotal => credits.fold(0, (a, c) => a + c.amount);
+
+  /// Extra XP from a running XP boost (already in [xpSession]).
+  final int xpBoost;
+
   int get xpTotal => xpSession + xpBonus;
 
   List<RankChange> get rankUps => rankChanges.where((r) => r.isRankUp).toList();
@@ -123,9 +136,11 @@ class FinishService {
       : _history = HistoryRepository(_db),
         _gami = GamificationRepository(_db),
         _freezes = EgoFreezeRepository(_db),
-        _bodyweights = BodyWeightRepository(_db);
+        _bodyweights = BodyWeightRepository(_db),
+        _store = StoreRepository(_db);
 
   final AppDatabase _db;
+  final StoreRepository _store;
   final HistoryRepository _history;
   final GamificationRepository _gami;
   final EgoFreezeRepository _freezes;
@@ -254,13 +269,21 @@ class FinishService {
     // Session XP. A record for a workout that is already in the log (another finished session covering the same time) earns nothing:
     // XP is per workout, and a duplicate must not pay twice.
     final duplicate = await _overlapsFinished(sessionId, session.startedAt, end);
-    final xpSession = duplicate ? 0 : _xp.forSession(sets: session.workingSets, prCount: prs.length);
-    await _gami.addXp(at: end, amount: xpSession, reason: 'session', sessionId: sessionId);
+    final xpBase = duplicate ? 0 : _xp.forSession(sets: session.workingSets, prCount: prs.length);
+    await _gami.addXp(at: end, amount: xpBase, reason: 'session', sessionId: sessionId);
+    // An XP boost from the store (XP and level only: ranks, credits and streaks never read XP). Live workouts only.
+    final logged = session.source == 'logged';
+    final boost = logged || duplicate ? null : await _store.activeBoost(now);
+    final xpBoost = boostBonusXp(xpBase, boost, now);
+    if (xpBoost > 0) await _gami.addXp(at: end, amount: xpBoost, reason: 'boost', sessionId: sessionId);
+    if (boost != null && session.workingSets.length >= CreditRules.minWorkingSets) await _store.useBoostWorkout(boost);
+    final xpSession = xpBase + xpBoost;
     var bonus = 0;
 
     // Quests.
     final week = weekStart(session.startedAt);
     final questsDone = <String>[];
+    final questIds = <int, String>{};
     final sleepRows = await _db.select(_db.dailyMetrics).get();
     final sleep = sleepByDayRows(sleepRows);
     var nights = 0;
@@ -276,6 +299,7 @@ class FinishService {
         await _gami.addXp(at: now, amount: XpRules.perQuest, reason: 'quest', sessionId: sessionId, week: week);
         bonus += XpRules.perQuest;
         questsDone.add(q.def.title);
+        questIds[q.row.id] = q.def.title;
       }
     }
 
@@ -301,7 +325,7 @@ class FinishService {
 
     // Rank changes.
     final ranksAfter = await _ranks(after, standards, catalog, now, excludedNow);
-    final rankChanges = _rankChanges(await _ranks(before, standards, catalog, now, excluded), ranksAfter);
+    final rankChanges = rankChangesBetween(await _ranks(before, standards, catalog, now, excluded), ranksAfter);
 
     // Achievements.
     final allPrs = findPrs(after, bodyweightLoaded: bwLoaded, bodyweight: bodyweight).length;
@@ -318,9 +342,32 @@ class FinishService {
     // The same days that count on Home and Profile: lifting sessions and imported cardio, each calendar day once.
     final streaks = StreakService(_db);
     final importedStarts = await streaks.importedStarts();
-    int streakOn(TrainingHistory h) =>
-        const DayStreakCalculator().compute(workoutStarts: [...streakWorkoutStarts(h), ...importedStarts], now: now, offset: offset).days;
-    final streakBefore = streakOn(before), streakAfter = streakOn(after);
+    final shieldDays = await _store.shieldDays();
+    DayStreak streakOf(TrainingHistory h) =>
+        const DayStreakCalculator().compute(workoutStarts: [...streakWorkoutStarts(h), ...importedStarts], now: now, offset: offset, shieldDays: shieldDays);
+    final streakAfterState = streakOf(after);
+    final streakBefore = streakOf(before).days, streakAfter = streakAfterState.days;
+
+    // Credits (the store): what this workout paid, each source event once, the everyday rules within the daily cap.
+    final credits = await CreditsRepository(_db).award(
+      const CreditCalculator().forWorkout(await _workoutFacts(
+        session: session,
+        before: before,
+        after: after,
+        importedStarts: importedStarts,
+        logged: logged,
+        duplicate: duplicate,
+        egoFlagged: flags.isNotEmpty || session.workingSets.any((x) => x.isEgoSet),
+        prs: prs,
+        rankChanges: rankChanges,
+        streakBefore: streakBefore,
+        streakAfter: streakAfterState,
+        achievements: newAchievements,
+        challenges: questIds,
+      )),
+      at: now,
+      sessionId: sessionId,
+    );
 
     // Apple Health.
     bool? saved;
@@ -362,6 +409,68 @@ class FinishService {
       }(),
       streakBefore: streakBefore,
       streakAfter: streakAfter,
+      credits: credits,
+      xpBoost: xpBoost,
+    );
+  }
+
+  /// The facts the credit rules look at, from what [finish] worked out.
+  Future<WorkoutFacts> _workoutFacts({
+    required HistSession session,
+    required TrainingHistory before,
+    required TrainingHistory after,
+    required List<DateTime> importedStarts,
+    required bool logged,
+    required bool duplicate,
+    required bool egoFlagged,
+    required List<PrRecord> prs,
+    required List<RankChange> rankChanges,
+    required int streakBefore,
+    required DayStreak streakAfter,
+    required List<AchievementDef> achievements,
+    required Map<int, String> challenges,
+  }) async {
+    final day = dateOnly(session.startedAt);
+    final week = weekStart(day);
+    final weekEnd = addDays(week, 7);
+    bool inWeek(DateTime t) => !t.isBefore(week) && t.isBefore(weekEnd);
+    final liftStarts = streakWorkoutStarts(after);
+    final thisWeek = liftStarts.where(inWeek).length + importedStarts.where(inWeek).length;
+    final previous = [...streakWorkoutStarts(before), ...importedStarts].where((t) => t.isBefore(session.startedAt)).map(dateOnly).toList()..sort();
+    final ex = <String, String>{for (final e in session.exercises) e.exerciseId: e.name};
+    // Ego sets: the finish reward only. A workout logged afterwards: the base reward only (no "today" bonuses).
+    final baseOnly = logged || egoFlagged;
+    return WorkoutFacts(
+      sessionId: session.id,
+      name: session.name,
+      workingSets: session.workingSets.length,
+      loggedAfterwards: baseOnly,
+      duplicate: duplicate,
+      prExerciseIds: {for (final p in prs) p.exerciseId}.toList(),
+      rankSteps: [
+        for (final r in rankChanges)
+          if (r.isRankUp && r.scope != RankChangeScope.region)
+            RankStep(
+              scope: switch (r.scope) { RankChangeScope.exercise => RankScope.exercise, RankChangeScope.muscle => RankScope.muscle, _ => RankScope.overall },
+              id: r.scope == RankChangeScope.exercise ? (ex.entries.where((e) => e.value == r.name).firstOrNull?.key ?? r.name) : r.name,
+              name: r.name,
+              tierIndex: r.toScore.tier.index,
+              division: r.toScore.divisionIndex,
+              newTier: r.fromScore!.tier != r.toScore.tier,
+              label: r.to,
+            ),
+      ],
+      streakRunStart: streakAfter.runStart == null ? null : dayKey(streakAfter.runStart!),
+      streakBefore: streakBefore,
+      streakAfter: streakAfter.days,
+      workoutsThisWeek: thisWeek,
+      weeklyTargetWorkouts: await _store.weeklyTarget(),
+      weekKey: dayKey(week),
+      daysSincePrevious: previous.isEmpty ? null : day.difference(previous.last).inDays,
+      achievementKeys: [for (final a in achievements) a.key],
+      achievementTitles: {for (final a in achievements) a.key: a.title},
+      challengeIds: challenges.keys.toList(),
+      challengeTitles: challenges,
     );
   }
 
@@ -398,7 +507,8 @@ class FinishService {
     ];
   }
 
-  static List<RankChange> _rankChanges(RankSummary before, RankSummary after) {
+  /// Every rank that changed label between [before] and [after] (the economy simulation replays history with it too).
+  static List<RankChange> rankChangesBetween(RankSummary before, RankSummary after) {
     final out = <RankChange>[];
     final beforeEx = {for (final r in before.exercises) r.exerciseId: r.score};
     for (final r in after.exercises) {

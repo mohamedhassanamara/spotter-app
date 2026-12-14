@@ -149,7 +149,7 @@ enum DayDotState { empty, trained, rest, today, future }
 /// The calendar icons: a dumbbell on workout days, a moon on the rest days that kept the streak alive.
 const IconData workoutDayIcon = Icons.fitness_center_rounded;
 const IconData restDayIcon = Icons.bedtime_rounded;
-const Color restDayColor = AppColors.textSecondary;
+Color get restDayColor => AppColors.textSecondary;
 
 /// Monday → Sunday dots: the days you trained this week.
 class DayDots extends StatelessWidget {
@@ -191,7 +191,7 @@ class DayDots extends StatelessWidget {
         return Container(
           width: size,
           height: size,
-          decoration: const BoxDecoration(color: AppColors.surfaceTop, shape: BoxShape.circle),
+          decoration: BoxDecoration(color: AppColors.surfaceTop, shape: BoxShape.circle),
           child: Icon(restDayIcon, size: size * 0.54, color: restDayColor),
         );
       case DayDotState.today:
@@ -207,7 +207,7 @@ class DayDots extends StatelessWidget {
           decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: AppColors.outline)),
         );
       case DayDotState.empty:
-        return Container(width: size, height: size, decoration: const BoxDecoration(color: AppColors.surfaceTop, shape: BoxShape.circle));
+        return Container(width: size, height: size, decoration: BoxDecoration(color: AppColors.surfaceTop, shape: BoxShape.circle));
     }
   }
 }
@@ -315,7 +315,7 @@ class BigButton extends StatelessWidget {
             alignment: Alignment.center,
             decoration: BoxDecoration(color: c, borderRadius: BorderRadius.circular(Radii.button)),
             child: busy
-                ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: AppColors.onPrimary))
+                ? SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: AppColors.onPrimary))
                 : Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
                     if (icon != null) ...[Icon(icon, size: 24, color: AppColors.onPrimary), const SizedBox(width: 8)],
                     Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppType.title.copyWith(color: AppColors.onPrimary))),

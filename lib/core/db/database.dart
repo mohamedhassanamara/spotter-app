@@ -30,6 +30,12 @@ part 'database.g.dart';
     PinnedVideos,
     EdbV2Maps,
     ImportedSessions,
+    CreditLedger,
+    OwnedItems,
+    XpBoosts,
+    StreakShields,
+    RealRewards,
+    RewardRedemptions,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -41,10 +47,10 @@ class AppDatabase extends _$AppDatabase {
   /// Writes a full export ([exportAllTables]) next to the schema backups, before a data migration (e.g. library v2) changes anything.
   final Future<void> Function(String label, String json)? saveExport;
 
-  /// The on-device database (Documents/spotter.sqlite). Before the v14 migration it writes `Documents/backups/spotter-before-v14-<time>.json`.
+  /// The on-device database (Documents/spotter.sqlite). Before the v14 and v15 migrations it writes `Documents/backups/spotter-before-v14-<time>.json`.
   factory AppDatabase.open() => AppDatabase(driftDatabase(name: 'spotter'), backup: _writeBackupFile, saveExport: writeExportFile);
 
-  static Future<void> _writeBackupFile(int fromVersion, String json) => writeExportFile('v14-from-v$fromVersion', json);
+  static Future<void> _writeBackupFile(int fromVersion, String json) => writeExportFile('v15-from-v$fromVersion', json);
 
   /// `Documents/backups/spotter-before-<label>-<time>.json`.
   static Future<void> writeExportFile(String label, String json) async {
@@ -55,7 +61,7 @@ class AppDatabase extends _$AppDatabase {
   }
 
   @override
-  int get schemaVersion => 14;
+  int get schemaVersion => 15;
 
   /// Every table as JSON `{table: [row, …]}`, read with plain SQL so it works on any schema version (blobs as base64).
   Future<String> exportAllTables() async {
@@ -82,10 +88,11 @@ class AppDatabase extends _$AppDatabase {
           await customStatement('CREATE INDEX idx_routine_ex_routine ON routine_exercises (routine_id)');
           await customStatement(_externalIdIndex);
           await customStatement('CREATE INDEX idx_imported_started ON imported_sessions (started_at)');
+          await _storeIndexes();
         },
         onUpgrade: (m, from, to) async {
           // Before anything changes: a full export of the app data (the cardio plan feature is removed in v14).
-          if (from < 14 && backup != null) {
+          if (from < 15 && backup != null) {
             try {
               await backup!(from, await exportAllTables());
             } catch (e) {
@@ -159,6 +166,16 @@ class AppDatabase extends _$AppDatabase {
             // v13 is the only version that has a `cardio_sessions` table (and the plan settings that went with it).
             if (from == 13) await _convertCardioPlanData();
           }
+          if (from < 15) {
+            // The store: credits ledger, owned items, XP boosts, streak shields, real-life rewards (all new, nothing converted).
+            await m.createTable(creditLedger);
+            await m.createTable(ownedItems);
+            await m.createTable(xpBoosts);
+            await m.createTable(streakShields);
+            await m.createTable(realRewards);
+            await m.createTable(rewardRedemptions);
+            await _storeIndexes();
+          }
         },
         beforeOpen: (details) async {
           await customStatement('PRAGMA foreign_keys = ON');
@@ -195,6 +212,15 @@ FROM cardio_sessions WHERE status = 'finished'
     for (final k in dropped) {
       await customStatement('DELETE FROM app_settings WHERE key = ?', [k]);
     }
+  }
+
+  /// One active earn per source event and generation, one reversal per row, and the lookups the wallet makes.
+  Future<void> _storeIndexes() async {
+    await customStatement(
+        "CREATE UNIQUE INDEX IF NOT EXISTS idx_ledger_source ON credit_ledger (source_event_id, generation) WHERE kind IN ('earn', 'grant') AND source_event_id IS NOT NULL");
+    await customStatement('CREATE UNIQUE INDEX IF NOT EXISTS idx_ledger_reverses ON credit_ledger (reverses_id) WHERE reverses_id IS NOT NULL');
+    await customStatement('CREATE INDEX IF NOT EXISTS idx_ledger_session ON credit_ledger (session_id)');
+    await customStatement('CREATE INDEX IF NOT EXISTS idx_ledger_at ON credit_ledger (at)');
   }
 
   static const _externalIdIndex = 'CREATE UNIQUE INDEX IF NOT EXISTS idx_sessions_external ON sessions (source, external_id)';

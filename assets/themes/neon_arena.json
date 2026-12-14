@@ -1,0 +1,60 @@
+{
+  "id": "neon_arena",
+  "name": "Neon Arena",
+  "tagline": "Night match under the lights: glass cards, a neon tab bar, glowing bars, sparks in pink and cyan.",
+  "tier": "premium",
+  "colors": {
+    "background": "#07060D",
+    "surface": "#110F1D",
+    "surfaceHigh": "#18152B",
+    "surfaceTop": "#262040",
+    "outline": "#2A2449",
+    "outlineBright": "#3E3568",
+    "cardLight": "#14FF3EA5",
+    "cardEdge": "#40FF3EA5",
+    "pressHighlight": "#18FF3EA5",
+    "primary": "#FF4FAE",
+    "onPrimary": "#14020C",
+    "warning": "#FFD23C",
+    "danger": "#FF5D6C",
+    "streak": "#FFA23C",
+    "textPrimary": "#FFFFFF",
+    "textSecondary": "#A9A3C4",
+    "textTertiary": "#9A94B6",
+    "xp": "#3EE7FF",
+    "hold": "#3EE7FF",
+    "green": "#5CFFA0",
+    "yellow": "#FFC145",
+    "red": "#FF5D6C",
+    "volumeUnder": "#7A6BDC",
+    "volumeLow": "#B7A8FF",
+    "bodyStructure": "#201A38",
+    "unranked": "#3A3260",
+    "bodyBase": "#17132A",
+    "shadow": "#80FF3EA5"
+  },
+  "style": {
+    "card": {
+      "surface": "glass",
+      "radius": 16,
+      "border": "accent",
+      "shadow": "glow"
+    },
+    "nav": {
+      "look": "neon",
+      "radius": 18
+    },
+    "hero": "neon",
+    "bar": "glow",
+    "celebration": {
+      "effect": "sparks",
+      "colors": [
+        "#FF4FAE",
+        "#3EE7FF",
+        "#B4FF39",
+        "#FFFFFF"
+      ]
+    },
+    "spotterOutfit": "top_neon"
+  }
+}

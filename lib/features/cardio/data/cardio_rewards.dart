@@ -1,6 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app_providers.dart';
+import '../../../core/diagnostics/error_log.dart';
+import '../../../core/domain/dates.dart';
+import '../../gamification/domain/streaks.dart';
+import '../../store/data/store_repository.dart';
+import '../../store/domain/credit_rules.dart';
 import '../../gamification/domain/achievements.dart';
 import '../../gamification/data/gamification_repository.dart';
 import '../domain/cardio_rewards.dart';
@@ -84,6 +89,31 @@ class CardioRewards {
     final unlocked = await gami.unlockedKeys();
     final fresh = stats == null ? <AchievementDef>[] : const AchievementEvaluator().newlyUnlocked(defs, stats, unlocked);
     if (fresh.isNotEmpty) await gami.unlock(fresh.map((d) => d.key), now);
+
+    // Credits (the store): the cardio reward (once per Health workout, re-imports never pay again), the weekly target when this
+    // session completes the week, and the achievements it unlocked.
+    try {
+      final db = _ref.read(databaseProvider);
+      final store = StoreRepository(db);
+      final history = await _ref.read(historyProvider.future);
+      final week = weekStart(dateOnly(rec.row.startedAt));
+      bool inWeek(DateTime t) => !t.isBefore(week) && t.isBefore(addDays(week, 7));
+      final imported = [for (final r in await db.select(db.importedSessions).get()) r.startedAt];
+      final earns = [
+        ...const CreditCalculator().forCardio(
+          healthWorkoutId: rec.row.healthWorkoutId,
+          title: rec.row.title,
+          minutes: rec.row.durationSec ~/ 60,
+          workoutsThisWeek: streakWorkoutStarts(history).where(inWeek).length + imported.where(inWeek).length,
+          weeklyTargetWorkouts: await store.weeklyTarget(),
+          weekKey: dayKey(week),
+        ),
+        for (final a in fresh) CreditEarn(reason: CreditReason.achievement, amount: CreditRules.achievement, sourceEventId: 'achievement:${a.key}', note: a.title),
+      ];
+      await store.credits.award(earns, at: now);
+    } catch (e, st) {
+      ErrorLog.instance.recordCaught(e, st);
+    }
 
     // The Engine: a new tier or level is a moment; a drop is quiet.
     (EngineRank, EngineRank)? up;

@@ -94,7 +94,7 @@ class _EngineRankUpScreenState extends ConsumerState<EngineRankUpScreen> with Si
                 child: Column(children: [
                   Text('ENGINE', style: AppType.label.copyWith(color: AppColors.textSecondary)),
                   Text(to.name, key: const ValueKey('rankup-name'), style: AppType.titleL.copyWith(fontSize: 40, color: engineColor(to.tier))),
-                  if (from.tier != to.tier) const Text('A new form', style: TextStyle(color: AppColors.textSecondary)),
+                  if (from.tier != to.tier) Text('A new form', style: TextStyle(color: AppColors.textSecondary)),
                 ]),
               ),
               const Spacer(),

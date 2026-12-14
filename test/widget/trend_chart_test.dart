@@ -81,7 +81,7 @@ void main() {
   });
 
   testWidgets('labels stay inside the chart; band names replace the numeric ticks', (tester) async {
-    await tester.pumpWidget(_app(bands: const [
+    await tester.pumpWidget(_app(bands: [
       TrendBand(from: 0, to: 3, color: AppColors.warning, label: 'Silver'),
       TrendBand(from: 3, to: 6, color: AppColors.primary, label: 'Gold'),
     ]));

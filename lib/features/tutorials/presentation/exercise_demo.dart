@@ -114,7 +114,7 @@ class ExerciseDemo extends ConsumerWidget {
               textAlign: TextAlign.center,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
+              style: TextStyle(color: AppColors.textSecondary, fontSize: 11),
             ),
           ),
       ],
@@ -238,7 +238,7 @@ class DemoAnimationState extends State<DemoAnimation> with SingleTickerProviderS
             ),
           ),
         if (_state == DemoLoad.loading)
-          const Positioned(
+          Positioned(
             right: 10,
             top: 10,
             child: SizedBox(key: ValueKey('demo-loading'), width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.textTertiary)),

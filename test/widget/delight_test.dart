@@ -89,7 +89,7 @@ void main() {
 
   testWidgets('Tilt: a long press picks the child up and it leans; letting go brings it back flat; a tap underneath still works', (tester) async {
     var taps = 0;
-    await tester.pumpWidget(_app(GestureDetector(onTap: () => taps++, child: const Tilt(child: SizedBox(width: 120, height: 120, child: ColoredBox(color: AppColors.primary, child: Text('badge')))))));
+    await tester.pumpWidget(_app(GestureDetector(onTap: () => taps++, child: Tilt(child: SizedBox(width: 120, height: 120, child: ColoredBox(color: AppColors.primary, child: Text('badge')))))));
     Matrix4 m() => tester.widget<Transform>(find.descendant(of: find.byType(Tilt), matching: find.byType(Transform)).first).transform;
     double lean() => m().entry(0, 2).abs() + m().entry(1, 2).abs();
     expect(lean(), 0, reason: 'flat at rest');

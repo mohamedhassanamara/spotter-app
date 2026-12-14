@@ -26,12 +26,12 @@ class EngineGalleryScreen extends StatelessWidget {
               Column(children: [
                 EngineOrb(key: ValueKey('orb-${t.name}'), rank: at(t, 0.5), size: 160),
                 Text(at(t, 0.5).progressLabel, style: AppType.bodyS),
-                Text(t == EngineTier.supernova ? '97+' : '${t.percentileFrom.round()}–${t.percentileTo.round()}', style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+                Text(t == EngineTier.supernova ? '97+' : '${t.percentileFrom.round()}–${t.percentileTo.round()}', style: TextStyle(color: AppColors.textSecondary, fontSize: 12)),
               ]),
           ],
         ),
         const SizedBox(height: 8),
-        const Text('Levels I / II / III of Blaze: 1 / 2 / 3 orbit rings', style: TextStyle(color: AppColors.textSecondary)),
+        Text('Levels I / II / III of Blaze: 1 / 2 / 3 orbit rings', style: TextStyle(color: AppColors.textSecondary)),
         Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
           for (final f in [0.1, 0.5, 0.9]) Column(children: [EngineOrb(rank: at(EngineTier.blaze, f), size: 110), Text(at(EngineTier.blaze, f).progressLabel, style: const TextStyle(fontSize: 11))]),
         ]),

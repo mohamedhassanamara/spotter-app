@@ -26,11 +26,11 @@ class TechniqueChip extends ConsumerWidget {
           border: Border.all(color: AppColors.xp.withValues(alpha: 0.5)),
         ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          const Icon(Icons.bolt_rounded, size: 16, color: AppColors.xp),
+          Icon(Icons.bolt_rounded, size: 16, color: AppColors.xp),
           const SizedBox(width: 4),
           Text('LAST SET: ${label.toUpperCase()}', style: AppType.label.copyWith(fontSize: 11, color: AppColors.xp, letterSpacing: 0.6)),
           const SizedBox(width: 4),
-          const Icon(Icons.help_outline_rounded, size: 14, color: AppColors.xp),
+          Icon(Icons.help_outline_rounded, size: 14, color: AppColors.xp),
         ]),
       ),
     );
@@ -47,7 +47,7 @@ Future<void> showTechniqueSheet(BuildContext context, String name, String when, 
       children: [
         Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
-            const Icon(Icons.bolt_rounded, color: AppColors.xp),
+            Icon(Icons.bolt_rounded, color: AppColors.xp),
             const SizedBox(width: 8),
             Expanded(child: Text(name, style: AppType.title)),
           ]),

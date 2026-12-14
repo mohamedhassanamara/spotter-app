@@ -42,7 +42,7 @@ class CardioSettingsCard extends ConsumerWidget {
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(children: const [
+            Row(children: [
               Expanded(child: Text('Zone', style: TextStyle(color: AppColors.textSecondary, fontSize: 12))),
               Text('Heart rate', style: TextStyle(color: AppColors.textSecondary, fontSize: 12)),
             ]),
@@ -55,7 +55,7 @@ class CardioSettingsCard extends ConsumerWidget {
                 ]),
               ),
             const SizedBox(height: 6),
-            const Text('Karvonen: resting HR + % × (max − resting). Zones are used for time in zone only.', style: TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+            Text('Karvonen: resting HR + % × (max − resting). Zones are used for time in zone only.', style: TextStyle(color: AppColors.textSecondary, fontSize: 12)),
           ]),
         ),
         ListTile(

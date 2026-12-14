@@ -42,7 +42,7 @@ Future<void> showFormCheckSheet(BuildContext context, String exerciseId) {
                   Padding(
                     padding: const EdgeInsets.only(bottom: 6),
                     child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      const Text('•  ', style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w900)),
+                      Text('•  ', style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w900)),
                       Expanded(child: Text(step, style: const TextStyle(height: 1.35))),
                     ]),
                   ),

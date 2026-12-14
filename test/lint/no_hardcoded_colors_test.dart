@@ -31,4 +31,37 @@ void main() {
       expect(f.readAsStringSync().toUpperCase().contains('5AB8FF'), isFalse, reason: f.path);
     }
   });
+
+  // Themes are data (assets/themes/*.json → ThemePack). Screens draw with the tokens (AppColors, context.tokens) and the shared
+  // components; only the theme layer and the components that carry a theme's style flags read the pack itself.
+  test('no screen hard-codes theme styling: the pack is read only by the theme layer and the styled components', () {
+    const readers = {
+      'lib/app.dart', // light or dark system chrome
+      'lib/bootstrap.dart', // loads the registry and equips the saved theme
+      'lib/features/ranks/presentation/rank_hero_card.dart', // the rank-hero treatment
+    };
+    const storeUi = 'lib/features/store/presentation/'; // swatches and the preview draw other themes than the equipped one
+    final pack = RegExp(r'ActiveTheme\.pack\b|\bThemePack\(|\bThemeColors\(|ThemeColors\.mintDark|assets/themes/|\b(CardSurface|NavLook|HeroTreatment|BarStyle|CelebrationEffect)\.');
+    final offenders = <String>[];
+    for (final f in Directory('lib').listSync(recursive: true).whereType<File>()) {
+      final path = f.path;
+      if (!path.endsWith('.dart') || path.startsWith('lib/core/') || readers.contains(path) || path.startsWith(storeUi)) continue;
+      final lines = f.readAsLinesSync();
+      for (var i = 0; i < lines.length; i++) {
+        if (lines[i].trimLeft().startsWith('//')) continue;
+        if (pack.hasMatch(lines[i])) offenders.add('$path:${i + 1}: ${lines[i].trim()}');
+      }
+    }
+    expect(offenders, isEmpty, reason: 'Use the tokens and the shared components (SCard, SProgressBar, FloatingTabBar, RankHeroCard):\n${offenders.join('\n')}');
+  });
+
+  test('every theme lives in assets/themes/ as data and is listed in index.json', () {
+    final files = {
+      for (final f in Directory('assets/themes').listSync().whereType<File>())
+        if (f.path.endsWith('.json') && !f.path.endsWith('index.json')) f.uri.pathSegments.last.replaceAll('.json', ''),
+    };
+    final index = RegExp(r'"(\w+)"').allMatches(File('assets/themes/index.json').readAsStringSync()).map((m) => m.group(1)).toSet();
+    expect(index, files);
+    expect(File('pubspec.yaml').readAsStringSync(), contains('- assets/themes/'), reason: 'the theme files must be bundled');
+  });
 }

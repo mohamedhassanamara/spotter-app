@@ -147,7 +147,7 @@ class _LibraryReviewScreenState extends ConsumerState<LibraryReviewScreen> {
                   ].join(' · '),
                   maxLines: 3,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
+                  style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
                 ),
                 onTap: item != null
                     ? () => _openFixes(info, item)
@@ -271,7 +271,7 @@ class _LibraryReviewScreenState extends ConsumerState<LibraryReviewScreen> {
                   child: Image.asset(LibraryMeta.thumbAsset(lib), width: 56, height: 56, fit: BoxFit.cover),
                 ),
                 title: Text(c.name, style: const TextStyle(fontWeight: FontWeight.w700)),
-                subtitle: Text('${(c.score * 100).round()}% · ${c.why}', style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+                subtitle: Text('${(c.score * 100).round()}% · ${c.why}', style: TextStyle(color: AppColors.textSecondary, fontSize: 12)),
                 trailing: Icon(current == c.media ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
                     color: current == c.media ? AppColors.accent : AppColors.textSecondary),
                 onTap: () => choose(ctx, c.media),

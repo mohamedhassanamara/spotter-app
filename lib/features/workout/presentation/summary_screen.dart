@@ -161,7 +161,7 @@ class _HeroState extends State<_Hero> {
     return Column(
       children: [
         // The seal pops in on the spring and throws a burst.
-        const Burst(
+        Burst(
           playOnBuild: true,
           delay: Duration(milliseconds: 180),
           radius: 64,
@@ -303,7 +303,7 @@ class _PrSectionState extends State<_PrSection> {
 
   @override
   Widget build(BuildContext context) {
-    const gold = AppColors.warning;
+    final gold = AppColors.warning;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -325,7 +325,7 @@ class _PrSectionState extends State<_PrSection> {
                     width: 48,
                     height: 48,
                     decoration: BoxDecoration(color: gold.withValues(alpha: 0.16), shape: BoxShape.circle),
-                    child: const Icon(Icons.emoji_events_rounded, color: gold, size: 28),
+                    child: Icon(Icons.emoji_events_rounded, color: gold, size: 28),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -376,7 +376,7 @@ class _RankSection extends StatelessWidget {
                             style: AppType.bodyS.copyWith(color: tierColors[r.toScore.tier.index])),
                       ]),
                     ),
-                    const Icon(Icons.trending_up_rounded, color: AppColors.primary),
+                    Icon(Icons.trending_up_rounded, color: AppColors.primary),
                   ]),
                 ),
             ]),

@@ -33,7 +33,7 @@ class EngineScreen extends ConsumerWidget {
                 key: const ValueKey('engine-none'),
               ),
               const SizedBox(height: 8),
-              Text(snap?.vo2Max != null ? 'Health never says whether access was granted, so check both.' : 'Health does not tell an app whether it may read VO2 max, so "none" can mean no data or no access.', style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
+              Text(snap?.vo2Max != null ? 'Health never says whether access was granted, so check both.' : 'Health does not tell an app whether it may read VO2 max, so "none" can mean no data or no access.', style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
               const SizedBox(height: 8),
               Wrap(spacing: 8, children: [
                 FilledButton(key: const ValueKey('engine-how-to'), onPressed: () => showHealthHelp(context, ref), child: const Text('How to enable')),
@@ -44,9 +44,9 @@ class EngineScreen extends ConsumerWidget {
         else ...[
           Center(child: EngineOrb(rank: rank, size: 250)),
           Center(child: Text(rank.progressLabel, key: const ValueKey('engine-label'), style: AppType.titleL)),
-          if (peak != null) Center(child: Text('Peak: ${peak.name}', key: const ValueKey('engine-peak'), style: const TextStyle(color: AppColors.textSecondary))),
+          if (peak != null) Center(child: Text('Peak: ${peak.name}', key: const ValueKey('engine-peak'), style: TextStyle(color: AppColors.textSecondary))),
           const SizedBox(height: 4),
-          Center(child: Text('VO2 max percentile ${snap?.vo2Percentile?.round() ?? '–'} for your age and sex', style: const TextStyle(fontSize: 12, color: AppColors.textTertiary))),
+          Center(child: Text('VO2 max percentile ${snap?.vo2Percentile?.round() ?? '–'} for your age and sex', style: TextStyle(fontSize: 12, color: AppColors.textTertiary))),
         ],
         const SectionHeader('Your numbers'),
         const FitnessSnapshot(),
@@ -77,7 +77,7 @@ class _Ladder extends StatelessWidget {
             leading: SizedBox(width: 40, height: 40, child: EngineOrb(rank: engineRankFromPercentile(t.percentileFrom + (t.percentileTo - t.percentileFrom) * 0.5), size: 40, gauge: false, animate: false)),
             title: Text(t.label, style: TextStyle(fontWeight: FontWeight.w800, color: rank?.tier == t ? engineColor(t) : AppColors.textPrimary)),
             subtitle: Text(t == EngineTier.supernova ? 'VO2 max in the top 3% for your age and sex' : 'VO2 max percentile ${t.percentileFrom.round()}–${t.percentileTo.round()}'),
-            trailing: rank?.tier == t ? const Text('You', style: TextStyle(color: AppColors.warning, fontWeight: FontWeight.w800)) : null,
+            trailing: rank?.tier == t ? Text('You', style: TextStyle(color: AppColors.warning, fontWeight: FontWeight.w800)) : null,
           ),
       ]),
     );

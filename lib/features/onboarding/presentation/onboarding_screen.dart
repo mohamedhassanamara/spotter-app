@@ -116,7 +116,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         const SizedBox(height: 20),
         Text(title, style: Theme.of(context).textTheme.headlineMedium),
         const SizedBox(height: 12),
-        Text(body, style: const TextStyle(color: AppColors.textSecondary, fontSize: 16, height: 1.4)),
+        Text(body, style: TextStyle(color: AppColors.textSecondary, fontSize: 16, height: 1.4)),
         const SizedBox(height: 28),
         ...children,
       ],

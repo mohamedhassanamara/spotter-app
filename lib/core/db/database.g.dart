@@ -10659,6 +10659,2702 @@ class ImportedSessionsCompanion extends UpdateCompanion<ImportedSession> {
   }
 }
 
+class $CreditLedgerTable extends CreditLedger
+    with TableInfo<$CreditLedgerTable, CreditLedgerData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CreditLedgerTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _atMeta = const VerificationMeta('at');
+  @override
+  late final GeneratedColumn<DateTime> at = GeneratedColumn<DateTime>(
+    'at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _amountMeta = const VerificationMeta('amount');
+  @override
+  late final GeneratedColumn<int> amount = GeneratedColumn<int>(
+    'amount',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _reasonMeta = const VerificationMeta('reason');
+  @override
+  late final GeneratedColumn<String> reason = GeneratedColumn<String>(
+    'reason',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sourceEventIdMeta = const VerificationMeta(
+    'sourceEventId',
+  );
+  @override
+  late final GeneratedColumn<String> sourceEventId = GeneratedColumn<String>(
+    'source_event_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sessionIdMeta = const VerificationMeta(
+    'sessionId',
+  );
+  @override
+  late final GeneratedColumn<int> sessionId = GeneratedColumn<int>(
+    'session_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _reversesIdMeta = const VerificationMeta(
+    'reversesId',
+  );
+  @override
+  late final GeneratedColumn<int> reversesId = GeneratedColumn<int>(
+    'reverses_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _generationMeta = const VerificationMeta(
+    'generation',
+  );
+  @override
+  late final GeneratedColumn<int> generation = GeneratedColumn<int>(
+    'generation',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  @override
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _uncappedMeta = const VerificationMeta(
+    'uncapped',
+  );
+  @override
+  late final GeneratedColumn<int> uncapped = GeneratedColumn<int>(
+    'uncapped',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    at,
+    amount,
+    kind,
+    reason,
+    sourceEventId,
+    sessionId,
+    reversesId,
+    generation,
+    note,
+    uncapped,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'credit_ledger';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CreditLedgerData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('at')) {
+      context.handle(_atMeta, at.isAcceptableOrUnknown(data['at']!, _atMeta));
+    } else if (isInserting) {
+      context.missing(_atMeta);
+    }
+    if (data.containsKey('amount')) {
+      context.handle(
+        _amountMeta,
+        amount.isAcceptableOrUnknown(data['amount']!, _amountMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_amountMeta);
+    }
+    if (data.containsKey('kind')) {
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_kindMeta);
+    }
+    if (data.containsKey('reason')) {
+      context.handle(
+        _reasonMeta,
+        reason.isAcceptableOrUnknown(data['reason']!, _reasonMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_reasonMeta);
+    }
+    if (data.containsKey('source_event_id')) {
+      context.handle(
+        _sourceEventIdMeta,
+        sourceEventId.isAcceptableOrUnknown(
+          data['source_event_id']!,
+          _sourceEventIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('session_id')) {
+      context.handle(
+        _sessionIdMeta,
+        sessionId.isAcceptableOrUnknown(data['session_id']!, _sessionIdMeta),
+      );
+    }
+    if (data.containsKey('reverses_id')) {
+      context.handle(
+        _reversesIdMeta,
+        reversesId.isAcceptableOrUnknown(data['reverses_id']!, _reversesIdMeta),
+      );
+    }
+    if (data.containsKey('generation')) {
+      context.handle(
+        _generationMeta,
+        generation.isAcceptableOrUnknown(data['generation']!, _generationMeta),
+      );
+    }
+    if (data.containsKey('note')) {
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
+    }
+    if (data.containsKey('uncapped')) {
+      context.handle(
+        _uncappedMeta,
+        uncapped.isAcceptableOrUnknown(data['uncapped']!, _uncappedMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  CreditLedgerData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CreditLedgerData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      at: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}at'],
+      )!,
+      amount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}amount'],
+      )!,
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      reason: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reason'],
+      )!,
+      sourceEventId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_event_id'],
+      ),
+      sessionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}session_id'],
+      ),
+      reversesId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}reverses_id'],
+      ),
+      generation: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}generation'],
+      )!,
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      )!,
+      uncapped: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}uncapped'],
+      ),
+    );
+  }
+
+  @override
+  $CreditLedgerTable createAlias(String alias) {
+    return $CreditLedgerTable(attachedDatabase, alias);
+  }
+}
+
+class CreditLedgerData extends DataClass
+    implements Insertable<CreditLedgerData> {
+  final int id;
+  final DateTime at;
+
+  /// Signed: earns and grants are positive, spends negative, a reversal the opposite of the row it reverses.
+  final int amount;
+
+  /// earn | spend | grant | reversal | adjust (debug builds only)
+  final String kind;
+
+  /// The rule or item: workout, cardio, weeklyTarget, pr, rankUp, streak, challenge, achievement, comeback, startingGrant, an item id…
+  final String reason;
+
+  /// What paid (or what was bought): `workout:42`, `pr:42:bench`, `rank:muscle:chest:5`, `achievement:sessions_25`… An earn pays
+  /// at most once per source event: a second one is refused unless every earlier one was reversed.
+  final String? sourceEventId;
+
+  /// The workout that caused it (its deletion reverses every row with this id).
+  final int? sessionId;
+
+  /// For a reversal: the row it reverses (at most one reversal per row: unique index).
+  final int? reversesId;
+
+  /// How many earlier earns of the same source event were reversed (0 for the first): unique with [sourceEventId] for earns.
+  final int generation;
+
+  /// The line shown in the wallet history ("Push A", "Bench Press: Gold I").
+  final String note;
+
+  /// What the rule would have paid before the daily cap (null when the cap did not apply).
+  final int? uncapped;
+  const CreditLedgerData({
+    required this.id,
+    required this.at,
+    required this.amount,
+    required this.kind,
+    required this.reason,
+    this.sourceEventId,
+    this.sessionId,
+    this.reversesId,
+    required this.generation,
+    required this.note,
+    this.uncapped,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['at'] = Variable<DateTime>(at);
+    map['amount'] = Variable<int>(amount);
+    map['kind'] = Variable<String>(kind);
+    map['reason'] = Variable<String>(reason);
+    if (!nullToAbsent || sourceEventId != null) {
+      map['source_event_id'] = Variable<String>(sourceEventId);
+    }
+    if (!nullToAbsent || sessionId != null) {
+      map['session_id'] = Variable<int>(sessionId);
+    }
+    if (!nullToAbsent || reversesId != null) {
+      map['reverses_id'] = Variable<int>(reversesId);
+    }
+    map['generation'] = Variable<int>(generation);
+    map['note'] = Variable<String>(note);
+    if (!nullToAbsent || uncapped != null) {
+      map['uncapped'] = Variable<int>(uncapped);
+    }
+    return map;
+  }
+
+  CreditLedgerCompanion toCompanion(bool nullToAbsent) {
+    return CreditLedgerCompanion(
+      id: Value(id),
+      at: Value(at),
+      amount: Value(amount),
+      kind: Value(kind),
+      reason: Value(reason),
+      sourceEventId: sourceEventId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sourceEventId),
+      sessionId: sessionId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sessionId),
+      reversesId: reversesId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(reversesId),
+      generation: Value(generation),
+      note: Value(note),
+      uncapped: uncapped == null && nullToAbsent
+          ? const Value.absent()
+          : Value(uncapped),
+    );
+  }
+
+  factory CreditLedgerData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CreditLedgerData(
+      id: serializer.fromJson<int>(json['id']),
+      at: serializer.fromJson<DateTime>(json['at']),
+      amount: serializer.fromJson<int>(json['amount']),
+      kind: serializer.fromJson<String>(json['kind']),
+      reason: serializer.fromJson<String>(json['reason']),
+      sourceEventId: serializer.fromJson<String?>(json['sourceEventId']),
+      sessionId: serializer.fromJson<int?>(json['sessionId']),
+      reversesId: serializer.fromJson<int?>(json['reversesId']),
+      generation: serializer.fromJson<int>(json['generation']),
+      note: serializer.fromJson<String>(json['note']),
+      uncapped: serializer.fromJson<int?>(json['uncapped']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'at': serializer.toJson<DateTime>(at),
+      'amount': serializer.toJson<int>(amount),
+      'kind': serializer.toJson<String>(kind),
+      'reason': serializer.toJson<String>(reason),
+      'sourceEventId': serializer.toJson<String?>(sourceEventId),
+      'sessionId': serializer.toJson<int?>(sessionId),
+      'reversesId': serializer.toJson<int?>(reversesId),
+      'generation': serializer.toJson<int>(generation),
+      'note': serializer.toJson<String>(note),
+      'uncapped': serializer.toJson<int?>(uncapped),
+    };
+  }
+
+  CreditLedgerData copyWith({
+    int? id,
+    DateTime? at,
+    int? amount,
+    String? kind,
+    String? reason,
+    Value<String?> sourceEventId = const Value.absent(),
+    Value<int?> sessionId = const Value.absent(),
+    Value<int?> reversesId = const Value.absent(),
+    int? generation,
+    String? note,
+    Value<int?> uncapped = const Value.absent(),
+  }) => CreditLedgerData(
+    id: id ?? this.id,
+    at: at ?? this.at,
+    amount: amount ?? this.amount,
+    kind: kind ?? this.kind,
+    reason: reason ?? this.reason,
+    sourceEventId: sourceEventId.present
+        ? sourceEventId.value
+        : this.sourceEventId,
+    sessionId: sessionId.present ? sessionId.value : this.sessionId,
+    reversesId: reversesId.present ? reversesId.value : this.reversesId,
+    generation: generation ?? this.generation,
+    note: note ?? this.note,
+    uncapped: uncapped.present ? uncapped.value : this.uncapped,
+  );
+  CreditLedgerData copyWithCompanion(CreditLedgerCompanion data) {
+    return CreditLedgerData(
+      id: data.id.present ? data.id.value : this.id,
+      at: data.at.present ? data.at.value : this.at,
+      amount: data.amount.present ? data.amount.value : this.amount,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      reason: data.reason.present ? data.reason.value : this.reason,
+      sourceEventId: data.sourceEventId.present
+          ? data.sourceEventId.value
+          : this.sourceEventId,
+      sessionId: data.sessionId.present ? data.sessionId.value : this.sessionId,
+      reversesId: data.reversesId.present
+          ? data.reversesId.value
+          : this.reversesId,
+      generation: data.generation.present
+          ? data.generation.value
+          : this.generation,
+      note: data.note.present ? data.note.value : this.note,
+      uncapped: data.uncapped.present ? data.uncapped.value : this.uncapped,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CreditLedgerData(')
+          ..write('id: $id, ')
+          ..write('at: $at, ')
+          ..write('amount: $amount, ')
+          ..write('kind: $kind, ')
+          ..write('reason: $reason, ')
+          ..write('sourceEventId: $sourceEventId, ')
+          ..write('sessionId: $sessionId, ')
+          ..write('reversesId: $reversesId, ')
+          ..write('generation: $generation, ')
+          ..write('note: $note, ')
+          ..write('uncapped: $uncapped')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    at,
+    amount,
+    kind,
+    reason,
+    sourceEventId,
+    sessionId,
+    reversesId,
+    generation,
+    note,
+    uncapped,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CreditLedgerData &&
+          other.id == this.id &&
+          other.at == this.at &&
+          other.amount == this.amount &&
+          other.kind == this.kind &&
+          other.reason == this.reason &&
+          other.sourceEventId == this.sourceEventId &&
+          other.sessionId == this.sessionId &&
+          other.reversesId == this.reversesId &&
+          other.generation == this.generation &&
+          other.note == this.note &&
+          other.uncapped == this.uncapped);
+}
+
+class CreditLedgerCompanion extends UpdateCompanion<CreditLedgerData> {
+  final Value<int> id;
+  final Value<DateTime> at;
+  final Value<int> amount;
+  final Value<String> kind;
+  final Value<String> reason;
+  final Value<String?> sourceEventId;
+  final Value<int?> sessionId;
+  final Value<int?> reversesId;
+  final Value<int> generation;
+  final Value<String> note;
+  final Value<int?> uncapped;
+  const CreditLedgerCompanion({
+    this.id = const Value.absent(),
+    this.at = const Value.absent(),
+    this.amount = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.reason = const Value.absent(),
+    this.sourceEventId = const Value.absent(),
+    this.sessionId = const Value.absent(),
+    this.reversesId = const Value.absent(),
+    this.generation = const Value.absent(),
+    this.note = const Value.absent(),
+    this.uncapped = const Value.absent(),
+  });
+  CreditLedgerCompanion.insert({
+    this.id = const Value.absent(),
+    required DateTime at,
+    required int amount,
+    required String kind,
+    required String reason,
+    this.sourceEventId = const Value.absent(),
+    this.sessionId = const Value.absent(),
+    this.reversesId = const Value.absent(),
+    this.generation = const Value.absent(),
+    this.note = const Value.absent(),
+    this.uncapped = const Value.absent(),
+  }) : at = Value(at),
+       amount = Value(amount),
+       kind = Value(kind),
+       reason = Value(reason);
+  static Insertable<CreditLedgerData> custom({
+    Expression<int>? id,
+    Expression<DateTime>? at,
+    Expression<int>? amount,
+    Expression<String>? kind,
+    Expression<String>? reason,
+    Expression<String>? sourceEventId,
+    Expression<int>? sessionId,
+    Expression<int>? reversesId,
+    Expression<int>? generation,
+    Expression<String>? note,
+    Expression<int>? uncapped,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (at != null) 'at': at,
+      if (amount != null) 'amount': amount,
+      if (kind != null) 'kind': kind,
+      if (reason != null) 'reason': reason,
+      if (sourceEventId != null) 'source_event_id': sourceEventId,
+      if (sessionId != null) 'session_id': sessionId,
+      if (reversesId != null) 'reverses_id': reversesId,
+      if (generation != null) 'generation': generation,
+      if (note != null) 'note': note,
+      if (uncapped != null) 'uncapped': uncapped,
+    });
+  }
+
+  CreditLedgerCompanion copyWith({
+    Value<int>? id,
+    Value<DateTime>? at,
+    Value<int>? amount,
+    Value<String>? kind,
+    Value<String>? reason,
+    Value<String?>? sourceEventId,
+    Value<int?>? sessionId,
+    Value<int?>? reversesId,
+    Value<int>? generation,
+    Value<String>? note,
+    Value<int?>? uncapped,
+  }) {
+    return CreditLedgerCompanion(
+      id: id ?? this.id,
+      at: at ?? this.at,
+      amount: amount ?? this.amount,
+      kind: kind ?? this.kind,
+      reason: reason ?? this.reason,
+      sourceEventId: sourceEventId ?? this.sourceEventId,
+      sessionId: sessionId ?? this.sessionId,
+      reversesId: reversesId ?? this.reversesId,
+      generation: generation ?? this.generation,
+      note: note ?? this.note,
+      uncapped: uncapped ?? this.uncapped,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (at.present) {
+      map['at'] = Variable<DateTime>(at.value);
+    }
+    if (amount.present) {
+      map['amount'] = Variable<int>(amount.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (reason.present) {
+      map['reason'] = Variable<String>(reason.value);
+    }
+    if (sourceEventId.present) {
+      map['source_event_id'] = Variable<String>(sourceEventId.value);
+    }
+    if (sessionId.present) {
+      map['session_id'] = Variable<int>(sessionId.value);
+    }
+    if (reversesId.present) {
+      map['reverses_id'] = Variable<int>(reversesId.value);
+    }
+    if (generation.present) {
+      map['generation'] = Variable<int>(generation.value);
+    }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
+    if (uncapped.present) {
+      map['uncapped'] = Variable<int>(uncapped.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CreditLedgerCompanion(')
+          ..write('id: $id, ')
+          ..write('at: $at, ')
+          ..write('amount: $amount, ')
+          ..write('kind: $kind, ')
+          ..write('reason: $reason, ')
+          ..write('sourceEventId: $sourceEventId, ')
+          ..write('sessionId: $sessionId, ')
+          ..write('reversesId: $reversesId, ')
+          ..write('generation: $generation, ')
+          ..write('note: $note, ')
+          ..write('uncapped: $uncapped')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $OwnedItemsTable extends OwnedItems
+    with TableInfo<$OwnedItemsTable, OwnedItem> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $OwnedItemsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _itemIdMeta = const VerificationMeta('itemId');
+  @override
+  late final GeneratedColumn<String> itemId = GeneratedColumn<String>(
+    'item_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _acquiredAtMeta = const VerificationMeta(
+    'acquiredAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> acquiredAt = GeneratedColumn<DateTime>(
+    'acquired_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _ledgerIdMeta = const VerificationMeta(
+    'ledgerId',
+  );
+  @override
+  late final GeneratedColumn<int> ledgerId = GeneratedColumn<int>(
+    'ledger_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [itemId, acquiredAt, ledgerId];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'owned_items';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<OwnedItem> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('item_id')) {
+      context.handle(
+        _itemIdMeta,
+        itemId.isAcceptableOrUnknown(data['item_id']!, _itemIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_itemIdMeta);
+    }
+    if (data.containsKey('acquired_at')) {
+      context.handle(
+        _acquiredAtMeta,
+        acquiredAt.isAcceptableOrUnknown(data['acquired_at']!, _acquiredAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_acquiredAtMeta);
+    }
+    if (data.containsKey('ledger_id')) {
+      context.handle(
+        _ledgerIdMeta,
+        ledgerId.isAcceptableOrUnknown(data['ledger_id']!, _ledgerIdMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {itemId};
+  @override
+  OwnedItem map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return OwnedItem(
+      itemId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}item_id'],
+      )!,
+      acquiredAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}acquired_at'],
+      )!,
+      ledgerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}ledger_id'],
+      ),
+    );
+  }
+
+  @override
+  $OwnedItemsTable createAlias(String alias) {
+    return $OwnedItemsTable(attachedDatabase, alias);
+  }
+}
+
+class OwnedItem extends DataClass implements Insertable<OwnedItem> {
+  final String itemId;
+  final DateTime acquiredAt;
+
+  /// The spend row that paid for it (null for free items).
+  final int? ledgerId;
+  const OwnedItem({
+    required this.itemId,
+    required this.acquiredAt,
+    this.ledgerId,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['item_id'] = Variable<String>(itemId);
+    map['acquired_at'] = Variable<DateTime>(acquiredAt);
+    if (!nullToAbsent || ledgerId != null) {
+      map['ledger_id'] = Variable<int>(ledgerId);
+    }
+    return map;
+  }
+
+  OwnedItemsCompanion toCompanion(bool nullToAbsent) {
+    return OwnedItemsCompanion(
+      itemId: Value(itemId),
+      acquiredAt: Value(acquiredAt),
+      ledgerId: ledgerId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(ledgerId),
+    );
+  }
+
+  factory OwnedItem.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return OwnedItem(
+      itemId: serializer.fromJson<String>(json['itemId']),
+      acquiredAt: serializer.fromJson<DateTime>(json['acquiredAt']),
+      ledgerId: serializer.fromJson<int?>(json['ledgerId']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'itemId': serializer.toJson<String>(itemId),
+      'acquiredAt': serializer.toJson<DateTime>(acquiredAt),
+      'ledgerId': serializer.toJson<int?>(ledgerId),
+    };
+  }
+
+  OwnedItem copyWith({
+    String? itemId,
+    DateTime? acquiredAt,
+    Value<int?> ledgerId = const Value.absent(),
+  }) => OwnedItem(
+    itemId: itemId ?? this.itemId,
+    acquiredAt: acquiredAt ?? this.acquiredAt,
+    ledgerId: ledgerId.present ? ledgerId.value : this.ledgerId,
+  );
+  OwnedItem copyWithCompanion(OwnedItemsCompanion data) {
+    return OwnedItem(
+      itemId: data.itemId.present ? data.itemId.value : this.itemId,
+      acquiredAt: data.acquiredAt.present
+          ? data.acquiredAt.value
+          : this.acquiredAt,
+      ledgerId: data.ledgerId.present ? data.ledgerId.value : this.ledgerId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('OwnedItem(')
+          ..write('itemId: $itemId, ')
+          ..write('acquiredAt: $acquiredAt, ')
+          ..write('ledgerId: $ledgerId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(itemId, acquiredAt, ledgerId);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is OwnedItem &&
+          other.itemId == this.itemId &&
+          other.acquiredAt == this.acquiredAt &&
+          other.ledgerId == this.ledgerId);
+}
+
+class OwnedItemsCompanion extends UpdateCompanion<OwnedItem> {
+  final Value<String> itemId;
+  final Value<DateTime> acquiredAt;
+  final Value<int?> ledgerId;
+  final Value<int> rowid;
+  const OwnedItemsCompanion({
+    this.itemId = const Value.absent(),
+    this.acquiredAt = const Value.absent(),
+    this.ledgerId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  OwnedItemsCompanion.insert({
+    required String itemId,
+    required DateTime acquiredAt,
+    this.ledgerId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : itemId = Value(itemId),
+       acquiredAt = Value(acquiredAt);
+  static Insertable<OwnedItem> custom({
+    Expression<String>? itemId,
+    Expression<DateTime>? acquiredAt,
+    Expression<int>? ledgerId,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (itemId != null) 'item_id': itemId,
+      if (acquiredAt != null) 'acquired_at': acquiredAt,
+      if (ledgerId != null) 'ledger_id': ledgerId,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  OwnedItemsCompanion copyWith({
+    Value<String>? itemId,
+    Value<DateTime>? acquiredAt,
+    Value<int?>? ledgerId,
+    Value<int>? rowid,
+  }) {
+    return OwnedItemsCompanion(
+      itemId: itemId ?? this.itemId,
+      acquiredAt: acquiredAt ?? this.acquiredAt,
+      ledgerId: ledgerId ?? this.ledgerId,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (itemId.present) {
+      map['item_id'] = Variable<String>(itemId.value);
+    }
+    if (acquiredAt.present) {
+      map['acquired_at'] = Variable<DateTime>(acquiredAt.value);
+    }
+    if (ledgerId.present) {
+      map['ledger_id'] = Variable<int>(ledgerId.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('OwnedItemsCompanion(')
+          ..write('itemId: $itemId, ')
+          ..write('acquiredAt: $acquiredAt, ')
+          ..write('ledgerId: $ledgerId, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $XpBoostsTable extends XpBoosts with TableInfo<$XpBoostsTable, XpBoost> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $XpBoostsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _itemIdMeta = const VerificationMeta('itemId');
+  @override
+  late final GeneratedColumn<String> itemId = GeneratedColumn<String>(
+    'item_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _multiplierMeta = const VerificationMeta(
+    'multiplier',
+  );
+  @override
+  late final GeneratedColumn<double> multiplier = GeneratedColumn<double>(
+    'multiplier',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _startedAtMeta = const VerificationMeta(
+    'startedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> startedAt = GeneratedColumn<DateTime>(
+    'started_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _expiresAtMeta = const VerificationMeta(
+    'expiresAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> expiresAt = GeneratedColumn<DateTime>(
+    'expires_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _workoutsLeftMeta = const VerificationMeta(
+    'workoutsLeft',
+  );
+  @override
+  late final GeneratedColumn<int> workoutsLeft = GeneratedColumn<int>(
+    'workouts_left',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _ledgerIdMeta = const VerificationMeta(
+    'ledgerId',
+  );
+  @override
+  late final GeneratedColumn<int> ledgerId = GeneratedColumn<int>(
+    'ledger_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    itemId,
+    multiplier,
+    startedAt,
+    expiresAt,
+    workoutsLeft,
+    ledgerId,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'xp_boosts';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<XpBoost> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('item_id')) {
+      context.handle(
+        _itemIdMeta,
+        itemId.isAcceptableOrUnknown(data['item_id']!, _itemIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_itemIdMeta);
+    }
+    if (data.containsKey('multiplier')) {
+      context.handle(
+        _multiplierMeta,
+        multiplier.isAcceptableOrUnknown(data['multiplier']!, _multiplierMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_multiplierMeta);
+    }
+    if (data.containsKey('started_at')) {
+      context.handle(
+        _startedAtMeta,
+        startedAt.isAcceptableOrUnknown(data['started_at']!, _startedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_startedAtMeta);
+    }
+    if (data.containsKey('expires_at')) {
+      context.handle(
+        _expiresAtMeta,
+        expiresAt.isAcceptableOrUnknown(data['expires_at']!, _expiresAtMeta),
+      );
+    }
+    if (data.containsKey('workouts_left')) {
+      context.handle(
+        _workoutsLeftMeta,
+        workoutsLeft.isAcceptableOrUnknown(
+          data['workouts_left']!,
+          _workoutsLeftMeta,
+        ),
+      );
+    }
+    if (data.containsKey('ledger_id')) {
+      context.handle(
+        _ledgerIdMeta,
+        ledgerId.isAcceptableOrUnknown(data['ledger_id']!, _ledgerIdMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  XpBoost map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return XpBoost(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      itemId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}item_id'],
+      )!,
+      multiplier: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}multiplier'],
+      )!,
+      startedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}started_at'],
+      )!,
+      expiresAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}expires_at'],
+      ),
+      workoutsLeft: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}workouts_left'],
+      ),
+      ledgerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}ledger_id'],
+      ),
+    );
+  }
+
+  @override
+  $XpBoostsTable createAlias(String alias) {
+    return $XpBoostsTable(attachedDatabase, alias);
+  }
+}
+
+class XpBoost extends DataClass implements Insertable<XpBoost> {
+  final int id;
+  final String itemId;
+  final double multiplier;
+  final DateTime startedAt;
+  final DateTime? expiresAt;
+  final int? workoutsLeft;
+  final int? ledgerId;
+  const XpBoost({
+    required this.id,
+    required this.itemId,
+    required this.multiplier,
+    required this.startedAt,
+    this.expiresAt,
+    this.workoutsLeft,
+    this.ledgerId,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['item_id'] = Variable<String>(itemId);
+    map['multiplier'] = Variable<double>(multiplier);
+    map['started_at'] = Variable<DateTime>(startedAt);
+    if (!nullToAbsent || expiresAt != null) {
+      map['expires_at'] = Variable<DateTime>(expiresAt);
+    }
+    if (!nullToAbsent || workoutsLeft != null) {
+      map['workouts_left'] = Variable<int>(workoutsLeft);
+    }
+    if (!nullToAbsent || ledgerId != null) {
+      map['ledger_id'] = Variable<int>(ledgerId);
+    }
+    return map;
+  }
+
+  XpBoostsCompanion toCompanion(bool nullToAbsent) {
+    return XpBoostsCompanion(
+      id: Value(id),
+      itemId: Value(itemId),
+      multiplier: Value(multiplier),
+      startedAt: Value(startedAt),
+      expiresAt: expiresAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(expiresAt),
+      workoutsLeft: workoutsLeft == null && nullToAbsent
+          ? const Value.absent()
+          : Value(workoutsLeft),
+      ledgerId: ledgerId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(ledgerId),
+    );
+  }
+
+  factory XpBoost.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return XpBoost(
+      id: serializer.fromJson<int>(json['id']),
+      itemId: serializer.fromJson<String>(json['itemId']),
+      multiplier: serializer.fromJson<double>(json['multiplier']),
+      startedAt: serializer.fromJson<DateTime>(json['startedAt']),
+      expiresAt: serializer.fromJson<DateTime?>(json['expiresAt']),
+      workoutsLeft: serializer.fromJson<int?>(json['workoutsLeft']),
+      ledgerId: serializer.fromJson<int?>(json['ledgerId']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'itemId': serializer.toJson<String>(itemId),
+      'multiplier': serializer.toJson<double>(multiplier),
+      'startedAt': serializer.toJson<DateTime>(startedAt),
+      'expiresAt': serializer.toJson<DateTime?>(expiresAt),
+      'workoutsLeft': serializer.toJson<int?>(workoutsLeft),
+      'ledgerId': serializer.toJson<int?>(ledgerId),
+    };
+  }
+
+  XpBoost copyWith({
+    int? id,
+    String? itemId,
+    double? multiplier,
+    DateTime? startedAt,
+    Value<DateTime?> expiresAt = const Value.absent(),
+    Value<int?> workoutsLeft = const Value.absent(),
+    Value<int?> ledgerId = const Value.absent(),
+  }) => XpBoost(
+    id: id ?? this.id,
+    itemId: itemId ?? this.itemId,
+    multiplier: multiplier ?? this.multiplier,
+    startedAt: startedAt ?? this.startedAt,
+    expiresAt: expiresAt.present ? expiresAt.value : this.expiresAt,
+    workoutsLeft: workoutsLeft.present ? workoutsLeft.value : this.workoutsLeft,
+    ledgerId: ledgerId.present ? ledgerId.value : this.ledgerId,
+  );
+  XpBoost copyWithCompanion(XpBoostsCompanion data) {
+    return XpBoost(
+      id: data.id.present ? data.id.value : this.id,
+      itemId: data.itemId.present ? data.itemId.value : this.itemId,
+      multiplier: data.multiplier.present
+          ? data.multiplier.value
+          : this.multiplier,
+      startedAt: data.startedAt.present ? data.startedAt.value : this.startedAt,
+      expiresAt: data.expiresAt.present ? data.expiresAt.value : this.expiresAt,
+      workoutsLeft: data.workoutsLeft.present
+          ? data.workoutsLeft.value
+          : this.workoutsLeft,
+      ledgerId: data.ledgerId.present ? data.ledgerId.value : this.ledgerId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('XpBoost(')
+          ..write('id: $id, ')
+          ..write('itemId: $itemId, ')
+          ..write('multiplier: $multiplier, ')
+          ..write('startedAt: $startedAt, ')
+          ..write('expiresAt: $expiresAt, ')
+          ..write('workoutsLeft: $workoutsLeft, ')
+          ..write('ledgerId: $ledgerId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    itemId,
+    multiplier,
+    startedAt,
+    expiresAt,
+    workoutsLeft,
+    ledgerId,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is XpBoost &&
+          other.id == this.id &&
+          other.itemId == this.itemId &&
+          other.multiplier == this.multiplier &&
+          other.startedAt == this.startedAt &&
+          other.expiresAt == this.expiresAt &&
+          other.workoutsLeft == this.workoutsLeft &&
+          other.ledgerId == this.ledgerId);
+}
+
+class XpBoostsCompanion extends UpdateCompanion<XpBoost> {
+  final Value<int> id;
+  final Value<String> itemId;
+  final Value<double> multiplier;
+  final Value<DateTime> startedAt;
+  final Value<DateTime?> expiresAt;
+  final Value<int?> workoutsLeft;
+  final Value<int?> ledgerId;
+  const XpBoostsCompanion({
+    this.id = const Value.absent(),
+    this.itemId = const Value.absent(),
+    this.multiplier = const Value.absent(),
+    this.startedAt = const Value.absent(),
+    this.expiresAt = const Value.absent(),
+    this.workoutsLeft = const Value.absent(),
+    this.ledgerId = const Value.absent(),
+  });
+  XpBoostsCompanion.insert({
+    this.id = const Value.absent(),
+    required String itemId,
+    required double multiplier,
+    required DateTime startedAt,
+    this.expiresAt = const Value.absent(),
+    this.workoutsLeft = const Value.absent(),
+    this.ledgerId = const Value.absent(),
+  }) : itemId = Value(itemId),
+       multiplier = Value(multiplier),
+       startedAt = Value(startedAt);
+  static Insertable<XpBoost> custom({
+    Expression<int>? id,
+    Expression<String>? itemId,
+    Expression<double>? multiplier,
+    Expression<DateTime>? startedAt,
+    Expression<DateTime>? expiresAt,
+    Expression<int>? workoutsLeft,
+    Expression<int>? ledgerId,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (itemId != null) 'item_id': itemId,
+      if (multiplier != null) 'multiplier': multiplier,
+      if (startedAt != null) 'started_at': startedAt,
+      if (expiresAt != null) 'expires_at': expiresAt,
+      if (workoutsLeft != null) 'workouts_left': workoutsLeft,
+      if (ledgerId != null) 'ledger_id': ledgerId,
+    });
+  }
+
+  XpBoostsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? itemId,
+    Value<double>? multiplier,
+    Value<DateTime>? startedAt,
+    Value<DateTime?>? expiresAt,
+    Value<int?>? workoutsLeft,
+    Value<int?>? ledgerId,
+  }) {
+    return XpBoostsCompanion(
+      id: id ?? this.id,
+      itemId: itemId ?? this.itemId,
+      multiplier: multiplier ?? this.multiplier,
+      startedAt: startedAt ?? this.startedAt,
+      expiresAt: expiresAt ?? this.expiresAt,
+      workoutsLeft: workoutsLeft ?? this.workoutsLeft,
+      ledgerId: ledgerId ?? this.ledgerId,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (itemId.present) {
+      map['item_id'] = Variable<String>(itemId.value);
+    }
+    if (multiplier.present) {
+      map['multiplier'] = Variable<double>(multiplier.value);
+    }
+    if (startedAt.present) {
+      map['started_at'] = Variable<DateTime>(startedAt.value);
+    }
+    if (expiresAt.present) {
+      map['expires_at'] = Variable<DateTime>(expiresAt.value);
+    }
+    if (workoutsLeft.present) {
+      map['workouts_left'] = Variable<int>(workoutsLeft.value);
+    }
+    if (ledgerId.present) {
+      map['ledger_id'] = Variable<int>(ledgerId.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('XpBoostsCompanion(')
+          ..write('id: $id, ')
+          ..write('itemId: $itemId, ')
+          ..write('multiplier: $multiplier, ')
+          ..write('startedAt: $startedAt, ')
+          ..write('expiresAt: $expiresAt, ')
+          ..write('workoutsLeft: $workoutsLeft, ')
+          ..write('ledgerId: $ledgerId')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $StreakShieldsTable extends StreakShields
+    with TableInfo<$StreakShieldsTable, StreakShield> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $StreakShieldsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _boughtAtMeta = const VerificationMeta(
+    'boughtAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> boughtAt = GeneratedColumn<DateTime>(
+    'bought_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _ledgerIdMeta = const VerificationMeta(
+    'ledgerId',
+  );
+  @override
+  late final GeneratedColumn<int> ledgerId = GeneratedColumn<int>(
+    'ledger_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _usedForDayMeta = const VerificationMeta(
+    'usedForDay',
+  );
+  @override
+  late final GeneratedColumn<String> usedForDay = GeneratedColumn<String>(
+    'used_for_day',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _usedAtMeta = const VerificationMeta('usedAt');
+  @override
+  late final GeneratedColumn<DateTime> usedAt = GeneratedColumn<DateTime>(
+    'used_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _noticeSeenMeta = const VerificationMeta(
+    'noticeSeen',
+  );
+  @override
+  late final GeneratedColumn<bool> noticeSeen = GeneratedColumn<bool>(
+    'notice_seen',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("notice_seen" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    boughtAt,
+    ledgerId,
+    usedForDay,
+    usedAt,
+    noticeSeen,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'streak_shields';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<StreakShield> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('bought_at')) {
+      context.handle(
+        _boughtAtMeta,
+        boughtAt.isAcceptableOrUnknown(data['bought_at']!, _boughtAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_boughtAtMeta);
+    }
+    if (data.containsKey('ledger_id')) {
+      context.handle(
+        _ledgerIdMeta,
+        ledgerId.isAcceptableOrUnknown(data['ledger_id']!, _ledgerIdMeta),
+      );
+    }
+    if (data.containsKey('used_for_day')) {
+      context.handle(
+        _usedForDayMeta,
+        usedForDay.isAcceptableOrUnknown(
+          data['used_for_day']!,
+          _usedForDayMeta,
+        ),
+      );
+    }
+    if (data.containsKey('used_at')) {
+      context.handle(
+        _usedAtMeta,
+        usedAt.isAcceptableOrUnknown(data['used_at']!, _usedAtMeta),
+      );
+    }
+    if (data.containsKey('notice_seen')) {
+      context.handle(
+        _noticeSeenMeta,
+        noticeSeen.isAcceptableOrUnknown(data['notice_seen']!, _noticeSeenMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  StreakShield map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return StreakShield(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      boughtAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}bought_at'],
+      )!,
+      ledgerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}ledger_id'],
+      ),
+      usedForDay: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}used_for_day'],
+      ),
+      usedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}used_at'],
+      ),
+      noticeSeen: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}notice_seen'],
+      )!,
+    );
+  }
+
+  @override
+  $StreakShieldsTable createAlias(String alias) {
+    return $StreakShieldsTable(attachedDatabase, alias);
+  }
+}
+
+class StreakShield extends DataClass implements Insertable<StreakShield> {
+  final int id;
+  final DateTime boughtAt;
+  final int? ledgerId;
+
+  /// yyyy-MM-dd of the missed day it covered; null while held.
+  final String? usedForDay;
+  final DateTime? usedAt;
+
+  /// The "your streak was saved" notice was shown.
+  final bool noticeSeen;
+  const StreakShield({
+    required this.id,
+    required this.boughtAt,
+    this.ledgerId,
+    this.usedForDay,
+    this.usedAt,
+    required this.noticeSeen,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['bought_at'] = Variable<DateTime>(boughtAt);
+    if (!nullToAbsent || ledgerId != null) {
+      map['ledger_id'] = Variable<int>(ledgerId);
+    }
+    if (!nullToAbsent || usedForDay != null) {
+      map['used_for_day'] = Variable<String>(usedForDay);
+    }
+    if (!nullToAbsent || usedAt != null) {
+      map['used_at'] = Variable<DateTime>(usedAt);
+    }
+    map['notice_seen'] = Variable<bool>(noticeSeen);
+    return map;
+  }
+
+  StreakShieldsCompanion toCompanion(bool nullToAbsent) {
+    return StreakShieldsCompanion(
+      id: Value(id),
+      boughtAt: Value(boughtAt),
+      ledgerId: ledgerId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(ledgerId),
+      usedForDay: usedForDay == null && nullToAbsent
+          ? const Value.absent()
+          : Value(usedForDay),
+      usedAt: usedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(usedAt),
+      noticeSeen: Value(noticeSeen),
+    );
+  }
+
+  factory StreakShield.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return StreakShield(
+      id: serializer.fromJson<int>(json['id']),
+      boughtAt: serializer.fromJson<DateTime>(json['boughtAt']),
+      ledgerId: serializer.fromJson<int?>(json['ledgerId']),
+      usedForDay: serializer.fromJson<String?>(json['usedForDay']),
+      usedAt: serializer.fromJson<DateTime?>(json['usedAt']),
+      noticeSeen: serializer.fromJson<bool>(json['noticeSeen']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'boughtAt': serializer.toJson<DateTime>(boughtAt),
+      'ledgerId': serializer.toJson<int?>(ledgerId),
+      'usedForDay': serializer.toJson<String?>(usedForDay),
+      'usedAt': serializer.toJson<DateTime?>(usedAt),
+      'noticeSeen': serializer.toJson<bool>(noticeSeen),
+    };
+  }
+
+  StreakShield copyWith({
+    int? id,
+    DateTime? boughtAt,
+    Value<int?> ledgerId = const Value.absent(),
+    Value<String?> usedForDay = const Value.absent(),
+    Value<DateTime?> usedAt = const Value.absent(),
+    bool? noticeSeen,
+  }) => StreakShield(
+    id: id ?? this.id,
+    boughtAt: boughtAt ?? this.boughtAt,
+    ledgerId: ledgerId.present ? ledgerId.value : this.ledgerId,
+    usedForDay: usedForDay.present ? usedForDay.value : this.usedForDay,
+    usedAt: usedAt.present ? usedAt.value : this.usedAt,
+    noticeSeen: noticeSeen ?? this.noticeSeen,
+  );
+  StreakShield copyWithCompanion(StreakShieldsCompanion data) {
+    return StreakShield(
+      id: data.id.present ? data.id.value : this.id,
+      boughtAt: data.boughtAt.present ? data.boughtAt.value : this.boughtAt,
+      ledgerId: data.ledgerId.present ? data.ledgerId.value : this.ledgerId,
+      usedForDay: data.usedForDay.present
+          ? data.usedForDay.value
+          : this.usedForDay,
+      usedAt: data.usedAt.present ? data.usedAt.value : this.usedAt,
+      noticeSeen: data.noticeSeen.present
+          ? data.noticeSeen.value
+          : this.noticeSeen,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StreakShield(')
+          ..write('id: $id, ')
+          ..write('boughtAt: $boughtAt, ')
+          ..write('ledgerId: $ledgerId, ')
+          ..write('usedForDay: $usedForDay, ')
+          ..write('usedAt: $usedAt, ')
+          ..write('noticeSeen: $noticeSeen')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, boughtAt, ledgerId, usedForDay, usedAt, noticeSeen);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is StreakShield &&
+          other.id == this.id &&
+          other.boughtAt == this.boughtAt &&
+          other.ledgerId == this.ledgerId &&
+          other.usedForDay == this.usedForDay &&
+          other.usedAt == this.usedAt &&
+          other.noticeSeen == this.noticeSeen);
+}
+
+class StreakShieldsCompanion extends UpdateCompanion<StreakShield> {
+  final Value<int> id;
+  final Value<DateTime> boughtAt;
+  final Value<int?> ledgerId;
+  final Value<String?> usedForDay;
+  final Value<DateTime?> usedAt;
+  final Value<bool> noticeSeen;
+  const StreakShieldsCompanion({
+    this.id = const Value.absent(),
+    this.boughtAt = const Value.absent(),
+    this.ledgerId = const Value.absent(),
+    this.usedForDay = const Value.absent(),
+    this.usedAt = const Value.absent(),
+    this.noticeSeen = const Value.absent(),
+  });
+  StreakShieldsCompanion.insert({
+    this.id = const Value.absent(),
+    required DateTime boughtAt,
+    this.ledgerId = const Value.absent(),
+    this.usedForDay = const Value.absent(),
+    this.usedAt = const Value.absent(),
+    this.noticeSeen = const Value.absent(),
+  }) : boughtAt = Value(boughtAt);
+  static Insertable<StreakShield> custom({
+    Expression<int>? id,
+    Expression<DateTime>? boughtAt,
+    Expression<int>? ledgerId,
+    Expression<String>? usedForDay,
+    Expression<DateTime>? usedAt,
+    Expression<bool>? noticeSeen,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (boughtAt != null) 'bought_at': boughtAt,
+      if (ledgerId != null) 'ledger_id': ledgerId,
+      if (usedForDay != null) 'used_for_day': usedForDay,
+      if (usedAt != null) 'used_at': usedAt,
+      if (noticeSeen != null) 'notice_seen': noticeSeen,
+    });
+  }
+
+  StreakShieldsCompanion copyWith({
+    Value<int>? id,
+    Value<DateTime>? boughtAt,
+    Value<int?>? ledgerId,
+    Value<String?>? usedForDay,
+    Value<DateTime?>? usedAt,
+    Value<bool>? noticeSeen,
+  }) {
+    return StreakShieldsCompanion(
+      id: id ?? this.id,
+      boughtAt: boughtAt ?? this.boughtAt,
+      ledgerId: ledgerId ?? this.ledgerId,
+      usedForDay: usedForDay ?? this.usedForDay,
+      usedAt: usedAt ?? this.usedAt,
+      noticeSeen: noticeSeen ?? this.noticeSeen,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (boughtAt.present) {
+      map['bought_at'] = Variable<DateTime>(boughtAt.value);
+    }
+    if (ledgerId.present) {
+      map['ledger_id'] = Variable<int>(ledgerId.value);
+    }
+    if (usedForDay.present) {
+      map['used_for_day'] = Variable<String>(usedForDay.value);
+    }
+    if (usedAt.present) {
+      map['used_at'] = Variable<DateTime>(usedAt.value);
+    }
+    if (noticeSeen.present) {
+      map['notice_seen'] = Variable<bool>(noticeSeen.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StreakShieldsCompanion(')
+          ..write('id: $id, ')
+          ..write('boughtAt: $boughtAt, ')
+          ..write('ledgerId: $ledgerId, ')
+          ..write('usedForDay: $usedForDay, ')
+          ..write('usedAt: $usedAt, ')
+          ..write('noticeSeen: $noticeSeen')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $RealRewardsTable extends RealRewards
+    with TableInfo<$RealRewardsTable, RealReward> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $RealRewardsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _emojiMeta = const VerificationMeta('emoji');
+  @override
+  late final GeneratedColumn<String> emoji = GeneratedColumn<String>(
+    'emoji',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _priceMeta = const VerificationMeta('price');
+  @override
+  late final GeneratedColumn<int> price = GeneratedColumn<int>(
+    'price',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _cooldownDaysMeta = const VerificationMeta(
+    'cooldownDays',
+  );
+  @override
+  late final GeneratedColumn<int> cooldownDays = GeneratedColumn<int>(
+    'cooldown_days',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _positionMeta = const VerificationMeta(
+    'position',
+  );
+  @override
+  late final GeneratedColumn<int> position = GeneratedColumn<int>(
+    'position',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    name,
+    emoji,
+    price,
+    cooldownDays,
+    position,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'real_rewards';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<RealReward> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('emoji')) {
+      context.handle(
+        _emojiMeta,
+        emoji.isAcceptableOrUnknown(data['emoji']!, _emojiMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_emojiMeta);
+    }
+    if (data.containsKey('price')) {
+      context.handle(
+        _priceMeta,
+        price.isAcceptableOrUnknown(data['price']!, _priceMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_priceMeta);
+    }
+    if (data.containsKey('cooldown_days')) {
+      context.handle(
+        _cooldownDaysMeta,
+        cooldownDays.isAcceptableOrUnknown(
+          data['cooldown_days']!,
+          _cooldownDaysMeta,
+        ),
+      );
+    }
+    if (data.containsKey('position')) {
+      context.handle(
+        _positionMeta,
+        position.isAcceptableOrUnknown(data['position']!, _positionMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  RealReward map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return RealReward(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      emoji: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}emoji'],
+      )!,
+      price: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}price'],
+      )!,
+      cooldownDays: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}cooldown_days'],
+      ),
+      position: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}position'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $RealRewardsTable createAlias(String alias) {
+    return $RealRewardsTable(attachedDatabase, alias);
+  }
+}
+
+class RealReward extends DataClass implements Insertable<RealReward> {
+  final int id;
+  final String name;
+  final String emoji;
+  final int price;
+
+  /// At most one redemption per this many days (null: no cooldown).
+  final int? cooldownDays;
+  final int position;
+  final DateTime createdAt;
+  const RealReward({
+    required this.id,
+    required this.name,
+    required this.emoji,
+    required this.price,
+    this.cooldownDays,
+    required this.position,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['name'] = Variable<String>(name);
+    map['emoji'] = Variable<String>(emoji);
+    map['price'] = Variable<int>(price);
+    if (!nullToAbsent || cooldownDays != null) {
+      map['cooldown_days'] = Variable<int>(cooldownDays);
+    }
+    map['position'] = Variable<int>(position);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  RealRewardsCompanion toCompanion(bool nullToAbsent) {
+    return RealRewardsCompanion(
+      id: Value(id),
+      name: Value(name),
+      emoji: Value(emoji),
+      price: Value(price),
+      cooldownDays: cooldownDays == null && nullToAbsent
+          ? const Value.absent()
+          : Value(cooldownDays),
+      position: Value(position),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory RealReward.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return RealReward(
+      id: serializer.fromJson<int>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      emoji: serializer.fromJson<String>(json['emoji']),
+      price: serializer.fromJson<int>(json['price']),
+      cooldownDays: serializer.fromJson<int?>(json['cooldownDays']),
+      position: serializer.fromJson<int>(json['position']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'name': serializer.toJson<String>(name),
+      'emoji': serializer.toJson<String>(emoji),
+      'price': serializer.toJson<int>(price),
+      'cooldownDays': serializer.toJson<int?>(cooldownDays),
+      'position': serializer.toJson<int>(position),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  RealReward copyWith({
+    int? id,
+    String? name,
+    String? emoji,
+    int? price,
+    Value<int?> cooldownDays = const Value.absent(),
+    int? position,
+    DateTime? createdAt,
+  }) => RealReward(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    emoji: emoji ?? this.emoji,
+    price: price ?? this.price,
+    cooldownDays: cooldownDays.present ? cooldownDays.value : this.cooldownDays,
+    position: position ?? this.position,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  RealReward copyWithCompanion(RealRewardsCompanion data) {
+    return RealReward(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      emoji: data.emoji.present ? data.emoji.value : this.emoji,
+      price: data.price.present ? data.price.value : this.price,
+      cooldownDays: data.cooldownDays.present
+          ? data.cooldownDays.value
+          : this.cooldownDays,
+      position: data.position.present ? data.position.value : this.position,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RealReward(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('emoji: $emoji, ')
+          ..write('price: $price, ')
+          ..write('cooldownDays: $cooldownDays, ')
+          ..write('position: $position, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, name, emoji, price, cooldownDays, position, createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is RealReward &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.emoji == this.emoji &&
+          other.price == this.price &&
+          other.cooldownDays == this.cooldownDays &&
+          other.position == this.position &&
+          other.createdAt == this.createdAt);
+}
+
+class RealRewardsCompanion extends UpdateCompanion<RealReward> {
+  final Value<int> id;
+  final Value<String> name;
+  final Value<String> emoji;
+  final Value<int> price;
+  final Value<int?> cooldownDays;
+  final Value<int> position;
+  final Value<DateTime> createdAt;
+  const RealRewardsCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.emoji = const Value.absent(),
+    this.price = const Value.absent(),
+    this.cooldownDays = const Value.absent(),
+    this.position = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  });
+  RealRewardsCompanion.insert({
+    this.id = const Value.absent(),
+    required String name,
+    required String emoji,
+    required int price,
+    this.cooldownDays = const Value.absent(),
+    this.position = const Value.absent(),
+    required DateTime createdAt,
+  }) : name = Value(name),
+       emoji = Value(emoji),
+       price = Value(price),
+       createdAt = Value(createdAt);
+  static Insertable<RealReward> custom({
+    Expression<int>? id,
+    Expression<String>? name,
+    Expression<String>? emoji,
+    Expression<int>? price,
+    Expression<int>? cooldownDays,
+    Expression<int>? position,
+    Expression<DateTime>? createdAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (emoji != null) 'emoji': emoji,
+      if (price != null) 'price': price,
+      if (cooldownDays != null) 'cooldown_days': cooldownDays,
+      if (position != null) 'position': position,
+      if (createdAt != null) 'created_at': createdAt,
+    });
+  }
+
+  RealRewardsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? name,
+    Value<String>? emoji,
+    Value<int>? price,
+    Value<int?>? cooldownDays,
+    Value<int>? position,
+    Value<DateTime>? createdAt,
+  }) {
+    return RealRewardsCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      emoji: emoji ?? this.emoji,
+      price: price ?? this.price,
+      cooldownDays: cooldownDays ?? this.cooldownDays,
+      position: position ?? this.position,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (emoji.present) {
+      map['emoji'] = Variable<String>(emoji.value);
+    }
+    if (price.present) {
+      map['price'] = Variable<int>(price.value);
+    }
+    if (cooldownDays.present) {
+      map['cooldown_days'] = Variable<int>(cooldownDays.value);
+    }
+    if (position.present) {
+      map['position'] = Variable<int>(position.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RealRewardsCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('emoji: $emoji, ')
+          ..write('price: $price, ')
+          ..write('cooldownDays: $cooldownDays, ')
+          ..write('position: $position, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $RewardRedemptionsTable extends RewardRedemptions
+    with TableInfo<$RewardRedemptionsTable, RewardRedemption> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $RewardRedemptionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _rewardIdMeta = const VerificationMeta(
+    'rewardId',
+  );
+  @override
+  late final GeneratedColumn<int> rewardId = GeneratedColumn<int>(
+    'reward_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _emojiMeta = const VerificationMeta('emoji');
+  @override
+  late final GeneratedColumn<String> emoji = GeneratedColumn<String>(
+    'emoji',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _priceMeta = const VerificationMeta('price');
+  @override
+  late final GeneratedColumn<int> price = GeneratedColumn<int>(
+    'price',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _atMeta = const VerificationMeta('at');
+  @override
+  late final GeneratedColumn<DateTime> at = GeneratedColumn<DateTime>(
+    'at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _ledgerIdMeta = const VerificationMeta(
+    'ledgerId',
+  );
+  @override
+  late final GeneratedColumn<int> ledgerId = GeneratedColumn<int>(
+    'ledger_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    rewardId,
+    name,
+    emoji,
+    price,
+    at,
+    ledgerId,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'reward_redemptions';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<RewardRedemption> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('reward_id')) {
+      context.handle(
+        _rewardIdMeta,
+        rewardId.isAcceptableOrUnknown(data['reward_id']!, _rewardIdMeta),
+      );
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('emoji')) {
+      context.handle(
+        _emojiMeta,
+        emoji.isAcceptableOrUnknown(data['emoji']!, _emojiMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_emojiMeta);
+    }
+    if (data.containsKey('price')) {
+      context.handle(
+        _priceMeta,
+        price.isAcceptableOrUnknown(data['price']!, _priceMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_priceMeta);
+    }
+    if (data.containsKey('at')) {
+      context.handle(_atMeta, at.isAcceptableOrUnknown(data['at']!, _atMeta));
+    } else if (isInserting) {
+      context.missing(_atMeta);
+    }
+    if (data.containsKey('ledger_id')) {
+      context.handle(
+        _ledgerIdMeta,
+        ledgerId.isAcceptableOrUnknown(data['ledger_id']!, _ledgerIdMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  RewardRedemption map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return RewardRedemption(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      rewardId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}reward_id'],
+      ),
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      emoji: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}emoji'],
+      )!,
+      price: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}price'],
+      )!,
+      at: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}at'],
+      )!,
+      ledgerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}ledger_id'],
+      ),
+    );
+  }
+
+  @override
+  $RewardRedemptionsTable createAlias(String alias) {
+    return $RewardRedemptionsTable(attachedDatabase, alias);
+  }
+}
+
+class RewardRedemption extends DataClass
+    implements Insertable<RewardRedemption> {
+  final int id;
+  final int? rewardId;
+  final String name;
+  final String emoji;
+  final int price;
+  final DateTime at;
+  final int? ledgerId;
+  const RewardRedemption({
+    required this.id,
+    this.rewardId,
+    required this.name,
+    required this.emoji,
+    required this.price,
+    required this.at,
+    this.ledgerId,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    if (!nullToAbsent || rewardId != null) {
+      map['reward_id'] = Variable<int>(rewardId);
+    }
+    map['name'] = Variable<String>(name);
+    map['emoji'] = Variable<String>(emoji);
+    map['price'] = Variable<int>(price);
+    map['at'] = Variable<DateTime>(at);
+    if (!nullToAbsent || ledgerId != null) {
+      map['ledger_id'] = Variable<int>(ledgerId);
+    }
+    return map;
+  }
+
+  RewardRedemptionsCompanion toCompanion(bool nullToAbsent) {
+    return RewardRedemptionsCompanion(
+      id: Value(id),
+      rewardId: rewardId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(rewardId),
+      name: Value(name),
+      emoji: Value(emoji),
+      price: Value(price),
+      at: Value(at),
+      ledgerId: ledgerId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(ledgerId),
+    );
+  }
+
+  factory RewardRedemption.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return RewardRedemption(
+      id: serializer.fromJson<int>(json['id']),
+      rewardId: serializer.fromJson<int?>(json['rewardId']),
+      name: serializer.fromJson<String>(json['name']),
+      emoji: serializer.fromJson<String>(json['emoji']),
+      price: serializer.fromJson<int>(json['price']),
+      at: serializer.fromJson<DateTime>(json['at']),
+      ledgerId: serializer.fromJson<int?>(json['ledgerId']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'rewardId': serializer.toJson<int?>(rewardId),
+      'name': serializer.toJson<String>(name),
+      'emoji': serializer.toJson<String>(emoji),
+      'price': serializer.toJson<int>(price),
+      'at': serializer.toJson<DateTime>(at),
+      'ledgerId': serializer.toJson<int?>(ledgerId),
+    };
+  }
+
+  RewardRedemption copyWith({
+    int? id,
+    Value<int?> rewardId = const Value.absent(),
+    String? name,
+    String? emoji,
+    int? price,
+    DateTime? at,
+    Value<int?> ledgerId = const Value.absent(),
+  }) => RewardRedemption(
+    id: id ?? this.id,
+    rewardId: rewardId.present ? rewardId.value : this.rewardId,
+    name: name ?? this.name,
+    emoji: emoji ?? this.emoji,
+    price: price ?? this.price,
+    at: at ?? this.at,
+    ledgerId: ledgerId.present ? ledgerId.value : this.ledgerId,
+  );
+  RewardRedemption copyWithCompanion(RewardRedemptionsCompanion data) {
+    return RewardRedemption(
+      id: data.id.present ? data.id.value : this.id,
+      rewardId: data.rewardId.present ? data.rewardId.value : this.rewardId,
+      name: data.name.present ? data.name.value : this.name,
+      emoji: data.emoji.present ? data.emoji.value : this.emoji,
+      price: data.price.present ? data.price.value : this.price,
+      at: data.at.present ? data.at.value : this.at,
+      ledgerId: data.ledgerId.present ? data.ledgerId.value : this.ledgerId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RewardRedemption(')
+          ..write('id: $id, ')
+          ..write('rewardId: $rewardId, ')
+          ..write('name: $name, ')
+          ..write('emoji: $emoji, ')
+          ..write('price: $price, ')
+          ..write('at: $at, ')
+          ..write('ledgerId: $ledgerId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, rewardId, name, emoji, price, at, ledgerId);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is RewardRedemption &&
+          other.id == this.id &&
+          other.rewardId == this.rewardId &&
+          other.name == this.name &&
+          other.emoji == this.emoji &&
+          other.price == this.price &&
+          other.at == this.at &&
+          other.ledgerId == this.ledgerId);
+}
+
+class RewardRedemptionsCompanion extends UpdateCompanion<RewardRedemption> {
+  final Value<int> id;
+  final Value<int?> rewardId;
+  final Value<String> name;
+  final Value<String> emoji;
+  final Value<int> price;
+  final Value<DateTime> at;
+  final Value<int?> ledgerId;
+  const RewardRedemptionsCompanion({
+    this.id = const Value.absent(),
+    this.rewardId = const Value.absent(),
+    this.name = const Value.absent(),
+    this.emoji = const Value.absent(),
+    this.price = const Value.absent(),
+    this.at = const Value.absent(),
+    this.ledgerId = const Value.absent(),
+  });
+  RewardRedemptionsCompanion.insert({
+    this.id = const Value.absent(),
+    this.rewardId = const Value.absent(),
+    required String name,
+    required String emoji,
+    required int price,
+    required DateTime at,
+    this.ledgerId = const Value.absent(),
+  }) : name = Value(name),
+       emoji = Value(emoji),
+       price = Value(price),
+       at = Value(at);
+  static Insertable<RewardRedemption> custom({
+    Expression<int>? id,
+    Expression<int>? rewardId,
+    Expression<String>? name,
+    Expression<String>? emoji,
+    Expression<int>? price,
+    Expression<DateTime>? at,
+    Expression<int>? ledgerId,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (rewardId != null) 'reward_id': rewardId,
+      if (name != null) 'name': name,
+      if (emoji != null) 'emoji': emoji,
+      if (price != null) 'price': price,
+      if (at != null) 'at': at,
+      if (ledgerId != null) 'ledger_id': ledgerId,
+    });
+  }
+
+  RewardRedemptionsCompanion copyWith({
+    Value<int>? id,
+    Value<int?>? rewardId,
+    Value<String>? name,
+    Value<String>? emoji,
+    Value<int>? price,
+    Value<DateTime>? at,
+    Value<int?>? ledgerId,
+  }) {
+    return RewardRedemptionsCompanion(
+      id: id ?? this.id,
+      rewardId: rewardId ?? this.rewardId,
+      name: name ?? this.name,
+      emoji: emoji ?? this.emoji,
+      price: price ?? this.price,
+      at: at ?? this.at,
+      ledgerId: ledgerId ?? this.ledgerId,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (rewardId.present) {
+      map['reward_id'] = Variable<int>(rewardId.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (emoji.present) {
+      map['emoji'] = Variable<String>(emoji.value);
+    }
+    if (price.present) {
+      map['price'] = Variable<int>(price.value);
+    }
+    if (at.present) {
+      map['at'] = Variable<DateTime>(at.value);
+    }
+    if (ledgerId.present) {
+      map['ledger_id'] = Variable<int>(ledgerId.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RewardRedemptionsCompanion(')
+          ..write('id: $id, ')
+          ..write('rewardId: $rewardId, ')
+          ..write('name: $name, ')
+          ..write('emoji: $emoji, ')
+          ..write('price: $price, ')
+          ..write('at: $at, ')
+          ..write('ledgerId: $ledgerId')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -10686,6 +13382,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $ImportedSessionsTable importedSessions = $ImportedSessionsTable(
     this,
   );
+  late final $CreditLedgerTable creditLedger = $CreditLedgerTable(this);
+  late final $OwnedItemsTable ownedItems = $OwnedItemsTable(this);
+  late final $XpBoostsTable xpBoosts = $XpBoostsTable(this);
+  late final $StreakShieldsTable streakShields = $StreakShieldsTable(this);
+  late final $RealRewardsTable realRewards = $RealRewardsTable(this);
+  late final $RewardRedemptionsTable rewardRedemptions =
+      $RewardRedemptionsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -10708,6 +13411,12 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     pinnedVideos,
     edbV2Maps,
     importedSessions,
+    creditLedger,
+    ownedItems,
+    xpBoosts,
+    streakShields,
+    realRewards,
+    rewardRedemptions,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -17030,6 +19739,1461 @@ typedef $$ImportedSessionsTableProcessedTableManager =
       ImportedSession,
       PrefetchHooks Function()
     >;
+typedef $$CreditLedgerTableCreateCompanionBuilder =
+    CreditLedgerCompanion Function({
+      Value<int> id,
+      required DateTime at,
+      required int amount,
+      required String kind,
+      required String reason,
+      Value<String?> sourceEventId,
+      Value<int?> sessionId,
+      Value<int?> reversesId,
+      Value<int> generation,
+      Value<String> note,
+      Value<int?> uncapped,
+    });
+typedef $$CreditLedgerTableUpdateCompanionBuilder =
+    CreditLedgerCompanion Function({
+      Value<int> id,
+      Value<DateTime> at,
+      Value<int> amount,
+      Value<String> kind,
+      Value<String> reason,
+      Value<String?> sourceEventId,
+      Value<int?> sessionId,
+      Value<int?> reversesId,
+      Value<int> generation,
+      Value<String> note,
+      Value<int?> uncapped,
+    });
+
+class $$CreditLedgerTableFilterComposer
+    extends Composer<_$AppDatabase, $CreditLedgerTable> {
+  $$CreditLedgerTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get at => $composableBuilder(
+    column: $table.at,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get amount => $composableBuilder(
+    column: $table.amount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get reason => $composableBuilder(
+    column: $table.reason,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sourceEventId => $composableBuilder(
+    column: $table.sourceEventId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sessionId => $composableBuilder(
+    column: $table.sessionId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get reversesId => $composableBuilder(
+    column: $table.reversesId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get generation => $composableBuilder(
+    column: $table.generation,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get uncapped => $composableBuilder(
+    column: $table.uncapped,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$CreditLedgerTableOrderingComposer
+    extends Composer<_$AppDatabase, $CreditLedgerTable> {
+  $$CreditLedgerTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get at => $composableBuilder(
+    column: $table.at,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get amount => $composableBuilder(
+    column: $table.amount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get reason => $composableBuilder(
+    column: $table.reason,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sourceEventId => $composableBuilder(
+    column: $table.sourceEventId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sessionId => $composableBuilder(
+    column: $table.sessionId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get reversesId => $composableBuilder(
+    column: $table.reversesId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get generation => $composableBuilder(
+    column: $table.generation,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get uncapped => $composableBuilder(
+    column: $table.uncapped,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CreditLedgerTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CreditLedgerTable> {
+  $$CreditLedgerTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get at =>
+      $composableBuilder(column: $table.at, builder: (column) => column);
+
+  GeneratedColumn<int> get amount =>
+      $composableBuilder(column: $table.amount, builder: (column) => column);
+
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get reason =>
+      $composableBuilder(column: $table.reason, builder: (column) => column);
+
+  GeneratedColumn<String> get sourceEventId => $composableBuilder(
+    column: $table.sourceEventId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get sessionId =>
+      $composableBuilder(column: $table.sessionId, builder: (column) => column);
+
+  GeneratedColumn<int> get reversesId => $composableBuilder(
+    column: $table.reversesId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get generation => $composableBuilder(
+    column: $table.generation,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<int> get uncapped =>
+      $composableBuilder(column: $table.uncapped, builder: (column) => column);
+}
+
+class $$CreditLedgerTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CreditLedgerTable,
+          CreditLedgerData,
+          $$CreditLedgerTableFilterComposer,
+          $$CreditLedgerTableOrderingComposer,
+          $$CreditLedgerTableAnnotationComposer,
+          $$CreditLedgerTableCreateCompanionBuilder,
+          $$CreditLedgerTableUpdateCompanionBuilder,
+          (
+            CreditLedgerData,
+            BaseReferences<_$AppDatabase, $CreditLedgerTable, CreditLedgerData>,
+          ),
+          CreditLedgerData,
+          PrefetchHooks Function()
+        > {
+  $$CreditLedgerTableTableManager(_$AppDatabase db, $CreditLedgerTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CreditLedgerTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CreditLedgerTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CreditLedgerTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<DateTime> at = const Value.absent(),
+                Value<int> amount = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<String> reason = const Value.absent(),
+                Value<String?> sourceEventId = const Value.absent(),
+                Value<int?> sessionId = const Value.absent(),
+                Value<int?> reversesId = const Value.absent(),
+                Value<int> generation = const Value.absent(),
+                Value<String> note = const Value.absent(),
+                Value<int?> uncapped = const Value.absent(),
+              }) => CreditLedgerCompanion(
+                id: id,
+                at: at,
+                amount: amount,
+                kind: kind,
+                reason: reason,
+                sourceEventId: sourceEventId,
+                sessionId: sessionId,
+                reversesId: reversesId,
+                generation: generation,
+                note: note,
+                uncapped: uncapped,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required DateTime at,
+                required int amount,
+                required String kind,
+                required String reason,
+                Value<String?> sourceEventId = const Value.absent(),
+                Value<int?> sessionId = const Value.absent(),
+                Value<int?> reversesId = const Value.absent(),
+                Value<int> generation = const Value.absent(),
+                Value<String> note = const Value.absent(),
+                Value<int?> uncapped = const Value.absent(),
+              }) => CreditLedgerCompanion.insert(
+                id: id,
+                at: at,
+                amount: amount,
+                kind: kind,
+                reason: reason,
+                sourceEventId: sourceEventId,
+                sessionId: sessionId,
+                reversesId: reversesId,
+                generation: generation,
+                note: note,
+                uncapped: uncapped,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$CreditLedgerTable, CreditLedgerData>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $CreditLedgerTable,
+                    CreditLedgerData
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CreditLedgerTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CreditLedgerTable,
+      CreditLedgerData,
+      $$CreditLedgerTableFilterComposer,
+      $$CreditLedgerTableOrderingComposer,
+      $$CreditLedgerTableAnnotationComposer,
+      $$CreditLedgerTableCreateCompanionBuilder,
+      $$CreditLedgerTableUpdateCompanionBuilder,
+      (
+        CreditLedgerData,
+        BaseReferences<_$AppDatabase, $CreditLedgerTable, CreditLedgerData>,
+      ),
+      CreditLedgerData,
+      PrefetchHooks Function()
+    >;
+typedef $$OwnedItemsTableCreateCompanionBuilder =
+    OwnedItemsCompanion Function({
+      required String itemId,
+      required DateTime acquiredAt,
+      Value<int?> ledgerId,
+      Value<int> rowid,
+    });
+typedef $$OwnedItemsTableUpdateCompanionBuilder =
+    OwnedItemsCompanion Function({
+      Value<String> itemId,
+      Value<DateTime> acquiredAt,
+      Value<int?> ledgerId,
+      Value<int> rowid,
+    });
+
+class $$OwnedItemsTableFilterComposer
+    extends Composer<_$AppDatabase, $OwnedItemsTable> {
+  $$OwnedItemsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get itemId => $composableBuilder(
+    column: $table.itemId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get acquiredAt => $composableBuilder(
+    column: $table.acquiredAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get ledgerId => $composableBuilder(
+    column: $table.ledgerId,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$OwnedItemsTableOrderingComposer
+    extends Composer<_$AppDatabase, $OwnedItemsTable> {
+  $$OwnedItemsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get itemId => $composableBuilder(
+    column: $table.itemId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get acquiredAt => $composableBuilder(
+    column: $table.acquiredAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get ledgerId => $composableBuilder(
+    column: $table.ledgerId,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$OwnedItemsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $OwnedItemsTable> {
+  $$OwnedItemsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get itemId =>
+      $composableBuilder(column: $table.itemId, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get acquiredAt => $composableBuilder(
+    column: $table.acquiredAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get ledgerId =>
+      $composableBuilder(column: $table.ledgerId, builder: (column) => column);
+}
+
+class $$OwnedItemsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $OwnedItemsTable,
+          OwnedItem,
+          $$OwnedItemsTableFilterComposer,
+          $$OwnedItemsTableOrderingComposer,
+          $$OwnedItemsTableAnnotationComposer,
+          $$OwnedItemsTableCreateCompanionBuilder,
+          $$OwnedItemsTableUpdateCompanionBuilder,
+          (
+            OwnedItem,
+            BaseReferences<_$AppDatabase, $OwnedItemsTable, OwnedItem>,
+          ),
+          OwnedItem,
+          PrefetchHooks Function()
+        > {
+  $$OwnedItemsTableTableManager(_$AppDatabase db, $OwnedItemsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$OwnedItemsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$OwnedItemsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$OwnedItemsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> itemId = const Value.absent(),
+                Value<DateTime> acquiredAt = const Value.absent(),
+                Value<int?> ledgerId = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => OwnedItemsCompanion(
+                itemId: itemId,
+                acquiredAt: acquiredAt,
+                ledgerId: ledgerId,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String itemId,
+                required DateTime acquiredAt,
+                Value<int?> ledgerId = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => OwnedItemsCompanion.insert(
+                itemId: itemId,
+                acquiredAt: acquiredAt,
+                ledgerId: ledgerId,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$OwnedItemsTable, OwnedItem>(table),
+                  BaseReferences<_$AppDatabase, $OwnedItemsTable, OwnedItem>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$OwnedItemsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $OwnedItemsTable,
+      OwnedItem,
+      $$OwnedItemsTableFilterComposer,
+      $$OwnedItemsTableOrderingComposer,
+      $$OwnedItemsTableAnnotationComposer,
+      $$OwnedItemsTableCreateCompanionBuilder,
+      $$OwnedItemsTableUpdateCompanionBuilder,
+      (OwnedItem, BaseReferences<_$AppDatabase, $OwnedItemsTable, OwnedItem>),
+      OwnedItem,
+      PrefetchHooks Function()
+    >;
+typedef $$XpBoostsTableCreateCompanionBuilder =
+    XpBoostsCompanion Function({
+      Value<int> id,
+      required String itemId,
+      required double multiplier,
+      required DateTime startedAt,
+      Value<DateTime?> expiresAt,
+      Value<int?> workoutsLeft,
+      Value<int?> ledgerId,
+    });
+typedef $$XpBoostsTableUpdateCompanionBuilder =
+    XpBoostsCompanion Function({
+      Value<int> id,
+      Value<String> itemId,
+      Value<double> multiplier,
+      Value<DateTime> startedAt,
+      Value<DateTime?> expiresAt,
+      Value<int?> workoutsLeft,
+      Value<int?> ledgerId,
+    });
+
+class $$XpBoostsTableFilterComposer
+    extends Composer<_$AppDatabase, $XpBoostsTable> {
+  $$XpBoostsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get itemId => $composableBuilder(
+    column: $table.itemId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get multiplier => $composableBuilder(
+    column: $table.multiplier,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get startedAt => $composableBuilder(
+    column: $table.startedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get expiresAt => $composableBuilder(
+    column: $table.expiresAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get workoutsLeft => $composableBuilder(
+    column: $table.workoutsLeft,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get ledgerId => $composableBuilder(
+    column: $table.ledgerId,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$XpBoostsTableOrderingComposer
+    extends Composer<_$AppDatabase, $XpBoostsTable> {
+  $$XpBoostsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get itemId => $composableBuilder(
+    column: $table.itemId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get multiplier => $composableBuilder(
+    column: $table.multiplier,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get startedAt => $composableBuilder(
+    column: $table.startedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get expiresAt => $composableBuilder(
+    column: $table.expiresAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get workoutsLeft => $composableBuilder(
+    column: $table.workoutsLeft,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get ledgerId => $composableBuilder(
+    column: $table.ledgerId,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$XpBoostsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $XpBoostsTable> {
+  $$XpBoostsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get itemId =>
+      $composableBuilder(column: $table.itemId, builder: (column) => column);
+
+  GeneratedColumn<double> get multiplier => $composableBuilder(
+    column: $table.multiplier,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get startedAt =>
+      $composableBuilder(column: $table.startedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get expiresAt =>
+      $composableBuilder(column: $table.expiresAt, builder: (column) => column);
+
+  GeneratedColumn<int> get workoutsLeft => $composableBuilder(
+    column: $table.workoutsLeft,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get ledgerId =>
+      $composableBuilder(column: $table.ledgerId, builder: (column) => column);
+}
+
+class $$XpBoostsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $XpBoostsTable,
+          XpBoost,
+          $$XpBoostsTableFilterComposer,
+          $$XpBoostsTableOrderingComposer,
+          $$XpBoostsTableAnnotationComposer,
+          $$XpBoostsTableCreateCompanionBuilder,
+          $$XpBoostsTableUpdateCompanionBuilder,
+          (XpBoost, BaseReferences<_$AppDatabase, $XpBoostsTable, XpBoost>),
+          XpBoost,
+          PrefetchHooks Function()
+        > {
+  $$XpBoostsTableTableManager(_$AppDatabase db, $XpBoostsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$XpBoostsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$XpBoostsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$XpBoostsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> itemId = const Value.absent(),
+                Value<double> multiplier = const Value.absent(),
+                Value<DateTime> startedAt = const Value.absent(),
+                Value<DateTime?> expiresAt = const Value.absent(),
+                Value<int?> workoutsLeft = const Value.absent(),
+                Value<int?> ledgerId = const Value.absent(),
+              }) => XpBoostsCompanion(
+                id: id,
+                itemId: itemId,
+                multiplier: multiplier,
+                startedAt: startedAt,
+                expiresAt: expiresAt,
+                workoutsLeft: workoutsLeft,
+                ledgerId: ledgerId,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String itemId,
+                required double multiplier,
+                required DateTime startedAt,
+                Value<DateTime?> expiresAt = const Value.absent(),
+                Value<int?> workoutsLeft = const Value.absent(),
+                Value<int?> ledgerId = const Value.absent(),
+              }) => XpBoostsCompanion.insert(
+                id: id,
+                itemId: itemId,
+                multiplier: multiplier,
+                startedAt: startedAt,
+                expiresAt: expiresAt,
+                workoutsLeft: workoutsLeft,
+                ledgerId: ledgerId,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$XpBoostsTable, XpBoost>(table),
+                  BaseReferences<_$AppDatabase, $XpBoostsTable, XpBoost>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$XpBoostsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $XpBoostsTable,
+      XpBoost,
+      $$XpBoostsTableFilterComposer,
+      $$XpBoostsTableOrderingComposer,
+      $$XpBoostsTableAnnotationComposer,
+      $$XpBoostsTableCreateCompanionBuilder,
+      $$XpBoostsTableUpdateCompanionBuilder,
+      (XpBoost, BaseReferences<_$AppDatabase, $XpBoostsTable, XpBoost>),
+      XpBoost,
+      PrefetchHooks Function()
+    >;
+typedef $$StreakShieldsTableCreateCompanionBuilder =
+    StreakShieldsCompanion Function({
+      Value<int> id,
+      required DateTime boughtAt,
+      Value<int?> ledgerId,
+      Value<String?> usedForDay,
+      Value<DateTime?> usedAt,
+      Value<bool> noticeSeen,
+    });
+typedef $$StreakShieldsTableUpdateCompanionBuilder =
+    StreakShieldsCompanion Function({
+      Value<int> id,
+      Value<DateTime> boughtAt,
+      Value<int?> ledgerId,
+      Value<String?> usedForDay,
+      Value<DateTime?> usedAt,
+      Value<bool> noticeSeen,
+    });
+
+class $$StreakShieldsTableFilterComposer
+    extends Composer<_$AppDatabase, $StreakShieldsTable> {
+  $$StreakShieldsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get boughtAt => $composableBuilder(
+    column: $table.boughtAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get ledgerId => $composableBuilder(
+    column: $table.ledgerId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get usedForDay => $composableBuilder(
+    column: $table.usedForDay,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get usedAt => $composableBuilder(
+    column: $table.usedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get noticeSeen => $composableBuilder(
+    column: $table.noticeSeen,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$StreakShieldsTableOrderingComposer
+    extends Composer<_$AppDatabase, $StreakShieldsTable> {
+  $$StreakShieldsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get boughtAt => $composableBuilder(
+    column: $table.boughtAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get ledgerId => $composableBuilder(
+    column: $table.ledgerId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get usedForDay => $composableBuilder(
+    column: $table.usedForDay,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get usedAt => $composableBuilder(
+    column: $table.usedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get noticeSeen => $composableBuilder(
+    column: $table.noticeSeen,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$StreakShieldsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $StreakShieldsTable> {
+  $$StreakShieldsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get boughtAt =>
+      $composableBuilder(column: $table.boughtAt, builder: (column) => column);
+
+  GeneratedColumn<int> get ledgerId =>
+      $composableBuilder(column: $table.ledgerId, builder: (column) => column);
+
+  GeneratedColumn<String> get usedForDay => $composableBuilder(
+    column: $table.usedForDay,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get usedAt =>
+      $composableBuilder(column: $table.usedAt, builder: (column) => column);
+
+  GeneratedColumn<bool> get noticeSeen => $composableBuilder(
+    column: $table.noticeSeen,
+    builder: (column) => column,
+  );
+}
+
+class $$StreakShieldsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $StreakShieldsTable,
+          StreakShield,
+          $$StreakShieldsTableFilterComposer,
+          $$StreakShieldsTableOrderingComposer,
+          $$StreakShieldsTableAnnotationComposer,
+          $$StreakShieldsTableCreateCompanionBuilder,
+          $$StreakShieldsTableUpdateCompanionBuilder,
+          (
+            StreakShield,
+            BaseReferences<_$AppDatabase, $StreakShieldsTable, StreakShield>,
+          ),
+          StreakShield,
+          PrefetchHooks Function()
+        > {
+  $$StreakShieldsTableTableManager(_$AppDatabase db, $StreakShieldsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$StreakShieldsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$StreakShieldsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$StreakShieldsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<DateTime> boughtAt = const Value.absent(),
+                Value<int?> ledgerId = const Value.absent(),
+                Value<String?> usedForDay = const Value.absent(),
+                Value<DateTime?> usedAt = const Value.absent(),
+                Value<bool> noticeSeen = const Value.absent(),
+              }) => StreakShieldsCompanion(
+                id: id,
+                boughtAt: boughtAt,
+                ledgerId: ledgerId,
+                usedForDay: usedForDay,
+                usedAt: usedAt,
+                noticeSeen: noticeSeen,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required DateTime boughtAt,
+                Value<int?> ledgerId = const Value.absent(),
+                Value<String?> usedForDay = const Value.absent(),
+                Value<DateTime?> usedAt = const Value.absent(),
+                Value<bool> noticeSeen = const Value.absent(),
+              }) => StreakShieldsCompanion.insert(
+                id: id,
+                boughtAt: boughtAt,
+                ledgerId: ledgerId,
+                usedForDay: usedForDay,
+                usedAt: usedAt,
+                noticeSeen: noticeSeen,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$StreakShieldsTable, StreakShield>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $StreakShieldsTable,
+                    StreakShield
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$StreakShieldsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $StreakShieldsTable,
+      StreakShield,
+      $$StreakShieldsTableFilterComposer,
+      $$StreakShieldsTableOrderingComposer,
+      $$StreakShieldsTableAnnotationComposer,
+      $$StreakShieldsTableCreateCompanionBuilder,
+      $$StreakShieldsTableUpdateCompanionBuilder,
+      (
+        StreakShield,
+        BaseReferences<_$AppDatabase, $StreakShieldsTable, StreakShield>,
+      ),
+      StreakShield,
+      PrefetchHooks Function()
+    >;
+typedef $$RealRewardsTableCreateCompanionBuilder =
+    RealRewardsCompanion Function({
+      Value<int> id,
+      required String name,
+      required String emoji,
+      required int price,
+      Value<int?> cooldownDays,
+      Value<int> position,
+      required DateTime createdAt,
+    });
+typedef $$RealRewardsTableUpdateCompanionBuilder =
+    RealRewardsCompanion Function({
+      Value<int> id,
+      Value<String> name,
+      Value<String> emoji,
+      Value<int> price,
+      Value<int?> cooldownDays,
+      Value<int> position,
+      Value<DateTime> createdAt,
+    });
+
+class $$RealRewardsTableFilterComposer
+    extends Composer<_$AppDatabase, $RealRewardsTable> {
+  $$RealRewardsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get emoji => $composableBuilder(
+    column: $table.emoji,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get price => $composableBuilder(
+    column: $table.price,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get cooldownDays => $composableBuilder(
+    column: $table.cooldownDays,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get position => $composableBuilder(
+    column: $table.position,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$RealRewardsTableOrderingComposer
+    extends Composer<_$AppDatabase, $RealRewardsTable> {
+  $$RealRewardsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get emoji => $composableBuilder(
+    column: $table.emoji,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get price => $composableBuilder(
+    column: $table.price,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get cooldownDays => $composableBuilder(
+    column: $table.cooldownDays,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get position => $composableBuilder(
+    column: $table.position,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$RealRewardsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $RealRewardsTable> {
+  $$RealRewardsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get emoji =>
+      $composableBuilder(column: $table.emoji, builder: (column) => column);
+
+  GeneratedColumn<int> get price =>
+      $composableBuilder(column: $table.price, builder: (column) => column);
+
+  GeneratedColumn<int> get cooldownDays => $composableBuilder(
+    column: $table.cooldownDays,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get position =>
+      $composableBuilder(column: $table.position, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+}
+
+class $$RealRewardsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $RealRewardsTable,
+          RealReward,
+          $$RealRewardsTableFilterComposer,
+          $$RealRewardsTableOrderingComposer,
+          $$RealRewardsTableAnnotationComposer,
+          $$RealRewardsTableCreateCompanionBuilder,
+          $$RealRewardsTableUpdateCompanionBuilder,
+          (
+            RealReward,
+            BaseReferences<_$AppDatabase, $RealRewardsTable, RealReward>,
+          ),
+          RealReward,
+          PrefetchHooks Function()
+        > {
+  $$RealRewardsTableTableManager(_$AppDatabase db, $RealRewardsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$RealRewardsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$RealRewardsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$RealRewardsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> emoji = const Value.absent(),
+                Value<int> price = const Value.absent(),
+                Value<int?> cooldownDays = const Value.absent(),
+                Value<int> position = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => RealRewardsCompanion(
+                id: id,
+                name: name,
+                emoji: emoji,
+                price: price,
+                cooldownDays: cooldownDays,
+                position: position,
+                createdAt: createdAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String name,
+                required String emoji,
+                required int price,
+                Value<int?> cooldownDays = const Value.absent(),
+                Value<int> position = const Value.absent(),
+                required DateTime createdAt,
+              }) => RealRewardsCompanion.insert(
+                id: id,
+                name: name,
+                emoji: emoji,
+                price: price,
+                cooldownDays: cooldownDays,
+                position: position,
+                createdAt: createdAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$RealRewardsTable, RealReward>(table),
+                  BaseReferences<_$AppDatabase, $RealRewardsTable, RealReward>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$RealRewardsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $RealRewardsTable,
+      RealReward,
+      $$RealRewardsTableFilterComposer,
+      $$RealRewardsTableOrderingComposer,
+      $$RealRewardsTableAnnotationComposer,
+      $$RealRewardsTableCreateCompanionBuilder,
+      $$RealRewardsTableUpdateCompanionBuilder,
+      (
+        RealReward,
+        BaseReferences<_$AppDatabase, $RealRewardsTable, RealReward>,
+      ),
+      RealReward,
+      PrefetchHooks Function()
+    >;
+typedef $$RewardRedemptionsTableCreateCompanionBuilder =
+    RewardRedemptionsCompanion Function({
+      Value<int> id,
+      Value<int?> rewardId,
+      required String name,
+      required String emoji,
+      required int price,
+      required DateTime at,
+      Value<int?> ledgerId,
+    });
+typedef $$RewardRedemptionsTableUpdateCompanionBuilder =
+    RewardRedemptionsCompanion Function({
+      Value<int> id,
+      Value<int?> rewardId,
+      Value<String> name,
+      Value<String> emoji,
+      Value<int> price,
+      Value<DateTime> at,
+      Value<int?> ledgerId,
+    });
+
+class $$RewardRedemptionsTableFilterComposer
+    extends Composer<_$AppDatabase, $RewardRedemptionsTable> {
+  $$RewardRedemptionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get rewardId => $composableBuilder(
+    column: $table.rewardId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get emoji => $composableBuilder(
+    column: $table.emoji,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get price => $composableBuilder(
+    column: $table.price,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get at => $composableBuilder(
+    column: $table.at,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get ledgerId => $composableBuilder(
+    column: $table.ledgerId,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$RewardRedemptionsTableOrderingComposer
+    extends Composer<_$AppDatabase, $RewardRedemptionsTable> {
+  $$RewardRedemptionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get rewardId => $composableBuilder(
+    column: $table.rewardId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get emoji => $composableBuilder(
+    column: $table.emoji,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get price => $composableBuilder(
+    column: $table.price,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get at => $composableBuilder(
+    column: $table.at,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get ledgerId => $composableBuilder(
+    column: $table.ledgerId,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$RewardRedemptionsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $RewardRedemptionsTable> {
+  $$RewardRedemptionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get rewardId =>
+      $composableBuilder(column: $table.rewardId, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get emoji =>
+      $composableBuilder(column: $table.emoji, builder: (column) => column);
+
+  GeneratedColumn<int> get price =>
+      $composableBuilder(column: $table.price, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get at =>
+      $composableBuilder(column: $table.at, builder: (column) => column);
+
+  GeneratedColumn<int> get ledgerId =>
+      $composableBuilder(column: $table.ledgerId, builder: (column) => column);
+}
+
+class $$RewardRedemptionsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $RewardRedemptionsTable,
+          RewardRedemption,
+          $$RewardRedemptionsTableFilterComposer,
+          $$RewardRedemptionsTableOrderingComposer,
+          $$RewardRedemptionsTableAnnotationComposer,
+          $$RewardRedemptionsTableCreateCompanionBuilder,
+          $$RewardRedemptionsTableUpdateCompanionBuilder,
+          (
+            RewardRedemption,
+            BaseReferences<
+              _$AppDatabase,
+              $RewardRedemptionsTable,
+              RewardRedemption
+            >,
+          ),
+          RewardRedemption,
+          PrefetchHooks Function()
+        > {
+  $$RewardRedemptionsTableTableManager(
+    _$AppDatabase db,
+    $RewardRedemptionsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$RewardRedemptionsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$RewardRedemptionsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$RewardRedemptionsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int?> rewardId = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> emoji = const Value.absent(),
+                Value<int> price = const Value.absent(),
+                Value<DateTime> at = const Value.absent(),
+                Value<int?> ledgerId = const Value.absent(),
+              }) => RewardRedemptionsCompanion(
+                id: id,
+                rewardId: rewardId,
+                name: name,
+                emoji: emoji,
+                price: price,
+                at: at,
+                ledgerId: ledgerId,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int?> rewardId = const Value.absent(),
+                required String name,
+                required String emoji,
+                required int price,
+                required DateTime at,
+                Value<int?> ledgerId = const Value.absent(),
+              }) => RewardRedemptionsCompanion.insert(
+                id: id,
+                rewardId: rewardId,
+                name: name,
+                emoji: emoji,
+                price: price,
+                at: at,
+                ledgerId: ledgerId,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$RewardRedemptionsTable, RewardRedemption>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $RewardRedemptionsTable,
+                    RewardRedemption
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$RewardRedemptionsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $RewardRedemptionsTable,
+      RewardRedemption,
+      $$RewardRedemptionsTableFilterComposer,
+      $$RewardRedemptionsTableOrderingComposer,
+      $$RewardRedemptionsTableAnnotationComposer,
+      $$RewardRedemptionsTableCreateCompanionBuilder,
+      $$RewardRedemptionsTableUpdateCompanionBuilder,
+      (
+        RewardRedemption,
+        BaseReferences<
+          _$AppDatabase,
+          $RewardRedemptionsTable,
+          RewardRedemption
+        >,
+      ),
+      RewardRedemption,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -17068,4 +21232,16 @@ class $AppDatabaseManager {
       $$EdbV2MapsTableTableManager(_db, _db.edbV2Maps);
   $$ImportedSessionsTableTableManager get importedSessions =>
       $$ImportedSessionsTableTableManager(_db, _db.importedSessions);
+  $$CreditLedgerTableTableManager get creditLedger =>
+      $$CreditLedgerTableTableManager(_db, _db.creditLedger);
+  $$OwnedItemsTableTableManager get ownedItems =>
+      $$OwnedItemsTableTableManager(_db, _db.ownedItems);
+  $$XpBoostsTableTableManager get xpBoosts =>
+      $$XpBoostsTableTableManager(_db, _db.xpBoosts);
+  $$StreakShieldsTableTableManager get streakShields =>
+      $$StreakShieldsTableTableManager(_db, _db.streakShields);
+  $$RealRewardsTableTableManager get realRewards =>
+      $$RealRewardsTableTableManager(_db, _db.realRewards);
+  $$RewardRedemptionsTableTableManager get rewardRedemptions =>
+      $$RewardRedemptionsTableTableManager(_db, _db.rewardRedemptions);
 }

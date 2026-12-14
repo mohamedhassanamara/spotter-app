@@ -44,7 +44,7 @@ class _CalculatingResultsState extends State<CalculatingResults> with SingleTick
                   child: Center(
                     child: Transform.scale(
                       scale: still ? 1 : 1 + 0.08 * math.sin(t * math.pi * 6),
-                      child: const Icon(Icons.fitness_center_rounded, size: 44, color: AppColors.primary),
+                      child: Icon(Icons.fitness_center_rounded, size: 44, color: AppColors.primary),
                     ),
                   ),
                 ),

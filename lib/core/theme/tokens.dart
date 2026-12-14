@@ -58,27 +58,34 @@ class SpotterTokens extends ThemeExtension<SpotterTokens> {
   Duration get medium => Motion.medium;
   Duration get slow => Motion.slow;
 
-  static const mintDark = SpotterTokens(
-    background: AppColors.background,
-    card: AppColors.surface,
-    raised: AppColors.surfaceHigh,
-    track: AppColors.surfaceTop,
-    hairline: AppColors.outline,
-    mint: AppColors.primary,
-    onMint: AppColors.onPrimary,
-    text: AppColors.textPrimary,
-    textSecondary: AppColors.textSecondary,
-    textTertiary: AppColors.textTertiary,
-    streak: AppColors.streak,
-    danger: AppColors.danger,
-    screenMargin: 16,
-    gap: 12,
-    cardPadding: EdgeInsets.all(18),
-    cardRadius: 20,
-    chipRadius: 12,
-    tabBarShadow: [BoxShadow(color: Color(0x66000000), blurRadius: 24, offset: Offset(0, 8))],
-    cardShadow: [],
-  );
+  /// The tokens of [p] (colors from its palette, the card radius from its card style).
+  factory SpotterTokens.fromPack(ThemePack p) {
+    final c = p.colors;
+    return SpotterTokens(
+      background: c.background,
+      card: c.surface,
+      raised: c.surfaceHigh,
+      track: c.surfaceTop,
+      hairline: c.outline,
+      mint: c.primary,
+      onMint: c.onPrimary,
+      text: c.textPrimary,
+      textSecondary: c.textSecondary,
+      textTertiary: c.textTertiary,
+      streak: c.streak,
+      danger: c.danger,
+      screenMargin: 16,
+      gap: 12,
+      cardPadding: const EdgeInsets.all(18),
+      cardRadius: p.card.radius,
+      chipRadius: 12,
+      tabBarShadow: [BoxShadow(color: c.shadow, blurRadius: 24, offset: const Offset(0, 8))],
+      cardShadow: const [],
+    );
+  }
+
+  /// The default theme's tokens.
+  static final mintDark = SpotterTokens.fromPack(ThemePack.mintDark);
 
   @override
   SpotterTokens copyWith({Color? mint}) => SpotterTokens(
@@ -103,13 +110,13 @@ class SpotterTokens extends ThemeExtension<SpotterTokens> {
         cardShadow: cardShadow,
       );
 
-  /// One theme only (dark): nothing to interpolate.
+  /// Themes switch at once (the whole tree redraws): nothing to interpolate.
   @override
   SpotterTokens lerp(ThemeExtension<SpotterTokens>? other, double t) => this;
 }
 
 extension SpotterTokensX on BuildContext {
-  SpotterTokens get tokens => Theme.of(this).extension<SpotterTokens>() ?? SpotterTokens.mintDark;
+  SpotterTokens get tokens => Theme.of(this).extension<SpotterTokens>() ?? SpotterTokens.fromPack(ActiveTheme.pack);
 }
 
 /// The rank hero card's fill for a tier: the tier's own two-color gradient, with the deep end pulled toward the light end so that
@@ -120,9 +127,12 @@ extension SpotterTokensX on BuildContext {
 }
 
 /// Dark text on a tier card: primary and secondary ink.
-const Color tierCardInk = AppColors.onPrimary;
+const Color tierCardInk = Color(0xFF0E0F12);
 const Color tierCardInkSoft = Color(0xE60E0F12);
 
 /// Dark translucent tracks of bars on a tier card.
 const Color tierCardTrack = Color(0x730E0F12);
 const Color tierCardTrackDeep = Color(0xE60E0F12);
+
+/// The light bands of the foil rank hero (over a tier gradient, in every theme).
+const Color tierCardShine = Color(0x33FFFFFF);

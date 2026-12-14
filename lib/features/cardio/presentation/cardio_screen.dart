@@ -51,12 +51,12 @@ class _EngineCard extends ConsumerWidget {
       key: const ValueKey('cardio-engine'),
       onTap: () => context.push(Routes.cardioEngine),
       child: Row(children: [
-        if (rank != null) EngineOrbPlaceholder(rank: rank) else const SizedBox(width: 72, height: 72, child: Icon(Icons.local_fire_department_outlined, size: 40, color: AppColors.textTertiary)),
+        if (rank != null) EngineOrbPlaceholder(rank: rank) else SizedBox(width: 72, height: 72, child: Icon(Icons.local_fire_department_outlined, size: 40, color: AppColors.textTertiary)),
         const SizedBox(width: 16),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(rank?.name ?? 'No Engine yet', key: const ValueKey('cardio-engine-name'), style: AppType.titleL),
-            Text(rank == null ? 'Needs a VO2 max in Apple Health' : '${rank.heat.round()}° / 100° to the next level', style: const TextStyle(color: AppColors.textSecondary)),
+            Text(rank == null ? 'Needs a VO2 max in Apple Health' : '${rank.heat.round()}° / 100° to the next level', style: TextStyle(color: AppColors.textSecondary)),
           ]),
         ),
         const Icon(Icons.chevron_right_rounded),
@@ -81,12 +81,12 @@ class _ImportCard extends ConsumerWidget {
           onTap: () => context.push(Routes.cardioImport),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
-              const Icon(Icons.favorite_rounded, color: AppColors.accent),
+              Icon(Icons.favorite_rounded, color: AppColors.accent),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(suggestion.waiting == 1 ? 'New workout in Health' : '${suggestion.waiting} new workouts in Health', style: const TextStyle(fontWeight: FontWeight.w800)),
-                  Text('${suggestion.workout.label}, ${suggestion.workout.minutes} min${suggestion.waiting > 1 ? ' and more' : ''}', style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
+                  Text('${suggestion.workout.label}, ${suggestion.workout.minutes} min${suggestion.waiting > 1 ? ' and more' : ''}', style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
                 ]),
               ),
               const Icon(Icons.chevron_right_rounded),
@@ -102,7 +102,7 @@ class _ImportCard extends ConsumerWidget {
       AppCard(
         key: const ValueKey('cardio-import'),
         onTap: () => context.push(Routes.cardioImport),
-        child: const Row(children: [
+        child: Row(children: [
           Icon(Icons.download_rounded, color: AppColors.primary),
           SizedBox(width: 12),
           Expanded(child: Text('Import workouts of the last 30 days from Apple Health', style: TextStyle(fontWeight: FontWeight.w700))),
@@ -128,7 +128,7 @@ class _SessionListState extends ConsumerState<_SessionList> {
   Widget build(BuildContext context) {
     final all = [...(ref.watch(importedSessionsProvider).value ?? const <ImportedRecord>[])].reversed.toList();
     if (all.isEmpty) {
-      return const AppCard(key: ValueKey('cardio-empty'), child: Text('No sessions yet. Import a workout from Apple Health to see its zones, score and feedback.', style: TextStyle(color: AppColors.textSecondary)));
+      return AppCard(key: ValueKey('cardio-empty'), child: Text('No sessions yet. Import a workout from Apple Health to see its zones, score and feedback.', style: TextStyle(color: AppColors.textSecondary)));
     }
     final types = <String, String>{for (final r in all) r.type: r.title};
     final shown = [for (final r in all) if (_type == null || r.type == _type) r];

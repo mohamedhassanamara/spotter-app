@@ -1,6 +1,8 @@
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../store/data/credits_repository.dart';
+
 import '../../../app_providers.dart';
 import '../../../core/db/database.dart';
 import '../../../core/domain/dates.dart';
@@ -82,6 +84,8 @@ class BackfillService {
     final written = draft.toWritten();
     if (written.isEmpty) throw StateError('Nothing to save: no set was accepted');
     if (replace != null) {
+      // The replaced workout's credits are reversed; the new record pays its own (once).
+      await CreditsRepository(_db).reverseSession(replace, at: _ref.read(clockProvider)(), note: 'Workout edited');
       await (_db.delete(_db.xpEvents)..where((t) => t.sessionId.equals(replace))).go();
       await (_db.delete(_db.sessions)..where((t) => t.id.equals(replace))).go();
     }

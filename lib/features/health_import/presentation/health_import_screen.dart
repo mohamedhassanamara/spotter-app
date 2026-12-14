@@ -67,7 +67,7 @@ class _HealthImportScreenState extends ConsumerState<HealthImportScreen> {
         value: list,
         builder: (items) => Stack(children: [
           ListView(padding: EdgeInsets.fromLTRB(16, 16, 16, 96 + MediaQuery.paddingOf(context).bottom), children: [
-            const Text('Workouts of the last 30 days that are not in Spotter yet. Strength training is not listed.', style: TextStyle(color: AppColors.textSecondary)),
+            Text('Workouts of the last 30 days that are not in Spotter yet. Strength training is not listed.', style: TextStyle(color: AppColors.textSecondary)),
             const SizedBox(height: 12),
             if (items.isEmpty)
               AppCard(
@@ -131,7 +131,7 @@ class _WorkoutRow extends StatelessWidget {
               Text(w.label, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
               Text(
                 '${DateFormat('EEE d MMM, HH:mm').format(w.start)} · ${w.minutes} min${w.avgHr == null ? '' : ' · avg ${w.avgHr!.round()} bpm'}${w.kcal == null ? '' : ' · ${w.kcal!.round()} kcal'}',
-                style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
+                style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
               ),
             ]),
           ),

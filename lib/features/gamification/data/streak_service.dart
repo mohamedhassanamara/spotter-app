@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app_providers.dart';
 import '../../../core/db/database.dart';
 import '../../../core/domain/history.dart';
+import '../../store/data/store_repository.dart';
 import '../domain/streaks.dart';
 
 /// The one place that says which workouts count for the day streak: finished lifting sessions with a working set, and imported cardio sessions.
@@ -19,8 +20,12 @@ class StreakService {
   /// Start times that count, from [history] (lifting) and the imported sessions in the database.
   Future<List<DateTime>> starts(TrainingHistory history) async => [...streakWorkoutStarts(history), ...await importedStarts()];
 
-  Future<DayStreak> compute(TrainingHistory history, DateTime now) async =>
-      const DayStreakCalculator().compute(workoutStarts: await starts(history), now: now, offset: StreakOffset.decode(await _db.getSetting(StreakOffset.settingKey)));
+  Future<DayStreak> compute(TrainingHistory history, DateTime now) async => const DayStreakCalculator().compute(
+        workoutStarts: await starts(history),
+        now: now,
+        offset: StreakOffset.decode(await _db.getSetting(StreakOffset.settingKey)),
+        shieldDays: await StoreRepository(_db).shieldDays(),
+      );
 }
 
 /// On launch the current and longest streak are worked out again from the workouts themselves (never from a stored counter) and the result is

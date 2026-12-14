@@ -94,7 +94,7 @@ class ExerciseStatsTab extends ConsumerWidget {
                 if (bw > 0)
                   Padding(
                     padding: const EdgeInsets.only(top: 12),
-                    child: Text('e1RM includes your bodyweight (${formatKg(bw)} kg).', style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
+                    child: Text('e1RM includes your bodyweight (${formatKg(bw)} kg).', style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
                   ),
               ]),
             ),
@@ -108,7 +108,7 @@ class ExerciseStatsTab extends ConsumerWidget {
                 padding: const EdgeInsets.only(top: 8, left: 4),
                 child: Text(
                   '${n.egoSets} ego set${n.egoSets == 1 ? '' : 's'} (heavier than suggested and below the rep range) excluded from the chart, PRs and ranks.',
-                  style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
+                  style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
                 ),
               ),
             const SectionHeader('Best sets'),
@@ -162,7 +162,7 @@ class ExerciseSessionsTab extends ConsumerWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                   onTap: () => context.push(Routes.session(l.sessionId)),
                   child: Row(children: [
-                    SizedBox(width: 64, child: Text(fmt.format(l.date), style: const TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.w600))),
+                    SizedBox(width: 64, child: Text(fmt.format(l.date), style: TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.w600))),
                     Expanded(
                       child: Text(l.workingSets.map((s) => '${formatKg(s.weight)}×${s.reps}').join(', '), style: const TextStyle(fontWeight: FontWeight.w700)),
                     ),
@@ -171,7 +171,7 @@ class ExerciseSessionsTab extends ConsumerWidget {
                         message: 'Contains override sets',
                         child: Icon(Icons.warning_amber_rounded, color: l.hasEgoOverrides ? AppColors.danger : AppColors.warning),
                       ),
-                    const Icon(Icons.chevron_right_rounded, color: AppColors.textSecondary),
+                    Icon(Icons.chevron_right_rounded, color: AppColors.textSecondary),
                   ]),
                 ),
               ),
@@ -201,7 +201,7 @@ class _E1rmChart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (points.isEmpty) {
-      return const Center(child: Text('No valid sets yet', style: TextStyle(color: AppColors.textSecondary)));
+      return Center(child: Text('No valid sets yet', style: TextStyle(color: AppColors.textSecondary)));
     }
     final origin = points.first.$1;
     double x(DateTime d) => d.difference(origin).inHours / 24;

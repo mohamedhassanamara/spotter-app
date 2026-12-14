@@ -29,7 +29,7 @@ class DuplicateAuditScreen extends ConsumerWidget {
       body: AsyncBody<DuplicateAudit>(
         value: audit,
         builder: (a) => ListView(padding: const EdgeInsets.all(16), children: [
-          const Text('Workouts that look like the same session recorded twice. Nothing is deleted automatically.', style: TextStyle(color: AppColors.textSecondary)),
+          Text('Workouts that look like the same session recorded twice. Nothing is deleted automatically.', style: TextStyle(color: AppColors.textSecondary)),
           const SizedBox(height: 12),
           if (a.isEmpty) const AppCard(key: ValueKey('duplicates-none'), child: Text('No suspicious workouts found.')),
           if (a.overlapping.isNotEmpty) const SectionHeader('Same day, overlapping times'),

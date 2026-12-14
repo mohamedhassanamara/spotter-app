@@ -47,8 +47,8 @@ class TrendChart extends StatefulWidget {
     this.bands = const [],
     this.yTicks = const [],
     this.xTicks = const [],
-    this.color = AppColors.primary,
-    this.accent = AppColors.primary,
+    this._color,
+    this._accent,
     this.labelColumn = 56,
     this.axisHeight = 26,
     this.inset = 24,
@@ -67,10 +67,12 @@ class TrendChart extends StatefulWidget {
   final List<TrendTick> yTicks, xTicks;
 
   /// The line's color when there are no bands.
-  final Color color;
+  final Color? _color;
+  Color get color => _color ?? AppColors.primary;
 
   /// The ring of the selected point and the guide line.
-  final Color accent;
+  final Color? _accent;
+  Color get accent => _accent ?? AppColors.primary;
   final double labelColumn, axisHeight, inset;
 
   /// Key of the tappable plot (tests).

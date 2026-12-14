@@ -162,7 +162,7 @@ class _SwipeSetRowState extends State<SwipeSetRow> with SingleTickerProviderStat
                             maxWidth: 40,
                             child: Transform.scale(
                               scale: 0.5 + 0.6 * (dx / _completeAt).clamp(0.0, 1.0) + (dx >= _completeAt ? 0.15 : 0),
-                              child: const Icon(Icons.check_rounded, color: AppColors.onPrimary),
+                              child: Icon(Icons.check_rounded, color: AppColors.onPrimary),
                             ),
                           ),
                         ),

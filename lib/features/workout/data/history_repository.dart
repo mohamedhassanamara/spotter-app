@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 
 import '../../../core/db/database.dart';
+import '../../store/data/credits_repository.dart';
 import '../../../core/domain/equipment.dart';
 import '../../../core/domain/history.dart';
 import '../../../core/domain/muscles.dart';
@@ -177,7 +178,9 @@ class HistoryRepository {
         );
       });
 
-  Future<void> deleteSession(int id) => _db.transaction(() async {
+  /// Deletes a workout. Its credits leave the wallet through reversal rows (the ledger is never edited).
+  Future<void> deleteSession(int id, {DateTime? now}) => _db.transaction(() async {
+        await CreditsRepository(_db).reverseSession(id, at: now ?? DateTime.now());
         final exIds = (await (_db.select(_db.sessionExercises)..where((t) => t.sessionId.equals(id))).get()).map((e) => e.id);
         await (_db.delete(_db.workoutSets)..where((t) => t.sessionExerciseId.isIn(exIds))).go();
         await (_db.delete(_db.sessionExercises)..where((t) => t.sessionId.equals(id))).go();

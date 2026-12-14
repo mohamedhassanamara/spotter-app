@@ -143,7 +143,7 @@ class _CustomExerciseScreenState extends ConsumerState<CustomExerciseScreen> {
                 const SectionHeader('Primary muscles'),
                 _muscleChips(_primary, const {}),
                 if (_primary.isEmpty)
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.only(top: 8),
                     child: Text('Pick at least one.', style: TextStyle(color: AppColors.warning)),
                   ),
@@ -167,7 +167,7 @@ class _CustomExerciseScreenState extends ConsumerState<CustomExerciseScreen> {
                   selected: {_compound},
                   onSelectionChanged: (s) => setState(() => _compound = s.first),
                 ),
-                const Padding(
+                Padding(
                   padding: EdgeInsets.only(top: 8),
                   child: Text(
                     'Compounds default to 6–10 reps, isolations to 10–15.',
@@ -185,7 +185,7 @@ class _CustomExerciseScreenState extends ConsumerState<CustomExerciseScreen> {
                   ],
                   onChanged: (v) => setState(() => _pattern = v),
                 ),
-                const Padding(
+                Padding(
                   padding: EdgeInsets.only(top: 8),
                   child: Text('Decides the estimated strength standard that ranks this exercise.', style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
                 ),

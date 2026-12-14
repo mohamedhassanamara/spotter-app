@@ -39,6 +39,11 @@ import 'features/workout/presentation/active_workout_screen.dart';
 import 'features/workout/presentation/routine_editor_screen.dart';
 import 'features/workout/presentation/after_workout_screens.dart';
 import 'features/workout/presentation/summary_screen.dart';
+import 'features/store/presentation/credits_step_screen.dart';
+import 'features/store/presentation/rewards_screens.dart';
+import 'features/store/presentation/store_screen.dart';
+import 'features/store/presentation/theme_preview_screen.dart';
+import 'features/store/presentation/wallet_screen.dart';
 import 'features/workout/presentation/train_screen.dart';
 
 final rootNavigatorKey = GlobalKey<NavigatorState>();
@@ -67,6 +72,11 @@ abstract final class Routes {
   static const ladder = '/ladder';
   static const newExercise = '/exercise-new';
   static const settings = '/settings';
+  static const store = '/store';
+  static const wallet = '/store/wallet';
+  static const rewardHistory = '/store/rewards';
+  static String storePreview(String themeId) => '/store/preview/$themeId';
+  static const creditsEarned = '/credits-earned';
   static const debug = '/settings/debug';
   static const errorLog = '/settings/errors';
   static const importLiftoff = '/settings/import-liftoff';
@@ -168,6 +178,21 @@ GoRouter buildRouter(ValueListenable<bool> onboarded) {
         path: Routes.streak,
         parentNavigatorKey: rootNavigatorKey,
         pageBuilder: (_, state) => _fadePage(state, const StreakStepScreen()),
+      ),
+      GoRoute(
+        path: Routes.creditsEarned,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (_, state) => _fadePage(state, const CreditsStepScreen()),
+      ),
+      GoRoute(
+        path: Routes.store,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (_, _) => const StoreScreen(),
+        routes: [
+          GoRoute(path: 'wallet', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const WalletScreen()),
+          GoRoute(path: 'rewards', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const RewardHistoryScreen()),
+          GoRoute(path: 'preview/:id', parentNavigatorKey: rootNavigatorKey, builder: (_, s) => ThemePreviewScreen(themeId: s.pathParameters['id']!)),
+        ],
       ),
       GoRoute(
         path: Routes.summary,

@@ -128,7 +128,7 @@ class _ComponentGalleryScreenState extends State<ComponentGalleryScreen> {
               const SizedBox(width: 10),
               IconChip(icon: Icons.local_fire_department_rounded, color: t.streak),
               const SizedBox(width: 10),
-              const IconChip(icon: Icons.bolt_rounded, color: AppColors.xp),
+              IconChip(icon: Icons.bolt_rounded, color: AppColors.xp),
               const SizedBox(width: 10),
               IconChip(icon: Icons.warning_amber_rounded, color: t.danger),
             ]),
@@ -138,8 +138,8 @@ class _ComponentGalleryScreenState extends State<ComponentGalleryScreen> {
             Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Wrap(spacing: 8, children: [
                 for (final (k, l) in ['All', 'Chest', 'Back', 'Legs'].indexed) Pill(l, selected: _pill == k, onTap: () => setState(() => _pill = k)),
-                const Pill('Ready', color: AppColors.green),
-                const Pill('Fatigued', icon: Icons.bolt_rounded, color: AppColors.red),
+                Pill('Ready', color: AppColors.green),
+                Pill('Fatigued', icon: Icons.bolt_rounded, color: AppColors.red),
               ]),
               const SizedBox(height: 12),
               SSegmented<String>(

@@ -48,7 +48,7 @@ class EdbV2Review extends ConsumerWidget {
         Text(
           '$done mapped · ${queued.length} to review · ${maps.where((m) => m.status == 'none').length} without a match'
           '${budget == null ? '' : ' · API ${budget.used}/2000 this month'}',
-          style: const TextStyle(color: AppColors.textSecondary),
+          style: TextStyle(color: AppColors.textSecondary),
         ),
         const SizedBox(height: 8),
         Row(children: [
@@ -64,7 +64,7 @@ class EdbV2Review extends ConsumerWidget {
           ),
         ]),
         const SectionLabel('Review queue'),
-        if (queued.isEmpty) const Text('Nothing to review.', style: TextStyle(color: AppColors.textSecondary)),
+        if (queued.isEmpty) Text('Nothing to review.', style: TextStyle(color: AppColors.textSecondary)),
         for (final m in queued) _QueueCard(row: m, info: catalog[m.exerciseId]),
       ],
     );

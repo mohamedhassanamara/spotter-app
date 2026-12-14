@@ -52,7 +52,7 @@ class _Body extends ConsumerWidget {
     String n(double? v, [int d = 0]) => v == null ? '–' : v.toStringAsFixed(d);
     return ListView(padding: const EdgeInsets.all(16), children: [
       Text(rec.title, key: const ValueKey('details-title'), style: AppType.titleL),
-      Text(DateFormat('EEEE d MMMM, HH:mm').format(rec.start), style: const TextStyle(color: AppColors.textSecondary)),
+      Text(DateFormat('EEEE d MMMM, HH:mm').format(rec.start), style: TextStyle(color: AppColors.textSecondary)),
       const SizedBox(height: 12),
       if (verdict != null)
         GameCard(
@@ -63,12 +63,12 @@ class _Body extends ConsumerWidget {
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(verdict.score.label.label, key: const ValueKey('details-label'), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 20)),
-                Text('Score ${verdict.score.score} / 100${verdict.score.estimated ? ' (estimated, no heart rate)' : ''}', key: const ValueKey('details-score-value'), style: const TextStyle(color: AppColors.textSecondary)),
+                Text('Score ${verdict.score.score} / 100${verdict.score.estimated ? ' (estimated, no heart rate)' : ''}', key: const ValueKey('details-score-value'), style: TextStyle(color: AppColors.textSecondary)),
                 if (verdict.bests.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.only(top: 6),
                     child: Wrap(spacing: 6, runSpacing: 4, children: [
-                      for (final b in verdict.bests) Chip(key: ValueKey('pb-${b.name}'), avatar: const Icon(Icons.emoji_events_rounded, size: 16, color: AppColors.warning), label: Text('PB · ${b.label}', style: const TextStyle(fontSize: 12)), visualDensity: VisualDensity.compact),
+                      for (final b in verdict.bests) Chip(key: ValueKey('pb-${b.name}'), avatar: Icon(Icons.emoji_events_rounded, size: 16, color: AppColors.warning), label: Text('PB · ${b.label}', style: const TextStyle(fontSize: 12)), visualDensity: VisualDensity.compact),
                     ]),
                   ),
               ]),
@@ -99,7 +99,7 @@ class _Body extends ConsumerWidget {
         child: SizedBox(
           height: 150,
           child: samples.isEmpty || zones == null
-              ? const Center(child: Text('No heart rate was recorded.', style: TextStyle(color: AppColors.textSecondary)))
+              ? Center(child: Text('No heart rate was recorded.', style: TextStyle(color: AppColors.textSecondary)))
               // The heart rate draws itself from left to right when the page opens.
               : DrawIn(
                   duration: const Duration(milliseconds: 900),
@@ -126,7 +126,7 @@ class _Stat extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-        Text(label, style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+        Text(label, style: TextStyle(color: AppColors.textSecondary, fontSize: 12)),
         Text(value, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18)),
       ]);
 }

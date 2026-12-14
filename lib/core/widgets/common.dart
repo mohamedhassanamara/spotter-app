@@ -33,7 +33,7 @@ class AsyncBody<T> extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            const IconChip(icon: Icons.error_outline_rounded, color: AppColors.danger, size: 56),
+            IconChip(icon: Icons.error_outline_rounded, color: AppColors.danger, size: 56),
             const SizedBox(height: 14),
             Text('Something went wrong', textAlign: TextAlign.center, style: AppType.title),
             const SizedBox(height: 6),
@@ -161,9 +161,10 @@ class TierBadge extends StatelessWidget {
 
 /// The old name of [SProgressBar] (one bar for the whole app: slim, fully rounded, animated fill).
 class ProgressBar extends StatelessWidget {
-  const ProgressBar({super.key, required this.value, this.color = AppColors.primary, this.height = 8});
+  const ProgressBar({super.key, required this.value, this._color, this.height = 8});
   final double value;
-  final Color color;
+  final Color? _color;
+  Color get color => _color ?? AppColors.primary;
   final double height;
 
   @override
@@ -186,7 +187,7 @@ class StatTile extends StatelessWidget {
       children: [
         Row(children: [
           if (icon != null) ...[Icon(icon, size: 16, color: color ?? AppColors.textSecondary), const SizedBox(width: 4)],
-          Flexible(child: Text(label, style: const TextStyle(color: AppColors.textSecondary, fontSize: 13), overflow: TextOverflow.ellipsis)),
+          Flexible(child: Text(label, style: TextStyle(color: AppColors.textSecondary, fontSize: 13), overflow: TextOverflow.ellipsis)),
         ]),
         const SizedBox(height: 4),
         Text(value, style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: color ?? AppColors.textPrimary)),
@@ -218,7 +219,7 @@ class StepperField extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        Text(label, style: const TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.w700)),
+        Text(label, style: TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.w700)),
         const SizedBox(height: 8),
         Row(
           children: [
@@ -231,7 +232,7 @@ class StepperField extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(vertical: 6),
                   child: Column(children: [
                     Text(value, style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w900)),
-                    if (unit != null) Text(unit!, style: const TextStyle(color: AppColors.textSecondary)),
+                    if (unit != null) Text(unit!, style: TextStyle(color: AppColors.textSecondary)),
                   ]),
                 ),
               ),

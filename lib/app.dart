@@ -14,6 +14,9 @@ import 'features/tutorials/presentation/exercise_demo.dart';
 import 'features/workout/data/equipment_sync.dart';
 import 'features/workout/data/workout_activity_sync.dart';
 import 'features/workout/presentation/rest_timer.dart';
+import 'features/store/data/store_providers.dart';
+import 'features/companion/rig/mascot_pose.dart';
+import 'features/store/domain/store_catalog.dart';
 import 'router.dart';
 
 class SpotterApp extends ConsumerStatefulWidget {
@@ -31,6 +34,8 @@ class _SpotterAppState extends ConsumerState<SpotterApp> {
   @override
   void initState() {
     super.initState();
+    // Equipping a theme (or the store's preview) redraws everything: colors are read from the active theme at build and paint time.
+    ActiveTheme.notifier.addListener(_onTheme);
     ref.listenManual(settingsProvider, (_, next) {
       final v = next.value?.onboarded;
       if (v != null) _onboarded.value = v;
@@ -59,10 +64,24 @@ class _SpotterAppState extends ConsumerState<SpotterApp> {
       if (a == null || b == null || a.encode() == b.encode()) return;
       _step(() => ref.read(equipmentSyncProvider).onGymChanged(b));
     });
+    // Spotter wears what the store says (everywhere the rig is drawn).
+    ref.listenManual(equippedCosmeticsProvider, (_, next) {
+      final m = next.value ?? const {};
+      spotterWardrobe.value = MascotOutfit(
+        head: m[CosmeticSlot.head],
+        neck: m[CosmeticSlot.neck],
+        wrists: m[CosmeticSlot.wrists],
+        back: m[CosmeticSlot.back],
+        top: m[CosmeticSlot.top],
+      );
+    }, fireImmediately: true);
+    // Midnight while the app is open: a missed day may need a streak shield.
+    ref.listenManual(dayTickProvider, (_, _) => _step(() => ref.read(storeStartupProvider).run()));
     _lifecycle = AppLifecycleListener(onResume: () {
       ref.read(dayTickProvider.notifier).bump();
       _step(() => ref.read(healthImportProvider).onLaunch());
       _step(() => ref.read(restTimerProvider).resync());
+      _step(() => ref.read(storeStartupProvider).run());
       _refreshHealth();
     });
     // Independent startup steps: one failing must not block the others, and every failure is logged.
@@ -71,7 +90,12 @@ class _SpotterAppState extends ConsumerState<SpotterApp> {
       _step(_refreshHealth);
       _step(() => ref.read(rankLadderMigrationProvider.future));
       _step(() => ref.read(healthImportProvider).onLaunch());
-      _step(() => ref.read(streakRecomputeProvider).run());
+      // The store: starting balance (once), starter rewards, and a streak shield spent if a missed day needs one. Before the
+      // streak recompute, so it sees the covered day.
+      _step(() async {
+        await ref.read(storeStartupProvider).run();
+        return ref.read(streakRecomputeProvider).run();
+      });
     });
   }
 
@@ -93,8 +117,21 @@ class _SpotterAppState extends ConsumerState<SpotterApp> {
     await ref.read(cardioHealthAccessProvider).ensure();
   }
 
+  void _onTheme() {
+    if (!mounted) return;
+    setState(() {});
+    void visit(Element e) {
+      e.markNeedsBuild();
+      if (e is RenderObjectElement) e.renderObject.markNeedsPaint();
+      e.visitChildren(visit);
+    }
+
+    (context as Element).visitChildren(visit);
+  }
+
   @override
   void dispose() {
+    ActiveTheme.notifier.removeListener(_onTheme);
     _lifecycle.dispose();
     _onboarded.dispose();
     _router?.dispose();
@@ -119,7 +156,7 @@ class _SpotterAppState extends ConsumerState<SpotterApp> {
           debugShowCheckedModeBanner: false,
           theme: buildAppTheme(),
           darkTheme: buildAppTheme(),
-          themeMode: ThemeMode.dark,
+          themeMode: ActiveTheme.pack.isLight ? ThemeMode.light : ThemeMode.dark,
           routerConfig: _router,
           builder: (context, child) => KeyboardDismisser(child: child ?? const SizedBox.shrink()),
         );

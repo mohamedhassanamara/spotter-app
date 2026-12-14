@@ -3,17 +3,49 @@ import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import 'pressable.dart';
 
-/// The look of a card surface: its fill catches a little light along the top (a barely-there vertical gradient) and a hairline
-/// defines its edge, so cards sit *on* the page instead of being painted into it. With an [accent] the edge takes that color
-/// and, with [glow], the accent washes in softly from the top-left corner (a rank's tier color, the gold of a record).
+/// The look of a card surface, from the active theme's card style ([CardStyle]): in the original look the fill catches a little light
+/// along the top (a barely-there vertical gradient) and a hairline defines its edge, so cards sit *on* the page instead of being
+/// painted into it. Premium themes swap the surface (flat, glass, a diagonal sheen), the corners, the edge and the shadow.
+/// With an [accent] the edge takes that color and, with [glow], the accent washes in softly from the top-left corner (a rank's
+/// tier color, the gold of a record). [radius] at its default ([Radii.card]) follows the theme's corner radius.
 BoxDecoration cardDecoration({required Color fill, double radius = Radii.card, Color? accent, bool glow = false, BorderRadius? borderRadius}) {
+  final style = ActiveTheme.pack.card;
+  final r = radius == Radii.card ? style.radius : radius;
   final top = Color.alphaBlend(AppColors.cardLight, fill);
+  final (Color edge, double width) = accent != null
+      ? (accent.withValues(alpha: glow ? 0.34 : 0.22), 1.0)
+      : switch (style.border) {
+          CardBorder.hairline => (AppColors.cardEdge, 0.5),
+          CardBorder.none => (AppColors.cardEdge.withValues(alpha: 0), 0.0),
+          CardBorder.accent => (AppColors.cardEdge, 1.0),
+          CardBorder.bold => (AppColors.outlineBright, 1.5),
+        };
+  final Gradient gradient = accent != null && glow
+      ? RadialGradient(center: const Alignment(-0.9, -1.1), radius: 1.5, colors: [Color.alphaBlend(accent.withValues(alpha: 0.16), top), fill], stops: const [0, 0.75])
+      : switch (style.surface) {
+          CardSurface.lit => LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [top, fill]),
+          CardSurface.flat => LinearGradient(colors: [fill, fill]),
+          CardSurface.glass => LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color.alphaBlend(AppColors.cardLight, top), fill.withValues(alpha: 0.86)],
+            ),
+          CardSurface.sheen => LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color.alphaBlend(AppColors.cardLight, top), fill, Color.alphaBlend(AppColors.cardLight, fill)],
+              stops: const [0, 0.55, 1],
+            ),
+        };
   return BoxDecoration(
-    borderRadius: borderRadius ?? BorderRadius.circular(radius),
-    border: Border.all(color: accent == null ? AppColors.cardEdge : accent.withValues(alpha: glow ? 0.34 : 0.22), width: accent == null ? 0.5 : 1),
-    gradient: accent != null && glow
-        ? RadialGradient(center: const Alignment(-0.9, -1.1), radius: 1.5, colors: [Color.alphaBlend(accent.withValues(alpha: 0.16), top), fill], stops: const [0, 0.75])
-        : LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [top, fill]),
+    borderRadius: borderRadius ?? BorderRadius.circular(r),
+    border: Border.all(color: edge, width: width == 0 ? 0.5 : width),
+    gradient: gradient,
+    boxShadow: switch (style.shadow) {
+      CardShadow.none => null,
+      CardShadow.soft => [BoxShadow(color: AppColors.shadow, blurRadius: 18, offset: const Offset(0, 6))],
+      CardShadow.glow => [BoxShadow(color: AppColors.primary.withValues(alpha: 0.10), blurRadius: 18, spreadRadius: -2)],
+    },
   );
 }
 
@@ -37,10 +69,11 @@ class SCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
-    final shape = BorderRadius.circular(radius);
+    final r = radius == Radii.card ? t.cardRadius : radius;
+    final shape = BorderRadius.circular(r);
     // A transparent Material inside the decoration: ListTiles and ink inside the card need a Material ancestor.
     final Widget card = DecoratedBox(
-      decoration: gradient == null ? cardDecoration(fill: color ?? t.card, radius: radius, accent: accent, glow: glow) : BoxDecoration(gradient: gradient, borderRadius: shape),
+      decoration: gradient == null ? cardDecoration(fill: color ?? t.card, radius: r, accent: accent, glow: glow) : BoxDecoration(gradient: gradient, borderRadius: shape),
       child: Material(type: MaterialType.transparency, borderRadius: shape, child: Padding(padding: padding ?? t.cardPadding, child: child)),
     );
     return Pressable(onTap: onTap, haptic: haptic, semanticLabel: semanticLabel, child: card);
@@ -49,9 +82,10 @@ class SCard extends StatelessWidget {
 
 /// A round, tinted chip holding an icon: the top-right corner of stat cards, the lead of rows (a heart in a mint chip, a flame in an orange one).
 class IconChip extends StatelessWidget {
-  const IconChip({super.key, required this.icon, this.color = AppColors.primary, this.size = 36, this.iconSize});
+  const IconChip({super.key, required this.icon, this._color, this.size = 36, this.iconSize});
   final IconData icon;
-  final Color color;
+  final Color? _color;
+  Color get color => _color ?? AppColors.primary;
   final double size;
   final double? iconSize;
 
@@ -106,7 +140,7 @@ class StatCard extends StatelessWidget {
     required this.label,
     this.detail,
     this.chipIcon,
-    this.chipColor = AppColors.primary,
+    this._chipColor,
     this.onTap,
     this.footer,
   });
@@ -116,7 +150,8 @@ class StatCard extends StatelessWidget {
   final String label;
   final Widget? detail;
   final IconData? chipIcon;
-  final Color chipColor;
+  final Color? _chipColor;
+  Color get chipColor => _chipColor ?? AppColors.primary;
   final VoidCallback? onTap;
 
   /// Extra content under the detail (the streak's week dots).

@@ -256,8 +256,8 @@ class _AnatomyPainter extends CustomPainter {
   final Muscle? selected;
   final Animation<double>? reveal, pulse;
 
-  static const _structure = AppColors.bodyBase;
-  static const _neutral = AppColors.surfaceTop;
+  static Color get _structure => AppColors.bodyBase;
+  static Color get _neutral => AppColors.surfaceTop;
 
   double _scale(Size size) => math.min(size.width / view.bounds.width, size.height / view.bounds.height);
 
@@ -515,8 +515,8 @@ class ExerciseBodyFigures extends ConsumerWidget {
   const ExerciseBodyFigures({super.key, required this.targets});
   final MuscleTargets targets;
 
-  static const primaryColor = AppColors.accent;
-  static final secondaryColor = Color.alphaBlend(AppColors.accent.withValues(alpha: 0.42), AppColors.unranked);
+  static Color get primaryColor => AppColors.accent;
+  static Color get secondaryColor => Color.alphaBlend(AppColors.accent.withValues(alpha: 0.42), AppColors.unranked);
 
   Color colorFor(Muscle m) {
     final w = targets.weightFor(m);

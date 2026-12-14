@@ -64,7 +64,7 @@ class _ProgramVideoPlayerState extends State<ProgramVideoPlayer> {
       Text(
         'Demo: Jeff Nippard · ${widget.video.programName} (Min-Max Program)',
         textAlign: TextAlign.center,
-        style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
+        style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
       ),
     ]);
   }

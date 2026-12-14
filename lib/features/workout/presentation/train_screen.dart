@@ -77,7 +77,7 @@ class _TrainScreenState extends ConsumerState<TrainScreen> {
               if (active != null)
                 ListRow(
                   leading: const IconChip(icon: Icons.play_arrow_rounded, size: 34),
-                  title: Text('Resume ${active.session.name}', style: const TextStyle(color: AppColors.primary)),
+                  title: Text('Resume ${active.session.name}', style: TextStyle(color: AppColors.primary)),
                   subtitle: const Text('Your workout is still running'),
                   onTap: () => context.push(Routes.workout),
                 )
@@ -90,7 +90,7 @@ class _TrainScreenState extends ConsumerState<TrainScreen> {
                 ),
               ListRow(
                 key: const ValueKey('train-log-past'),
-                leading: const IconChip(icon: Icons.history_rounded, color: AppColors.textSecondary, size: 34),
+                leading: IconChip(icon: Icons.history_rounded, color: AppColors.textSecondary, size: 34),
                 title: const Text('Log a past workout'),
                 subtitle: const Text('For a session you did not track'),
                 onTap: () => context.push(Routes.logPast(ref.read(clockProvider)())),

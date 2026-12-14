@@ -152,7 +152,7 @@ class _DebugMenuScreenState extends ConsumerState<DebugMenuScreen> {
                         }),
               ),
               ListTile(
-                leading: const Icon(Icons.error_outline_rounded, color: AppColors.danger),
+                leading: Icon(Icons.error_outline_rounded, color: AppColors.danger),
                 title: const Text('Error log'),
                 subtitle: const Text('Every recorded error, with Copy all'),
                 onTap: () => context.push(Routes.errorLog),
@@ -224,13 +224,13 @@ class _DebugMenuScreenState extends ConsumerState<DebugMenuScreen> {
             padding: const EdgeInsets.symmetric(vertical: 4),
             child: Column(children: [
               ListTile(
-                leading: const Icon(Icons.auto_awesome_rounded, color: AppColors.primary),
+                leading: Icon(Icons.auto_awesome_rounded, color: AppColors.primary),
                 title: const Text('Seed 12 weeks of history'),
                 subtitle: const Text('6 sessions/week PPL, progression, override episodes, varied recovery'),
                 onTap: _busy ? null : _seed,
               ),
               ListTile(
-                leading: const Icon(Icons.delete_forever_rounded, color: AppColors.danger),
+                leading: Icon(Icons.delete_forever_rounded, color: AppColors.danger),
                 title: const Text('Wipe training data'),
                 onTap: _busy ? null : _wipe,
               ),
@@ -245,7 +245,7 @@ class _DebugMenuScreenState extends ConsumerState<DebugMenuScreen> {
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 4),
                     child: Row(children: [
-                      Expanded(child: Text(e.key, style: const TextStyle(color: AppColors.textSecondary))),
+                      Expanded(child: Text(e.key, style: TextStyle(color: AppColors.textSecondary))),
                       Text('${e.value}', style: const TextStyle(fontWeight: FontWeight.w800)),
                     ]),
                   ),

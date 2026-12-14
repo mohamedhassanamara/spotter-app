@@ -95,7 +95,7 @@ class _RankUpScreenState extends State<RankUpScreen> with SingleTickerProviderSt
   @override
   Widget build(BuildContext context) {
     final hero = _hero;
-    if (hero == null) return const Scaffold(backgroundColor: AppColors.background);
+    if (hero == null) return Scaffold(backgroundColor: AppColors.background);
     final color = tierColors[hero.toScore.tier.index];
     final others = widget.changes.where((c) => c != hero).toList();
     return Scaffold(
@@ -174,7 +174,7 @@ class _RankUpScreenState extends State<RankUpScreen> with SingleTickerProviderSt
                               Text(
                                 hero.toScore.label.toUpperCase(),
                                 textAlign: TextAlign.center,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontFamily: 'Oxanium',
                                   fontSize: 36,
                                   fontWeight: FontWeight.w800,
@@ -185,7 +185,7 @@ class _RankUpScreenState extends State<RankUpScreen> with SingleTickerProviderSt
                               const SizedBox(height: 6),
                               Text(
                                 '${hero.name}${hero.from == null ? '' : ' · from ${hero.from}'}',
-                                style: const TextStyle(color: AppColors.textSecondary, fontSize: 16),
+                                style: TextStyle(color: AppColors.textSecondary, fontSize: 16),
                               ),
                             ],
                           ),
@@ -203,7 +203,7 @@ class _RankUpScreenState extends State<RankUpScreen> with SingleTickerProviderSt
                               Column(mainAxisSize: MainAxisSize.min, children: [
                                 RankBadge(score: o.toScore, size: BadgeSize.small, width: 40, animate: false),
                                 const SizedBox(height: 4),
-                                Text(o.name, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                                Text(o.name, style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
                               ]),
                           ],
                         ),
@@ -211,7 +211,7 @@ class _RankUpScreenState extends State<RankUpScreen> with SingleTickerProviderSt
                       const Spacer(flex: 3),
                       Opacity(
                         opacity: rest,
-                        child: const Padding(
+                        child: Padding(
                           padding: EdgeInsets.only(bottom: 16),
                           child: Text('Tap to continue', style: TextStyle(color: AppColors.textSecondary)),
                         ),

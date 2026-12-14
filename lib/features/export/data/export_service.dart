@@ -113,6 +113,7 @@ class ExportService {
     final xp = await (_db.select(_db.xpEvents)..orderBy([(t) => OrderingTerm.asc(t.at)])).get();
     final achievements = await _db.select(_db.achievementsUnlocked).get();
     final cardio = await _cardioRows();
+    final store = await _storeDoc();
 
     return {
       'schema_version': exportSchemaVersion,
@@ -201,6 +202,63 @@ class ExportService {
       'cardio_sessions': cardio,
       'achievements': [
         for (final a in achievements) {'key': a.key, 'unlocked_at': isoLocal(a.unlockedAt)},
+      ],
+      'store': store,
+    };
+  }
+
+  /// The store: the credits ledger (the balance is its sum), what is owned and equipped, boosts, shields, real-life rewards and
+  /// their redemptions.
+  Future<Map<String, Object?>> _storeDoc() async {
+    final ledger = await (_db.select(_db.creditLedger)..orderBy([(t) => OrderingTerm.asc(t.id)])).get();
+    final settings = {for (final r in await _db.select(_db.appSettings).get()) r.key: r.value};
+    return {
+      'balance': ledger.fold<int>(0, (a, r) => a + r.amount),
+      'ledger': [
+        for (final r in ledger)
+          {
+            'id': r.id,
+            'at': isoLocal(r.at),
+            'amount': r.amount,
+            'kind': r.kind,
+            'reason': r.reason,
+            'source_event_id': r.sourceEventId,
+            'session_id': r.sessionId,
+            'reverses_id': r.reversesId,
+            'generation': r.generation,
+            'note': r.note,
+            'uncapped': r.uncapped,
+          },
+      ],
+      'owned_items': [
+        for (final o in await _db.select(_db.ownedItems).get()) {'item_id': o.itemId, 'acquired_at': isoLocal(o.acquiredAt), 'ledger_id': o.ledgerId},
+      ],
+      'equipped_theme': settings['store_equipped_theme'],
+      'equipped_cosmetics': settings['store_equipped_cosmetics'] == null ? null : jsonDecode(settings['store_equipped_cosmetics']!),
+      'weekly_target': settings['credits_weekly_target'],
+      'xp_boosts': [
+        for (final b in await _db.select(_db.xpBoosts).get())
+          {
+            'id': b.id,
+            'item_id': b.itemId,
+            'multiplier': b.multiplier,
+            'started_at': isoLocal(b.startedAt),
+            'expires_at': isoLocalOrNull(b.expiresAt),
+            'workouts_left': b.workoutsLeft,
+            'ledger_id': b.ledgerId,
+          },
+      ],
+      'streak_shields': [
+        for (final s in await _db.select(_db.streakShields).get())
+          {'id': s.id, 'bought_at': isoLocal(s.boughtAt), 'used_for_day': s.usedForDay, 'used_at': isoLocalOrNull(s.usedAt), 'ledger_id': s.ledgerId},
+      ],
+      'real_rewards': [
+        for (final r in await _db.select(_db.realRewards).get())
+          {'id': r.id, 'name': r.name, 'emoji': r.emoji, 'price': r.price, 'cooldown_days': r.cooldownDays, 'position': r.position, 'created_at': isoLocal(r.createdAt)},
+      ],
+      'reward_redemptions': [
+        for (final r in await _db.select(_db.rewardRedemptions).get())
+          {'id': r.id, 'reward_id': r.rewardId, 'name': r.name, 'emoji': r.emoji, 'price': r.price, 'at': isoLocal(r.at), 'ledger_id': r.ledgerId},
       ],
     };
   }

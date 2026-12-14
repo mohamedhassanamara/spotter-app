@@ -9,6 +9,7 @@ import '../../../app_providers.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/common.dart';
 import '../../../router.dart';
+import '../../store/presentation/store_widgets.dart' show StoreEntryCard;
 import '../../cardio/data/cardio_engine_providers.dart';
 import '../../cardio/data/cardio_rewards.dart';
 import '../../cardio/presentation/engine_orb.dart';
@@ -63,7 +64,7 @@ class _StrengthAndEngine extends ConsumerWidget {
           ]),
           Container(width: 1, height: 90, color: AppColors.outline),
           Column(children: [
-            engine == null ? const SizedBox(width: 70, height: 70, child: Icon(Icons.local_fire_department_outlined, size: 40, color: AppColors.textTertiary)) : EngineOrb(rank: engine, size: 84, gauge: false),
+            engine == null ? SizedBox(width: 70, height: 70, child: Icon(Icons.local_fire_department_outlined, size: 40, color: AppColors.textTertiary)) : EngineOrb(rank: engine, size: 84, gauge: false),
             const SizedBox(height: 6),
             Text('Engine', style: AppType.label.copyWith(color: AppColors.textSecondary)),
             Text(engine?.name ?? 'No Engine yet', key: const ValueKey('profile-engine-name'), style: const TextStyle(fontWeight: FontWeight.w800)),
@@ -71,7 +72,7 @@ class _StrengthAndEngine extends ConsumerWidget {
         ]),
         if (hybrid) ...[
           const SizedBox(height: 10),
-          const Chip(key: ValueKey('hybrid-title'), avatar: Icon(Icons.workspace_premium_rounded, size: 18, color: AppColors.warning), label: Text('Hybrid Athlete')),
+          Chip(key: ValueKey('hybrid-title'), avatar: Icon(Icons.workspace_premium_rounded, size: 18, color: AppColors.warning), label: Text('Hybrid Athlete')),
         ],
       ]),
     );
@@ -147,6 +148,8 @@ class ProfileScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 12),
+          const StoreEntryCard(),
+          const SizedBox(height: 12),
           // Streak + this week: two cards of the same height.
           IntrinsicHeight(
           child: Row(
@@ -166,7 +169,7 @@ class ProfileScreen extends ConsumerWidget {
                       const SizedBox(height: 6),
                       Text(
                         'Longest: ${days?.longestDays ?? 0} days',
-                        style: const TextStyle(color: AppColors.textSecondary),
+                        style: TextStyle(color: AppColors.textSecondary),
                       ),
                     ],
                   ),
@@ -187,7 +190,7 @@ class ProfileScreen extends ConsumerWidget {
                       Text(
                         'session${thisWeek == 1 ? '' : 's'} since Monday',
                         key: const ValueKey('profile-sessions-this-week'),
-                        style: const TextStyle(color: AppColors.textSecondary),
+                        style: TextStyle(color: AppColors.textSecondary),
                       ),
                     ],
                   ),
@@ -205,7 +208,7 @@ class ProfileScreen extends ConsumerWidget {
             onTap: () => enterBodyweight(context, ref),
             child: Row(
               children: [
-                const Icon(Icons.monitor_weight_outlined, size: 28, color: AppColors.textSecondary),
+                Icon(Icons.monitor_weight_outlined, size: 28, color: AppColors.textSecondary),
                 const SizedBox(width: 14),
                 Expanded(
                   child: Column(
@@ -219,7 +222,7 @@ class ProfileScreen extends ConsumerWidget {
                         bw == null
                             ? 'Tap to enter — needed for ranks'
                             : '${bw.source == 'health' ? 'Apple Health' : 'Manual'} · ${DateFormat('d MMM').format(bw.measuredAt)} · tap to update',
-                        style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
+                        style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
                       ),
                     ],
                   ),
@@ -312,7 +315,7 @@ class _DisciplineCard extends StatelessWidget {
                 Text('DISCIPLINE', style: AppType.label.copyWith(color: AppColors.textSecondary)),
                 const SizedBox(height: 2),
                 Text(p == null ? '—' : '${p.round()}%', style: AppType.displayL.copyWith(color: color)),
-                const Text('Working sets within ±5% of the suggestion, or heavier and still inside the rep range, last 30 days. Information only: it never earns or blocks anything.',
+                Text('Working sets within ±5% of the suggestion, or heavier and still inside the rep range, last 30 days. Information only: it never earns or blocks anything.',
                     style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
                 const SizedBox(height: 4),
                 Text(verdict, style: const TextStyle(fontWeight: FontWeight.w700)),
@@ -443,7 +446,7 @@ class _Medallion extends StatelessWidget {
               bottom: size * 0.06,
               child: Container(
                 padding: const EdgeInsets.all(3),
-                decoration: const BoxDecoration(color: AppColors.background, shape: BoxShape.circle),
+                decoration: BoxDecoration(color: AppColors.background, shape: BoxShape.circle),
                 child: Icon(Icons.lock_rounded, size: size * 0.18, color: AppColors.textSecondary),
               ),
             ),

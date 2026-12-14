@@ -278,7 +278,7 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
                   sliver: SliverList(
                     delegate: SliverChildListDelegate([
                       if (session.exercises.isEmpty)
-                        const Padding(
+                        Padding(
                           padding: EdgeInsets.symmetric(vertical: 24),
                           child: Text('Empty workout. Add your first exercise.', textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
                         ),
@@ -731,7 +731,7 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
         duration: const Duration(seconds: 3),
         persist: false,
         content: Row(children: [
-          const Icon(Icons.trending_up_rounded, color: AppColors.green),
+          Icon(Icons.trending_up_rounded, color: AppColors.green),
           const SizedBox(width: 10),
           Expanded(child: Text(message)),
         ]),
@@ -1060,7 +1060,7 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
               decoration: BoxDecoration(color: AppColors.warning.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(Radii.control)),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [
-                  const Icon(Icons.info_outline_rounded, size: 18, color: AppColors.warning),
+                  Icon(Icons.info_outline_rounded, size: 18, color: AppColors.warning),
                   const SizedBox(width: 8),
                   Expanded(child: Text('$pending set${pending == 1 ? '' : 's'} not completed will be dropped', style: AppType.body.copyWith(fontWeight: FontWeight.w600))),
                 ]),
@@ -1384,7 +1384,7 @@ class _FatigueHeadsUp extends ConsumerWidget {
         border: Border.all(color: AppColors.red.withValues(alpha: 0.35)),
       ),
       child: Row(children: [
-        const Icon(Icons.healing_rounded, size: 18, color: AppColors.red),
+        Icon(Icons.healing_rounded, size: 18, color: AppColors.red),
         const SizedBox(width: 8),
         Expanded(
           child: Text(
@@ -1398,7 +1398,7 @@ class _FatigueHeadsUp extends ConsumerWidget {
           tooltip: 'Dismiss',
           visualDensity: VisualDensity.compact,
           onPressed: onDismiss,
-          icon: const Icon(Icons.close_rounded, size: 18, color: AppColors.textSecondary),
+          icon: Icon(Icons.close_rounded, size: 18, color: AppColors.textSecondary),
         ),
       ]),
     );

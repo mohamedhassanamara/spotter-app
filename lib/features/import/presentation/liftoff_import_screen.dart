@@ -214,7 +214,7 @@ class _LiftoffImportScreenState extends ConsumerState<LiftoffImportScreen> {
   List<Widget> _done(LiftoffImportResult r) => [
         AppCard(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Icon(Icons.check_circle_rounded, color: AppColors.primary, size: 40),
+            Icon(Icons.check_circle_rounded, color: AppColors.primary, size: 40),
             const SizedBox(height: Space.m),
             Text('IMPORT COMPLETE', style: AppType.titleL.copyWith(color: AppColors.primary)),
             const SizedBox(height: Space.s),

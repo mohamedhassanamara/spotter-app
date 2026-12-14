@@ -76,7 +76,7 @@ class FitnessSnapshot extends ConsumerWidget {
         key: const ValueKey('stat-z2'),
         padding: const EdgeInsets.all(12),
         child: Row(children: [
-          const Expanded(child: Text('Zone 2 hours this month', style: TextStyle(fontSize: 13, color: AppColors.textSecondary))),
+          Expanded(child: Text('Zone 2 hours this month', style: TextStyle(fontSize: 13, color: AppColors.textSecondary))),
           Text('${z2.toStringAsFixed(1)} h', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18)),
         ]),
       ),
@@ -95,26 +95,26 @@ class _Tile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final arrow = trend == null || trend!.arrow == 0
-        ? const Icon(Icons.trending_flat_rounded, size: 18, color: AppColors.textSecondary)
+        ? Icon(Icons.trending_flat_rounded, size: 18, color: AppColors.textSecondary)
         : Icon(trend!.arrow > 0 ? Icons.trending_up_rounded : Icons.trending_down_rounded, size: 18, color: (trend!.arrow > 0) == upIsGood ? AppColors.primary : AppColors.warning);
     return GameCard(
       key: ValueKey('stat-$keyName'),
       padding: const EdgeInsets.all(12),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(label, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+        Text(label, style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
         const SizedBox(height: 2),
         if (value == null)
-          Text(empty, style: const TextStyle(fontSize: 13, color: AppColors.textTertiary))
+          Text(empty, style: TextStyle(fontSize: 13, color: AppColors.textTertiary))
         else ...[
           Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
             Text(value!, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 22)),
             const SizedBox(width: 4),
-            Flexible(child: Text(unit, style: const TextStyle(fontSize: 11, color: AppColors.textSecondary))),
+            Flexible(child: Text(unit, style: TextStyle(fontSize: 11, color: AppColors.textSecondary))),
             const SizedBox(width: 4),
             arrow,
           ]),
           if (rating != null) Text(rating!.sentence, key: ValueKey('stat-$keyName-rating'), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: rating!.good ? AppColors.primary : AppColors.warning)),
-          if (extra != null) Text(extra!, style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+          if (extra != null) Text(extra!, style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
         ],
       ]),
     );
