@@ -27,6 +27,10 @@ void main() {
     await h.wait(1200);
     ProviderContainer c() => ProviderScope.containerOf(tester.element(find.byType(Scaffold).first));
     await tester.runAsync(() => CreditsRepository(h.db!).debugAdjustTo(2400, DateTime.now()));
+    Future<void> closeSheet() async {
+      Navigator.of(tester.element(find.byType(Scaffold).first), rootNavigator: true).pop();
+      await h.settle(4);
+    }
 
     // A workout in progress (six sets done) for the logger shots, finished at the end for the credits step.
     await startPush(h);
@@ -76,7 +80,7 @@ void main() {
     await h.tap(find.byKey(const ValueKey('how-to-earn')));
     await h.wait(1000);
     await h.shot('store-how-to-earn');
-    await tester.tapAt(const Offset(200, 80));
+    await closeSheet();
     await h.wait(800);
 
     // ---- The live preview of a premium pack ----
@@ -124,7 +128,7 @@ void main() {
     await h.tap(find.byKey(const ValueKey('reward-add')));
     await h.wait(900);
     await h.shot('reward-3-editor');
-    await tester.tapAt(const Offset(200, 80));
+    await closeSheet();
     await h.wait(700);
     h.router.push(Routes.rewardHistory);
     await h.wait(1200);
