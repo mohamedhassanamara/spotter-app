@@ -97,7 +97,17 @@ class _ThemePreviewScreenState extends ConsumerState<ThemePreviewScreen> {
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(27),
                 // A look, not a second app: nothing inside reacts to touches.
-                child: IgnorePointer(child: _tab == PreviewTab.home ? const _HomePreview() : const LoggerPreview()),
+                child: IgnorePointer(
+                  // A navigator of its own: the screens inside are each the first page, as in the app (no back arrow).
+                  child: HeroControllerScope.none(
+                    child: Navigator(
+                      key: ValueKey(_tab),
+                      onGenerateRoute: (_) => PageRouteBuilder<void>(
+                        pageBuilder: (_, _, _) => _tab == PreviewTab.home ? const _HomePreview() : const LoggerPreview(),
+                      ),
+                    ),
+                  ),
+                ),
               ),
             ),
           ),

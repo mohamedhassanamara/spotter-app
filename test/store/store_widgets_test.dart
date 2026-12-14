@@ -17,7 +17,7 @@ import 'package:spotter/features/companion/data/voice.dart';
 import 'package:spotter/features/store/data/store_repository.dart';
 import 'package:spotter/features/store/domain/store_catalog.dart';
 import 'package:spotter/features/store/presentation/store_screen.dart';
-import 'package:spotter/features/store/presentation/store_widgets.dart' show formatCredits;
+import 'package:spotter/features/store/presentation/store_widgets.dart' show ThemeSwatch, formatCredits;
 import 'package:spotter/features/store/presentation/theme_preview_screen.dart';
 
 void main() {
@@ -120,5 +120,18 @@ void main() {
     await settle(tester, 4);
     expect(ActiveTheme.pack.id, 'mint_dark');
     await tester.runAsync(db.close);
+  });
+
+  testWidgets('theme swatches fit at the store size and the Settings size', (tester) async {
+    for (final size in [const Size(92, 90), const Size(170, 120)]) {
+      await tester.pumpWidget(MaterialApp(
+        home: Center(
+          child: Wrap(children: [
+            for (final p in ThemeRegistry.all) SizedBox(width: size.width, child: ThemeSwatch(pack: p, height: size.height)),
+          ]),
+        ),
+      ));
+      expect(tester.takeException(), isNull, reason: 'no overflow at $size');
+    }
   });
 }

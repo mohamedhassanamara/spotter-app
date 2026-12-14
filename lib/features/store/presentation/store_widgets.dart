@@ -181,13 +181,16 @@ class ThemeSwatch extends StatelessWidget {
             border: pack.nav.look == NavLook.neon ? Border.all(color: c.primary, width: 0.8) : null,
           ),
           padding: const EdgeInsets.all(3),
+          // The active pill shrinks first when the swatch is small (Settings → Appearance).
           child: Row(children: [
-            Container(
-              width: 34,
-              decoration: BoxDecoration(
-                color: pack.nav.look == NavLook.neon ? null : c.primary,
-                border: pack.nav.look == NavLook.neon ? Border.all(color: c.primary, width: 0.8) : null,
-                borderRadius: BorderRadius.circular(navR),
+            Flexible(
+              child: Container(
+                constraints: const BoxConstraints(maxWidth: 34),
+                decoration: BoxDecoration(
+                  color: pack.nav.look == NavLook.neon ? null : c.primary,
+                  border: pack.nav.look == NavLook.neon ? Border.all(color: c.primary, width: 0.8) : null,
+                  borderRadius: BorderRadius.circular(navR),
+                ),
               ),
             ),
             const Spacer(),

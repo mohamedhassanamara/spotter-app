@@ -51,7 +51,6 @@ class _CreditsStepScreenState extends ConsumerState<CreditsStepScreen> {
                   CountUpText(
                     total.toDouble(),
                     key: const ValueKey('credits-step-total'),
-                    prefix: '+',
                     duration: still ? Duration.zero : const Duration(milliseconds: 1100),
                     format: (v) => '+${formatCredits(v.round())}',
                     style: AppType.displayL.copyWith(fontSize: 56, color: AppColors.ink(AppColors.credit), fontFeatures: AppType.tabular),
