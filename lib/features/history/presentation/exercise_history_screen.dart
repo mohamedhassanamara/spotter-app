@@ -1,6 +1,5 @@
 import 'dart:math' as math;
 
-import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -9,6 +8,7 @@ import 'package:intl/intl.dart';
 import '../../../app_providers.dart';
 import '../../../core/domain/training.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/ui/trend_chart.dart';
 import '../../../core/widgets/common.dart';
 import '../../../router.dart';
 import '../../coach/domain/suggestion_engine.dart';
@@ -94,21 +94,21 @@ class ExerciseStatsTab extends ConsumerWidget {
                 if (bw > 0)
                   Padding(
                     padding: const EdgeInsets.only(top: 12),
-                    child: Text('e1RM includes your bodyweight (${formatKg(bw)} kg).', style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
+                    child: Text('e1RM includes your bodyweight (${formatKg(bw)} kg).', style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
                   ),
               ]),
             ),
             const SectionHeader('Estimated 1RM'),
             AppCard(
-              padding: const EdgeInsets.fromLTRB(8, 20, 20, 8),
-              child: SizedBox(height: 220, child: _E1rmChart(points: n.points)),
+              padding: const EdgeInsets.fromLTRB(6, 16, 14, 10),
+              child: SizedBox(height: 290, child: _E1rmChart(points: n.points)),
             ),
             if (n.egoSets > 0)
               Padding(
                 padding: const EdgeInsets.only(top: 8, left: 4),
                 child: Text(
                   '${n.egoSets} ego set${n.egoSets == 1 ? '' : 's'} (heavier than suggested and below the rep range) excluded from the chart, PRs and ranks.',
-                  style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
+                  style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
                 ),
               ),
             const SectionHeader('Best sets'),
@@ -120,7 +120,7 @@ class ExerciseStatsTab extends ConsumerWidget {
                     contentPadding: EdgeInsets.zero,
                     leading: CircleAvatar(
                       backgroundColor: i == 0 ? AppColors.warning.withValues(alpha: 0.2) : AppColors.surfaceHigh,
-                      child: Text('${i + 1}', style: TextStyle(fontWeight: FontWeight.w900, color: i == 0 ? AppColors.warning : null)),
+                      child: Text('${i + 1}', style: TextStyle(fontWeight: FontWeight.w800, color: i == 0 ? AppColors.warning : AppColors.textSecondary)),
                     ),
                     title: Text(
                       '${formatKg(top[i].set.weight)} kg × ${top[i].set.reps}${top[i].set.rpe == null ? '' : ' @ ${formatRpe(top[i].set.rpe!)}'}',
@@ -162,7 +162,7 @@ class ExerciseSessionsTab extends ConsumerWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                   onTap: () => context.push(Routes.session(l.sessionId)),
                   child: Row(children: [
-                    SizedBox(width: 64, child: Text(fmt.format(l.date), style: const TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.w600))),
+                    SizedBox(width: 64, child: Text(fmt.format(l.date), style: TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.w600))),
                     Expanded(
                       child: Text(l.workingSets.map((s) => '${formatKg(s.weight)}×${s.reps}').join(', '), style: const TextStyle(fontWeight: FontWeight.w700)),
                     ),
@@ -171,7 +171,7 @@ class ExerciseSessionsTab extends ConsumerWidget {
                         message: 'Contains override sets',
                         child: Icon(Icons.warning_amber_rounded, color: l.hasEgoOverrides ? AppColors.danger : AppColors.warning),
                       ),
-                    const Icon(Icons.chevron_right_rounded, color: AppColors.textSecondary),
+                    Icon(Icons.chevron_right_rounded, color: AppColors.textSecondary),
                   ]),
                 ),
               ),
@@ -182,87 +182,82 @@ class ExerciseSessionsTab extends ConsumerWidget {
   }
 }
 
+/// The e1RM of each session on the app's chart: a headline (the latest value and how far it has come since the first
+/// session shown), then the line; tap or scrub to read any session.
 class _E1rmChart extends StatelessWidget {
   const _E1rmChart({required this.points});
   final List<(DateTime, double)> points;
 
+  /// A "nice" step for about four grid lines over [span].
+  static double _step(double span) {
+    final raw = span / 4;
+    final mag = math.pow(10, (math.log(raw) / math.ln10).floor()).toDouble();
+    for (final m in [1.0, 2.0, 2.5, 5.0, 10.0]) {
+      if (raw <= m * mag) return m * mag;
+    }
+    return 10 * mag;
+  }
+
   @override
   Widget build(BuildContext context) {
     if (points.isEmpty) {
-      return const Center(child: Text('No valid sets yet', style: TextStyle(color: AppColors.textSecondary)));
+      return Center(child: Text('No valid sets yet', style: TextStyle(color: AppColors.textSecondary)));
     }
     final origin = points.first.$1;
     double x(DateTime d) => d.difference(origin).inHours / 24;
-    final spots = [for (final p in points) FlSpot(x(p.$1), double.parse(p.$2.toStringAsFixed(1)))];
-    final minY = spots.map((s) => s.y).reduce(math.min);
-    final maxY = spots.map((s) => s.y).reduce(math.max);
-    final pad = math.max(2.0, (maxY - minY) * 0.15);
-    final maxX = math.max(1.0, spots.last.x);
-    final fmt = DateFormat('d MMM');
-
-    return LineChart(
-      LineChartData(
-        minX: 0,
-        maxX: maxX,
-        minY: (minY - pad).floorToDouble(),
-        maxY: (maxY + pad).ceilToDouble(),
-        gridData: FlGridData(
-          drawVerticalLine: false,
-          getDrawingHorizontalLine: (_) => const FlLine(color: AppColors.outline, strokeWidth: 1),
-        ),
-        borderData: FlBorderData(show: false),
-        titlesData: FlTitlesData(
-          topTitles: const AxisTitles(),
-          rightTitles: const AxisTitles(),
-          leftTitles: AxisTitles(
-            sideTitles: SideTitles(
-              showTitles: true,
-              reservedSize: 44,
-              getTitlesWidget: (v, meta) => Text(
-                meta.formattedValue,
-                style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
-              ),
+    final ys = [for (final p in points) double.parse(p.$2.toStringAsFixed(1))];
+    final lo = ys.reduce(math.min), hi = ys.reduce(math.max);
+    final pad = math.max(2.0, (hi - lo) * 0.15);
+    final minY = (lo - pad).floorToDouble(), maxY = (hi + pad).ceilToDouble();
+    final spanX = math.max(1.0, x(points.last.$1));
+    final fmt = DateFormat('d MMM'), long = DateFormat('EEE d MMM y');
+    final step = _step(maxY - minY);
+    final change = ys.last - ys.first;
+    final up = change >= 0;
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Padding(
+        padding: const EdgeInsets.fromLTRB(12, 0, 0, 12),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+          Text(ys.last.toStringAsFixed(1), style: AppType.displayL.copyWith(fontSize: 30)),
+          const SizedBox(width: 4),
+          Padding(padding: const EdgeInsets.only(bottom: 4), child: Text('kg', style: AppType.bodyS.copyWith(color: AppColors.textSecondary))),
+          const Spacer(),
+          if (points.length > 1)
+            Container(
+              key: const ValueKey('e1rm-change'),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+              decoration: BoxDecoration(color: (up ? AppColors.primary : AppColors.warning).withValues(alpha: 0.14), borderRadius: BorderRadius.circular(Radii.pill)),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                Icon(up ? Icons.north_east_rounded : Icons.south_east_rounded, size: 14, color: up ? AppColors.primary : AppColors.warning),
+                const SizedBox(width: 4),
+                Text('${up ? '+' : '−'}${change.abs().toStringAsFixed(1)} kg since ${fmt.format(points.first.$1)}',
+                    style: AppType.caption.copyWith(fontWeight: FontWeight.w700, color: up ? AppColors.primary : AppColors.warning, fontFeatures: AppType.tabular)),
+              ]),
             ),
-          ),
-          bottomTitles: AxisTitles(
-            sideTitles: SideTitles(
-              showTitles: true,
-              reservedSize: 28,
-              interval: math.max(1.0, maxX / 4),
-              getTitlesWidget: (v, meta) => Padding(
-                padding: const EdgeInsets.only(top: 6),
-                child: Text(
-                  fmt.format(origin.add(Duration(hours: (v * 24).round()))),
-                  style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
-                ),
-              ),
-            ),
-          ),
-        ),
-        lineTouchData: LineTouchData(
-          touchTooltipData: LineTouchTooltipData(
-            getTooltipColor: (_) => AppColors.surfaceHigh,
-            getTooltipItems: (spots) => [
-              for (final s in spots)
-                LineTooltipItem(
-                  '${s.y.toStringAsFixed(1)} kg\n${fmt.format(origin.add(Duration(hours: (s.x * 24).round())))}',
-                  const TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w700),
-                ),
-            ],
-          ),
-        ),
-        lineBarsData: [
-          LineChartBarData(
-            spots: spots,
-            isCurved: spots.length > 2,
-            preventCurveOverShooting: true,
-            color: AppColors.primary,
-            barWidth: 3,
-            dotData: FlDotData(show: spots.length <= 40),
-            belowBarData: BarAreaData(show: true, color: AppColors.primary.withValues(alpha: 0.12)),
-          ),
-        ],
+        ]),
       ),
-    );
+      Expanded(
+        child: TrendChart(
+          plotKey: const ValueKey('e1rm-plot'),
+          tooltipKey: const ValueKey('e1rm-tooltip'),
+          points: [for (var i = 0; i < points.length; i++) TrendPoint(x(points[i].$1), ys[i])],
+          minY: minY,
+          maxY: maxY,
+          spanX: spanX,
+          labelColumn: 44,
+          tooltipSize: const Size(150, 54),
+          yTicks: [
+            for (var v = (minY / step).ceil() * step; v <= maxY + 0.001; v += step) TrendTick(v, v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(1)),
+          ],
+          xTicks: [
+            for (final f in points.length > 2 ? const [0.0, 0.5, 1.0] : const [0.0, 1.0]) TrendTick(spanX * f, fmt.format(origin.add(Duration(hours: (spanX * f * 24).round())))),
+          ],
+          tooltipBuilder: (context, i) => Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
+            Text('${ys[i].toStringAsFixed(1)} kg', style: AppType.number.copyWith(fontSize: 16)),
+            Text(long.format(points[i].$1), style: AppType.caption.copyWith(color: AppColors.textSecondary)),
+          ]),
+        ),
+      ),
+    ]);
   }
 }

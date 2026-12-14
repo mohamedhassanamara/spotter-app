@@ -13,6 +13,10 @@ import '../../../router.dart';
 import '../../coach/domain/suggestion_engine.dart' show formatKg;
 import '../../export/data/export_service.dart';
 import '../../program/data/program_repository.dart';
+import '../../cardio/data/health_access.dart';
+import '../../companion/presentation/spotter_settings_card.dart';
+import '../../store/presentation/appearance_card.dart';
+import 'cardio_settings_card.dart';
 import 'gym_equipment_card.dart';
 
 class SettingsScreen extends ConsumerWidget {
@@ -79,6 +83,8 @@ class SettingsScreen extends ConsumerWidget {
             ]),
           ),
           const SectionHeader('My gym equipment'),
+          const SectionHeader('Cardio'),
+          const CardioSettingsCard(),
           const GymEquipmentCard(),
           const SectionHeader('Body'),
           AppCard(
@@ -122,13 +128,22 @@ class SettingsScreen extends ConsumerWidget {
                 subtitle: const Text('If you denied access, change it in the Health app under Sharing → Apps → Spotter.'),
                 onTap: () async {
                   final ok = await ref.read(healthSourceProvider).requestPermissions();
+                  await ref.read(cardioHealthAccessProvider).ensure();
                   await ctrl.setHealthRequested(true);
                   await ref.read(healthSyncProvider.notifier).sync();
-                  if (context.mounted && !ok) _snack(context, 'Apple Health is not available on this device');
+                  if (context.mounted && !ok) {
+                    await showHealthHelp(context, ref,
+                        title: 'Apple Health did not answer',
+                        message: 'Spotter could not show the Health permission sheet here. If you denied access before, turn it on again: Health app → profile picture → Privacy → Apps → Spotter. Spotter keeps working without Health; readiness stays neutral.');
+                  }
                 },
               ),
             ]),
           ),
+          const SectionHeader('Appearance'),
+          const AppearanceCard(),
+          const SectionHeader('Spotter'),
+          const SpotterSettingsCard(),
           const SectionHeader('Notifications'),
           AppCard(
             padding: const EdgeInsets.symmetric(vertical: 4),
@@ -149,13 +164,23 @@ class SettingsScreen extends ConsumerWidget {
           const SectionHeader('Import'),
           AppCard(
             padding: const EdgeInsets.symmetric(vertical: 4),
-            child: ListTile(
-              leading: const Icon(Icons.download_rounded),
-              title: const Text('Import from Liftoff'),
-              subtitle: const Text('Workout history from a Liftoff CSV export'),
-              trailing: const Icon(Icons.chevron_right_rounded),
-              onTap: () => context.push(Routes.importLiftoff),
-            ),
+            child: Column(children: [
+              ListTile(
+                key: const ValueKey('settings-duplicates'),
+                leading: const Icon(Icons.content_copy_rounded),
+                title: const Text('Possible duplicate workouts'),
+                subtitle: const Text('Same day with overlapping times, or created from Health. Nothing is deleted.'),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => context.push(Routes.duplicates),
+              ),
+              ListTile(
+                leading: const Icon(Icons.download_rounded),
+                title: const Text('Import from Liftoff'),
+                subtitle: const Text('Workout history from a Liftoff CSV export'),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => context.push(Routes.importLiftoff),
+              ),
+            ]),
           ),
           const SectionHeader('Streak'),
           AppCard(
@@ -176,7 +201,7 @@ class SettingsScreen extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Text(
+                Text(
                   'All sessions, sets and readiness days, with ISO timestamps and a schema_version.',
                   style: TextStyle(color: AppColors.textSecondary),
                 ),
@@ -205,18 +230,27 @@ class SettingsScreen extends ConsumerWidget {
                 leading: Icon(Icons.copyright_rounded),
                 title: Text('Credits'),
                 subtitle: Text(
-                  'Exercises and photos: free-exercise-db (public domain) and wger.de (CC-BY-SA 3.0/4.0, CC-BY 4.0, CC0; '
-                  'authors on each exercise page). Animations: ExerciseDB V1 free data (non-commercial personal use). '
-                  'Program videos: Jeff Nippard, The Min-Max Program (links from your PDF). Body map: react-native-body-highlighter (MIT).',
+                  'Exercise animations © Gym visual — https://gymvisual.com/ (redistributed in exercises-dataset with the rights '
+                  'holder\'s permission; not covered by its MIT license). Exercise data: exercises-dataset by Hasan Emir Yıldırım '
+                  '(github.com/hasaneyldrm/exercises-dataset, MIT). Program videos: Jeff Nippard, The Min-Max Program (links from '
+                  'your PDF). Body map: react-native-body-highlighter (MIT).',
                 ),
               ),
               if (kDebugMode)
                 ListTile(
-                  leading: const Icon(Icons.bug_report_outlined, color: AppColors.warning),
+                  leading: Icon(Icons.bug_report_outlined, color: AppColors.warning),
                   title: const Text('Debug menu'),
                   subtitle: const Text('Seed data, fake Health toggle (debug builds only)'),
                   trailing: const Icon(Icons.chevron_right_rounded),
                   onTap: () => context.push(Routes.debug),
+                ),
+              if (kDebugMode)
+                ListTile(
+                  key: const ValueKey('debug-balance'),
+                  leading: Icon(Icons.toll_rounded, color: AppColors.warning),
+                  title: const Text('Credits balance'),
+                  subtitle: const Text('Set the balance (debug builds only, recorded in the wallet)'),
+                  onTap: () => editBalanceDebug(context, ref),
                 ),
             ]),
           ),
@@ -392,7 +426,7 @@ class _StreakOffsetTile extends ConsumerWidget {
     final offset = ref.watch(streakOffsetProvider).value;
     return ListTile(
       key: const ValueKey('streak-offset'),
-      leading: const Icon(Icons.local_fire_department_rounded, color: AppColors.warning),
+      leading: Icon(Icons.local_fire_department_rounded, color: AppColors.warning),
       title: const Text('Carried-over streak'),
       subtitle: Text(offset == null
           ? 'None. Set the day streak you had in another app; it continues from today.'

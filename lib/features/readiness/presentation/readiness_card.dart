@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../../../app_providers.dart';
 import '../../../core/domain/dates.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/ui/surfaces.dart' show IconChip;
 import '../../../core/widgets/common.dart';
 import '../domain/readiness.dart';
 
@@ -20,7 +21,7 @@ class ReadinessCard extends ConsumerWidget {
     final overloaded = ref.watch(overloadedGroupsProvider);
     final energy = _energyYesterday(ref);
     final body = ref.watch(energyProvider).describe();
-    final bodyLine = Text(body, key: const ValueKey('nutrition-line'), style: const TextStyle(color: AppColors.textSecondary, fontSize: 12));
+    final bodyLine = Text(body, key: const ValueKey('nutrition-line'), style: TextStyle(color: AppColors.textSecondary, fontSize: 12));
 
     if (r == null) {
       return const Skeleton(height: 210, radius: Radii.card);
@@ -30,13 +31,13 @@ class ReadinessCard extends ConsumerWidget {
       return GameCard(
         padding: const EdgeInsets.fromLTRB(16, 10, 8, 10),
         child: Row(children: [
-          const Icon(Icons.favorite_border_rounded, color: AppColors.textSecondary),
-          const SizedBox(width: 10),
+          IconChip(icon: Icons.favorite_border_rounded, color: AppColors.textSecondary, size: 34),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(
                 'Readiness: no recovery data from ${source.name}. Suggestions use a neutral readiness.',
-                style: AppType.bodyS.copyWith(color: AppColors.textSecondary),
+                style: AppType.bodyS.copyWith(fontSize: 13, color: AppColors.textSecondary),
               ),
               if (body.isNotEmpty) ...[const SizedBox(height: 4), bodyLine],
             ]),
@@ -95,7 +96,7 @@ class ReadinessCard extends ConsumerWidget {
             ],
           ),
           if (r.calibrating)
-            const Padding(
+            Padding(
               padding: EdgeInsets.only(top: 10),
               child: Text('Suggestions treat today as Green until 14 days of baseline exist.',
                   style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
@@ -106,7 +107,7 @@ class ReadinessCard extends ConsumerWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Icon(Icons.info_outline_rounded, size: 16, color: AppColors.warning),
+                  Icon(Icons.info_outline_rounded, size: 16, color: AppColors.warning),
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
@@ -114,7 +115,7 @@ class ReadinessCard extends ConsumerWidget {
                           ? 'No HRV, resting HR or sleep from ${source.name} for last night. '
                               'Wear your Apple Watch to sleep, or check Health permissions in Settings.'
                           : 'Missing ${r.missing.join(' and ')} — readiness re-weighted over the other metrics.',
-                      style: const TextStyle(color: AppColors.warning, fontSize: 13),
+                      style: TextStyle(color: AppColors.warning, fontSize: 13),
                     ),
                   ),
                 ],
@@ -126,13 +127,13 @@ class ReadinessCard extends ConsumerWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Icon(Icons.trending_up_rounded, size: 16, color: AppColors.warning),
+                  Icon(Icons.trending_up_rounded, size: 16, color: AppColors.warning),
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
                       'High load: ${overloaded.map((g) => g.label).join(', ')} volume is above 1.5× your 4-week average. '
                       'Readiness −10 for exercises training ${overloaded.length == 1 ? 'it' : 'them'}.',
-                      style: const TextStyle(color: AppColors.warning, fontSize: 13),
+                      style: TextStyle(color: AppColors.warning, fontSize: 13),
                     ),
                   ),
                 ],
@@ -150,7 +151,7 @@ class ReadinessCard extends ConsumerWidget {
                     if (energy != null) 'active energy yesterday ${energy.round()} kcal',
                     if (sync.error != null) 'sync failed',
                   ].join(' · '),
-                  style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
+                  style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
                 ),
               ),
               IconButton(
@@ -198,13 +199,13 @@ class _Metric extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: const TextStyle(color: AppColors.textSecondary, fontSize: 12, fontWeight: FontWeight.w700)),
+        Text(label, style: TextStyle(color: AppColors.textSecondary, fontSize: 12, fontWeight: FontWeight.w700)),
         const SizedBox(height: 2),
         Text(v == null ? 'missing' : format(v),
             style: AppType.number.copyWith(fontSize: 18, color: v == null ? AppColors.textSecondary : color)),
         Text(
           b == null ? 'no baseline' : 'base ${format(b.mean)}',
-          style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
+          style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
         ),
       ],
     );

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app_providers.dart';
 import '../../../core/domain/muscles.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/ui/surfaces.dart' show IconChip;
 import '../../../core/widgets/common.dart';
 import '../../../router.dart';
 import '../../ranks/presentation/anatomy_graph.dart' show recoveryColor;
@@ -39,26 +40,35 @@ class RecoveryCard extends ConsumerWidget {
     final ready = [for (final m in trained) if (r.of(m).band == RecoveryBand.ready) m];
     final recovering = r.inBand(RecoveryBand.recovering);
     final fatigued = r.inBand(RecoveryBand.fatigued);
+    // One band per line: a bar in the band's color, its name, then the muscles in a quieter tone.
     Widget line(RecoveryBand b, List<Muscle> ms) => Padding(
-          padding: const EdgeInsets.only(top: 4),
-          child: Text.rich(
-            TextSpan(children: [
-              TextSpan(text: '${b.label}: ', style: TextStyle(color: recoveryColor(b), fontWeight: FontWeight.w800)),
-              TextSpan(text: muscleNames(ms)),
+          padding: const EdgeInsets.only(top: 8),
+          child: IntrinsicHeight(
+            child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Container(width: 3, decoration: BoxDecoration(color: recoveryColor(b), borderRadius: BorderRadius.circular(2))),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text.rich(
+                  TextSpan(children: [
+                    TextSpan(text: '${b.label}: ', style: TextStyle(color: recoveryColor(b), fontWeight: FontWeight.w700)),
+                    TextSpan(text: muscleNames(ms), style: TextStyle(color: AppColors.textSecondary)),
+                  ]),
+                  key: ValueKey('recovery-${b.name}'),
+                  style: AppType.bodyS.copyWith(height: 1.4),
+                ),
+              ),
             ]),
-            key: ValueKey('recovery-${b.name}'),
-            style: AppType.bodyS,
           ),
         );
     return GameCard(
       key: const ValueKey('recovery-card'),
       onTap: () => context.go('${Routes.progress}?tab=body&mode=recovery'),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Icon(Icons.healing_rounded, color: fatigued.isNotEmpty ? AppColors.red : (recovering.isNotEmpty ? AppColors.yellow : AppColors.green)),
+        IconChip(icon: Icons.healing_rounded, size: 34, color: fatigued.isNotEmpty ? AppColors.red : (recovering.isNotEmpty ? AppColors.yellow : AppColors.green)),
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('MUSCLE RECOVERY', style: AppType.label.copyWith(color: AppColors.textSecondary)),
+            Padding(padding: const EdgeInsets.only(top: 2), child: Text('MUSCLE RECOVERY', style: AppType.label.copyWith(color: AppColors.textSecondary))),
             if (trained.isEmpty)
               Padding(
                 padding: const EdgeInsets.only(top: 4),
@@ -69,7 +79,7 @@ class RecoveryCard extends ConsumerWidget {
             if (fatigued.isNotEmpty) line(RecoveryBand.fatigued, fatigued),
           ]),
         ),
-        const Icon(Icons.chevron_right_rounded, color: AppColors.textTertiary),
+        Icon(Icons.chevron_right_rounded, color: AppColors.textTertiary),
       ]),
     );
   }

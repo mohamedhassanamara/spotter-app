@@ -37,7 +37,7 @@ void main() {
     await h.pumpApp();
     final container = ProviderScope.containerOf(tester.element(find.byType(SpotterApp)));
     int? restTotal() => container.read(currentSettingsProvider).restTotalSeconds;
-    await h.goTab(Icons.fitness_center_outlined);
+    await h.goTrain();
     await h.waitFor(find.text('Start empty workout'));
     await h.scrollToTop();
     await h.tap(find.text('Start').at(0));

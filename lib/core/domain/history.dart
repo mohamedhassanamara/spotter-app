@@ -65,6 +65,7 @@ class HistSession {
     required this.xpEarned,
     required this.exercises,
     this.imported = false,
+    this.source = 'app',
   });
 
   final int id;
@@ -80,6 +81,11 @@ class HistSession {
 
   /// Came from the Liftoff import (no suggestions, no XP).
   final bool imported;
+
+  /// app | watch | logged (afterwards) | liftoff.
+  final String source;
+
+  String? get sourceLabel => switch (source) { 'logged' => 'logged afterwards', 'watch' => 'from Watch', _ => null };
 
   Duration get duration => (endedAt ?? startedAt).difference(startedAt);
 
@@ -117,15 +123,29 @@ class TrainingHistory {
   /// Chronological logs of one exercise.
   List<ExerciseSessionLog> logsFor(String exerciseId) => _byExercise[exerciseId] ?? const [];
 
-  /// Logs of one exercise restricted to sets prescribed at [range] (a set without its own target
-  /// uses its exercise's range). Falls back to all logs when nothing was ever done at that range,
-  /// so a new back-off slot still starts from real history.
-  List<ExerciseSessionLog> logsForRange(String exerciseId, RepRange range) {
+  /// Whether a set belongs to the slot with [range]. A set carries the range it was prescribed (by position when it was created:
+  /// the program's per-set prescription, or the Liftoff note scheme "2*6-8/20"), and belongs to the slot with that range. A set of an
+  /// import **without** a note scheme has none: the row's range is only what was observed that day, so it is assigned by its reps
+  /// instead, to [range] when they are closer than [RepRange.slotTolerance] to it and no other of [slots] fits them better. (Before this,
+  /// such sets matched no slot at all and, with the fall-back to every log, a 20-rep set could seed the 4–6 slot.)
+  static bool _belongs(HistSession s, HistExercise e, HistSet h, RepRange range, Iterable<RepRange> slots) {
+    final own = h.targetRange;
+    if (own != null) return own == range;
+    if (!s.imported) return e.range == range;
+    final d = range.distanceTo(h.set.reps);
+    if (d >= RepRange.slotTolerance) return false;
+    return slots.every((o) => o == range || o.distanceTo(h.set.reps) >= d);
+  }
+
+  /// Logs of one exercise restricted to sets that belong to the slot with [range] (see [_belongs]); [slots] are the exercise's other
+  /// slots, when known. Falls back to all logs when nothing was ever done at that range, so a new back-off slot still starts from
+  /// real history.
+  List<ExerciseSessionLog> logsForRange(String exerciseId, RepRange range, {Iterable<RepRange> slots = const []}) {
     final out = <ExerciseSessionLog>[];
     for (final s in sessions) {
       for (final e in s.exercises) {
         if (e.exerciseId != exerciseId) continue;
-        final sets = [for (final h in e.sets) if ((h.targetRange ?? e.range) == range) h.set];
+        final sets = [for (final h in e.sets) if (_belongs(s, e, h, range, slots)) h.set];
         if (!sets.any((x) => x.isWorking)) continue;
         out.add(ExerciseSessionLog(
           sessionId: s.id,
@@ -139,9 +159,9 @@ class TrainingHistory {
     return out.isEmpty ? logsFor(exerciseId) : out;
   }
 
-  /// Whether any working set of [exerciseId] was prescribed at [range].
-  bool hasLogsAtRange(String exerciseId, RepRange range) => sessions.any((s) => s.exercises.any((e) =>
-      e.exerciseId == exerciseId && e.sets.any((h) => h.set.isWorking && (h.targetRange ?? e.range) == range)));
+  /// Whether any working set of [exerciseId] belongs to the slot with [range].
+  bool hasLogsAtRange(String exerciseId, RepRange range, {Iterable<RepRange> slots = const []}) => sessions.any((s) => s.exercises.any((e) =>
+      e.exerciseId == exerciseId && e.sets.any((h) => h.set.isWorking && _belongs(s, e, h, range, slots))));
 
   Iterable<String> get exerciseIds => _byExercise.keys;
 

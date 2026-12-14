@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/ui/overlays.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -46,7 +47,7 @@ class RoutineEditorScreen extends ConsumerWidget {
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 Flexible(child: Text(r.routine.name, overflow: TextOverflow.ellipsis)),
                 const SizedBox(width: 6),
-                const Icon(Icons.edit_rounded, size: 18, color: AppColors.textSecondary),
+                Icon(Icons.edit_rounded, size: 18, color: AppColors.textSecondary),
               ]),
             ),
             actions: [
@@ -122,7 +123,7 @@ class RoutineEditorScreen extends ConsumerWidget {
                                     if (decodeSlots(e.programSlots).isEmpty)
                                       Text(
                                         '${e.targetSets} × ${e.repMin}–${e.repMax} · RIR ${e.targetRir} · rest ${formatClock(Duration(seconds: e.restSeconds))}',
-                                        style: const TextStyle(color: AppColors.textSecondary),
+                                        style: TextStyle(color: AppColors.textSecondary),
                                       )
                                     else
                                       _ProgramRowInfo(row: e),
@@ -162,7 +163,7 @@ class RoutineEditorScreen extends ConsumerWidget {
                                 icon: const Icon(Icons.close_rounded),
                                 onPressed: () => repo.removeExercise(e.id),
                               ),
-                              const Icon(Icons.drag_handle_rounded, color: AppColors.textSecondary),
+                              Icon(Icons.drag_handle_rounded, color: AppColors.textSecondary),
                             ],
                           ),
                         ),
@@ -196,7 +197,7 @@ class RoutineEditorScreen extends ConsumerWidget {
   Future<void> _editTargets(BuildContext context, WidgetRef ref, RoutineExercise e) async {
     if (decodeSlots(e.programSlots).isNotEmpty) return _editProgramRow(context, ref, e);
     var min = e.repMin, max = e.repMax, sets = e.targetSets, rest = e.restSeconds, rir = e.targetRir;
-    final saved = await showModalBottomSheet<bool>(
+    final saved = await showAppSheet<bool>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
@@ -283,7 +284,7 @@ Future<void> _editProgramRow(BuildContext context, WidgetRef ref, RoutineExercis
   final slot = program.slot(decodeSlots(e.programSlots).first);
   final base = slot?.repRange ?? RepRange(e.repMin, e.repMax);
   var min = e.overrideRepMin ?? base.min, max = e.overrideRepMax ?? base.max, sets = e.targetSets, rest = e.restSeconds;
-  final action = await showModalBottomSheet<_ProgramEdit>(
+  final action = await showAppSheet<_ProgramEdit>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
@@ -296,7 +297,7 @@ Future<void> _editProgramRow(BuildContext context, WidgetRef ref, RoutineExercis
             Text(e.displayName ?? ref.read(catalogProvider).value?[e.exerciseId]?.name ?? e.exerciseId, style: Theme.of(ctx).textTheme.titleLarge),
             const SizedBox(height: 4),
             Text('Program: ${slot?.workingSets ?? '–'} × $base reps · rest ${slot?.rest?.text ?? 'none'}',
-                style: const TextStyle(color: AppColors.textSecondary)),
+                style: TextStyle(color: AppColors.textSecondary)),
             const SizedBox(height: 16),
             Row(children: [
               Expanded(
@@ -401,7 +402,7 @@ class _ProgramRowInfo extends ConsumerWidget {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text(
         '${parts.join(' + ')} reps · warm-up ${first?.warmupSets} · rest ${first?.rest?.text ?? 'none (superset)'}',
-        style: const TextStyle(color: AppColors.textSecondary),
+        style: TextStyle(color: AppColors.textSecondary),
       ),
       Text(
         'Effort ${pres.map((p) => p.targetRir == null ? '–' : (p.targetRir == 0 ? 'F' : 'RIR ${p.targetRir}')).join(' / ')}',

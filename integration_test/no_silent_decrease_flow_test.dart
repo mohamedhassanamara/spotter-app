@@ -45,7 +45,7 @@ void main() {
           exerciseId: 'Butterfly', startedAt: DateTime.now(), until: DateTime.now().add(const Duration(days: 3)), baseWeight: 50, reason: 'test'));
     });
     await h.pumpApp();
-    await h.goTab(Icons.fitness_center_outlined);
+    await h.goTrain();
     await h.waitFor(find.text('Start empty workout'));
     await h.scrollToTop();
     await h.tap(find.text('Start').at(0));

@@ -75,7 +75,7 @@ void main() {
     await h.settle();
 
     debugPrint('STEP Upper: Y Raise suggests 7.5 kg (not 6), with the chain');
-    await h.goTab(Icons.fitness_center_outlined);
+    await h.goTrain();
     await h.waitFor(find.text('Upper'));
     await h.tap(find.text('Start').at(0));
     await h.waitFor(find.text('Dumbbell Incline Y Raise'));

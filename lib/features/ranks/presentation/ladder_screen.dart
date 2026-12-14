@@ -89,7 +89,7 @@ class _TierCard extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(Radii.chip)),
               child: Text('YOU ARE HERE · ${overall!.label} · ${overall!.rr} RR',
-                  style: AppType.label.copyWith(fontSize: 11, color: const Color(0xFF10131A))),
+                  style: AppType.label.copyWith(fontSize: 11, color: AppColors.onPrimary)),
             ),
         ]),
         const SizedBox(height: 10),

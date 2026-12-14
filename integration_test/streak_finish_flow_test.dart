@@ -25,9 +25,8 @@ Future<void> onlyWorkout(AppDatabase db, int daysAgo) async {
 Future<void> finishWorkout(AppHarness h) async {
   await h.scrollToTop();
   await h.tap(find.text('Finish'));
-  if (find.text('Finish workout?').evaluate().isNotEmpty) {
-    await h.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Finish')));
-  }
+ await h.confirmFinish();
+  await h.confirmFinish();
   await h.settle(6);
   if (find.text('Update routine?').evaluate().isNotEmpty) await h.tap(find.byKey(const ValueKey('keep-routine')));
   await h.waitForSummary(reason: 'summary');
@@ -51,7 +50,7 @@ void main() {
     expect(find.textContaining('today counts when you finish a workout'), findsOneWidget);
 
     debugPrint('STEP finish a workout: the celebration ticks 1 → 2');
-    await h.goTab(Icons.fitness_center_outlined);
+    await h.goTrain();
     await h.waitFor(find.text('Start empty workout'));
     await h.scrollToTop();
     await h.tap(find.text('Start').at(0));
@@ -87,7 +86,7 @@ void main() {
     expect(find.text('Safe: trained today'), findsOneWidget);
 
     debugPrint('STEP a second workout the same day: no celebration');
-    await h.goTab(Icons.fitness_center_outlined);
+    await h.goTrain();
     await h.scrollToTop();
     await h.waitFor(find.text('Start'));
     await h.tap(find.text('Start').at(1));

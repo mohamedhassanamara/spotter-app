@@ -2166,3 +2166,87 @@ Valid sets: completed, working (no warm-up/drop/myo/hold), reps > 0, not an ego 
 Yes → completed sets move to the new row (they lead its sets). Rank row, PREV, warm-ups, weight step and rank follow the new id; the rest timer follows the new exercise's default when compound/isolation differs, else the prescription is inherited as before. The routine-template rule is untouched.
 Tests: `rank_follows_exercise_test` (in-memory DB: standards for the whole library, add → unranked/Bronze 1, first set creates the rank, uncheck, warm-up excluded, Finish persists + muscle ranking, swap both answers, manual off), `rank_row_text_test`, `rank_row_layout_test`, integration `rank_follows_flow_test` (simulator).
 Existing tests changed: `rank_policy_test`/`rank_policy_flow_test` (a running workout now counts at once), `active_workout_test` and `max_load_test` (the keypad steps by its label, not by the grid).
+
+# Cardio: analysis, rank and imports
+
+The adaptive cardio plan (questionnaire, plan generator, weeks, intensity options, machine picker, Watch/WorkoutKit scheduling, level learning, re-plans) was **removed** on branch `app-without-cardio-feat`; the full feature is kept on `app-with-cardio-feat`. What stays is the lighter feature: read Health, analyse, rank, and import the sessions the person does themselves. No AI/LLM calls anywhere. Spotter only **reads** Health (the one exception is the pre-existing strength workout write after a lifting session, which has nothing to do with this feature).
+
+Every tunable lives in `lib/features/cardio/domain/cardio_config.dart` and `session_score.dart` (`ScoreConfig`).
+
+## Health reads, max HR, zones (analysis only)
+
+**Reads.** `ios/Runner/CardioHealthBridge.swift` (channel `spotter/cardio_health`, read-only): VO2 max (the newest sample with no date limit), resting HR, HRV (through the readiness source), one-minute heart-rate recovery (iOS 16+), workouts with heart-rate samples, date of birth and biological sex. If Health has no date of birth / sex, Settings can hold an age and sex override. The VO2 max fix stays: permission asked whenever Health would still show the sheet (`getRequestStatusForAuthorization`), the newest sample whenever it is, diagnostics (Settings → Cardio → VO2 max diagnostics).
+
+**Max HR** (`max_hr.dart`). Priority: manual edit > observed > Tanaka, Monahan & Seals (2001) `208 − 0.7 × age`. Observed = the highest *sustained* peak (5 consecutive samples, ≤ 45 s apart, 100–225 bpm) over the last 183 days; used with ≥ 3 workouts and ≥ 92 % of Tanaka, capped at Tanaka + 20.
+
+**Zones** (`zones.dart`). Karvonen heart-rate reserve: `bound = RHR + pct × (maxHR − RHR)`, Z1 50–60 %, Z2 60–70, Z3 70–80, Z4 80–90, Z5 90–100; RHR = mean of the last 7 days. They are used for **time in zone only**; the indoor-bike offset and per-machine zones went with the plan.
+
+## Fitness snapshot ratings
+
+Shown on the Cardio tab (`fitness_snapshot.dart`, `fitness_ratings.dart`); each number has its trend arrow and a plain-language rating. What each is based on, honestly:
+
+| Number | Rating | Source | Caveat |
+|---|---|---|---|
+| VO2 max | Percentile for age and sex → Superior ≥ 95, Excellent ≥ 80, Above average ≥ 60, Average ≥ 40, Below average ≥ 20, Low | Cooper Institute norms as reprinted in ACSM guidance (anchors 40/60/80/95th percentile, ages 20–69, men and women); `vo2_norms.dart` | Linear between anchors; ages < 20 / > 69 use the nearest row |
+| Resting HR | Athlete level / Excellent / Good / Above average / Average / Below average / Poor, by age band and sex | YMCA resting heart-rate ratings (Golding, Myers & Sinning, *The Y's Way to Physical Fitness*, 1989) | Secondary charts agree for the 18–25 and 26–35 bands (checked); the older bands are from the same published chart as reproduced online and are **not independently verified**. Without age or sex a general range is shown instead (normal adult 60–100, trained below 60), worded without "for your age" |
+| HRV (SDNN, ms) | Low < 20, Below typical < 35, Typical < 65, Above typical < 100, High | General short-term reference ranges (Nunan et al., *PACE* 2010 reports a pooled healthy-adult mean of about 50 ms) | **Spotter's banding, not an age norm** (HRV falls with age and varies by person), so it is worded "Typical", never "for your age". Your own trend matters more |
+| HR recovery (1 min) | ≤ 12 bpm "Below the healthy range"; 13–24 Typical; 25–39 Good; ≥ 40 Excellent | ≤ 12 bpm as abnormal: Cole et al., *NEJM* 1999 | Only the 12 bpm threshold is published; the upper bands are Spotter's own |
+
+**Zone 2 hours this month** = seconds in Zone 2 of imported sessions of the last 30 days.
+
+## The Engine rank (kept)
+
+Seven tiers Spark → Supernova from the **VO2 max percentile** (bands: Spark < 20, Ember 20–40, Flame 40–60, Blaze 60–75, Inferno 75–90, Nova 90–97, Supernova 97+; levels I/II/III split a band evenly, Supernova has none; heat = progress inside the level, 0–100°). The efficiency / machine-level bonus is gone: **the Engine moves only with VO2 max.** The rank can drop quietly (no animation); the peak is stored (`engine_peak_position`); the rank-up moment fires when the rank passes the one last shown. History chart with ranges, the ladder, orb art and Hybrid Athlete (strength Platinum+ and Engine Blaze+) are unchanged.
+
+## Importing sessions
+
+- **Cardio tab → Import from Health** lists workouts of the last **30 days**, **any type except strength** (running, walking, hiking, cycling, swimming, elliptical, stairs, rowing, HIIT, …), with type, duration, average HR and calories. Select one or several and import. Workouts Spotter wrote itself are not offered.
+- **Idempotent by HKWorkout UUID**: `imported_sessions.health_workout_id` is unique. Importing a workout again does nothing.
+- **Ignore / Restore** are per workout (never global). "Not now" on the Cardio tab's gentle card hides it for 24 h and until the next app open; "Don't ask about this one" hides that UUID only. The one-time reset of the old global dismissal is kept.
+- On import Spotter reads the workout's heart-rate samples, analyses them against the current zones and stores one row. Score and label are **not stored**: they are worked out from the stored metrics against the sessions before it, so they stay consistent.
+
+## Session analysis (`session_analysis.dart`)
+
+- **Time in zone**: each sample counts until the next one, at most 60 s (a longer gap is a hole, not time at that heart rate); below Zone 1 counts as Zone 1, above max as Zone 5. **Main zone** = the zone with most time, with its share.
+- **Average HR** time-weighted; **max HR** = sustained peak.
+- **Drift** only on steady sessions: ≥ 20 min and a coefficient of variation of the heart rate ≤ 10 % after the first 5 minutes; drift = (second half − first half) / first half, both after the settling minutes. Intervals and stop-start sessions get none.
+- **HR recovery** = average of the last 10 s before the end − the sample nearest end + 60 s (±15 s); else Health's own one-minute recovery reading near the end.
+- **Load** = simplified Edwards TRIMP, Σ minutes in zone × zone number (Edwards 1993). Null without heart rate.
+- **Calories** from Health (active energy).
+
+## Session score and label (`session_score.dart`)
+
+```
+intensity = (load per minute − 1) / 4 × 100          Zone 1 average → 0, Zone 5 → 100
+volume    = clamp(50 × load / baseline, 0, 100)      a usual session → 50, twice as much → 100
+score     = round(0.4 × intensity + 0.6 × volume)
+baseline  = median load of the person's sessions in the 42 days before it (≥ 3 of them), else 60 (30 min in Zone 2)
+```
+
+Labels: **Recovery** < 20 ≤ **Easy** < 40 ≤ **Solid** < 60 ≤ **Hard** < 80 ≤ **Peak**, shown with the small orb in the Engine colour of Spark / Ember / Flame / Blaze / Inferno. Without heart rate the session is scored as if spent in Zone 2 and marked "estimated". Examples: 30 min Zone 2 = 40 Solid; 20 min Zone 1 = Recovery; 30 min Zone 3 = Hard; 40 min Zone 4 = Peak. **Personal bests** (longest, highest load, most time in the same main zone) only against earlier sessions of the same type; a first session of its type has none.
+
+## Feedback (`session_feedback.dart`, `assets/cardio_messages.json`)
+
+A short bundled message (≥ 3 variants per group, numbers filled in), chosen by the result in this order: no heart rate, comeback (≥ 10 days since the previous session), high drift (≥ 5 %), personal best, long (≥ 75 min), hard (score ≥ 60), good HR recovery (≥ 25 bpm), mostly easy (≥ 70 % in Zones 1–2 and main zone ≤ 2), else a plain "solid" line. The variant is picked with the session id as the seed, so it does not change when the page reopens. The optional emoji rating (😌 🙂 😮‍💨 😵) is plain feedback and changes nothing.
+
+## What imported sessions affect
+
+- **XP**: yes, per-minute zone rates **Z1 4, Z2 7, Z3 10, Z4 13, Z5 16** (a session without heart rate is paid as Zone 2). Paid once per imported session (the UUID is unique).
+- **Streak**: yes, one streak day per calendar day, together with lifting (see "Streak: each calendar day once").
+- **Engine rank**: only through VO2 max.
+- **Recovery model**: the **leg fatigue from cardio is kept**: it needs no plan, only the zone minutes of a session and its type (running, walking, hiking → running weights; cycling; elliptical; stairs). Swimming, rowing, HIIT and the rest add no leg fatigue.
+- **Achievements** (category Cardio): first imported session, 10 / 25 / 100 imported sessions, Zone 2 hours 5 / 25 / 100, VO2 +2 / +5, Hybrid Athlete. The plan-based ones (continuous run, first 5K, phase done, goal reached) are gone; already-unlocked rows stay in the database.
+
+## Storage and migration
+
+Schema v14: table `imported_sessions` replaces `cardio_sessions`. The migration (`database.dart`, tested in `test/data/cardio_lite_migration_test.dart`): (1) **a JSON export of every table is written first** (`Documents/backups/spotter-before-v14-from-v<N>-<time>.json`; a failed backup is logged and does not block the open); (2) finished cardio sessions become imported sessions with their Health UUID (`legacy-<id>` when they never had one, `origin = legacy`), the machine mapped to an activity type; unfinished ones are dropped; (3) `cardio_sessions` is dropped; (4) the plan, weeks, skipped keys, leg-day settings, WorkoutKit ledger and Health links settings are deleted. Lifting tables are not touched. Kept: max-HR override, age/sex override, engine peak/seen, ignored workouts. Export: JSON `cardio_sessions` and `spotter-cardio-*.csv` now carry the imported-session fields (docs/export_schema.md).
+
+## Streak: each calendar day once
+
+**Report of the double-streak bug.** The streak itself was always derived from the set of distinct calendar days (`DayStreakCalculator`), never from a per-workout counter. The double +1 came from **two callers disagreeing about which workouts count**: Home, Profile and the calendar counted lifting *and* cardio sessions, but the number on the after-workout streak screen (`FinishService`) was computed from lifting sessions only, and the cardio result screen had its own list. After cardio on a day, finishing a lift the same day was celebrated as "streak +1" again (the lift-only count had not seen today yet), and the longest streak used for streak achievements ignored cardio days. Health linking also rewrote the `startedAt` of an existing lifting session to the Health workout's start, which could move a record to another calendar day. There is now one source (`StreakService`): lifting sessions with a working set plus imported cardio sessions, each calendar day once. A launch step (`StreakRecompute`) works the current and longest streak out again from the data (stored only as a diagnostic, never read back). The 177-day Liftoff carry-over and the rest-day rules are unchanged.
+
+**XP is per workout record**, and a record whose time overlaps another finished session earns no XP (a duplicate of the same session must not pay twice); a separate session later the same day is its own workout. **Audit**: Settings → Possible duplicate workouts lists same-day workouts with overlapping times and workouts created from Health (source `watch` or a stored link); nothing is deleted automatically.
+
+## Strength workouts and Apple Health
+
+Linking a Health strength workout to a Spotter workout, creating one from a Health workout, the "Watch workouts to log" prompt and History row, the Settings → Import entry for Health strength workouts and the UUID matching are removed. Kept: **Log a past workout** (backfill) and the **Liftoff import**.

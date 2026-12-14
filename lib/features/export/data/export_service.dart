@@ -112,6 +112,8 @@ class ExportService {
     final freezes = await (_db.select(_db.egoFreezes)..orderBy([(t) => OrderingTerm.asc(t.startedAt)])).get();
     final xp = await (_db.select(_db.xpEvents)..orderBy([(t) => OrderingTerm.asc(t.at)])).get();
     final achievements = await _db.select(_db.achievementsUnlocked).get();
+    final cardio = await _cardioRows();
+    final store = await _storeDoc();
 
     return {
       'schema_version': exportSchemaVersion,
@@ -197,10 +199,105 @@ class ExportService {
         for (final x in xp)
           {'id': x.id, 'at': isoLocal(x.at), 'amount': x.amount, 'reason': x.reason, 'session_id': x.sessionId, 'week_start': x.weekStart},
       ],
+      'cardio_sessions': cardio,
       'achievements': [
         for (final a in achievements) {'key': a.key, 'unlocked_at': isoLocal(a.unlockedAt)},
       ],
+      'store': store,
     };
+  }
+
+  /// The store: the credits ledger (the balance is its sum), what is owned and equipped, boosts, shields, real-life rewards and
+  /// their redemptions.
+  Future<Map<String, Object?>> _storeDoc() async {
+    final ledger = await (_db.select(_db.creditLedger)..orderBy([(t) => OrderingTerm.asc(t.id)])).get();
+    final settings = {for (final r in await _db.select(_db.appSettings).get()) r.key: r.value};
+    return {
+      'balance': ledger.fold<int>(0, (a, r) => a + r.amount),
+      'ledger': [
+        for (final r in ledger)
+          {
+            'id': r.id,
+            'at': isoLocal(r.at),
+            'amount': r.amount,
+            'kind': r.kind,
+            'reason': r.reason,
+            'source_event_id': r.sourceEventId,
+            'session_id': r.sessionId,
+            'reverses_id': r.reversesId,
+            'generation': r.generation,
+            'note': r.note,
+            'uncapped': r.uncapped,
+          },
+      ],
+      'owned_items': [
+        for (final o in await _db.select(_db.ownedItems).get()) {'item_id': o.itemId, 'acquired_at': isoLocal(o.acquiredAt), 'ledger_id': o.ledgerId},
+      ],
+      'equipped_theme': settings['store_equipped_theme'],
+      'equipped_cosmetics': settings['store_equipped_cosmetics'] == null ? null : jsonDecode(settings['store_equipped_cosmetics']!),
+      'weekly_target': settings['credits_weekly_target'],
+      'xp_boosts': [
+        for (final b in await _db.select(_db.xpBoosts).get())
+          {
+            'id': b.id,
+            'item_id': b.itemId,
+            'multiplier': b.multiplier,
+            'started_at': isoLocal(b.startedAt),
+            'expires_at': isoLocalOrNull(b.expiresAt),
+            'workouts_left': b.workoutsLeft,
+            'ledger_id': b.ledgerId,
+          },
+      ],
+      'streak_shields': [
+        for (final s in await _db.select(_db.streakShields).get())
+          {'id': s.id, 'bought_at': isoLocal(s.boughtAt), 'used_for_day': s.usedForDay, 'used_at': isoLocalOrNull(s.usedAt), 'ledger_id': s.ledgerId},
+      ],
+      'real_rewards': [
+        for (final r in await _db.select(_db.realRewards).get())
+          {'id': r.id, 'name': r.name, 'emoji': r.emoji, 'price': r.price, 'cooldown_days': r.cooldownDays, 'position': r.position, 'created_at': isoLocal(r.createdAt)},
+      ],
+      'reward_redemptions': [
+        for (final r in await _db.select(_db.rewardRedemptions).get())
+          {'id': r.id, 'reward_id': r.rewardId, 'name': r.name, 'emoji': r.emoji, 'price': r.price, 'at': isoLocal(r.at), 'ledger_id': r.ledgerId},
+      ],
+    };
+  }
+
+  /// Imported cardio sessions, oldest first (the zone seconds as an object).
+  Future<List<Map<String, Object?>>> _cardioRows() async {
+    final rows = await (_db.select(_db.importedSessions)..orderBy([(t) => OrderingTerm.asc(t.startedAt)])).get();
+    Object? decode(String? j) {
+      if (j == null || j.isEmpty) return null;
+      try {
+        return jsonDecode(j);
+      } catch (_) {
+        return null;
+      }
+    }
+
+    return [
+      for (final r in rows)
+        {
+          'id': r.id,
+          'health_workout_id': r.healthWorkoutId,
+          'activity_type': r.activityType,
+          'title': r.title,
+          'started_at': isoLocal(r.startedAt),
+          'ended_at': isoLocal(r.endedAt),
+          'duration_s': r.durationSec,
+          'avg_hr_bpm': r.avgHr,
+          'max_hr_bpm': r.maxHr,
+          'kcal': r.kcal,
+          'distance_m': r.distanceM,
+          'hr_drift_pct': r.hrDriftPct,
+          'hr_recovery_1m_bpm': r.hrRecovery1m,
+          'load': r.load,
+          'rating': r.rating,
+          'xp_earned': r.xpEarned,
+          'origin': r.origin,
+          'zone_seconds': decode(r.zoneSecondsJson),
+        },
+    ];
   }
 
   Future<File> writeJson(Directory dir, DateTime now) async {
@@ -248,6 +345,7 @@ class ExportService {
       await write('sessions', toCsv(sessionCsvColumns, sessions.map(_sessionMap))),
       await write('sets', toCsv(setCsvColumns, setRows)),
       await write('readiness-days', toCsv(readinessCsvColumns, (await _days()).map(_readinessMap))),
+      await write('cardio', toCsv(cardioCsvColumns, [for (final r in await _cardioRows()) {...r, 'zone_seconds': r['zone_seconds'] == null ? null : jsonEncode(r['zone_seconds'])}])),
     ];
   }
 

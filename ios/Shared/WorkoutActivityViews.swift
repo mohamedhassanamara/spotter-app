@@ -7,11 +7,12 @@ import WidgetKit
 // Budget: the lock screen gives an activity about 160 pt of height, so the layout is three tight rows: header (phase, exercise, set
 // | one big timer), one row of warm-up chips, one "Next:" line.
 
-let activityAccent = Color(red: 0.353, green: 0.722, blue: 1.0)      // AppColors.accent  #5AB8FF
-let activityGreen = Color(red: 0.486, green: 0.949, blue: 0.612)     // AppColors.primary #7CF29C
-let activityWarm = Color(red: 1.0, green: 0.757, blue: 0.271)        // AppColors.warning #FFC145
-let activityPanel = Color(red: 0.067, green: 0.086, blue: 0.122)     // AppColors.surface #11161F
-let activitySecondary = Color(red: 0.604, green: 0.651, blue: 0.737) // AppColors.textSecondary
+// Mint Dark (docs/redesign): the same palette as the app.
+let activityAccent = Color(red: 0.494, green: 0.949, blue: 0.604)    // AppColors.primary  #7EF29A (mint: progress, rest)
+let activityGreen = Color(red: 0.494, green: 0.949, blue: 0.604)     // AppColors.primary  #7EF29A
+let activityWarm = Color(red: 1.0, green: 0.757, blue: 0.271)        // AppColors.warning  #FFC145
+let activityPanel = Color(red: 0.090, green: 0.098, blue: 0.118)     // AppColors.surface  #17191E
+let activitySecondary = Color(red: 0.604, green: 0.627, blue: 0.651) // AppColors.textSecondary #9AA0A6
 
 typealias ActivityState = WorkoutActivityAttributes.ContentState
 
@@ -41,7 +42,8 @@ func phaseTitle(_ phase: String) -> String {
     }
 }
 
-/// The one big number: the rest countdown while resting, otherwise the workout's elapsed time. Both are system timers.
+/// The one big number: the rest countdown while resting, otherwise the workout's elapsed time.
+/// All are system timers.
 struct ActivityTimer: View {
     let state: ActivityState
     var size: CGFloat = 44
@@ -140,11 +142,14 @@ struct ActivityLockScreen: View {
                 ActivityTimer(state: state)
             }
             if showChips { WarmupChips(state: state) }
-            Text(state.nextTarget)
-                .font(.system(size: 14, weight: .semibold))
-                .foregroundStyle(state.phase == "rest" || state.phase == "warmup" ? Color.white : activitySecondary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
+            HStack(spacing: 8) {
+                Text(state.nextTarget)
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(state.phase == "rest" || state.phase == "warmup" ? Color.white : activitySecondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
             if state.phase == "rest" { RestBar(state: state, staticFraction: staticFraction) }
         }
         .padding(.horizontal, 16)

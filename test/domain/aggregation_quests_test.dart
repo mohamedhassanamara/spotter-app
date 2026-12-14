@@ -9,6 +9,8 @@ import 'package:spotter/features/gamification/domain/quests.dart';
 import 'package:spotter/features/library/domain/muscle_mapping.dart';
 import 'package:spotter/features/readiness/domain/metrics_aggregator.dart';
 
+import '../support/v2_catalog.dart';
+
 void main() {
   group('daily metrics aggregation', () {
     const agg = DailyMetricsAggregator();
@@ -101,12 +103,11 @@ void main() {
       }
     });
 
-    test('every muscle in the bundled dataset maps somewhere', () {
-      final list = jsonDecode(File('assets/exercises.json').readAsStringSync()) as List<dynamic>;
+    test('every muscle in the bundled library maps somewhere', () {
       final muscles = <String>{
-        for (final e in list.cast<Map<String, dynamic>>())
-          ...[...(e['primaryMuscles'] as List<dynamic>), ...(e['secondaryMuscles'] as List<dynamic>)].cast<String>(),
+        for (final e in v2Catalog().values) ...[...e.primaryMuscles, ...e.secondaryMuscles],
       };
+      expect(muscles, isNotEmpty);
       for (final m in muscles) {
         expect(deriveTargets('x', [m], []).isEmpty, isFalse, reason: m);
       }
@@ -224,8 +225,8 @@ void main() {
     final raw = jsonDecode(File('assets/achievements.json').readAsStringSync()) as Map<String, dynamic>;
     final defs = (raw['achievements'] as List<dynamic>).map((e) => AchievementDef.fromJson(e as Map<String, dynamic>)).toList();
 
-    test('around 50 achievements, unique keys, in the six categories', () {
-      expect(defs.length, inInclusiveRange(48, 60));
+    test('around 60 achievements, unique keys, in the seven categories (cardio included)', () {
+      expect(defs.length, inInclusiveRange(48, 75));
       expect({for (final d in defs) d.key}.length, defs.length);
       expect({for (final d in defs) d.category}, AchievementCategory.values.toSet());
     });

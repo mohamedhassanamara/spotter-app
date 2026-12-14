@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/ui/overlays.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -12,7 +13,7 @@ import 'exercise_demo.dart';
 
 /// In-workout (i): Jeff's demo for program exercises, else the GIF or photos, plus the first cues.
 Future<void> showFormCheckSheet(BuildContext context, String exerciseId) {
-  return showModalBottomSheet<void>(
+  return showAppSheet<void>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
@@ -41,7 +42,7 @@ Future<void> showFormCheckSheet(BuildContext context, String exerciseId) {
                   Padding(
                     padding: const EdgeInsets.only(bottom: 6),
                     child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      const Text('•  ', style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w900)),
+                      Text('•  ', style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w900)),
                       Expanded(child: Text(step, style: const TextStyle(height: 1.35))),
                     ]),
                   ),

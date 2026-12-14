@@ -1,23 +1,27 @@
 import 'package:flutter/material.dart';
+import '../../../core/ui/ui.dart';
 
-import '../../../core/motion.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app_providers.dart';
-import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/common.dart';
 import '../../../router.dart';
 import '../domain/exercise_filter.dart';
 import '../domain/exercise_info.dart';
 import 'exercise_thumb.dart';
-import '../domain/muscle_mapping.dart';
+import '../../../core/domain/muscles.dart';
+import '../../workout/data/routine_repository.dart' show RoutineWithExercises;
+import '../domain/v2/library_meta.dart';
 
 /// Exercise catalogue: search, filter, favorites. In [pickMode] tapping an exercise returns its id.
 class LibraryScreen extends ConsumerStatefulWidget {
-  const LibraryScreen({super.key, this.pickMode = false});
+  const LibraryScreen({super.key, this.pickMode = false, this.embedded = false});
 
   final bool pickMode;
+
+  /// Shown inside Train's "Library" segment: no app bar of its own.
+  final bool embedded;
 
   @override
   ConsumerState<LibraryScreen> createState() => _LibraryScreenState();
@@ -34,27 +38,27 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
   }
 
   Future<void> _pickMuscle() async {
-    final picked = await showModalBottomSheet<String>(
+    final picked = await showAppSheet<String>(
       context: context,
       isScrollControlled: true,
       builder: (ctx) => _OptionSheet(
         title: 'Muscle',
-        options: [for (final m in datasetMuscles) (m, _cap(m))],
-        selected: _filter.muscle,
+        options: [for (final m in Muscle.values) (m.key, m.label)],
+        selected: _filter.muscle?.key,
       ),
     );
     if (picked == null) return;
-    setState(() => _filter = _filter.copyWith(muscle: () => picked.isEmpty ? null : picked));
+    setState(() => _filter = _filter.copyWith(muscle: () => picked.isEmpty ? null : Muscle.fromKey(picked)));
   }
 
-  Future<void> _pickEquipment(Map<String, ExerciseInfo> catalog) async {
-    final values = <String>{for (final e in catalog.values) e.equipment ?? ExerciseFilter.noEquipment}.toList()..sort();
-    final picked = await showModalBottomSheet<String>(
+  Future<void> _pickEquipment(Iterable<ExerciseInfo> listed) async {
+    final values = <String>{for (final e in listed) equipmentLabelOf(e)}.toList()..sort();
+    final picked = await showAppSheet<String>(
       context: context,
       isScrollControlled: true,
       builder: (ctx) => _OptionSheet(
         title: 'Equipment',
-        options: [for (final v in values) (v, v == ExerciseFilter.noEquipment ? 'None listed' : _cap(v))],
+        options: [for (final v in values) (v, v)],
         selected: _filter.equipment,
       ),
     );
@@ -66,17 +70,24 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
   Widget build(BuildContext context) {
     final catalog = ref.watch(catalogProvider);
     return Scaffold(
-      appBar: AppBar(title: Text(widget.pickMode ? 'Add exercise' : 'Library')),
-      floatingActionButton: FloatingActionButton.extended(
-        heroTag: widget.pickMode ? 'pick-custom' : 'library-custom',
-        onPressed: () => context.push(Routes.newExercise),
-        icon: const Icon(Icons.add_rounded),
-        label: const Text('Custom'),
+      appBar: widget.embedded ? null : AppBar(title: Text(widget.pickMode ? 'Add exercise' : 'Library')),
+      // Inside the Train tab: lifted clear of the floating tab bar (the scaffold only knows about the home indicator).
+      floatingActionButton: Padding(
+        padding: EdgeInsets.only(bottom: (MediaQuery.paddingOf(context).bottom - MediaQuery.viewPaddingOf(context).bottom).clamp(0.0, double.infinity)),
+        child: FloatingActionButton.extended(
+          heroTag: widget.pickMode ? 'pick-custom' : 'library-custom',
+          onPressed: () => context.push(Routes.newExercise),
+          icon: const Icon(Icons.add_rounded),
+          label: const Text('Custom'),
+        ),
       ),
       body: AsyncBody<Map<String, ExerciseInfo>>(
         value: catalog,
         builder: (all) {
-          final results = _filter.apply(all.values, aliases: ref.watch(exerciseAliasesProvider).value ?? const {});
+          // The review queue stays out of the library (unless it is one of mine); customs always show.
+          final listed = [for (final e in all.values) if (e.isCustom || (LibraryMeta.of(e.id)?.listed ?? true)) e];
+          final routineIds = {for (final r in ref.watch(routinesProvider).value ?? const <RoutineWithExercises>[]) ...r.exercises.map((x) => x.exerciseId)};
+          final results = _filter.apply(listed, aliases: ref.watch(exerciseAliasesProvider).value ?? const {}, routineIds: routineIds);
           return Column(
             children: [
               Padding(
@@ -85,7 +96,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                   controller: _search,
                   textInputAction: TextInputAction.search,
                   decoration: InputDecoration(
-                    hintText: 'Search ${all.length} exercises',
+                    hintText: 'Search ${listed.length} exercises',
                     prefixIcon: const Icon(Icons.search_rounded),
                     suffixIcon: _search.text.isEmpty
                         ? null
@@ -106,31 +117,35 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                   scrollDirection: Axis.horizontal,
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   children: [
-                    FilterChip(
+                    SChip(
                       label: const Text('Favorites'),
                       avatar: const Icon(Icons.star_rounded, size: 18),
                       selected: _filter.favoritesOnly,
                       onSelected: (v) => setState(() => _filter = _filter.copyWith(favoritesOnly: v)),
                     ),
                     const SizedBox(width: 8),
-                    FilterChip(
-                      label: Text(_filter.muscle == null ? 'Muscle' : _cap(_filter.muscle!)),
+                    SChip(
+                      key: const ValueKey('filter-in-routines'),
+                      label: const Text('In my routines'),
+                      avatar: const Icon(Icons.event_repeat_rounded, size: 18),
+                      selected: _filter.inRoutinesOnly,
+                      onSelected: (v) => setState(() => _filter = _filter.copyWith(inRoutinesOnly: v)),
+                    ),
+                    const SizedBox(width: 8),
+                    SChip(
+                      label: Text(_filter.muscle == null ? 'Muscle' : _filter.muscle!.label),
                       selected: _filter.muscle != null,
                       onSelected: (_) => _pickMuscle(),
                     ),
                     const SizedBox(width: 8),
-                    FilterChip(
-                      label: Text(_filter.equipment == null
-                          ? 'Equipment'
-                          : _filter.equipment == ExerciseFilter.noEquipment
-                              ? 'No equipment'
-                              : _cap(_filter.equipment!)),
+                    SChip(
+                      label: Text(_filter.equipment ?? 'Equipment'),
                       selected: _filter.equipment != null,
-                      onSelected: (_) => _pickEquipment(all),
+                      onSelected: (_) => _pickEquipment(listed),
                     ),
                     if (_filter.isActive) ...[
                       const SizedBox(width: 8),
-                      ActionChip(
+                      SChip(
                         label: const Text('Clear'),
                         avatar: const Icon(Icons.filter_alt_off_rounded, size: 18),
                         onPressed: () {
@@ -148,7 +163,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                   alignment: Alignment.centerLeft,
                   child: Text(
                     '${results.length} ${results.length == 1 ? 'exercise' : 'exercises'}',
-                    style: const TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.w600),
+                    style: TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.w600),
                   ),
                 ),
               ),
@@ -160,7 +175,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                         message: 'Try another search or clear the filters. You can also create a custom exercise.',
                       )
                     : ListView.builder(
-                        padding: const EdgeInsets.only(bottom: 96),
+                        padding: EdgeInsets.only(bottom: 16 + MediaQuery.paddingOf(context).bottom),
                         itemCount: results.length,
                         itemBuilder: (context, i) => FadeSlideIn(
                           index: i,
@@ -214,11 +229,11 @@ class ExerciseListTile extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(e.name, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700), maxLines: 2, overflow: TextOverflow.ellipsis),
-                  if (alsoKnownAs != null) Text('also known as $alsoKnownAs', key: ValueKey('aka-${e.id}'), style: const TextStyle(color: AppColors.primary, fontSize: 12, fontWeight: FontWeight.w700)),
+                  if (alsoKnownAs != null) Text('also known as $alsoKnownAs', key: ValueKey('aka-${e.id}'), style: TextStyle(color: AppColors.primary, fontSize: 12, fontWeight: FontWeight.w700)),
                   const SizedBox(height: 3),
                   Text(
-                    [_cap(e.muscleSummary), if (e.equipment != null) _cap(e.equipment!), if (e.isCustom) 'Custom'].join(' · '),
-                    style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
+                    [_cap(e.muscleSummary), equipmentLabelOf(e), if (e.isCustom) 'Custom'].join(' · '),
+                    style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -231,8 +246,11 @@ class ExerciseListTile extends StatelessWidget {
                 iconSize: 26,
                 tooltip: e.isFavorite ? 'Remove favorite' : 'Add favorite',
                 onPressed: onFavorite,
-                icon: Icon(e.isFavorite ? Icons.star_rounded : Icons.star_border_rounded,
-                    color: e.isFavorite ? AppColors.warning : AppColors.textSecondary),
+                icon: Bump(
+                  trigger: e.isFavorite,
+                  scale: 1.35,
+                  child: Icon(e.isFavorite ? Icons.star_rounded : Icons.star_border_rounded, color: e.isFavorite ? AppColors.warning : AppColors.textSecondary),
+                ),
               ),
           ],
         ),
@@ -270,7 +288,7 @@ class _OptionSheet extends StatelessWidget {
                     ListTile(
                       minTileHeight: 52,
                       title: Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
-                      trailing: value == selected ? const Icon(Icons.check_rounded, color: AppColors.primary) : null,
+                      trailing: value == selected ? Icon(Icons.check_rounded, color: AppColors.primary) : null,
                       onTap: () => Navigator.of(context).pop(value),
                     ),
                 ],

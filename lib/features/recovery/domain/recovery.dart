@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import '../../../core/domain/history.dart';
 import '../../../core/domain/muscles.dart';
 import '../../../core/domain/training.dart';
+import '../../cardio/domain/modality.dart';
 import 'recovery_config.dart';
 
 enum RecoveryBand {
@@ -74,9 +75,33 @@ class RecoveryState {
   static String names(Iterable<Muscle> ms) => ms.map((m) => m.label.toLowerCase()).join(', ');
 }
 
+/// A finished cardio session as the recovery model sees it.
+class CardioFatigueInput {
+  const CardioFatigueInput({required this.at, required this.modality, required this.zoneMinutes, this.sprints = 0, this.name = 'Cardio'});
+  final DateTime at;
+  final CardioModality modality;
+
+  /// Minutes in each heart-rate zone (1–5).
+  final Map<int, double> zoneMinutes;
+
+  /// All-out sprints done.
+  final int sprints;
+  final String name;
+
+  /// Fatigue per muscle: zone minutes × zone factor × the machine's muscle weights, plus sprints.
+  Map<Muscle, double> get perMuscle {
+    var units = 0.0;
+    for (final e in zoneMinutes.entries) {
+      units += e.value * (RecoveryConfig.cardioZoneFactor[e.key] ?? 0);
+    }
+    final weights = RecoveryConfig.cardioMuscleWeights[modality] ?? const {};
+    return {for (final w in weights.entries) w.key: units * w.value + sprints * RecoveryConfig.sprintFatigue * w.value};
+  }
+}
+
 /// Recovery of all 20 muscles at [now] from finished sessions in [history]. [readinessBand] is today's
 /// band ('green' | 'yellow' | 'red'; null → normal) and scales the recovery speed.
-RecoveryState computeRecovery(TrainingHistory history, {required DateTime now, String? readinessBand}) {
+RecoveryState computeRecovery(TrainingHistory history, {required DateTime now, String? readinessBand, List<CardioFatigueInput> cardio = const []}) {
   final speed = RecoveryConfig.readinessSpeed[readinessBand?.toLowerCase()] ?? 1.0;
   final fatigue = {for (final m in Muscle.values) m: 0.0};
   final last = <Muscle, (DateTime, String)>{};
@@ -104,6 +129,21 @@ RecoveryState computeRecovery(TrainingHistory history, {required DateTime now, S
       if (cur == null || at0.isAfter(cur.$1)) last[p.key] = (at0, s.name);
     }
   }
+  // Cardio adds fatigue to the leg muscles, decaying like sets do.
+  for (final c in cardio) {
+    if (c.at.isBefore(from) || c.at.isAfter(now)) continue;
+    final hours = now.difference(c.at).inMinutes / 60;
+    final perSession = <Muscle, double>{};
+    for (final e in c.perMuscle.entries) {
+      fatigue[e.key] = fatigue[e.key]! + decay(e.value, hours, e.key, speed: speed);
+      perSession[e.key] = e.value;
+    }
+    for (final p in perSession.entries) {
+      if (p.value < RecoveryConfig.hitThreshold) continue;
+      final cur = last[p.key];
+      if (cur == null || c.at.isAfter(cur.$1)) last[p.key] = (c.at, c.name);
+    }
+  }
   return RecoveryState({
     for (final m in Muscle.values)
       m: MuscleRecovery(
@@ -120,5 +160,25 @@ RecoveryState computeRecovery(TrainingHistory history, {required DateTime now, S
 /// Primary muscles of a planned workout that are Fatigued now (for the start heads-up).
 List<Muscle> fatiguedPrimaries(RecoveryState state, Iterable<MuscleTargets> exercises) {
   final primary = <Muscle>{for (final t in exercises) ...t.primary};
+  return [for (final m in Muscle.values) if (primary.contains(m) && state.of(m).band == RecoveryBand.fatigued) m];
+}
+
+/// Share of its weight a synergist's fatigue counts for next to the prime mover's (which counts fully).
+const double synergistFatigueWeight = 0.5;
+
+/// The "Fatigued" muscles that matter for one exercise: its prime mover counts directly, its other primary muscles (synergists) at half
+/// weight. The exercise is Fatigued when the weighted recovery of its primary muscles is under the Recovering band; the muscles named are
+/// those that are themselves Fatigued. Empty when the exercise is not Fatigued.
+List<Muscle> fatiguedMuscles(RecoveryState state, MuscleTargets targets) {
+  final primary = targets.primary;
+  if (primary.isEmpty) return const [];
+  final top = targets.ranked.first.key;
+  var sum = 0.0, wsum = 0.0;
+  for (final m in primary) {
+    final w = m == top ? 1.0 : synergistFatigueWeight;
+    sum += w * state.of(m).pct;
+    wsum += w;
+  }
+  if (wsum == 0 || sum / wsum >= RecoveryConfig.recoveringAt) return const [];
   return [for (final m in Muscle.values) if (primary.contains(m) && state.of(m).band == RecoveryBand.fatigued) m];
 }

@@ -39,7 +39,7 @@ class BadgeGalleryScreen extends StatelessWidget {
                   const SizedBox(height: 6),
                   Text(t.label, style: TextStyle(color: tierColors[t.index], fontWeight: FontWeight.w800)),
                 ]),
-              const Column(children: [
+              Column(children: [
                 RankBadge(score: null, width: 92),
                 SizedBox(height: 6),
                 Text('Unranked', style: TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.w800)),
@@ -47,14 +47,14 @@ class BadgeGalleryScreen extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 24),
-          const Text('Divisions', style: TextStyle(color: AppColors.textSecondary)),
+          Text('Divisions', style: TextStyle(color: AppColors.textSecondary)),
           const SizedBox(height: 8),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [for (var d = 1; d <= 3; d++) RankBadge(score: RankScore.of(Tier.gold, division: d), width: 64)],
           ),
           const SizedBox(height: 24),
-          const Text('Sizes', style: TextStyle(color: AppColors.textSecondary)),
+          Text('Sizes', style: TextStyle(color: AppColors.textSecondary)),
           Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,

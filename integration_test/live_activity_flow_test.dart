@@ -16,7 +16,7 @@ void main() {
     final native = ChannelLiveActivityService();
     Future<int> active() async => (await tester.runAsync(native.activeCount))!;
 
-    await h.goTab(Icons.fitness_center_outlined);
+    await h.goTrain();
     await h.waitFor(find.text('Start empty workout'));
     await h.scrollToTop();
     await h.tap(find.text('Start').at(0));
@@ -50,9 +50,8 @@ void main() {
     expect(await active(), 1);
     await h.scrollToTop();
     await h.tap(find.text('Finish'));
-    if (find.text('Finish workout?').evaluate().isNotEmpty) {
-      await h.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Finish')));
-    }
+   await h.confirmFinish();
+    await h.confirmFinish();
     await h.waitForSummary(reason: 'summary');
     await h.settle(10);
     expect(await active(), 0);

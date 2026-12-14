@@ -527,7 +527,7 @@ class EmblemPainter extends CustomPainter {
         ..color = AppColors.unranked,
     );
     final tp = TextPainter(
-      text: const TextSpan(text: '?', style: TextStyle(fontSize: 38, fontWeight: FontWeight.w900, color: AppColors.textSecondary)),
+      text: TextSpan(text: '?', style: TextStyle(fontSize: 38, fontWeight: FontWeight.w900, color: AppColors.textSecondary)),
       textDirection: TextDirection.ltr,
     )..layout();
     tp.paint(canvas, Offset(60 - tp.width / 2, 58 - tp.height / 2));

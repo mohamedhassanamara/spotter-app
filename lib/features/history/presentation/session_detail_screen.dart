@@ -90,7 +90,7 @@ class SessionDetailScreen extends ConsumerWidget {
               const SizedBox(height: 4),
               Text(
                 DateFormat('EEEE d MMMM y · HH:mm').format(s.startedAt),
-                style: const TextStyle(color: AppColors.textSecondary),
+                style: TextStyle(color: AppColors.textSecondary),
               ),
               const SizedBox(height: 16),
               AppCard(
@@ -119,7 +119,7 @@ class SessionDetailScreen extends ConsumerWidget {
                   key: const ValueKey('suspect-sets-card'),
                   borderColor: AppColors.warning,
                   child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    const Icon(Icons.fact_check_outlined, color: AppColors.warning),
+                    Icon(Icons.fact_check_outlined, color: AppColors.warning),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
@@ -138,7 +138,7 @@ class SessionDetailScreen extends ConsumerWidget {
               ],
               const SectionHeader('Exercises'),
               if (s.exercises.isEmpty)
-                const Text('No sets were logged.', style: TextStyle(color: AppColors.textSecondary)),
+                Text('No sets were logged.', style: TextStyle(color: AppColors.textSecondary)),
               for (final e in s.exercises) ...[
                 _ExerciseBlock(exercise: e, suspects: suspects),
                 const SizedBox(height: 12),
@@ -171,14 +171,14 @@ class _ExerciseBlock extends ConsumerWidget {
             child: Row(children: [
               if (info != null) ...[ExerciseThumb(exercise: info, size: 40, radius: 10), const SizedBox(width: 12)],
               Expanded(child: Text(e.name, style: Theme.of(context).textTheme.titleMedium)),
-              const Icon(Icons.show_chart_rounded, color: AppColors.textSecondary),
+              Icon(Icons.show_chart_rounded, color: AppColors.textSecondary),
             ]),
           ),
         ),
         Text(
           '${suggestionKindLabel(e.suggestionKind)} · ${e.range} reps'
           '${e.suggestedWeight != null ? ' · suggested ${formatKg(e.suggestedWeight!)} kg' : ''}',
-          style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
+          style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
         ),
         const SizedBox(height: 10),
         for (final hs in e.sets)
@@ -186,7 +186,7 @@ class _ExerciseBlock extends ConsumerWidget {
         if (e.notes.trim().isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(top: 8),
-            child: Text(e.notes, style: const TextStyle(fontStyle: FontStyle.italic, color: AppColors.textSecondary)),
+            child: Text(e.notes, style: TextStyle(fontStyle: FontStyle.italic, color: AppColors.textSecondary)),
           ),
       ]),
     );
@@ -242,7 +242,7 @@ class _SetRow extends ConsumerWidget {
               style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
             ),
             if (suspect)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.only(top: 2),
                 child: Text('= the suggestion · tap to correct', style: TextStyle(color: AppColors.warning, fontSize: 13, fontWeight: FontWeight.w600)),
               ),
@@ -250,11 +250,11 @@ class _SetRow extends ConsumerWidget {
               Padding(
                 padding: const EdgeInsets.only(top: 2),
                 child: Row(children: [
-                  const Icon(Icons.trending_up_rounded, size: 16, color: AppColors.green),
+                  Icon(Icons.trending_up_rounded, size: 16, color: AppColors.green),
                   const SizedBox(width: 4),
                   Flexible(
                     child: Text('Good override: heavier than suggested, inside the range',
-                        key: ValueKey('good-override-${set.id}'), style: const TextStyle(color: AppColors.green, fontSize: 13, fontWeight: FontWeight.w600)),
+                        key: ValueKey('good-override-${set.id}'), style: TextStyle(color: AppColors.green, fontSize: 13, fontWeight: FontWeight.w600)),
                   ),
                 ]),
               )
@@ -262,7 +262,7 @@ class _SetRow extends ConsumerWidget {
               Padding(
                 padding: const EdgeInsets.only(top: 2),
                 child: Row(children: [
-                  const Icon(Icons.warning_amber_rounded, size: 16, color: AppColors.warning),
+                  Icon(Icons.warning_amber_rounded, size: 16, color: AppColors.warning),
                   const SizedBox(width: 4),
                   Flexible(
                     child: Text(
@@ -278,7 +278,7 @@ class _SetRow extends ConsumerWidget {
         if (!s.isWarmup)
           Text(
             'e1RM ${s.e1rm().toStringAsFixed(1)}',
-            style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
+            style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
           ),
       ]),
     ));

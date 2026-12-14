@@ -1,0 +1,481 @@
+import 'dart:math' as math;
+import 'dart:ui' as ui;
+
+import 'package:flutter/material.dart';
+
+import '../haptics.dart';
+import '../motion.dart';
+import '../theme/app_theme.dart';
+
+/// One point of a [TrendChart]: [x] in the chart's own unit (days since its start), [y] the value.
+class TrendPoint {
+  const TrendPoint(this.x, this.y);
+  final double x, y;
+}
+
+/// A horizontal band behind the line (a rank tier): its range, its color and the label at its lower edge.
+class TrendBand {
+  const TrendBand({required this.from, required this.to, required this.color, required this.label});
+  final double from, to;
+  final Color color;
+  final String label;
+}
+
+/// A label on an axis.
+class TrendTick {
+  const TrendTick(this.at, this.label);
+  final double at;
+  final String label;
+}
+
+/// The app's line chart, drawn by hand so that it can feel alive:
+///  * a smooth line that never overshoots its points, with a soft glow and an area that fades toward the axis;
+///  * with [bands], the line takes the color of the band it is crossing (gold while in Gold) and each band is a quiet tint with
+///    its name at its lower edge; without bands, hairline grid lines at the [yTicks];
+///  * it **draws itself** from left to right when it appears and again when its data changes ([Motion.emphasized]);
+///  * it answers the finger: a tap selects the nearest point, and a horizontal drag **scrubs** along the line with a haptic tick
+///    on each point; a guide line drops from the selected point and [tooltipBuilder]'s card follows it, always inside the chart;
+///  * the latest point is the one that stands out.
+/// A tap anywhere outside the plot (or outside the chart) clears the selection. Under Reduce Motion nothing animates.
+class TrendChart extends StatefulWidget {
+  const TrendChart({
+    super.key,
+    required this.points,
+    required this.minY,
+    required this.maxY,
+    required this.spanX,
+    this.bands = const [],
+    this.yTicks = const [],
+    this.xTicks = const [],
+    this._color,
+    this._accent,
+    this.labelColumn = 56,
+    this.axisHeight = 26,
+    this.inset = 24,
+    this.plotKey,
+    this.tooltipBuilder,
+    this.tooltipSize = const Size(150, 72),
+    this.tooltipKey,
+  });
+
+  final List<TrendPoint> points;
+  final double minY, maxY;
+
+  /// The x range is 0 … [spanX] (the plot adds [inset] pixels of air on both sides).
+  final double spanX;
+  final List<TrendBand> bands;
+  final List<TrendTick> yTicks, xTicks;
+
+  /// The line's color when there are no bands.
+  final Color? _color;
+  Color get color => _color ?? AppColors.primary;
+
+  /// The ring of the selected point and the guide line.
+  final Color? _accent;
+  Color get accent => _accent ?? AppColors.primary;
+  final double labelColumn, axisHeight, inset;
+
+  /// Key of the tappable plot (tests).
+  final Key? plotKey;
+  final Widget Function(BuildContext context, int index)? tooltipBuilder;
+  final Size tooltipSize;
+  final Key? tooltipKey;
+
+  @override
+  State<TrendChart> createState() => _TrendChartState();
+}
+
+class _TrendChartState extends State<TrendChart> with SingleTickerProviderStateMixin {
+  late final AnimationController _draw = AnimationController(vsync: this, duration: const Duration(milliseconds: 750));
+  int? _selected;
+  bool _started = false;
+
+  String _signature(TrendChart w) => '${w.points.length}|${w.spanX}|${w.minY}|${w.maxY}|${w.points.isEmpty ? '' : '${w.points.first.x},${w.points.first.y},${w.points.last.x},${w.points.last.y}'}';
+
+  @override
+  void initState() {
+    super.initState();
+    _draw.value = 0; // created now, never in dispose()
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_started) {
+      _started = true;
+      _play();
+    }
+  }
+
+  @override
+  void didUpdateWidget(TrendChart old) {
+    super.didUpdateWidget(old);
+    if (_signature(old) != _signature(widget)) {
+      _selected = null;
+      _play();
+    }
+  }
+
+  void _play() {
+    if (reduceMotion(context)) {
+      _draw.value = 1;
+    } else {
+      _draw.forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _draw.dispose();
+    super.dispose();
+  }
+
+  void _select(int? i) {
+    if (i == _selected) return;
+    if (i != null) Haptics.select();
+    setState(() => _selected = i);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final w0 = widget;
+    final selected = _selected != null && _selected! < w0.points.length ? _selected : null;
+    return LayoutBuilder(builder: (context, box) {
+      final w = box.maxWidth, h = box.maxHeight;
+      final geo = _Geometry(size: Size(w, h), labelColumn: w0.labelColumn, axisHeight: w0.axisHeight, inset: w0.inset, spanX: w0.spanX, minY: w0.minY, maxY: w0.maxY);
+      final pixels = [for (final p in w0.points) geo.pixel(p)];
+
+      int nearest(double dx) {
+        var best = 0;
+        var bestD = double.infinity;
+        for (var i = 0; i < pixels.length; i++) {
+          final d = (pixels[i].dx - dx).abs();
+          if (d < bestD) {
+            bestD = d;
+            best = i;
+          }
+        }
+        return best;
+      }
+
+      /// Taps on the plot snap to the nearest point; anywhere else on the chart (labels, margins) dismisses.
+      void onTap(Offset p) {
+        final inPlot = p.dx >= geo.plotLeft - w0.inset && p.dx <= geo.plotRight && p.dy >= geo.plotTop && p.dy <= geo.plotBottom + 8;
+        _select(inPlot && pixels.isNotEmpty ? nearest(p.dx) : null);
+      }
+
+      Widget? tooltip;
+      if (selected != null && w0.tooltipBuilder != null) {
+        final at = pixels[selected];
+        final size = w0.tooltipSize;
+        final left = (at.dx - size.width / 2).clamp(0.0, math.max(0.0, w - size.width)).toDouble();
+        final above = at.dy - size.height - 14;
+        final top = above >= 0 ? above : math.min(at.dy + 14, h - size.height);
+        tooltip = AnimatedPositioned(
+          // The card glides to the next point while scrubbing.
+          duration: motion(context, const Duration(milliseconds: 120)),
+          curve: Motion.enter,
+          left: left,
+          top: top,
+          width: size.width,
+          height: size.height,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () {}, // a tap on the tooltip keeps it
+            child: Container(
+              key: w0.tooltipKey,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              decoration: BoxDecoration(
+                color: AppColors.surfaceTop,
+                borderRadius: BorderRadius.circular(Radii.chip),
+                border: Border.all(color: AppColors.outlineBright),
+                boxShadow: context.tokens.tabBarShadow,
+              ),
+              child: w0.tooltipBuilder!(context, selected),
+            ),
+          ),
+        );
+      }
+
+      final labelStyle = AppType.caption.copyWith(fontSize: 11, color: AppColors.textSecondary, fontFeatures: AppType.tabular);
+      return TapRegion(
+        onTapOutside: (_) => _select(null),
+        child: Stack(clipBehavior: Clip.none, children: [
+          Positioned.fill(
+            child: GestureDetector(
+              key: w0.plotKey,
+              behavior: HitTestBehavior.opaque,
+              onTapUp: (d) => onTap(d.localPosition),
+              // Scrubbing: only horizontal drags are claimed, the page still scrolls vertically.
+              onHorizontalDragStart: (d) => onTap(d.localPosition),
+              onHorizontalDragUpdate: (d) {
+                if (pixels.isNotEmpty) _select(nearest(d.localPosition.dx));
+              },
+              child: Stack(clipBehavior: Clip.none, children: [
+                Positioned.fill(
+                  child: RepaintBoundary(
+                    child: CustomPaint(
+                      painter: _TrendPainter(geo: geo, pixels: pixels, bands: w0.bands, yTicks: w0.yTicks, color: w0.color, accent: w0.accent, selected: selected, draw: _draw),
+                    ),
+                  ),
+                ),
+                // Band names at the lower edge of their band, right-aligned in the label column, in the band's color.
+                for (final b in w0.bands)
+                  if (b.from >= w0.minY - 0.001 && b.from < w0.maxY)
+                    Positioned(
+                      left: 0,
+                      width: w0.labelColumn - 8,
+                      top: (geo.y(b.from) - 8).clamp(0.0, math.max(0.0, geo.plotBottom - 16)),
+                      height: 16,
+                      child: Align(
+                        alignment: Alignment.centerRight,
+                        child: Text(b.label, maxLines: 1, softWrap: false, style: labelStyle.copyWith(color: b.color, fontWeight: FontWeight.w700)),
+                      ),
+                    ),
+                if (w0.bands.isEmpty)
+                  for (final t in w0.yTicks)
+                    Positioned(
+                      left: 0,
+                      width: w0.labelColumn - 8,
+                      top: (geo.y(t.at) - 8).clamp(0.0, math.max(0.0, geo.plotBottom - 16)),
+                      height: 16,
+                      child: Align(alignment: Alignment.centerRight, child: Text(t.label, maxLines: 1, softWrap: false, style: labelStyle)),
+                    ),
+                for (final t in w0.xTicks)
+                  Positioned(
+                    // Centered on its date, but never past the chart's edges.
+                    left: (geo.x(t.at) - 32).clamp(geo.plotLeft - 8, math.max(geo.plotLeft - 8, w - 64)),
+                    width: 64,
+                    top: geo.plotBottom + 7,
+                    child: Center(child: Text(t.label, maxLines: 1, softWrap: false, style: labelStyle)),
+                  ),
+              ]),
+            ),
+          ),
+          ?tooltip,
+        ]),
+      );
+    });
+  }
+}
+
+/// Where things are: the plot is the area right of the label column and above the x axis, with [inset] pixels of air on both
+/// sides so the first and last points (and their rings) are never cut.
+class _Geometry {
+  const _Geometry({required this.size, required this.labelColumn, required this.axisHeight, required this.inset, required this.spanX, required this.minY, required this.maxY});
+  final Size size;
+  final double labelColumn, axisHeight, inset, spanX, minY, maxY;
+
+  double get plotLeft => labelColumn;
+  double get plotRight => size.width;
+  double get plotTop => 0;
+  double get plotBottom => size.height - axisHeight;
+  double get _usable => math.max(1.0, plotRight - plotLeft - 2 * inset);
+
+  double x(double v) => plotLeft + inset + (spanX <= 0 ? 0.5 : v / spanX) * _usable;
+  double y(double v) => plotTop + (1 - (v - minY) / (maxY - minY)) * (plotBottom - plotTop);
+  Offset pixel(TrendPoint p) => Offset(x(p.x), y(p.y));
+}
+
+class _TrendPainter extends CustomPainter {
+  _TrendPainter({required this.geo, required this.pixels, required this.bands, required this.yTicks, required this.color, required this.accent, required this.selected, required this.draw}) : super(repaint: draw);
+  final _Geometry geo;
+  final List<Offset> pixels;
+  final List<TrendBand> bands;
+  final List<TrendTick> yTicks;
+  final Color color, accent;
+  final int? selected;
+  final Animation<double> draw;
+
+  /// A smooth curve through the points that never rises above or dips below them between two points (monotone cubic).
+  Path _curve() {
+    final p = pixels;
+    final path = Path()..moveTo(p.first.dx, p.first.dy);
+    if (p.length == 2) return path..lineTo(p[1].dx, p[1].dy);
+    final n = p.length;
+    final d = [for (var i = 0; i < n - 1; i++) (p[i + 1].dx - p[i].dx).abs() < 1e-6 ? 0.0 : (p[i + 1].dy - p[i].dy) / (p[i + 1].dx - p[i].dx)];
+    final m = List<double>.filled(n, 0);
+    m[0] = d[0];
+    m[n - 1] = d[n - 2];
+    for (var i = 1; i < n - 1; i++) {
+      m[i] = d[i - 1] * d[i] <= 0 ? 0 : (d[i - 1] + d[i]) / 2;
+    }
+    for (var i = 0; i < n - 1; i++) {
+      if (d[i] == 0) {
+        m[i] = 0;
+        m[i + 1] = 0;
+        continue;
+      }
+      final a = m[i] / d[i], b = m[i + 1] / d[i];
+      final s = a * a + b * b;
+      if (s > 9) {
+        final t = 3 / math.sqrt(s);
+        m[i] = t * a * d[i];
+        m[i + 1] = t * b * d[i];
+      }
+    }
+    for (var i = 0; i < n - 1; i++) {
+      final dx = (p[i + 1].dx - p[i].dx) / 3;
+      path.cubicTo(p[i].dx + dx, p[i].dy + m[i] * dx, p[i + 1].dx - dx, p[i + 1].dy - m[i + 1] * dx, p[i + 1].dx, p[i + 1].dy);
+    }
+    return path;
+  }
+
+  /// The line's paint: one color, or (with bands) the color of the band the line is in, blending over a short distance at each
+  /// boundary.
+  Shader _lineShader() {
+    final top = geo.plotTop, bottom = geo.plotBottom;
+    if (bands.isEmpty) {
+      return ui.Gradient.linear(Offset(geo.plotLeft, 0), Offset(geo.plotRight, 0), [Color.lerp(color, AppColors.background, 0.35)!, color]);
+    }
+    final sorted = [...bands]..sort((a, b) => b.from.compareTo(a.from)); // top of the chart first
+    final colors = <Color>[], stops = <double>[];
+    const blend = 0.03;
+    for (final b in sorted) {
+      final from = ((geo.y(b.to) - top) / (bottom - top)).clamp(0.0, 1.0), to = ((geo.y(b.from) - top) / (bottom - top)).clamp(0.0, 1.0);
+      if (to <= from) continue;
+      colors
+        ..add(b.color)
+        ..add(b.color);
+      stops
+        ..add(math.min(to, from + blend))
+        ..add(math.max(from, to - blend));
+    }
+    if (colors.isEmpty) return ui.Gradient.linear(Offset(0, top), Offset(0, bottom), [color, color]);
+    return ui.Gradient.linear(Offset(0, top), Offset(0, bottom), colors, stops);
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final left = geo.plotLeft, right = geo.plotRight, top = geo.plotTop, bottom = geo.plotBottom;
+    final plot = Rect.fromLTRB(left, top, right, bottom);
+    final t = Motion.standard.transform(draw.value);
+
+    // The plot's floor: a rounded, slightly darker well.
+    final well = RRect.fromRectAndRadius(plot, const Radius.circular(14));
+    canvas.save();
+    canvas.clipRRect(well);
+    canvas.drawRect(plot, Paint()..color = AppColors.background.withValues(alpha: 0.35));
+    for (final b in bands) {
+      final y1 = geo.y(b.to).clamp(top, bottom), y2 = geo.y(b.from).clamp(top, bottom);
+      if (y2 <= y1) continue;
+      final r = Rect.fromLTRB(left, y1, right, y2);
+      // A tint that is strongest at the band's floor: the bands read as steps of a ladder.
+      canvas.drawRect(r, Paint()..shader = ui.Gradient.linear(r.topCenter, r.bottomCenter, [b.color.withValues(alpha: 0.03), b.color.withValues(alpha: 0.13)]));
+      canvas.drawLine(Offset(left, y2), Offset(right, y2), Paint()..color = b.color.withValues(alpha: 0.32)..strokeWidth = 1);
+    }
+    if (bands.isEmpty) {
+      final grid = Paint()
+        ..color = AppColors.outline
+        ..strokeWidth = 1;
+      for (final tick in yTicks) {
+        final y = geo.y(tick.at);
+        if (y > top + 1 && y < bottom - 1) canvas.drawLine(Offset(left, y), Offset(right, y), grid);
+      }
+    }
+    canvas.restore();
+    if (pixels.isEmpty) return;
+
+    final shader = _lineShader();
+    if (pixels.length == 1) {
+      canvas.drawCircle(pixels.first, 5 * t, Paint()..shader = shader);
+      return;
+    }
+
+    final full = _curve();
+    final metric = full.computeMetrics().first;
+    final drawn = t >= 1 ? full : metric.extractPath(0, metric.length * t);
+    final head = t >= 1 ? pixels.last : (metric.getTangentForOffset(metric.length * t)?.position ?? pixels.last);
+
+    // The area under the line, revealed with it.
+    canvas.save();
+    canvas.clipRRect(well);
+    canvas.clipRect(Rect.fromLTRB(left, top, head.dx, bottom));
+    final area = Path.from(full)
+      ..lineTo(pixels.last.dx, bottom)
+      ..lineTo(pixels.first.dx, bottom)
+      ..close();
+    final lead = bands.isEmpty ? color : AppColors.textPrimary;
+    canvas.drawPath(area, Paint()..shader = ui.Gradient.linear(Offset(0, top), Offset(0, bottom), [lead.withValues(alpha: 0.22), lead.withValues(alpha: 0)]));
+    canvas.restore();
+
+    // Glow, then the line.
+    canvas.drawPath(
+      drawn,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 7
+        ..strokeCap = StrokeCap.round
+        ..shader = shader
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 7)
+        ..color = AppColors.textPrimary.withValues(alpha: 0.45),
+    );
+    canvas.drawPath(
+      drawn,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.8
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round
+        ..shader = shader,
+    );
+
+    // Points: small hollow marks when there are few enough to count; each appears as the line reaches it.
+    if (pixels.length <= 16) {
+      final ring = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.8
+        ..shader = shader;
+      final hole = Paint()..color = AppColors.surface;
+      for (var i = 0; i < pixels.length - 1; i++) {
+        if (pixels[i].dx > head.dx + 0.5 || i == selected) continue;
+        canvas.drawCircle(pixels[i], 3, hole);
+        canvas.drawCircle(pixels[i], 3, ring);
+      }
+    }
+
+    // The latest point: a solid dot in a soft halo, once the line has arrived.
+    final arrived = ((t - 0.85) / 0.15).clamp(0.0, 1.0);
+    if (arrived > 0 && selected != pixels.length - 1) {
+      final last = pixels.last;
+      canvas.drawCircle(last, 10 * arrived, Paint()..shader = ui.Gradient.radial(last, 10, [AppColors.textPrimary.withValues(alpha: 0.28), AppColors.textPrimary.withValues(alpha: 0)]));
+      canvas.drawCircle(last, 5 * arrived, Paint()..shader = shader);
+      canvas.drawCircle(last, 2 * arrived, Paint()..color = AppColors.textPrimary);
+    }
+
+    // The selected point: a guide line down to the axis and a ringed dot.
+    final sel = selected;
+    if (sel != null && sel < pixels.length) {
+      final p = pixels[sel];
+      canvas.drawLine(
+        Offset(p.dx, top + 4),
+        Offset(p.dx, bottom),
+        Paint()
+          ..strokeWidth = 1.2
+          ..shader = ui.Gradient.linear(Offset(0, top), Offset(0, bottom), [accent.withValues(alpha: 0), accent.withValues(alpha: 0.7), accent.withValues(alpha: 0.15)], const [0, 0.35, 1]),
+      );
+      canvas.drawCircle(p, 11, Paint()..color = accent.withValues(alpha: 0.2));
+      canvas.drawCircle(p, 6.5, Paint()..color = AppColors.textPrimary);
+      canvas.drawCircle(
+        p,
+        6.5,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 3
+          ..color = accent,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _TrendPainter old) =>
+      old.selected != selected || old.pixels.length != pixels.length || old.geo.size != geo.size || old.color != color || old.bands.length != bands.length || !_same(old.pixels, pixels);
+
+  static bool _same(List<Offset> a, List<Offset> b) {
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) return false;
+    }
+    return true;
+  }
+}

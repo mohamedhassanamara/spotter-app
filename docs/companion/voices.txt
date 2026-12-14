@@ -1,0 +1,12 @@
+best=com.apple.voice.super-compact.en-US.Samantha
+headphones=false
+com.apple.voice.super-compact.en-GB.Daniel	Daniel	en-GB	q0
+com.apple.speech.synthesis.voice.Fred	Fred	en-US	q0
+com.apple.speech.synthesis.voice.Junior	Junior	en-US	q0
+com.apple.voice.super-compact.en-AU.Karen	Karen	en-AU	q0
+com.apple.speech.synthesis.voice.Kathy	Kathy	en-US	q0
+com.apple.voice.super-compact.en-IE.Moira	Moira	en-IE	q0
+com.apple.speech.synthesis.voice.Ralph	Ralph	en-US	q0
+com.apple.voice.super-compact.en-IN.Rishi	Rishi	en-IN	q0
+com.apple.voice.super-compact.en-US.Samantha	Samantha	en-US	q0
+com.apple.voice.super-compact.en-ZA.Tessa	Tessa	en-ZA	q0

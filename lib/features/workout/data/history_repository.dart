@@ -3,11 +3,13 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 
 import '../../../core/db/database.dart';
+import '../../store/data/credits_repository.dart';
 import '../../../core/domain/equipment.dart';
 import '../../../core/domain/history.dart';
 import '../../../core/domain/muscles.dart';
 import '../../../core/domain/training.dart';
 import '../../library/domain/exercise_info.dart';
+import '../domain/set_kinds.dart';
 
 LoggedSet loggedSetFromRow(WorkoutSet s, {int? repMin, int? repMax, int? rir}) => LoggedSet(
       weight: s.weight,
@@ -24,6 +26,7 @@ LoggedSet loggedSetFromRow(WorkoutSet s, {int? repMin, int? repMax, int? rir}) =
       targetMin: s.targetRepMin ?? repMin,
       targetMax: s.targetRepMax ?? repMax,
       targetRir: s.targetRir ?? rir,
+      slotRir: s.targetRir,
     );
 
 /// Loads finished sessions into the pure [TrainingHistory] model.
@@ -86,7 +89,8 @@ class HistoryRepository {
           readinessScore: s.readinessScore,
           readinessBand: s.readinessBand,
           xpEarned: s.xpEarned,
-          imported: s.source != 'app',
+          imported: !const {'app', 'watch', 'logged'}.contains(s.source),
+          source: s.source,
           exercises: [
             for (final e in exBySession[s.id] ?? const <SessionExercise>[])
               HistExercise(
@@ -102,19 +106,30 @@ class HistoryRepository {
                 suggestedWeight: e.suggestedWeight,
                 suggestedReps: e.suggestedReps,
                 notes: e.notes,
-                sets: [
-                  for (final w in setsByEx[e.id] ?? const <WorkoutSet>[])
-                    HistSet(
-                      id: w.id,
-                      set: loggedSetFromRow(w, repMin: e.repMin, repMax: e.repMax, rir: e.targetRir),
-                      completedAt: w.completedAt,
-                      overrideReason: w.overrideReason,
-                      targetRange: w.targetRepMin == null || w.targetRepMax == null ? null : RepRange(w.targetRepMin!, w.targetRepMax!),
-                    ),
-                ],
+                sets: _histSets(e, setsByEx[e.id] ?? const <WorkoutSet>[]),
               ),
           ],
         ),
+    ];
+  }
+
+  /// The sets of [e] in order. A follow-up (drop, myo, hold) carries no range of its own: it belongs to the slot of the working set
+  /// above it, so the drop after a 1×20 back-off set is read with that slot (the big-jump readiness credit needs it).
+  static List<HistSet> _histSets(SessionExercise e, List<WorkoutSet> rows) {
+    RepRange? above;
+    return [
+      for (final w in rows)
+        () {
+          final own = w.targetRepMin == null || w.targetRepMax == null ? null : RepRange(w.targetRepMin!, w.targetRepMax!);
+          if (!w.isFollowUp) above = own;
+          return HistSet(
+            id: w.id,
+            set: loggedSetFromRow(w, repMin: e.repMin, repMax: e.repMax, rir: e.targetRir),
+            completedAt: w.completedAt,
+            overrideReason: w.overrideReason,
+            targetRange: own ?? (w.isFollowUp ? above : null),
+          );
+        }(),
     ];
   }
 
@@ -163,7 +178,9 @@ class HistoryRepository {
         );
       });
 
-  Future<void> deleteSession(int id) => _db.transaction(() async {
+  /// Deletes a workout. Its credits leave the wallet through reversal rows (the ledger is never edited).
+  Future<void> deleteSession(int id, {DateTime? now}) => _db.transaction(() async {
+        await CreditsRepository(_db).reverseSession(id, at: now ?? DateTime.now());
         final exIds = (await (_db.select(_db.sessionExercises)..where((t) => t.sessionId.equals(id))).get()).map((e) => e.id);
         await (_db.delete(_db.workoutSets)..where((t) => t.sessionExerciseId.isIn(exIds))).go();
         await (_db.delete(_db.sessionExercises)..where((t) => t.sessionId.equals(id))).go();

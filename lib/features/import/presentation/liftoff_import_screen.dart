@@ -123,7 +123,7 @@ class _LiftoffImportScreenState extends ConsumerState<LiftoffImportScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('Import from Liftoff')),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(Space.l, Space.s, Space.l, Space.xxxl),
+        padding: EdgeInsets.fromLTRB(Space.l, Space.s, Space.l, Space.xxxl + MediaQuery.paddingOf(context).bottom),
         children: [
           if (r != null) ..._done(r) else if (p == null) ..._intro() else ..._previewView(p),
         ],
@@ -214,7 +214,7 @@ class _LiftoffImportScreenState extends ConsumerState<LiftoffImportScreen> {
   List<Widget> _done(LiftoffImportResult r) => [
         AppCard(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Icon(Icons.check_circle_rounded, color: AppColors.primary, size: 40),
+            Icon(Icons.check_circle_rounded, color: AppColors.primary, size: 40),
             const SizedBox(height: Space.m),
             Text('IMPORT COMPLETE', style: AppType.titleL.copyWith(color: AppColors.primary)),
             const SizedBox(height: Space.s),

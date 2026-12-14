@@ -43,7 +43,7 @@ void main() {
     final h = AppHarness(tester);
     await h.launchFresh();
     await h.onboard();
-    await h.goTab(Icons.fitness_center_outlined);
+    await h.goTrain();
     await h.waitFor(find.text('Push'));
     await h.tap(find.text('Start').at(2));
     await h.waitFor(find.text('High-to-Low Cable Fly'), reason: 'Push opened');
@@ -80,7 +80,7 @@ void main() {
     await h.launchFresh();
     await h.onboard();
     final db = h.db!;
-    await h.goTab(Icons.fitness_center_outlined);
+    await h.goTrain();
     await h.waitFor(find.text('Push'));
     final push = (await tester.runAsync(() => (db.select(db.routines)..where((t) => t.name.equals('Push'))).getSingle()))!;
     Future<List<RoutineExercise>> rows() => (db.select(db.routineExercises)

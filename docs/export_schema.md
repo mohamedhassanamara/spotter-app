@@ -38,6 +38,7 @@ Start an export from **Settings → Export**. The files go to the iOS share shee
 | `readiness_days` | array | |
 | `custom_exercises` | array | user-created exercises |
 | `ego_freezes` | array | progression freezes caused by ego flags |
+| `cardio_sessions` | array | finished cardio sessions (additive field, schema stays `1`); see below |
 | `xp_events` | array | XP ledger |
 | `achievements` | array | unlocked achievements |
 
@@ -185,3 +186,18 @@ Booleans are `true` or `false`. Nulls are empty fields. Column names match the J
   `session_id, session_started_at, session_exercise_id, exercise_id, exercise_name, exercise_position, rep_min, rep_max, target_rir, suggestion_kind, set_id, position, is_warmup, weight_kg, reps, rpe, rir, completed, completed_at, suggested_weight_kg, suggested_reps, is_override, override_reason, e1rm_kg, set_type, is_ego_set`
 - `spotter-readiness-days-<stamp>.csv`, one row per day:
   `date, hrv_ms, resting_hr_bpm, sleep_minutes, active_energy_kcal, readiness_score, readiness_band, calibrating, explanation`
+
+## Cardio sessions (additive)
+
+`cardio_sessions` in the JSON, and `spotter-cardio-<stamp>.csv` (one row per imported cardio session, oldest first). These are workouts imported from Apple Health (and, for old installs, sessions converted from the removed cardio plan feature).
+Columns (CSV) / fields (JSON): `id, health_workout_id, activity_type, title, started_at, ended_at, duration_s, avg_hr_bpm, max_hr_bpm, kcal, distance_m, hr_drift_pct, hr_recovery_1m_bpm, load, rating, xp_earned, origin, zone_seconds`
+
+| Field | Meaning |
+|---|---|
+| `health_workout_id` | HKWorkout UUID (unique: one import per workout), or `legacy-<id>` for a converted session that never had one |
+| `activity_type` | `running, walking, hiking, cycling, swimming, elliptical, stairs, rowing, hiit, mixed, other` |
+| `hr_drift_pct` | Steady sessions ≥ 20 min: heart-rate rise between the first and second half at the same effort |
+| `load` | Simplified TRIMP: minutes in each zone × zone number |
+| `rating` | `easy, justRight, hard, couldntFinish` (optional) |
+| `origin` | `health` or `legacy` |
+| `zone_seconds` | `{ "1": seconds, … "5": seconds }` (null without heart rate) |

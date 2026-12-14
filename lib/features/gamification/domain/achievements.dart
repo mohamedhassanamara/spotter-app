@@ -31,6 +31,18 @@ enum AchievementType {
 
   /// Weeks in which every one of your routines was done.
   fullProgramWeeks,
+
+  /// Cardio: hours at an easy heart rate (Zone 2), all time.
+  zone2Hours,
+
+  /// Cardio: VO2 max points gained since the first reading.
+  vo2Gain,
+
+  /// Cardio: sessions imported from Apple Health.
+  importedSessions,
+
+  /// Strength Platinum or above AND Engine Blaze or above (1 when both).
+  hybridAthlete,
 }
 
 enum AchievementCategory {
@@ -39,7 +51,8 @@ enum AchievementCategory {
   volume('Volume'),
   exploration('Exploration'),
   recovery('Recovery & readiness'),
-  program('Program');
+  program('Program'),
+  cardio('Cardio');
 
   const AchievementCategory(this.label);
   final String label;
@@ -132,6 +145,10 @@ class AchievementStats {
     this.greenSessions = 0,
     this.longestSleepStreak = 0,
     this.fullProgramWeeks = 0,
+    this.zone2Hours = 0,
+    this.vo2Gain = 0,
+    this.importedSessions = 0,
+    this.hybrid = false,
   });
 
   final int sessions;
@@ -151,6 +168,33 @@ class AchievementStats {
   final int greenSessions;
   final int longestSleepStreak;
   final int fullProgramWeeks;
+  final double zone2Hours;
+  final double vo2Gain;
+  final int importedSessions;
+  final bool hybrid;
+
+  /// The same stats with the cardio side filled in.
+  AchievementStats withCardio({double zone2 = 0, double vo2 = 0, int imported = 0, bool hybrid = false}) => AchievementStats(
+        sessions: sessions,
+        longestStreakDays: longestStreakDays,
+        prs: prs,
+        totalVolumeKg: totalVolumeKg,
+        totalSets: totalSets,
+        maxSessionVolumeKg: maxSessionVolumeKg,
+        level: level,
+        bestExerciseTierIndex: bestExerciseTierIndex,
+        overallTierIndex: overallTierIndex,
+        muscleTierIndexes: muscleTierIndexes,
+        regionTierIndexes: regionTierIndexes,
+        distinctExercises: distinctExercises,
+        greenSessions: greenSessions,
+        longestSleepStreak: longestSleepStreak,
+        fullProgramWeeks: fullProgramWeeks,
+        zone2Hours: zone2,
+        vo2Gain: vo2,
+        importedSessions: imported,
+        hybrid: hybrid,
+      );
 
   double valueFor(AchievementDef d) {
     switch (d.type) {
@@ -186,6 +230,14 @@ class AchievementStats {
         return longestSleepStreak.toDouble();
       case AchievementType.fullProgramWeeks:
         return fullProgramWeeks.toDouble();
+      case AchievementType.zone2Hours:
+        return zone2Hours;
+      case AchievementType.vo2Gain:
+        return vo2Gain;
+      case AchievementType.importedSessions:
+        return importedSessions.toDouble();
+      case AchievementType.hybridAthlete:
+        return hybrid ? 1 : 0;
     }
   }
 }

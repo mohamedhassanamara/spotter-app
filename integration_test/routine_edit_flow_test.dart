@@ -57,9 +57,8 @@ Future<void> _completeFirstOpenSet(AppHarness h) async {
 Future<void> _finishTo(AppHarness h, {required bool expectRoutineDialog, bool update = true}) async {
   await h.scrollToTop();
   await h.tap(find.text('Finish'));
-  if (find.text('Finish workout?').evaluate().isNotEmpty) {
-    await h.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Finish')));
-  }
+ await h.confirmFinish();
+  await h.confirmFinish();
   if (expectRoutineDialog) {
     await h.waitFor(find.text('Update routine?'), scroll: false, reason: 'session differs from the routine');
     await h.shot('routine-update-dialog');
@@ -80,7 +79,7 @@ void main() {
     await h.launchFresh();
     await h.onboard();
 
-    await h.goTab(Icons.fitness_center_outlined);
+    await h.goTrain();
     await h.waitFor(find.text('Push'));
     await h.tap(find.text('Start').at(2));
     await h.waitFor(find.text('High-to-Low Cable Fly'), reason: 'Push opened');
@@ -151,7 +150,7 @@ void main() {
     expect(after.firstWhere((r) => r.id == before.first.id).programRelation, anyOf('substitution', 'swap'));
 
     debugPrint('STEP routine editor: override sets/reps, then Reset to program');
-    await h.goTab(Icons.fitness_center_outlined);
+    await h.goTrain();
     await h.tap(find.text('Push'));
     final editorName = target.displayName!;
     await h.waitFor(find.text(editorName));
@@ -180,7 +179,7 @@ void main() {
     await h.launchFresh();
     await h.onboard();
 
-    await h.goTab(Icons.fitness_center_outlined);
+    await h.goTrain();
     await h.waitFor(find.text('Push'));
     final push = (await tester.runAsync(() => _routine(h, 'Push')))!;
     final before = (await tester.runAsync(() => _routineRows(h, push.id)))!;
@@ -195,7 +194,7 @@ void main() {
     expect(after.map((r) => (r.id, r.exerciseId, r.targetSets)), before.map((r) => (r.id, r.exerciseId, r.targetSets)));
 
     debugPrint('STEP empty workout');
-    await h.goTab(Icons.fitness_center_outlined);
+    await h.goTrain();
     await h.scrollToTop();
     await h.tap(find.text('Start empty workout'));
     await h.waitFor(find.text('Empty workout. Add your first exercise.'));

@@ -1,4 +1,3 @@
-import 'dart:io';
 
 import 'package:drift/drift.dart' show Value, driftRuntimeOptions;
 import 'package:drift/native.dart';
@@ -16,6 +15,8 @@ import 'package:spotter/features/coach/data/coach_context.dart';
 import 'package:spotter/features/library/data/exercise_repository.dart';
 import 'package:spotter/features/workout/data/session_repository.dart';
 import 'package:spotter/features/workout/presentation/active_workout_screen.dart';
+
+import '../support/library_ids.dart';
 
 class _QuietNotifications extends NotificationService {
   final scheduled = <DateTime>[];
@@ -37,7 +38,7 @@ void main() {
     final notifications = _QuietNotifications();
     await tester.runAsync(() async {
       final ex = ExerciseRepository(db);
-      await ex.ensureSeeded(jsonOverride: File('assets/exercises.json').readAsStringSync());
+      await ex.ensureSeeded();
       final catalog = await ex.watchCatalog().first;
       final sessions = SessionRepository(db);
       final id = await sessions.start(
@@ -54,7 +55,7 @@ void main() {
       );
       await sessions.addExercise(
         sessionId: id,
-        info: catalog['Barbell_Curl']!,
+        info: catalog[v2('Barbell_Curl')]!,
         range: const RepRange(8, 12),
         targetSets: 2,
         restSeconds: 90,
@@ -155,8 +156,11 @@ void main() {
     await tester.tap(find.text('Felt strong'));
     await settle(tester);
     rows = await tester.runAsync(() => db.select(db.workoutSets).get());
-    expect(rows!.last.completed, isTrue);
-    expect(rows.last.overrideReason, 'feltStrong');
+    final second = rows!.firstWhere((r) => r.id == sets[1].id);
+    expect(second.completed, isTrue);
+    expect(second.overrideReason, 'feltStrong');
+    // Logger v3: below the range → a suggested drop right under it (not ticked).
+    expect(rows.where((r) => r.setType == 'drop' && !r.completed), hasLength(1));
     // Unmount first so no provider has a query in flight in the fake-async zone.
     await tester.pumpWidget(const SizedBox());
     await settle(tester);

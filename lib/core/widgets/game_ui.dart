@@ -4,12 +4,18 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../motion.dart';
-import 'package:flutter/services.dart';
 
+import '../haptics.dart';
 import '../../features/ranks/domain/ranks.dart' show Tier;
 import '../theme/app_theme.dart';
+import '../ui/delight.dart';
+import '../ui/entrance.dart';
+import '../ui/pressable.dart';
+import '../ui/progress.dart';
+import '../ui/skeleton.dart';
+import '../ui/surfaces.dart';
 
-/// Layered surface: subtle gradient, 1 px border, optional accent border + glow. See docs/DESIGN.md.
+/// The old card API on the new flat card ([SCard]).
 class GameCard extends StatelessWidget {
   const GameCard({
     super.key,
@@ -32,43 +38,8 @@ class GameCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final a = accent;
-    final radius = BorderRadius.circular(Radii.card);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: radius,
-        boxShadow: [
-          if (a != null && glow) BoxShadow(color: a.withValues(alpha: 0.18), blurRadius: 24, spreadRadius: -2),
-        ],
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: Ink(
-          decoration: BoxDecoration(
-            borderRadius: radius,
-            color: fill,
-            gradient: fill != null
-                ? null
-                : LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      Color.lerp(AppColors.surface, a ?? AppColors.surfaceHigh, a == null ? 0.35 : 0.07)!,
-                      AppColors.surface,
-                      Color.lerp(AppColors.surface, Colors.black, 0.18)!,
-                    ],
-                    stops: const [0, 0.55, 1],
-                  ),
-            border: Border.all(color: a == null ? AppColors.outline : a.withValues(alpha: 0.45), width: a == null ? 1 : 1.4),
-          ),
-          child: InkWell(
-            borderRadius: radius,
-            onTap: onTap,
-            child: Padding(padding: padding, child: child),
-          ),
-        ),
-      ),
-    );
+    // The Mint Dark card with its depth: [accent] tints the hairline edge, [glow] lets it wash in from a corner.
+    return SCard(onTap: onTap, padding: padding, color: fill, accent: accent, glow: glow, child: child);
   }
 }
 
@@ -93,7 +64,7 @@ class SectionLabel extends StatelessWidget {
 
 /// Tier-coloured progress bar with an optional RR readout.
 class RrBar extends StatelessWidget {
-  const RrBar({super.key, required this.progress, required this.color, this.tier, this.rr, this.height = 10, this.trailing});
+  const RrBar({super.key, required this.progress, required this.color, this.tier, this.rr, this.height = 8, this.trailing});
   final double progress;
   final Color color;
 
@@ -105,24 +76,7 @@ class RrBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bar = ClipRRect(
-      borderRadius: BorderRadius.circular(height),
-      child: Stack(children: [
-        Container(height: height, color: AppColors.surfaceTop),
-        FractionallySizedBox(
-          widthFactor: progress.clamp(0.0, 1.0),
-          child: Container(
-            height: height,
-            decoration: BoxDecoration(
-              gradient: tier == null
-                  ? LinearGradient(colors: [Color.lerp(color, Colors.black, 0.25)!, color])
-                  : LinearGradient(colors: [tierGradients[tier!.index].$2, tierGradients[tier!.index].$1]),
-              boxShadow: [BoxShadow(color: color.withValues(alpha: 0.45), blurRadius: 8)],
-            ),
-          ),
-        ),
-      ]),
-    );
+    final bar = SProgressBar(value: progress, color: color, height: height.clamp(6.0, 8.0));
     if (rr == null && trailing == null) return bar;
     return Row(children: [
       Expanded(child: bar),
@@ -146,12 +100,16 @@ class ProgressRing extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // The arc grows from 0 when it first appears and between values afterwards.
     return SizedBox(
       width: size,
       height: size,
-      child: CustomPaint(
-        painter: _RingPainter(value.clamp(0.0, 1.0), color, stroke),
-        child: Center(child: child),
+      child: AnimatedFill(
+        value: value,
+        builder: (_, v) => CustomPaint(
+          painter: _RingPainter(v, color, stroke),
+          child: Center(child: child),
+        ),
       ),
     );
   }
@@ -191,7 +149,7 @@ enum DayDotState { empty, trained, rest, today, future }
 /// The calendar icons: a dumbbell on workout days, a moon on the rest days that kept the streak alive.
 const IconData workoutDayIcon = Icons.fitness_center_rounded;
 const IconData restDayIcon = Icons.bedtime_rounded;
-const Color restDayColor = Color(0xFF8FA3FF);
+Color get restDayColor => AppColors.textSecondary;
 
 /// Monday → Sunday dots: the days you trained this week.
 class DayDots extends StatelessWidget {
@@ -202,21 +160,22 @@ class DayDots extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Seven equal slots; the 26 pt dots shrink to fit a narrow card (half the screen). No LayoutBuilder: Home puts this in an IntrinsicHeight.
     return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         for (var i = 0; i < 7; i++)
-          Column(mainAxisSize: MainAxisSize.min, children: [
-            _dot(states[i]),
-            const SizedBox(height: 4),
-            Text(_labels[i], style: AppType.label.copyWith(fontSize: 10, color: AppColors.textTertiary, letterSpacing: 0)),
-          ]),
+          Expanded(
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              FittedBox(fit: BoxFit.scaleDown, child: _dot(states[i], 26)),
+              const SizedBox(height: 4),
+              Text(_labels[i], style: AppType.label.copyWith(fontSize: 10, color: AppColors.textTertiary, letterSpacing: 0)),
+            ]),
+          ),
       ],
     );
   }
 
-  Widget _dot(DayDotState s) {
-    const size = 26.0;
+  Widget _dot(DayDotState s, double size) {
     switch (s) {
       case DayDotState.trained:
         return Container(
@@ -225,16 +184,15 @@ class DayDots extends StatelessWidget {
           decoration: BoxDecoration(
             color: AppColors.primary,
             shape: BoxShape.circle,
-            boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: 0.45), blurRadius: 8)],
           ),
-          child: const Icon(workoutDayIcon, size: 15, color: Color(0xFF06210F)),
+          child: Icon(workoutDayIcon, size: size * 0.58, color: AppColors.onPrimary),
         );
       case DayDotState.rest:
         return Container(
           width: size,
           height: size,
-          decoration: BoxDecoration(color: AppColors.surfaceTop, shape: BoxShape.circle, border: Border.all(color: restDayColor.withValues(alpha: 0.5))),
-          child: const Icon(restDayIcon, size: 14, color: restDayColor),
+          decoration: BoxDecoration(color: AppColors.surfaceTop, shape: BoxShape.circle),
+          child: Icon(restDayIcon, size: size * 0.54, color: restDayColor),
         );
       case DayDotState.today:
         return Container(
@@ -249,7 +207,7 @@ class DayDots extends StatelessWidget {
           decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: AppColors.outline)),
         );
       case DayDotState.empty:
-        return Container(width: size, height: size, decoration: const BoxDecoration(color: AppColors.surfaceTop, shape: BoxShape.circle));
+        return Container(width: size, height: size, decoration: BoxDecoration(color: AppColors.surfaceTop, shape: BoxShape.circle));
     }
   }
 }
@@ -279,47 +237,17 @@ class StreakLegend extends StatelessWidget {
   }
 }
 
-/// Shimmering placeholder block.
-class Skeleton extends StatefulWidget {
+/// Shimmering placeholder block (old name of [SkeletonBox]).
+class Skeleton extends StatelessWidget {
   const Skeleton({super.key, this.height = 16, this.width, this.radius = 10});
   final double height;
   final double? width;
   final double radius;
 
   @override
-  State<Skeleton> createState() => _SkeletonState();
+  Widget build(BuildContext context) => SkeletonBox(height: height, width: width, radius: radius);
 }
 
-class _SkeletonState extends State<Skeleton> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1300))..repeat();
-
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _c,
-      builder: (_, _) => Container(
-        height: widget.height,
-        width: widget.width,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(widget.radius),
-          gradient: LinearGradient(
-            begin: Alignment(-1.6 + 3.2 * _c.value - 0.5, 0),
-            end: Alignment(-1.6 + 3.2 * _c.value + 0.5, 0),
-            colors: const [AppColors.surfaceHigh, AppColors.surfaceTop, AppColors.surfaceHigh],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// A screen-shaped skeleton: a few card-sized blocks.
 class SkeletonList extends StatelessWidget {
   const SkeletonList({super.key, this.items = 4, this.itemHeight = 92, this.padding = const EdgeInsets.all(16)});
   final int items;
@@ -361,7 +289,7 @@ class CountUp extends StatelessWidget {
   }
 }
 
-/// 56 px primary action.
+/// The large primary action (58 pt): mint, dark text, presses down and springs back, light haptic. Disabled it is dimmed.
 class BigButton extends StatelessWidget {
   const BigButton({super.key, required this.label, this.icon, this.onPressed, this.busy = false, this.color});
   final String label;
@@ -373,22 +301,26 @@ class BigButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = color ?? AppColors.primary;
-    return SizedBox(
-      height: 60,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(Radii.control),
-          boxShadow: onPressed == null ? null : [BoxShadow(color: c.withValues(alpha: 0.35), blurRadius: 18, offset: const Offset(0, 6))],
-        ),
-        child: FilledButton(
-          onPressed: busy ? null : onPressed,
-          style: FilledButton.styleFrom(backgroundColor: c, minimumSize: const Size.fromHeight(60)),
-          child: busy
-              ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: Color(0xFF06210F)))
-              : Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                  if (icon != null) ...[Icon(icon, size: 24), const SizedBox(width: 8)],
-                  Flexible(child: Text(label, overflow: TextOverflow.ellipsis)),
-                ]),
+    final enabled = onPressed != null && !busy;
+    return Opacity(
+      opacity: onPressed == null ? 0.4 : 1,
+      child: Pressable(
+        onTap: enabled ? onPressed : null,
+        haptic: true,
+        semanticLabel: label,
+        child: ExcludeSemantics(
+          child: Container(
+            height: 58,
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            alignment: Alignment.center,
+            decoration: BoxDecoration(color: c, borderRadius: BorderRadius.circular(Radii.button)),
+            child: busy
+                ? SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: AppColors.onPrimary))
+                : Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
+                    if (icon != null) ...[Icon(icon, size: 24, color: AppColors.onPrimary), const SizedBox(width: 8)],
+                    Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppType.title.copyWith(color: AppColors.onPrimary))),
+                  ]),
+          ),
         ),
       ),
     );
@@ -414,7 +346,7 @@ class _StepperBoxState extends State<StepperBox> {
 
   void _start(VoidCallback f) {
     f();
-    HapticFeedback.selectionClick();
+    Haptics.select();
     _repeat?.cancel();
     _repeat = Timer.periodic(const Duration(milliseconds: 110), (_) => f());
   }
@@ -434,7 +366,7 @@ class _StepperBoxState extends State<StepperBox> {
     final size = widget.dense ? 44.0 : 52.0;
     return GestureDetector(
       onTap: () {
-        HapticFeedback.selectionClick();
+        Haptics.select();
         f();
       },
       onLongPressStart: (_) => _start(f),
@@ -526,13 +458,16 @@ class _GuardrailBannerState extends State<GuardrailBanner> {
             Icon(icon, color: color, size: 20),
             const SizedBox(width: 8),
             Expanded(child: Text(widget.title, style: AppType.bodyS.copyWith(fontWeight: FontWeight.w700, color: AppColors.textPrimary))),
-            if (widget.details != null)
-              Icon(_open ? Icons.expand_less_rounded : Icons.expand_more_rounded, color: AppColors.textSecondary, size: 20),
+            if (widget.details != null) TurnChevron(open: _open, color: AppColors.textSecondary, size: 20),
           ]),
-          if (_open && widget.details != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 6, left: 28),
-              child: Text(widget.details!, style: AppType.bodyS.copyWith(color: AppColors.textSecondary)),
+          if (widget.details != null)
+            SExpand(
+              open: _open,
+              alignment: Alignment.topLeft,
+              child: Padding(
+                padding: const EdgeInsets.only(top: 6, left: 28),
+                child: Text(widget.details!, style: AppType.bodyS.copyWith(color: AppColors.textSecondary)),
+              ),
             ),
         ]),
       ),

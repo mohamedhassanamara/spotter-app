@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>NSHealthShareUsageDescription</key>
-	<string>Spotter reads your heart rate variability, resting heart rate, sleep, active energy and body weight to calculate a daily readiness score and adjust today's training suggestions. This data never leaves your iPhone.</string>
+	<string>Spotter reads your heart rate variability, resting heart rate, sleep, active energy and body weight to calculate a daily readiness score and adjust today's training suggestions. Spotter also reads VO2 max, heart-rate recovery, your workouts with their heart rate, date of birth and biological sex to work out your fitness snapshot, heart-rate zones and Engine rank, and to import workouts you choose. This data never leaves your iPhone.</string>
 	<key>NSHealthUpdateUsageDescription</key>
 	<string>Spotter saves each finished session to Apple Health as a Traditional Strength Training workout with its start and end time.</string>
 	<key>NSSupportsLiveActivities</key>

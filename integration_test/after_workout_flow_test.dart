@@ -10,7 +10,7 @@ void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   Future<void> startUpperAndTick(AppHarness h, {int start = 0}) async {
-    await h.goTab(Icons.fitness_center_outlined);
+    await h.goTrain();
     await h.scrollToTop();
     await h.waitFor(find.text('Start'));
     await h.tap(find.text('Start').at(start));
@@ -23,9 +23,7 @@ void main() {
   Future<void> tapFinish(AppHarness h) async {
     await h.scrollToTop();
     await h.tap(find.text('Finish'));
-    if (find.text('Finish workout?').evaluate().isNotEmpty) {
-      await h.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Finish')));
-    }
+    await h.confirmFinish();
     await h.settle(6);
     if (find.text('Update routine?').evaluate().isNotEmpty) await h.tap(find.byKey(const ValueKey('keep-routine')));
   }
@@ -43,10 +41,7 @@ void main() {
     await h.scrollToTop();
     await tester.tap(find.text('Finish'));
     await tester.pump(const Duration(milliseconds: 400));
-    if (find.text('Finish workout?').evaluate().isNotEmpty) {
-      await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Finish')));
-      await tester.pump(const Duration(milliseconds: 400));
-    }
+    await h.confirmFinish();
     if (find.text('Update routine?').evaluate().isNotEmpty) {
       await tester.tap(find.byKey(const ValueKey('keep-routine')));
       await tester.pump(const Duration(milliseconds: 400));

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:spotter/core/settings/app_settings.dart';
+import 'package:spotter/core/widgets/common.dart' show OneLineFit;
 import 'package:spotter/features/import/data/liftoff_import_service.dart';
 import 'package:spotter/features/library/data/exercise_repository.dart';
 
@@ -33,7 +34,7 @@ void main() {
       await s.commit(await s.preview(_csv(), catalog: catalog), catalog: catalog, settings: const SettingsModel(), now: DateTime.now());
     });
     await h.pumpApp();
-    await h.goTab(Icons.fitness_center_outlined);
+    await h.goTrain();
     await h.waitFor(find.text('Start empty workout'));
     await h.scrollToTop();
     await h.tap(find.text('Start').at(0));
@@ -43,7 +44,7 @@ void main() {
     final label = find.byKey(ValueKey('rank-strip-label-${(await tester.runAsync(() => (h.db!.select(h.db!.sessionExercises)..where((t) => t.id.equals(exId))).getSingle()))!.exerciseId}'));
     await h.waitFor(label, reason: 'rank strip on the Chest Press block');
     final gap = find.byKey(ValueKey('rank-gap-${(await tester.runAsync(() => (h.db!.select(h.db!.sessionExercises)..where((t) => t.id.equals(exId))).getSingle()))!.exerciseId}'));
-    final gapBefore = tester.widget<Text>(gap).data;
+    final gapBefore = tester.widget<OneLineFit>(gap).text;
     final before = tester.widget<Text>(label).data!;
     debugPrint('STEP strip before the set: $before');
 
@@ -59,15 +60,14 @@ void main() {
     // The strip shows a real set that reaches the next division ("6 × 72.5 kg → Gold 2"), not an e1RM gap.
     final target = RegExp(r'^\d+ × (BW|−?[\d.]+ kg)( \(max\))? → \w+ \d$');
     expect(gapBefore, matches(target), reason: 'a concrete set before the first set');
-    expect(tester.widget<Text>(gap).data, matches(target), reason: 'still a concrete set after the set raised the lift\'s rank live');
+    expect(tester.widget<OneLineFit>(gap).text, matches(target), reason: 'still a concrete set after the set raised the lift\'s rank live');
     await h.shot('rank-strip-after-set');
 
     debugPrint('STEP Finish: Congratulations, then the Rank screen plays (lifts first), a tap skips it');
     await h.scrollToTop();
     await h.tap(find.text('Finish'));
-    if (find.text('Finish workout?').evaluate().isNotEmpty) {
-      await h.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Finish')));
-    }
+   await h.confirmFinish();
+    await h.confirmFinish();
     await h.waitForSummary(reason: 'Congratulations is the first screen');
     await h.tap(find.byKey(const ValueKey('after-continue')));
     // The overall rank may have moved a division: the full-screen rank-up shows first, a tap moves on.

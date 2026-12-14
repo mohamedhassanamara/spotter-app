@@ -11,7 +11,7 @@ void main() {
     final h = AppHarness(tester);
     await h.launchFresh();
     await h.onboard();
-    await h.goTab(Icons.menu_book_outlined);
+    await h.goLibrary();
     await h.waitFor(find.byType(TextField), scroll: false);
 
     for (final q in ['high-to', 'high to low', 'hightolow', 'cable flye', 'HIGH-TO-LOW CABLE']) {

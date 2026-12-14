@@ -18,7 +18,7 @@ void main() {
     }
 
     debugPrint('STEP program exercise: GIF on top, Jeff card below, then Steps');
-    await h.goTab(Icons.menu_book_outlined);
+    await h.goLibrary();
     await tester.enterText(find.byType(TextField).first, 'Leverage Chest Press');
     await h.settle(6);
     await h.tap(find.text('Leverage Chest Press').last);
@@ -53,7 +53,7 @@ void main() {
     await h.settle();
 
     debugPrint("STEP in-workout (i): GIF first, then Watch Jeff's demo");
-    await h.goTab(Icons.fitness_center_outlined);
+    await h.goTrain();
     await h.waitFor(find.text('Push'));
     await h.tap(find.text('Start').at(2));
     await h.waitFor(find.text('High-to-Low Cable Fly'));

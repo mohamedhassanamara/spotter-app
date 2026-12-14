@@ -5,70 +5,28 @@ import 'package:flutter/services.dart' show rootBundle;
 
 import '../../../core/db/database.dart';
 import '../domain/exercise_info.dart';
+import '../domain/v2/library_meta.dart';
+import 'library_installer.dart';
 
-/// Bump when assets/exercises.json is refreshed so existing installs re-import it.
-const int exerciseDatasetVersion = 5; // v5: + Machine Single-Arm Reverse Fly (the id the Liftoff import already uses); v2: + extra_exercises.json; v3: + Assisted Dip (Machine); v4: + library_sources.json (wger, ExerciseDB V1)
-
+/// The exercise catalogue: library v2 (assets/library/library.json, see [LibraryInstaller]) plus custom exercises.
 class ExerciseRepository {
   ExerciseRepository(this._db);
   final AppDatabase _db;
 
-  static const _datasetKey = 'exercise_dataset_version';
+  /// Loads the bundled library (with this device's Library review fixes) and installs or migrates it when its version changed.
+  /// Favourites and custom exercises are preserved; history only ever changes the exercise id it points to.
+  Future<LibraryInstallResult?> ensureSeeded({String? libraryJson, String? idMapJson}) async {
+    await loadLibraryMeta(_db, libraryJson: libraryJson);
+    final idMap = parseIdMap(idMapJson ?? await rootBundle.loadString(LibraryMeta.idMapPath));
+    return LibraryInstaller(_db).ensureInstalled(idMap: idMap);
+  }
 
-  /// Imports the bundled free-exercise-db catalogue on first launch (or after a dataset bump).
-  /// Favorites and custom exercises are preserved.
-  Future<void> ensureSeeded({String? jsonOverride, String? extraJsonOverride, String? sourcesJsonOverride}) async {
-    final current = int.tryParse(await _db.getSetting(_datasetKey) ?? '');
-    if (current == exerciseDatasetVersion) return;
-    final raw = jsonOverride ?? await rootBundle.loadString('assets/exercises.json');
-    final extraRaw = extraJsonOverride ?? await rootBundle.loadString('assets/extra_exercises.json');
-    final sourcesRaw = sourcesJsonOverride ?? await rootBundle.loadString('assets/library_sources.json');
-    final sources = jsonDecode(sourcesRaw) as Map<String, dynamic>;
-    final attach = (sources['attach'] as Map<String, dynamic>).cast<String, Map<String, dynamic>>();
-    final list = [
-      ...(jsonDecode(raw) as List<dynamic>).cast<Map<String, dynamic>>(),
-      // Built-in additions (Pendulum Squat, machine Assisted Pull-Up…), same shape, ids start with sp_.
-      ...((jsonDecode(extraRaw) as Map<String, dynamic>)['exercises'] as List<dynamic>).cast<Map<String, dynamic>>(),
-    ];
-    // Free sources merged in (tool/library/build_library.py): new entries get new ids (wger_…,
-    // edbv1_…); duplicates only attach their media to the existing id, so history never moves.
-    final added = (sources['exercises'] as List<dynamic>).cast<Map<String, dynamic>>();
-    await _db.batch((b) {
-      void put(Map<String, dynamic> e, {required String source}) {
-        final a = attach[e['id']];
-        final images = (e['images'] as List<dynamic>? ?? const []).cast<String>();
-        final full = images.where((u) => u.startsWith('http')).toList();
-        final companion = ExercisesCompanion.insert(
-          id: e['id'] as String,
-          name: e['name'] as String,
-          primaryMuscles: Value(jsonEncode(e['primaryMuscles'] ?? const [])),
-          secondaryMuscles: Value(jsonEncode(e['secondaryMuscles'] ?? const [])),
-          equipment: Value(e['equipment'] as String?),
-          level: Value(e['level'] as String?),
-          mechanic: Value(e['mechanic'] as String?),
-          category: Value(e['category'] as String?),
-          instructions: Value(jsonEncode(e['instructions'] ?? const [])),
-          images: Value(jsonEncode([for (final i in images) if (!i.startsWith('http')) i])),
-          extraImages: Value(jsonEncode([...full, ...?(a?['images'] as List<dynamic>?)?.cast<String>()])),
-          source: Value(source),
-          credit: Value(jsonEncode([if (e['credit'] != null) e['credit'], ...?(a?['credits'] as List<dynamic>?)])),
-          edbV1Id: Value((e['edb_v1_id'] ?? a?['edb_v1_id']) as String?),
-        );
-        b.insert(
-          _db.exercises,
-          companion,
-          onConflict: DoUpdate((old) => companion.copyWith(isFavorite: const Value.absent())),
-        );
-      }
-
-      for (final e in list) {
-        put(e, source: 'fedb');
-      }
-      for (final e in added) {
-        put(e, source: e['source'] as String);
-      }
-    });
-    await _db.putSetting(_datasetKey, '$exerciseDatasetVersion');
+  /// [LibraryMeta] from the asset (or [libraryJson]) and the fixes saved on this device.
+  static Future<void> loadLibraryMeta(AppDatabase db, {String? libraryJson, bool force = false}) async {
+    if (LibraryMeta.isLoaded && !force && libraryJson == null) return;
+    final saved = await db.getSetting(LibraryMeta.fixesKey);
+    LibraryMeta.load(libraryJson ?? await rootBundle.loadString(LibraryMeta.assetPath),
+        fixes: LibraryFix.parseAll(saved), borrowed: LibraryFix.parseBorrowed(saved));
   }
 
   static List<String> _list(String raw) => (jsonDecode(raw) as List<dynamic>).cast<String>();

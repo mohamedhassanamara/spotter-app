@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../../core/ui/delight.dart';
+import '../../../core/ui/overlays.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -21,6 +23,7 @@ import '../../ranks/presentation/rank_badge.dart';
 import '../../ranks/presentation/rank_target_line.dart';
 import '../../tutorials/presentation/exercise_demo.dart';
 import '../domain/exercise_info.dart';
+import '../domain/v2/library_meta.dart';
 import '../domain/load_kinds.dart';
 import '../domain/log_guide.dart';
 
@@ -104,7 +107,8 @@ class _DetailViewState extends ConsumerState<_DetailView> {
               iconSize: 28,
               tooltip: info.isFavorite ? 'Remove favorite' : 'Add favorite',
               onPressed: () => ref.read(exerciseRepositoryProvider).setFavorite(info.id, !info.isFavorite),
-              icon: Icon(info.isFavorite ? Icons.star_rounded : Icons.star_border_rounded, color: info.isFavorite ? AppColors.warning : null),
+              // The star bumps as it turns on or off.
+              icon: Bump(trigger: info.isFavorite, scale: 1.35, child: Icon(info.isFavorite ? Icons.star_rounded : Icons.star_border_rounded, color: info.isFavorite ? AppColors.warning : null)),
             ),
             if (info.isCustom) ...[
               IconButton(tooltip: 'Edit', onPressed: () => context.push(Routes.editExercise(info.id)), icon: const Icon(Icons.edit_rounded)),
@@ -123,22 +127,22 @@ class _DetailViewState extends ConsumerState<_DetailView> {
               child: AppCard(
                 borderColor: AppColors.danger,
                 child: Row(children: [
-                  const Icon(Icons.lock_rounded, color: AppColors.danger, size: 30),
+                  Icon(Icons.lock_rounded, color: AppColors.danger, size: 30),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text(
                         'Progression frozen · ${FreezeState(until: freeze.until, baseWeight: freeze.baseWeight).daysLeft(now)} day(s) left',
-                        style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.danger),
+                        style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.danger),
                       ),
                       const SizedBox(height: 4),
-                      Text(freeze.reason, style: const TextStyle(color: AppColors.textSecondary)),
+                      Text(freeze.reason, style: TextStyle(color: AppColors.textSecondary)),
                     ]),
                   ),
                 ]),
               ),
             ),
-          const TabBar(tabs: [
+          const TabBar(padding: EdgeInsets.symmetric(horizontal: 12), indicatorPadding: EdgeInsets.symmetric(horizontal: 2, vertical: 6), tabs: [
             Tab(key: ValueKey('tab-about'), text: 'About'),
             Tab(key: ValueKey('tab-rank'), text: 'Rank'),
             Tab(key: ValueKey('tab-stats'), text: 'Stats'),
@@ -198,7 +202,7 @@ class _AboutTab extends ConsumerWidget {
                   key: const ValueKey('watch-jeff-corner'),
                   borderRadius: BorderRadius.circular(10),
                   onTap: () => _openVideo(context, video),
-                  child: const Padding(
+                  child: Padding(
                     padding: EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
                       Icon(Icons.play_circle_fill_rounded, color: AppColors.danger, size: 26),
@@ -249,43 +253,27 @@ class _AboutTab extends ConsumerWidget {
         // 6 · Instructions
         const SectionHeader('Instructions'),
         _Steps(info: info),
-        if (info.credits.isNotEmpty || info.source == 'fedb' || info.source == null)
+        if (!info.isCustom && LibraryMeta.of(info.id) != null)
           Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: Text(_creditLine(info), key: const ValueKey('exercise-credit'), style: const TextStyle(color: AppColors.textTertiary, fontSize: 11)),
-          ),
-        // Photos of real people only here, never as a thumbnail or the main demo.
-        if (info.imageUrls.isNotEmpty) ...[
-          const SectionHeader('Photos'),
-          SizedBox(
-            key: const ValueKey('photos-section'),
-            height: 180,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: info.imageUrls.length,
-              separatorBuilder: (_, _) => const SizedBox(width: 8),
-              itemBuilder: (_, i) => ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: Container(
-                  color: Colors.white,
-                  child: Image.network(info.imageUrls[i], height: 180, fit: BoxFit.cover, errorBuilder: (_, _, _) => const SizedBox(width: 1)),
-                ),
-              ),
+            padding: EdgeInsets.only(top: 8),
+            child: Text(
+              'Exercise data: exercises-dataset (MIT). Animation © Gym visual, gymvisual.com',
+              key: ValueKey('exercise-credit'),
+              style: TextStyle(color: AppColors.textTertiary, fontSize: 11),
             ),
           ),
-        ],
       ],
     );
   }
 
-  Future<void> _openVideo(BuildContext context, ProgramVideo video) => showModalBottomSheet<void>(
+  Future<void> _openVideo(BuildContext context, ProgramVideo video) => showAppSheet<void>(
         context: context,
         isScrollControlled: true,
         useSafeArea: true,
         builder: (_) => Padding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            const Row(children: [
+            Row(children: [
               Icon(Icons.smart_display_rounded, color: AppColors.danger),
               SizedBox(width: 8),
               Text('Jeff Nippard demo', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
@@ -302,11 +290,11 @@ class _AboutTab extends ConsumerWidget {
       name: info.name,
       equipment: info.equipment,
       assisted: isAssisted(info.id),
-      override: gym.typeOverrides[info.id],
+      override: gym.typeOverrides[info.id] ?? LibraryMeta.of(info.id)?.load,
       barWeight: gym.barWeight,
       bodyweightLoaded: extraBodyweightExerciseIds.contains(info.id),
     );
-    return showModalBottomSheet<void>(
+    return showAppSheet<void>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
@@ -321,12 +309,12 @@ class _AboutTab extends ConsumerWidget {
             Text(guide.detail, key: const ValueKey('log-guide-detail'), style: const TextStyle(fontSize: 15, height: 1.4)),
             const SizedBox(height: 10),
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Icon(Icons.info_outline_rounded, size: 18, color: AppColors.textSecondary),
+              Icon(Icons.info_outline_rounded, size: 18, color: AppColors.textSecondary),
               const SizedBox(width: 8),
-              Expanded(child: Text(guide.includes, key: const ValueKey('log-guide-includes'), style: const TextStyle(color: AppColors.textSecondary, fontSize: 14))),
+              Expanded(child: Text(guide.includes, key: const ValueKey('log-guide-includes'), style: TextStyle(color: AppColors.textSecondary, fontSize: 14))),
             ]),
             const SizedBox(height: 10),
-            Text('Load type: ${guide.type.label}${guide.unilateral ? ' · one side at a time' : ''}', style: const TextStyle(color: AppColors.textTertiary, fontSize: 12)),
+            Text('Load type: ${guide.type.label}${guide.unilateral ? ' · one side at a time' : ''}', style: TextStyle(color: AppColors.textTertiary, fontSize: 12)),
           ]),
         ),
       ),
@@ -376,7 +364,7 @@ class _Steps extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (info.instructions.isEmpty)
-          const Text('No steps for this exercise.', style: TextStyle(color: AppColors.textSecondary)),
+          Text('No steps for this exercise.', style: TextStyle(color: AppColors.textSecondary)),
         for (var i = 0; i < info.instructions.length; i++)
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
@@ -433,7 +421,7 @@ class _RankTab extends ConsumerWidget {
                     standard == null
                         ? 'This exercise has no strength standard, so it does not get a rank. Its sets still count in your history and PRs.'
                         : 'Ranked as "${standard.name}". Log a working set to place it.',
-                    style: const TextStyle(color: AppColors.textSecondary),
+                    style: TextStyle(color: AppColors.textSecondary),
                   ),
                 ]),
               ),
@@ -459,7 +447,7 @@ class _RankTab extends ConsumerWidget {
         if (standard != null && rank != null)
           Padding(
             padding: const EdgeInsets.only(top: 12, left: 4),
-            child: Text('Standard: ${standard.name}${standard.perHand ? ' (per side)' : ''}', style: const TextStyle(color: AppColors.textTertiary, fontSize: 12)),
+            child: Text('Standard: ${standard.name}${standard.perHand ? ' (per side)' : ''}', style: TextStyle(color: AppColors.textTertiary, fontSize: 12)),
           ),
       ],
     );
@@ -538,18 +526,9 @@ class _LadderPosition extends StatelessWidget {
       ]),
       const SizedBox(height: 10),
       Text('You are ${score.label}${score.tier == Tier.immortal ? '' : ' of ${Tier.values.length} tiers, ${Tier.values.length - 1 - score.tier.index} to go'}',
-          style: const TextStyle(color: AppColors.textSecondary)),
+          style: TextStyle(color: AppColors.textSecondary)),
     ]);
   }
 }
 
-/// "Sources: free-exercise-db (public domain) · wger.de, CC-BY-SA 4.0, author …".
-String _creditLine(ExerciseInfo info) {
-  final parts = <String>[
-    if (info.source == 'fedb' || info.source == null) 'free-exercise-db (public domain)',
-    for (final c in info.credits)
-      [c['source'], c['license'], if ((c['author'] as String? ?? '').isNotEmpty) c['author']].whereType<String>().join(', '),
-  ];
-  return 'Sources: ${parts.toSet().join(' · ')}';
-}
 

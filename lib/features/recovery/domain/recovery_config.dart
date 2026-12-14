@@ -1,5 +1,6 @@
 import '../../../core/domain/muscles.dart';
 import '../../../core/domain/training.dart';
+import '../../cardio/domain/modality.dart';
 
 /// Every constant of the muscle-recovery model in one place. These are a heuristic chosen to give
 /// plausible numbers for a hypertrophy program, not measurements; see docs/DECISIONS.md.
@@ -54,4 +55,22 @@ abstract final class RecoveryConfig {
 
   /// A session "hit" a muscle when it gave it at least this much fatigue (for "last session").
   static const double hitThreshold = 0.5;
+
+  // ── Cardio fatigue (legs) ──────────────────────────────────────────────
+
+  /// Fatigue per minute spent in each heart-rate zone, in the same units as a hard set (1.0 = one set to failure on a prime mover):
+  /// 45 easy minutes ≈ 2 sets' worth for the prime mover, 20 minutes of Zone 4 intervals ≈ 3.6.
+  static const Map<int, double> cardioZoneFactor = {1: 0.01, 2: 0.05, 3: 0.10, 4: 0.18, 5: 0.25};
+
+  /// How much of that lands on each leg muscle, by machine.
+  static const Map<CardioModality, Map<Muscle, double>> cardioMuscleWeights = {
+    CardioModality.outdoorRun: {Muscle.quadriceps: 1.0, Muscle.hamstrings: 0.8, Muscle.calves: 1.0, Muscle.glutes: 0.8},
+    CardioModality.treadmill: {Muscle.quadriceps: 1.0, Muscle.hamstrings: 0.8, Muscle.calves: 1.0, Muscle.glutes: 0.8},
+    CardioModality.bike: {Muscle.quadriceps: 0.9, Muscle.glutes: 0.4, Muscle.hamstrings: 0.3, Muscle.calves: 0.2},
+    CardioModality.stairMachine: {Muscle.glutes: 1.0, Muscle.quadriceps: 0.9, Muscle.calves: 0.5, Muscle.hamstrings: 0.3},
+    CardioModality.elliptical: {Muscle.quadriceps: 0.5, Muscle.hamstrings: 0.4, Muscle.glutes: 0.5, Muscle.calves: 0.4},
+  };
+
+  /// One all-out sprint is a hard set for the legs: sprints cost heavy leg fatigue.
+  static const double sprintFatigue = 0.8;
 }

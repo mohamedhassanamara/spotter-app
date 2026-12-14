@@ -97,8 +97,11 @@ void main() {
     await audit('01-home');
     await go(Routes.train);
     await audit('02-train');
-    await go(Routes.library);
+    await go(Routes.train);
+    await h.tap(find.byKey(const ValueKey('train-seg-library')));
     await audit('03-library');
+    await go(Routes.cardio);
+    await audit('03b-cardio');
     await go(Routes.progress);
     await audit('04-progress-body');
     for (final (i, label) in ['Ranks', 'Lifts'].indexed) {
@@ -153,6 +156,7 @@ void main() {
 
     debugPrint('STEP workout, keypad, sheets');
     await go(Routes.train);
+    await h.tap(find.byKey(const ValueKey('train-seg-routines'))); // Train kept its Library segment from earlier
     await h.scrollToTop();
     await h.tap(find.text('Start').at(0));
     await h.waitFor(find.text('Chest Press'));
@@ -200,9 +204,8 @@ void main() {
     await go(Routes.workout);
     await h.scrollToTop();
     await h.tap(find.text('Finish'));
-    if (find.text('Finish workout?').evaluate().isNotEmpty) {
-      await h.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Finish')));
-    }
+   await h.confirmFinish();
+    await h.confirmFinish();
     await h.waitForSummary();
     await audit('23-summary');
     await go('/settings/debug/rank-up-preview');

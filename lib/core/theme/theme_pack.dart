@@ -1,0 +1,288 @@
+import 'dart:convert';
+import 'dart:math' as math;
+
+import 'package:flutter/foundation.dart' show immutable;
+import 'package:flutter/painting.dart';
+import 'package:flutter/services.dart' show Brightness;
+
+/// A theme of the app: a palette of color tokens plus the component style flags that give a premium pack its look (cards, the tab bar,
+/// the rank hero, progress bars, celebrations, Spotter's outfit). Themes are data: one JSON file each in assets/themes/
+/// (docs/store/THEMES.md). Every screen reads the active pack through the tokens ([AppColors], `context.tokens`) and the shared
+/// components (SCard, ListCard, FloatingTabBar, SProgressBar, RankHeroCard, Burst); no screen styles itself per theme.
+@immutable
+class ThemePack {
+  const ThemePack({
+    required this.id,
+    required this.name,
+    this.tagline = '',
+    this.tier = ThemeTier.simple,
+    this.brightness = Brightness.dark,
+    required this.colors,
+    this.card = const CardStyle(),
+    this.nav = const NavStyle(),
+    this.hero = HeroTreatment.gradient,
+    this.bar = BarStyle.rounded,
+    this.celebration = const CelebrationStyle(),
+    this.spotterOutfit,
+  });
+
+  final String id, name, tagline;
+  final ThemeTier tier;
+  final Brightness brightness;
+  final ThemeColors colors;
+  final CardStyle card;
+  final NavStyle nav;
+  final HeroTreatment hero;
+  final BarStyle bar;
+  final CelebrationStyle celebration;
+
+  /// The Spotter top that comes with the pack (a cosmetic id), worn while the theme is equipped. Null: Spotter's own colors.
+  final String? spotterOutfit;
+
+  bool get isLight => brightness == Brightness.light;
+  bool get premium => tier == ThemeTier.premium;
+
+  /// Reads a theme file. Colors missing from it fall back to [fallback] (Mint Dark), so a palette swap only lists what changes.
+  factory ThemePack.fromJson(Map<String, dynamic> j, {ThemeColors fallback = ThemeColors.mintDark}) {
+    final c = (j['colors'] as Map<String, dynamic>?) ?? const {};
+    final style = (j['style'] as Map<String, dynamic>?) ?? const {};
+    return ThemePack(
+      id: j['id'] as String,
+      name: j['name'] as String,
+      tagline: (j['tagline'] as String?) ?? '',
+      tier: ThemeTier.values.byName((j['tier'] as String?) ?? 'simple'),
+      brightness: j['brightness'] == 'light' ? Brightness.light : Brightness.dark,
+      colors: ThemeColors.fromJson(c, fallback),
+      card: CardStyle.fromJson((style['card'] as Map<String, dynamic>?) ?? const {}),
+      nav: NavStyle.fromJson((style['nav'] as Map<String, dynamic>?) ?? const {}),
+      hero: HeroTreatment.values.byName((style['hero'] as String?) ?? 'gradient'),
+      bar: BarStyle.values.byName((style['bar'] as String?) ?? 'rounded'),
+      celebration: CelebrationStyle.fromJson((style['celebration'] as Map<String, dynamic>?) ?? const {}),
+      spotterOutfit: style['spotterOutfit'] as String?,
+    );
+  }
+
+  static ThemePack parse(String raw) => ThemePack.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+
+  /// The built-in default (the app's original look), used before the theme files are read and as the fallback.
+  static const mintDark = ThemePack(id: 'mint_dark', name: 'Mint Dark', tagline: 'The original.', colors: ThemeColors.mintDark);
+}
+
+enum ThemeTier { simple, premium }
+
+/// Every color token a theme sets. Names match [AppColors].
+@immutable
+class ThemeColors {
+  const ThemeColors({
+    required this.background,
+    required this.surface,
+    required this.surfaceHigh,
+    required this.surfaceTop,
+    required this.outline,
+    required this.outlineBright,
+    required this.cardLight,
+    required this.cardEdge,
+    required this.pressHighlight,
+    required this.primary,
+    required this.onPrimary,
+    required this.warning,
+    required this.danger,
+    required this.streak,
+    required this.textPrimary,
+    required this.textSecondary,
+    required this.textTertiary,
+    required this.xp,
+    required this.hold,
+    required this.green,
+    required this.yellow,
+    required this.red,
+    required this.volumeUnder,
+    required this.volumeLow,
+    required this.bodyStructure,
+    required this.unranked,
+    required this.bodyBase,
+    required this.shadow,
+  });
+
+  final Color background, surface, surfaceHigh, surfaceTop, outline, outlineBright, cardLight, cardEdge, pressHighlight;
+  final Color primary, onPrimary, warning, danger, streak, textPrimary, textSecondary, textTertiary, xp, hold, green, yellow, red;
+  final Color volumeUnder, volumeLow, bodyStructure, unranked, bodyBase, shadow;
+
+  static const mintDark = ThemeColors(
+    background: Color(0xFF0E0F12),
+    surface: Color(0xFF17191E),
+    surfaceHigh: Color(0xFF1E2026),
+    surfaceTop: Color(0xFF2A2D35),
+    outline: Color(0xFF262930),
+    outlineBright: Color(0xFF363A44),
+    cardLight: Color(0x0AFFFFFF),
+    cardEdge: Color(0x0FFFFFFF),
+    pressHighlight: Color(0x12FFFFFF),
+    primary: Color(0xFF7EF29A),
+    onPrimary: Color(0xFF0E0F12),
+    warning: Color(0xFFFFC145),
+    danger: Color(0xFFFF5D6C),
+    streak: Color(0xFFFF8A3D),
+    textPrimary: Color(0xFFFFFFFF),
+    textSecondary: Color(0xFF9AA0A6),
+    textTertiary: Color(0xFF8A9097),
+    xp: Color(0xFFB98CFF),
+    hold: Color(0xFF4FD8C4),
+    green: Color(0xFF3DDC84),
+    yellow: Color(0xFFFFC145),
+    red: Color(0xFFFF5D6C),
+    volumeUnder: Color(0xFF7A6BDC),
+    volumeLow: Color(0xFFB7A8FF),
+    bodyStructure: Color(0xFF232A3A),
+    unranked: Color(0xFF3A4255),
+    bodyBase: Color(0xFF1C2230),
+    shadow: Color(0x66000000),
+  );
+
+  /// The tokens by name, for the contrast checks and the theme report.
+  Map<String, Color> get byName => {
+        'background': background, 'surface': surface, 'surfaceHigh': surfaceHigh, 'surfaceTop': surfaceTop, 'outline': outline,
+        'outlineBright': outlineBright, 'cardLight': cardLight, 'cardEdge': cardEdge, 'pressHighlight': pressHighlight, 'primary': primary,
+        'onPrimary': onPrimary, 'warning': warning, 'danger': danger, 'streak': streak, 'textPrimary': textPrimary,
+        'textSecondary': textSecondary, 'textTertiary': textTertiary, 'xp': xp, 'hold': hold, 'green': green, 'yellow': yellow, 'red': red,
+        'volumeUnder': volumeUnder, 'volumeLow': volumeLow, 'bodyStructure': bodyStructure, 'unranked': unranked, 'bodyBase': bodyBase,
+        'shadow': shadow,
+      };
+
+  factory ThemeColors.fromJson(Map<String, dynamic> j, ThemeColors f) {
+    Color c(String k, Color d) => j[k] == null ? d : parseHexColor(j[k] as String);
+    return ThemeColors(
+      background: c('background', f.background),
+      surface: c('surface', f.surface),
+      surfaceHigh: c('surfaceHigh', f.surfaceHigh),
+      surfaceTop: c('surfaceTop', f.surfaceTop),
+      outline: c('outline', f.outline),
+      outlineBright: c('outlineBright', f.outlineBright),
+      cardLight: c('cardLight', f.cardLight),
+      cardEdge: c('cardEdge', f.cardEdge),
+      pressHighlight: c('pressHighlight', f.pressHighlight),
+      primary: c('primary', f.primary),
+      onPrimary: c('onPrimary', f.onPrimary),
+      warning: c('warning', f.warning),
+      danger: c('danger', f.danger),
+      streak: c('streak', f.streak),
+      textPrimary: c('textPrimary', f.textPrimary),
+      textSecondary: c('textSecondary', f.textSecondary),
+      textTertiary: c('textTertiary', f.textTertiary),
+      xp: c('xp', f.xp),
+      hold: c('hold', f.hold),
+      green: c('green', f.green),
+      yellow: c('yellow', f.yellow),
+      red: c('red', f.red),
+      volumeUnder: c('volumeUnder', f.volumeUnder),
+      volumeLow: c('volumeLow', f.volumeLow),
+      bodyStructure: c('bodyStructure', f.bodyStructure),
+      unranked: c('unranked', f.unranked),
+      bodyBase: c('bodyBase', f.bodyBase),
+      shadow: c('shadow', f.shadow),
+    );
+  }
+}
+
+/// `#RRGGBB` or `#AARRGGBB`.
+Color parseHexColor(String hex) {
+  var h = hex.replaceFirst('#', '');
+  if (h.length == 6) h = 'FF$h';
+  if (h.length != 8) throw FormatException('Bad color "$hex"');
+  return Color(int.parse(h, radix: 16));
+}
+
+/// How a card's surface is painted.
+enum CardSurface {
+  /// A barely-there light along the top (the original).
+  lit,
+
+  /// One flat fill.
+  flat,
+
+  /// Translucent over the page, with a bright edge.
+  glass,
+
+  /// A diagonal sheen from the raised color into the card color.
+  sheen,
+}
+
+/// A card's edge.
+enum CardBorder { hairline, none, accent, bold }
+
+/// What casts under a card.
+enum CardShadow { none, soft, glow }
+
+@immutable
+class CardStyle {
+  const CardStyle({this.surface = CardSurface.lit, this.radius = 20, this.border = CardBorder.hairline, this.shadow = CardShadow.none});
+  final CardSurface surface;
+  final double radius;
+  final CardBorder border;
+  final CardShadow shadow;
+
+  factory CardStyle.fromJson(Map<String, dynamic> j) => CardStyle(
+        surface: CardSurface.values.byName((j['surface'] as String?) ?? 'lit'),
+        radius: ((j['radius'] as num?) ?? 20).toDouble(),
+        border: CardBorder.values.byName((j['border'] as String?) ?? 'hairline'),
+        shadow: CardShadow.values.byName((j['shadow'] as String?) ?? 'none'),
+      );
+}
+
+/// The tab bar's look: the floating pill (original), frosted glass, a neon outline, a metal pill, or a squared block.
+enum NavLook { pill, glass, neon, metal, block }
+
+@immutable
+class NavStyle {
+  const NavStyle({this.look = NavLook.pill, this.radius = 32});
+  final NavLook look;
+
+  /// Corner radius of the bar (the active indicator follows it).
+  final double radius;
+
+  factory NavStyle.fromJson(Map<String, dynamic> j) =>
+      NavStyle(look: NavLook.values.byName((j['look'] as String?) ?? 'pill'), radius: ((j['radius'] as num?) ?? 32).toDouble());
+}
+
+/// The rank hero card: the tier's gradient (original), with a foil shine, as a dark card lit by a neon tier edge, or engraved metal.
+enum HeroTreatment { gradient, foil, neon, engraved }
+
+/// Progress bars: rounded (original), glowing, segmented in tens, or square-ended.
+enum BarStyle { rounded, glow, segmented, square }
+
+/// The burst played on moments (a set ticked, a record, a purchase): sparks (original), confetti, rising embers, or coins.
+enum CelebrationEffect { sparks, confetti, embers, coins }
+
+@immutable
+class CelebrationStyle {
+  const CelebrationStyle({this.effect = CelebrationEffect.sparks, this.colors = const []});
+  final CelebrationEffect effect;
+
+  /// Extra colors the pieces take (empty: the burst's own color).
+  final List<Color> colors;
+
+  factory CelebrationStyle.fromJson(Map<String, dynamic> j) => CelebrationStyle(
+        effect: CelebrationEffect.values.byName((j['effect'] as String?) ?? 'sparks'),
+        colors: [for (final c in (j['colors'] as List<dynamic>?) ?? const []) parseHexColor(c as String)],
+      );
+}
+
+/// WCAG 2 contrast ratio of two opaque colors.
+double contrastRatio(Color a, Color b) {
+  final la = a.computeLuminance(), lb = b.computeLuminance();
+  return (math.max(la, lb) + 0.05) / (math.min(la, lb) + 0.05);
+}
+
+/// [c] made readable as text on [on] (≥ [min]:1), keeping its hue: darkened on a light background, lightened on a dark one.
+/// Returned unchanged when it already reads.
+Color readableOn(Color c, Color on, {double min = 4.5}) {
+  if (contrastRatio(c, on) >= min) return c;
+  final hsl = HSLColor.fromColor(c);
+  final darken = on.computeLuminance() > 0.4;
+  for (var i = 1; i <= 100; i++) {
+    final l = darken ? hsl.lightness * (1 - i / 100) : hsl.lightness + (1 - hsl.lightness) * i / 100;
+    final cand = hsl.withLightness(l.clamp(0.0, 1.0)).toColor();
+    if (contrastRatio(cand, on) >= min) return cand;
+  }
+  return darken ? const Color(0xFF000000) : const Color(0xFFFFFFFF);
+}

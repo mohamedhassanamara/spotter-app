@@ -1,9 +1,8 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import '../../../core/ui/ui.dart';
 
-import '../../../core/motion.dart';
-import '../../../core/theme/app_theme.dart';
 
 /// Shown for a moment after Finish while the results are worked out: purely for anticipation (the work itself is fast).
 class CalculatingResults extends StatefulWidget {
@@ -45,7 +44,7 @@ class _CalculatingResultsState extends State<CalculatingResults> with SingleTick
                   child: Center(
                     child: Transform.scale(
                       scale: still ? 1 : 1 + 0.08 * math.sin(t * math.pi * 6),
-                      child: const Icon(Icons.fitness_center_rounded, size: 44, color: AppColors.primary),
+                      child: Icon(Icons.fitness_center_rounded, size: 44, color: AppColors.primary),
                     ),
                   ),
                 ),
@@ -58,10 +57,7 @@ class _CalculatingResultsState extends State<CalculatingResults> with SingleTick
               const SizedBox(height: 14),
               SizedBox(
                 width: 220,
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(4),
-                  child: LinearProgressIndicator(value: Curves.easeInOut.transform(t), minHeight: 6, backgroundColor: AppColors.outline, color: AppColors.primary),
-                ),
+                child: SProgressBar(value: Curves.easeInOut.transform(t), height: 6, animate: false, semanticLabel: 'Calculating'),
               ),
             ]);
           },

@@ -51,4 +51,24 @@ void main() {
     final slate = HSLColor.fromColor(AppColors.unranked);
     expect(slate.lightness, lessThan(0.3));
   });
+
+  test('the rank hero card: dark text has >= 4.5:1 on both ends of every tier\'s hero gradient (primary and secondary ink)', () {
+    for (final t in Tier.values) {
+      final (a, b) = tierHeroGradient(t.index);
+      for (final end in [a, b]) {
+        expect(contrast(tierCardInk, end), greaterThanOrEqualTo(4.5), reason: '${t.name} primary ink');
+        final soft = Color.alphaBlend(tierCardInkSoft, end);
+        expect(contrast(soft, end), greaterThanOrEqualTo(4.5), reason: '${t.name} secondary ink');
+      }
+    }
+  });
+
+  test('Mint Dark text colors have >= 4.5:1 on the card and the background', () {
+    for (final bg in [AppColors.background, AppColors.surface, AppColors.surfaceHigh]) {
+      for (final fg in [AppColors.textPrimary, AppColors.textSecondary, AppColors.textTertiary, AppColors.primary]) {
+        expect(contrast(fg, bg), greaterThanOrEqualTo(4.5), reason: '$fg on $bg');
+      }
+    }
+    expect(contrast(AppColors.onPrimary, AppColors.primary), greaterThanOrEqualTo(4.5));
+  });
 }

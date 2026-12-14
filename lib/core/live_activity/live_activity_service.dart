@@ -47,6 +47,7 @@ class WorkoutActivity {
   final List<ActivityWarmup> warmups;
   final int warmupsMore;
 
+
   @override
   bool operator ==(Object other) =>
       other is WorkoutActivity &&

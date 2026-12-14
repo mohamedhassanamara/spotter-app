@@ -13,6 +13,7 @@ class NotificationService {
 
   static const int restTimerId = 1001;
   static const int streakReminderId = 1002;
+  static const restDayNoteId = 1003;
 
   Future<void> init() async {
     if (_ready) return;
@@ -90,5 +91,28 @@ class NotificationService {
   Future<void> cancelStreakReminder() async {
     await init();
     await _plugin.cancel(id: streakReminderId);
+  }
+
+  /// Spotter's rest-day note (one at a time).
+  Future<void> scheduleRestDayNote(DateTime at, {required String body}) async {
+    await init();
+    await _plugin.cancel(id: restDayNoteId);
+    if (!at.isAfter(DateTime.now())) return;
+    await _plugin.zonedSchedule(
+      id: restDayNoteId,
+      scheduledDate: tz.TZDateTime.from(at, tz.local),
+      notificationDetails: const NotificationDetails(
+        iOS: DarwinNotificationDetails(presentAlert: true, presentSound: false, presentBanner: true, interruptionLevel: InterruptionLevel.passive),
+        android: AndroidNotificationDetails('spotter', 'Spotter', importance: Importance.low),
+      ),
+      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+      title: 'Spotter',
+      body: body,
+    );
+  }
+
+  Future<void> cancelRestDayNote() async {
+    await init();
+    await _plugin.cancel(id: restDayNoteId);
   }
 }

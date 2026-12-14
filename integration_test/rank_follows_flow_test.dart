@@ -31,7 +31,7 @@ void main() {
     await h.waitFor(find.byKey(ValueKey('rank-strip-label-$id')));
     expect(label(tester, id), 'Unranked');
     expect(find.descendant(of: find.byKey(ValueKey('rank-gap-$id')), matching: find.textContaining('Bronze 1')), findsOneWidget);
-    expect(find.byKey(const ValueKey('rank-mode-toggle')), findsWidgets);
+    expect(find.byKey(const ValueKey('rank-mode-toggle')), findsNothing, reason: 'the strip always shows the lift target');
     await h.deviceShot('rank-row-unranked');
 
     debugPrint('STEP ✓ a first set: the badge and progress appear in real time');
@@ -52,28 +52,18 @@ void main() {
     final ranked = label(tester, id);
     await h.deviceShot('rank-row-ranked');
 
-    debugPrint('STEP Bodyweight mode: one line, "x BW", same card height');
-    final cardBefore = tester.getSize(find.byKey(ValueKey('rank-strip-label-$id'))).height;
-    await h.tap(find.byKey(const ValueKey('rank-target-mode-bodyweight')).first);
-    await h.settle(6);
-    final gap = tester.widget<Text>(find.descendant(of: find.byKey(ValueKey('rank-gap-$id')), matching: find.byType(Text)));
-    expect(gap.data, contains('x BW'));
-    expect(gap.maxLines, 1);
-    expect(tester.getSize(find.byKey(ValueKey('rank-strip-label-$id'))).height, cardBefore);
-    await h.deviceShot('rank-row-bodyweight');
+    debugPrint('STEP the detail sheet: the lift target in full');
     await h.tap(find.byKey(ValueKey('rank-row-line2-$id')));
     await h.waitFor(find.byKey(const ValueKey('rank-detail-sheet')), scroll: false);
     await h.deviceShot('rank-row-detail');
     await tester.tapAt(const Offset(10, 60));
     await h.settle(6);
-    await h.tap(find.byKey(const ValueKey('rank-target-mode-lift')).first);
 
     debugPrint('STEP the first completed set created the rank record; it persists after Finish');
     await h.scrollToTop();
     await h.tap(find.text('Finish'));
-    if (find.text('Finish workout?').evaluate().isNotEmpty) {
-      await h.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Finish')));
-    }
+   await h.confirmFinish();
+    await h.confirmFinish();
     await h.waitFor(find.text('Keep routine as is'), scroll: false);
     await h.tap(find.text('Keep routine as is'));
     await h.waitForSummary();

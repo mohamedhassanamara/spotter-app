@@ -1,8 +1,14 @@
-# Progress: rank fixes round
+# Progress: cardio analysis, Engine rank and Health imports
 
-Active codebase: **Flutter** (`lib/`); no React Native / Expo port in this repo. Backup branch: `backup/before-rank-fixes`. Pre-existing uncommitted work was committed first ("WIP: pre-existing…").
+Active codebase: **Flutter** (`lib/`). Design decisions, formulas and sources: `docs/DECISIONS.md` ("Cardio: analysis, rank and imports").
 
-- [x] 1. Keypad step
-- [x] 2. Rank row: two-line layout and bodyweight mode
-- [x] 3. Ranks follow added and swapped exercises
-- [x] Final: analyze, full unit suite, simulator integration flows, screenshots (`docs/screenshots/rank-fixes/`)
+The adaptive cardio plan (questionnaire, generator, weeks, intensity options, machine picker, Watch/WorkoutKit scheduling, level learning, re-plans, cardio Live Activity) was removed on branch `app-without-cardio-feat`. The complete feature is preserved, untouched, on branch `app-with-cardio-feat`.
+
+- [x] Health reads (native bridge), max HR, Karvonen zones (time in zone only), VO2 norms, VO2 max fix + diagnostics
+- [x] Fitness snapshot: VO2 max, resting HR, HRV, HR recovery with ratings, Zone 2 hours this month
+- [x] Engine rank (VO2 max only): orb, history chart, ladder, peak, quiet drops, rank-up moment, Hybrid Athlete
+- [x] Import from Health: last 30 days, any type but strength, idempotent by HKWorkout UUID, Ignore / Restore, gentle suggestion card
+- [x] Session analysis (zones, drift, recovery, load), score and label, personal bests, feedback from the bundled library, details page
+- [x] Streak: each calendar day once, one shared source; duplicate-XP guard; launch recompute; duplicate audit (Settings)
+- [x] Migration v14 with automatic JSON backup
+- Dropped by decision: AI coach notes. No LLM or API calls anywhere.

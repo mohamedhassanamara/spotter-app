@@ -1,0 +1,60 @@
+{
+  "id": "gold_standard",
+  "name": "Gold Standard",
+  "tagline": "Black and gold: sheen cards, a metal tab bar, a foil rank hero, coins when you win.",
+  "tier": "premium",
+  "colors": {
+    "background": "#0E0C08",
+    "surface": "#19150D",
+    "surfaceHigh": "#221D13",
+    "surfaceTop": "#332B1B",
+    "outline": "#3A311C",
+    "outlineBright": "#5C4A26",
+    "cardLight": "#14F2C14E",
+    "cardEdge": "#40F2C14E",
+    "pressHighlight": "#18F2C14E",
+    "primary": "#F2C14E",
+    "onPrimary": "#1A1200",
+    "warning": "#FFD98A",
+    "danger": "#FF5D6C",
+    "streak": "#FF9A4C",
+    "textPrimary": "#FFF8E8",
+    "textSecondary": "#B7AC92",
+    "textTertiary": "#A89D83",
+    "xp": "#E0B6FF",
+    "hold": "#4FD8C4",
+    "green": "#3DDC84",
+    "yellow": "#FFC145",
+    "red": "#FF5D6C",
+    "volumeUnder": "#7A6BDC",
+    "volumeLow": "#B7A8FF",
+    "bodyStructure": "#2B2416",
+    "unranked": "#4A3F2A",
+    "bodyBase": "#211B10",
+    "shadow": "#80000000"
+  },
+  "style": {
+    "card": {
+      "surface": "sheen",
+      "radius": 22,
+      "border": "accent",
+      "shadow": "soft"
+    },
+    "nav": {
+      "look": "metal",
+      "radius": 32
+    },
+    "hero": "foil",
+    "bar": "rounded",
+    "celebration": {
+      "effect": "coins",
+      "colors": [
+        "#F2C14E",
+        "#FFE7A0",
+        "#C9962A",
+        "#FFF8E8"
+      ]
+    },
+    "spotterOutfit": "top_gold"
+  }
+}

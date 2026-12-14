@@ -1,5 +1,9 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
+import 'package:path_provider/path_provider.dart';
 
 import 'tables.dart';
 
@@ -25,16 +29,53 @@ part 'database.g.dart';
     MediaMatches,
     PinnedVideos,
     EdbV2Maps,
+    ImportedSessions,
+    CreditLedger,
+    OwnedItems,
+    XpBoosts,
+    StreakShields,
+    RealRewards,
+    RewardRedemptions,
   ],
 )
 class AppDatabase extends _$AppDatabase {
-  AppDatabase(super.e);
+  AppDatabase(super.e, {this.backup, this.saveExport});
 
-  /// The on-device database (Documents/spotter.sqlite).
-  factory AppDatabase.open() => AppDatabase(driftDatabase(name: 'spotter'));
+  /// Called with a JSON export of every table before a migration changes anything (see [exportAllTables]).
+  final Future<void> Function(int fromVersion, String json)? backup;
+
+  /// Writes a full export ([exportAllTables]) next to the schema backups, before a data migration (e.g. library v2) changes anything.
+  final Future<void> Function(String label, String json)? saveExport;
+
+  /// The on-device database (Documents/spotter.sqlite). Before the v14 and v15 migrations it writes `Documents/backups/spotter-before-v14-<time>.json`.
+  factory AppDatabase.open() => AppDatabase(driftDatabase(name: 'spotter'), backup: _writeBackupFile, saveExport: writeExportFile);
+
+  static Future<void> _writeBackupFile(int fromVersion, String json) => writeExportFile('v15-from-v$fromVersion', json);
+
+  /// `Documents/backups/spotter-before-<label>-<time>.json`.
+  static Future<void> writeExportFile(String label, String json) async {
+    final dir = Directory('${(await getApplicationDocumentsDirectory()).path}/backups');
+    await dir.create(recursive: true);
+    final stamp = DateTime.now().toIso8601String().replaceAll(':', '-');
+    await File('${dir.path}/spotter-before-$label-$stamp.json').writeAsString(json, flush: true);
+  }
 
   @override
-  int get schemaVersion => 12;
+  int get schemaVersion => 15;
+
+  /// Every table as JSON `{table: [row, …]}`, read with plain SQL so it works on any schema version (blobs as base64).
+  Future<String> exportAllTables() async {
+    final names = await customSelect("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name").get();
+    final out = <String, Object?>{};
+    for (final n in names) {
+      final t = n.read<String>('name');
+      final rows = await customSelect('SELECT * FROM "$t"').get();
+      out[t] = [
+        for (final r in rows) {for (final e in r.data.entries) e.key: e.value is List<int> ? base64Encode(e.value! as List<int>) : e.value},
+      ];
+    }
+    return jsonEncode({'exportedAt': DateTime.now().toIso8601String(), 'tables': out});
+  }
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -46,8 +87,20 @@ class AppDatabase extends _$AppDatabase {
           await customStatement('CREATE INDEX idx_sets_session_ex ON workout_sets (session_exercise_id)');
           await customStatement('CREATE INDEX idx_routine_ex_routine ON routine_exercises (routine_id)');
           await customStatement(_externalIdIndex);
+          await customStatement('CREATE INDEX idx_imported_started ON imported_sessions (started_at)');
+          await _storeIndexes();
         },
         onUpgrade: (m, from, to) async {
+          // Before anything changes: a full export of the app data (the cardio plan feature is removed in v14).
+          if (from < 15 && backup != null) {
+            try {
+              await backup!(from, await exportAllTables());
+            } catch (e) {
+              // A backup that cannot be written must not leave the app unable to open; the migration only drops plan data.
+              // ignore: avoid_print
+              print('Pre-migration backup failed: $e');
+            }
+          }
           // Step by step, so any older install reaches the current version.
           if (from < 2) {
             await m.createTable(mediaMatches);
@@ -107,11 +160,68 @@ class AppDatabase extends _$AppDatabase {
           if (from < 12) {
             await m.addColumn(workoutSets, workoutSets.restSeconds);
           }
+          if (from < 14) {
+            await m.createTable(importedSessions);
+            await customStatement('CREATE INDEX IF NOT EXISTS idx_imported_started ON imported_sessions (started_at)');
+            // v13 is the only version that has a `cardio_sessions` table (and the plan settings that went with it).
+            if (from == 13) await _convertCardioPlanData();
+          }
+          if (from < 15) {
+            // The store: credits ledger, owned items, XP boosts, streak shields, real-life rewards (all new, nothing converted).
+            await m.createTable(creditLedger);
+            await m.createTable(ownedItems);
+            await m.createTable(xpBoosts);
+            await m.createTable(streakShields);
+            await m.createTable(realRewards);
+            await m.createTable(rewardRedemptions);
+            await _storeIndexes();
+          }
         },
         beforeOpen: (details) async {
           await customStatement('PRAGMA foreign_keys = ON');
         },
       );
+
+  /// v14: the cardio plan feature is gone. Finished cardio sessions (with their Health links) become imported sessions; the plan, weeks,
+  /// session plans and their settings are dropped. Lifting tables are not touched. v13 is the only version that has a `cardio_sessions` table.
+  Future<void> _convertCardioPlanData() async {
+    await customStatement("""
+INSERT OR IGNORE INTO imported_sessions
+  (health_workout_id, activity_type, title, started_at, ended_at, duration_sec, avg_hr, max_hr, kcal, distance_m,
+   zone_seconds_json, hr_drift_pct, hr_recovery1m, load, rating, xp_earned, imported_at, origin)
+SELECT
+  COALESCE(health_workout_id, 'legacy-' || id),
+  CASE COALESCE(actual_modality, modality)
+    WHEN 'bike' THEN 'cycling' WHEN 'stairMachine' THEN 'stairs' WHEN 'elliptical' THEN 'elliptical' ELSE 'running' END,
+  CASE COALESCE(actual_modality, modality)
+    WHEN 'bike' THEN 'Cycling' WHEN 'stairMachine' THEN 'Stair climbing' WHEN 'elliptical' THEN 'Elliptical'
+    WHEN 'treadmill' THEN 'Treadmill run' ELSE 'Running' END,
+  started_at, COALESCE(ended_at, started_at),
+  MAX(0, COALESCE(ended_at, started_at) - started_at),
+  avg_hr, max_hr, NULL, distance_m, zone_seconds_json, hr_drift_pct, hr_recovery1m, load, rating, xp_earned,
+  COALESCE(ended_at, started_at),
+  CASE WHEN health_workout_id IS NULL THEN 'legacy' ELSE 'health' END
+FROM cardio_sessions WHERE status = 'finished'
+""");
+    await customStatement('DROP TABLE IF EXISTS cardio_sessions');
+    const dropped = [
+      'cardio_questionnaire', 'cardio_level', 'cardio_plan_start', 'cardio_replans', 'cardio_monday_weeks_v1', 'cardio_guide_seen',
+      'cardio_leg_threshold', 'cardio_leg_overrides', 'cardio_skipped_keys', 'cardio_remove_after_linking', 'cardio_bike_offset',
+      'cardio_msg_last', 'workoutkit_ledger', 'health_links',
+    ];
+    for (final k in dropped) {
+      await customStatement('DELETE FROM app_settings WHERE key = ?', [k]);
+    }
+  }
+
+  /// One active earn per source event and generation, one reversal per row, and the lookups the wallet makes.
+  Future<void> _storeIndexes() async {
+    await customStatement(
+        "CREATE UNIQUE INDEX IF NOT EXISTS idx_ledger_source ON credit_ledger (source_event_id, generation) WHERE kind IN ('earn', 'grant') AND source_event_id IS NOT NULL");
+    await customStatement('CREATE UNIQUE INDEX IF NOT EXISTS idx_ledger_reverses ON credit_ledger (reverses_id) WHERE reverses_id IS NOT NULL');
+    await customStatement('CREATE INDEX IF NOT EXISTS idx_ledger_session ON credit_ledger (session_id)');
+    await customStatement('CREATE INDEX IF NOT EXISTS idx_ledger_at ON credit_ledger (at)');
+  }
 
   static const _externalIdIndex = 'CREATE UNIQUE INDEX IF NOT EXISTS idx_sessions_external ON sessions (source, external_id)';
 

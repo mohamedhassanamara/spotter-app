@@ -299,3 +299,145 @@ class EdbV2Maps extends Table {
   @override
   Set<Column<Object>> get primaryKey => {exerciseId};
 }
+
+
+/// A cardio workout the person did on their own and imported from Apple Health (v14). One row per HKWorkout UUID, ever: the unique
+/// [healthWorkoutId] makes importing idempotent. Rows converted from the old cardio plan feature carry `legacy-<id>` when they were never
+/// linked to a Health workout. The score and label are not stored: they are worked out from the metrics against the sessions before it.
+class ImportedSessions extends Table {
+  IntColumn get id => integer().autoIncrement()();
+
+  /// HKWorkout UUID (or `legacy-<id>` for a converted session that never had one).
+  TextColumn get healthWorkoutId => text().unique()();
+
+  /// running, walking, hiking, cycling, swimming, elliptical, stairs, rowing, hiit, other (see ImportedActivity).
+  TextColumn get activityType => text()();
+
+  /// "Running", "Elliptical", … as Health names it.
+  TextColumn get title => text()();
+  DateTimeColumn get startedAt => dateTime()();
+  DateTimeColumn get endedAt => dateTime()();
+  IntColumn get durationSec => integer()();
+  RealColumn get avgHr => real().nullable()();
+  RealColumn get maxHr => real().nullable()();
+  RealColumn get kcal => real().nullable()();
+  RealColumn get distanceM => real().nullable()();
+
+  /// JSON {zone: seconds}; null without heart rate.
+  TextColumn get zoneSecondsJson => text().nullable()();
+
+  /// Heart-rate rise (%) between the two halves of a steady session; null when not steady or without heart rate.
+  RealColumn get hrDriftPct => real().nullable()();
+
+  /// Beats dropped in the first minute after stopping.
+  RealColumn get hrRecovery1m => real().nullable()();
+
+  /// Simplified TRIMP: minutes in each zone × zone number.
+  RealColumn get load => real().nullable()();
+
+  /// easy | justRight | hard | couldntFinish
+  TextColumn get rating => text().nullable()();
+  IntColumn get xpEarned => integer().withDefault(const Constant(0))();
+  DateTimeColumn get importedAt => dateTime()();
+
+  /// health | legacy (converted from the cardio plan feature)
+  TextColumn get origin => text().withDefault(const Constant('health'))();
+}
+
+// ───────────────────────────── v15: the store and its credits (docs/store/STORE.md) ─────────────────────────────
+
+/// The wallet: an append-only ledger. Every earn, spend, grant and reversal is one row; the balance is their sum. Rows are never
+/// edited or deleted (a deleted workout's credits leave through a reversal row).
+class CreditLedger extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  DateTimeColumn get at => dateTime()();
+
+  /// Signed: earns and grants are positive, spends negative, a reversal the opposite of the row it reverses.
+  IntColumn get amount => integer()();
+
+  /// earn | spend | grant | reversal | adjust (debug builds only)
+  TextColumn get kind => text()();
+
+  /// The rule or item: workout, cardio, weeklyTarget, pr, rankUp, streak, challenge, achievement, comeback, startingGrant, an item id…
+  TextColumn get reason => text()();
+
+  /// What paid (or what was bought): `workout:42`, `pr:42:bench`, `rank:muscle:chest:5`, `achievement:sessions_25`… An earn pays
+  /// at most once per source event: a second one is refused unless every earlier one was reversed.
+  TextColumn get sourceEventId => text().nullable()();
+
+  /// The workout that caused it (its deletion reverses every row with this id).
+  IntColumn get sessionId => integer().nullable()();
+
+  /// For a reversal: the row it reverses (at most one reversal per row: unique index).
+  IntColumn get reversesId => integer().nullable()();
+
+  /// How many earlier earns of the same source event were reversed (0 for the first): unique with [sourceEventId] for earns.
+  IntColumn get generation => integer().withDefault(const Constant(0))();
+
+  /// The line shown in the wallet history ("Push A", "Bench Press: Gold I").
+  TextColumn get note => text().withDefault(const Constant(''))();
+
+  /// What the rule would have paid before the daily cap (null when the cap did not apply).
+  IntColumn get uncapped => integer().nullable()();
+}
+
+/// One-time unlocks the lifter owns: themes and Spotter cosmetics.
+class OwnedItems extends Table {
+  TextColumn get itemId => text()();
+  DateTimeColumn get acquiredAt => dateTime()();
+
+  /// The spend row that paid for it (null for free items).
+  IntColumn get ledgerId => integer().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {itemId};
+}
+
+/// XP boosts bought. One runs at a time: it starts when bought and ends at [expiresAt] or when [workoutsLeft] reaches 0.
+class XpBoosts extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get itemId => text()();
+  RealColumn get multiplier => real()();
+  DateTimeColumn get startedAt => dateTime()();
+  DateTimeColumn get expiresAt => dateTime().nullable()();
+  IntColumn get workoutsLeft => integer().nullable()();
+  IntColumn get ledgerId => integer().nullable()();
+}
+
+/// Streak shields: held until a missed day needs one, then [usedForDay] is the day it covered.
+class StreakShields extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  DateTimeColumn get boughtAt => dateTime()();
+  IntColumn get ledgerId => integer().nullable()();
+
+  /// yyyy-MM-dd of the missed day it covered; null while held.
+  TextColumn get usedForDay => text().nullable()();
+  DateTimeColumn get usedAt => dateTime().nullable()();
+
+  /// The "your streak was saved" notice was shown.
+  BoolColumn get noticeSeen => boolean().withDefault(const Constant(false))();
+}
+
+/// Real-life rewards the lifter defines (honor system).
+class RealRewards extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get name => text()();
+  TextColumn get emoji => text()();
+  IntColumn get price => integer()();
+
+  /// At most one redemption per this many days (null: no cooldown).
+  IntColumn get cooldownDays => integer().nullable()();
+  IntColumn get position => integer().withDefault(const Constant(0))();
+  DateTimeColumn get createdAt => dateTime()();
+}
+
+/// Every real-life reward bought, with what it was called and cost at the time (the reward may be edited or deleted later).
+class RewardRedemptions extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get rewardId => integer().nullable()();
+  TextColumn get name => text()();
+  TextColumn get emoji => text()();
+  IntColumn get price => integer()();
+  DateTimeColumn get at => dateTime()();
+  IntColumn get ledgerId => integer().nullable()();
+}

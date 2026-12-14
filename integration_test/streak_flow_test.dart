@@ -43,7 +43,7 @@ Future<void> onlyWorkout(AppDatabase db, int daysAgo) async {
 }
 
 Future<void> showStreakCard(AppHarness h) async {
-  if (find.byIcon(Icons.home_outlined).evaluate().isNotEmpty) await h.goTab(Icons.home_outlined);
+  if (find.byKey(const ValueKey('tab-home')).evaluate().isNotEmpty) await h.goTab(Icons.home_outlined);
   await h.waitFor(find.byKey(const ValueKey('streak-card')), reason: 'Home streak card');
   await Scrollable.ensureVisible(find.byKey(const ValueKey('streak-card')).evaluate().first, alignment: 0.5);
   await h.settle(6);

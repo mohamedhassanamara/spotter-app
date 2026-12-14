@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/ui/overlays.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -29,7 +30,7 @@ Future<void> showMuscleSheet(
   required GroupVolume? volume,
   MuscleRecovery? recovery,
 }) {
-  return showModalBottomSheet<void>(
+  return showAppSheet<void>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
@@ -95,14 +96,14 @@ List<Widget> _rankContent(BuildContext context, Muscle muscle, RankSummary summa
         hints.isEmpty
             ? 'None of your exercises trains ${muscle.label.toLowerCase()} as a main muscle yet. Add one that does to rank it.'
             : 'Unranked. Log any of these (from your routines and history) to place it on the ladder:',
-        style: const TextStyle(color: AppColors.textSecondary),
+        style: TextStyle(color: AppColors.textSecondary),
       ),
       const SizedBox(height: 8),
       for (final h in hints)
         ListTile(contentPadding: EdgeInsets.zero, leading: const Icon(Icons.add_circle_outline_rounded), title: Text(h.name)),
       if (_hiddenRows(summary, muscle).isNotEmpty) ...[
         const SizedBox(height: 12),
-        const Text('NOT COUNTED', style: TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.w800, letterSpacing: 1.2, fontSize: 12)),
+        Text('NOT COUNTED', style: TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.w800, letterSpacing: 1.2, fontSize: 12)),
         ..._hiddenRows(summary, muscle),
       ],
     ];
@@ -127,7 +128,7 @@ List<Widget> _rankContent(BuildContext context, Muscle muscle, RankSummary summa
               Text(
                 '${g.score.nextLabel == null ? '${g.score.rr} RR · top of the ladder' : '${g.score.rr} RR · next: ${g.score.nextLabel}'}'
                 ' · strength ${g.score.strength}',
-                style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
+                style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
               ),
             ],
           ),
@@ -183,11 +184,11 @@ List<Widget> _rankContent(BuildContext context, Muscle muscle, RankSummary summa
       ),
     ],
     const SizedBox(height: 16),
-    const Text('CONTRIBUTING EXERCISES', style: TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.w800, letterSpacing: 1.2, fontSize: 12)),
+    Text('CONTRIBUTING EXERCISES', style: TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.w800, letterSpacing: 1.2, fontSize: 12)),
     for (final c in g.contributions) _exerciseRow(c.rank, c.weight, counted: true),
     ..._hiddenRows(summary, muscle),
     const SizedBox(height: 8),
-    const Text(
+    Text(
       'A muscle\'s rank is the weighted average of its exercises\' best strength scores in the last 90 days '
       '(×1 = prime mover, lower = helper). Each set is scored against your bodyweight on that day.',
       style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
@@ -229,10 +230,10 @@ List<Widget> _volumeContent(BuildContext context, Muscle group, GroupVolume? v) 
         VolumeLevel.high => 'Above 1.5× your usual week: the coach lowers readiness by 10 for exercises that train it.',
         VolumeLevel.new_ => 'Trained this week with no 4-week history yet.',
       },
-      style: const TextStyle(color: AppColors.textSecondary, height: 1.35),
+      style: TextStyle(color: AppColors.textSecondary, height: 1.35),
     ),
     const SizedBox(height: 8),
-    const Text('Counts working sets where this muscle does at least half the work (contribution ≥ 0.5).', style: TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+    Text('Counts working sets where this muscle does at least half the work (contribution ≥ 0.5).', style: TextStyle(color: AppColors.textSecondary, fontSize: 12)),
   ];
 }
 
@@ -283,14 +284,14 @@ List<Widget> recoveryContent(BuildContext context, Muscle muscle, MuscleRecovery
     if (r?.lastSession != null) ...[
       const SizedBox(height: 8),
       Text('Last session that hit it: ${r!.lastSession} · ${DateFormat('EEE d MMM, HH:mm').format(r.lastHitAt!)}',
-          key: const ValueKey('recovery-last-session'), style: const TextStyle(color: AppColors.textSecondary)),
+          key: const ValueKey('recovery-last-session'), style: TextStyle(color: AppColors.textSecondary)),
     ],
     const SizedBox(height: 16),
     Text(
       'A heuristic: each working set adds fatigue (contribution × effort; drops count half) that fades with a '
       '${RecoveryConfig.halfLifeH(muscle).round()} h half-life for this muscle, slower on Yellow and Red readiness days. '
       'It never changes your suggestions.',
-      style: const TextStyle(color: AppColors.textSecondary, fontSize: 12, height: 1.35),
+      style: TextStyle(color: AppColors.textSecondary, fontSize: 12, height: 1.35),
     ),
   ];
 }

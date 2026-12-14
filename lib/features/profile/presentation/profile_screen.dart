@@ -9,6 +9,10 @@ import '../../../app_providers.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/common.dart';
 import '../../../router.dart';
+import '../../store/presentation/store_widgets.dart' show StoreEntryCard;
+import '../../cardio/data/cardio_engine_providers.dart';
+import '../../cardio/data/cardio_rewards.dart';
+import '../../cardio/presentation/engine_orb.dart';
 import '../../gamification/domain/achievements.dart';
 import '../../gamification/domain/streaks.dart';
 import '../../ranks/domain/ranks.dart';
@@ -17,6 +21,7 @@ import '../../ranks/presentation/rank_badge.dart';
 
 IconData achievementIcon(String name) => switch (name) {
       'fitness' => Icons.fitness_center_rounded,
+      'cardio' => Icons.local_fire_department_rounded,
       'trophy' => Icons.emoji_events_rounded,
       'shield' => Icons.shield_rounded,
       'bed' => Icons.bedtime_rounded,
@@ -35,6 +40,44 @@ IconData achievementIcon(String name) => switch (name) {
       'layers' => Icons.layers_rounded,
       _ => Icons.star_rounded,
     };
+
+/// The Strength badge and the Engine orb side by side; "Hybrid Athlete" when strength is Platinum+ and the Engine Blaze+.
+class _StrengthAndEngine extends ConsumerWidget {
+  const _StrengthAndEngine({required this.overall});
+  final RankScore? overall;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (!TickerMode.valuesOf(context).enabled) return const SizedBox(height: 150);
+    final engine = ref.watch(engineRankProvider);
+    final hybrid = ref.watch(hybridAthleteProvider);
+    return AppCard(
+      key: const ValueKey('profile-strength-engine'),
+      onTap: () => context.go(Routes.cardioEngine),
+      child: Column(children: [
+        Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
+          Column(children: [
+            RankBadge(score: overall, size: BadgeSize.small, width: 70, animate: false),
+            const SizedBox(height: 6),
+            Text('Strength', style: AppType.label.copyWith(color: AppColors.textSecondary)),
+            Text(overall?.label ?? 'Unranked', key: const ValueKey('profile-strength-name'), style: const TextStyle(fontWeight: FontWeight.w800)),
+          ]),
+          Container(width: 1, height: 90, color: AppColors.outline),
+          Column(children: [
+            engine == null ? SizedBox(width: 70, height: 70, child: Icon(Icons.local_fire_department_outlined, size: 40, color: AppColors.textTertiary)) : EngineOrb(rank: engine, size: 84, gauge: false),
+            const SizedBox(height: 6),
+            Text('Engine', style: AppType.label.copyWith(color: AppColors.textSecondary)),
+            Text(engine?.name ?? 'No Engine yet', key: const ValueKey('profile-engine-name'), style: const TextStyle(fontWeight: FontWeight.w800)),
+          ]),
+        ]),
+        if (hybrid) ...[
+          const SizedBox(height: 10),
+          Chip(key: ValueKey('hybrid-title'), avatar: Icon(Icons.workspace_premium_rounded, size: 18, color: AppColors.warning), label: Text('Hybrid Athlete')),
+        ],
+      ]),
+    );
+  }
+}
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -64,7 +107,7 @@ class ProfileScreen extends ConsumerWidget {
         ],
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+        padding: EdgeInsets.fromLTRB(16, 8, 16, 24 + MediaQuery.paddingOf(context).bottom),
         children: [
           // Level
           GameCard(
@@ -105,8 +148,12 @@ class ProfileScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 12),
-          // Streak + this week
-          Row(
+          const StoreEntryCard(),
+          const SizedBox(height: 12),
+          // Streak + this week: two cards of the same height.
+          IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Expanded(
                 child: AppCard(
@@ -122,7 +169,7 @@ class ProfileScreen extends ConsumerWidget {
                       const SizedBox(height: 6),
                       Text(
                         'Longest: ${days?.longestDays ?? 0} days',
-                        style: const TextStyle(color: AppColors.textSecondary),
+                        style: TextStyle(color: AppColors.textSecondary),
                       ),
                     ],
                   ),
@@ -143,13 +190,14 @@ class ProfileScreen extends ConsumerWidget {
                       Text(
                         'session${thisWeek == 1 ? '' : 's'} since Monday',
                         key: const ValueKey('profile-sessions-this-week'),
-                        style: const TextStyle(color: AppColors.textSecondary),
+                        style: TextStyle(color: AppColors.textSecondary),
                       ),
                     ],
                   ),
                 ),
               ),
             ],
+          ),
           ),
           const SizedBox(height: 12),
           _DisciplineCard(pct: discipline),
@@ -160,7 +208,7 @@ class ProfileScreen extends ConsumerWidget {
             onTap: () => enterBodyweight(context, ref),
             child: Row(
               children: [
-                const Icon(Icons.monitor_weight_outlined, size: 28, color: AppColors.textSecondary),
+                Icon(Icons.monitor_weight_outlined, size: 28, color: AppColors.textSecondary),
                 const SizedBox(width: 14),
                 Expanded(
                   child: Column(
@@ -174,7 +222,7 @@ class ProfileScreen extends ConsumerWidget {
                         bw == null
                             ? 'Tap to enter — needed for ranks'
                             : '${bw.source == 'health' ? 'Apple Health' : 'Manual'} · ${DateFormat('d MMM').format(bw.measuredAt)} · tap to update',
-                        style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
+                        style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
                       ),
                     ],
                   ),
@@ -183,6 +231,8 @@ class ProfileScreen extends ConsumerWidget {
               ],
             ),
           ),
+          const SizedBox(height: 12),
+          _StrengthAndEngine(overall: overall),
           AsyncBody(
             value: achievements,
             loading: const Padding(padding: EdgeInsets.only(top: 22), child: Skeleton(height: 320, radius: Radii.card)),
@@ -265,7 +315,7 @@ class _DisciplineCard extends StatelessWidget {
                 Text('DISCIPLINE', style: AppType.label.copyWith(color: AppColors.textSecondary)),
                 const SizedBox(height: 2),
                 Text(p == null ? '—' : '${p.round()}%', style: AppType.displayL.copyWith(color: color)),
-                const Text('Working sets within ±5% of the suggestion, or heavier and still inside the rep range, last 30 days. Information only: it never earns or blocks anything.',
+                Text('Working sets within ±5% of the suggestion, or heavier and still inside the rep range, last 30 days. Information only: it never earns or blocks anything.',
                     style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
                 const SizedBox(height: 4),
                 Text(verdict, style: const TextStyle(fontWeight: FontWeight.w700)),
@@ -286,11 +336,12 @@ Color achievementColor(AchievementDef d) => switch (d.level) {
           AchievementCategory.consistency => AppColors.primary,
           AchievementCategory.strength => d.type == AchievementType.bestExerciseTier || d.type == AchievementType.overallTier
               ? tierColors[(d.threshold.toInt()).clamp(0, Tier.values.length - 1)]
-              : const Color(0xFFFFC93C),
-          AchievementCategory.volume => const Color(0xFFFF7A45),
+              : AppColors.warning,
+          AchievementCategory.volume => AppColors.streak,
           AchievementCategory.exploration => AppColors.accent,
           AchievementCategory.recovery => AppColors.green,
           AchievementCategory.program => AppColors.xp,
+          AchievementCategory.cardio => AppColors.warning,
         },
     };
 
@@ -395,7 +446,7 @@ class _Medallion extends StatelessWidget {
               bottom: size * 0.06,
               child: Container(
                 padding: const EdgeInsets.all(3),
-                decoration: const BoxDecoration(color: AppColors.background, shape: BoxShape.circle),
+                decoration: BoxDecoration(color: AppColors.background, shape: BoxShape.circle),
                 child: Icon(Icons.lock_rounded, size: size * 0.18, color: AppColors.textSecondary),
               ),
             ),

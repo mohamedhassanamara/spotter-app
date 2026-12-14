@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
+import '../../../core/ui/ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app_providers.dart';
-import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/common.dart';
 import '../../ranks/domain/fallback_standards.dart';
 import '../domain/muscle_mapping.dart';
@@ -114,7 +114,7 @@ class _CustomExerciseScreenState extends ConsumerState<CustomExerciseScreen> {
         runSpacing: 8,
         children: [
           for (final m in datasetMuscles)
-            FilterChip(
+            SChip(
               label: Text(m[0].toUpperCase() + m.substring(1)),
               selected: selected.contains(m),
               onSelected: disabled.contains(m)
@@ -143,7 +143,7 @@ class _CustomExerciseScreenState extends ConsumerState<CustomExerciseScreen> {
                 const SectionHeader('Primary muscles'),
                 _muscleChips(_primary, const {}),
                 if (_primary.isEmpty)
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.only(top: 8),
                     child: Text('Pick at least one.', style: TextStyle(color: AppColors.warning)),
                   ),
@@ -167,7 +167,7 @@ class _CustomExerciseScreenState extends ConsumerState<CustomExerciseScreen> {
                   selected: {_compound},
                   onSelectionChanged: (s) => setState(() => _compound = s.first),
                 ),
-                const Padding(
+                Padding(
                   padding: EdgeInsets.only(top: 8),
                   child: Text(
                     'Compounds default to 6–10 reps, isolations to 10–15.',
@@ -185,7 +185,7 @@ class _CustomExerciseScreenState extends ConsumerState<CustomExerciseScreen> {
                   ],
                   onChanged: (v) => setState(() => _pattern = v),
                 ),
-                const Padding(
+                Padding(
                   padding: EdgeInsets.only(top: 8),
                   child: Text('Decides the estimated strength standard that ranks this exercise.', style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
                 ),

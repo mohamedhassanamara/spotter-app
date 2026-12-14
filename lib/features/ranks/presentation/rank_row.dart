@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart' show HapticFeedback;
+import '../../../core/haptics.dart';
+import '../../../core/ui/overlays.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app_providers.dart';
@@ -13,60 +14,18 @@ import '../domain/ranks.dart';
 import 'progress_screen.dart' show enterBodyweight;
 import 'rank_badge.dart';
 
-/// Width of the [Lift | BW] control, the same in every state so line 1 never shifts.
-const double rankModeToggleWidth = 88;
-
-/// Height of line 1 (badge, rank, bar, toggle).
+/// Height of line 1 (badge, rank, bar).
 const double rankRowLineOneHeight = 26;
 
 /// The largest text scale the rank row grows to: past it the row keeps its size (its text shrinks and cuts instead), so the card height is stable.
 const double rankRowMaxTextScale = 1.3;
 
-/// Compact segmented control: [Lift | BW]. Fixed width, right-aligned by its parent. One global mode for every rank target.
-class RankModeSegmented extends ConsumerWidget {
-  const RankModeSegmented({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final mode = ref.watch(rankTargetModeProvider);
-    Widget seg(RankTargetMode m, String label, String key) {
-      final on = mode == m;
-      return Expanded(
-        child: InkWell(
-          key: ValueKey(key),
-          borderRadius: BorderRadius.circular(7),
-          onTap: () => ref.read(rankTargetModeProvider.notifier).set(m),
-          child: Container(
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: on ? AppColors.primary.withValues(alpha: 0.20) : Colors.transparent,
-              borderRadius: BorderRadius.circular(7),
-            ),
-            child: Text(label, maxLines: 1, softWrap: false, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: on ? AppColors.primary : AppColors.textTertiary)),
-          ),
-        ),
-      );
-    }
-
-    return Container(
-      key: const ValueKey('rank-mode-toggle'),
-      width: rankModeToggleWidth,
-      height: 24,
-      padding: const EdgeInsets.all(1.5),
-      decoration: BoxDecoration(color: AppColors.surfaceHigh, borderRadius: BorderRadius.circular(8)),
-      child: Row(children: [
-        seg(RankTargetMode.lift, 'Lift', 'rank-target-mode-lift'),
-        seg(RankTargetMode.bodyweight, 'BW', 'rank-target-mode-bodyweight'),
-      ]),
-    );
-  }
-}
-
 /// The rank row of an exercise card, two lines of fixed height:
-///  1. badge, rank name, progress bar (flexible), [Lift | BW];
+///  1. badge, rank name, progress bar (flexible);
 ///  2. one line of target text over the full width (shrinks, then ellipsis); tap it or ⓘ for the full text.
 /// Everything comes from `exerciseRankStateProvider(exerciseId)`: a never-done or just-added exercise shows "Unranked" and its
-/// Bronze 1 target at once. When a set raises the rank the bar fills and the badge pops (with a haptic).
+/// Bronze 1 target at once. The strip always shows the lift target (logger v3): the bodyweight "what if" lives on the exercise
+/// page's Rank tab and the body map. When a set raises the rank the bar fills and the badge pops (with a haptic).
 class RankRow extends ConsumerStatefulWidget {
   const RankRow({super.key, required this.exerciseId, required this.repMin, required this.rir});
   final String exerciseId;
@@ -113,7 +72,7 @@ class _RankRowState extends ConsumerState<RankRow> with SingleTickerProviderStat
       _to = live;
       _labelChanged = shown.label != live.label;
       _c.forward(from: 0);
-      _labelChanged ? HapticFeedback.heavyImpact() : HapticFeedback.selectionClick();
+      _labelChanged ? Haptics.milestone() : Haptics.select();
     } else {
       // A set was un-ticked: back down without ceremony.
       _from = null;
@@ -156,7 +115,7 @@ class _RankRowState extends ConsumerState<RankRow> with SingleTickerProviderStat
 
   Future<void> _openDetail(ExerciseRankState st, RankScore? shown, RankRowText text, bool bodyweightMode) async {
     if (text.needsBodyweight) return enterBodyweight(context, ref);
-    await showModalBottomSheet<void>(
+    await showAppSheet<void>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
@@ -167,7 +126,7 @@ class _RankRowState extends ConsumerState<RankRow> with SingleTickerProviderStat
   @override
   Widget build(BuildContext context) {
     final st = ref.watch(exerciseRankStateProvider(widget.exerciseId));
-    final bodyweightMode = ref.watch(rankTargetModeProvider) == RankTargetMode.bodyweight;
+    const bodyweightMode = false;
     final live = st.hidden ? null : st.score;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _follow(live);
@@ -188,14 +147,19 @@ class _RankRowState extends ConsumerState<RankRow> with SingleTickerProviderStat
           final muted = AppType.bodyS.copyWith(fontSize: 12, color: AppColors.textTertiary);
           final id = widget.exerciseId;
           final label = st.hidden ? 'Off' : (s?.label ?? 'Unranked');
-          return Padding(
+          // The whole strip (badge, bar, target line) opens the rank details: one tap target, no ⓘ of its own (the prescription
+          // line below keeps the card's only ⓘ).
+          return InkWell(
+            key: ValueKey('rank-strip-$id'),
+            onTap: () => _openDetail(st, s, r.text, bodyweightMode),
+            child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 4),
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               SizedBox(
                 height: rankRowLineOneHeight,
                 child: LayoutBuilder(builder: (context, c) {
-                  // Badge 22 + three gaps of 8 + the control; the bar keeps at least 24 and the rank name takes what is left (then cuts).
-                  final labelMax = (c.maxWidth - 22 - 24 - rankModeToggleWidth - 24).clamp(0.0, double.infinity);
+                  // Badge 22 + two gaps of 8; the bar keeps at least 64 and the rank name takes what is left (then cuts).
+                  final labelMax = (c.maxWidth - 22 - 16 - 64).clamp(0.0, double.infinity);
                   return Row(children: [
                     Transform.scale(scale: pop, child: RankBadge(key: ValueKey('rank-strip-badge-$id'), score: s, size: BadgeSize.small, width: 22, animate: false)),
                     const SizedBox(width: 8),
@@ -206,25 +170,19 @@ class _RankRowState extends ConsumerState<RankRow> with SingleTickerProviderStat
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           softWrap: false,
-                          style: AppType.bodyS.copyWith(fontSize: 12, fontWeight: FontWeight.w800, color: color)),
+                          style: AppType.bodyS.copyWith(fontSize: 12, fontWeight: FontWeight.w700, color: s == null ? AppColors.textTertiary : AppColors.textPrimary)),
                     ),
                     const SizedBox(width: 8),
                     Expanded(child: RrBar(key: ValueKey('rank-strip-lp-$id'), progress: s?.divisionProgress ?? 0, color: color, tier: s?.tier ?? Tier.iron, height: 5)),
-                    const SizedBox(width: 8),
-                    Opacity(opacity: st.hidden ? 0 : 1, child: IgnorePointer(ignoring: st.hidden, child: const RankModeSegmented())),
                   ]);
                 }),
               ),
-              InkWell(
+              SizedBox(
                 key: ValueKey('rank-row-line2-$id'),
-                onTap: () => _openDetail(st, s, r.text, bodyweightMode),
-                child: Row(children: [
-                  Expanded(child: OneLineFit(r.text.line, key: ValueKey('rank-gap-$id'), style: muted, minScale: 0.8)),
-                  const SizedBox(width: 6),
-                  Icon(Icons.info_outline_rounded, key: ValueKey('rank-info-$id'), size: 15, color: AppColors.textTertiary),
-                ]),
+                child: OneLineFit(r.text.line, key: ValueKey('rank-gap-$id'), style: muted, minScale: 0.8),
               ),
             ]),
+          ),
           );
         },
       ),

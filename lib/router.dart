@@ -4,11 +4,19 @@ import 'package:go_router/go_router.dart';
 
 
 import 'core/motion.dart';
+import 'shell/app_shell.dart';
+import 'shell/in_tab_page.dart';
+import 'features/cardio/presentation/cardio_details_screen.dart';
+import 'features/cardio/presentation/engine_rank_up_screen.dart';
+import 'features/cardio/presentation/cardio_screen.dart';
+import 'features/cardio/presentation/engine_screen.dart';
+import 'features/companion/presentation/mascot_lab_screen.dart';
 import 'features/debug/presentation/badge_gallery_screen.dart';
+import 'features/debug/presentation/component_gallery_screen.dart';
+import 'features/debug/presentation/engine_gallery_screen.dart';
 import 'features/debug/presentation/badge_sheet_screen.dart';
 import 'features/debug/presentation/debug_menu_screen.dart';
-import 'features/debug/presentation/exercise_audit_screen.dart';
-import 'features/debug/presentation/media_matching_screen.dart';
+import 'features/debug/presentation/library_review_screen.dart';
 import 'features/debug/presentation/summary_preview.dart';
 import 'features/import/presentation/liftoff_import_screen.dart';
 import 'features/history/presentation/session_detail_screen.dart';
@@ -24,10 +32,18 @@ import 'features/ranks/presentation/progress_screen.dart';
 import 'features/settings/presentation/error_log_screen.dart';
 import 'features/settings/presentation/settings_screen.dart';
 import 'core/diagnostics/error_log.dart';
+import 'features/health_import/presentation/health_import_screen.dart';
+import 'features/history/presentation/duplicate_audit_screen.dart';
+import 'features/workout/presentation/log_past_screen.dart';
 import 'features/workout/presentation/active_workout_screen.dart';
 import 'features/workout/presentation/routine_editor_screen.dart';
 import 'features/workout/presentation/after_workout_screens.dart';
 import 'features/workout/presentation/summary_screen.dart';
+import 'features/store/presentation/credits_step_screen.dart';
+import 'features/store/presentation/rewards_screens.dart';
+import 'features/store/presentation/store_screen.dart';
+import 'features/store/presentation/theme_preview_screen.dart';
+import 'features/store/presentation/wallet_screen.dart';
 import 'features/workout/presentation/train_screen.dart';
 
 final rootNavigatorKey = GlobalKey<NavigatorState>();
@@ -36,24 +52,40 @@ abstract final class Routes {
   static const onboarding = '/onboarding';
   static const home = '/home';
   static const train = '/train';
+  /// The Library lives in Train now; old links still land there.
   static const library = '/library';
   static const progress = '/progress';
   static const profile = '/profile';
   static const workout = '/workout';
   static const summary = '/summary';
+  static const watchLive = '/watch/live';
+  static String logPast(DateTime day) => '/log-past?date=${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')}';
   static const streak = '/streak';
   static const rankSequence = '/rank-sequence';
   static const badgeGallery = '/settings/debug/badges';
+  static const gallery = '/settings/debug/gallery';
   static const badgeSheet = '/settings/debug/badge-sheet';
-  static const mediaMatching = '/settings/debug/media';
-  static const exerciseAudit = '/settings/debug/audit';
+  static const engineGallery = '/settings/debug/engine';
+  static const mascotLab = '/settings/debug/mascot-lab';
+  static const libraryReview = '/settings/debug/library-review';
   static const pickExercise = '/pick-exercise';
   static const ladder = '/ladder';
   static const newExercise = '/exercise-new';
   static const settings = '/settings';
+  static const store = '/store';
+  static const wallet = '/store/wallet';
+  static const rewardHistory = '/store/rewards';
+  static String storePreview(String themeId) => '/store/preview/$themeId';
+  static const creditsEarned = '/credits-earned';
   static const debug = '/settings/debug';
   static const errorLog = '/settings/errors';
   static const importLiftoff = '/settings/import-liftoff';
+  static const duplicates = '/settings/duplicates';
+  static const cardio = '/cardio';
+  static const cardioEngine = '/cardio/engine';
+  static const cardioImport = '/cardio/import';
+  static const cardioRankUp = '/cardio/rank-up';
+  static String cardioDetails(int id) => '/cardio/details/$id';
 
   static String routine(int id) => '/routine/$id';
   static String exercise(String id) => '/exercise/${Uri.encodeComponent(id)}';
@@ -61,6 +93,34 @@ abstract final class Routes {
   static String editExercise(String id) => '/exercise/${Uri.encodeComponent(id)}/edit';
   static String session(int id) => '/session/$id';
 }
+
+/// The after-workout screens follow one another with a fade-through: each one dissolves into the next (no sideways push, which
+/// would read as "going deeper"; this is a sequence).
+CustomTransitionPage<void> _fadePage(GoRouterState state, Widget child) => CustomTransitionPage<void>(
+      key: state.pageKey,
+      child: child,
+      // 300 ms, as before: the screen underneath (and its Continue button) is gone no later than it used to be.
+      transitionDuration: const Duration(milliseconds: 300),
+      reverseTransitionDuration: Motion.medium,
+      transitionsBuilder: (context, a, _, child) {
+        if (reduceMotion(context)) return child;
+        final t = CurvedAnimation(parent: a, curve: Motion.enter, reverseCurve: Motion.exit);
+        return FadeTransition(opacity: t, child: ScaleTransition(scale: Tween<double>(begin: 0.98, end: 1).animate(t), child: child));
+      },
+    );
+
+/// A page that rises from the bottom edge on the sheet spring (no overshoot) and leaves the same way.
+CustomTransitionPage<void> _risePage(GoRouterState state, Widget child) => CustomTransitionPage<void>(
+      key: state.pageKey,
+      child: child,
+      transitionDuration: Motion.slow,
+      reverseTransitionDuration: Motion.medium,
+      transitionsBuilder: (context, a, _, child) {
+        if (reduceMotion(context)) return child;
+        final t = CurvedAnimation(parent: a, curve: Motion.springSheet, reverseCurve: Motion.exit);
+        return SlideTransition(position: Tween<Offset>(begin: const Offset(0, 1), end: Offset.zero).animate(t), child: child);
+      },
+    );
 
 GoRouter buildRouter(ValueListenable<bool> onboarded) {
   final router = GoRouter(
@@ -75,42 +135,69 @@ GoRouter buildRouter(ValueListenable<bool> onboarded) {
     },
     routes: [
       GoRoute(path: Routes.onboarding, builder: (_, _) => const OnboardingScreen()),
+      GoRoute(path: Routes.library, redirect: (_, _) => Routes.train),
       StatefulShellRoute(
-        builder: (context, state, shell) => _Shell(shell: shell),
+        builder: (context, state, shell) => AppShell(shell: shell),
         navigatorContainerBuilder: (context, shell, children) => FadeBranches(currentIndex: shell.currentIndex, children: children),
         branches: [
           StatefulShellBranch(routes: [GoRoute(path: Routes.home, builder: (_, _) => const HomeScreen())]),
           StatefulShellBranch(routes: [GoRoute(path: Routes.train, builder: (_, _) => const TrainScreen())]),
-          StatefulShellBranch(routes: [GoRoute(path: Routes.library, builder: (_, _) => const LibraryScreen())]),
+          StatefulShellBranch(routes: [
+            GoRoute(path: Routes.cardio, builder: (_, _) => const CardioScreen(), routes: [
+              GoRoute(path: 'engine', builder: (_, _) => const InTabPage(child: EngineScreen())),
+              GoRoute(path: 'details/:id', builder: (_, s) => InTabPage(child: CardioDetailsScreen(id: int.parse(s.pathParameters['id']!)))),
+              GoRoute(path: 'import', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const HealthImportScreen()),
+              GoRoute(
+                path: 'rank-up',
+                parentNavigatorKey: rootNavigatorKey,
+                pageBuilder: (context, _) => CustomTransitionPage<void>(child: const EngineRankUpScreen(), transitionsBuilder: (_, a, _, child) => FadeTransition(opacity: a, child: child)),
+              ),
+            ]),
+          ]),
           StatefulShellBranch(routes: [GoRoute(path: Routes.progress, builder: (_, s) => ProgressScreen.fromQuery(s.uri.queryParameters))]),
           StatefulShellBranch(routes: [GoRoute(path: Routes.profile, builder: (_, _) => const ProfileScreen())]),
         ],
       ),
+      // The workout rises from the bottom (where its mini bar lives) and sinks back when minimized.
       GoRoute(
         path: Routes.workout,
         parentNavigatorKey: rootNavigatorKey,
-        builder: (_, _) => const ActiveWorkoutScreen(),
+        pageBuilder: (_, state) => _risePage(state, const ActiveWorkoutScreen()),
+      ),
+      GoRoute(
+        path: '/log-past',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (_, st) => LogPastWorkoutScreen(date: DateTime.tryParse(st.uri.queryParameters['date'] ?? '') ?? DateTime.now()),
       ),
       GoRoute(
         path: Routes.rankSequence,
         parentNavigatorKey: rootNavigatorKey,
-        pageBuilder: (context, _) => CustomTransitionPage<void>(
-          child: const RankStepScreen(),
-          transitionsBuilder: (_, a, _, child) => FadeTransition(opacity: a, child: child),
-        ),
+        pageBuilder: (_, state) => _fadePage(state, const RankStepScreen()),
       ),
       GoRoute(
         path: Routes.streak,
         parentNavigatorKey: rootNavigatorKey,
-        pageBuilder: (context, _) => CustomTransitionPage<void>(
-          child: const StreakStepScreen(),
-          transitionsBuilder: (_, a, _, child) => FadeTransition(opacity: a, child: child),
-        ),
+        pageBuilder: (_, state) => _fadePage(state, const StreakStepScreen()),
+      ),
+      GoRoute(
+        path: Routes.creditsEarned,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (_, state) => _fadePage(state, const CreditsStepScreen()),
+      ),
+      GoRoute(
+        path: Routes.store,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (_, _) => const StoreScreen(),
+        routes: [
+          GoRoute(path: 'wallet', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const WalletScreen()),
+          GoRoute(path: 'rewards', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const RewardHistoryScreen()),
+          GoRoute(path: 'preview/:id', parentNavigatorKey: rootNavigatorKey, builder: (_, s) => ThemePreviewScreen(themeId: s.pathParameters['id']!)),
+        ],
       ),
       GoRoute(
         path: Routes.summary,
         parentNavigatorKey: rootNavigatorKey,
-        builder: (_, _) => const SummaryScreen(),
+        pageBuilder: (_, state) => _fadePage(state, const SummaryScreen()),
       ),
       GoRoute(
         path: Routes.ladder,
@@ -162,6 +249,7 @@ GoRouter buildRouter(ValueListenable<bool> onboarded) {
           // Available in release builds too: that's how bugs get reported from the phone.
           GoRoute(path: 'errors', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const ErrorLogScreen()),
           GoRoute(path: 'import-liftoff', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const LiftoffImportScreen()),
+          GoRoute(path: 'duplicates', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const DuplicateAuditScreen()),
           if (kDebugMode)
             GoRoute(
               path: 'debug',
@@ -169,9 +257,11 @@ GoRouter buildRouter(ValueListenable<bool> onboarded) {
               builder: (_, _) => const DebugMenuScreen(),
               routes: [
                 GoRoute(path: 'badges', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const BadgeGalleryScreen()),
+                GoRoute(path: 'gallery', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const ComponentGalleryScreen()),
                 GoRoute(path: 'badge-sheet', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const BadgeSheetScreen()),
-                GoRoute(path: 'media', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const MediaMatchingScreen()),
-                GoRoute(path: 'audit', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const ExerciseAuditScreen()),
+                GoRoute(path: 'engine', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const EngineGalleryScreen()),
+                GoRoute(path: 'mascot-lab', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const MascotLabScreen()),
+                GoRoute(path: 'library-review', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const LibraryReviewScreen()),
                 GoRoute(path: 'summary-preview', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const SummaryPreviewScreen()),
                 GoRoute(
                   path: 'rank-up-preview',
@@ -189,34 +279,4 @@ GoRouter buildRouter(ValueListenable<bool> onboarded) {
     ErrorLog.instance.currentRoute = router.routerDelegate.currentConfiguration.uri.toString();
   });
   return router;
-}
-
-class _Shell extends StatelessWidget {
-  const _Shell({required this.shell});
-  final StatefulNavigationShell shell;
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: shell,
-      bottomNavigationBar: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // A minimized workout stays one tap away from every tab.
-          const MiniWorkoutBar(),
-          NavigationBar(
-            selectedIndex: shell.currentIndex,
-            onDestinationSelected: (i) => shell.goBranch(i, initialLocation: i == shell.currentIndex),
-            destinations: const [
-              NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home_rounded), label: 'Home'),
-              NavigationDestination(icon: Icon(Icons.fitness_center_outlined), selectedIcon: Icon(Icons.fitness_center), label: 'Train'),
-              NavigationDestination(icon: Icon(Icons.menu_book_outlined), selectedIcon: Icon(Icons.menu_book_rounded), label: 'Library'),
-              NavigationDestination(icon: Icon(Icons.insights_outlined), selectedIcon: Icon(Icons.insights_rounded), label: 'Progress'),
-              NavigationDestination(icon: Icon(Icons.person_outline_rounded), selectedIcon: Icon(Icons.person_rounded), label: 'Profile'),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
 }

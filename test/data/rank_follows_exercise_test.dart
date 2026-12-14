@@ -1,4 +1,3 @@
-import 'dart:io';
 
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
@@ -38,7 +37,7 @@ void main() {
   setUp(() async {
     db = AppDatabase(NativeDatabase.memory());
     final repo = ExerciseRepository(db);
-    await repo.ensureSeeded(jsonOverride: File('assets/exercises.json').readAsStringSync());
+    await repo.ensureSeeded();
     catalog = await repo.watchCatalog().first;
     sessions = SessionRepository(db);
     coach = CoachContext(history: TrainingHistory.empty, readiness: null, overloaded: const {}, freezes: const {}, increments: Increments.defaults, now: now);

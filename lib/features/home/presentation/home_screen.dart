@@ -1,3 +1,4 @@
+import '../../companion/presentation/home_spotter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -6,14 +7,24 @@ import 'package:intl/intl.dart';
 import '../../../app_providers.dart';
 import '../../../core/domain/dates.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/ui/entrance.dart';
+import '../../../core/ui/surfaces.dart' show SLabel;
+import '../../../core/ui/tilt.dart';
+import '../../library/presentation/exercise_thumb.dart';
 import '../../../core/widgets/common.dart';
 import '../../../router.dart';
+import '../../cardio/data/cardio_providers.dart';
+import '../../cardio/domain/engine_rank.dart';
+import '../../cardio/presentation/engine_orb.dart';
 import '../../coach/domain/suggestion_engine.dart';
+import '../../coach/presentation/deload_card.dart';
 import '../../gamification/domain/streaks.dart';
 import '../../ranks/presentation/progress_screen.dart' show enterBodyweight;
 import '../../ranks/presentation/rank_badge.dart';
+import '../../ranks/presentation/rank_hero_card.dart';
 import '../../readiness/presentation/readiness_card.dart';
 import '../../recovery/presentation/recovery_card.dart';
+import '../../store/presentation/store_widgets.dart' show CreditsChip, ShieldUsedNotice;
 import '../../workout/presentation/workout_actions.dart';
 
 class HomeScreen extends ConsumerWidget {
@@ -31,6 +42,8 @@ class HomeScreen extends ConsumerWidget {
           Text(DateFormat('d MMMM').format(now), style: AppType.titleL),
         ]),
         actions: [
+          const CreditsChip(),
+          const SizedBox(width: 4),
           IconButton(
             tooltip: 'Settings',
             iconSize: 26,
@@ -43,19 +56,23 @@ class HomeScreen extends ConsumerWidget {
       body: RefreshIndicator(
         onRefresh: () => ref.read(healthSyncProvider.notifier).sync(),
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
+          padding: EdgeInsets.fromLTRB(16, 4, 16, 28 + MediaQuery.paddingOf(context).bottom),
+          // The cards arrive one after the other (once: coming back to the tab does not replay it).
           children: [
-            const _HeroCard(),
+            const Entrance(index: 0, child: HomeSpotter()),
+            const Entrance(index: 0, child: _HeroCard()),
+            const ShieldUsedNotice(),
             const SizedBox(height: 12),
-            const ReadinessCard(),
+            const Entrance(index: 1, child: ReadinessCard()),
             const SizedBox(height: 12),
-            const RecoveryCard(),
+            const Entrance(index: 2, child: RecoveryCard()),
+            const Entrance(index: 2, child: DeloadCard()),
             if (bodyweight.hasValue && bodyweight.value == null) ...[
               const SizedBox(height: 12),
               GameCard(
                 accent: AppColors.warning,
                 onTap: () => enterBodyweight(context, ref),
-                child: const Row(children: [
+                child: Row(children: [
                   Icon(Icons.monitor_weight_outlined, color: AppColors.warning),
                   SizedBox(width: 12),
                   Expanded(child: Text('No bodyweight in Apple Health. Tap to enter it so your lifts can be ranked.')),
@@ -63,10 +80,12 @@ class HomeScreen extends ConsumerWidget {
               ),
             ],
             const SizedBox(height: 16),
-            const _PrimaryAction(),
-            const _EgoFlags(),
-            const _Quests(),
-            const _Streak(),
+            const Entrance(index: 3, child: _EngineCard()),
+            const SizedBox(height: 12),
+            const Entrance(index: 3, child: _PrimaryAction()),
+            const Entrance(index: 4, child: _EgoFlags()),
+            const Entrance(index: 5, child: _Quests()),
+            const Entrance(index: 6, child: _Streak()),
           ],
         ),
       ),
@@ -84,15 +103,15 @@ class _HeroCard extends ConsumerWidget {
     final overall = ranks.value?.overall;
     final color = overall == null ? AppColors.unranked : tierColors[overall.tier.index];
     if (ranks.isLoading && !ranks.hasValue) return const Skeleton(height: 190, radius: Radii.card);
-    return GameCard(
-      accent: color,
-      glow: overall != null,
+    return RankHeroFrame(
+      tierColor: overall == null ? null : color,
       onTap: () => context.go(Routes.progress),
       child: Column(
         children: [
           Row(
             children: [
-              RankBadge(score: overall, size: BadgeSize.medium, width: 92),
+              // Press and hold the badge to pick it up and turn it in the light.
+              Tilt(child: RankBadge(score: overall, size: BadgeSize.medium, width: 92)),
               const SizedBox(width: 16),
               Expanded(
                 child: Column(
@@ -102,13 +121,13 @@ class _HeroCard extends ConsumerWidget {
                     const SizedBox(height: 2),
                     Text(
                       overall?.label ?? 'Unranked',
-                      style: AppType.displayL.copyWith(fontSize: 28, color: overall == null ? AppColors.textSecondary : color),
+                      style: AppType.displayL.copyWith(fontSize: 28, color: overall == null ? AppColors.textSecondary : AppColors.ink(color)),
                     ),
                     const SizedBox(height: 10),
                     if (overall != null)
                       RrBar(progress: overall.divisionProgress, color: color, tier: overall.tier, rr: overall.rr)
                     else
-                      const Text('Log a ranked lift to place on the ladder.', style: TextStyle(color: AppColors.textSecondary)),
+                      Text('Log a ranked lift to place on the ladder.', style: TextStyle(color: AppColors.textSecondary)),
                   ],
                 ),
               ),
@@ -134,7 +153,7 @@ class _HeroCard extends ConsumerWidget {
                   ),
                 ]),
               ),
-              Text('${level.totalXp} XP',
+              CountUpText(level.totalXp, suffix: ' XP', duration: const Duration(milliseconds: 700),
                   style: AppType.bodyS.copyWith(fontFamily: AppType.display, color: AppColors.xp, fontWeight: FontWeight.w700)),
             ],
           ),
@@ -166,29 +185,45 @@ class _PrimaryAction extends ConsumerWidget {
     if (next == null) {
       return BigButton(label: 'Create your first routine', icon: Icons.add_rounded, onPressed: () => context.go(Routes.train));
     }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        BigButton(
-          label: 'Start ${next.routine.name}',
-          icon: Icons.play_arrow_rounded,
-          onPressed: next.exercises.isEmpty ? null : () => startWorkout(context, ref, routine: next),
-        ),
-        const SizedBox(height: 8),
-        Row(
-          children: [
+    // The next workout as a card of its own: what it is, what is in it, and the one mint button of the screen.
+    return GameCard(
+      accent: AppColors.primary,
+      glow: true,
+      padding: const EdgeInsets.fromLTRB(18, 14, 18, 18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(children: [
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                SLabel('Next workout', color: AppColors.primary),
+                const SizedBox(height: 2),
+                Text(next.routine.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppType.titleL),
+              ]),
+            ),
+            TextButton(onPressed: () => context.go(Routes.train), child: const Text('Other')),
+          ]),
+          const SizedBox(height: 10),
+          Row(children: [
+            ExerciseThumbStrip(exercises: [for (final e in next.exercises) ?catalog[e.exerciseId]], size: 38, max: 4),
+            const SizedBox(width: 12),
             Expanded(
               child: Text(
                 next.exercises.map((e) => e.displayName ?? catalog[e.exerciseId]?.name ?? e.exerciseId).join(' · '),
-                maxLines: 1,
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: AppType.bodyS.copyWith(color: AppColors.textSecondary),
+                style: AppType.bodyS.copyWith(fontSize: 13, color: AppColors.textSecondary),
               ),
             ),
-            TextButton(onPressed: () => context.go(Routes.train), child: const Text('Other')),
-          ],
-        ),
-      ],
+          ]),
+          const SizedBox(height: 16),
+          BigButton(
+            label: 'Start ${next.routine.name}',
+            icon: Icons.play_arrow_rounded,
+            onPressed: next.exercises.isEmpty ? null : () => startWorkout(context, ref, routine: next),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -235,7 +270,7 @@ class _Quests extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SectionLabel('Weekly challenges',
+        SectionLabel('Weekly challenges',
             trailing: Text('+40 XP each', style: TextStyle(color: AppColors.xp, fontWeight: FontWeight.w700))),
         quests.when(
           loading: () => const Skeleton(height: 170, radius: Radii.card),
@@ -361,7 +396,7 @@ class _StreakState extends ConsumerState<_Streak> {
             children: [
               Row(
                 children: [
-                  const Icon(Icons.local_fire_department_rounded, color: AppColors.warning, size: 34),
+                  Icon(Icons.local_fire_department_rounded, color: AppColors.warning, size: 34),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -394,6 +429,39 @@ class _StreakState extends ConsumerState<_Streak> {
           ),
         ),
       ],
+    );
+  }
+}
+
+
+/// The Engine rank on Home, where the cardio card used to be. Nothing without a VO2 max (no rank, nothing to show).
+class _EngineCard extends ConsumerWidget {
+  const _EngineCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    // Offstage (another tab is showing): subscribe to nothing.
+    if (!TickerMode.valuesOf(context).enabled) return const SizedBox.shrink();
+    final pct = ref.watch(cardioSnapshotProvider).value?.vo2Percentile;
+    if (pct == null) return const SizedBox.shrink();
+    final rank = engineRankFromPercentile(pct);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: GameCard(
+        key: const ValueKey('home-engine'),
+        onTap: () => context.go(Routes.cardio),
+        child: Row(children: [
+          EngineOrbPlaceholder(rank: rank, size: 48),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('Engine', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+              Text(rank.name, key: const ValueKey('home-engine-name'), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18)),
+            ]),
+          ),
+          const Icon(Icons.chevron_right_rounded),
+        ]),
+      ),
     );
   }
 }

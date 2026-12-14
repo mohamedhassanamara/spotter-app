@@ -114,8 +114,11 @@ class DayStreakCalculator {
   static const int maxRestDays = 2;
 
   /// [workoutStarts]: start times of finished sessions that had at least one completed working set.
-  DayStreak compute({required Iterable<DateTime> workoutStarts, required DateTime now, StreakOffset? offset}) {
+  /// [shieldDays]: days a streak shield covered (the store): each one is one more allowed rest day in its gap.
+  DayStreak compute({required Iterable<DateTime> workoutStarts, required DateTime now, StreakOffset? offset, Iterable<DateTime> shieldDays = const []}) {
     final today = _dayIndex(now.toLocal());
+    final shields = {for (final d in shieldDays) _dayIndex(d)};
+    int shielded(int from, int to) => shields.where((d) => d > from && d < to).length; // strictly between two days
     final offsetDay = offset == null ? null : _dayIndex(offset.date);
     final days = <int>{
       for (final s in workoutStarts)
@@ -131,9 +134,9 @@ class DayStreakCalculator {
     var carried = false;
     int? last;
     for (final d in sorted) {
-      if (last != null && d - last > maxRestDays + 1) {
+      if (last != null && d - last > maxRestDays + 1 + shielded(last, d)) {
         // The (maxRestDays + 1)-th rest day ended before this workout: the previous run broke.
-        longest = math.max(longest, last + maxRestDays - runStart! + 1);
+        longest = math.max(longest, last + maxRestDays + shielded(last, d) - runStart! + 1);
         runStart = null;
         carried = false;
       }
@@ -147,9 +150,10 @@ class DayStreakCalculator {
       }
       last = d;
     }
-    final gap = today - last!;
+    final cover = shielded(last!, today + 1);
+    final gap = today - last - cover;
     if (gap > maxRestDays + 1) {
-      final lostRun = last + maxRestDays - runStart! + 1;
+      final lostRun = last + maxRestDays + cover - runStart! + 1;
       longest = math.max(longest, lostRun);
       return DayStreak(
         days: 0,
@@ -174,7 +178,7 @@ class DayStreakCalculator {
       },
       carriedOver: carried,
       lastWorkoutDay: _fromIndex(last),
-      lastChanceDay: _fromIndex(last + maxRestDays + 1),
+      lastChanceDay: _fromIndex(last + maxRestDays + 1 + cover),
       runStart: _fromIndex(runStart),
     );
   }
@@ -193,8 +197,9 @@ enum StreakDayMark {
 /// (between two workouts at most [DayStreakCalculator.maxRestDays] days apart, or the days right after the last workout that have already
 /// ended). Days that broke the streak, days before it started and today (not earned yet) have no mark.
 /// Stays consistent with [DayStreakCalculator.compute], including the offset (the offset day stands in for a workout).
-Map<DateTime, StreakDayMark> streakDayMarks({required Iterable<DateTime> workoutStarts, required DateTime now, StreakOffset? offset}) {
+Map<DateTime, StreakDayMark> streakDayMarks({required Iterable<DateTime> workoutStarts, required DateTime now, StreakOffset? offset, Iterable<DateTime> shieldDays = const []}) {
   final today = _dayIndex(now.toLocal());
+  final shields = {for (final d in shieldDays) _dayIndex(d)};
   final offsetDay = offset == null ? null : _dayIndex(offset.date);
   final workouts = <int>{
     for (final s in workoutStarts)
@@ -207,7 +212,8 @@ Map<DateTime, StreakDayMark> streakDayMarks({required Iterable<DateTime> workout
   for (var i = 0; i < sorted.length; i++) {
     final d = sorted[i];
     final next = i + 1 < sorted.length ? sorted[i + 1] : null;
-    final rest = next == null ? maxRest : math.min(maxRest, next - d - 1);
+    final cover = shields.where((x) => x > d && (next == null || x < next)).length;
+    final rest = next == null ? maxRest + cover : math.min(maxRest + cover, next - d - 1);
     // A gap longer than the allowance broke the streak at its 3rd day: only the first two days of it kept it alive.
     for (var k = 1; k <= rest; k++) {
       final day = d + k;

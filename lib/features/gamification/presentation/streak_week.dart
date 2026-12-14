@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import '../../../core/haptics.dart';
 
 import '../../../core/domain/dates.dart';
 import '../../../core/motion.dart';
@@ -44,7 +44,7 @@ class _StreakWeekState extends State<StreakWeek> {
   void _onTick() {
     if (!_landed && widget.stamp.value >= StreakWeek.landsAt) {
       _landed = true;
-      HapticFeedback.mediumImpact();
+      Haptics.success();
     }
   }
 
@@ -120,7 +120,7 @@ class _StreakWeekState extends State<StreakWeek> {
                       shape: BoxShape.circle,
                       boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: 0.5), blurRadius: 10)],
                     ),
-                    child: const Icon(workoutDayIcon, size: 18, color: Color(0xFF06210F)),
+                    child: Icon(workoutDayIcon, size: 18, color: AppColors.onPrimary),
                   ),
                 ),
               ),
@@ -134,8 +134,8 @@ class _StreakWeekState extends State<StreakWeek> {
         key: ValueKey('streak-week-workout-${dayKey(d)}'),
         width: size,
         height: size,
-        decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
-        child: const Icon(workoutDayIcon, size: 17, color: Color(0xFF06210F)),
+        decoration: BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
+        child: Icon(workoutDayIcon, size: 17, color: AppColors.onPrimary),
       );
     } else if (mark == StreakDayMark.rest) {
       face = Container(
@@ -143,10 +143,10 @@ class _StreakWeekState extends State<StreakWeek> {
         width: size,
         height: size,
         decoration: BoxDecoration(color: AppColors.surfaceTop, shape: BoxShape.circle, border: Border.all(color: restDayColor.withValues(alpha: 0.5))),
-        child: const Icon(restDayIcon, size: 16, color: restDayColor),
+        child: Icon(restDayIcon, size: 16, color: restDayColor),
       );
     } else {
-      face = Container(width: size, height: size, decoration: const BoxDecoration(color: AppColors.surfaceTop, shape: BoxShape.circle));
+      face = Container(width: size, height: size, decoration: BoxDecoration(color: AppColors.surfaceTop, shape: BoxShape.circle));
     }
     return Column(mainAxisSize: MainAxisSize.min, children: [
       Text(letters[d.weekday - 1], style: AppType.label.copyWith(fontSize: 10, color: AppColors.textTertiary, letterSpacing: 0)),

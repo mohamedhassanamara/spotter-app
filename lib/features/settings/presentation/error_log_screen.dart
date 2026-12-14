@@ -83,7 +83,7 @@ class _ErrorLogScreenState extends State<ErrorLogScreen> {
                     Text(e.error, style: AppType.bodyS.copyWith(fontWeight: FontWeight.w700)),
                     const SizedBox(height: 6),
                     Text(e.stack.split('\n').take(6).join('\n'),
-                        style: const TextStyle(fontFamily: 'Courier', fontSize: 11, color: AppColors.textSecondary)),
+                        style: TextStyle(fontFamily: 'Courier', fontSize: 11, color: AppColors.textSecondary)),
                   ]),
                 );
               },

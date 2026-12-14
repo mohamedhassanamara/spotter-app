@@ -1,0 +1,672 @@
+{
+ "schema_version": 1,
+ "description": "Our exercise id -> ExerciseDB V2 exerciseId (stable IDs only; no names, media URLs or text from the API). status: auto | confirmed | queued | none. Only used when Settings -> Debug -> \"Use ExerciseDB V2\" is on (default off).",
+ "mappings": {
+  "Barbell_Bench_Press_-_Medium_Grip": {
+   "edbId": "exr_41n2hxnFMotsXTj3",
+   "status": "auto",
+   "confidence": 0.85,
+   "query": "Barbell Bench Press"
+  },
+  "Barbell_Deadlift": {
+   "edbId": null,
+   "status": "queued",
+   "confidence": 0.517,
+   "query": "Barbell Deadlift"
+  },
+  "Barbell_Hip_Thrust": {
+   "edbId": "exr_41n2hxxePSdr5oN1",
+   "status": "auto",
+   "confidence": 0.85,
+   "query": "Barbell Hip Thrust"
+  },
+  "Barbell_Incline_Bench_Press_-_Medium_Grip": {
+   "edbId": null,
+   "status": "queued",
+   "confidence": 0.675,
+   "query": "Barbell Incline Bench Press"
+  },
+  "Barbell_Lunge": {
+   "edbId": null,
+   "status": "queued",
+   "confidence": 0.717,
+   "query": "Barbell Lunge"
+  },
+  "Barbell_Shoulder_Press": {
+   "edbId": null,
+   "status": "queued",
+   "confidence": 0.81,
+   "query": "Barbell Shoulder Press"
+  },
+  "Barbell_Squat": {
+   "edbId": null,
+   "status": "queued",
+   "confidence": 0.717,
+   "query": "Barbell Squat"
+  },
+  "Bent_Over_Barbell_Row": {
+   "edbId": null,
+   "status": "queued",
+   "confidence": 0.775,
+   "query": "Bent Over Barbell Row"
+  },
+  "Butterfly": {
+   "edbId": null,
+   "status": "queued",
+   "confidence": 0.5,
+   "query": "Butterfly"
+  },
+  "Cable_Crossover": {
+   "edbId": null,
+   "status": "queued",
+   "confidence": 0.3,
+   "query": "Cable Crossover"
+  },
+  "Cable_Crunch": {
+   "edbId": null,
+   "status": "queued",
+   "confidence": 0.717,
+   "query": "Cable Crunch"
+  },
+  "Cable_Hammer_Curls_-_Rope_Attachment": {
+   "edbId": "exr_41n2hGioS8HumEF7",
+   "status": "auto",
+   "confidence": 0.85,
+   "query": "Cable Hammer Curls"
+  },
+  "Cable_One_Arm_Tricep_Extension": {
+   "edbId": null,
+   "status": "queued",
+   "confidence": 0.5,
+   "query": "Cable One Arm Tricep Extension"
+  },
+  "Cable_Rear_Delt_Fly": {
+   "edbId": null,
+   "status": "queued",
+   "confidence": 0.8,
+   "query": "Cable Rear Delt Fly"
+  },
+  "Cable_Rope_Overhead_Triceps_Extension": {
+   "edbId": null,
+   "status": "queued",
+   "confidence": 0.533,
+   "query": "Cable Rope Overhead Triceps Extension"
+  },
+  "Cable_Wrist_Curl": {
+   "edbId": null,
+   "status": "queued",
+   "confidence": 0.717,
+   "query": "Cable Wrist Curl"
+  },
+  "Calf_Press_On_The_Leg_Press_Machine": {
+   "edbId": null,
+   "status": "queued",
+   "confidence": 0.533,
+   "query": "Calf Press On The Leg Press Machine"
+  },
+  "Close-Grip_Dumbbell_Press": {
+   "edbId": null,
+   "status": "queued",
+   "confidence": 0.5,
+   "query": "Close-Grip Dumbbell Press"
+  },
+  "Close-Grip_Front_Lat_Pulldown": {
+   "edbId": null,
+   "status": "none",
+   "confidence": 0.0,
+   "query": "Close-Grip Front Lat Pulldown"
+  },
+  "Cross_Body_Hammer_Curl": {
+   "edbId": "exr_41n2hgCHNgtVLHna",
+   "status": "auto",
+   "confidence": 0.85,
+   "query": "Cross Body Hammer Curl"
+  },
+  "Crunches": {
+   "edbId": "exr_41n2hskeb9dXgBoC",
+   "status": "auto",
+   "confidence": 0.867,
+   "query": "Crunches"
+  },
+  "Decline_Crunch": {
+   "edbId": null,
+   "status": "queued",
+   "confidence": 0.58,
+   "query": "Decline Crunch"
+  },
+  "Dumbbell_Bench_Press": {
+   "edbId": null,
+   "status": "queued",
+   "confidence": 0.55,
+   "query": "Dumbbell Bench Press"
+  },
+  "Dumbbell_Bicep_Curl": {
+   "edbId": null,
+   "status": "queued",
+   "confidence": 0.5,
+   "query": "Dumbbell Bicep Curl"
+  },
+  "Dumbbell_Lunges": {
+   "edbId": null,
+   "status": "queued",
+   "confidence": 0.3,
+   "query": "Dumbbell Lunges"
+  },
+  "Dumbbell_Shrug": {
+   "edbId": null,
+   "status": "queued",
+   "confidence": 0.3,
+   "query": "Dumbbell Shrug"
+  },
+  "Dumbbell_Side_Bend": {
+   "edbId": "exr_41n2hTCBiQVsEfZ7",
+   "status": "auto",
+   "confidence": 1.0,
+   "query": "Dumbbell Side Bend"
+  },
+  "EZ-Bar_Curl": {
+   "edbId": null,
+   "status": "queued",
+   "confidence": 0.517,
+   "query": "EZ-Bar Curl"
+  },
+  "EZ-Bar_Skullcrusher": {
+   "edbId": null,
+   "status": "queued",
+   "confidence": 0.467,
+   "query": "EZ-Bar Skullcrusher"
+  },
+  "Face_Pull": {
+   "edbId": null,
+   "status": "queued",
+   "confidence": 0.5,
+   "query": "Face Pull"
+  },
+  "Flat_Bench_Lying_Leg_Raise": {
+   "edbId": null,
+   "status": "queued",
+   "confidence": 0.72,
+   "query": "Flat Bench Lying Leg Raise"
+  },
+  "Front_Cable_Raise": {
+   "edbId": "exr_41n2howQHvcrcrW6",
+   "status": "auto",
+   "confidence": 0.85,
+   "query": "Front Cable Raise"
+  },
+  "Hanging_Leg_Raise": {
+   "edbId": "exr_41n2hMZCmZBvQApL",
+   "status": "auto",
+   "confidence": 0.9,
+   "query": "Hanging Leg Raise"
+  },
+  "Hyperextensions_Back_Extensions": {
+   "edbId": "exr_41n2hfYD2sH4TRCH",
+   "status": "auto",
+   "confidence": 1.0,
+   "query": "Hyperextensions"
+  },
+  "Incline_Dumbbell_Curl": {
+   "edbId": null,
+   "status": "queued",
+   "confidence": 0.5,
+   "query": "Incline Dumbbell Curl"
+  },
+  "Incline_Dumbbell_Press": {
+   "edbId": null,
+   "status": "queued",
+   "confidence": 0.65,
+   "query": "Incline Dumbbell Press"
+  },
+  "Incline_Hammer_Curls": {
+   "edbId": null,
+   "status": "queued",
+   "confidence": 0.65,
+   "query": "Incline Hammer Curls"
+  },
+  "Leg_Extensions": {
+   "edbId": null,
+   "status": "queued",
+   "confidence": 0.43,
+   "query": "Leg Extensions"
+  },
+  "Leg_Press": {
+   "edbId": null,
+   "status": "queued",
+   "confidence": 0.5,
+   "query": "Leg Press"
+  },
+  "Leverage_Chest_Press": {
+   "edbId": null,
+   "status": "queued",
+   "confidence": 0.35,
+   "query": "Leverage Chest Press"
+  },
+  "Leverage_High_Row": {
+   "edbId": null,
+   "status": "queued",
+   "confidence": 0.3,
+   "query": "Leverage High Row"
+  },
+  "Leverage_Incline_Chest_Press": {
+   "edbId": null,
+   "status": "queued",
+   "confidence": 0.5,
+   "query": "Leverage Incline Chest Press"
+  },
+  "Leverage_Iso_Row": {
+   "edbId": null,
+   "status": "queued",
+   "confidence": 0.3,
+   "query": "Leverage Iso Row"
+  },
+  "Lying_Leg_Curls": {
+   "edbId": null,
+   "status": "queued",
+   "confidence": 0.55,
+   "query": "Lying Leg Curls"
+  },
+  "Lying_T-Bar_Row": {
+   "edbId": null,
+   "status": "queued",
+   "confidence": 0.383,
+   "query": "Lying T-Bar Row"
+  },
+  "Lying_Triceps_Press": {
+   "edbId": null,
+   "status": "queued",
+   "confidence": 0.81,
+   "query": "Lying Triceps Press"
+  },
+  "Machine_Shoulder_Military_Press": {
+   "edbId": null,
+   "status": "queued",
+   "confidence": 0.81,
+   "query": "Machine Shoulder Press"
+  },
+  "Machine_Triceps_Extension": {
+   "edbId": null,
+   "status": "queued",
+   "confidence": 0.5,
+   "query": "Machine Triceps Extension"
+  },
+  "One-Arm_Dumbbell_Row": {
+   "edbId": "exr_41n2hY9EdwkdGz9a",
+   "status": "auto",
+   "confidence": 0.925,
+   "query": "One-Arm Dumbbell Row"
+  },
+  "One-Legged_Cable_Kickback": {
+   "edbId": null,
+   "status": "queued",
+   "confidence": 0.325,
+   "query": "One-Legged Cable Kickback"
+  },
+  "One_Arm_Dumbbell_Preacher_Curl": {
+   "edbId": null,
+   "status": "queued",
+   "confidence": 0.611,
+   "query": "One Arm Dumbbell Preacher Curl"
+  },
+  "Pallof_Press": {
+   "edbId": null,
+   "status": "queued",
+   "confidence": 0.5,
+   "query": "Pallof Press"
+  },
+  "Palms-Down_Dumbbell_Wrist_Curl_Over_A_Bench": {
+   "edbId": null,
+   "status": "queued",
+   "confidence": 0.405,
+   "query": "Palms-Down Dumbbell Wrist Curl Over A Bench"
+  },
+  "Palms-Down_Wrist_Curl_Over_A_Bench": {
+   "edbId": null,
+   "status": "queued",
+   "confidence": 0.43,
+   "query": "Palms-Down Wrist Curl Over A Bench"
+  },
+  "Palms-Up_Barbell_Wrist_Curl_Over_A_Bench": {
+   "edbId": null,
+   "status": "queued",
+   "confidence": 0.43,
+   "query": "Palms-Up Barbell Wrist Curl Over A Bench"
+  },
+  "Palms-Up_Dumbbell_Wrist_Curl_Over_A_Bench": {
+   "edbId": null,
+   "status": "queued",
+   "confidence": 0.405,
+   "query": "Palms-Up Dumbbell Wrist Curl Over A Bench"
+  },
+  "Preacher_Hammer_Dumbbell_Curl": {
+   "edbId": null,
+   "status": "queued",
+   "confidence": 0.55,
+   "query": "Preacher Hammer Dumbbell Curl"
+  },
+  "Reverse_Crunch": {
+   "edbId": null,
+   "status": "queued",
+   "confidence": 0.65,
+   "query": "Reverse Crunch"
+  },
+  "Reverse_Flyes": {
+   "edbId": null,
+   "status": "queued",
+   "confidence": 0.5,
+   "query": "Reverse Flyes"
+  },
+  "Reverse_Machine_Flyes": {
+   "edbId": null,
+   "status": "queued",
+   "confidence": 0.325,
+   "query": "Reverse Machine Flyes"
+  },
+  "Romanian_Deadlift": {
+   "edbId": "exr_41n2hn8rpbYihzEW",
+   "status": "auto",
+   "confidence": 0.85,
+   "query": "Romanian Deadlift"
+  },
+  "Russian_Twist": {
+   "edbId": "exr_41n2hWVVEwU54UtF",
+   "status": "auto",
+   "confidence": 1.0,
+   "query": "Russian Twist"
+  },
+  "Seated_Cable_Rows": {
+   "edbId": null,
+   "status": "queued",
+   "confidence": 0.81,
+   "query": "Seated Cable Rows"
+  },
+  "Seated_Dumbbell_Press": {
+   "edbId": null,
+   "status": "queued",
+   "confidence": 0.81,
+   "query": "Seated Dumbbell Press"
+  },
+  "Side_Lateral_Raise": {
+   "edbId": null,
+   "status": "queued",
+   "confidence": 0.81,
+   "query": "Side Lateral Raise"
+  },
+  "Side_Leg_Raises": {
+   "edbId": null,
+   "status": "queued",
+   "confidence": 0.7,
+   "query": "Side Leg Raises"
+  },
+  "Single-Leg_Leg_Extension": {
+   "edbId": null,
+   "status": "queued",
+   "confidence": 0.717,
+   "query": "Single-Leg Leg Extension"
+  },
+  "Smith_Machine_Bench_Press": {
+   "edbId": "exr_41n2hxnFMotsXTj3",
+   "status": "auto",
+   "confidence": 0.85,
+   "query": "Smith Machine Bench Press"
+  },
+  "Smith_Machine_Calf_Raise": {
+   "edbId": "exr_41n2hhiWL8njJDZe",
+   "status": "auto",
+   "confidence": 0.86,
+   "query": "Smith Machine Calf Raise"
+  },
+  "Smith_Machine_Overhead_Shoulder_Press": {
+   "edbId": null,
+   "status": "queued",
+   "confidence": 0.717,
+   "query": "Smith Machine Overhead Shoulder Press"
+  },
+  "Smith_Machine_Squat": {
+   "edbId": null,
+   "status": "queued",
+   "confidence": 0.717,
+   "query": "Smith Machine Squat"
+  },
+  "Smith_Single-Leg_Split_Squat": {
+   "edbId": "exr_41n2hd78zujKUEWK",
+   "status": "auto",
+   "confidence": 0.85,
+   "query": "Smith Single-Leg Split Squat"
+  },
+  "Split_Squat_with_Dumbbells": {
+   "edbId": "exr_41n2hSxsNAV8tGS6",
+   "status": "auto",
+   "confidence": 0.85,
+   "query": "Split Squat with Dumbbells"
+  },
+  "Standing_Barbell_Calf_Raise": {
+   "edbId": "exr_41n2hwoc6PkW1UJJ",
+   "status": "auto",
+   "confidence": 1.0,
+   "query": "Standing Barbell Calf Raise"
+  },
+  "Standing_Biceps_Cable_Curl": {
+   "edbId": null,
+   "status": "queued",
+   "confidence": 0.461,
+   "query": "Standing Biceps Cable Curl"
+  },
+  "Standing_Cable_Wood_Chop": {
+   "edbId": null,
+   "status": "queued",
+   "confidence": 0.383,
+   "query": "Standing Cable Wood Chop"
+  },
+  "Standing_Calf_Raises": {
+   "edbId": "exr_41n2hzfRXQDaLYJh",
+   "status": "auto",
+   "confidence": 0.95,
+   "query": "Standing Calf Raises"
+  },
+  "Standing_Dumbbell_Calf_Raise": {
+   "edbId": "exr_41n2hQtaWxPLNFwX",
+   "status": "auto",
+   "confidence": 1.0,
+   "query": "Standing Dumbbell Calf Raise"
+  },
+  "Standing_One-Arm_Cable_Curl": {
+   "edbId": null,
+   "status": "queued",
+   "confidence": 0.575,
+   "query": "Standing One-Arm Cable Curl"
+  },
+  "Stiff-Legged_Barbell_Deadlift": {
+   "edbId": null,
+   "status": "queued",
+   "confidence": 0.7,
+   "query": "Stiff-Legged Barbell Deadlift"
+  },
+  "Straight-Arm_Pulldown": {
+   "edbId": null,
+   "status": "queued",
+   "confidence": 0.35,
+   "query": "Straight-Arm Pulldown"
+  },
+  "T-Bar_Row_with_Handle": {
+   "edbId": null,
+   "status": "queued",
+   "confidence": 0.383,
+   "query": "T-Bar Row with Handle"
+  },
+  "Thigh_Abductor": {
+   "edbId": null,
+   "status": "queued",
+   "confidence": 0.15,
+   "query": "Thigh Abductor"
+  },
+  "Thigh_Adductor": {
+   "edbId": null,
+   "status": "queued",
+   "confidence": 0.15,
+   "query": "Thigh Adductor"
+  },
+  "Triceps_Pushdown": {
+   "edbId": null,
+   "status": "queued",
+   "confidence": 0.5,
+   "query": "Triceps Pushdown"
+  },
+  "Triceps_Pushdown_-_Rope_Attachment": {
+   "edbId": null,
+   "status": "queued",
+   "confidence": 0.5,
+   "query": "Triceps Pushdown"
+  },
+  "Underhand_Cable_Pulldowns": {
+   "edbId": null,
+   "status": "none",
+   "confidence": 0.0,
+   "query": "Underhand Cable Pulldowns"
+  },
+  "Upright_Cable_Row": {
+   "edbId": null,
+   "status": "queued",
+   "confidence": 0.3,
+   "query": "Upright Cable Row"
+  },
+  "V-Bar_Pulldown": {
+   "edbId": null,
+   "status": "queued",
+   "confidence": 0.43,
+   "query": "V-Bar Pulldown"
+  },
+  "Wide-Grip_Lat_Pulldown": {
+   "edbId": null,
+   "status": "queued",
+   "confidence": 0.383,
+   "query": "Wide-Grip Lat Pulldown"
+  },
+  "liftoff_cable_standing_hip_abduction": {
+   "edbId": null,
+   "status": "queued",
+   "confidence": 0.233,
+   "query": "Cable Standing Hip Abduction"
+  },
+  "liftoff_dragon_flag": {
+   "edbId": null,
+   "status": "queued",
+   "confidence": 0.3,
+   "query": "Dragon Flag"
+  },
+  "liftoff_dumbbell_romanian_deadlift": {
+   "edbId": "exr_41n2hn8rpbYihzEW",
+   "status": "auto",
+   "confidence": 0.85,
+   "query": "Dumbbell Romanian Deadlift"
+  },
+  "liftoff_hand_grippers": {
+   "edbId": null,
+   "status": "queued",
+   "confidence": 0.533,
+   "query": "Hand Grippers"
+  },
+  "liftoff_machine_hip_thrust": {
+   "edbId": "exr_41n2hxxePSdr5oN1",
+   "status": "auto",
+   "confidence": 0.85,
+   "query": "Machine Hip Thrust"
+  },
+  "liftoff_machine_row": {
+   "edbId": null,
+   "status": "queued",
+   "confidence": 0.5,
+   "query": "Machine Row"
+  },
+  "liftoff_one_arm_cable_reverse_fly": {
+   "edbId": null,
+   "status": "queued",
+   "confidence": 0.461,
+   "query": "One Arm Cable Reverse Fly"
+  },
+  "liftoff_one_arm_machine_reverse_fly": {
+   "edbId": null,
+   "status": "queued",
+   "confidence": 0.461,
+   "query": "One Arm Machine Reverse Fly"
+  },
+  "liftoff_roman_chair_side_bend": {
+   "edbId": null,
+   "status": "queued",
+   "confidence": 0.557,
+   "query": "Roman Chair Side Bend"
+  },
+  "liftoff_side_lunge": {
+   "edbId": "exr_41n2haAabPyN5t8y",
+   "status": "auto",
+   "confidence": 1.0,
+   "query": "Side Lunge"
+  },
+  "liftoff_side_lying_hip_adduction": {
+   "edbId": null,
+   "status": "none",
+   "confidence": 0.0,
+   "query": "Side Lying Hip Adduction"
+  },
+  "liftoff_standing_cable_crunch": {
+   "edbId": null,
+   "status": "queued",
+   "confidence": 0.43,
+   "query": "Standing Cable Crunch"
+  },
+  "liftoff_supine_bench_press": {
+   "edbId": null,
+   "status": "queued",
+   "confidence": 0.5,
+   "query": "Supine Dumbbell Press"
+  },
+  "sp_assisted_dip_machine": {
+   "edbId": null,
+   "status": "queued",
+   "confidence": 0.717,
+   "query": "Assisted Dip"
+  },
+  "sp_assisted_pull_up_machine": {
+   "edbId": null,
+   "status": "queued",
+   "confidence": 0.81,
+   "query": "Assisted Pull-Up"
+  },
+  "sp_cable_lateral_raise": {
+   "edbId": "exr_41n2hjuGpcex14w7",
+   "status": "auto",
+   "confidence": 0.85,
+   "query": "Cable Lateral Raise"
+  },
+  "sp_cable_reverse_wrist_curl": {
+   "edbId": null,
+   "status": "queued",
+   "confidence": 0.55,
+   "query": "Cable Reverse Wrist Curl"
+  },
+  "sp_db_incline_y_raise": {
+   "edbId": null,
+   "status": "queued",
+   "confidence": 0.533,
+   "query": "Dumbbell Incline Y Raise"
+  },
+  "sp_db_walking_lunge": {
+   "edbId": "exr_41n2hQHmRSoUkk9F",
+   "status": "auto",
+   "confidence": 0.85,
+   "query": "Dumbbell Walking Lunge"
+  },
+  "sp_pendulum_squat": {
+   "edbId": null,
+   "status": "queued",
+   "confidence": 0.5,
+   "query": "Pendulum Squat"
+  },
+  "sp_standing_machine_lateral_raise": {
+   "edbId": null,
+   "status": "queued",
+   "confidence": 0.81,
+   "query": "Standing Machine Lateral Raise"
+  }
+ }
+}

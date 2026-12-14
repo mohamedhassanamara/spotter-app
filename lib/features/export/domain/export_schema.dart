@@ -95,3 +95,25 @@ const readinessCsvColumns = [
   'calibrating',
   'explanation',
 ];
+
+/// Cardio sessions, one row per finished session (see docs/export_schema.md).
+const cardioCsvColumns = [
+  'id',
+  'health_workout_id',
+  'activity_type',
+  'title',
+  'started_at',
+  'ended_at',
+  'duration_s',
+  'avg_hr_bpm',
+  'max_hr_bpm',
+  'kcal',
+  'distance_m',
+  'hr_drift_pct',
+  'hr_recovery_1m_bpm',
+  'load',
+  'rating',
+  'xp_earned',
+  'origin',
+  'zone_seconds',
+];

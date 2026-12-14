@@ -46,7 +46,7 @@ Future<Map<String, List<WorkoutSet>>> activeSets(AppHarness h) async {
 }
 
 Future<void> startPush(AppHarness h) async {
-  await h.goTab(Icons.fitness_center_outlined);
+  await h.goTrain();
   await h.waitFor(find.text('Push'));
   await h.tap(find.text('Start').at(2));
   await h.waitFor(find.text('High-to-Low Cable Fly'), reason: 'Push opened');

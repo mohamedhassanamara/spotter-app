@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import '../../../core/haptics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../app_providers.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/ui/delight.dart';
+import '../../../core/ui/entrance.dart';
 import '../../../core/widgets/common.dart';
 import '../../../router.dart';
 import '../../gamification/domain/stats.dart';
@@ -13,9 +15,13 @@ import '../../ranks/presentation/rank_badge.dart';
 import '../domain/after_workout.dart';
 import 'after_workout_screens.dart';
 import '../data/finish_service.dart';
+import '../../companion/application/workout_spotter.dart';
+import '../../companion/domain/companion.dart';
+import '../../companion/presentation/spotter_reaction.dart';
 
 /// Celebration after finishing a workout: XP counts up, then PRs, rank changes, discipline and
 /// guardrail notes, with a staggered entrance.
+
 class SummaryScreen extends ConsumerWidget {
   const SummaryScreen({super.key});
 
@@ -36,6 +42,21 @@ class SummaryScreen extends ConsumerWidget {
 
     final sections = <Widget>[
       _Hero(s: s),
+      SpotterReaction(
+        key: const ValueKey('spotter-summary'),
+        event: CompanionEvent.workoutFinished,
+        fallback: CompanionEvent.afterCongrats,
+        situation: CompanionSituation(
+          readiness: switch (ref.read(todayReadinessProvider)) { final r? when !r.calibrating => r.band, _ => null },
+          wins: s.prs.length + WorkoutSpotter.beatsIn(s.sessionId),
+        ),
+        values: {
+          'sets': '${s.workingSets}',
+          'prs': '${s.prs.length}',
+          'beats': '${WorkoutSpotter.beatsIn(s.sessionId)}',
+          'minutes': '${s.duration.inMinutes}',
+        },
+      ),
       _XpCard(s: s),
       _StatsRow(s: s),
       if (s.prs.isNotEmpty) _PrSection(prs: s.prs),
@@ -117,15 +138,36 @@ class _Stagger extends StatelessWidget {
   }
 }
 
-class _Hero extends StatelessWidget {
+class _Hero extends StatefulWidget {
   const _Hero({required this.s});
   final SessionSummary s;
+
+  @override
+  State<_Hero> createState() => _HeroState();
+}
+
+class _HeroState extends State<_Hero> {
+  SessionSummary get s => widget.s;
+
+  @override
+  void initState() {
+    super.initState();
+    // The seal lands: one success beat (the records, if any, get their own two beats a moment later).
+    Haptics.success();
+  }
 
   @override
   Widget build(BuildContext context) {
     return Column(
       children: [
-        const Icon(Icons.verified_rounded, color: AppColors.primary, size: 44),
+        // The seal pops in on the spring and throws a burst.
+        Burst(
+          playOnBuild: true,
+          delay: Duration(milliseconds: 180),
+          radius: 64,
+          sparks: 14,
+          child: PopIn(from: 0.3, duration: Duration(milliseconds: 520), child: Icon(Icons.verified_rounded, color: AppColors.primary, size: 52)),
+        ),
         const SizedBox(height: 8),
         Text('WORKOUT COMPLETE', textAlign: TextAlign.center, style: AppType.displayL.copyWith(letterSpacing: 1.5, fontSize: 30)),
         const SizedBox(height: 4),
@@ -164,11 +206,20 @@ class _XpCard extends StatelessWidget {
             ),
           ),
           if (s.levelAfter > s.levelBefore)
-            TweenAnimationBuilder<double>(
-              tween: Tween(begin: 0, end: 1),
-              duration: const Duration(milliseconds: 900),
-              curve: const Interval(0.45, 1, curve: Curves.easeOutBack),
-              builder: (_, v, child) => Transform.scale(scale: v, child: child),
+            // After the XP has counted most of the way: the pill pops in with a burst and a pass of light.
+            Burst(
+              playOnBuild: true,
+              delay: const Duration(milliseconds: 900),
+              color: AppColors.xp,
+              radius: 70,
+              sparks: 12,
+              child: PopIn(
+              delay: const Duration(milliseconds: 700),
+              from: 0,
+              child: Shine(
+              delay: const Duration(milliseconds: 1300),
+              radius: Radii.control,
+              strength: 0.5,
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                 decoration: BoxDecoration(
@@ -177,7 +228,9 @@ class _XpCard extends StatelessWidget {
                   boxShadow: [BoxShadow(color: AppColors.xp.withValues(alpha: 0.5), blurRadius: 14)],
                 ),
                 child: Text('LEVEL UP → ${s.levelAfter}',
-                    style: AppType.bodyS.copyWith(fontFamily: AppType.display, fontWeight: FontWeight.w800, color: const Color(0xFF1B0B33))),
+                    style: AppType.bodyS.copyWith(fontFamily: AppType.display, fontWeight: FontWeight.w800, color: AppColors.onPrimary)),
+              ),
+              ),
               ),
             ),
         ],
@@ -192,7 +245,7 @@ class _StatsRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget stat(String label, String value, {Color? color, required String key}) => Expanded(
+    Widget stat(String label, String value, {Color? color, required String key, num? count, String Function(double)? format}) => Expanded(
           key: ValueKey(key),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -202,7 +255,10 @@ class _StatsRow extends StatelessWidget {
               FittedBox(
                 fit: BoxFit.scaleDown,
                 alignment: Alignment.centerLeft,
-                child: Text(value, style: AppType.number.copyWith(color: color ?? AppColors.textPrimary)),
+                // Numbers count up to their value (same text at the end).
+                child: count == null
+                    ? Text(value, style: AppType.number.copyWith(color: color ?? AppColors.textPrimary))
+                    : CountUpText(count, format: format, duration: const Duration(milliseconds: 900), style: AppType.number.copyWith(color: color ?? AppColors.textPrimary)),
               ),
             ],
           ),
@@ -218,8 +274,8 @@ class _StatsRow extends StatelessWidget {
           ]),
           const SizedBox(height: 14),
           Row(children: [
-            stat('Volume', formatVolume(s.volume), key: 'stat-volume'),
-            stat('PRs', '${s.prs.length}', key: 'stat-prs', color: s.prs.isEmpty ? null : const Color(0xFFFFC93C)),
+            stat('Volume', formatVolume(s.volume), key: 'stat-volume', count: s.volume, format: formatVolume),
+            stat('PRs', '${s.prs.length}', key: 'stat-prs', color: s.prs.isEmpty ? null : AppColors.warning, count: s.prs.length),
           ]),
         ],
       ),
@@ -240,34 +296,37 @@ class _PrSectionState extends State<_PrSection> {
   void initState() {
     super.initState();
     // Two heavy taps when the PRs appear.
-    Future<void>.delayed(const Duration(milliseconds: 450), () async {
-      if (!mounted) return;
-      await HapticFeedback.heavyImpact();
-      await Future<void>.delayed(const Duration(milliseconds: 120));
-      if (mounted) await HapticFeedback.heavyImpact();
+    Future<void>.delayed(const Duration(milliseconds: 450), () {
+      if (mounted) Haptics.celebrate();
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    const gold = Color(0xFFFFC93C);
+    final gold = AppColors.warning;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SectionLabel('Personal records', padding: EdgeInsets.fromLTRB(4, 8, 4, 10)),
-        for (final p in widget.prs)
+        for (final (i, p) in widget.prs.indexed)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
+            // Each record gets a pass of light, one after the other, and its trophy pops in.
+            child: Shine(
+            delay: Duration(milliseconds: 600 + 160 * i),
             child: GameCard(
               accent: gold,
               glow: true,
               padding: const EdgeInsets.all(14),
               child: Row(children: [
-                Container(
-                  width: 48,
-                  height: 48,
-                  decoration: BoxDecoration(color: gold.withValues(alpha: 0.16), shape: BoxShape.circle),
-                  child: const Icon(Icons.emoji_events_rounded, color: gold, size: 28),
+                PopIn(
+                  delay: Duration(milliseconds: 450 + 160 * i),
+                  child: Container(
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(color: gold.withValues(alpha: 0.16), shape: BoxShape.circle),
+                    child: Icon(Icons.emoji_events_rounded, color: gold, size: 28),
+                  ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -281,6 +340,7 @@ class _PrSectionState extends State<_PrSection> {
                 ),
                 Text('+50 XP', style: AppType.bodyS.copyWith(fontFamily: AppType.display, fontWeight: FontWeight.w800, color: AppColors.xp)),
               ]),
+            ),
             ),
           ),
       ],
@@ -316,7 +376,7 @@ class _RankSection extends StatelessWidget {
                             style: AppType.bodyS.copyWith(color: tierColors[r.toScore.tier.index])),
                       ]),
                     ),
-                    const Icon(Icons.trending_up_rounded, color: AppColors.primary),
+                    Icon(Icons.trending_up_rounded, color: AppColors.primary),
                   ]),
                 ),
             ]),
@@ -385,7 +445,7 @@ class _UnlocksSection extends StatelessWidget {
             accent: color,
             padding: const EdgeInsets.all(12),
             child: Row(children: [
-              Icon(icon, color: color, size: 28),
+              PopIn(delay: const Duration(milliseconds: 500), child: Icon(icon, color: color, size: 28)),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

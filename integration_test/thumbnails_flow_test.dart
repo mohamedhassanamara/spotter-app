@@ -9,17 +9,19 @@ import 'package:spotter/features/library/presentation/exercise_thumb.dart';
 
 import 'harness.dart';
 
-/// No thumbnail may contain a network photo: only the GIF still (RawImage) or the generated figure.
+/// No thumbnail may come from the network: only the bundled library still (an asset) or the generated figure.
 void _expectNoPhotoThumbs() {
-  final photos = find.descendant(of: find.byType(ExerciseThumb), matching: find.byType(Image));
-  expect(photos, findsNothing, reason: 'thumbnails are never photos');
+  final network = find.descendant(
+    of: find.byType(ExerciseThumb),
+    matching: find.byWidgetPredicate((w) => w is Image && w.image is! AssetImage && w.image is! ResizeImage),
+  );
+  expect(network, findsNothing, reason: 'thumbnails are never downloaded photos');
 }
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('Fix 3: thumbnails are GIF stills or generated muscle figures everywhere; photos only in the '
-      "exercise page's Photos section", (tester) async {
+  testWidgets('Fix 3: thumbnails are bundled library stills or generated muscle figures everywhere; no photos', (tester) async {
     final h = AppHarness(tester);
     await h.launchFresh();
     await h.onboard();
@@ -35,34 +37,34 @@ void main() {
     final matches = {for (final m in (await tester.runAsync(() => db.select(db.mediaMatches).get()))!) m.exerciseId: m};
     final withGif = catalog['Barbell_Curl']!;
     expect(matches[withGif.id]?.gifUrl, isNotNull);
-    // A library exercise with photos but no GIF.
-    final photoOnly = catalog.values.firstWhere((e) => e.imageUrls.isNotEmpty && matches[e.id]?.gifUrl == null && !e.name.contains('(') && e.name.length < 28);
-    debugPrint('photo-only exercise: ${photoOnly.name}');
+    // A custom exercise (no faithful library entry): the silhouette everywhere.
+    final photoOnly = catalog.values.firstWhere((e) => e.isCustom && !e.name.contains('('));
+    debugPrint('custom exercise: ${photoOnly.name}');
 
-    debugPrint('STEP library: GIF still for ${withGif.name}');
-    await h.goTab(Icons.menu_book_outlined);
+    debugPrint('STEP library: bundled still for ${withGif.name}');
+    await h.goLibrary();
     await tester.enterText(find.byType(TextField).first, withGif.name);
     await h.settle(6);
-    await h.waitFor(find.byKey(ValueKey('thumb-gif-${withGif.id}')), timeout: const Duration(seconds: 40), reason: 'GIF first frame', scroll: false);
+    await h.waitFor(find.byKey(ValueKey('thumb-gif-${withGif.id}')), timeout: const Duration(seconds: 40), reason: 'bundled still', scroll: false);
     _expectNoPhotoThumbs();
 
-    debugPrint('STEP library: generated figure for ${photoOnly.name} (it has photos, but they never become the thumbnail)');
+    debugPrint('STEP library: generated figure for the custom ${photoOnly.name}');
     await tester.enterText(find.byType(TextField).first, photoOnly.name);
     await h.settle(6);
     await h.waitFor(find.byKey(ValueKey('thumb-generated-${photoOnly.id}')), scroll: false);
     _expectNoPhotoThumbs();
     await h.shot('library-thumbs');
 
-    debugPrint('STEP its page: generated demo on top, photos in the Photos section');
+    debugPrint('STEP its page: generated demo on top, no photos anywhere');
     await h.tap(find.text(photoOnly.name).last);
     await h.waitFor(find.byKey(const ValueKey('demo-generated')), scroll: false);
-    await h.waitFor(find.byKey(const ValueKey('photos-section')), reason: 'Photos section');
+    expect(find.byKey(const ValueKey('photos-section')), findsNothing);
     await h.scrollToTop();
     await tester.pageBack();
     await h.settle();
 
     debugPrint('STEP logger and routine editor thumbnails');
-    await h.goTab(Icons.fitness_center_outlined);
+    await h.goTrain();
     await h.tap(find.text('Push'));
     await h.waitFor(find.byType(ExerciseThumb));
     _expectNoPhotoThumbs();

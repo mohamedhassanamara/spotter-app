@@ -1,9 +1,10 @@
 import 'dart:math' as math;
+import '../../../core/haptics.dart';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/ui/delight.dart';
 import '../../../core/widgets/common.dart';
 import '../../workout/data/finish_service.dart';
 import '../domain/ranks.dart';
@@ -13,9 +14,12 @@ import 'rank_badge.dart';
 /// advances by itself: a tap fast-forwards the animation and, once it is done, a Continue button appears. [onDone] is
 /// called once, by that button.
 class RankSequenceScreen extends StatefulWidget {
-  const RankSequenceScreen({super.key, required this.gains, required this.onDone, this.title = 'RANK PROGRESS'});
+  const RankSequenceScreen({super.key, required this.gains, required this.onDone, this.title = 'RANK PROGRESS', this.topInset = 52});
 
   final String title;
+
+  /// Room at the top for what its parent lays over it (the Skip button; Spotter and Skip after a workout).
+  final double topInset;
 
   /// [SessionSummary.rankGains]: lifts, muscles, regions, overall, in that order.
   final List<RankChange> gains;
@@ -91,9 +95,9 @@ class _RankSequenceScreenState extends State<RankSequenceScreen> with SingleTick
       if (_c.value >= _end(i) - 0.002 && _buzzedRows.add(i)) {
         final labelChanged = ch.fromScore == null || ch.fromScore!.label != ch.toScore.label;
         if (labelChanged) {
-          HapticFeedback.heavyImpact();
+          Haptics.milestone();
         } else {
-          HapticFeedback.selectionClick();
+          Haptics.select();
         }
       }
     }
@@ -128,7 +132,8 @@ class _RankSequenceScreenState extends State<RankSequenceScreen> with SingleTick
         onTap: _fastForward,
         child: SafeArea(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 20, 16, 12),
+            // The first line is the Skip button's (top right, laid over this screen by its parent).
+            padding: EdgeInsets.fromLTRB(16, widget.topInset, 16, 12),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Text(widget.title, textAlign: TextAlign.center, style: AppType.displayL.copyWith(letterSpacing: 4, fontSize: 24)),
               const SizedBox(height: 4),
@@ -139,21 +144,32 @@ class _RankSequenceScreenState extends State<RankSequenceScreen> with SingleTick
                   animation: _c,
                   builder: (context, _) {
                     // Top-aligned while it fits; once it overflows the newest rows stay in view (reverse scroll).
-                    return SingleChildScrollView(
-                      reverse: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                        for (var r = 0; r < _rows.length; r++) _rowWidget(r),
-                      ]),
+                    return LayoutBuilder(
+                      builder: (context, box) => SingleChildScrollView(
+                        reverse: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(minHeight: box.maxHeight),
+                          child: Align(
+                            alignment: Alignment.topCenter,
+                            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                              for (var r = 0; r < _rows.length; r++) _rowWidget(r),
+                            ]),
+                          ),
+                        ),
+                      ),
                     );
                   },
                 ),
               ),
-              if (_complete) ...[
-                if (widget.gains.isEmpty)
-                  Padding(padding: const EdgeInsets.only(bottom: 12), child: Text('No rank moved in this workout.', textAlign: TextAlign.center, style: AppType.body.copyWith(color: AppColors.textSecondary))),
-                BigButton(key: const ValueKey('after-continue'), label: 'Continue', icon: Icons.arrow_forward_rounded, onPressed: _continue),
-              ],
+              if (_complete && widget.gains.isEmpty)
+                Padding(padding: const EdgeInsets.only(bottom: 12), child: Text('No rank moved in this workout.', textAlign: TextAlign.center, style: AppType.body.copyWith(color: AppColors.textSecondary))),
+              // The button's place is kept from the start: it fades in when the sequence is over, the list never jumps.
+              const SizedBox(height: 8),
+              SizedBox(
+                height: 58,
+                child: _complete ? FadeUp(child: BigButton(key: const ValueKey('after-continue'), label: 'Continue', icon: Icons.arrow_forward_rounded, onPressed: _continue)) : null,
+              ),
             ]),
           ),
         ),
@@ -200,14 +216,28 @@ class _GainRow extends StatelessWidget {
     final color = tierColor(shown.tier);
     final gainLp = ((to.value - (from?.value ?? 0)) * 100).round();
     final barProgress = from == null ? to.divisionProgress * eased : shown.divisionProgress;
+    final appear = Curves.easeOutCubic.transform((progress * 4).clamp(0.0, 1.0));
+    final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     return Opacity(
-      opacity: Curves.easeOut.transform((progress * 4).clamp(0.0, 1.0)),
+      opacity: appear,
+      child: Transform.translate(
+      // Each row rises into place as its turn comes.
+      offset: Offset(0, still ? 0 : 16 * (1 - appear)),
+      child: Shine(
+      // A new division or tier: light sweeps over the card as the badge lands.
+      playOnBuild: false,
+      trigger: labelChanged && progress > 0.9 ? true : null,
       child: GameCard(
         accent: labelChanged && progress > 0.9 ? color : null,
         glow: labelChanged && progress > 0.9,
         padding: const EdgeInsets.fromLTRB(12, 10, 14, 10),
         child: Row(children: [
-          Transform.scale(scale: pop, child: RankBadge(score: shown, size: BadgeSize.small, width: 44, animate: false)),
+          Burst(
+            trigger: labelChanged && progress > 0.72 ? true : null,
+            color: color,
+            radius: 40,
+            child: Transform.scale(scale: pop, child: RankBadge(score: shown, size: BadgeSize.small, width: 44, animate: false)),
+          ),
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -228,6 +258,8 @@ class _GainRow extends StatelessWidget {
             ]),
           ),
         ]),
+      ),
+      ),
       ),
     );
   }
