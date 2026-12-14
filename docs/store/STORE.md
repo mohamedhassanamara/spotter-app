@@ -88,3 +88,12 @@ Mint Dark is free. A premium pack includes its Spotter tank top. Real-life rewar
 ## Screenshots
 
 In [shots/](shots/), taken on the iPhone 17 Pro simulator by `integration_test/store_tour_test.dart`. See [THEMES.md](THEMES.md) for every theme.
+
+| | |
+|---|---|
+| Store | ![](shots/store-1-top.png) ![](shots/store-2-themes.png) ![](shots/store-3-spotter.png) ![](shots/store-5-rewards.png) |
+| How to earn, preview | ![](shots/store-how-to-earn.png) ![](shots/preview-home.png) ![](shots/preview-logger.png) |
+| Purchase | ![](shots/purchase-1-confirm.png) ![](shots/purchase-2-coins.png) ![](shots/purchase-3-unlocked.png) ![](shots/purchase-4-worn.png) |
+| Real-life rewards | ![](shots/reward-1-confirm.png) ![](shots/reward-2-enjoy.png) ![](shots/reward-3-editor.png) ![](shots/reward-4-history.png) |
+| Wallet, credits step | ![](shots/wallet-1-all.png) ![](shots/wallet-2-spent.png) ![](shots/after-credits.png) |
+| Entries | ![](shots/home-credits-chip.png) ![](shots/profile-store-entry.png) ![](shots/settings-appearance.png) |
