@@ -12,8 +12,6 @@ import '../../../core/widgets/common.dart';
 import '../../../router.dart';
 import '../../coach/domain/suggestion_engine.dart';
 import '../../history/presentation/exercise_history_screen.dart';
-import '../../program/domain/program_videos.dart';
-import '../../program/presentation/program_video.dart';
 import '../../ranks/data/rank_exclusions.dart';
 import '../../ranks/domain/bodyweight_what_if.dart';
 import '../../ranks/domain/ranks.dart';
@@ -172,48 +170,21 @@ class _AboutTab extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final video = ref.watch(programVideosProvider).value?[info.id];
     final primary = info.targets.primary.toList()..sort((a, b) => info.targets.weightFor(b).compareTo(info.targets.weightFor(a)));
     final secondary = info.targets.secondary.toList()..sort((a, b) => info.targets.weightFor(b).compareTo(info.targets.weightFor(a)));
     final equipment = equipmentTiles(info);
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 40),
       children: [
-        // 1 · The demo, with Jeff's video as a small thumbnail in the corner.
-        Stack(children: [
-          // The library's thumbnail grows into the demo (the flight shows the thumbnail, not the animated GIF).
-          Hero(
-            tag: 'ex-hero-${info.id}',
-            flightShuttleBuilder: (_, _, direction, fromContext, toContext) {
-              final thumb = (direction == HeroFlightDirection.push ? fromContext : toContext).widget as Hero;
-              return thumb.child;
-            },
-            child: KeyedSubtree(key: const ValueKey('exercise-hero'), child: ExerciseDemo(exerciseId: info.id, targets: info.targets)),
-          ),
-          if (video != null)
-            Positioned(
-              right: 10,
-              top: 10, // the demo's own speed and pause controls sit bottom-right
-              child: Material(
-                key: const ValueKey('jeff-video-card'),
-                color: Colors.black.withValues(alpha: 0.78),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10), side: const BorderSide(color: Colors.white24)),
-                child: InkWell(
-                  key: const ValueKey('watch-jeff-corner'),
-                  borderRadius: BorderRadius.circular(10),
-                  onTap: () => _openVideo(context, video),
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                    child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      Icon(Icons.play_circle_fill_rounded, color: AppColors.danger, size: 26),
-                      SizedBox(width: 6),
-                      Text("Jeff's demo", style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12, color: Colors.white)),
-                    ]),
-                  ),
-                ),
-              ),
-            ),
-        ]),
+        // 1 · The demo. The library's thumbnail grows into it (the flight shows the thumbnail, not the animated GIF).
+        Hero(
+          tag: 'ex-hero-${info.id}',
+          flightShuttleBuilder: (_, _, direction, fromContext, toContext) {
+            final thumb = (direction == HeroFlightDirection.push ? fromContext : toContext).widget as Hero;
+            return thumb.child;
+          },
+          child: KeyedSubtree(key: const ValueKey('exercise-hero'), child: ExerciseDemo(exerciseId: info.id, targets: info.targets)),
+        ),
         const SizedBox(height: 12),
         // 2 · How to log
         OutlinedButton.icon(
@@ -265,24 +236,6 @@ class _AboutTab extends ConsumerWidget {
       ],
     );
   }
-
-  Future<void> _openVideo(BuildContext context, ProgramVideo video) => showAppSheet<void>(
-        context: context,
-        isScrollControlled: true,
-        useSafeArea: true,
-        builder: (_) => Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Row(children: [
-              Icon(Icons.smart_display_rounded, color: AppColors.danger),
-              SizedBox(width: 8),
-              Text('Jeff Nippard demo', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
-            ]),
-            const SizedBox(height: 10),
-            ProgramVideoPlayer(video: video),
-          ]),
-        ),
-      );
 
   Future<void> _openLogGuide(BuildContext context, WidgetRef ref) {
     final gym = ref.read(gymEquipmentProvider).value ?? GymEquipment.defaults;

@@ -15,7 +15,6 @@ import 'package:spotter/features/library/data/library_installer.dart';
 import 'package:spotter/features/library/domain/exercise_info.dart';
 import 'package:spotter/features/library/domain/v2/library_meta.dart';
 import 'package:spotter/features/program/data/program_repository.dart';
-import 'package:spotter/features/program/domain/program_videos.dart';
 import 'package:spotter/features/workout/data/history_repository.dart';
 import 'package:spotter/features/workout/data/routine_repository.dart';
 
@@ -49,7 +48,6 @@ class Metrics {
     required this.longest,
     required this.bestE1rm,
     required this.setsByExercise,
-    required this.videos,
     required this.routineRows,
   });
   final int setCount;
@@ -58,7 +56,6 @@ class Metrics {
   final int longest;
   final Map<String, double> bestE1rm;
   final Map<String, int> setsByExercise;
-  final Map<String, String> videos;
   final int routineRows;
 }
 
@@ -81,22 +78,6 @@ Future<Metrics> measure(AppDatabase db, DateTime now) async {
   }
   final streak = await StreakService(db).compute(history, now);
   final routines = await RoutineRepository(db).watchRoutines().first;
-  final videos = programVideos(
-    program: await ProgramRepository.load(),
-    catalog: catalog,
-    rows: [
-      for (final r in routines)
-        for (final e in r.exercises)
-          RoutineVideoRow(
-            exerciseId: e.exerciseId,
-            name: e.displayName ?? catalog[e.exerciseId]?.name ?? e.exerciseId,
-            relation: e.programRelation,
-            programExercise: e.programExercise,
-            slotIds: decodeSlots(e.programSlots),
-          ),
-    ],
-  );
-  final routineIds = {for (final r in routines) ...r.exercises.map((e) => e.exerciseId)};
   return Metrics(
     setCount: setCount,
     volumeByDay: volume,
@@ -104,7 +85,6 @@ Future<Metrics> measure(AppDatabase db, DateTime now) async {
     longest: streak.longestDays,
     bestE1rm: history.bestValidE1rm(),
     setsByExercise: bySet,
-    videos: {for (final e in videos.entries) if (routineIds.contains(e.key)) e.key: e.value.programName},
     routineRows: routines.fold(0, (a, r) => a + r.exercises.length),
   );
 }
@@ -119,7 +99,7 @@ void main() {
   String newId(String old) => idMap[old] ?? old;
 
   for (final s in snapshots.entries) {
-    test('${s.key} database: same sets, volume per day, streak, PRs and Jeff videos before and after; every reference valid',
+    test('${s.key} database: same sets, volume per day, streak, and PRs before and after; every reference valid',
         () async {
       final json = jsonDecode(File(s.value).readAsStringSync()) as Map<String, dynamic>;
       final exports = <String>[];
@@ -173,11 +153,6 @@ void main() {
       expect(after.bestE1rm.keys.toSet(), expectedPr.keys.toSet());
       for (final e in expectedPr.entries) {
         expect(after.bestE1rm[e.key], closeTo(e.value, 1e-9), reason: 'PR of ${e.key}');
-      }
-
-      // Jeff videos stay on every routine exercise that had one.
-      for (final v in before.videos.entries) {
-        expect(after.videos[newId(v.key)], v.value, reason: 'Jeff video for ${v.key}');
       }
 
       // What the logs called it stays for every moved row (the old name is kept on the row).

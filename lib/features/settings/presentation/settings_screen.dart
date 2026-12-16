@@ -232,8 +232,7 @@ class SettingsScreen extends ConsumerWidget {
                 subtitle: Text(
                   'Exercise animations © Gym visual — https://gymvisual.com/ (redistributed in exercises-dataset with the rights '
                   'holder\'s permission; not covered by its MIT license). Exercise data: exercises-dataset by Hasan Emir Yıldırım '
-                  '(github.com/hasaneyldrm/exercises-dataset, MIT). Program videos: Jeff Nippard, The Min-Max Program (links from '
-                  'your PDF). Body map: react-native-body-highlighter (MIT).',
+                  '(github.com/hasaneyldrm/exercises-dataset, MIT). Body map: react-native-body-highlighter (MIT).',
                 ),
               ),
               if (kDebugMode)
