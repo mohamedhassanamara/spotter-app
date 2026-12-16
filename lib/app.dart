@@ -21,6 +21,8 @@ import 'features/workout/presentation/rest_timer.dart';
 import 'features/store/data/store_providers.dart';
 import 'features/companion/rig/mascot_pose.dart';
 import 'features/store/domain/store_catalog.dart';
+import 'features/ranks/domain/weight_rank_change.dart';
+import 'features/ranks/presentation/weight_change_popup.dart';
 import 'router.dart';
 
 class SpotterApp extends ConsumerStatefulWidget {
@@ -89,6 +91,18 @@ class _SpotterAppState extends ConsumerState<SpotterApp> {
     // Legendary themes move along their gradient: with the sets of the workout, the hour, and the streak.
     ref.listenManual(activeSessionProvider, (_, next) => ActiveTheme.setDrive(DynamicDrive.workout, workoutProgress(next.value)), fireImmediately: true);
     ref.listenManual(dayStreakProvider, (_, s) => ActiveTheme.setDrive(DynamicDrive.streak, (s?.days ?? 0) / 60), fireImmediately: true);
+    // A new latest weigh-in (typed in Settings or synced from Apple Health) re-scores every lift: say so, and show the global rank move on tap.
+    ref.listenManual(latestBodyWeightProvider, (prev, next) {
+      final a = prev?.value, b = next.value;
+      final moved = detectWeightChange(prev: a == null ? null : (id: a.id, kg: a.kg), next: b == null ? null : (id: b.id, kg: b.kg));
+      if (moved == null) return;
+      _step(() async {
+        final ranks = await ref.read(ranksProvider.future);
+        final nav = rootNavigatorKey.currentState;
+        if (mounted && nav != null) showWeightChangePopup(nav, weightRankChange(ranks, fromKg: moved.fromKg, toKg: moved.toKg));
+        return null;
+      });
+    });
     _syncHour();
     _hourTick = Timer.periodic(const Duration(minutes: 5), (_) => _syncHour());
     // Midnight while the app is open: a missed day may need a streak shield.

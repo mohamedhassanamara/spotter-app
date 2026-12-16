@@ -28,6 +28,7 @@ import '../../recovery/presentation/recovery_card.dart';
 import '../../store/data/reward_providers.dart';
 import '../../store/domain/rewards.dart';
 import '../../store/presentation/reward_widgets.dart';
+import '../../store/presentation/spotter_sheet.dart';
 import '../../store/presentation/store_widgets.dart' show AwayIncomeNotice, CreditsChip, DailyTasksCard, ShieldUsedNotice;
 import '../../workout/presentation/workout_actions.dart';
 
@@ -63,7 +64,7 @@ class HomeScreen extends ConsumerWidget {
           padding: EdgeInsets.fromLTRB(16, 4, 16, 28 + MediaQuery.paddingOf(context).bottom),
           // The cards arrive one after the other (once: coming back to the tab does not replay it).
           children: [
-            const Entrance(index: 0, child: HomeSpotter()),
+            Entrance(index: 0, child: HomeSpotter(key: const ValueKey('home-spotter'), onTap: () => showSpotterSheet(context))),
             const Entrance(index: 0, child: _HeroCard()),
             const ShieldUsedNotice(),
             const AwayIncomeNotice(),

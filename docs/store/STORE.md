@@ -177,3 +177,46 @@ In [shots/](shots/), taken on the iPhone 17 Pro simulator by `integration_test/s
 | Buying a Spotter | ![](shots/legendary-11-buy-phoenix.png) ![](shots/legendary-12-phoenix-unlocked.png) ![](shots/legendary-13-phoenix-worn.png) |
 | Aurora during a workout | ![](shots/legendary-14-home-aurora-phoenix.png) ![](shots/legendary-15-logger-aurora-start.png) ![](shots/legendary-16-logger-aurora-later.png) |
 | Entries | ![](shots/home-credits-chip.png) ![](shots/profile-store-entry.png) ![](shots/settings-appearance.png) |
+
+## Spotter gear (pieces)
+
+Pieces fit every character: they are drawn for the Coach and moved and scaled onto Blob's and Robo's heads, necks and backs
+(`MascotPainter._fit`). Store previews show the character picked in the Spotter settings. On Blob a hat replaces its own
+headband, and a chain or medal replaces its whistle. A special Spotter's own headgear wins over a hat on Blob.
+
+Each piece gives a small bonus while worn (`StoreCatalog.gear`). Bonuses stack across slots, but the total is capped at
+**+6% XP and +6 credits a workout** (`GearBonus`), well under any special Spotter's perk. They pay on the same terms as
+perks: live workouts with enough sets.
+
+| Piece | Bonus | How to get it |
+|---|---|---|
+| Classic headband (white terry, coral stripes) | +2% XP | 150 |
+| Gym cap | +2 credits | 200 |
+| Sweatbands | +2% XP | 120 |
+| Gold chain | +3 credits | 350 |
+| Champion cape | +2% XP, +2 credits | 750, overall Diamond |
+| Santa hat / Winter beanie | +2 credits / +2% XP | seasonal |
+| Pack tanks | +1% XP or +1 credit | with their theme |
+| **Gold medal** | +3% XP | free unlock: level 25 + overall Gold |
+| **Storm crown** (mythic, animated) | +4% XP, +3 credits | 3000, level 50 + overall Diamond |
+
+Tap Spotter on Home to open its sheet. It has the character, the special Spotter and the gear (owned ones, one tap to
+switch), what they add, and the Spotter settings.
+
+## Olympian Spotter
+
+Free, and the hardest to earn: **level 60 with an overall Olympian rank**. It wears a laurel, a white chiton and a royal-blue
+cape, with lightning around it. Its perk, **Thunder**, gives +15% XP, and records and rank-ups pay 50% more credits.
+
+## Gated, sold for credits
+
+| Item | Price | Needs |
+|---|---|---|
+| Inferno theme | 2500 | level 10 + overall Silver |
+| Chroma Shift theme | 2500 | level 20 + overall Gold |
+| Heavy Hitter title | 1200 | level 20 + overall Gold |
+| Solaris border | 1500 | level 25 + overall Gold |
+| Galaxy cover | 1600 | level 30 + overall Platinum |
+
+Gated items never come up as the deal of the day. The deal is drawn once a day, seeded by the date, from unowned themes,
+pieces and special Spotters that are for sale today.

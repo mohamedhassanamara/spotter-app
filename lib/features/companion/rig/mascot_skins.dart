@@ -67,6 +67,9 @@ enum SkinAura {
 
   /// Celestial: slowly turning rays of light behind, motes of light drifting up.
   divine,
+
+  /// Olympian: a royal-blue storm glow, lightning cracking either side, electric sparks.
+  storm,
 }
 
 /// A special Spotter (sold in the store). Not a recolor: each one is designed for every character. The blob trades its
@@ -81,6 +84,9 @@ enum MascotSkin {
 
   /// Free, for strong high-level lifters: a Spartan in bronze and crimson.
   titan('mascot:titan', SkinAura.battleDust),
+
+  /// Free, and the hardest to earn: a god of Olympus in white, gold laurel and royal blue, lightning at hand.
+  olympian('mascot:olympian', SkinAura.storm),
 
   /// Mythic: a dragon costume in emerald and molten gold.
   dragon('mascot:dragon', SkinAura.dragonfire),
@@ -135,6 +141,14 @@ enum MascotSkin {
             gear: _P.leather, gearShade: _P.leatherShade, stripe: _P.bronzeLight,
             brow: _P.ink, line: _P.ink,
           ),
+        MascotSkin.olympian => const RigLook(
+            bodyLight: _P.royalLight, body: _P.royal, bodyShade: _P.royalShade, bodyDeep: _P.royalDeep,
+            topLight: _P.robe, top: _P.robe, topShade: _P.robeShade, topDeep: _P.robeDeep,
+            shellShine: _P.robe, shell: _P.robe, shellShade: _P.robeShade,
+            led: _P.olympLed, ledGlow: _P.olympLedGlow,
+            gear: _P.laurel, gearShade: _P.laurelShade, stripe: _P.laurelLight,
+            brow: _P.ink, line: _P.ink,
+          ),
         MascotSkin.dragon => const RigLook(
             bodyLight: _P.moltenLight, body: _P.molten, bodyShade: _P.moltenDeep, bodyDeep: _P.dragonDeep,
             topLight: _P.dragonLight, top: _P.dragon, topShade: _P.dragonShade, topDeep: _P.dragonDeep,
@@ -186,6 +200,17 @@ enum MascotSkin {
         }
         c.drawPath(cape, _stroke(1, _P.crimsonDeep));
         _titanShield(c, const Offset(75, 71), 11);
+      case MascotSkin.olympian:
+        // A royal-blue cape from gold shoulder clasps.
+        final cape = Path()
+          ..moveTo(35, 59)
+          ..quadraticBezierTo(18, 77, 14, 97)
+          ..quadraticBezierTo(50, 100.5, 86, 97)
+          ..quadraticBezierTo(82, 77, 65, 59)
+          ..close();
+        c.drawPath(cape, Paint()..shader = Gradient.linear(const Offset(0, 59), const Offset(0, 98), [_P.royalLight, _P.royal, _P.royalShade], [0, 0.35, 1]));
+        c.drawPath(cape, _stroke(1, _P.royalDeep));
+        _meander(c, 16.5, 83.5, 94.5, 1.6, _P.laurel);
       case MascotSkin.dragon:
         _dragonTail(c);
         _batWings(c);
@@ -203,6 +228,7 @@ enum MascotSkin {
         MascotSkin.phoenix => _P.fireDeep,
         MascotSkin.tycoon => _P.onyxDeep,
         MascotSkin.titan => _P.leather,
+        MascotSkin.olympian => _P.laurel,
         MascotSkin.dragon => _P.dragonDeep,
         MascotSkin.celestial => _P.gild,
       };
@@ -214,6 +240,7 @@ enum MascotSkin {
         MascotSkin.phoenix => (_P.fire, _P.fireDeep, _P.fireLight),
         MascotSkin.tycoon => (_P.onyx, _P.onyxDeep, _P.mint),
         MascotSkin.titan => (_P.bronze, _P.bronzeDeep, _P.mint),
+        MascotSkin.olympian => (_P.robe, _P.robeDeep, _P.mint),
         MascotSkin.dragon => (_P.dragon, _P.dragonDeep, _P.mint),
         MascotSkin.celestial => (_P.robe, _P.skyShade, _P.mint),
       };
@@ -306,6 +333,25 @@ enum MascotSkin {
           c.drawCircle(Offset(x, 62), 2, Paint()..color = _P.bronzeDeep);
           c.drawCircle(Offset(x - 0.4, 61.6), 0.8, Paint()..color = _P.bronzeLight);
         }
+      case MascotSkin.olympian:
+        // A white chiton: a gold meander at the hem, a royal-blue sash, a gold brooch with a bolt.
+        fill([_P.robe, _P.robe, _P.robeShade], _P.robeDeep);
+        c.save();
+        c.clipPath(torso);
+        c.drawRect(const Rect.fromLTRB(28, 82, 72, 90), Paint()..color = _P.royal);
+        _meander(c, 30, 70, 85.5, 1.4, _P.laurel);
+        for (var x = 36.0; x < 66; x += 5) {
+          c.drawLine(Offset(x, 62), Offset(x + 1.5, 81), _stroke(0.5, _P.robeShade));
+        }
+        final sash = Path()
+          ..moveTo(58, 58)
+          ..lineTo(64, 58)
+          ..lineTo(36, 83)
+          ..lineTo(30, 81)
+          ..close();
+        c.drawPath(sash, Paint()..color = _P.royalShade);
+        c.restore();
+        _brooch(c, const Offset(60, 62.5), 3.4);
       case MascotSkin.dragon:
         // An emerald scale suit with molten-gold belly plates and a gold collar.
         fill([_P.dragonLight, _P.dragon, _P.dragonShade], _P.dragonDeep);
@@ -381,6 +427,9 @@ enum MascotSkin {
         c.restore();
       case MascotSkin.titan:
         _titanHelmet(c);
+      case MascotSkin.olympian:
+        // A gold laurel wreath where the headband was.
+        _laurelWreath(c, const Offset(50, 25), 37, 13, leaf: 6.4);
       case MascotSkin.dragon:
         _dragonHood(c);
       case MascotSkin.celestial:
@@ -420,6 +469,7 @@ enum MascotSkin {
       case MascotSkin.gilded:
       case MascotSkin.phoenix:
       case MascotSkin.titan:
+      case MascotSkin.olympian:
       case MascotSkin.dragon:
       case MascotSkin.celestial:
         break;
@@ -835,6 +885,27 @@ enum MascotSkin {
         c.drawRect(const Rect.fromLTRB(30, 86.6, 70, 88.8), Paint()..color = _P.crimson);
         c.restore();
         _titanShield(c, const Offset(50, 81), 5.6);
+      case MascotSkin.olympian:
+        // Pearl plating trimmed in gold, a laurel round the head, royal-blue ear guards, a bolt in the chest light and on the
+        // antenna, a meander at the hem.
+        for (final x in [17.5, 82.5]) {
+          c.drawCircle(Offset(x, 40), 6.4, Paint()..color = _P.royalDeep);
+          c.drawCircle(Offset(x, 40), 5.4, Paint()..shader = Gradient.linear(Offset(x - 5, 35), Offset(x + 5, 45), [_P.royalLight, _P.royalShade]));
+          c.drawCircle(Offset(x, 40), 1.8, Paint()..color = _P.laurel);
+        }
+        c.drawRRect(MascotShapes.robotHead, _stroke(1.4, _P.laurel));
+        c.drawRRect(MascotShapes.robotTorso, _stroke(1.4, _P.laurel));
+        c.drawRRect(MascotShapes.robotVisor.inflate(1.3), _stroke(1, _P.royal));
+        c.save();
+        c.clipRRect(MascotShapes.robotTorso);
+        c.drawRect(const Rect.fromLTRB(30, 87, 70, 93), Paint()..color = _P.royal);
+        _meander(c, 33, 67, 89.6, 1.2, _P.laurel);
+        c.restore();
+        _laurelWreath(c, const Offset(50, 20), 33, 7, leaf: 5.2);
+        _chestPanel(c);
+        _bolt(c, const Offset(50, 79.6), 6.2, 2.2);
+        c.drawCircle(const Offset(50, 5), 4.6, Paint()..color = _P.boltGlow);
+        _bolt(c, const Offset(50, 0.8), 8.6, 2.8);
       case MascotSkin.dragon:
         // Ivory horns and gold spines on the head, jade frills for ears, scales on the plating, a dragon pearl on the
         // antenna and a gold scale in the chest light.
@@ -1009,6 +1080,44 @@ enum MascotSkin {
         c.drawPath(helmet, Paint()..shader = Gradient.linear(const Offset(0, 10), const Offset(0, 36), [_P.bronzeLight, _P.bronze, _P.bronzeShade], [0, 0.4, 1]));
         c.drawPath(helmet, _stroke(0.9, _P.bronzeDeep));
         c.drawPath(Path()..moveTo(40, 36)..quadraticBezierTo(40, 26, 38.4, 23.6)..quadraticBezierTo(50, 15.6, 61.6, 23.6)..quadraticBezierTo(60, 26, 60, 36), _stroke(1.1, _P.bronzeDeep));
+      case MascotSkin.olympian:
+        // A royal-blue cape behind the shoulders, a white chiton with a gold meander and a blue sash, a gold laurel
+        // wreath, laced gold sandals.
+        c.save();
+        c.clipPath(_behindCoach);
+        for (final side in [-1.0, 1.0]) {
+          final cape = Path()
+            ..moveTo(50 + side * 12, 46)
+            ..quadraticBezierTo(50 + side * 26, 52, 50 + side * 29, 92)
+            ..lineTo(50 + side * 16, 92)
+            ..lineTo(50 + side * 8, 60)
+            ..close();
+          c.drawPath(cape, Paint()..shader = Gradient.linear(const Offset(0, 46), const Offset(0, 92), [_P.royal, _P.royalShade]));
+          c.drawPath(cape, _stroke(0.9, _P.royalDeep));
+        }
+        c.restore();
+        c.save();
+        c.clipPath(MascotShapes.tank);
+        for (var x = 36.0; x < 66; x += 4.5) {
+          c.drawLine(Offset(x, 52), Offset(x + 1.2, 72), _stroke(0.45, _P.robeShade));
+        }
+        final sash = Path()
+          ..moveTo(57, 46)
+          ..lineTo(62, 47)
+          ..lineTo(38, 75)
+          ..lineTo(33, 73)
+          ..close();
+        c.drawPath(sash, Paint()..color = _P.royalShade);
+        c.drawRect(const Rect.fromLTRB(30, 72.5, 70, 78), Paint()..color = _P.royal);
+        _meander(c, 32, 68, 75.2, 1.1, _P.laurel);
+        c.restore();
+        _brooch(c, const Offset(59.5, 49.5), 2.6);
+        for (final x in [43.25, 56.75]) {
+          for (final y in [86.0, 89.0]) {
+            c.drawLine(Offset(x - 3.6, y), Offset(x + 3.6, y + 1.2), _stroke(0.9, _P.laurel));
+          }
+        }
+        _laurelWreath(c, const Offset(50, 21), 15.5, 5, leaf: 3.6);
       case MascotSkin.dragon:
         // Membrane wings behind the shoulders, horns and spines on the head, a scaled top with gold belly plates and collar.
         c.save();
@@ -1207,6 +1316,24 @@ enum MascotSkin {
           c.drawPath(tongue(h * 0.5, 3.2), Paint()..shader = Gradient.linear(Offset(x, 93), Offset(x, 93 - h * 0.5), [_P.dragonEmber, _P.dragonEmber.withValues(alpha: 0)]));
         }
         _embers(c, t, back: true);
+      case SkinAura.storm:
+        c.drawCircle(const Offset(50, 52), 50, Paint()..shader = Gradient.radial(const Offset(50, 52), 50, [_P.stormGlow, _P.stormGlow.withValues(alpha: 0)]));
+        // Lightning either side: each strike flashes for part of the loop, the two sides out of step.
+        for (final (side, offset) in const [(-1.0, 0.0), (1.0, 0.5)]) {
+          final phase = (t + offset) % 1;
+          if (phase > 0.22) continue;
+          final alpha = math.sin(phase / 0.22 * math.pi);
+          final x = 50 + side * 38;
+          final path = Path()..moveTo(x, 4);
+          final pts = [
+            Offset(x - side * 5, 20), Offset(x + side * 3, 24), Offset(x - side * 4, 42), Offset(x + side * 4, 46), Offset(x - side * 2, 66),
+          ];
+          for (final q in pts) {
+            path.lineTo(q.dx, q.dy);
+          }
+          c.drawPath(path, _stroke(5, _P.boltGlow.withValues(alpha: 0.7 * alpha))..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.5));
+          c.drawPath(path, _stroke(1.6, _P.bolt.withValues(alpha: alpha)));
+        }
       case SkinAura.divine:
         c.drawCircle(const Offset(50, 45), 50, Paint()..shader = Gradient.radial(const Offset(50, 45), 50, [_P.heavenGlow, _P.heavenGlow.withValues(alpha: 0)]));
         // Rays turning one gap per loop, so the loop is seamless.
@@ -1259,6 +1386,23 @@ enum MascotSkin {
         }
       case SkinAura.dragonfire:
         _embers(c, t, back: false);
+      case SkinAura.storm:
+        // Electric sparks crackling round the figure: short zigzags that blink on and off.
+        for (var i = 0; i < 7; i++) {
+          final phase = (t * 2 + i / 7) % 1;
+          if (phase > 0.4) continue;
+          final a = i * 0.9 + 0.3;
+          final p = Offset(50 + math.cos(a) * 40, 54 + math.sin(a) * 36);
+          final alpha = math.sin(phase / 0.4 * math.pi);
+          final d = Offset(math.cos(a + 1.2), math.sin(a + 1.2)) * 3;
+          final path = Path()
+            ..moveTo(p.dx - d.dx, p.dy - d.dy)
+            ..lineTo(p.dx + d.dy * 0.6, p.dy - d.dx * 0.6)
+            ..lineTo(p.dx - d.dy * 0.6, p.dy + d.dx * 0.6)
+            ..lineTo(p.dx + d.dx, p.dy + d.dy);
+          c.drawPath(path, _stroke(2.6, _P.boltGlow.withValues(alpha: 0.6 * alpha)));
+          c.drawPath(path, _stroke(0.9, _P.bolt.withValues(alpha: alpha)));
+        }
       case SkinAura.divine:
         // Motes of light drifting up, swaying, fading in and out.
         for (var i = 0; i < 10; i++) {
@@ -1300,6 +1444,69 @@ enum MascotSkin {
       final p = Offset(50 + math.cos(a) * 46, 80 + depth * 7);
       _coin(c, p, 5 + depth * 1.2);
     }
+  }
+
+  /// A gold laurel wreath round a head: leaves on two branches rising from the sides ([ctr] ± [rx]) to meet over the
+  /// forehead, [ry] above [ctr], each leaf [leaf] long.
+  static void _laurelWreath(Canvas c, Offset ctr, double rx, double ry, {required double leaf}) {
+    for (final side in [-1.0, 1.0]) {
+      final a = Offset(ctr.dx + side * rx, ctr.dy + ry * 0.35);
+      final k = Offset(ctr.dx + side * rx * 0.95, ctr.dy - ry);
+      final b = Offset(ctr.dx + side * leaf * 0.35, ctr.dy - ry);
+      Offset at(double t) => a * ((1 - t) * (1 - t)) + k * (2 * t * (1 - t)) + b * (t * t);
+      final stem = Path()..moveTo(a.dx, a.dy)..quadraticBezierTo(k.dx, k.dy, b.dx, b.dy);
+      c.drawPath(stem, _stroke(leaf * 0.22, _P.laurelShade));
+      const n = 6;
+      for (var i = 0; i < n; i++) {
+        final t = (i + 0.5) / n;
+        final p = at(t);
+        final q = at(math.min(1, t + 0.05));
+        final dir = math.atan2(q.dy - p.dy, q.dx - p.dx);
+        for (final out in [-1.0, 1.0]) {
+          c.save();
+          c.translate(p.dx, p.dy);
+          c.rotate(dir + out * 0.55);
+          final r = Rect.fromCenter(center: Offset(leaf * 0.5, 0), width: leaf, height: leaf * 0.42);
+          c.drawOval(r, Paint()..shader = Gradient.linear(r.centerLeft, r.centerRight, [_P.laurelShade, _P.laurel, _P.laurelLight], [0, 0.5, 1]));
+          c.drawOval(r, _stroke(0.35, _P.laurelShade));
+          c.restore();
+        }
+      }
+    }
+  }
+
+  /// A Greek key (meander) band along y from [x0] to [x1], [h] tall.
+  static void _meander(Canvas c, double x0, double x1, double y, double h, Color color) {
+    final path = Path()..moveTo(x0, y + h / 2);
+    for (var x = x0; x + h * 2 <= x1; x += h * 2) {
+      path
+        ..lineTo(x, y - h / 2)
+        ..lineTo(x + h, y - h / 2)
+        ..lineTo(x + h, y + h / 2)
+        ..lineTo(x + h * 2, y + h / 2);
+    }
+    c.drawPath(path, _stroke(h * 0.35, color));
+  }
+
+  /// A lightning bolt, its top at [top], [h] tall and [w] wide.
+  static void _bolt(Canvas c, Offset top, double h, double w) {
+    final path = Path()
+      ..moveTo(top.dx + w * 0.4, top.dy)
+      ..lineTo(top.dx - w * 0.6, top.dy + h * 0.55)
+      ..lineTo(top.dx + w * 0.05, top.dy + h * 0.55)
+      ..lineTo(top.dx - w * 0.4, top.dy + h)
+      ..lineTo(top.dx + w * 0.6, top.dy + h * 0.42)
+      ..lineTo(top.dx - w * 0.05, top.dy + h * 0.42)
+      ..close();
+    c.drawPath(path, Paint()..color = _P.boltCore);
+    c.drawPath(path, _stroke(0.4, _P.laurelShade));
+  }
+
+  /// A gold brooch with a bolt.
+  static void _brooch(Canvas c, Offset at, double r) {
+    c.drawCircle(at, r, Paint()..color = _P.laurelShade);
+    c.drawCircle(at, r * 0.82, Paint()..shader = Gradient.radial(at - Offset(r * 0.3, r * 0.3), r, [_P.laurelLight, _P.laurel]));
+    _bolt(c, at - Offset(0, r * 0.6), r * 1.2, r * 0.8);
   }
 
   /// A four-point star sparkle.

@@ -84,6 +84,7 @@ class SessionSummary {
     this.xpStreak = 0,
     this.xpBoost = 0,
     this.xpPerk = 0,
+    this.xpGear = 0,
     this.perk,
   });
 
@@ -133,6 +134,9 @@ class SessionSummary {
 
   /// Extra XP from the equipped special Spotter's perk (already in [xpSession]), and which perk paid it.
   final int xpPerk;
+
+  /// Extra XP from the gear Spotter wears (already in [xpSession]).
+  final int xpGear;
   final MascotPerk? perk;
 
   int get xpTotal => xpSession + xpBonus;
@@ -296,7 +300,11 @@ class FinishService {
     final perk = StoreCatalog.perkOf(skin);
     final xpPerk = logged || duplicate || session.workingSets.length < CreditRules.minWorkingSets ? 0 : perkBonusXp(perk, xpBase, prCount: prs.length);
     if (xpPerk > 0) await _gami.addXp(at: end, amount: xpPerk, reason: 'perk:${perk!.name}', sessionId: sessionId);
-    final xpSession = xpBase + xpBoost + xpPerk;
+    // Spotter's gear: a small XP bonus on the same terms.
+    final gear = await _store.equippedGear();
+    final xpGear = logged || duplicate || session.workingSets.length < CreditRules.minWorkingSets ? 0 : gearBonusXp(gear, xpBase);
+    if (xpGear > 0) await _gami.addXp(at: end, amount: xpGear, reason: 'gear', sessionId: sessionId);
+    final xpSession = xpBase + xpBoost + xpPerk + xpGear;
     var bonus = 0;
 
     // Quests.
@@ -388,7 +396,7 @@ class FinishService {
 
     // Credits (the store): what this workout paid, each source event once, the everyday rules within the daily cap.
     final credits = await CreditsRepository(_db).award(
-      applyPerkCredits(perk, const CreditCalculator().forWorkout(await _workoutFacts(
+      applyGearCredits(gear, applyPerkCredits(perk, const CreditCalculator().forWorkout(await _workoutFacts(
         session: session,
         before: before,
         after: after,
@@ -405,7 +413,7 @@ class FinishService {
         dailyDone: dailyDone,
         levelBefore: levelFor(xpBefore).level,
         levelAfter: levelFor(xpBefore + xpSession + bonus).level,
-      )), sessionId: sessionId),
+      )), sessionId: sessionId), sessionId: sessionId),
       at: now,
       sessionId: sessionId,
     );
@@ -454,6 +462,7 @@ class FinishService {
       credits: credits,
       xpBoost: xpBoost,
       xpPerk: xpPerk,
+      xpGear: xpGear,
       perk: xpPerk > 0 ? perk : null,
     );
   }

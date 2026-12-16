@@ -94,6 +94,12 @@ class StoreRepository {
     await _db.putSetting(StoreKeys.equippedCosmetics, jsonEncode(_enc(now)));
   }
 
+  /// The pieces of gear Spotter wears (every slot but the special Spotter).
+  Future<List<String>> equippedGear() async => [
+        for (final e in decodeCosmetics(await _db.getSetting(StoreKeys.equippedCosmetics)).entries)
+          if (e.key != CosmeticSlot.skin) e.value,
+      ];
+
   /// The special Spotter equipped (`mascot:<id>`), if any.
   Future<String?> equippedSkin() async => decodeCosmetics(await _db.getSetting(StoreKeys.equippedCosmetics))[CosmeticSlot.skin];
 

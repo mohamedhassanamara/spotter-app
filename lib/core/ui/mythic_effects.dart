@@ -151,26 +151,28 @@ class _EclipsePainter extends CustomPainter {
     final scale = contained ? 0.4 : 1.0;
     final edge = (Offset.zero & size).deflate(contained ? 1 : 1.5);
     final rr = RRect.fromRectAndRadius(edge, Radius.circular(contained ? 14 : 46));
-    final sweep = SweepGradient(
-      colors: [
-        c.primary.withValues(alpha: 0),
-        c.primary.withValues(alpha: 0.9),
-        c.xp,
-        c.danger.withValues(alpha: 0.85),
-        c.primary.withValues(alpha: 0),
-        c.hold.withValues(alpha: 0.5),
-        c.primary.withValues(alpha: 0),
-      ],
-      transform: GradientRotation(t * 0.35),
-    ).createShader(edge);
-    // The corona: a wide soft glow, then a bright thin rim.
+    Shader sweepAt(double k) => SweepGradient(
+          colors: [
+            c.primary.withValues(alpha: 0),
+            c.primary.withValues(alpha: 0.9 * k),
+            c.xp.withValues(alpha: k),
+            c.danger.withValues(alpha: 0.85 * k),
+            c.primary.withValues(alpha: 0),
+            c.hold.withValues(alpha: 0.5 * k),
+            c.primary.withValues(alpha: 0),
+          ],
+          transform: GradientRotation(t * 0.35),
+        ).createShader(edge);
+    final sweep = sweepAt(1);
+    // The corona: a soft glow kept close to the edge (at 45 %, so it frames the screen without washing it out), then a bright
+    // thin rim.
     canvas.drawRRect(
       rr,
       Paint()
-        ..shader = sweep
+        ..shader = sweepAt(0.45)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 16 * scale + 4
-        ..maskFilter = MaskFilter.blur(BlurStyle.normal, 12 * scale + 2)
+        ..strokeWidth = 9 * scale + 3
+        ..maskFilter = MaskFilter.blur(BlurStyle.normal, 6 * scale + 1.5)
         ..blendMode = BlendMode.plus,
     );
     canvas.drawRRect(
@@ -184,8 +186,8 @@ class _EclipsePainter extends CustomPainter {
 
     // The diamond ring: a flare travelling the rim, pulsing.
     final flare = _onEdge(edge, t * 0.045);
-    _glint(canvas, flare, (30 + 8 * math.sin(t * 3)) * scale, c.xp, 0.95);
-    _glint(canvas, _onEdge(edge, t * 0.045 + 0.5), 14 * scale, c.primary, 0.6);
+    _glint(canvas, flare, (22 + 6 * math.sin(t * 3)) * scale, c.xp, 0.8);
+    _glint(canvas, _onEdge(edge, t * 0.045 + 0.5), 11 * scale, c.primary, 0.5);
 
     // Embers rising from the bottom, swaying, fading as they climb.
     final n = contained ? 10 : _ember.length;

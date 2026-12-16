@@ -172,6 +172,29 @@ abstract final class MascotPalette {
   static const ray = Color(0x40FFF1C4);
   static const rayEdge = Color(0x00FFF1C4);
   static const mote = Color(0xFFFFF8DC);
+  // Olympian: white chiton, royal blue, a gold laurel, lightning.
+  static const royal = Color(0xFF3F63E0);
+  static const royalLight = Color(0xFF6E8DFF);
+  static const royalShade = Color(0xFF2843A8);
+  static const royalDeep = Color(0xFF172A70);
+  static const laurel = Color(0xFFE8C25A);
+  static const laurelLight = Color(0xFFFFE6A0);
+  static const laurelShade = Color(0xFFA9822A);
+  static const bolt = Color(0xFFEAF4FF);
+  static const boltCore = Color(0xFFFFF6C2);
+  static const boltGlow = Color(0x996FA8FF);
+  static const stormGlow = Color(0x553F63E0);
+  static const olympLed = Color(0xFFD9ECFF);
+  static const olympLedGlow = Color(0x666FA8FF);
+  // Gear: the classic terry headband, the gold medal and the storm crown.
+  static const terry = Color(0xFFF7F5EE);
+  static const terryShade = Color(0xFFC9C4B5);
+  static const medalRibbon = Color(0xFF3F63E0);
+  static const medalRibbonAlt = Color(0xFFE8475B);
+  static const stormGold = Color(0xFFF2C94C);
+  static const stormGoldLight = Color(0xFFFFF0B0);
+  static const stormGoldDeep = Color(0xFF8E6A14);
+  static const stormGem = Color(0xFF8FD3FF);
 
   // Effects.
   static const spark = Color(0xFFFFD25C);

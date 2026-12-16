@@ -169,13 +169,16 @@ class _Grid extends StatelessWidget {
 }
 
 class _ItemCard extends StatelessWidget {
-  const _ItemCard({super.key, required this.item, required this.visual, required this.onTap, this.owned = false, this.equipped = false, this.requirements, this.badge});
+  const _ItemCard({super.key, required this.item, required this.visual, required this.onTap, this.owned = false, this.equipped = false, this.requirements, this.badge, this.note});
   final StoreItem item;
   final Widget visual;
   final VoidCallback onTap;
   final bool owned, equipped;
   final List<(String, bool)>? requirements;
   final String? badge;
+
+  /// A line under the name: a piece's small bonus.
+  final String? note;
 
   @override
   Widget build(BuildContext context) {
@@ -206,6 +209,14 @@ class _ItemCard extends StatelessWidget {
         ]),
         const SizedBox(height: 10),
         Text(item.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppType.title.copyWith(fontSize: 15)),
+        if (note != null) ...[
+          const SizedBox(height: 2),
+          Row(children: [
+            Icon(Icons.auto_awesome_rounded, size: 12, color: AppColors.credit),
+            const SizedBox(width: 4),
+            Expanded(child: Text(note!, key: ValueKey('gear-bonus-${item.id}'), maxLines: 1, overflow: TextOverflow.ellipsis, style: AppType.caption.copyWith(fontSize: 12, color: t.textSecondary))),
+          ]),
+        ],
         const SizedBox(height: 6),
         Align(alignment: Alignment.centerLeft, child: ItemStateTag(price: item.price, listPrice: item.listPrice, owned: owned, equipped: equipped, requirements: requirements)),
       ]),
@@ -259,7 +270,8 @@ class _SpotterSection extends ConsumerWidget {
     final owned = ref.watch(ownedItemsProvider).value ?? const <String>{};
     final worn = ref.watch(equippedCosmeticsProvider).value ?? const {};
     final now = ref.watch(clockProvider)();
-    final overallTier = ref.watch(ranksProvider).value?.overall?.tier.index ?? -1;
+    ref.watch(levelProvider);
+    ref.watch(ranksProvider);
     final items = [
       for (final c in StoreCatalog.cosmetics)
         if ((c.bundledWith == null || owned.contains(c.id)) && (c.inSeason(now) || owned.contains(c.id))) withDeal(ref, c),
@@ -269,7 +281,7 @@ class _SpotterSection extends ConsumerWidget {
       const SectionTitle('Spotter'),
       Padding(
         padding: const EdgeInsets.fromLTRB(4, 4, 4, 10),
-        child: Text('Owned pieces: tap to put on or take off.', style: AppType.caption.copyWith(color: context.tokens.textSecondary)),
+        child: Text('Owned pieces: tap to put on or take off. Each piece gives a small bonus while worn (gear adds up to +${GearBonus.maxXpPct}% XP and +${GearBonus.maxCredits} credits a workout).', style: AppType.caption.copyWith(color: context.tokens.textSecondary)),
       ),
       _Grid(children: [
         for (final c in items)
@@ -279,15 +291,10 @@ class _SpotterSection extends ConsumerWidget {
             visual: CosmeticPreview(item: c, size: 104, base: base),
             owned: owned.contains(c.id),
             equipped: worn[c.slot] == c.id,
-            requirements: c.minOverallTier != null && overallTier < c.minOverallTier! && !owned.contains(c.id) ? [('${tierLabelOf(c.minOverallTier!)} rank', false)] : null,
-            onTap: () async {
-              if (owned.contains(c.id)) {
-                Haptics.select();
-                await ref.read(storeActionsProvider).wear(c.slot!, worn[c.slot] == c.id ? null : c.id);
-              } else {
-                await runPurchase(context, ref, PurchaseSubject.item(c));
-              }
-            },
+            badge: owned.contains(c.id) ? null : (c.mythic ? 'MYTHIC' : (c.freeUnlock ? 'FREE UNLOCK' : null)),
+            note: StoreCatalog.gear[c.id]?.label,
+            requirements: owned.contains(c.id) ? null : lockParts(ref, c),
+            onTap: () => acquireOrEquip(context, ref, c, equipped: worn[c.slot] == c.id),
           ),
       ]),
     ]);

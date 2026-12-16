@@ -25,7 +25,11 @@ class SpotterReaction extends ConsumerStatefulWidget {
     this.maxLines = 3,
     this.speak = true,
     this.held,
+    this.onMascotTap,
   });
+
+  /// Tapping Spotter itself (Home: its settings sheet). Null: it says its line again.
+  final VoidCallback? onMascotTap;
 
   final CompanionEvent event;
   final CompanionEvent? fallback;
@@ -88,7 +92,7 @@ class _SpotterReactionState extends ConsumerState<SpotterReaction> {
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           GestureDetector(
-            onTap: widget.held != null ? () => ctrl.sayLine(widget.held!) : ctrl.repeatLast,
+            onTap: widget.onMascotTap ?? (widget.held != null ? () => ctrl.sayLine(widget.held!) : ctrl.repeatLast),
             child: MascotView(concept: settings.character, state: pose, size: widget.size, talking: spot.talking, rankColor: widget.rankColor),
           ),
           const SizedBox(width: 2),

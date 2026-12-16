@@ -197,8 +197,9 @@ class _XpCard extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   [
-                    '${s.xpSession - s.xpPerk} from sets and PRs',
+                    '${s.xpSession - s.xpPerk - s.xpGear} from sets and PRs',
                     if (s.xpPerk > 0) '${s.xpPerk} ${s.perk?.label ?? 'Spotter'}',
+                    if (s.xpGear > 0) '${s.xpGear} gear',
                     if (s.xpStreak > 0) '${s.xpStreak} streak bonus (${s.streakAfter} days)',
                     if (s.xpBonus - s.xpStreak > 0) '${s.xpBonus - s.xpStreak} bonus',
                   ].join(' · '),

@@ -309,11 +309,15 @@ class _CyclingSwatchState extends State<_CyclingSwatch> with SingleTickerProvide
 }
 
 /// Spotter wearing one cosmetic (the store's previews).
-class CosmeticPreview extends StatelessWidget {
-  const CosmeticPreview({super.key, required this.item, this.size = 96, this.base = MascotOutfit.none});
+/// A piece of gear on the lifter's own Spotter (whichever character is picked), over what it already wears ([base]).
+class CosmeticPreview extends ConsumerWidget {
+  const CosmeticPreview({super.key, required this.item, this.size = 96, this.base = MascotOutfit.none, this.concept});
   final StoreItem item;
   final double size;
   final MascotOutfit base;
+
+  /// The character to show; null: the one picked in the Spotter settings.
+  final MascotConcept? concept;
 
   static MascotOutfit wearing(MascotOutfit o, StoreItem item) => switch (item.slot) {
         CosmeticSlot.head => MascotOutfit(head: item.id, neck: o.neck, wrists: o.wrists, back: o.back, top: o.top, skin: o.skin),
@@ -326,8 +330,13 @@ class CosmeticPreview extends StatelessWidget {
       };
 
   @override
-  Widget build(BuildContext context) =>
-      MascotView(concept: MascotConcept.coach, state: MascotState.idle, size: size, animate: false, outfit: wearing(base, item));
+  Widget build(BuildContext context, WidgetRef ref) => MascotView(
+        concept: concept ?? ref.watch(currentCompanionSettingsProvider).character,
+        state: MascotState.idle,
+        size: size,
+        animate: item.mythic,
+        outfit: wearing(base, item),
+      );
 }
 
 /// A special Spotter: the lifter's own character in that skin, alive (its aura moves).
