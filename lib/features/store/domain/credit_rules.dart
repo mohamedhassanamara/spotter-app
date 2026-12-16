@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import 'daily_tasks.dart';
+
 /// Every number of the credits economy in one place (docs/store/STORE.md has the table and the simulation behind it).
 /// Credits reward showing up and real progress. Never per set, per minute or per kg (no junk-volume incentive), never for following the
 /// coach's suggestions, never for ego sets: an ego-flagged workout still earns its finish reward, nothing more.
@@ -47,6 +49,23 @@ abstract final class CreditRules {
   static const int comeback = 25;
   static const int comebackDays = 7;
 
+  /// A new level: [levelUp] each, and [levelBorder] instead on a level that unlocks a new level border (every 5th).
+  static const int levelUp = 15;
+  static const int levelBorder = 50;
+
+  /// Hitting the weekly target several weeks in a row: [targetRunPerWeek] × weeks in the run (from the 2nd week, at most
+  /// [targetRunMaxWeeks] weeks counted), on top of the weekly target itself.
+  static const int targetRunPerWeek = 5;
+  static const int targetRunMaxWeeks = 10;
+
+  /// [monthlyWorkouts] workouts (lifting and cardio) in one calendar month.
+  static const int monthly = 75;
+  static const int monthlyWorkouts = 12;
+
+  /// [cardioWeekMinutes] minutes of imported cardio in one week (Monday–Sunday): the guidelines' weekly dose.
+  static const int cardioWeek = 30;
+  static const int cardioWeekMinutes = 150;
+
   /// Credits a day can earn from the everyday rules. Tier rank-ups, achievements and streak milestones are one-off big events and
   /// are not counted (see [CreditReason.capped]).
   static const int dailyCap = 60;
@@ -69,6 +88,13 @@ enum CreditReason {
   challenge('Weekly challenge', capped: true),
   achievement('Achievement', capped: false),
   comeback('Comeback bonus', capped: true),
+  levelUp('Level up', capped: false),
+  dailyTask('Daily task', capped: true),
+  dailyAll('Daily tasks: all three', capped: true),
+  targetRun('Target streak', capped: true),
+  monthly('Monthly goal', capped: false),
+  cardioWeek('Cardio week', capped: true),
+  mascotIncome("Spotter's earnings", capped: false),
   startingGrant('Starting balance', capped: false);
 
   const CreditReason(this.label, {required this.capped});
@@ -122,6 +148,7 @@ class WorkoutFacts {
     required this.loggedAfterwards,
     this.duplicate = false,
     this.prExerciseIds = const [],
+    this.exerciseNames = const {},
     this.rankSteps = const [],
     this.streakRunStart,
     this.streakBefore = 0,
@@ -134,6 +161,14 @@ class WorkoutFacts {
     this.achievementTitles = const {},
     this.challengeIds = const [],
     this.challengeTitles = const {},
+    this.levelBefore = 0,
+    this.levelAfter = 0,
+    this.targetWeeksInARow = 0,
+    this.workoutsThisMonth = 0,
+    this.monthKey = '',
+    this.dayKey = '',
+    this.dailyTasksDone = const [],
+    this.dailyTaskCount = 3,
   });
 
   final int sessionId;
@@ -146,6 +181,9 @@ class WorkoutFacts {
   /// Another finished workout already covers the same time: it never pays twice.
   final bool duplicate;
   final List<String> prExerciseIds;
+
+  /// Exercise id → the name the lifter sees (the ledger note of a record shows the name, never the id).
+  final Map<String, String> exerciseNames;
   final List<RankStep> rankSteps;
 
   /// The first day of the current streak run (yyyy-MM-dd), so a milestone pays once per run.
@@ -162,7 +200,48 @@ class WorkoutFacts {
   final Map<String, String> achievementTitles;
   final List<int> challengeIds;
   final Map<int, String> challengeTitles;
+
+  /// The level before and after this workout's XP (0: unknown, nothing paid).
+  final int levelBefore, levelAfter;
+
+  /// Weeks in a row that hit the weekly target, this one included (counted once this workout hits it).
+  final int targetWeeksInARow;
+
+  /// Workouts this calendar month including this one, and the month (yyyy-MM).
+  final int workoutsThisMonth;
+  final String monthKey;
+
+  /// The day the workout started (yyyy-MM-dd) and which of that day's tasks the day's workouts have done (this one included).
+  final String dayKey;
+  final List<DailyTaskKind> dailyTasksDone;
+  final int dailyTaskCount;
 }
+
+/// Weeks in a row (Monday–Sunday, ending with the week starting [week]) with at least [target] workouts in [starts].
+int targetWeeksInARow(List<DateTime> starts, {required DateTime week, required int target}) {
+  var n = 0;
+  var w = week;
+  while (n < 520) {
+    final end = DateTime(w.year, w.month, w.day + 7);
+    final count = starts.where((t) => !t.isBefore(w) && t.isBefore(end)).length;
+    if (count < target) break;
+    n++;
+    w = DateTime(w.year, w.month, w.day - 7);
+  }
+  return n;
+}
+
+/// Level-up rewards for going from [before] to [after]: one per level reached, bigger on a level that unlocks a border.
+List<CreditEarn> levelUpEarns(int before, int after) => [
+      if (before > 0)
+        for (var l = before + 1; l <= after; l++)
+          CreditEarn(
+            reason: CreditReason.levelUp,
+            amount: l % 5 == 0 ? CreditRules.levelBorder : CreditRules.levelUp,
+            sourceEventId: 'level:$l',
+            note: l % 5 == 0 ? 'Level $l · new border' : 'Level $l',
+          ),
+    ];
 
 /// The earn rules as a pure function: what a finished workout pays, before the daily cap and the once-per-event check.
 class CreditCalculator {
@@ -179,7 +258,7 @@ class CreditCalculator {
       out.add(CreditEarn(reason: CreditReason.comeback, amount: CreditRules.comeback, sourceEventId: 'comeback:${f.sessionId}', note: '${f.daysSincePrevious} days off'));
     }
     for (final id in f.prExerciseIds.take(CreditRules.maxPrsPaid)) {
-      out.add(CreditEarn(reason: CreditReason.pr, amount: CreditRules.pr, sourceEventId: 'pr:${f.sessionId}:$id', note: id));
+      out.add(CreditEarn(reason: CreditReason.pr, amount: CreditRules.pr, sourceEventId: 'pr:${f.sessionId}:$id', note: f.exerciseNames[id] ?? readableExerciseId(id)));
     }
     int rankPay(RankStep r) {
       final (div, tier) = switch (r.scope) {
@@ -211,6 +290,23 @@ class CreditCalculator {
     }
     if (f.weekKey.isNotEmpty && f.workoutsThisWeek >= f.weeklyTargetWorkouts && f.workoutsThisWeek - 1 < f.weeklyTargetWorkouts) {
       out.add(CreditEarn(reason: CreditReason.weeklyTarget, amount: CreditRules.weeklyTarget, sourceEventId: 'week:${f.weekKey}', note: '${f.weeklyTargetWorkouts} workouts'));
+      if (f.targetWeeksInARow >= 2) {
+        final weeks = math.min(f.targetWeeksInARow, CreditRules.targetRunMaxWeeks);
+        out.add(CreditEarn(reason: CreditReason.targetRun, amount: CreditRules.targetRunPerWeek * weeks, sourceEventId: 'weekrun:${f.weekKey}', note: '${f.targetWeeksInARow} weeks in a row'));
+      }
+    }
+    if (f.monthKey.isNotEmpty && f.workoutsThisMonth >= CreditRules.monthlyWorkouts && f.workoutsThisMonth - 1 < CreditRules.monthlyWorkouts) {
+      out.add(CreditEarn(reason: CreditReason.monthly, amount: CreditRules.monthly, sourceEventId: 'month:${f.monthKey}', note: '${CreditRules.monthlyWorkouts} workouts this month'));
+    }
+    out.addAll(levelUpEarns(f.levelBefore, f.levelAfter));
+    // Daily tasks: each once a day, and a bonus when the day's tasks are all done.
+    if (f.dayKey.isNotEmpty) {
+      for (final k in f.dailyTasksDone) {
+        out.add(CreditEarn(reason: CreditReason.dailyTask, amount: k.credits, sourceEventId: k.sourceFor(f.dayKey), note: k.title));
+      }
+      if (f.dailyTasksDone.length >= f.dailyTaskCount) {
+        out.add(CreditEarn(reason: CreditReason.dailyAll, amount: DailyTaskRules.allDoneBonus, sourceEventId: DailyTaskRules.allDoneSource(f.dayKey), note: 'All of today\'s tasks'));
+      }
     }
     for (final id in f.challengeIds) {
       out.add(CreditEarn(reason: CreditReason.challenge, amount: CreditRules.challenge, sourceEventId: 'challenge:$id', note: f.challengeTitles[id] ?? ''));
@@ -229,15 +325,35 @@ class CreditCalculator {
     int workoutsThisWeek = 0,
     int weeklyTargetWorkouts = CreditRules.defaultWeeklyTargetWorkouts,
     String weekKey = '',
+    int cardioMinutesThisWeek = 0,
+    int workoutsThisMonth = 0,
+    String monthKey = '',
   }) {
     if (minutes < CreditRules.cardioMinMinutes) return const [];
     return [
       CreditEarn(reason: CreditReason.cardio, amount: CreditRules.cardio, sourceEventId: 'cardio:$healthWorkoutId', note: title),
+      // The week's cardio dose reached with this session (minutes this week include it).
+      if (weekKey.isNotEmpty && cardioMinutesThisWeek >= CreditRules.cardioWeekMinutes && cardioMinutesThisWeek - minutes < CreditRules.cardioWeekMinutes)
+        CreditEarn(reason: CreditReason.cardioWeek, amount: CreditRules.cardioWeek, sourceEventId: 'cardioweek:$weekKey', note: '${CreditRules.cardioWeekMinutes} minutes this week'),
+      if (monthKey.isNotEmpty && workoutsThisMonth >= CreditRules.monthlyWorkouts && workoutsThisMonth - 1 < CreditRules.monthlyWorkouts)
+        CreditEarn(reason: CreditReason.monthly, amount: CreditRules.monthly, sourceEventId: 'month:$monthKey', note: '${CreditRules.monthlyWorkouts} workouts this month'),
       if (weekKey.isNotEmpty && workoutsThisWeek >= weeklyTargetWorkouts && workoutsThisWeek - 1 < weeklyTargetWorkouts)
         CreditEarn(reason: CreditReason.weeklyTarget, amount: CreditRules.weeklyTarget, sourceEventId: 'week:$weekKey', note: '$weeklyTargetWorkouts workouts'),
     ];
   }
 }
+
+/// A readable name for an exercise id when its name is unknown: `sp_assisted_pull_up_machine` → `Assisted pull up machine`,
+/// `Seated_Cable_Rows` → `Seated Cable Rows`. Ledger rows written before notes carried names still read well.
+String readableExerciseId(String id) {
+  var s = id.replaceFirst(RegExp(r'^(sp|custom|user)_'), '').replaceAll(RegExp(r'[_\-]+'), ' ').trim();
+  if (s.isEmpty) return id;
+  return s[0].toUpperCase() + s.substring(1);
+}
+
+/// What a ledger note shows: record notes written as exercise ids (older rows) read as names.
+String creditNoteText(String reason, String note) =>
+    reason == CreditReason.pr.name && note.isNotEmpty && !note.contains(' ') && note.contains('_') ? readableExerciseId(note) : note;
 
 /// The daily cap: [earns] in order, each capped rule trimmed so the day's capped total stays at [CreditRules.dailyCap].
 /// [alreadyToday] is what capped rules have paid today so far. Returns (earn, amount paid) pairs.

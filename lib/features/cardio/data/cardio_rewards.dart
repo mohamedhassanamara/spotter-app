@@ -7,6 +7,7 @@ import '../../gamification/domain/streaks.dart';
 import '../../store/data/store_repository.dart';
 import '../../store/domain/credit_rules.dart';
 import '../../gamification/domain/achievements.dart';
+import '../../gamification/domain/xp.dart';
 import '../../gamification/data/gamification_repository.dart';
 import '../domain/cardio_rewards.dart';
 import '../domain/engine_rank.dart';
@@ -70,6 +71,7 @@ class CardioRewards {
     final xp = cardioXp(zones);
     final now = _ref.read(clockProvider)();
     final gami = _ref.read(gamificationRepositoryProvider);
+    final xpBefore = await gami.totalXp();
     if (xp > 0) await gami.addXp(at: now, amount: xp, reason: 'cardio');
     await repo.setXp(id, xp);
 
@@ -98,7 +100,11 @@ class CardioRewards {
       final history = await _ref.read(historyProvider.future);
       final week = weekStart(dateOnly(rec.row.startedAt));
       bool inWeek(DateTime t) => !t.isBefore(week) && t.isBefore(addDays(week, 7));
-      final imported = [for (final r in await db.select(db.importedSessions).get()) r.startedAt];
+      final importedRows = await db.select(db.importedSessions).get();
+      final imported = [for (final r in importedRows) r.startedAt];
+      final day = dateOnly(rec.row.startedAt);
+      final month = DateTime(day.year, day.month);
+      bool inMonth(DateTime t) => !t.isBefore(month) && t.isBefore(DateTime(day.year, day.month + 1));
       final earns = [
         ...const CreditCalculator().forCardio(
           healthWorkoutId: rec.row.healthWorkoutId,
@@ -107,7 +113,11 @@ class CardioRewards {
           workoutsThisWeek: streakWorkoutStarts(history).where(inWeek).length + imported.where(inWeek).length,
           weeklyTargetWorkouts: await store.weeklyTarget(),
           weekKey: dayKey(week),
+          cardioMinutesThisWeek: importedRows.where((r) => inWeek(r.startedAt)).fold<int>(0, (a, r) => a + r.durationSec ~/ 60),
+          workoutsThisMonth: streakWorkoutStarts(history).where(inMonth).length + imported.where(inMonth).length,
+          monthKey: '${day.year}-${day.month.toString().padLeft(2, '0')}',
         ),
+        ...levelUpEarns(levelFor(xpBefore).level, levelFor(xpBefore + xp).level),
         for (final a in fresh) CreditEarn(reason: CreditReason.achievement, amount: CreditRules.achievement, sourceEventId: 'achievement:${a.key}', note: a.title),
       ];
       await store.credits.award(earns, at: now);

@@ -48,7 +48,7 @@ class CompanionDirector {
     }
   }
 
-  /// The line on screen ended early (tapped away, or the voice finished).
+  /// The line on screen ended early (tapped away).
   void clear() => _showingUntil = DateTime.fromMillisecondsSinceEpoch(0);
 
   /// A new workout: lines may be said again, slots are fresh, mute is lifted.

@@ -3,6 +3,9 @@ import 'dart:io' show Platform;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
+import '../theme/active_theme.dart';
+import '../theme/theme_pack.dart';
+
 /// One warm-up line on the lock screen.
 class ActivityWarmup {
   const ActivityWarmup(this.text, this.done);
@@ -117,7 +120,23 @@ class ChannelLiveActivityService implements LiveActivityService {
         'restEndMillis': a.restEnd?.millisecondsSinceEpoch.toDouble(),
         'warmups': [for (final w in a.warmups) {'text': w.text, 'done': w.done}],
         'warmupsMore': a.warmupsMore,
+        'palette': activityPalette(ActiveTheme.pack),
       };
+
+  /// The lock screen in the theme in use: its accent and warm-up colors (made readable on the panel), its surface as the panel and its
+  /// text colors. ARGB numbers.
+  static Map<String, Object> activityPalette(ThemePack pack) {
+    final c = pack.colors;
+    final panel = c.surface.withValues(alpha: 1);
+    return {
+      'accent': readableOn(c.primary, panel, min: 3).toARGB32(),
+      'warm': readableOn(c.warning, panel, min: 3).toARGB32(),
+      'panel': panel.toARGB32(),
+      'text': c.textPrimary.toARGB32(),
+      'secondary': readableOn(c.textSecondary, panel).toARGB32(),
+      'dark': !pack.isLight,
+    };
+  }
 
   @override
   Future<void> sync(WorkoutActivity a) => _call('sync', _args(a));

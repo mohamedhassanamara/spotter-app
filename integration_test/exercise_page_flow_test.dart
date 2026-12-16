@@ -22,12 +22,13 @@ void main() {
     await h.launchFresh();
     await h.onboard();
 
-    debugPrint('STEP About: demo hero, Jeff thumbnail, How to log? first');
+    debugPrint('STEP About: demo hero, How to log? first');
     await openFromLibrary(h, tester, 'leverage chest press', 'Leverage Chest Press');
     for (final t in ['tab-about', 'tab-rank', 'tab-stats', 'tab-history']) {
       expect(find.byKey(ValueKey(t)), findsOneWidget, reason: t);
     }
-    await h.waitFor(find.byKey(const ValueKey('jeff-video-card')), scroll: false, reason: 'program exercise: Jeff thumbnail on the demo');
+    await h.waitFor(find.byKey(const ValueKey('exercise-hero')), scroll: false);
+    expect(find.byKey(const ValueKey('jeff-video-card')), findsNothing, reason: 'no program video: every exercise page is the same');
     expect(find.byKey(const ValueKey('how-to-log')), findsOneWidget);
     await h.shot('exercise-about-top');
 

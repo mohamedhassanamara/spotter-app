@@ -7,11 +7,13 @@ import 'package:intl/intl.dart';
 
 import '../../../app_providers.dart' show clockProvider;
 import '../../../core/ui/ui.dart';
-import '../../../core/widgets/game_ui.dart' show GameCard;
+import '../../../core/widgets/game_ui.dart' show GameCard, SectionLabel;
 import '../../../router.dart';
 import '../../companion/rig/mascot_pose.dart';
 import '../../companion/rig/mascot_view.dart';
 import '../data/store_providers.dart';
+import '../../companion/application/companion_controller.dart' show currentCompanionSettingsProvider;
+import '../domain/daily_tasks.dart';
 import '../domain/store_catalog.dart';
 
 final _nf = NumberFormat.decimalPattern();
@@ -96,8 +98,11 @@ class CreditsChip extends ConsumerWidget {
 
 /// The state line of an item card: its price, "Owned", or "Equipped".
 class ItemStateTag extends StatelessWidget {
-  const ItemStateTag({super.key, required this.price, this.owned = false, this.equipped = false, this.locked});
+  const ItemStateTag({super.key, required this.price, this.owned = false, this.equipped = false, this.locked, this.listPrice});
   final int price;
+
+  /// On deal: the full price, struck through before [price].
+  final int? listPrice;
   final bool owned, equipped;
 
   /// Why it can't be bought yet ("Diamond+", "December").
@@ -110,19 +115,58 @@ class ItemStateTag extends StatelessWidget {
     if (owned) return Pill('Owned', color: t.textSecondary);
     if (locked != null) return Pill(locked!, icon: Icons.lock_outline_rounded, color: t.textSecondary);
     if (price == 0) return Pill('Free', color: t.mint);
+    if (listPrice != null) return DealPrice(price: price, listPrice: listPrice!);
     return CreditAmount(price);
   }
+}
+
+/// A deal's price: the full price struck through, then the deal price.
+class DealPrice extends StatelessWidget {
+  const DealPrice({super.key, required this.price, required this.listPrice, this.big = false});
+  final int price, listPrice;
+  final bool big;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    return Row(mainAxisSize: MainAxisSize.min, children: [
+      Text(
+        formatCredits(listPrice),
+        style: (big ? AppType.body : AppType.caption).copyWith(color: t.textSecondary, decoration: TextDecoration.lineThrough, decorationColor: t.textSecondary, fontFeatures: AppType.tabular),
+      ),
+      const SizedBox(width: 6),
+      CreditAmount(price, coin: big ? 20 : 16, style: big ? AppType.title.copyWith(color: AppColors.credit, fontFeatures: AppType.tabular) : AppType.bodyS.copyWith(fontWeight: FontWeight.w800, color: AppColors.credit, fontFeatures: AppType.tabular)),
+    ]);
+  }
+}
+
+/// The deal's "−30%" badge.
+class DealBadge extends StatelessWidget {
+  const DealBadge(this.percent, {super.key, this.big = false});
+  final int percent;
+  final bool big;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: EdgeInsets.symmetric(horizontal: big ? 9 : 6, vertical: big ? 4 : 2),
+        decoration: BoxDecoration(color: context.tokens.danger, borderRadius: BorderRadius.circular(big ? 8 : 6)),
+        child: Text('−$percent%', style: AppType.label.copyWith(fontSize: big ? 13 : 10, color: AppColors.onPrimary, fontWeight: FontWeight.w900)),
+      );
 }
 
 /// A theme in miniature, drawn from its own tokens and style flags (not the active theme): background, a card in its card style, a
 /// primary button, a progress bar and the tab bar's active pill.
 class ThemeSwatch extends StatelessWidget {
-  const ThemeSwatch({super.key, required this.pack, this.height = 120});
+  const ThemeSwatch({super.key, required this.pack, this.height = 120, this.cycle = true});
   final ThemePack pack;
   final double height;
 
+  /// A legendary theme plays its gradient through (off: drawn as it is).
+  final bool cycle;
+
   @override
   Widget build(BuildContext context) {
+    if (cycle && pack.gradient != null) return _CyclingSwatch(pack: pack, height: height);
     final c = pack.colors;
     final card = pack.card;
     final r = (card.radius / 2.4).clamp(3.0, 10.0);
@@ -202,6 +246,53 @@ class ThemeSwatch extends StatelessWidget {
   }
 }
 
+/// A legendary theme's swatch: its colors loop through the gradient (still under Reduce Motion), with the gradient as a strip below.
+class _CyclingSwatch extends StatefulWidget {
+  const _CyclingSwatch({required this.pack, required this.height});
+  final ThemePack pack;
+  final double height;
+
+  @override
+  State<_CyclingSwatch> createState() => _CyclingSwatchState();
+}
+
+class _CyclingSwatchState extends State<_CyclingSwatch> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(seconds: 6));
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (reduceMotion(context)) {
+      _c.stop();
+    } else if (!_c.isAnimating) {
+      _c.repeat(reverse: !(widget.pack.gradient?.loop ?? false));
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final stops = widget.pack.gradient!.primaries;
+    return AnimatedBuilder(
+      animation: _c,
+      builder: (context, _) => Stack(children: [
+        ThemeSwatch(pack: widget.pack.at(_c.value), height: widget.height, cycle: false),
+        Positioned(
+          left: 10,
+          right: 10,
+          bottom: 3,
+          child: Container(height: 3, decoration: BoxDecoration(borderRadius: BorderRadius.circular(2), gradient: LinearGradient(colors: stops.length < 2 ? [...stops, ...stops] : stops))),
+        ),
+      ]),
+    );
+  }
+}
+
 /// Spotter wearing one cosmetic (the store's previews).
 class CosmeticPreview extends StatelessWidget {
   const CosmeticPreview({super.key, required this.item, this.size = 96, this.base = MascotOutfit.none});
@@ -210,17 +301,61 @@ class CosmeticPreview extends StatelessWidget {
   final MascotOutfit base;
 
   static MascotOutfit wearing(MascotOutfit o, StoreItem item) => switch (item.slot) {
-        CosmeticSlot.head => MascotOutfit(head: item.id, neck: o.neck, wrists: o.wrists, back: o.back, top: o.top),
-        CosmeticSlot.neck => MascotOutfit(head: o.head, neck: item.id, wrists: o.wrists, back: o.back, top: o.top),
-        CosmeticSlot.wrists => MascotOutfit(head: o.head, neck: o.neck, wrists: item.id, back: o.back, top: o.top),
-        CosmeticSlot.back => MascotOutfit(head: o.head, neck: o.neck, wrists: o.wrists, back: item.id, top: o.top),
-        CosmeticSlot.top => MascotOutfit(head: o.head, neck: o.neck, wrists: o.wrists, back: o.back, top: item.id),
+        CosmeticSlot.head => MascotOutfit(head: item.id, neck: o.neck, wrists: o.wrists, back: o.back, top: o.top, skin: o.skin),
+        CosmeticSlot.neck => MascotOutfit(head: o.head, neck: item.id, wrists: o.wrists, back: o.back, top: o.top, skin: o.skin),
+        CosmeticSlot.wrists => MascotOutfit(head: o.head, neck: o.neck, wrists: item.id, back: o.back, top: o.top, skin: o.skin),
+        CosmeticSlot.back => MascotOutfit(head: o.head, neck: o.neck, wrists: o.wrists, back: item.id, top: o.top, skin: o.skin),
+        CosmeticSlot.top => MascotOutfit(head: o.head, neck: o.neck, wrists: o.wrists, back: o.back, top: item.id, skin: o.skin),
+        CosmeticSlot.skin => o.withSkin(item.id),
         null => o,
       };
 
   @override
   Widget build(BuildContext context) =>
       MascotView(concept: MascotConcept.coach, state: MascotState.idle, size: size, animate: false, outfit: wearing(base, item));
+}
+
+/// A special Spotter: the lifter's own character in that skin, alive (its aura moves).
+class SkinPreview extends ConsumerWidget {
+  const SkinPreview({super.key, required this.item, this.size = 96, this.state = MascotState.idle});
+  final StoreItem item;
+  final double size;
+  final MascotState state;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final concept = ref.watch(currentCompanionSettingsProvider).character;
+    return MascotView(concept: concept, state: state, size: size, outfit: MascotOutfit(skin: item.id));
+  }
+}
+
+/// On Home when the Tycoon Spotter collected credits for the time away, until dismissed.
+class AwayIncomeNotice extends ConsumerWidget {
+  const AwayIncomeNotice({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final earned = ref.watch(awayIncomeProvider);
+    if (earned <= 0) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: GameCard(
+        key: const ValueKey('away-income-notice'),
+        accent: AppColors.credit,
+        child: Row(children: [
+          const CoinIcon(size: 28),
+          const SizedBox(width: 12),
+          Expanded(child: Text('Your Tycoon Spotter earned ${formatCredits(earned)} credits while you were away.')),
+          IconButton(
+            key: const ValueKey('away-income-ok'),
+            tooltip: 'Dismiss',
+            icon: const Icon(Icons.close_rounded),
+            onPressed: () => ref.read(awayIncomeProvider.notifier).clear(),
+          ),
+        ]),
+      ),
+    );
+  }
 }
 
 /// On Home after a held streak shield was spent: which day it covered, until dismissed.
@@ -292,4 +427,76 @@ class StoreEntryCard extends ConsumerWidget {
       ]),
     );
   }
+}
+
+
+/// Home: today's three tasks, the credits each pays, ticked once paid; a bonus for all three. Done inside a workout.
+class DailyTasksCard extends ConsumerWidget {
+  const DailyTasksCard({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = context.tokens;
+    final state = ref.watch(dailyTasksProvider);
+    final done = state.tasks.where((x) => x.done).length;
+    return Column(
+      key: const ValueKey('daily-tasks'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SectionLabel("Today's tasks", trailing: Text('$done/${state.tasks.length} done', style: AppType.bodyS.copyWith(color: t.textSecondary, fontWeight: FontWeight.w700))),
+        GameCard(
+          padding: const EdgeInsets.fromLTRB(16, 6, 16, 10),
+          child: Column(children: [
+            for (final task in state.tasks)
+              Padding(
+                key: ValueKey('daily-task-${task.kind.name}'),
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Row(children: [
+                  Container(
+                    width: 32,
+                    height: 32,
+                    decoration: BoxDecoration(color: (task.done ? t.mint : AppColors.credit).withValues(alpha: 0.14), borderRadius: BorderRadius.circular(9)),
+                    child: Icon(task.done ? Icons.check_rounded : _icon(task.kind), size: 18, color: task.done ? t.mint : AppColors.credit),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      task.kind.title,
+                      style: AppType.bodyS.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: task.done ? t.textSecondary : t.text,
+                        decoration: task.done ? TextDecoration.lineThrough : null,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Opacity(opacity: task.done ? 0.5 : 1, child: CreditAmount(task.kind.credits, coin: 14)),
+                ]),
+              ),
+            const Divider(height: 14),
+            Row(children: [
+              Icon(state.allDone ? Icons.celebration_rounded : Icons.stars_rounded, size: 16, color: state.allDone ? t.mint : t.textSecondary),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(state.allDone ? 'All done: bonus collected' : 'All three in one day: bonus',
+                    style: AppType.caption.copyWith(color: t.textSecondary)),
+              ),
+              CreditAmount(DailyTaskRules.allDoneBonus, coin: 14),
+            ]),
+          ]),
+        ),
+        const SizedBox(height: 4),
+      ],
+    );
+  }
+
+  static IconData _icon(DailyTaskKind k) => switch (k) {
+        DailyTaskKind.warmup => Icons.local_fire_department_outlined,
+        DailyTaskKind.regions => Icons.accessibility_new_rounded,
+        DailyTaskKind.quick => Icons.timer_outlined,
+        DailyTaskKind.logEffort => Icons.edit_note_rounded,
+        DailyTaskKind.topOfRange => Icons.vertical_align_top_rounded,
+        DailyTaskKind.toFailure => Icons.bolt_rounded,
+        DailyTaskKind.pr => Icons.emoji_events_outlined,
+      };
 }

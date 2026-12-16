@@ -19,12 +19,13 @@ import '../../cardio/presentation/engine_orb.dart';
 import '../../coach/domain/suggestion_engine.dart';
 import '../../coach/presentation/deload_card.dart';
 import '../../gamification/domain/streaks.dart';
+import '../../gamification/presentation/level_frame.dart';
 import '../../ranks/presentation/progress_screen.dart' show enterBodyweight;
 import '../../ranks/presentation/rank_badge.dart';
 import '../../ranks/presentation/rank_hero_card.dart';
 import '../../readiness/presentation/readiness_card.dart';
 import '../../recovery/presentation/recovery_card.dart';
-import '../../store/presentation/store_widgets.dart' show CreditsChip, ShieldUsedNotice;
+import '../../store/presentation/store_widgets.dart' show AwayIncomeNotice, CreditsChip, DailyTasksCard, ShieldUsedNotice;
 import '../../workout/presentation/workout_actions.dart';
 
 class HomeScreen extends ConsumerWidget {
@@ -62,6 +63,7 @@ class HomeScreen extends ConsumerWidget {
             const Entrance(index: 0, child: HomeSpotter()),
             const Entrance(index: 0, child: _HeroCard()),
             const ShieldUsedNotice(),
+            const AwayIncomeNotice(),
             const SizedBox(height: 12),
             const Entrance(index: 1, child: ReadinessCard()),
             const SizedBox(height: 12),
@@ -84,6 +86,7 @@ class HomeScreen extends ConsumerWidget {
             const SizedBox(height: 12),
             const Entrance(index: 3, child: _PrimaryAction()),
             const Entrance(index: 4, child: _EgoFlags()),
+            const Entrance(index: 5, child: DailyTasksCard()),
             const Entrance(index: 5, child: _Quests()),
             const Entrance(index: 6, child: _Streak()),
           ],
@@ -136,14 +139,13 @@ class _HeroCard extends ConsumerWidget {
           const Padding(padding: EdgeInsets.symmetric(vertical: 14), child: Divider()),
           Row(
             children: [
-              ProgressRing(
-                value: level.progress,
-                color: AppColors.xp,
-                size: 52,
-                stroke: 6,
-                child: Text('${level.level}', style: AppType.number.copyWith(fontSize: 18)),
+              LevelFrame(
+                level: level.level,
+                size: 72,
+                childSize: 50,
+                child: LevelBadge(level: level.level, size: 50),
               ),
-              const SizedBox(width: 14),
+              const SizedBox(width: 10),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text('Level ${level.level}', style: AppType.title),

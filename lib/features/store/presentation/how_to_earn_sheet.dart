@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/ui/ui.dart';
 import '../data/store_providers.dart';
 import '../domain/credit_rules.dart';
+import '../domain/daily_tasks.dart';
+import '../domain/store_catalog.dart';
 import 'store_widgets.dart';
 
 Future<void> showHowToEarn(BuildContext context) => showAppSheet<void>(context: context, builder: (_) => const HowToEarnSheet());
@@ -19,6 +21,7 @@ class HowToEarnSheet extends ConsumerWidget {
     String scaled(int base) => '$base–${(base * CreditRules.tierScale(8)).round()}';
     final rows = <(IconData, String, String, String)>[
       (Icons.fitness_center_rounded, 'Finish a workout', 'At least ${CreditRules.minWorkingSets} working sets', '${CreditRules.workout}'),
+      (Icons.task_alt_rounded, 'Daily tasks', 'Three a day, done in a workout (on Home); a bonus for all three', '3–8 · +${DailyTaskRules.allDoneBonus}'),
       (Icons.directions_run_rounded, 'Cardio from Health', '${CreditRules.cardioMinMinutes} min or more', '${CreditRules.cardio}'),
       (Icons.event_available_rounded, 'Weekly target', '$target workouts, Monday to Sunday', '${CreditRules.weeklyTarget}'),
       (Icons.emoji_events_rounded, 'Personal record', 'Up to ${CreditRules.maxPrsPaid} per workout', '${CreditRules.pr}'),
@@ -29,6 +32,12 @@ class HowToEarnSheet extends ConsumerWidget {
       (Icons.flag_rounded, 'Weekly challenge', 'Each one completed', '${CreditRules.challenge}'),
       (Icons.workspace_premium_rounded, 'Achievement', 'Each one unlocked', '${CreditRules.achievement}'),
       (Icons.replay_rounded, 'Comeback', 'First workout after ${CreditRules.comebackDays}+ days off', '${CreditRules.comeback}'),
+      (Icons.military_tech_rounded, 'Level up', 'Each new level; a new level border every 5 levels', '${CreditRules.levelUp} / ${CreditRules.levelBorder}'),
+      (Icons.date_range_rounded, 'Target streak', 'Weekly target hit 2+ weeks in a row: ${CreditRules.targetRunPerWeek} per week in the run (up to ${CreditRules.targetRunMaxWeeks})',
+          '${CreditRules.targetRunPerWeek * 2}–${CreditRules.targetRunPerWeek * CreditRules.targetRunMaxWeeks}'),
+      (Icons.calendar_month_rounded, 'Monthly goal', '${CreditRules.monthlyWorkouts} workouts in a calendar month', '${CreditRules.monthly}'),
+      (Icons.favorite_rounded, 'Cardio week', '${CreditRules.cardioWeekMinutes} minutes of cardio in a week', '${CreditRules.cardioWeek}'),
+      (Icons.savings_rounded, 'Tycoon Spotter', 'While it\'s equipped: ${MascotPerks.tycoonPerHour} per hour away, ${MascotPerks.tycoonPerDay} a day at most', 'up to ${MascotPerks.tycoonPerDay}'),
     ];
     return AppSheet(
       title: 'How to earn',

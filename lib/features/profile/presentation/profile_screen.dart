@@ -15,6 +15,8 @@ import '../../cardio/data/cardio_rewards.dart';
 import '../../cardio/presentation/engine_orb.dart';
 import '../../gamification/domain/achievements.dart';
 import '../../gamification/domain/streaks.dart';
+import '../../gamification/presentation/level_borders_sheet.dart';
+import '../../gamification/presentation/level_frame.dart';
 import '../../ranks/domain/ranks.dart';
 import '../../ranks/presentation/progress_screen.dart' show enterBodyweight;
 import '../../ranks/presentation/rank_badge.dart';
@@ -115,20 +117,18 @@ class ProfileScreen extends ConsumerWidget {
             glow: true,
             child: Row(
               children: [
-                ProgressRing(
-                  value: level.progress,
-                  color: AppColors.xp,
-                  size: 96,
-                  stroke: 9,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text('LVL', style: AppType.label.copyWith(fontSize: 11, color: AppColors.textSecondary)),
-                      Text('${level.level}', style: AppType.displayL.copyWith(height: 1)),
-                    ],
+                // The level border around the badge changes as the level grows; tap it to see them all.
+                GestureDetector(
+                  key: const ValueKey('profile-level-border'),
+                  onTap: () => showLevelBordersSheet(context, level: level.level),
+                  child: LevelFrame(
+                    level: level.level,
+                    size: 128,
+                    childSize: 92,
+                    child: LevelBadge(level: level.level, size: 92, label: true),
                   ),
                 ),
-                const SizedBox(width: 18),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,

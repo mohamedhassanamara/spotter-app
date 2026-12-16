@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:spotter/core/live_activity/live_activity_service.dart';
+import 'package:spotter/core/theme/active_theme.dart';
+import 'package:spotter/core/theme/theme_registry.dart';
 
 /// The lock-screen layout of the workout's Live Activity, rendered by the native view at the real width: every phase fits the ~160 pt a
 /// Live Activity gets (nothing cut off at the top or bottom), also with a very long exercise name and four warm-ups. PNGs go to SHOTS_DIR.
@@ -66,5 +68,22 @@ void main() {
         File('${dir.path}/${e.key}.png').writeAsBytesSync(r.png);
       }
     }
+  });
+  testWidgets('the Live Activity is drawn in the theme in use', (tester) async {
+    final native = ChannelLiveActivityService();
+    const hostDir = String.fromEnvironment('SHOTS_DIR');
+    await tester.runAsync(ThemeRegistry.load);
+    final rest = cases['rest-with-chips']!;
+    for (final pack in ThemeRegistry.all) {
+      ActiveTheme.preview(pack);
+      final r = await tester.runAsync(() => native.renderPreview(rest));
+      expect(r, isNotNull, reason: pack.id);
+      expect(r!.height, lessThanOrEqualTo(lockScreenHeight), reason: pack.id);
+      if (hostDir.isNotEmpty) {
+        Directory(hostDir).createSync(recursive: true);
+        File('$hostDir/theme-${pack.id}.png').writeAsBytesSync(r.png);
+      }
+    }
+    ActiveTheme.endPreview();
   });
 }

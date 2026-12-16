@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../app_providers.dart';
 import '../../../core/db/database.dart';
+import '../../../core/theme/theme_pack.dart';
 import '../../../core/theme/theme_registry.dart';
 import '../../../core/ui/ui.dart';
 import '../../../router.dart';
@@ -25,11 +26,12 @@ class StoreScreen extends ConsumerWidget {
     final t = context.tokens;
     final owned = ref.watch(ownedItemsProvider).value ?? const <String>{};
     final now = ref.watch(clockProvider)();
-    final themes = StoreCatalog.themes(ThemeRegistry.all);
+    final themes = [for (final i in StoreCatalog.themes(ThemeRegistry.all)) withDeal(ref, i)];
     final equippedTheme = ActiveTheme.equipped.id;
     final featured = [
+      ...themes.where((i) => ThemeRegistry.byId(i.themeId).legendary && !owned.contains(i.id)),
       ...themes.where((i) => ThemeRegistry.byId(i.themeId).premium && !owned.contains(i.id)),
-      ...StoreCatalog.cosmetics.where((c) => c.season != null && c.inSeason(now) && !owned.contains(c.id)),
+      ...StoreCatalog.cosmetics.where((c) => c.season != null && c.inSeason(now) && !owned.contains(c.id)).map((c) => withDeal(ref, c)),
     ];
     return Scaffold(
       key: const ValueKey('store-screen'),
@@ -45,6 +47,7 @@ class StoreScreen extends ConsumerWidget {
         children: [
           const Entrance(index: 0, child: _BalanceCard()),
           const _ActiveBoostAndShields(),
+          const _DealOfTheDay(),
           if (featured.isNotEmpty) ...[
             const SectionTitle('Featured'),
             const SizedBox(height: 10),
@@ -69,11 +72,12 @@ class StoreScreen extends ConsumerWidget {
                 visual: ThemeSwatch(pack: ThemeRegistry.byId(i.themeId), height: 104),
                 owned: i.price == 0 || owned.contains(i.id),
                 equipped: equippedTheme == i.themeId,
-                badge: ThemeRegistry.byId(i.themeId).premium ? 'PREMIUM' : null,
+                badge: switch (ThemeRegistry.byId(i.themeId).tier) { ThemeTier.premium => 'PREMIUM', ThemeTier.legendary => 'LEGENDARY', _ => null },
                 onTap: () => context.push(Routes.storePreview(i.themeId!)),
               ),
           ]),
           if (StoreFlags.spotterCosmetics) const _SpotterSection(),
+          const _MascotsSection(),
           const SectionTitle('Boosts'),
           const SizedBox(height: 10),
           const _BoostsSection(),
@@ -166,6 +170,7 @@ class _ItemCard extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Stack(children: [
           Center(child: visual),
+          if (item.listPrice != null && !owned) Positioned(top: 6, left: 6, child: DealBadge(item.percentOff)),
           if (badge != null)
             Positioned(
               top: 6,
@@ -180,7 +185,7 @@ class _ItemCard extends StatelessWidget {
         const SizedBox(height: 10),
         Text(item.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppType.title.copyWith(fontSize: 15)),
         const SizedBox(height: 6),
-        Align(alignment: Alignment.centerLeft, child: ItemStateTag(price: item.price, owned: owned, equipped: equipped, locked: locked)),
+        Align(alignment: Alignment.centerLeft, child: ItemStateTag(price: item.price, listPrice: item.listPrice, owned: owned, equipped: equipped, locked: locked)),
       ]),
     );
   }
@@ -214,7 +219,7 @@ class _FeaturedCard extends ConsumerWidget {
           const SizedBox(height: 8),
           Row(children: [
             Expanded(child: Text(item.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppType.title)),
-            ItemStateTag(price: item.price),
+            ItemStateTag(price: item.price, listPrice: item.listPrice),
           ]),
           const SizedBox(height: 2),
           Text(item.description, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppType.caption.copyWith(color: t.textSecondary)),
@@ -235,7 +240,7 @@ class _SpotterSection extends ConsumerWidget {
     final overallTier = ref.watch(ranksProvider).value?.overall?.tier.index ?? -1;
     final items = [
       for (final c in StoreCatalog.cosmetics)
-        if ((c.bundledWith == null || owned.contains(c.id)) && (c.inSeason(now) || owned.contains(c.id))) c,
+        if ((c.bundledWith == null || owned.contains(c.id)) && (c.inSeason(now) || owned.contains(c.id))) withDeal(ref, c),
     ];
     final base = MascotOutfit(head: worn[CosmeticSlot.head], neck: worn[CosmeticSlot.neck], wrists: worn[CosmeticSlot.wrists], back: worn[CosmeticSlot.back], top: worn[CosmeticSlot.top]);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -263,6 +268,71 @@ class _SpotterSection extends ConsumerWidget {
             },
           ),
       ]),
+    ]);
+  }
+}
+
+/// Special Spotters: a new look for whichever character is picked, an aura, and a perk while equipped. One at a time.
+class _MascotsSection extends ConsumerWidget {
+  const _MascotsSection();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = context.tokens;
+    final owned = ref.watch(ownedItemsProvider).value ?? const <String>{};
+    final skin = (ref.watch(equippedCosmeticsProvider).value ?? const {})[CosmeticSlot.skin];
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      const SectionTitle('Legendary Spotters'),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(4, 4, 4, 10),
+        child: Text('A new look for your Spotter, with a power while it\'s on. Owned: tap to switch, tap again for the original.', style: AppType.caption.copyWith(color: t.textSecondary)),
+      ),
+      for (final m in [for (final m in StoreCatalog.mascots) withDeal(ref, m)])
+        Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: SCard(
+            key: ValueKey('store-item-${m.id}'),
+            onTap: () async {
+              if (owned.contains(m.id)) {
+                Haptics.select();
+                await ref.read(storeActionsProvider).wear(CosmeticSlot.skin, skin == m.id ? null : m.id);
+              } else {
+                await runPurchase(context, ref, PurchaseSubject.item(m));
+              }
+            },
+            accent: skin == m.id ? t.mint : null,
+            semanticLabel: m.name,
+            padding: const EdgeInsets.all(12),
+            child: Row(children: [
+              SkinPreview(item: m, size: 88, state: skin == m.id ? MascotState.hyped : MascotState.idle),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  // The tag moves under the name when both don't fit ("Equipped" is wider than a price).
+                  Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                    Text(m.name, style: AppType.title.copyWith(fontSize: 16)),
+                    ItemStateTag(price: m.price, listPrice: m.listPrice, owned: owned.contains(m.id), equipped: skin == m.id),
+                  ]),
+                  const SizedBox(height: 2),
+                  Text(m.description, style: AppType.caption.copyWith(color: t.textSecondary)),
+                  if (m.perk != null) ...[
+                    const SizedBox(height: 6),
+                    Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Icon(Icons.auto_awesome_rounded, size: 14, color: AppColors.credit),
+                      const SizedBox(width: 4),
+                      Expanded(
+                        child: Text.rich(TextSpan(children: [
+                          TextSpan(text: '${m.perk!.label}. ', style: const TextStyle(fontWeight: FontWeight.w700)),
+                          TextSpan(text: m.perk!.blurb),
+                        ]), style: AppType.caption.copyWith(color: t.text)),
+                      ),
+                    ]),
+                  ],
+                ]),
+              ),
+            ]),
+          ),
+        ),
     ]);
   }
 }
@@ -305,4 +375,66 @@ String? rewardCooldownText(RealReward r, DateTime? last, DateTime now) {
   final at = rewardAvailableAt(cooldownDays: r.cooldownDays, lastRedeemed: last);
   if (at == null || !now.isBefore(at)) return null;
   return cooldownLabel(at, now);
+}
+
+
+/// Today's deal: one item 10–50% off until midnight. Themes open their preview (at the deal price), the rest the purchase.
+class _DealOfTheDay extends ConsumerWidget {
+  const _DealOfTheDay();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = context.tokens;
+    final deal = ref.watch(dealOfDayProvider).value;
+    final full = deal == null ? null : StoreCatalog.byId(deal.itemId, ThemeRegistry.all);
+    if (deal == null || full == null) return const SizedBox.shrink();
+    final item = deal.apply(full);
+    final bought = (ref.watch(ownedItemsProvider).value ?? const <String>{}).contains(item.id);
+    final now = ref.watch(clockProvider)();
+    ref.watch(todayKeyProvider);
+    final left = DateTime(now.year, now.month, now.day + 1).difference(now);
+    final ends = left.inHours > 0 ? 'Ends in ${left.inHours} h ${left.inMinutes % 60} min' : 'Ends in ${left.inMinutes} min';
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      const SectionTitle('Deal of the day'),
+      const SizedBox(height: 10),
+      SCard(
+        key: const ValueKey('deal-of-the-day'),
+        accent: bought ? t.mint : AppColors.credit,
+        glow: !bought,
+        padding: const EdgeInsets.all(12),
+        onTap: bought
+            ? null
+            : () => item.themeId != null ? context.push(Routes.storePreview(item.themeId!)) : runPurchase(context, ref, PurchaseSubject.item(item)),
+        child: Row(children: [
+          SizedBox(
+            width: 116,
+            height: 104,
+            child: Stack(children: [
+              Center(child: item.kind == StoreItemKind.theme ? ThemeSwatch(pack: ThemeRegistry.byId(item.themeId), height: 92) : itemVisual(item, size: 96)),
+              Positioned(top: 0, left: 0, child: DealBadge(deal.percent, big: true)),
+            ]),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(item.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppType.title),
+              const SizedBox(height: 4),
+              Text(item.description, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppType.caption.copyWith(color: t.textSecondary)),
+              const SizedBox(height: 8),
+              if (bought)
+                Pill('Bought today', icon: Icons.check_rounded, color: t.mint)
+              else
+                DealPrice(price: item.price, listPrice: item.listPrice!, big: true),
+              const SizedBox(height: 6),
+              Row(children: [
+                Icon(Icons.schedule_rounded, size: 13, color: t.textSecondary),
+                const SizedBox(width: 4),
+                Text(bought ? 'A new deal at midnight' : ends, style: AppType.caption.copyWith(color: t.textSecondary)),
+              ]),
+            ]),
+          ),
+        ]),
+      ),
+    ]);
+  }
 }

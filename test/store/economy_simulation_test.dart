@@ -20,10 +20,12 @@ import 'package:spotter/core/domain/dates.dart';
 import 'package:spotter/core/domain/history.dart';
 import 'package:spotter/features/gamification/domain/stats.dart';
 import 'package:spotter/features/gamification/domain/streaks.dart';
+import 'package:spotter/features/gamification/domain/xp.dart';
 import 'package:spotter/features/library/data/exercise_repository.dart';
 import 'package:spotter/features/ranks/data/ranks_repository.dart';
 import 'package:spotter/features/ranks/domain/ranks.dart';
 import 'package:spotter/features/store/domain/credit_rules.dart';
+import 'package:spotter/features/store/domain/daily_tasks.dart';
 import 'package:spotter/features/store/domain/store_catalog.dart';
 import 'package:spotter/features/workout/data/finish_service.dart';
 import 'package:spotter/features/workout/data/history_repository.dart';
@@ -80,6 +82,7 @@ void main() {
     var prevRanks = RankSummary.empty;
     var prevStreak = 0;
     DateTime? prevDay;
+    var xp = 0;
 
     for (var i = 0; i < sessions.length; i++) {
       final s = sessions[i];
@@ -90,7 +93,8 @@ void main() {
       final rBefore = i == 0 ? prevRanks : ranks(before, at);
       final rAfter = ranks(after, at);
       prevRanks = rAfter;
-      final prs = findPrs(after).where((p) => p.sessionId == s.id).map((p) => p.exerciseId).toSet().toList();
+      final allPrs = findPrs(after);
+      final prs = allPrs.where((p) => p.sessionId == s.id).map((p) => p.exerciseId).toSet().toList();
       final ex = {for (final e in s.exercises) e.name: e.exerciseId};
       final steps = [
         for (final r in FinishService.rankChangesBetween(rBefore, rAfter))
@@ -111,6 +115,11 @@ void main() {
       final day = dateOnly(s.startedAt);
       final week = weekStart(day);
       final thisWeek = sessions.sublist(0, i + 1).where((x) => !x.startedAt.isBefore(week)).length;
+      final starts = [for (final x in sessions.sublist(0, i + 1)) x.startedAt];
+      final month = DateTime(day.year, day.month);
+      // XP and the level, as the finish screen adds them (sets and records; quests left out).
+      final xpBefore = xp;
+      xp += const XpRules().forSession(sets: s.workingSets, prCount: prs.length);
       final earns = calc.forWorkout(WorkoutFacts(
         sessionId: s.id,
         name: s.name,
@@ -124,6 +133,17 @@ void main() {
         workoutsThisWeek: thisWeek,
         weekKey: dayKey(week),
         daysSincePrevious: prevDay == null ? null : day.difference(prevDay).inDays,
+        targetWeeksInARow: targetWeeksInARow(starts, week: week, target: CreditRules.defaultWeeklyTargetWorkouts),
+        workoutsThisMonth: starts.where((t) => !t.isBefore(month) && t.isBefore(DateTime(day.year, day.month + 1))).length,
+        monthKey: '${day.year}-${day.month}',
+        levelBefore: levelFor(xpBefore).level,
+        levelAfter: levelFor(xp).level,
+        // Daily tasks, from what the day's workouts actually logged (warm-ups, effort, rep ranges, records, regions, duration).
+        dayKey: dayKey(day),
+        dailyTasksDone: [
+          for (final k in dailyTasksFor(day))
+            if (k.doneBy([for (final a in weekActivity(after, day, prs: allPrs).sessions) if (dateOnly(a.date) == day) a])) k,
+        ],
       ));
       prevDay = day;
       final fresh = [for (final e in earns) if (paidEvents.add(e.sourceEventId)) e];
@@ -160,6 +180,8 @@ void main() {
     final items = <(String, int)>[
       ('Simple theme', StoreCatalog.simpleThemePrice),
       ('Premium pack', StoreCatalog.premiumThemePrice),
+      ('Legendary theme', StoreCatalog.legendaryThemePrice),
+      for (final m in StoreCatalog.mascots) (m.name, m.price),
       for (final c in StoreCatalog.cosmetics.where((c) => c.price > 0)) (c.name, c.price),
       for (final b in StoreCatalog.boosts) (b.name, b.price),
       (StoreCatalog.shield.name, StoreCatalog.shield.price),
@@ -173,7 +195,7 @@ void main() {
           '${sessions.length} workouts, ${dayKey(sessions.first.startedAt)} to ${dayKey(sessions.last.startedAt)}, ${weeks.length} weeks.')
       ..writeln()
       ..writeln('Assumptions: every workout logged live in the app; $challengesPerWeek weekly challenge completed in each week with a workout; '
-          'achievements left out (one-offs); ranks scored at a constant ${bodyweightKg.round()} kg bodyweight; weekly target 3; no ego flags.')
+          'achievements, quests and mascot perks left out; ranks scored at a constant ${bodyweightKg.round()} kg bodyweight; weekly target 3; no ego flags.')
       ..writeln()
       ..writeln('| | Credits |')
       ..writeln('|---|---:|')
@@ -218,8 +240,14 @@ void main() {
     for (final rate in [mean, recentMean]) {
       expect(StoreCatalog.simpleThemePrice / rate, inInclusiveRange(1.0, 2.0), reason: 'a simple theme in about 1–2 weeks');
       expect(StoreCatalog.premiumThemePrice / rate, inInclusiveRange(4.0, 9.0), reason: 'a premium pack in about 1–2 months');
+      expect(StoreCatalog.legendaryThemePrice / rate, inInclusiveRange(9.0, 26.0), reason: 'a legendary theme in about 2–6 months');
+      for (final m in StoreCatalog.mascots) {
+        expect(m.price / rate, inInclusiveRange(7.0, 30.0), reason: '${m.name}: a special Spotter in about 2–7 months');
+      }
     }
-    // The rules that should carry the economy do: the workout itself, not records or ranks.
-    expect(byReason[CreditReason.workout]! / total, greaterThan(0.3));
+    // The rules that should carry the economy do: the workout itself is the biggest source, not records, ranks or daily tasks.
+    final top = byReason.entries.reduce((a, b) => a.value >= b.value ? a : b).key;
+    expect(top, CreditReason.workout);
+    expect(byReason[CreditReason.workout]! / total, greaterThan(0.25));
   }, timeout: const Timeout(Duration(minutes: 10)));
 }

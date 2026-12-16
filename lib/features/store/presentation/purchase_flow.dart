@@ -42,6 +42,8 @@ Widget itemVisual(StoreItem i, {double size = 72}) {
       return SizedBox(width: size * 1.6, child: ThemeSwatch(pack: ThemeRegistry.byId(i.themeId), height: size));
     case StoreItemKind.cosmetic:
       return CosmeticPreview(item: i, size: size);
+    case StoreItemKind.mascot:
+      return SkinPreview(item: i, size: size);
     case StoreItemKind.boost:
     case StoreItemKind.shield:
       return Container(
@@ -89,7 +91,7 @@ Future<bool> runPurchase(BuildContext context, WidgetRef ref, PurchaseSubject s)
 Future<void> equipItem(WidgetRef ref, StoreItem i) async {
   final actions = ref.read(storeActionsProvider);
   if (i.kind == StoreItemKind.theme) await actions.equipTheme(i.themeId!);
-  if (i.kind == StoreItemKind.cosmetic && i.slot != null) await actions.wear(i.slot!, i.id);
+  if ((i.kind == StoreItemKind.cosmetic || i.kind == StoreItemKind.mascot) && i.slot != null) await actions.wear(i.slot!, i.id);
 }
 
 void _snack(BuildContext context, String text) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
@@ -114,7 +116,12 @@ class _ConfirmSheet extends StatelessWidget {
       SCard(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         child: Column(children: [
-          _line(context, 'Price', CreditAmount(subject.price)),
+          if (subject.item?.listPrice != null) ...[
+            _line(context, 'Deal of the day', DealBadge(subject.item!.percentOff)),
+            const SizedBox(height: 8),
+            _line(context, 'Price', DealPrice(price: subject.price, listPrice: subject.item!.listPrice!)),
+          ] else
+            _line(context, 'Price', CreditAmount(subject.price)),
           const SizedBox(height: 8),
           _line(context, 'Your balance', CreditAmount(balance)),
           const Divider(height: 20),
@@ -184,11 +191,12 @@ class _UnlockMomentState extends State<UnlockMoment> with SingleTickerProviderSt
     final s = widget.subject;
     final t = context.tokens;
     final item = s.item;
-    final equippable = item != null && (item.kind == StoreItemKind.theme || item.kind == StoreItemKind.cosmetic);
+    final equippable = item != null && (item.kind == StoreItemKind.theme || item.kind == StoreItemKind.cosmetic || item.kind == StoreItemKind.mascot);
     final (String title, String line) = switch (item?.kind) {
       null => ('Enjoy it!', '${s.name} is yours. It\'s in your reward history.'),
       StoreItemKind.theme => ('Unlocked', '${s.name} is yours. Switch any time in Settings → Appearance.'),
       StoreItemKind.cosmetic => ('Unlocked', 'Spotter can wear it now.'),
+      StoreItemKind.mascot => ('Unlocked', '${s.name} is yours. ${item!.perk?.label ?? ''}: ${item.perk?.blurb ?? ''}'),
       StoreItemKind.boost => ('Boost running', item!.boostWorkouts != null ? 'Your next ${item.boostWorkouts} workouts earn ×${item.multiplier} XP.' : '×${item.multiplier?.toStringAsFixed(0)} XP for the next ${item.boostHours} hours.'),
       StoreItemKind.shield => ('Shield ready', 'It covers one missed day that would end your streak, by itself.'),
     };
@@ -242,7 +250,7 @@ class _UnlockMomentState extends State<UnlockMoment> with SingleTickerProviderSt
                   if (equippable) ...[
                     SButton(
                       key: const ValueKey('unlock-equip'),
-                      label: item.kind == StoreItemKind.theme ? 'Equip now' : 'Wear it now',
+                      label: switch (item.kind) { StoreItemKind.theme => 'Equip now', StoreItemKind.mascot => 'Switch to it now', _ => 'Wear it now' },
                       onPressed: () => Navigator.of(context).pop(true),
                     ),
                     const SizedBox(height: 8),

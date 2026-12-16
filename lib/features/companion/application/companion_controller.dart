@@ -7,7 +7,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/haptics.dart';
 import '../../../core/providers.dart';
 import '../data/companion_settings.dart';
-import '../data/voice.dart';
 import '../domain/companion.dart';
 import '../domain/director.dart';
 import '../domain/message_library.dart';
@@ -21,9 +20,6 @@ final currentCompanionSettingsProvider =
     Provider<CompanionSettings>((ref) => ref.watch(companionSettingsProvider).value ?? const CompanionSettings());
 
 final companionSettingsControllerProvider = Provider((ref) => CompanionSettingsController(ref.watch(databaseProvider)));
-
-/// The phone's voice; tests override it with [FakeVoiceService].
-final voiceServiceProvider = Provider<VoiceService>((ref) => ChannelVoiceService());
 
 final messageLibraryProvider = FutureProvider<MessageLibrary>(
   (ref) async => MessageLibrary.parse(await rootBundle.loadString('assets/companion/messages.json')),
@@ -42,7 +38,7 @@ class SpotterState {
   /// The line on screen (null: no bubble).
   final CompanionLine? line;
 
-  /// Mouth moving (the voice is speaking, or the bubble is being "said").
+  /// Mouth moving (the bubble is being "said").
   final bool talking;
 
   /// The last line said (tap the mascot to hear it again).
@@ -65,7 +61,7 @@ class SpotterState {
 }
 
 /// Spotter's single voice: every screen asks it to [say] something; it applies the settings (on/off, mute, frequency),
-/// picks the tone and the line, shows one bubble at a time and speaks through headphones (or the speaker when allowed).
+/// picks the tone and the line and shows one bubble at a time. Spotter never speaks aloud: its lines are text.
 class CompanionController extends Notifier<SpotterState> {
   final director = CompanionDirector();
   final _random = math.Random();
@@ -75,14 +71,7 @@ class CompanionController extends Notifier<SpotterState> {
 
   @override
   SpotterState build() {
-    final voice = ref.watch(voiceServiceProvider);
-    void onSpeaking() {
-      if (state.line != null || !voice.speaking.value) state = state.copyWith(talking: voice.speaking.value);
-    }
-
-    voice.speaking.addListener(onSpeaking);
     ref.onDispose(() {
-      voice.speaking.removeListener(onSpeaking);
       _hide?.cancel();
       _mouth?.cancel();
     });
@@ -135,7 +124,7 @@ class CompanionController extends Notifier<SpotterState> {
     final shown = showFor(line.text);
     director.record(e, line.id, now, shown, slot: slot);
     _show(line, stateFor(e, tone), shown);
-    await _voice(line);
+    _mouthFor(line);
     return line;
   }
 
@@ -143,7 +132,7 @@ class CompanionController extends Notifier<SpotterState> {
   Future<void> sayLine(CompanionLine line) async {
     if (!_settings.enabled) return;
     _show(line, stateFor(line.event, line.tone), showFor(line.text));
-    await _voice(line);
+    _mouthFor(line);
   }
 
   /// Tap on the mascot: the last line again (no frequency check, it was asked for).
@@ -151,7 +140,7 @@ class CompanionController extends Notifier<SpotterState> {
     final line = state.lastLine;
     if (line == null || !_settings.enabled) return;
     _show(line, stateFor(line.event, line.tone), showFor(line.text));
-    await _voice(line);
+    _mouthFor(line);
   }
 
   /// Long-press: quiet for the rest of this workout (persisted, so a restart keeps it).
@@ -159,7 +148,6 @@ class CompanionController extends Notifier<SpotterState> {
     final id = _workout;
     if (id == null) return;
     await ref.read(companionSettingsControllerProvider).setMutedSession(id);
-    await ref.read(voiceServiceProvider).stop();
     dismiss();
   }
 
@@ -181,21 +169,13 @@ class CompanionController extends Notifier<SpotterState> {
     _hide = Timer(d, () => state = state.copyWith(clearLine: true, clearReaction: true, talking: false));
   }
 
-  Future<void> _voice(CompanionLine line) async {
-    final s = _settings;
-    final voice = ref.read(voiceServiceProvider);
-    final route = routeFor(voiceOn: s.voiceOn, headphones: await voice.headphonesConnected(), speakerAllowed: s.speakerAllowed);
-    if (route == VoiceRoute.silent) {
-      // Read, not heard: a light tap says "look".
-      Haptics.select();
-      // The mouth moves for about as long as the line would take to say.
-      _mouth?.cancel();
-      _mouth = Timer(Duration(milliseconds: (line.text.length * 45).clamp(600, 2600)), () {
-        if (state.line?.id == line.id) state = state.copyWith(talking: false);
-      });
-      return;
-    }
-    await voice.speak(line.text, tone: line.tone, route: route, voiceId: s.voiceId, volume: s.volume);
+  /// Read, not heard: a light tap says "look", and the mouth moves for about as long as the line would take to say.
+  void _mouthFor(CompanionLine line) {
+    Haptics.select();
+    _mouth?.cancel();
+    _mouth = Timer(Duration(milliseconds: (line.text.length * 45).clamp(600, 2600)), () {
+      if (state.line?.id == line.id) state = state.copyWith(talking: false);
+    });
   }
 }
 
