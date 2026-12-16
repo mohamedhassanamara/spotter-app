@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../app_providers.dart';
 import '../../../core/db/database.dart';
+import '../../../core/theme/theme_pack.dart';
 import '../../../core/theme/theme_registry.dart';
 import '../../../core/ui/ui.dart';
 import '../../../router.dart';
@@ -28,6 +29,7 @@ class StoreScreen extends ConsumerWidget {
     final themes = StoreCatalog.themes(ThemeRegistry.all);
     final equippedTheme = ActiveTheme.equipped.id;
     final featured = [
+      ...themes.where((i) => ThemeRegistry.byId(i.themeId).legendary && !owned.contains(i.id)),
       ...themes.where((i) => ThemeRegistry.byId(i.themeId).premium && !owned.contains(i.id)),
       ...StoreCatalog.cosmetics.where((c) => c.season != null && c.inSeason(now) && !owned.contains(c.id)),
     ];
@@ -69,11 +71,12 @@ class StoreScreen extends ConsumerWidget {
                 visual: ThemeSwatch(pack: ThemeRegistry.byId(i.themeId), height: 104),
                 owned: i.price == 0 || owned.contains(i.id),
                 equipped: equippedTheme == i.themeId,
-                badge: ThemeRegistry.byId(i.themeId).premium ? 'PREMIUM' : null,
+                badge: switch (ThemeRegistry.byId(i.themeId).tier) { ThemeTier.premium => 'PREMIUM', ThemeTier.legendary => 'LEGENDARY', _ => null },
                 onTap: () => context.push(Routes.storePreview(i.themeId!)),
               ),
           ]),
           if (StoreFlags.spotterCosmetics) const _SpotterSection(),
+          const _MascotsSection(),
           const SectionTitle('Boosts'),
           const SizedBox(height: 10),
           const _BoostsSection(),
@@ -263,6 +266,71 @@ class _SpotterSection extends ConsumerWidget {
             },
           ),
       ]),
+    ]);
+  }
+}
+
+/// Special Spotters: a new look for whichever character is picked, an aura, and a perk while equipped. One at a time.
+class _MascotsSection extends ConsumerWidget {
+  const _MascotsSection();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = context.tokens;
+    final owned = ref.watch(ownedItemsProvider).value ?? const <String>{};
+    final skin = (ref.watch(equippedCosmeticsProvider).value ?? const {})[CosmeticSlot.skin];
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      const SectionTitle('Legendary Spotters'),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(4, 4, 4, 10),
+        child: Text('A new look for your Spotter, with a power while it\'s on. Owned: tap to switch, tap again for the original.', style: AppType.caption.copyWith(color: t.textSecondary)),
+      ),
+      for (final m in StoreCatalog.mascots)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: SCard(
+            key: ValueKey('store-item-${m.id}'),
+            onTap: () async {
+              if (owned.contains(m.id)) {
+                Haptics.select();
+                await ref.read(storeActionsProvider).wear(CosmeticSlot.skin, skin == m.id ? null : m.id);
+              } else {
+                await runPurchase(context, ref, PurchaseSubject.item(m));
+              }
+            },
+            accent: skin == m.id ? t.mint : null,
+            semanticLabel: m.name,
+            padding: const EdgeInsets.all(12),
+            child: Row(children: [
+              SkinPreview(item: m, size: 88, state: skin == m.id ? MascotState.hyped : MascotState.idle),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  // The tag moves under the name when both don't fit ("Equipped" is wider than a price).
+                  Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                    Text(m.name, style: AppType.title.copyWith(fontSize: 16)),
+                    ItemStateTag(price: m.price, owned: owned.contains(m.id), equipped: skin == m.id),
+                  ]),
+                  const SizedBox(height: 2),
+                  Text(m.description, style: AppType.caption.copyWith(color: t.textSecondary)),
+                  if (m.perk != null) ...[
+                    const SizedBox(height: 6),
+                    Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Icon(Icons.auto_awesome_rounded, size: 14, color: AppColors.credit),
+                      const SizedBox(width: 4),
+                      Expanded(
+                        child: Text.rich(TextSpan(children: [
+                          TextSpan(text: '${m.perk!.label}. ', style: const TextStyle(fontWeight: FontWeight.w700)),
+                          TextSpan(text: m.perk!.blurb),
+                        ]), style: AppType.caption.copyWith(color: t.text)),
+                      ),
+                    ]),
+                  ],
+                ]),
+              ),
+            ]),
+          ),
+        ),
     ]);
   }
 }

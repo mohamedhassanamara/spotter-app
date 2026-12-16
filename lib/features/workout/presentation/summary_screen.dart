@@ -197,7 +197,8 @@ class _XpCard extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   [
-                    '${s.xpSession} from sets and PRs',
+                    '${s.xpSession - s.xpPerk} from sets and PRs',
+                    if (s.xpPerk > 0) '${s.xpPerk} ${s.perk?.label ?? 'Spotter'}',
                     if (s.xpBonus > 0) '${s.xpBonus} bonus',
                   ].join(' · '),
                   style: AppType.bodyS.copyWith(color: AppColors.textSecondary),

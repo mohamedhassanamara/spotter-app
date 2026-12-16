@@ -65,6 +65,65 @@ abstract final class MascotPalette {
   static const ironTank = Color(0xFF3A414F);
   static const ironTankShade = Color(0xFF252A33);
 
+  // Special Spotters (store skins): their auras.
+  static const goldGlow = Color(0x66FFD25C);
+  static const goldSpark = Color(0xFFFFF1B8);
+  static const coin = Color(0xFFF2C14E);
+  static const coinRim = Color(0xFFB8862A);
+  static const coinShine = Color(0xFFFFF4CF);
+  static const flameCore = Color(0xFFFFE08A);
+  static const flame = Color(0xFFFF8A3D);
+  static const flameDeep = Color(0x00E0312B);
+  static const ember = Color(0xFFFFB13D);
+  static const nebula = Color(0x558A3CFF);
+  static const nebulaEdge = Color(0x003E138A);
+  static const star = Color(0xFFF4ECFF);
+  static const obsidianGlow = Color(0x44F2C14E);
+
+  // Special Spotters: their materials (each skin is drawn per character, not recolored).
+  // Gilded: polished gold, a ruby in the crown, a clover for luck.
+  static const gildLight = Color(0xFFFFF0B3);
+  static const gild = Color(0xFFF5C542);
+  static const gildShade = Color(0xFFC9921E);
+  static const gildDeep = Color(0xFF8A5A0B);
+  static const ruby = Color(0xFFE0315A);
+  static const clover = Color(0xFF3FBF6A);
+  static const cloverShade = Color(0xFF23864A);
+  // Cosmic: deep space, a glowing ring, lavender light.
+  static const cosmicLight = Color(0xFF8C7BFF);
+  static const cosmic = Color(0xFF4B3BC9);
+  static const cosmicShade = Color(0xFF2A1F7A);
+  static const cosmicDeep = Color(0xFF170F4A);
+  static const ring = Color(0xFF7FE8FF);
+  static const ringShade = Color(0xFF3AA9D6);
+  static const cosmicLed = Color(0xFFC9B8FF);
+  static const cosmicLedGlow = Color(0x669C7BFF);
+  static const moon = Color(0xFFFFF4C2);
+  // Phoenix: fire from gold at the top to crimson at the feet, feathers.
+  static const fireLight = Color(0xFFFFD27A);
+  static const fire = Color(0xFFFF7A2E);
+  static const fireShade = Color(0xFFD93A1E);
+  static const fireDeep = Color(0xFF8C1A14);
+  static const feather = Color(0xFFFFB13D);
+  static const fireLed = Color(0xFFFFE08A);
+  static const fireLedGlow = Color(0x66FF8A3D);
+  // Tycoon: obsidian and gold, a white shirt under a black waistcoat.
+  static const onyxLight = Color(0xFF5A606B);
+  static const onyx = Color(0xFF30343C);
+  static const onyxShade = Color(0xFF1B1E24);
+  static const onyxDeep = Color(0xFF0D0F12);
+  static const shirt = Color(0xFFF4F1EA);
+  static const shirtShade = Color(0xFFD9D3C6);
+  static const goldLed = Color(0xFFFFD86B);
+  static const goldLedGlow = Color(0x66F2C14E);
+  static const lightBrow = Color(0xFFF4ECFF);
+  // The blob's costumes: an astronaut's suit and helmet glass.
+  static const suit = Color(0xFFF2F4F8);
+  static const suitShade = Color(0xFFC3CAD6);
+  static const suitDeep = Color(0xFF8A93A3);
+  static const glass = Color(0x1A9FE8FF);
+  static const glassShine = Color(0xB3FFFFFF);
+
   // Effects.
   static const spark = Color(0xFFFFD25C);
   static const sweat = Color(0xFF6FE0D0);

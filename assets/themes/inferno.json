@@ -1,0 +1,119 @@
+{
+  "id": "inferno",
+  "name": "Inferno",
+  "tagline": "Your streak is the fuel: embers at day one, molten gold at a month, white-hot blue at 60 days.",
+  "tier": "legendary",
+  "colors": {
+    "warning": "#FFC145",
+    "danger": "#FF6B78",
+    "streak": "#FF9447",
+    "textPrimary": "#FFFFFF",
+    "textSecondary": "#A9AEBB",
+    "textTertiary": "#9BA0AD",
+    "green": "#4BE38F",
+    "yellow": "#FFC145",
+    "red": "#FF6B78",
+    "volumeUnder": "#7A6BDC",
+    "volumeLow": "#B7A8FF",
+    "unranked": "#3A4255",
+    "background": "#120A08",
+    "surface": "#1E1614",
+    "surfaceHigh": "#27201E",
+    "surfaceTop": "#3A3432",
+    "outline": "#381C12",
+    "outlineBright": "#542919",
+    "cardLight": "#12FF7A45",
+    "cardEdge": "#47FF7A45",
+    "pressHighlight": "#1AFF7A45",
+    "primary": "#FF7A45",
+    "onPrimary": "#0A0A10",
+    "xp": "#FFB36B",
+    "hold": "#FFD25C",
+    "shadow": "#73FF7A45",
+    "bodyBase": "#231B19",
+    "bodyStructure": "#2A150E"
+  },
+  "style": {
+    "card": {
+      "surface": "flat",
+      "radius": 12,
+      "border": "bold",
+      "shadow": "glow"
+    },
+    "nav": {
+      "look": "metal",
+      "radius": 20
+    },
+    "hero": "engraved",
+    "bar": "segmented",
+    "celebration": {
+      "effect": "embers",
+      "colors": [
+        "#FF7A45",
+        "#FFB13D",
+        "#FFE08A",
+        "#8FE9FF"
+      ]
+    }
+  },
+  "gradient": {
+    "drive": "streak",
+    "loop": false,
+    "stops": [
+      {
+        "background": "#120A08",
+        "surface": "#1E1614",
+        "surfaceHigh": "#27201E",
+        "surfaceTop": "#3A3432",
+        "outline": "#381C12",
+        "outlineBright": "#542919",
+        "cardLight": "#12FF7A45",
+        "cardEdge": "#47FF7A45",
+        "pressHighlight": "#1AFF7A45",
+        "primary": "#FF7A45",
+        "onPrimary": "#0A0A10",
+        "xp": "#FFB36B",
+        "hold": "#FFD25C",
+        "shadow": "#73FF7A45",
+        "bodyBase": "#231B19",
+        "bodyStructure": "#2A150E"
+      },
+      {
+        "background": "#160C06",
+        "surface": "#221812",
+        "surfaceHigh": "#2B221C",
+        "surfaceTop": "#3E3530",
+        "outline": "#3B260F",
+        "outlineBright": "#573A15",
+        "cardLight": "#12FFB13D",
+        "cardEdge": "#47FFB13D",
+        "pressHighlight": "#1AFFB13D",
+        "primary": "#FFB13D",
+        "onPrimary": "#0A0A10",
+        "xp": "#FF7A45",
+        "hold": "#FFE08A",
+        "shadow": "#73FFB13D",
+        "bodyBase": "#261D17",
+        "bodyStructure": "#2D1C0C"
+      },
+      {
+        "background": "#0A1018",
+        "surface": "#161C24",
+        "surfaceHigh": "#20262D",
+        "surfaceTop": "#34393F",
+        "outline": "#1F333D",
+        "outlineBright": "#2F4D59",
+        "cardLight": "#128FE9FF",
+        "cardEdge": "#478FE9FF",
+        "pressHighlight": "#1A8FE9FF",
+        "primary": "#8FE9FF",
+        "onPrimary": "#0A0A10",
+        "xp": "#FFD25C",
+        "hold": "#C9F5FF",
+        "shadow": "#738FE9FF",
+        "bodyBase": "#1B2128",
+        "bodyStructure": "#17262F"
+      }
+    ]
+  }
+}

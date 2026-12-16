@@ -24,6 +24,7 @@ class ThemePack {
     this.bar = BarStyle.rounded,
     this.celebration = const CelebrationStyle(),
     this.spotterOutfit,
+    this.gradient,
   });
 
   final String id, name, tagline;
@@ -39,8 +40,33 @@ class ThemePack {
   /// The Spotter top that comes with the pack (a cosmetic id), worn while the theme is equipped. Null: Spotter's own colors.
   final String? spotterOutfit;
 
+  /// A legendary theme's colors move along a gradient of stops as something changes (the workout, the hour, the streak).
+  final DynamicTheme? gradient;
+
   bool get isLight => brightness == Brightness.light;
   bool get premium => tier == ThemeTier.premium;
+  bool get legendary => tier == ThemeTier.legendary;
+
+  /// This pack with its colors at point [t] (0..1) of its gradient; the pack itself when it is not dynamic.
+  ThemePack at(double t) {
+    final d = gradient;
+    if (d == null || d.stops.isEmpty) return this;
+    return ThemePack(
+      id: id,
+      name: name,
+      tagline: tagline,
+      tier: tier,
+      brightness: brightness,
+      colors: colors.withOverrides(d.colorsAt(t)),
+      card: card,
+      nav: nav,
+      hero: hero,
+      bar: bar,
+      celebration: celebration,
+      spotterOutfit: spotterOutfit,
+      gradient: d,
+    );
+  }
 
   /// Reads a theme file. Colors missing from it fall back to [fallback] (Mint Dark), so a palette swap only lists what changes.
   factory ThemePack.fromJson(Map<String, dynamic> j, {ThemeColors fallback = ThemeColors.mintDark}) {
@@ -59,6 +85,7 @@ class ThemePack {
       bar: BarStyle.values.byName((style['bar'] as String?) ?? 'rounded'),
       celebration: CelebrationStyle.fromJson((style['celebration'] as Map<String, dynamic>?) ?? const {}),
       spotterOutfit: style['spotterOutfit'] as String?,
+      gradient: j['gradient'] == null ? null : DynamicTheme.fromJson(j['gradient'] as Map<String, dynamic>),
     );
   }
 
@@ -68,7 +95,58 @@ class ThemePack {
   static const mintDark = ThemePack(id: 'mint_dark', name: 'Mint Dark', tagline: 'The original.', colors: ThemeColors.mintDark);
 }
 
-enum ThemeTier { simple, premium }
+enum ThemeTier { simple, premium, legendary }
+
+/// What moves a legendary theme along its gradient.
+enum DynamicDrive {
+  /// Working sets done out of the workout's planned sets (the start of the gradient outside a workout).
+  workout('Shifts with every set of your workout'),
+
+  /// The hour of the day (midnight → midnight).
+  timeOfDay('Follows the sun through the day'),
+
+  /// The day streak: hotter the longer it runs (full heat at 60 days).
+  streak('Heats up as your streak grows');
+
+  const DynamicDrive(this.blurb);
+  final String blurb;
+}
+
+/// A legendary theme's gradient: color stops (each overriding some tokens) spread evenly over 0..1. Between two stops every token
+/// they set is blended; [loop] blends the last stop back into the first (the time of day).
+@immutable
+class DynamicTheme {
+  const DynamicTheme({required this.drive, required this.stops, this.loop = false});
+  final DynamicDrive drive;
+  final List<Map<String, Color>> stops;
+  final bool loop;
+
+  factory DynamicTheme.fromJson(Map<String, dynamic> j) => DynamicTheme(
+        drive: DynamicDrive.values.byName(j['drive'] as String),
+        loop: (j['loop'] as bool?) ?? false,
+        stops: [
+          for (final st in (j['stops'] as List<dynamic>))
+            {for (final e in (st as Map<String, dynamic>).entries) e.key: parseHexColor(e.value as String)},
+        ],
+      );
+
+  /// The token overrides at [t].
+  Map<String, Color> colorsAt(double t) {
+    if (stops.length == 1) return stops.first;
+    final n = loop ? stops.length : stops.length - 1;
+    final x = (loop ? (t % 1 + 1) % 1 : t.clamp(0.0, 1.0)) * n;
+    final i = x.floor().clamp(0, n - 1);
+    final f = x - i;
+    final a = stops[i], b = stops[(i + 1) % stops.length];
+    return {
+      for (final k in {...a.keys, ...b.keys})
+        k: Color.lerp(a[k] ?? b[k], b[k] ?? a[k], f)!,
+    };
+  }
+
+  /// The main colors of each stop (store swatches draw the gradient).
+  List<Color> get primaries => [for (final s in stops) if (s['primary'] != null) s['primary']!];
+}
 
 /// Every color token a theme sets. Names match [AppColors].
 @immutable
@@ -148,6 +226,42 @@ class ThemeColors {
         'volumeUnder': volumeUnder, 'volumeLow': volumeLow, 'bodyStructure': bodyStructure, 'unranked': unranked, 'bodyBase': bodyBase,
         'shadow': shadow,
       };
+
+  /// These colors with some tokens replaced (names as in [byName]).
+  ThemeColors withOverrides(Map<String, Color> o) {
+    if (o.isEmpty) return this;
+    Color c(String k, Color d) => o[k] ?? d;
+    return ThemeColors(
+      background: c('background', background),
+      surface: c('surface', surface),
+      surfaceHigh: c('surfaceHigh', surfaceHigh),
+      surfaceTop: c('surfaceTop', surfaceTop),
+      outline: c('outline', outline),
+      outlineBright: c('outlineBright', outlineBright),
+      cardLight: c('cardLight', cardLight),
+      cardEdge: c('cardEdge', cardEdge),
+      pressHighlight: c('pressHighlight', pressHighlight),
+      primary: c('primary', primary),
+      onPrimary: c('onPrimary', onPrimary),
+      warning: c('warning', warning),
+      danger: c('danger', danger),
+      streak: c('streak', streak),
+      textPrimary: c('textPrimary', textPrimary),
+      textSecondary: c('textSecondary', textSecondary),
+      textTertiary: c('textTertiary', textTertiary),
+      xp: c('xp', xp),
+      hold: c('hold', hold),
+      green: c('green', green),
+      yellow: c('yellow', yellow),
+      red: c('red', red),
+      volumeUnder: c('volumeUnder', volumeUnder),
+      volumeLow: c('volumeLow', volumeLow),
+      bodyStructure: c('bodyStructure', bodyStructure),
+      unranked: c('unranked', unranked),
+      bodyBase: c('bodyBase', bodyBase),
+      shadow: c('shadow', shadow),
+    );
+  }
 
   factory ThemeColors.fromJson(Map<String, dynamic> j, ThemeColors f) {
     Color c(String k, Color d) => j[k] == null ? d : parseHexColor(j[k] as String);

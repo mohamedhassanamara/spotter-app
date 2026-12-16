@@ -109,13 +109,3 @@ MascotState stateFor(CompanionEvent e, CompanionTone tone) {
   if (tone == CompanionTone.calm && (e == CompanionEvent.workoutStart || e == CompanionEvent.homeGreeting)) return MascotState.concerned;
   return e.state;
 }
-
-/// Voice per tone: hype a bit faster and higher, calm slower and lower (multipliers on the system defaults).
-({double rate, double pitch}) voiceFor(CompanionTone t) => switch (t) {
-      CompanionTone.hype => (rate: 1.1, pitch: 1.12),
-      CompanionTone.calm => (rate: 0.88, pitch: 0.95),
-      CompanionTone.firm => (rate: 0.95, pitch: 0.92),
-      CompanionTone.playful => (rate: 1.04, pitch: 1.08),
-      CompanionTone.encouraging => (rate: 1.0, pitch: 1.02),
-      CompanionTone.focused => (rate: 1.02, pitch: 1.0),
-    };

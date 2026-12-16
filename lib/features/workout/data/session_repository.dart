@@ -167,6 +167,14 @@ class ActiveSession {
   final List<ActiveExercise> exercises;
 
   int get completedWorkingSets => exercises.expand((e) => e.sets).where((s) => s.completed && !s.isWarmup).length;
+  int get plannedWorkingSets => exercises.expand((e) => e.sets).where((s) => !s.isWarmup).length;
+}
+
+/// How far through its working sets [s] is (0 outside a workout): what moves a workout-driven legendary theme.
+double workoutProgress(ActiveSession? s) {
+  if (s == null || s.session.status != 'active') return 0;
+  final planned = s.plannedWorkingSets;
+  return planned == 0 ? 0 : s.completedWorkingSets / planned;
 }
 
 class SessionRepository {

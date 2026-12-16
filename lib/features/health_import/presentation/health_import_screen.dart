@@ -32,7 +32,9 @@ class _HealthImportScreenState extends ConsumerState<HealthImportScreen> {
       if (!mounted) return;
       _selected.clear();
       if (ids.length == 1) {
-        await context.push(Routes.cardioDetails(ids.single));
+        // `go`, not `push`: the import page lives on the root navigator and the details page inside the Cardio tab. A push would build the
+        // tab shell a second time over the import page (duplicate page keys: a black screen until a tab switch).
+        context.go(Routes.cardioDetails(ids.single));
       } else if (ids.isNotEmpty) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Imported ${ids.length} sessions')));
         context.pop();

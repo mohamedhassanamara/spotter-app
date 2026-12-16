@@ -36,8 +36,24 @@ void main() {
     }
   });
 
-  for (final p in all) {
-    group(p.name, () {
+  test('legendary themes move along a gradient of at least 3 stops', () {
+    final legendary = all.where((p) => p.legendary).toList();
+    expect(legendary, hasLength(greaterThanOrEqualTo(4)));
+    for (final p in legendary) {
+      expect(p.gradient, isNotNull, reason: p.id);
+      expect(p.gradient!.stops.length, greaterThanOrEqualTo(3), reason: p.id);
+      expect(p.at(0).colors.primary, isNot(p.at(0.5).colors.primary), reason: '${p.id} changes along the way');
+    }
+    expect(DynamicDrive.values.every((d) => legendary.any((p) => p.gradient!.drive == d)), isTrue, reason: 'one theme per drive at least');
+  });
+
+  // A legendary theme is checked at 9 points of its gradient: every blend between two stops must read too.
+  final checked = [
+    for (final p in all)
+      if (p.gradient == null) (p, '') else for (var i = 0; i <= 8; i++) (p.at(i / 8), ' at ${i / 8}'),
+  ];
+  for (final (p, where) in checked) {
+    group('${p.name}$where', () {
       final c = p.colors;
       final grounds = {'background': c.background, 'surface': c.surface, 'surfaceHigh': c.surfaceHigh};
 
@@ -72,8 +88,8 @@ void main() {
       });
 
       test('a premium pack sets its own look; a simple theme keeps the shared layout styles', () {
-        if (p.tier == ThemeTier.premium) {
-          expect(p.spotterOutfit, isNotNull);
+        if (p.tier != ThemeTier.simple) {
+          if (p.premium) expect(p.spotterOutfit, isNotNull);
           final styles = {p.card.surface, p.nav.look, p.hero, p.bar, p.celebration.effect};
           expect(styles, hasLength(5));
         } else {

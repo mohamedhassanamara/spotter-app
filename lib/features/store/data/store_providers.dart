@@ -66,6 +66,8 @@ class StoreStartup {
     await repo.credits.grantStartingBalance(pastWorkouts: starts.length, at: now);
     await repo.ensureStarterRewards(now);
     await consumeShields(starts, now);
+    final earned = await repo.collectAwayIncome(now);
+    if (earned > 0) _ref.read(awayIncomeProvider.notifier).set(earned);
   }
 
   Future<List<String>> consumeShields(List<DateTime> starts, DateTime now) async {
@@ -76,6 +78,17 @@ class StoreStartup {
 }
 
 final storeStartupProvider = Provider((ref) => StoreStartup(ref));
+
+/// What the Tycoon Spotter just collected (Home shows it once, then clears it).
+final awayIncomeProvider = NotifierProvider<AwayIncome, int>(AwayIncome.new);
+
+class AwayIncome extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  void set(int credits) => state = credits;
+  void clear() => state = 0;
+}
 
 /// Buying and equipping (the store screen and Settings → Appearance go through here).
 class StoreActions {
@@ -91,6 +104,8 @@ class StoreActions {
       case StoreItemKind.theme:
         final pack = ThemeRegistry.byId(item.themeId);
         await _repo.buyUnlock(item, at: _now, bundledTop: pack.spotterOutfit);
+      case StoreItemKind.mascot:
+        await _repo.buyUnlock(item, at: _now);
       case StoreItemKind.cosmetic:
         final tier = _ref.read(ranksProvider).value?.overall?.tier.index ?? -1;
         if (item.minOverallTier != null && tier < item.minOverallTier!) throw const StoreRefusal('Reach an overall Diamond rank first');

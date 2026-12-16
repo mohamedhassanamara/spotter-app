@@ -1,0 +1,137 @@
+{
+  "id": "solar_cycle",
+  "name": "Solar Cycle",
+  "tagline": "Follows the sun: indigo night, rose dawn, gold noon, ember dusk. The app changes with the hour.",
+  "tier": "legendary",
+  "colors": {
+    "warning": "#FFC145",
+    "danger": "#FF6B78",
+    "streak": "#FF9447",
+    "textPrimary": "#FFFFFF",
+    "textSecondary": "#A9AEBB",
+    "textTertiary": "#9BA0AD",
+    "green": "#4BE38F",
+    "yellow": "#FFC145",
+    "red": "#FF6B78",
+    "volumeUnder": "#7A6BDC",
+    "volumeLow": "#B7A8FF",
+    "unranked": "#3A4255",
+    "background": "#080A18",
+    "surface": "#141624",
+    "surfaceHigh": "#1E202D",
+    "surfaceTop": "#32343F",
+    "outline": "#1E223D",
+    "outlineBright": "#2E3559",
+    "cardLight": "#128FA2FF",
+    "cardEdge": "#478FA2FF",
+    "pressHighlight": "#1A8FA2FF",
+    "primary": "#8FA2FF",
+    "onPrimary": "#0A0A10",
+    "xp": "#C3A6FF",
+    "hold": "#5CE1D0",
+    "shadow": "#738FA2FF",
+    "bodyBase": "#191B28",
+    "bodyStructure": "#16192F"
+  },
+  "style": {
+    "card": {
+      "surface": "sheen",
+      "radius": 22,
+      "border": "hairline",
+      "shadow": "soft"
+    },
+    "nav": {
+      "look": "pill",
+      "radius": 30
+    },
+    "hero": "foil",
+    "bar": "rounded",
+    "celebration": {
+      "effect": "sparks",
+      "colors": [
+        "#FFD25C",
+        "#FF9B5C",
+        "#FF8FB6",
+        "#8FA2FF"
+      ]
+    }
+  },
+  "gradient": {
+    "drive": "timeOfDay",
+    "loop": true,
+    "stops": [
+      {
+        "background": "#080A18",
+        "surface": "#141624",
+        "surfaceHigh": "#1E202D",
+        "surfaceTop": "#32343F",
+        "outline": "#1E223D",
+        "outlineBright": "#2E3559",
+        "cardLight": "#128FA2FF",
+        "cardEdge": "#478FA2FF",
+        "pressHighlight": "#1A8FA2FF",
+        "primary": "#8FA2FF",
+        "onPrimary": "#0A0A10",
+        "xp": "#C3A6FF",
+        "hold": "#5CE1D0",
+        "shadow": "#738FA2FF",
+        "bodyBase": "#191B28",
+        "bodyStructure": "#16192F"
+      },
+      {
+        "background": "#170B14",
+        "surface": "#231720",
+        "surfaceHigh": "#2C2129",
+        "surfaceTop": "#3E343C",
+        "outline": "#3C202E",
+        "outlineBright": "#583041",
+        "cardLight": "#12FF8FB6",
+        "cardEdge": "#47FF8FB6",
+        "pressHighlight": "#1AFF8FB6",
+        "primary": "#FF8FB6",
+        "onPrimary": "#0A0A10",
+        "xp": "#FFC2A6",
+        "hold": "#7FE7FF",
+        "shadow": "#73FF8FB6",
+        "bodyBase": "#271C24",
+        "bodyStructure": "#2E1824"
+      },
+      {
+        "background": "#15120A",
+        "surface": "#211E16",
+        "surfaceHigh": "#2A2720",
+        "surfaceTop": "#3D3A34",
+        "outline": "#3A3117",
+        "outlineBright": "#574821",
+        "cardLight": "#12FFD25C",
+        "cardEdge": "#47FFD25C",
+        "pressHighlight": "#1AFFD25C",
+        "primary": "#FFD25C",
+        "onPrimary": "#0A0A10",
+        "xp": "#FF9B5C",
+        "hold": "#7FE7FF",
+        "shadow": "#73FFD25C",
+        "bodyBase": "#25231B",
+        "bodyStructure": "#2C2512"
+      },
+      {
+        "background": "#170C0A",
+        "surface": "#231816",
+        "surfaceHigh": "#2C2220",
+        "surfaceTop": "#3E3534",
+        "outline": "#3C2317",
+        "outlineBright": "#583421",
+        "cardLight": "#12FF9B5C",
+        "cardEdge": "#47FF9B5C",
+        "pressHighlight": "#1AFF9B5C",
+        "primary": "#FF9B5C",
+        "onPrimary": "#0A0A10",
+        "xp": "#FFD25C",
+        "hold": "#FF8FB6",
+        "shadow": "#73FF9B5C",
+        "bodyBase": "#271D1B",
+        "bodyStructure": "#2E1A12"
+      }
+    ]
+  }
+}

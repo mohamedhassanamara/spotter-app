@@ -1,10 +1,12 @@
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:drift/drift.dart';
 
 import '../../../core/db/database.dart';
 import '../../../core/domain/dates.dart';
 import '../domain/boosts_shields.dart';
+import '../domain/credit_rules.dart';
 import '../domain/store_catalog.dart';
 import 'credits_repository.dart';
 import 'store_keys.dart';
@@ -75,6 +77,43 @@ class StoreRepository {
       now[slot] = itemId;
     }
     await _db.putSetting(StoreKeys.equippedCosmetics, jsonEncode(_enc(now)));
+  }
+
+  /// The special Spotter equipped (`mascot:<id>`), if any.
+  Future<String?> equippedSkin() async => decodeCosmetics(await _db.getSetting(StoreKeys.equippedCosmetics))[CosmeticSlot.skin];
+
+  // ---- the Tycoon Spotter: credits while away ----
+
+  /// The app went to the background (or was closed) at [now].
+  Future<void> markAway(DateTime now) => _db.putSetting(StoreKeys.awaySince, '${now.millisecondsSinceEpoch}');
+
+  /// Back in the app: with the Tycoon Spotter equipped, pays 1 credit per whole hour away ([MascotPerks.tycoonPerHour]), at most
+  /// [MascotPerks.tycoonPerDay] a day (a week's worth at most for a long absence). Each absence pays once (its start is the source event).
+  /// Returns the credits paid.
+  Future<int> collectAwayIncome(DateTime now) async {
+    final raw = await _db.getSetting(StoreKeys.awaySince);
+    await _db.deleteSetting(StoreKeys.awaySince);
+    final since = int.tryParse(raw ?? '');
+    if (since == null) return 0;
+    if (StoreCatalog.perkOf(await equippedSkin()) != MascotPerk.tycoon) return 0;
+    final away = now.difference(DateTime.fromMillisecondsSinceEpoch(since));
+    final hours = away.inHours;
+    if (hours <= 0) return 0;
+    final start = dateOnly(now);
+    final today = await (_db.select(_db.creditLedger)
+          ..where((t) => t.reason.equals(CreditReason.mascotIncome.name) & t.kind.equals('earn') & t.at.isBiggerOrEqualValue(start)))
+        .get();
+    final paidToday = today.fold<int>(0, (a, r) => a + r.amount);
+    final perHour = MascotPerks.tycoonPerHour;
+    // Under a day: within what is left of today's cap. Longer: the cap for each day away (a week at most).
+    final int amount = hours < 24
+        ? math.min(hours * perHour, math.max(0, MascotPerks.tycoonPerDay - paidToday))
+        : math.min(hours * perHour, MascotPerks.tycoonPerDay * math.min(7, (hours + 23) ~/ 24));
+    if (amount <= 0) return 0;
+    final paid = await credits.award([
+      CreditEarn(reason: CreditReason.mascotIncome, amount: amount, sourceEventId: 'tycoon:$since', note: 'Tycoon Spotter · $hours h away'),
+    ], at: now);
+    return paid.fold<int>(0, (a, p) => a + p.amount);
   }
 
   // ---- XP boosts ----

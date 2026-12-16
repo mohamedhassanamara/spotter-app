@@ -47,7 +47,16 @@ class AsyncBody<T> extends StatelessWidget {
       duration: motion(context, Motion.medium),
       switchInCurve: Motion.enter,
       switchOutCurve: Motion.exit,
-      layoutBuilder: (current, previous) => Stack(alignment: Alignment.topCenter, fit: StackFit.passthrough, children: [...previous, ?current]),
+      // A state can flip back and forth inside one fade (loading → data → loading → data): two fading copies of one state would
+      // carry the same key, so only the newest is kept.
+      layoutBuilder: (current, previous) {
+        final seen = <Key?>{current?.key};
+        final fading = [
+          for (final w in previous.reversed)
+            if (seen.add(w.key)) w,
+        ].reversed;
+        return Stack(alignment: Alignment.topCenter, fit: StackFit.passthrough, children: [...fading, ?current]);
+      },
       child: body,
     );
   }

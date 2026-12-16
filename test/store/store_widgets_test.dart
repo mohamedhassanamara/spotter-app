@@ -12,8 +12,6 @@ import 'package:spotter/app_providers.dart';
 import 'package:spotter/core/db/database.dart';
 import 'package:spotter/core/theme/app_theme.dart';
 import 'package:spotter/core/theme/theme_registry.dart';
-import 'package:spotter/features/companion/application/companion_controller.dart';
-import 'package:spotter/features/companion/data/voice.dart';
 import 'package:spotter/features/store/data/store_repository.dart';
 import 'package:spotter/features/store/domain/store_catalog.dart';
 import 'package:spotter/features/store/presentation/store_screen.dart';
@@ -40,7 +38,6 @@ void main() {
   Widget app(AppDatabase db, Widget home) => ProviderScope(
         overrides: [
           databaseProvider.overrideWithValue(db),
-          voiceServiceProvider.overrideWithValue(FakeVoiceService()),
           clockProvider.overrideWithValue(() => now),
         ],
         child: MaterialApp(theme: buildAppTheme(), home: home),

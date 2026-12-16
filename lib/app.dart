@@ -1,4 +1,6 @@
 import 'features/companion/application/spotter_notifications.dart';
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -12,6 +14,7 @@ import 'features/gamification/data/streak_service.dart';
 import 'features/health_import/data/health_import_service.dart';
 import 'features/tutorials/presentation/exercise_demo.dart';
 import 'features/workout/data/equipment_sync.dart';
+import 'features/workout/data/session_repository.dart' show workoutProgress;
 import 'features/workout/data/workout_activity_sync.dart';
 import 'features/workout/presentation/rest_timer.dart';
 import 'features/store/data/store_providers.dart';
@@ -28,6 +31,12 @@ class SpotterApp extends ConsumerStatefulWidget {
 
 class _SpotterAppState extends ConsumerState<SpotterApp> {
   late final AppLifecycleListener _lifecycle;
+  Timer? _hourTick;
+
+  void _syncHour() {
+    final now = ref.read(clockProvider)();
+    ActiveTheme.setDrive(DynamicDrive.timeOfDay, (now.hour * 60 + now.minute) / (24 * 60));
+  }
   final _onboarded = ValueNotifier<bool>(false);
   GoRouter? _router;
 
@@ -73,11 +82,20 @@ class _SpotterAppState extends ConsumerState<SpotterApp> {
         wrists: m[CosmeticSlot.wrists],
         back: m[CosmeticSlot.back],
         top: m[CosmeticSlot.top],
+        skin: m[CosmeticSlot.skin],
       );
     }, fireImmediately: true);
+    // Legendary themes move along their gradient: with the sets of the workout, the hour, and the streak.
+    ref.listenManual(activeSessionProvider, (_, next) => ActiveTheme.setDrive(DynamicDrive.workout, workoutProgress(next.value)), fireImmediately: true);
+    ref.listenManual(dayStreakProvider, (_, s) => ActiveTheme.setDrive(DynamicDrive.streak, (s?.days ?? 0) / 60), fireImmediately: true);
+    _syncHour();
+    _hourTick = Timer.periodic(const Duration(minutes: 5), (_) => _syncHour());
     // Midnight while the app is open: a missed day may need a streak shield.
     ref.listenManual(dayTickProvider, (_, _) => _step(() => ref.read(storeStartupProvider).run()));
-    _lifecycle = AppLifecycleListener(onResume: () {
+    _lifecycle = AppLifecycleListener(onPause: () {
+      _step(() => ref.read(storeRepositoryProvider).markAway(ref.read(clockProvider)()));
+    }, onResume: () {
+      _syncHour();
       ref.read(dayTickProvider.notifier).bump();
       _step(() => ref.read(healthImportProvider).onLaunch());
       _step(() => ref.read(restTimerProvider).resync());
@@ -132,6 +150,7 @@ class _SpotterAppState extends ConsumerState<SpotterApp> {
   @override
   void dispose() {
     ActiveTheme.notifier.removeListener(_onTheme);
+    _hourTick?.cancel();
     _lifecycle.dispose();
     _onboarded.dispose();
     _router?.dispose();

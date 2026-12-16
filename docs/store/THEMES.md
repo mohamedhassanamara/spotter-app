@@ -14,6 +14,14 @@ Checked for every theme by `test/store/theme_test.dart`: text (primary, secondar
 | Neon Arena | premium | Glass cards with a glow, neon outlined tab bar, neon rank hero, glowing bars, pink/cyan/lime sparks, Spotter's neon tank |
 | Gold Standard | premium | Sheen cards, brushed-metal tab bar, foil rank hero, rounded bars, gold coins, Spotter's gold tank |
 | Midnight Iron | premium | Square bold-edged plates, block tab bar, engraved rank hero, segmented bars, rising embers, Spotter's iron tank |
+| Aurora | legendary | Follows the workout: violet at the first set, through cyan and green, gold when the last set is done |
+| Solar Cycle | legendary | Follows the hour: indigo night, rose dawn, gold noon, ember dusk (loops) |
+| Inferno | legendary | Follows the day streak: embers at day one, molten gold at a month, white-hot blue at 60 days |
+| Chroma Shift | legendary | Follows the workout: the whole color wheel from first set to last |
+
+## Legendary themes
+
+A legendary file adds a `gradient` section: a `drive` (`workout`, `timeOfDay` or `streak`), a list of color stops (each overrides some tokens of the base colors) and `loop`. `ThemePack.at(t)` blends the stops at a point from 0 to 1; `ActiveTheme` keeps one value per drive and redraws when the drive of the theme on screen moves, in steps of 1/24 so the app doesn't redraw on every tick. The app feeds the drives: the active workout's share of planned working sets done, the hour (checked every 5 minutes and on resume), and the day streak over 60 days. `test/store/theme_test.dart` checks contrast at 9 points along every gradient. The Live Activity follows the colors too.
 
 ## Home and the logger in each theme
 

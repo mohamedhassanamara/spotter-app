@@ -20,7 +20,7 @@ enum MascotState {
 
 /// Spotter's looks (Settings → Spotter → Character). Same rig, same states, three bodies.
 enum MascotConcept {
-  blob('Blob', 'A round mint buddy with a coral headband'),
+  blob('Blob', 'A round-headed mint buddy with a coral headband'),
   robot('Robo', 'A small robot trainer with an LED face and a whistle'),
   coach('Coach', 'A gym coach: tank top, whistle, lifting gloves');
 
@@ -250,18 +250,23 @@ class MascotPose {
 /// What Spotter wears from the store, one cosmetic id per slot (null: nothing there). Drawn on the coach.
 @immutable
 class MascotOutfit {
-  const MascotOutfit({this.head, this.neck, this.wrists, this.back, this.top});
+  const MascotOutfit({this.head, this.neck, this.wrists, this.back, this.top, this.skin});
   final String? head, neck, wrists, back, top;
+
+  /// A special Spotter from the store (`mascot:<id>`): recolors every character and adds its aura. Not clothing: [isEmpty] ignores it.
+  final String? skin;
 
   static const none = MascotOutfit();
   bool get isEmpty => head == null && neck == null && wrists == null && back == null && top == null;
 
-  @override
-  bool operator ==(Object other) =>
-      other is MascotOutfit && other.head == head && other.neck == neck && other.wrists == wrists && other.back == back && other.top == top;
+  MascotOutfit withSkin(String? s) => MascotOutfit(head: head, neck: neck, wrists: wrists, back: back, top: top, skin: s);
 
   @override
-  int get hashCode => Object.hash(head, neck, wrists, back, top);
+  bool operator ==(Object other) =>
+      other is MascotOutfit && other.head == head && other.neck == neck && other.wrists == wrists && other.back == back && other.top == top && other.skin == skin;
+
+  @override
+  int get hashCode => Object.hash(head, neck, wrists, back, top, skin);
 }
 
 /// The outfit Spotter wears everywhere in the app (kept in step with the store's equipped cosmetics by SpotterApp).

@@ -1,10 +1,7 @@
-import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:spotter/features/companion/application/companion_controller.dart';
 import 'package:spotter/features/companion/rig/mascot_pose.dart';
 import 'package:spotter/router.dart';
 
@@ -13,7 +10,7 @@ import 'harness.dart';
 import 'logger_helpers.dart';
 
 /// Spotter tour (docs/companion): every character in every state (lab), the state transitions as recordings, Home, Settings →
-/// Spotter, the logger with its bubble, the after-workout screens; logs the voice the device picks.
+/// Spotter, the logger with its bubble, the after-workout screens.
 ///   bash tool/experience_capture.sh SIM docs/companion &
 ///   flutter test integration_test/companion_tour_test.dart -d SIM --dart-define=SHOTS_DIR=$PWD/docs/companion
 void main() {
@@ -26,19 +23,6 @@ void main() {
     await h.onboard();
     await seedExperience(h);
     await h.wait(1500);
-    ProviderContainer c() => ProviderScope.containerOf(tester.element(find.byType(Scaffold).first));
-
-    // The voice this device would use.
-    final voice = c().read(voiceServiceProvider);
-    final best = await tester.runAsync(voice.bestVoiceId);
-    final voices = await tester.runAsync(voice.voices) ?? const [];
-    final headphones = await tester.runAsync(voice.headphonesConnected);
-    final report = StringBuffer('best=$best\nheadphones=$headphones\n');
-    for (final v in voices) {
-      report.writeln('${v.id}\t${v.name}\t${v.language}\tq${v.quality}');
-    }
-    debugPrint('VOICES\n$report');
-    if (experienceDir.isNotEmpty) await tester.runAsync(() async => File('$experienceDir/voices.txt').writeAsStringSync(report.toString()));
 
     // ---- Home: the greeting ----
     await h.scrollToTop();
@@ -84,9 +68,6 @@ void main() {
     await h.snap('20-settings-spotter');
     await h.press(find.byKey(const ValueKey('spotter-character-robot')), after: 800);
     await h.snap('21-settings-robot');
-    await h.press(find.byKey(const ValueKey('spotter-voice-choice')), after: 1200);
-    await h.snap('22-voice-sheet');
-    Navigator.of(tester.element(find.byKey(const ValueKey('voice-auto')))).pop();
     await h.wait(600);
     await h.press(find.byKey(const ValueKey('spotter-character-coach')), after: 600);
     await h.press(find.byKey(const ValueKey('spotter-frequency-chatty')), after: 400);

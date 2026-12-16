@@ -9,6 +9,9 @@ abstract final class StoreKeys {
   /// Workouts per week (Monday–Sunday) for the weekly-target credits.
   static const weeklyTarget = 'credits_weekly_target';
 
+  /// When Spotter was last left (ms since epoch): the Tycoon Spotter pays for the hours away.
+  static const awaySince = 'store_away_since';
+
   /// The starter real-life rewards were added once (deleting them all must not bring them back).
   static const rewardsSeeded = 'store_rewards_seeded';
 }

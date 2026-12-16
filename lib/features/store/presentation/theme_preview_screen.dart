@@ -16,9 +16,6 @@ import '../../../core/theme/theme_registry.dart';
 import '../../../core/ui/ui.dart';
 import '../../../shell/app_shell.dart';
 import '../../coach/data/coach_context.dart';
-import '../../companion/application/companion_controller.dart';
-import '../../companion/data/companion_settings.dart';
-import '../../companion/data/voice.dart';
 import '../../home/presentation/home_screen.dart';
 import '../../library/data/exercise_repository.dart';
 import '../../workout/data/session_repository.dart';
@@ -45,12 +42,15 @@ class _ThemePreviewScreenState extends ConsumerState<ThemePreviewScreen> {
   late PreviewTab _tab = widget.initialTab;
   late final ThemePack _pack = ThemeRegistry.byId(widget.themeId);
 
+  /// A legendary theme: the point of its gradient shown (the slider under the preview).
+  double _at = 0;
+
   @override
   void initState() {
     super.initState();
     // After this frame: borrowing the theme redraws the whole tree, which must not happen in the middle of a build.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) ActiveTheme.preview(_pack);
+      if (mounted) ActiveTheme.preview(_pack, at: _pack.gradient == null ? null : _at);
     });
   }
 
@@ -116,6 +116,23 @@ class _ThemePreviewScreenState extends ConsumerState<ThemePreviewScreen> {
           padding: EdgeInsets.fromLTRB(t.screenMargin, 12, t.screenMargin, 12 + MediaQuery.paddingOf(context).bottom),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             if (_pack.tagline.isNotEmpty) Text(_pack.tagline, textAlign: TextAlign.center, style: AppType.caption.copyWith(color: t.textSecondary)),
+            if (_pack.gradient != null) ...[
+              const SizedBox(height: 6),
+              Row(children: [
+                Text(_driveStart(_pack.gradient!.drive), style: AppType.caption.copyWith(color: t.textSecondary)),
+                Expanded(
+                  child: Slider(
+                    key: const ValueKey('preview-gradient'),
+                    value: _at,
+                    onChanged: (v) {
+                      setState(() => _at = v);
+                      ActiveTheme.preview(_pack, at: v);
+                    },
+                  ),
+                ),
+                Text(_driveEnd(_pack.gradient!.drive), style: AppType.caption.copyWith(color: t.textSecondary)),
+              ]),
+            ],
             const SizedBox(height: 10),
             if (equipped)
               const SButton(label: 'Equipped', icon: Icons.check_rounded, variant: SButtonVariant.secondary, onPressed: null)
@@ -144,6 +161,9 @@ class _ThemePreviewScreenState extends ConsumerState<ThemePreviewScreen> {
     );
   }
 }
+
+String _driveStart(DynamicDrive d) => switch (d) { DynamicDrive.workout => 'First set', DynamicDrive.timeOfDay => '0:00', DynamicDrive.streak => 'Day 1' };
+String _driveEnd(DynamicDrive d) => switch (d) { DynamicDrive.workout => 'Last set', DynamicDrive.timeOfDay => '24:00', DynamicDrive.streak => '60 days' };
 
 /// The real Home in the theme, with the theme's tab bar floating over it.
 class _HomePreview extends StatelessWidget {
@@ -207,7 +227,6 @@ class _LoggerPreviewState extends ConsumerState<LoggerPreview> {
     for (final s in await real.select(real.appSettings).get()) {
       await db.putSetting(s.key, s.value);
     }
-    await db.putSetting(CompanionSettings.kVoiceOn, 'false');
     final now = ref.read(clockProvider)();
     final previewCatalog = await ExerciseRepository(db).watchCatalog().first;
     final coach = CoachContext(history: TrainingHistory.empty, readiness: null, overloaded: const {}, freezes: const {}, increments: Increments.defaults, now: now);
@@ -227,7 +246,6 @@ class _LoggerPreviewState extends ConsumerState<LoggerPreview> {
     final container = ProviderContainer(overrides: [
       databaseProvider.overrideWithValue(db),
       notificationServiceProvider.overrideWithValue(_SilentNotifications()),
-      voiceServiceProvider.overrideWithValue(FakeVoiceService()),
       clockProvider.overrideWithValue(() => now),
     ]);
     if (!mounted) {

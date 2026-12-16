@@ -12,6 +12,7 @@ import '../../../router.dart';
 import '../../companion/rig/mascot_pose.dart';
 import '../../companion/rig/mascot_view.dart';
 import '../data/store_providers.dart';
+import '../../companion/application/companion_controller.dart' show currentCompanionSettingsProvider;
 import '../domain/store_catalog.dart';
 
 final _nf = NumberFormat.decimalPattern();
@@ -117,12 +118,16 @@ class ItemStateTag extends StatelessWidget {
 /// A theme in miniature, drawn from its own tokens and style flags (not the active theme): background, a card in its card style, a
 /// primary button, a progress bar and the tab bar's active pill.
 class ThemeSwatch extends StatelessWidget {
-  const ThemeSwatch({super.key, required this.pack, this.height = 120});
+  const ThemeSwatch({super.key, required this.pack, this.height = 120, this.cycle = true});
   final ThemePack pack;
   final double height;
 
+  /// A legendary theme plays its gradient through (off: drawn as it is).
+  final bool cycle;
+
   @override
   Widget build(BuildContext context) {
+    if (cycle && pack.gradient != null) return _CyclingSwatch(pack: pack, height: height);
     final c = pack.colors;
     final card = pack.card;
     final r = (card.radius / 2.4).clamp(3.0, 10.0);
@@ -202,6 +207,53 @@ class ThemeSwatch extends StatelessWidget {
   }
 }
 
+/// A legendary theme's swatch: its colors loop through the gradient (still under Reduce Motion), with the gradient as a strip below.
+class _CyclingSwatch extends StatefulWidget {
+  const _CyclingSwatch({required this.pack, required this.height});
+  final ThemePack pack;
+  final double height;
+
+  @override
+  State<_CyclingSwatch> createState() => _CyclingSwatchState();
+}
+
+class _CyclingSwatchState extends State<_CyclingSwatch> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(seconds: 6));
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (reduceMotion(context)) {
+      _c.stop();
+    } else if (!_c.isAnimating) {
+      _c.repeat(reverse: !(widget.pack.gradient?.loop ?? false));
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final stops = widget.pack.gradient!.primaries;
+    return AnimatedBuilder(
+      animation: _c,
+      builder: (context, _) => Stack(children: [
+        ThemeSwatch(pack: widget.pack.at(_c.value), height: widget.height, cycle: false),
+        Positioned(
+          left: 10,
+          right: 10,
+          bottom: 3,
+          child: Container(height: 3, decoration: BoxDecoration(borderRadius: BorderRadius.circular(2), gradient: LinearGradient(colors: stops.length < 2 ? [...stops, ...stops] : stops))),
+        ),
+      ]),
+    );
+  }
+}
+
 /// Spotter wearing one cosmetic (the store's previews).
 class CosmeticPreview extends StatelessWidget {
   const CosmeticPreview({super.key, required this.item, this.size = 96, this.base = MascotOutfit.none});
@@ -210,17 +262,61 @@ class CosmeticPreview extends StatelessWidget {
   final MascotOutfit base;
 
   static MascotOutfit wearing(MascotOutfit o, StoreItem item) => switch (item.slot) {
-        CosmeticSlot.head => MascotOutfit(head: item.id, neck: o.neck, wrists: o.wrists, back: o.back, top: o.top),
-        CosmeticSlot.neck => MascotOutfit(head: o.head, neck: item.id, wrists: o.wrists, back: o.back, top: o.top),
-        CosmeticSlot.wrists => MascotOutfit(head: o.head, neck: o.neck, wrists: item.id, back: o.back, top: o.top),
-        CosmeticSlot.back => MascotOutfit(head: o.head, neck: o.neck, wrists: o.wrists, back: item.id, top: o.top),
-        CosmeticSlot.top => MascotOutfit(head: o.head, neck: o.neck, wrists: o.wrists, back: o.back, top: item.id),
+        CosmeticSlot.head => MascotOutfit(head: item.id, neck: o.neck, wrists: o.wrists, back: o.back, top: o.top, skin: o.skin),
+        CosmeticSlot.neck => MascotOutfit(head: o.head, neck: item.id, wrists: o.wrists, back: o.back, top: o.top, skin: o.skin),
+        CosmeticSlot.wrists => MascotOutfit(head: o.head, neck: o.neck, wrists: item.id, back: o.back, top: o.top, skin: o.skin),
+        CosmeticSlot.back => MascotOutfit(head: o.head, neck: o.neck, wrists: o.wrists, back: item.id, top: o.top, skin: o.skin),
+        CosmeticSlot.top => MascotOutfit(head: o.head, neck: o.neck, wrists: o.wrists, back: o.back, top: item.id, skin: o.skin),
+        CosmeticSlot.skin => o.withSkin(item.id),
         null => o,
       };
 
   @override
   Widget build(BuildContext context) =>
       MascotView(concept: MascotConcept.coach, state: MascotState.idle, size: size, animate: false, outfit: wearing(base, item));
+}
+
+/// A special Spotter: the lifter's own character in that skin, alive (its aura moves).
+class SkinPreview extends ConsumerWidget {
+  const SkinPreview({super.key, required this.item, this.size = 96, this.state = MascotState.idle});
+  final StoreItem item;
+  final double size;
+  final MascotState state;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final concept = ref.watch(currentCompanionSettingsProvider).character;
+    return MascotView(concept: concept, state: state, size: size, outfit: MascotOutfit(skin: item.id));
+  }
+}
+
+/// On Home when the Tycoon Spotter collected credits for the time away, until dismissed.
+class AwayIncomeNotice extends ConsumerWidget {
+  const AwayIncomeNotice({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final earned = ref.watch(awayIncomeProvider);
+    if (earned <= 0) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: GameCard(
+        key: const ValueKey('away-income-notice'),
+        accent: AppColors.credit,
+        child: Row(children: [
+          const CoinIcon(size: 28),
+          const SizedBox(width: 12),
+          Expanded(child: Text('Your Tycoon Spotter earned ${formatCredits(earned)} credits while you were away.')),
+          IconButton(
+            key: const ValueKey('away-income-ok'),
+            tooltip: 'Dismiss',
+            icon: const Icon(Icons.close_rounded),
+            onPressed: () => ref.read(awayIncomeProvider.notifier).clear(),
+          ),
+        ]),
+      ),
+    );
+  }
 }
 
 /// On Home after a held streak shield was spent: which day it covered, until dismissed.

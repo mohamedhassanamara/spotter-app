@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spotter/features/companion/application/spotter_notifications.dart';
 import 'package:spotter/features/companion/data/companion_settings.dart';
-import 'package:spotter/features/companion/data/voice.dart';
 import 'package:spotter/features/companion/domain/companion.dart';
 import 'package:spotter/features/companion/domain/message_library.dart';
 import 'package:spotter/features/companion/presentation/home_spotter.dart';
@@ -13,41 +12,6 @@ import 'package:spotter/features/gamification/domain/streaks.dart';
 DayStreak _streak(StreakSafety s, {int days = 5}) => DayStreak(days: days, longestDays: days, safety: s, carriedOver: false);
 
 void main() {
-  group('voice routing: headphones only by default', () {
-    test('headphones in: spoken in the ear', () {
-      expect(routeFor(voiceOn: true, headphones: true, speakerAllowed: false), VoiceRoute.headphones);
-      expect(routeFor(voiceOn: true, headphones: true, speakerAllowed: true), VoiceRoute.headphones);
-    });
-    test('no headphones: the bubble and a haptic, unless the speaker is allowed', () {
-      expect(routeFor(voiceOn: true, headphones: false, speakerAllowed: false), VoiceRoute.silent);
-      expect(routeFor(voiceOn: true, headphones: false, speakerAllowed: true), VoiceRoute.speaker);
-    });
-    test('voice off: never spoken', () {
-      for (final h in [true, false]) {
-        for (final sp in [true, false]) {
-          expect(routeFor(voiceOn: false, headphones: h, speakerAllowed: sp), VoiceRoute.silent);
-        }
-      }
-    });
-    test('defaults: voice on, speaker off', () {
-      const s = CompanionSettings();
-      expect(s.voiceOn, isTrue);
-      expect(s.speakerAllowed, isFalse);
-      expect(CompanionSettings.fromMap(const {}).speakerAllowed, isFalse);
-    });
-    test('fake voice records only what is spoken', () async {
-      final v = FakeVoiceService();
-      await v.speak('a', tone: CompanionTone.hype, route: VoiceRoute.silent);
-      await v.speak('b', tone: CompanionTone.hype, route: VoiceRoute.headphones);
-      expect(v.spoken, [('b', VoiceRoute.headphones)]);
-    });
-    test('hype is faster and higher, calm slower', () {
-      expect(voiceFor(CompanionTone.hype).rate, greaterThan(voiceFor(CompanionTone.focused).rate));
-      expect(voiceFor(CompanionTone.hype).pitch, greaterThan(1));
-      expect(voiceFor(CompanionTone.calm).rate, lessThan(1));
-    });
-  });
-
   group('settings', () {
     test('character, frequency and mute round-trip through the key/value table', () {
       final s = CompanionSettings.fromMap({

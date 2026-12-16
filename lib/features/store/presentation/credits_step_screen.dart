@@ -8,6 +8,7 @@ import '../../workout/domain/after_workout.dart';
 import '../../workout/presentation/after_workout_screens.dart';
 import '../data/credits_repository.dart';
 import '../data/store_providers.dart';
+import '../domain/credit_rules.dart';
 import 'store_widgets.dart';
 
 /// The last screen after Finish, when the workout earned credits: the total counting up, then what it was for, line by line.
@@ -74,7 +75,7 @@ class _CreditsStepScreenState extends ConsumerState<CreditsStepScreen> {
                         Expanded(
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                             Text(l.reason.label, style: AppType.body.copyWith(fontWeight: FontWeight.w600)),
-                            if (l.note.isNotEmpty) Text(l.note, style: AppType.caption.copyWith(color: t.textSecondary)),
+                            if (l.note.isNotEmpty) Text(creditNoteText(l.reason.name, l.note), maxLines: 2, overflow: TextOverflow.ellipsis, style: AppType.caption.copyWith(color: t.textSecondary)),
                           ]),
                         ),
                         if (l.uncapped != null && l.uncapped! > l.amount)

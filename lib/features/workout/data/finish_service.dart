@@ -25,6 +25,7 @@ import '../../store/data/credits_repository.dart';
 import '../../store/data/store_repository.dart';
 import '../../store/domain/boosts_shields.dart';
 import '../../store/domain/credit_rules.dart';
+import '../../store/domain/store_catalog.dart';
 import 'history_repository.dart';
 
 enum RankChangeScope { exercise, muscle, region, overall }
@@ -78,6 +79,8 @@ class SessionSummary {
     this.streakAfter = 0,
     this.credits = const [],
     this.xpBoost = 0,
+    this.xpPerk = 0,
+    this.perk,
   });
 
   final int sessionId;
@@ -120,6 +123,10 @@ class SessionSummary {
 
   /// Extra XP from a running XP boost (already in [xpSession]).
   final int xpBoost;
+
+  /// Extra XP from the equipped special Spotter's perk (already in [xpSession]), and which perk paid it.
+  final int xpPerk;
+  final MascotPerk? perk;
 
   int get xpTotal => xpSession + xpBonus;
 
@@ -277,7 +284,12 @@ class FinishService {
     final xpBoost = boostBonusXp(xpBase, boost, now);
     if (xpBoost > 0) await _gami.addXp(at: end, amount: xpBoost, reason: 'boost', sessionId: sessionId);
     if (boost != null && session.workingSets.length >= CreditRules.minWorkingSets) await _store.useBoostWorkout(boost);
-    final xpSession = xpBase + xpBoost;
+    // A special Spotter's perk (live workouts with enough sets only): Lucky (a chance of bonus XP) or Stargazer (+10%).
+    final skin = await _store.equippedSkin();
+    final perk = StoreCatalog.perkOf(skin);
+    final xpPerk = logged || duplicate || session.workingSets.length < CreditRules.minWorkingSets ? 0 : perkBonusXp(perk, xpBase, seed: sessionId);
+    if (xpPerk > 0) await _gami.addXp(at: end, amount: xpPerk, reason: 'perk:${perk!.name}', sessionId: sessionId);
+    final xpSession = xpBase + xpBoost + xpPerk;
     var bonus = 0;
 
     // Quests.
@@ -350,7 +362,7 @@ class FinishService {
 
     // Credits (the store): what this workout paid, each source event once, the everyday rules within the daily cap.
     final credits = await CreditsRepository(_db).award(
-      const CreditCalculator().forWorkout(await _workoutFacts(
+      applyRebirth(perk, const CreditCalculator().forWorkout(await _workoutFacts(
         session: session,
         before: before,
         after: after,
@@ -364,7 +376,9 @@ class FinishService {
         streakAfter: streakAfterState,
         achievements: newAchievements,
         challenges: questIds,
-      )),
+        levelBefore: levelFor(xpBefore).level,
+        levelAfter: levelFor(xpBefore + xpSession + bonus).level,
+      ))),
       at: now,
       sessionId: sessionId,
     );
@@ -411,6 +425,8 @@ class FinishService {
       streakAfter: streakAfter,
       credits: credits,
       xpBoost: xpBoost,
+      xpPerk: xpPerk,
+      perk: xpPerk > 0 ? perk : null,
     );
   }
 
@@ -429,6 +445,8 @@ class FinishService {
     required DayStreak streakAfter,
     required List<AchievementDef> achievements,
     required Map<int, String> challenges,
+    required int levelBefore,
+    required int levelAfter,
   }) async {
     final day = dateOnly(session.startedAt);
     final week = weekStart(day);
@@ -438,6 +456,10 @@ class FinishService {
     final thisWeek = liftStarts.where(inWeek).length + importedStarts.where(inWeek).length;
     final previous = [...streakWorkoutStarts(before), ...importedStarts].where((t) => t.isBefore(session.startedAt)).map(dateOnly).toList()..sort();
     final ex = <String, String>{for (final e in session.exercises) e.exerciseId: e.name};
+    final allStarts = [...liftStarts, ...importedStarts];
+    final target = await _store.weeklyTarget();
+    final month = DateTime(day.year, day.month);
+    final monthKey = '${day.year}-${day.month.toString().padLeft(2, '0')}';
     // Ego sets: the finish reward only. A workout logged afterwards: the base reward only (no "today" bonuses).
     final baseOnly = logged || egoFlagged;
     return WorkoutFacts(
@@ -447,6 +469,7 @@ class FinishService {
       loggedAfterwards: baseOnly,
       duplicate: duplicate,
       prExerciseIds: {for (final p in prs) p.exerciseId}.toList(),
+      exerciseNames: ex,
       rankSteps: [
         for (final r in rankChanges)
           if (r.isRankUp && r.scope != RankChangeScope.region)
@@ -464,8 +487,13 @@ class FinishService {
       streakBefore: streakBefore,
       streakAfter: streakAfter.days,
       workoutsThisWeek: thisWeek,
-      weeklyTargetWorkouts: await _store.weeklyTarget(),
+      weeklyTargetWorkouts: target,
       weekKey: dayKey(week),
+      targetWeeksInARow: targetWeeksInARow(allStarts, week: week, target: target),
+      workoutsThisMonth: allStarts.where((t) => !t.isBefore(month) && t.isBefore(DateTime(day.year, day.month + 1))).length,
+      monthKey: monthKey,
+      levelBefore: baseOnly ? 0 : levelBefore,
+      levelAfter: levelAfter,
       daysSincePrevious: previous.isEmpty ? null : day.difference(previous.last).inDays,
       achievementKeys: [for (final a in achievements) a.key],
       achievementTitles: {for (final a in achievements) a.key: a.title},

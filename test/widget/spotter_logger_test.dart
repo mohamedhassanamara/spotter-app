@@ -16,7 +16,6 @@ import 'package:spotter/core/notifications/notification_service.dart';
 import 'package:spotter/core/theme/app_theme.dart';
 import 'package:spotter/features/coach/data/coach_context.dart';
 import 'package:spotter/features/companion/application/companion_controller.dart';
-import 'package:spotter/features/companion/data/voice.dart';
 import 'package:spotter/features/companion/domain/companion.dart';
 import 'package:spotter/features/companion/domain/message_library.dart';
 import 'package:spotter/features/library/data/exercise_repository.dart';
@@ -46,7 +45,7 @@ void main() {
     }
   }
 
-  Future<(AppDatabase, FakeVoiceService)> open(WidgetTester tester, {required double width, required int exercises}) async {
+  Future<AppDatabase> open(WidgetTester tester, {required double width, required int exercises}) async {
     final db = AppDatabase(NativeDatabase.memory());
     await tester.runAsync(() async {
       final ex = ExerciseRepository(db);
@@ -64,19 +63,17 @@ void main() {
     tester.view.physicalSize = Size(width, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final voice = FakeVoiceService();
     await tester.pumpWidget(ProviderScope(
       overrides: [
         databaseProvider.overrideWithValue(db),
         notificationServiceProvider.overrideWithValue(_QuietNotifications()),
         clockProvider.overrideWithValue(() => now),
-        voiceServiceProvider.overrideWithValue(voice),
         messageLibraryProvider.overrideWith((ref) => MessageLibrary.parse(File('assets/companion/messages.json').readAsStringSync())),
       ],
       child: MaterialApp(theme: buildAppTheme(), home: const ActiveWorkoutScreen()),
     ));
     await settle(tester, 20);
-    return (db, voice);
+    return db;
   }
 
   Future<void> close(WidgetTester tester, AppDatabase db) async {
@@ -108,7 +105,7 @@ void main() {
   for (final width in [375.0, 430.0]) {
     for (final exercises in [1, 2]) {
       testWidgets('the bubble never overlaps inputs, set rows or the keypad at $width pt, $exercises exercise(s)', (tester) async {
-        final (db, _) = await open(tester, width: width, exercises: exercises);
+        final db = await open(tester, width: width, exercises: exercises);
         expect(find.byKey(const ValueKey('spotter-logger')), findsOneWidget);
         await sayLongLine(tester);
         final bubble = find.byKey(const ValueKey('spotter-bubble'));
@@ -137,7 +134,7 @@ void main() {
   }
 
   testWidgets('tap repeats the last line; long-press mutes Spotter for this workout', (tester) async {
-    final (db, _) = await open(tester, width: 375, exercises: 2);
+    final db = await open(tester, width: 375, exercises: 2);
     await sayLongLine(tester);
     final c = container(tester).read(companionProvider.notifier);
     c.dismiss();

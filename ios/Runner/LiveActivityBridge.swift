@@ -45,8 +45,8 @@ final class LiveActivityBridge: NSObject {
                 let view = ActivityLockScreen(workout: (a["workoutName"] as? String) ?? "Workout", state: state, staticFraction: (a["restFraction"] as? Double) ?? 0.4)
                     .frame(width: width)
                     .fixedSize(horizontal: false, vertical: true)
-                    .background(activityPanel)
-                    .environment(\.colorScheme, .dark)
+                    .background(ActivityPalette(state).panel)
+                    .environment(\.colorScheme, ActivityPalette(state).dark ? .dark : .light)
                 let renderer = ImageRenderer(content: view)
                 renderer.scale = 3
                 guard let image = renderer.uiImage, let png = image.pngData() else {
@@ -84,7 +84,16 @@ final class LiveActivityBridge: NSObject {
             restStart: date("restStartMillis"),
             restEnd: date("restEndMillis"),
             warmups: warmups,
-            warmupsMore: (a["warmupsMore"] as? Int) ?? 0)
+            warmupsMore: (a["warmupsMore"] as? Int) ?? 0,
+            palette: palette(a["palette"] as? [String: Any]))
+    }
+
+    /// The theme colors the app sent (ARGB numbers), if any.
+    private static func palette(_ p: [String: Any]?) -> WorkoutActivityAttributes.ActivityPaletteData? {
+        guard let p else { return nil }
+        func c(_ k: String) -> UInt32? { (p[k] as? NSNumber).map { UInt32(truncatingIfNeeded: $0.int64Value) } }
+        guard let accent = c("accent"), let warm = c("warm"), let panel = c("panel"), let text = c("text"), let secondary = c("secondary") else { return nil }
+        return .init(accent: accent, warm: warm, panel: panel, text: text, secondary: secondary, dark: (p["dark"] as? Bool) ?? true)
     }
 
     private func startOrUpdate(workoutName: String, state: WorkoutActivityAttributes.ContentState) async {

@@ -191,7 +191,9 @@ class _SpotterStripState extends ConsumerState<SpotterStrip> {
   }
 }
 
-/// Spotter's speech: a raised pill with a tail toward the mascot on its right. Two lines at most.
+/// Spotter's speech: a raised pill with a tail toward the mascot on its right. The whole line always shows: when it does not fit
+/// [maxLines] (or the bubble's height) at the normal size, the text gets smaller (down to [_minFont]), and a bubble with room for
+/// more lines uses them. Only a line too long even then ends in an ellipsis.
 class SpotterBubble extends StatelessWidget {
   const SpotterBubble({super.key, required this.text, this.onTap, this.tail = AxisDirection.right, this.maxLines = 2});
   final String text;
@@ -201,9 +203,13 @@ class SpotterBubble extends StatelessWidget {
   final AxisDirection tail;
   final int maxLines;
 
+  static const double _font = 13.5, _minFont = 10, _lineHeight = 1.25;
+
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
+    final base = t.bodyS.copyWith(fontSize: _font, height: _lineHeight, color: t.text, fontWeight: FontWeight.w500);
+    final padding = EdgeInsets.fromLTRB(tail == AxisDirection.left ? 16 : 12, 6, tail == AxisDirection.right ? 16 : 12, 6);
     return Semantics(
       liveRegion: true,
       label: 'Spotter says: $text',
@@ -215,18 +221,42 @@ class SpotterBubble extends StatelessWidget {
           painter: _BubblePainter(fill: t.raised, edge: t.mint.withValues(alpha: 0.55), tail: tail),
           child: Container(
             alignment: Alignment.centerLeft,
-            padding: EdgeInsets.fromLTRB(tail == AxisDirection.left ? 16 : 12, 6, tail == AxisDirection.right ? 16 : 12, 6),
-            child: Text(
-              text,
-              maxLines: maxLines,
-              overflow: TextOverflow.ellipsis,
-              style: t.bodyS.copyWith(fontSize: 13.5, height: 1.25, color: t.text, fontWeight: FontWeight.w500),
-            ),
+            padding: padding,
+            child: LayoutBuilder(builder: (context, c) {
+              final fit = fitBubbleText(text, base, maxWidth: c.maxWidth, maxHeight: c.maxHeight, maxLines: maxLines, scaler: MediaQuery.textScalerOf(context));
+              return Text(
+                text,
+                key: const ValueKey('spotter-bubble-text'),
+                maxLines: fit.lines,
+                overflow: TextOverflow.ellipsis,
+                style: base.copyWith(fontSize: fit.fontSize),
+              );
+            }),
           ),
         ),
       ),
     );
   }
+}
+
+/// The biggest font size (from [style]'s size down to 10) at which [text] fits [maxWidth] × [maxHeight] in at most [maxLines] lines, or
+/// more lines when the height has room for them. Falls back to the smallest size (with an ellipsis) when nothing fits.
+({double fontSize, int lines}) fitBubbleText(String text, TextStyle style, {required double maxWidth, required double maxHeight, required int maxLines, TextScaler scaler = TextScaler.noScaling}) {
+  final start = style.fontSize ?? SpotterBubble._font;
+  final lh = style.height ?? SpotterBubble._lineHeight;
+  if (!maxWidth.isFinite || maxWidth <= 0) return (fontSize: start, lines: maxLines);
+  for (var fs = start; fs >= SpotterBubble._minFont - 0.01; fs -= 0.5) {
+    final lineH = scaler.scale(fs) * lh;
+    final lines = maxHeight.isFinite ? (maxHeight / lineH).floor().clamp(1, 6) : maxLines;
+    final allowed = maxHeight.isFinite ? lines : maxLines;
+    final tp = TextPainter(text: TextSpan(text: text, style: style.copyWith(fontSize: fs)), textDirection: TextDirection.ltr, maxLines: allowed, textScaler: scaler)
+      ..layout(maxWidth: maxWidth);
+    final fits = !tp.didExceedMaxLines && (!maxHeight.isFinite || tp.height <= maxHeight + 0.5);
+    tp.dispose();
+    if (fits) return (fontSize: fs, lines: allowed);
+  }
+  final lineH = scaler.scale(SpotterBubble._minFont) * lh;
+  return (fontSize: SpotterBubble._minFont, lines: maxHeight.isFinite ? (maxHeight / lineH).floor().clamp(1, 6) : maxLines);
 }
 
 class _BubblePainter extends CustomPainter {

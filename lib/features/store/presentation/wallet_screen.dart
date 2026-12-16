@@ -78,7 +78,7 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
                   title: Text(_title(r)),
                   subtitle: Text([
                     df.format(r.at),
-                    if (r.note.isNotEmpty) r.note,
+                    if (r.note.isNotEmpty) creditNoteText(r.reason, r.note),
                     if (r.uncapped != null) 'daily cap (${r.uncapped})',
                   ].join(' · ')),
                   maxSubtitleLines: 2,
@@ -116,6 +116,11 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
             CreditReason.challenge => Icons.flag_rounded,
             CreditReason.achievement => Icons.workspace_premium_rounded,
             CreditReason.comeback => Icons.replay_rounded,
+            CreditReason.levelUp => Icons.military_tech_rounded,
+            CreditReason.targetRun => Icons.date_range_rounded,
+            CreditReason.monthly => Icons.calendar_month_rounded,
+            CreditReason.cardioWeek => Icons.favorite_rounded,
+            CreditReason.mascotIncome => Icons.savings_rounded,
             _ => Icons.add_circle_outline_rounded,
           },
       };

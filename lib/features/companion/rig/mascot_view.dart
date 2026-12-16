@@ -39,7 +39,7 @@ class MascotView extends StatefulWidget {
   /// False draws the key pose only (galleries, tests).
   final bool animate;
 
-  /// True while the voice speaks (or a line is being shown): the mouth flaps in syllable-like beats.
+  /// True while a line is being shown: the mouth flaps in syllable-like beats.
   final bool talking;
 
   /// Host widget tests (`FLUTTER_TEST`) get still poses, so `pumpAndSettle` on any screen with Spotter settles.
