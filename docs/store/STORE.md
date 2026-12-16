@@ -180,32 +180,40 @@ In [shots/](shots/), taken on the iPhone 17 Pro simulator by `integration_test/s
 
 ## Spotter gear (pieces)
 
-Pieces fit every character: they are drawn for the Coach and moved and scaled onto Blob's and Robo's heads, necks and backs
-(`MascotPainter._fit`). Store previews show the character picked in the Spotter settings. On Blob a hat replaces its own
-headband, and a chain or medal replaces its whistle. A special Spotter's own headgear wins over a hat on Blob.
+Gear is gym and health kit. **Every piece has a body spot of its own**: head, ears, neck, shoulder, wrists, left hand,
+right hand, waist, knees, feet. No piece covers another, so you can wear all of them at once. Each one is drawn for
+Blob, Robo and Coach separately (`MascotPainter._wear`, `_wearOnArms`), and store previews show your picked character.
+Store cards show each piece on its own.
 
-Each piece gives a small bonus while worn (`StoreCatalog.gear`). Bonuses stack across slots, but the total is capped at
-**+6% XP and +6 credits a workout** (`GearBonus`), well under any special Spotter's perk. They pay on the same terms as
-perks: live workouts with enough sets.
+**With a special Spotter on**, gear and pack tops stay worn but are not drawn, so the skin's design is never covered. Gear
+bonuses still count.
 
-| Piece | Bonus | How to get it |
-|---|---|---|
-| Classic headband (white terry, coral stripes) | +2% XP | 150 |
-| Gym cap | +2 credits | 200 |
-| Sweatbands | +2% XP | 120 |
-| Gold chain | +3 credits | 350 |
-| Champion cape | +2% XP, +2 credits | 750, overall Diamond |
-| Santa hat / Winter beanie | +2 credits / +2% XP | seasonal |
-| Pack tanks | +1% XP or +1 credit | with their theme |
-| **Gold medal** | +3% XP | free unlock: level 25 + overall Gold |
-| **Storm crown** (mythic, animated) | +4% XP, +3 credits | 3000, level 50 + overall Diamond |
+Each piece gives a small bonus (`StoreCatalog.gear`). Together they are capped at **+6% XP and +6 credits a workout**
+(`GearBonus`), well under any special Spotter's perk. They pay on the same terms as perks: live workouts with enough sets.
+
+| Piece | Spot | Bonus | How to get it |
+|---|---|---|---|
+| Classic headband (white terry) | head | +1% XP | 150 |
+| Earbuds | ears | +1 credit | 220 |
+| Gold medal | neck | +2% XP | free unlock: level 25 + overall Gold |
+| Gym towel | shoulder | +1% XP | 140 |
+| Sweatbands | wrists | +1% XP | 120 |
+| Protein shaker | left hand | +2 credits | 200 |
+| **Golden dumbbell** (mythic, glowing) | right hand | +3% XP, +2 credits | 3000, level 50 + overall Diamond |
+| Lifting belt | waist | +2 credits | 350 |
+| Knee sleeves | knees | +1% XP | 260 |
+| Running shoes | feet | +1 credit | 300 |
+| Pack tanks | top | +1% XP or +1 credit | with their theme |
+
+**Retired pieces**: the cap, Santa hat, beanie, gold chain, champion cape and storm crown covered each other and the
+skins. Owners get their price back once, as a "Refund" in the wallet (`StoreRepository.refundRetiredGear`).
 
 Tap Spotter on Home to open its sheet. It has the character, the special Spotter and the gear (owned ones, one tap to
 switch), what they add, and the Spotter settings.
 
 ## Olympian Spotter
 
-Free, and the hardest to earn: **level 60 with an overall Olympian rank**. It wears a laurel, a white chiton and a royal-blue
+Free, and the hardest to earn: **level 60 with an overall Olympian rank**. Like Titan, its store card says FREE UNLOCK until it is claimed. It wears a laurel, a white chiton and a royal-blue
 cape, with lightning around it. Its perk, **Thunder**, gives +15% XP, and records and rank-ups pay 50% more credits.
 
 ## Gated, sold for credits

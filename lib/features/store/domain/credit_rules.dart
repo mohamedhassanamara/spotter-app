@@ -95,6 +95,7 @@ enum CreditReason {
   perk('Spotter perk', capped: false),
   levelReward('Level reward', capped: false),
   seasonChest('Season chest', capped: false),
+  refund('Refund', capped: false),
   startingGrant('Starting balance', capped: false);
 
   const CreditReason(this.label, {required this.capped});

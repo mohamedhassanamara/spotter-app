@@ -31,12 +31,13 @@ void main() {
     final db = h.db!;
     await tester.runAsync(() async {
       await CreditsRepository(db).debugAdjustTo(5200, DateTime.now());
-      for (final i in ['cos:cap', 'cos:chain', 'cos:sweatbands', 'cos:headband_classic', 'cos:cape', 'mascot:titan', 'mascot:cosmic']) {
+      for (final i in ['cos:towel', 'cos:shaker', 'cos:sweatbands', 'cos:headband_classic', 'cos:belt', 'cos:earbuds', 'cos:sneakers', 'cos:knee_sleeves', 'mascot:titan', 'mascot:cosmic']) {
         await db.into(db.ownedItems).insert(OwnedItemsCompanion.insert(itemId: i, acquiredAt: DateTime.now()));
       }
       final a = c().read(storeActionsProvider);
-      await a.wear(CosmeticSlot.head, 'cos:cap');
-      await a.wear(CosmeticSlot.neck, 'cos:chain');
+      for (final (slot, id) in const [(CosmeticSlot.head, 'cos:headband_classic'), (CosmeticSlot.shoulder, 'cos:towel'), (CosmeticSlot.hand, 'cos:shaker'), (CosmeticSlot.waist, 'cos:belt'), (CosmeticSlot.feet, 'cos:sneakers')]) {
+        await a.wear(slot, id);
+      }
     });
 
     // ---- Home: tap Spotter, its sheet ----

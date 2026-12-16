@@ -156,6 +156,18 @@ Widget _line(BuildContext context, Widget icon, String text) => Padding(
     );
 
 /// A small rarity label: COMMON, RARE … MYTHIC.
+/// "FREE UNLOCK": an item claimed for free once its level and rank are reached (same look as the store cards' badge).
+class FreeUnlockTag extends StatelessWidget {
+  const FreeUnlockTag({super.key});
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+        decoration: BoxDecoration(borderRadius: BorderRadius.circular(6), color: AppColors.primary),
+        child: Text('FREE UNLOCK', style: AppType.label.copyWith(fontSize: 9.5, fontWeight: FontWeight.w900, letterSpacing: 0.8, color: AppColors.onPrimary)),
+      );
+}
+
 class RarityTag extends StatelessWidget {
   const RarityTag(this.rarity, {super.key});
   final Rarity rarity;

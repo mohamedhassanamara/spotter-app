@@ -131,15 +131,16 @@ void main() {
     });
 
     final now = DateTime(2026, 12, 16, 9);
-    final all = [...StoreCatalog.cosmetics, ...StoreCatalog.mascots, ...StoreCatalog.boosts, StoreCatalog.shield];
+    const winterOnly = StoreItem(id: 'cos:seasonal', kind: StoreItemKind.cosmetic, slot: CosmeticSlot.head, name: 'Seasonal', price: 100, description: '', season: {12});
+    final all = [...StoreCatalog.cosmetics, winterOnly, ...StoreCatalog.mascots, ...StoreCatalog.boosts, StoreCatalog.shield];
 
     test('only unowned themes, Spotter pieces and special Spotters on sale today', () {
-      final c = DealRules.candidates(all, {'cos:cap'}, now);
+      final c = DealRules.candidates(all, {'cos:shaker'}, now);
       expect(c.any((i) => i.consumable), isFalse);
-      expect(c.any((i) => i.id == 'cos:cap'), isFalse);
+      expect(c.any((i) => i.id == 'cos:shaker'), isFalse);
       expect(c.any((i) => i.bundledWith != null || i.minOverallTier != null), isFalse);
-      expect(c.any((i) => i.id == 'cos:santa_hat'), isTrue, reason: 'December');
-      expect(DealRules.candidates(all, {'cos:cap'}, DateTime(2026, 6, 1)).any((i) => i.id == 'cos:santa_hat'), isFalse);
+      expect(c.any((i) => i.id == 'cos:seasonal'), isTrue, reason: 'December');
+      expect(DealRules.candidates(all, {'cos:shaker'}, DateTime(2026, 6, 1)).any((i) => i.id == 'cos:seasonal'), isFalse);
     });
 
     test('drawn once a day and kept; bought at the deal price; a stale deal is refused', () async {

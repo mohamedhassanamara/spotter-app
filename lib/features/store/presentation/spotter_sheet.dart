@@ -30,9 +30,7 @@ class SpotterSheet extends ConsumerWidget {
     final gear = GearBonus.total([for (final e in worn.entries) if (e.key != CosmeticSlot.skin) e.value]);
     final skins = [for (final m in StoreCatalog.mascots) if (owned.contains(m.id)) m];
     final pieces = [for (final c in StoreCatalog.cosmetics) if (owned.contains(c.id)) c];
-    final wearing = MascotOutfit(
-      head: worn[CosmeticSlot.head], neck: worn[CosmeticSlot.neck], wrists: worn[CosmeticSlot.wrists], back: worn[CosmeticSlot.back], top: worn[CosmeticSlot.top],
-    );
+    final wearing = outfitOf(worn, withSkin: false);
     final actions = ref.read(storeActionsProvider);
 
     Widget label(String text) => Padding(padding: const EdgeInsets.fromLTRB(4, 18, 4, 8), child: Text(text, style: t.label));
@@ -81,6 +79,16 @@ class SpotterSheet extends ConsumerWidget {
         if (skins.isEmpty)
           Padding(padding: const EdgeInsets.fromLTRB(4, 6, 4, 0), child: Text('Special Spotters come from the store, each with a power.', style: t.caption.copyWith(color: t.textSecondary))),
         label('GEAR'),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
+          child: Text(
+            skinId != null
+                ? 'Hidden while a special Spotter is on, so its look stays whole. The bonuses still count.'
+                : 'One piece per spot: wear them all at once.',
+            key: const ValueKey('sheet-gear-note'),
+            style: t.caption.copyWith(color: t.textSecondary),
+          ),
+        ),
         if (pieces.isEmpty)
           Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: Text('No pieces yet. Hats, chains, capes and more are in the store.', style: t.caption.copyWith(color: t.textSecondary)))
         else

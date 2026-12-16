@@ -12,7 +12,9 @@ enum StoreItemKind { theme, cosmetic, mascot, boost, shield, title, cover, borde
 
 /// The body part a Spotter cosmetic is worn on (one item per slot).
 /// [skin] holds the special Spotter (one at a time; any character).
-enum CosmeticSlot { head, neck, wrists, back, top, skin }
+/// Where Spotter wears a piece. Every piece of gear has a spot of its own, so all of them can be worn at once and none covers
+/// another; [top] is a premium pack's tank, [skin] a special Spotter.
+enum CosmeticSlot { head, ears, neck, shoulder, wrists, hand, grip, waist, knees, feet, top, skin }
 
 /// Something the store sells for credits. Prices are in docs/store/STORE.md with the weeks each one takes.
 class StoreItem {
@@ -164,7 +166,7 @@ class GearBonus {
   static const none = GearBonus();
 
   bool get isEmpty => xpPct == 0 && credits == 0;
-  String get label => [if (xpPct > 0) '+$xpPct% XP', if (credits > 0) '+$credits credits'].join(' · ');
+  String get label => [if (xpPct > 0) '+$xpPct% XP', if (credits > 0) '+$credits credit${credits == 1 ? '' : 's'}'].join(' · ');
 
   /// What the worn pieces [ids] add up to, within the caps.
   static GearBonus total(Iterable<String> ids) {
@@ -290,35 +292,41 @@ abstract final class StoreCatalog {
 
   /// Each piece's small bonus while worn (see [GearBonus]).
   static const gear = <String, GearBonus>{
-    'cos:headband_classic': GearBonus(xpPct: 2),
-    'cos:cap': GearBonus(credits: 2),
-    'cos:sweatbands': GearBonus(xpPct: 2),
-    'cos:chain': GearBonus(credits: 3),
-    'cos:cape': GearBonus(xpPct: 2, credits: 2),
-    'cos:santa_hat': GearBonus(credits: 2),
-    'cos:beanie': GearBonus(xpPct: 2),
+    'cos:headband_classic': GearBonus(xpPct: 1),
+    'cos:earbuds': GearBonus(credits: 1),
+    'cos:medal': GearBonus(xpPct: 2),
+    'cos:towel': GearBonus(xpPct: 1),
+    'cos:sweatbands': GearBonus(xpPct: 1),
+    'cos:shaker': GearBonus(credits: 2),
+    'cos:dumbbell': GearBonus(xpPct: 3, credits: 2),
+    'cos:belt': GearBonus(credits: 2),
+    'cos:knee_sleeves': GearBonus(xpPct: 1),
+    'cos:sneakers': GearBonus(credits: 1),
     'top_neon': GearBonus(xpPct: 1),
     'top_gold': GearBonus(credits: 1),
     'top_iron': GearBonus(xpPct: 1),
-    'cos:medal': GearBonus(xpPct: 3),
-    'cos:storm_crown': GearBonus(xpPct: 4, credits: 3),
   };
 
+  /// Pieces no longer sold (they covered each other and the special Spotters): owners got their price back ([retiredGear]).
+  static const retiredGear = <String, int>{
+    'cos:cap': 200,
+    'cos:chain': 350,
+    'cos:cape': 750,
+    'cos:santa_hat': 180,
+    'cos:beanie': 160,
+    'cos:storm_crown': 3000,
+  };
+
+  /// Spotter's gear: gym and health kit, one piece per spot, all wearable together.
   static const cosmetics = [
     StoreItem(id: 'cos:headband_classic', kind: StoreItemKind.cosmetic, slot: CosmeticSlot.head, name: 'Classic headband', price: 150, emoji: '🎽', description: 'White terry, two coral stripes. Old-school.'),
-    StoreItem(id: 'cos:cap', kind: StoreItemKind.cosmetic, slot: CosmeticSlot.head, name: 'Gym cap', price: 200, emoji: '🧢', description: 'A cap, brim forward.'),
     StoreItem(id: 'cos:sweatbands', kind: StoreItemKind.cosmetic, slot: CosmeticSlot.wrists, name: 'Sweatbands', price: 120, emoji: '💪', description: 'A pair for the wrists.'),
-    StoreItem(id: 'cos:chain', kind: StoreItemKind.cosmetic, slot: CosmeticSlot.neck, name: 'Gold chain', price: 350, emoji: '📿', description: 'Swaps the whistle for some shine.'),
-    StoreItem(
-      id: 'cos:cape',
-      kind: StoreItemKind.cosmetic,
-      slot: CosmeticSlot.back,
-      name: 'Champion cape',
-      price: 750,
-      emoji: '🦸',
-      description: 'For high ranks only: overall Diamond or above.',
-      minOverallTier: 5,
-    ),
+    StoreItem(id: 'cos:towel', kind: StoreItemKind.cosmetic, slot: CosmeticSlot.shoulder, name: 'Gym towel', price: 140, emoji: '🧺', description: 'Over the shoulder, between sets.'),
+    StoreItem(id: 'cos:shaker', kind: StoreItemKind.cosmetic, slot: CosmeticSlot.hand, name: 'Protein shaker', price: 200, emoji: '🥤', description: 'Post-workout shake, in hand.'),
+    StoreItem(id: 'cos:earbuds', kind: StoreItemKind.cosmetic, slot: CosmeticSlot.ears, name: 'Earbuds', price: 220, emoji: '🎧', description: 'The playlist that gets you through the last set.'),
+    StoreItem(id: 'cos:knee_sleeves', kind: StoreItemKind.cosmetic, slot: CosmeticSlot.knees, name: 'Knee sleeves', price: 260, emoji: '🦵', description: 'Warm knees for heavy squats.'),
+    StoreItem(id: 'cos:sneakers', kind: StoreItemKind.cosmetic, slot: CosmeticSlot.feet, name: 'Running shoes', price: 300, emoji: '👟', description: 'Light trainers for the cardio days.'),
+    StoreItem(id: 'cos:belt', kind: StoreItemKind.cosmetic, slot: CosmeticSlot.waist, name: 'Lifting belt', price: 350, emoji: '🥋', description: 'Leather, a steel buckle. Brace.'),
     // Free for the strong: claimed at level 25 with an overall Gold rank.
     StoreItem(
       id: 'cos:medal',
@@ -334,19 +342,17 @@ abstract final class StoreCatalog {
     ),
     // Mythic: the priciest piece, for high levels and high ranks.
     StoreItem(
-      id: 'cos:storm_crown',
+      id: 'cos:dumbbell',
       kind: StoreItemKind.cosmetic,
-      slot: CosmeticSlot.head,
-      name: 'Storm crown',
+      slot: CosmeticSlot.grip,
+      name: 'Golden dumbbell',
       price: 3000,
-      emoji: '👑',
+      emoji: '🏋️',
       minLevel: 50,
       minOverallTier: 5,
       rarity: Rarity.mythic,
-      description: 'A crown of storm-gold with a living spark. Mythic: level 50 and overall Diamond.',
+      description: 'Solid gold, glinting, always in hand. Mythic: level 50 and overall Diamond.',
     ),
-    StoreItem(id: 'cos:santa_hat', kind: StoreItemKind.cosmetic, slot: CosmeticSlot.head, name: 'Santa hat', price: 180, emoji: '🎅', description: 'Seasonal: December only.', season: {12}),
-    StoreItem(id: 'cos:beanie', kind: StoreItemKind.cosmetic, slot: CosmeticSlot.head, name: 'Winter beanie', price: 160, emoji: '🧶', description: 'Seasonal: November to February.', season: {11, 12, 1, 2}),
     // Tops that come with the premium packs.
     StoreItem(id: 'top_neon', kind: StoreItemKind.cosmetic, slot: CosmeticSlot.top, name: 'Neon Arena tank', price: 0, emoji: '⚡', description: 'Comes with Neon Arena.', bundledWith: 'neon_arena'),
     StoreItem(id: 'top_gold', kind: StoreItemKind.cosmetic, slot: CosmeticSlot.top, name: 'Gold Standard tank', price: 0, emoji: '🏆', description: 'Comes with Gold Standard.', bundledWith: 'gold_standard'),

@@ -137,6 +137,28 @@ class StoreRepository {
     return paid.fold<int>(0, (a, p) => a + p.amount);
   }
 
+  // ---- retired gear ----
+
+  /// Pieces no longer sold ([StoreCatalog.retiredGear]): each owner gets its price back once, and the piece leaves the wardrobe.
+  /// Returns the credits refunded.
+  Future<int> refundRetiredGear(DateTime now) async {
+    final mine = await owned();
+    var total = 0;
+    for (final e in StoreCatalog.retiredGear.entries) {
+      if (!mine.contains(e.key)) continue;
+      final paid = await credits.award([
+        CreditEarn(reason: CreditReason.refund, amount: e.value, sourceEventId: 'retired:${e.key}', note: 'Retired piece: ${e.key.replaceFirst('cos:', '').replaceAll('_', ' ')}'),
+      ], at: now);
+      total += paid.fold<int>(0, (a, p) => a + p.amount);
+      await (_db.delete(_db.ownedItems)..where((t) => t.itemId.equals(e.key))).go();
+    }
+    final worn = decodeCosmetics(await _db.getSetting(StoreKeys.equippedCosmetics));
+    for (final e in worn.entries) {
+      if (StoreCatalog.retiredGear.containsKey(e.value)) await setCosmetic(e.key, null);
+    }
+    return total;
+  }
+
   // ---- the Phoenix Spotter: a free shield every week ----
 
   /// With the Phoenix Spotter worn: one free streak shield per week (Monday to Sunday), while fewer than [StoreCatalog.maxShields] are

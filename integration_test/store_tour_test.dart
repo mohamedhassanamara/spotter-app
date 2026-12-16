@@ -93,8 +93,8 @@ void main() {
     h.router.pop();
     await h.wait(1200);
 
-    // ---- A purchase: Spotter's gym cap ----
-    final cap = find.byKey(const ValueKey('store-item-cos:cap'));
+    // ---- A purchase: Spotter's protein shaker ----
+    final cap = find.byKey(const ValueKey('store-item-cos:shaker'));
     await h.waitFor(cap);
     await tester.ensureVisible(cap);
     await h.wait(500);

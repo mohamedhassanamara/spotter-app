@@ -276,19 +276,19 @@ class _SpotterSection extends ConsumerWidget {
       for (final c in StoreCatalog.cosmetics)
         if ((c.bundledWith == null || owned.contains(c.id)) && (c.inSeason(now) || owned.contains(c.id))) withDeal(ref, c),
     ];
-    final base = MascotOutfit(head: worn[CosmeticSlot.head], neck: worn[CosmeticSlot.neck], wrists: worn[CosmeticSlot.wrists], back: worn[CosmeticSlot.back], top: worn[CosmeticSlot.top]);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       const SectionTitle('Spotter'),
       Padding(
         padding: const EdgeInsets.fromLTRB(4, 4, 4, 10),
-        child: Text('Owned pieces: tap to put on or take off. Each piece gives a small bonus while worn (gear adds up to +${GearBonus.maxXpPct}% XP and +${GearBonus.maxCredits} credits a workout).', style: AppType.caption.copyWith(color: context.tokens.textSecondary)),
+        child: Text('Gym gear, one piece per spot, so you can wear it all at once. Owned: tap to put on or take off. Each gives a small bonus (up to +${GearBonus.maxXpPct}% XP and +${GearBonus.maxCredits} credits a workout in all). A special Spotter hides gear, but the bonuses stay.', style: AppType.caption.copyWith(color: context.tokens.textSecondary)),
       ),
       _Grid(children: [
         for (final c in items)
           _ItemCard(
             key: ValueKey('store-item-${c.id}'),
             item: c,
-            visual: CosmeticPreview(item: c, size: 104, base: base),
+            // The piece on its own, so each card shows what it adds.
+            visual: CosmeticPreview(item: c, size: 104),
             owned: owned.contains(c.id),
             equipped: worn[c.slot] == c.id,
             badge: owned.contains(c.id) ? null : (c.mythic ? 'MYTHIC' : (c.freeUnlock ? 'FREE UNLOCK' : null)),
@@ -334,7 +334,8 @@ class _MascotsSection extends ConsumerWidget {
                   // The tag moves under the name when both don't fit ("Equipped" is wider than a price).
                   Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
                     Text(m.name, style: AppType.title.copyWith(fontSize: 16)),
-                    if (m.mythic || m.freeUnlock) RarityTag(m.tierRarity),
+                    if (m.mythic) RarityTag(m.tierRarity),
+                    if (m.freeUnlock && !owned.contains(m.id)) FreeUnlockTag(key: ValueKey('free-unlock-${m.id}')),
                     ItemStateTag(price: m.price, listPrice: m.listPrice, owned: owned.contains(m.id), equipped: skin == m.id, requirements: owned.contains(m.id) ? null : lockParts(ref, m)),
                   ]),
                   const SizedBox(height: 2),

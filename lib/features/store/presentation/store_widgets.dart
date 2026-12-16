@@ -320,13 +320,10 @@ class CosmeticPreview extends ConsumerWidget {
   final MascotConcept? concept;
 
   static MascotOutfit wearing(MascotOutfit o, StoreItem item) => switch (item.slot) {
-        CosmeticSlot.head => MascotOutfit(head: item.id, neck: o.neck, wrists: o.wrists, back: o.back, top: o.top, skin: o.skin),
-        CosmeticSlot.neck => MascotOutfit(head: o.head, neck: item.id, wrists: o.wrists, back: o.back, top: o.top, skin: o.skin),
-        CosmeticSlot.wrists => MascotOutfit(head: o.head, neck: o.neck, wrists: item.id, back: o.back, top: o.top, skin: o.skin),
-        CosmeticSlot.back => MascotOutfit(head: o.head, neck: o.neck, wrists: o.wrists, back: item.id, top: o.top, skin: o.skin),
-        CosmeticSlot.top => MascotOutfit(head: o.head, neck: o.neck, wrists: o.wrists, back: o.back, top: item.id, skin: o.skin),
         CosmeticSlot.skin => o.withSkin(item.id),
+        CosmeticSlot.top => o.withTop(item.id),
         null => o,
+        _ => o.withGear(item.id),
       };
 
   @override

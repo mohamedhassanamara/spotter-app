@@ -9,30 +9,36 @@ void main() {
   StoreItem item(String id) => [...StoreCatalog.cosmetics, ...StoreCatalog.mascots, ...StoreCatalog.titles, ...StoreCatalog.covers, ...StoreCatalog.borders]
       .firstWhere((i) => i.id == id);
 
-  test('every piece has a bonus, and gear stays well under a special Spotter', () {
+  test('every piece has a spot of its own, a gym or health kind, and a small bonus', () {
+    final gear = [for (final c in StoreCatalog.cosmetics) if (c.bundledWith == null) c];
+    final slots = [for (final c in gear) c.slot];
+    expect(slots.toSet().length, slots.length, reason: 'two pieces would cover each other');
+    expect(slots, isNot(contains(CosmeticSlot.skin)));
     for (final c in StoreCatalog.cosmetics) {
-      expect(StoreCatalog.gear[c.id], isNotNull, reason: c.id);
-      expect(StoreCatalog.gear[c.id]!.isEmpty, isFalse, reason: c.id);
+      expect(StoreCatalog.gear[c.id]?.isEmpty, isFalse, reason: c.id);
     }
-    // Everything at once is capped.
+    // Everything at once is capped, well under a special Spotter.
     final all = GearBonus.total(StoreCatalog.gear.keys);
     expect(all.xpPct, GearBonus.maxXpPct);
     expect(all.credits, GearBonus.maxCredits);
-    expect(GearBonus.maxXpPct * 100, lessThan(MascotPerks.stargazer * 100 * 100 / 1.5));
-    expect(GearBonus.total(['cos:headband_classic', 'cos:chain']).label, '+2% XP · +3 credits');
+    expect(GearBonus.maxXpPct / 100, lessThan(MascotPerks.stargazer));
+    expect(GearBonus.total(['cos:headband_classic', 'cos:belt']).label, '+1% XP · +2 credits');
     expect(GearBonus.total(const []).isEmpty, isTrue);
+    for (final id in StoreCatalog.retiredGear.keys) {
+      expect(StoreCatalog.cosmetics.any((c) => c.id == id), isFalse, reason: id);
+    }
   });
 
   test('gear XP and credits', () {
-    expect(gearBonusXp(['cos:headband_classic', 'cos:sweatbands'], 200), 8);
-    expect(gearBonusXp(['cos:storm_crown', 'cos:medal', 'cos:cape'], 200), 12); // 9% capped at 6%
-    expect(gearBonusXp(['cos:cap'], 200), 0);
+    expect(gearBonusXp(['cos:headband_classic', 'cos:sweatbands'], 200), 4);
+    expect(gearBonusXp(['cos:dumbbell', 'cos:medal', 'cos:towel', 'cos:sweatbands'], 200), 12); // 7% capped at 6%
+    expect(gearBonusXp(['cos:shaker'], 200), 0);
     expect(gearBonusXp(['cos:headband_classic'], 0), 0);
     const earns = [CreditEarn(reason: CreditReason.workout, amount: 15, sourceEventId: 'workout:1', note: 'Pull')];
-    final paid = applyGearCredits(['cos:chain', 'cos:cap'], earns, sessionId: 1);
-    expect(paid.last.amount, 5);
+    final paid = applyGearCredits(['cos:belt', 'cos:shaker'], earns, sessionId: 1);
+    expect(paid.last.amount, 4);
     expect(paid.last.sourceEventId, 'gear:1');
-    expect(applyGearCredits(['cos:chain'], const [], sessionId: 1), isEmpty);
+    expect(applyGearCredits(['cos:belt'], const [], sessionId: 1), isEmpty);
     expect(applyGearCredits(['cos:headband_classic'], earns, sessionId: 1), earns);
   });
 
@@ -41,11 +47,11 @@ void main() {
     expect(medal.freeUnlock, isTrue);
     expect(medal.meetsRequirement(level: 25, overallTier: 3), isTrue);
     expect(medal.meetsRequirement(level: 24, overallTier: 3), isFalse);
-    final crown = item('cos:storm_crown');
-    expect(crown.mythic, isTrue);
-    expect(crown.freeUnlock, isFalse);
-    expect(crown.meetsRequirement(level: 50, overallTier: 4), isFalse);
-    expect(crown.meetsRequirement(level: 50, overallTier: 5), isTrue);
+    final dumbbell = item('cos:dumbbell');
+    expect(dumbbell.mythic, isTrue);
+    expect(dumbbell.freeUnlock, isFalse);
+    expect(dumbbell.meetsRequirement(level: 50, overallTier: 4), isFalse);
+    expect(dumbbell.meetsRequirement(level: 50, overallTier: 5), isTrue);
   });
 
   test('the Olympian Spotter: free, level 60 and overall Olympian, Thunder perk', () {

@@ -122,6 +122,7 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
             CreditReason.cardioWeek => Icons.favorite_rounded,
             CreditReason.mascotIncome => Icons.savings_rounded,
             CreditReason.perk => Icons.auto_awesome_rounded,
+            CreditReason.refund => Icons.undo_rounded,
             CreditReason.dailyTask => Icons.task_alt_rounded,
             CreditReason.dailyAll => Icons.celebration_rounded,
             _ => Icons.add_circle_outline_rounded,

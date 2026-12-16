@@ -20,7 +20,6 @@ import 'features/workout/data/workout_activity_sync.dart';
 import 'features/workout/presentation/rest_timer.dart';
 import 'features/store/data/store_providers.dart';
 import 'features/companion/rig/mascot_pose.dart';
-import 'features/store/domain/store_catalog.dart';
 import 'features/ranks/domain/weight_rank_change.dart';
 import 'features/ranks/presentation/weight_change_popup.dart';
 import 'router.dart';
@@ -79,14 +78,7 @@ class _SpotterAppState extends ConsumerState<SpotterApp> {
     // Spotter wears what the store says (everywhere the rig is drawn).
     ref.listenManual(equippedCosmeticsProvider, (_, next) {
       final m = next.value ?? const {};
-      spotterWardrobe.value = MascotOutfit(
-        head: m[CosmeticSlot.head],
-        neck: m[CosmeticSlot.neck],
-        wrists: m[CosmeticSlot.wrists],
-        back: m[CosmeticSlot.back],
-        top: m[CosmeticSlot.top],
-        skin: m[CosmeticSlot.skin],
-      );
+      spotterWardrobe.value = outfitOf(m);
     }, fireImmediately: true);
     // Legendary themes move along their gradient: with the sets of the workout, the hour, and the streak.
     ref.listenManual(activeSessionProvider, (_, next) => ActiveTheme.setDrive(DynamicDrive.workout, workoutProgress(next.value)), fireImmediately: true);

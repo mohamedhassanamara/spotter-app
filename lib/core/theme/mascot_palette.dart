@@ -44,14 +44,8 @@ abstract final class MascotPalette {
   static const led = Color(0xFF8CFFAA);
   static const ledGlow = Color(0x557EF29A);
 
-  // Store cosmetics: cap, Santa hat, beanie, chain, cape, and the premium packs' tanks.
-  static const capBlue = Color(0xFF2B3A55);
-  static const capShade = Color(0xFF1C2638);
-  static const santaRed = Color(0xFFD63A3A);
-  static const santaShade = Color(0xFFA82626);
+  // Gold (the medal, clasps), the special Spotters' capes, and the premium packs' tanks.
   static const fur = Color(0xFFF6F3EE);
-  static const beanie = Color(0xFF6C5CE7);
-  static const beanieShade = Color(0xFF4B3CC4);
   static const gold = Color(0xFFF2C14E);
   static const goldShade = Color(0xFFB8862A);
   static const goldLight = Color(0xFFFFE7A0);
@@ -186,15 +180,28 @@ abstract final class MascotPalette {
   static const stormGlow = Color(0x553F63E0);
   static const olympLed = Color(0xFFD9ECFF);
   static const olympLedGlow = Color(0x666FA8FF);
-  // Gear: the classic terry headband, the gold medal and the storm crown.
+  // Gear: terry (headband, towel), the medal, a shaker, a lifting belt, knee sleeves, running shoes, the golden dumbbell.
   static const terry = Color(0xFFF7F5EE);
   static const terryShade = Color(0xFFC9C4B5);
   static const medalRibbon = Color(0xFF3F63E0);
   static const medalRibbonAlt = Color(0xFFE8475B);
-  static const stormGold = Color(0xFFF2C94C);
-  static const stormGoldLight = Color(0xFFFFF0B0);
-  static const stormGoldDeep = Color(0xFF8E6A14);
-  static const stormGem = Color(0xFF8FD3FF);
+  static const shakerBody = Color(0xFFDCE6F0);
+  static const shakerShade = Color(0xFF9FB0C2);
+  static const shakerFill = Color(0xFFC9A27E);
+  static const shakerLid = Color(0xFF2B3340);
+  static const beltLeather = Color(0xFF6B3F22);
+  static const beltLeatherLight = Color(0xFF8C5A34);
+  static const beltStitch = Color(0xFFE2C79C);
+  static const sleeve = Color(0xFF30353E);
+  static const sleeveEdge = Color(0xFF4A515C);
+  static const runShoe = Color(0xFF3E7BFA);
+  static const runShoeShade = Color(0xFF2350B8);
+  static const sole = Color(0xFFF4F4F2);
+  static const budLight = Color(0xFF7EF29A);
+  static const barGold = Color(0xFFF2C94C);
+  static const barGoldLight = Color(0xFFFFF0B0);
+  static const barGoldDeep = Color(0xFF8E6A14);
+  static const barGlow = Color(0x66FFD86B);
 
   // Effects.
   static const spark = Color(0xFFFFD25C);

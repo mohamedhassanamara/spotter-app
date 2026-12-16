@@ -13,7 +13,9 @@ void main() {
   test('gear sheet', () async {
     final out = Platform.environment['GEAR_SHEET'];
     const cell = 200.0;
-    final pieces = [null, ...StoreCatalog.cosmetics];
+    final pieces = [null, ...StoreCatalog.cosmetics, null];
+    // The last column: every piece at once (none may cover another).
+    final everything = MascotOutfit(gear: {for (final c in StoreCatalog.cosmetics) if (c.slot != CosmeticSlot.top) c.id});
     final rows = [
       for (final c in MascotConcept.values) (c, null as String?),
       for (final c in MascotConcept.values) (c, 'mascot:olympian'),
@@ -25,15 +27,8 @@ void main() {
       for (var k = 0; k < pieces.length; k++) {
         final p = pieces[k];
         final o = p == null
-            ? MascotOutfit.none
-            : switch (p.slot!) {
-                CosmeticSlot.head => MascotOutfit(head: p.id),
-                CosmeticSlot.neck => MascotOutfit(neck: p.id),
-                CosmeticSlot.wrists => MascotOutfit(wrists: p.id),
-                CosmeticSlot.back => MascotOutfit(back: p.id),
-                CosmeticSlot.top => MascotOutfit(top: p.id),
-                CosmeticSlot.skin => MascotOutfit(skin: p.id),
-              };
+            ? (k == pieces.length - 1 ? everything : MascotOutfit.none)
+            : (p.slot == CosmeticSlot.top ? MascotOutfit(top: p.id) : MascotOutfit(gear: {p.id}));
         canvas.save();
         canvas.translate(k * cell + 10, r * cell + 10);
         MascotPainter(concept: rows[r].$1, pose: MascotPose.of(MascotState.idle), outfit: o.withSkin(rows[r].$2), effectT: 0.3).paint(canvas, const Size(cell - 20, cell - 20));

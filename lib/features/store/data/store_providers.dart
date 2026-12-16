@@ -7,6 +7,7 @@ import '../../../core/db/database.dart';
 import '../../../core/domain/dates.dart';
 import '../../../core/theme/active_theme.dart';
 import '../../../core/theme/theme_registry.dart';
+import '../../companion/rig/mascot_pose.dart';
 import '../../gamification/domain/streaks.dart';
 import '../domain/boosts_shields.dart';
 import '../domain/deal_of_day.dart';
@@ -68,6 +69,7 @@ class StoreStartup {
     await repo.credits.grantStartingBalance(pastWorkouts: starts.length, at: now);
     await repo.ensureStarterRewards(now);
     await consumeShields(starts, now);
+    await repo.refundRetiredGear(now);
     await repo.collectPhoenixShield(now);
     final earned = await repo.collectAwayIncome(now);
     if (earned > 0) _ref.read(awayIncomeProvider.notifier).set(earned);
@@ -199,3 +201,14 @@ final dealOfDayProvider = FutureProvider<DealOfDay?>((ref) {
 
 /// [item] at today's deal price when it is today's deal.
 StoreItem withDeal(WidgetRef ref, StoreItem item) => ref.watch(dealOfDayProvider).value?.apply(item) ?? item;
+
+/// What Spotter wears, from the equipped pieces [m]: every gear slot, the pack's top, and the special Spotter unless [withSkin] is
+/// false.
+MascotOutfit outfitOf(Map<CosmeticSlot, String> m, {bool withSkin = true}) => MascotOutfit(
+      gear: {
+        for (final e in m.entries)
+          if (e.key != CosmeticSlot.top && e.key != CosmeticSlot.skin && StoreCatalog.gear.containsKey(e.value)) e.value,
+      },
+      top: m[CosmeticSlot.top],
+      skin: withSkin ? m[CosmeticSlot.skin] : null,
+    );

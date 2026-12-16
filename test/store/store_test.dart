@@ -14,7 +14,7 @@ void main() {
   late AppDatabase db;
   late StoreRepository store;
   final now = DateTime(2026, 12, 14, 12);
-  final cap = StoreCatalog.cosmetics.firstWhere((c) => c.id == 'cos:cap');
+  final cap = StoreCatalog.cosmetics.firstWhere((c) => c.id == 'cos:shaker');
 
   setUp(() {
     db = AppDatabase(NativeDatabase.memory());
@@ -142,5 +142,18 @@ void main() {
       expect(await db.select(db.realRewards).get(), isEmpty);
       expect((await store.redemptions()).single.name, 'New game');
     });
+  });
+
+  test('retired pieces: their price back once, out of the wardrobe', () async {
+    await fund(100);
+    await db.into(db.ownedItems).insert(OwnedItemsCompanion.insert(itemId: 'cos:cap', acquiredAt: now));
+    await db.into(db.ownedItems).insert(OwnedItemsCompanion.insert(itemId: 'cos:sweatbands', acquiredAt: now));
+    await store.setCosmetic(CosmeticSlot.head, 'cos:cap');
+    expect(await store.refundRetiredGear(now), 200);
+    expect(await store.credits.balance(), 300);
+    expect(await store.owned(), {'cos:sweatbands'});
+    expect((await store.watchCosmetics().first)[CosmeticSlot.head], isNull);
+    expect(await store.refundRetiredGear(now), 0);
+    expect(await store.credits.balance(), 300);
   });
 }
