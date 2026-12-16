@@ -142,10 +142,14 @@ class Pill extends StatelessWidget {
       height: 34,
       padding: const EdgeInsets.symmetric(horizontal: 14),
       decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(Radii.pill)),
-      child: Row(mainAxisSize: MainAxisSize.min, children: [
-        if (icon != null) ...[Icon(icon, size: 16, color: fg), const SizedBox(width: 6)],
-        Text(label, style: AppType.bodyS.copyWith(color: fg, fontWeight: FontWeight.w600)),
-      ]),
+      // Ellipsized where the width is bounded (a long label in a narrow card), natural width elsewhere.
+      child: LayoutBuilder(builder: (context, c) {
+        final text = Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppType.bodyS.copyWith(color: fg, fontWeight: FontWeight.w600));
+        return Row(mainAxisSize: MainAxisSize.min, children: [
+          if (icon != null) ...[Icon(icon, size: 16, color: fg), const SizedBox(width: 6)],
+          c.hasBoundedWidth ? Flexible(child: text) : text,
+        ]);
+      }),
     );
     if (onTap == null) return Center(widthFactor: 1, heightFactor: 1, child: pill);
     return Pressable(

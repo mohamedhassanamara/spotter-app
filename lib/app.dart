@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'app_providers.dart';
 import 'core/diagnostics/error_log.dart';
 import 'core/theme/app_theme.dart';
+import 'core/ui/mythic_effects.dart';
 import 'core/widgets/keyboard_dismisser.dart';
 import 'features/cardio/data/health_access.dart';
 import 'features/gamification/data/streak_service.dart';
@@ -177,7 +178,7 @@ class _SpotterAppState extends ConsumerState<SpotterApp> {
           darkTheme: buildAppTheme(),
           themeMode: ActiveTheme.pack.isLight ? ThemeMode.light : ThemeMode.dark,
           routerConfig: _router,
-          builder: (context, child) => KeyboardDismisser(child: child ?? const SizedBox.shrink()),
+          builder: (context, child) => MythicAmbience(child: KeyboardDismisser(child: child ?? const SizedBox.shrink())),
         );
       },
     );

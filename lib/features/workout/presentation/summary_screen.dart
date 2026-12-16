@@ -199,7 +199,8 @@ class _XpCard extends StatelessWidget {
                   [
                     '${s.xpSession - s.xpPerk} from sets and PRs',
                     if (s.xpPerk > 0) '${s.xpPerk} ${s.perk?.label ?? 'Spotter'}',
-                    if (s.xpBonus > 0) '${s.xpBonus} bonus',
+                    if (s.xpStreak > 0) '${s.xpStreak} streak bonus (${s.streakAfter} days)',
+                    if (s.xpBonus - s.xpStreak > 0) '${s.xpBonus - s.xpStreak} bonus',
                   ].join(' · '),
                   style: AppType.bodyS.copyWith(color: AppColors.textSecondary),
                 ),
@@ -464,11 +465,11 @@ class _UnlocksSection extends StatelessWidget {
       children: [
         if (s.achievements.isNotEmpty) ...[
           const SectionLabel('Achievements unlocked', padding: EdgeInsets.fromLTRB(4, 8, 4, 10)),
-          for (final a in s.achievements) tile(Icons.military_tech_rounded, AppColors.xp, a.title, a.description, null),
+          for (final a in s.achievements) tile(Icons.military_tech_rounded, AppColors.xp, a.title, 'Claim its credits on Profile', null),
         ],
         if (s.questsCompleted.isNotEmpty) ...[
-          const SectionLabel('Quests completed', padding: EdgeInsets.fromLTRB(4, 8, 4, 10)),
-          for (final q in s.questsCompleted) tile(Icons.flag_rounded, AppColors.accent, q, null, '+40 XP'),
+          const SectionLabel('Challenges completed', padding: EdgeInsets.fromLTRB(4, 8, 4, 10)),
+          for (final q in s.questsCompleted) tile(Icons.flag_rounded, AppColors.accent, q, 'Ready to claim on Home', null),
         ],
       ],
     );

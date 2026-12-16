@@ -8,10 +8,14 @@ import '../../../core/db/database.dart';
 import '../../../core/theme/theme_registry.dart';
 import '../../../core/ui/ui.dart';
 import '../data/credits_repository.dart';
+import '../data/reward_providers.dart';
 import '../data/store_providers.dart';
 import '../data/store_repository.dart';
+import '../domain/rewards.dart';
 import '../domain/store_catalog.dart';
+import 'cosmetic_art.dart';
 import 'how_to_earn_sheet.dart';
+import 'profile_cosmetics.dart';
 import 'store_widgets.dart';
 
 /// What a purchase is about, for the confirm sheet and the unlock moment.
@@ -44,6 +48,12 @@ Widget itemVisual(StoreItem i, {double size = 72}) {
       return CosmeticPreview(item: i, size: size);
     case StoreItemKind.mascot:
       return SkinPreview(item: i, size: size);
+    case StoreItemKind.title:
+      return TitlePlaque(i.id, width: size * 2);
+    case StoreItemKind.cover:
+      return ClipRRect(borderRadius: BorderRadius.circular(12), child: SizedBox(width: size * 2.2, height: size * 1.1, child: CoverArt(id: i.id)));
+    case StoreItemKind.border:
+      return ProfileAvatar(size: size * 1.2, borderId: i.id);
     case StoreItemKind.boost:
     case StoreItemKind.shield:
       return Container(
@@ -92,6 +102,7 @@ Future<void> equipItem(WidgetRef ref, StoreItem i) async {
   final actions = ref.read(storeActionsProvider);
   if (i.kind == StoreItemKind.theme) await actions.equipTheme(i.themeId!);
   if ((i.kind == StoreItemKind.cosmetic || i.kind == StoreItemKind.mascot) && i.slot != null) await actions.wear(i.slot!, i.id);
+  if (i.kind == StoreItemKind.title || i.kind == StoreItemKind.cover || i.kind == StoreItemKind.border) await actions.equipProfile(i.kind, i.id);
 }
 
 void _snack(BuildContext context, String text) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
@@ -191,7 +202,7 @@ class _UnlockMomentState extends State<UnlockMoment> with SingleTickerProviderSt
     final s = widget.subject;
     final t = context.tokens;
     final item = s.item;
-    final equippable = item != null && (item.kind == StoreItemKind.theme || item.kind == StoreItemKind.cosmetic || item.kind == StoreItemKind.mascot);
+    final equippable = item != null && !item.consumable;
     final (String title, String line) = switch (item?.kind) {
       null => ('Enjoy it!', '${s.name} is yours. It\'s in your reward history.'),
       StoreItemKind.theme => ('Unlocked', '${s.name} is yours. Switch any time in Settings → Appearance.'),
@@ -199,6 +210,9 @@ class _UnlockMomentState extends State<UnlockMoment> with SingleTickerProviderSt
       StoreItemKind.mascot => ('Unlocked', '${s.name} is yours. ${item!.perk?.label ?? ''}: ${item.perk?.blurb ?? ''}'),
       StoreItemKind.boost => ('Boost running', item!.boostWorkouts != null ? 'Your next ${item.boostWorkouts} workouts earn ×${item.multiplier} XP.' : '×${item.multiplier?.toStringAsFixed(0)} XP for the next ${item.boostHours} hours.'),
       StoreItemKind.shield => ('Shield ready', 'It covers one missed day that would end your streak, by itself.'),
+      StoreItemKind.title => ('Unlocked', '${s.name} can go under your name on Profile and My Card.'),
+      StoreItemKind.cover => ('Unlocked', '${s.name} can be your Profile cover.'),
+      StoreItemKind.border => ('Unlocked', '${s.name} can frame your picture on Profile and My Card.'),
     };
     return Scaffold(
       key: const ValueKey('unlock-moment'),
@@ -250,7 +264,11 @@ class _UnlockMomentState extends State<UnlockMoment> with SingleTickerProviderSt
                   if (equippable) ...[
                     SButton(
                       key: const ValueKey('unlock-equip'),
-                      label: switch (item.kind) { StoreItemKind.theme => 'Equip now', StoreItemKind.mascot => 'Switch to it now', _ => 'Wear it now' },
+                      label: switch (item.kind) {
+                        StoreItemKind.theme || StoreItemKind.title || StoreItemKind.cover || StoreItemKind.border => 'Equip now',
+                        StoreItemKind.mascot => 'Switch to it now',
+                        _ => 'Wear it now',
+                      },
                       onPressed: () => Navigator.of(context).pop(true),
                     ),
                     const SizedBox(height: 8),
@@ -278,5 +296,76 @@ class _UnlockMomentState extends State<UnlockMoment> with SingleTickerProviderSt
       offset: Offset(x, y),
       child: Opacity(opacity: 1 - e * 0.3, child: Transform.scale(scale: 1 - e * 0.45, child: const CoinIcon(size: 26))),
     );
+  }
+}
+
+
+/// Owned without buying: Mint Dark, a free unlock once claimed.
+bool isOwned(StoreItem i, Set<String> owned) => owned.contains(i.id) || (i.price == 0 && !i.freeUnlock && !i.rewardOnly && i.kind == StoreItemKind.theme);
+
+/// Why [i] can't be had yet, or null: "Level 40 · overall Platinum".
+String? lockReason(WidgetRef ref, StoreItem i, {bool short = false}) {
+  if (!i.hasRequirement) return null;
+  final level = ref.read(levelProvider).level;
+  final tier = ref.read(ranksProvider).value?.overall?.tier.index;
+  return i.meetsRequirement(level: level, overallTier: tier) ? null : (short ? requirementShort(i) : requirementText(i));
+}
+
+/// A locked item's requirements, one per line ("Level 30" and "Platinum rank"), each with whether it is met. Null when nothing locks it.
+List<(String, bool)>? lockParts(WidgetRef ref, StoreItem i) {
+  if (lockReason(ref, i) == null) return null;
+  final level = ref.read(levelProvider).level;
+  final tier = ref.read(ranksProvider).value?.overall?.tier.index;
+  return [
+    if (i.minLevel != null) ('Level ${i.minLevel}', level >= i.minLevel!),
+    if (i.minOverallTier != null) ('${tierLabelOf(i.minOverallTier!)} rank', tier != null && tier >= i.minOverallTier!),
+  ];
+}
+
+/// Claims a free unlock (level and rank met) with its unlock moment. Returns true when claimed.
+Future<bool> runFreeUnlock(BuildContext context, WidgetRef ref, StoreItem i) async {
+  try {
+    await ref.read(rewardActionsProvider).unlockFree(i);
+  } on StoreRefusal catch (e) {
+    if (context.mounted) _snack(context, e.message);
+    return false;
+  }
+  Haptics.celebrate();
+  if (!context.mounted) return true;
+  final equip = await showGeneralDialog<bool>(
+    context: context,
+    barrierDismissible: false,
+    barrierColor: AppColors.background.withValues(alpha: 0.92),
+    transitionDuration: motion(context, Motion.medium),
+    pageBuilder: (_, _, _) => UnlockMoment(subject: PurchaseSubject.item(i)),
+  );
+  if (equip == true && context.mounted) await equipItem(ref, i);
+  return true;
+}
+
+/// The store's tap on an item: locked → why; owned → equip (or take off); a free unlock → claim; else buy.
+Future<void> acquireOrEquip(BuildContext context, WidgetRef ref, StoreItem i, {required bool equipped}) async {
+  final owned = isOwned(i, ref.read(ownedItemsProvider).value ?? const {});
+  if (owned) {
+    Haptics.select();
+    final a = ref.read(storeActionsProvider);
+    if (i.kind == StoreItemKind.title || i.kind == StoreItemKind.cover || i.kind == StoreItemKind.border) {
+      await a.equipProfile(i.kind, equipped ? null : i.id);
+    } else if (i.slot != null) {
+      await a.wear(i.slot!, equipped ? null : i.id);
+    } else {
+      await equipItem(ref, i);
+    }
+    return;
+  }
+  final lock = lockReason(ref, i);
+  if (lock != null) {
+    _snack(context, '${i.tierRarity == Rarity.mythic ? 'Mythic' : 'Locked'}: reach $lock first.');
+    return;
+  }
+  if (i.freeUnlock) {
+    await runFreeUnlock(context, ref, i);
+  } else {
+    await runPurchase(context, ref, PurchaseSubject.item(i));
   }
 }

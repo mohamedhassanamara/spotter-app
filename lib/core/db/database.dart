@@ -36,6 +36,8 @@ part 'database.g.dart';
     StreakShields,
     RealRewards,
     RewardRedemptions,
+    RewardClaims,
+    InventoryItems,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -61,7 +63,7 @@ class AppDatabase extends _$AppDatabase {
   }
 
   @override
-  int get schemaVersion => 15;
+  int get schemaVersion => 16;
 
   /// Every table as JSON `{table: [row, …]}`, read with plain SQL so it works on any schema version (blobs as base64).
   Future<String> exportAllTables() async {
@@ -175,6 +177,11 @@ class AppDatabase extends _$AppDatabase {
             await m.createTable(realRewards);
             await m.createTable(rewardRedemptions);
             await _storeIndexes();
+          }
+          if (from < 16) {
+            // Rewards claimed by hand and the inventory (both new, nothing converted).
+            await m.createTable(rewardClaims);
+            await m.createTable(inventoryItems);
           }
         },
         beforeOpen: (details) async {

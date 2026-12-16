@@ -11,7 +11,9 @@ import '../../../core/widgets/game_ui.dart' show GameCard, SectionLabel;
 import '../../../router.dart';
 import '../../companion/rig/mascot_pose.dart';
 import '../../companion/rig/mascot_view.dart';
+import '../data/reward_providers.dart';
 import '../data/store_providers.dart';
+import 'reward_widgets.dart';
 import '../../companion/application/companion_controller.dart' show currentCompanionSettingsProvider;
 import '../domain/daily_tasks.dart';
 import '../domain/store_catalog.dart';
@@ -98,7 +100,7 @@ class CreditsChip extends ConsumerWidget {
 
 /// The state line of an item card: its price, "Owned", or "Equipped".
 class ItemStateTag extends StatelessWidget {
-  const ItemStateTag({super.key, required this.price, this.owned = false, this.equipped = false, this.locked, this.listPrice});
+  const ItemStateTag({super.key, required this.price, this.owned = false, this.equipped = false, this.locked, this.listPrice, this.requirements});
   final int price;
 
   /// On deal: the full price, struck through before [price].
@@ -108,11 +110,15 @@ class ItemStateTag extends StatelessWidget {
   /// Why it can't be bought yet ("Diamond+", "December").
   final String? locked;
 
+  /// A level and rank lock, one line each (label, met): shown in full instead of a cut-off pill.
+  final List<(String, bool)>? requirements;
+
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
     if (equipped) return Pill('Equipped', icon: Icons.check_rounded, color: t.mint);
     if (owned) return Pill('Owned', color: t.textSecondary);
+    if (requirements != null && requirements!.isNotEmpty) return RequirementLines(requirements!);
     if (locked != null) return Pill(locked!, icon: Icons.lock_outline_rounded, color: t.textSecondary);
     if (price == 0) return Pill('Free', color: t.mint);
     if (listPrice != null) return DealPrice(price: price, listPrice: listPrice!);
@@ -166,6 +172,15 @@ class ThemeSwatch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // A mythic theme shows its living effect in miniature over the swatch.
+    if (cycle && pack.effect != MythicEffect.none) {
+      return Stack(children: [
+        _CyclingSwatch(pack: pack, height: height),
+        Positioned.fill(
+          child: IgnorePointer(child: ClipRRect(borderRadius: BorderRadius.circular(14), child: MythicEffectLayer(effect: pack.effect, colors: pack.colors, contained: true))),
+        ),
+      ]);
+    }
     if (cycle && pack.gradient != null) return _CyclingSwatch(pack: pack, height: height);
     final c = pack.colors;
     final card = pack.card;
@@ -430,24 +445,24 @@ class StoreEntryCard extends ConsumerWidget {
 }
 
 
-/// Home: today's three tasks, the credits each pays, ticked once paid; a bonus for all three. Done inside a workout.
+/// Home: today's three tasks, done inside a workout. Each pays a little XP and a few credits, claimed here.
 class DailyTasksCard extends ConsumerWidget {
   const DailyTasksCard({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.tokens;
-    final state = ref.watch(dailyTasksProvider);
-    final done = state.tasks.where((x) => x.done).length;
+    final tasks = ref.watch(dailyTasksProvider);
+    final done = tasks.where((x) => x.done).length;
     return Column(
       key: const ValueKey('daily-tasks'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SectionLabel("Today's tasks", trailing: Text('$done/${state.tasks.length} done', style: AppType.bodyS.copyWith(color: t.textSecondary, fontWeight: FontWeight.w700))),
+        SectionLabel("Today's tasks", trailing: Text('$done/${tasks.length} done', style: AppType.bodyS.copyWith(color: t.textSecondary, fontWeight: FontWeight.w700))),
         GameCard(
-          padding: const EdgeInsets.fromLTRB(16, 6, 16, 10),
+          padding: const EdgeInsets.fromLTRB(16, 6, 12, 6),
           child: Column(children: [
-            for (final task in state.tasks)
+            for (final task in tasks)
               Padding(
                 key: ValueKey('daily-task-${task.kind.name}'),
                 padding: const EdgeInsets.symmetric(vertical: 8),
@@ -460,29 +475,29 @@ class DailyTasksCard extends ConsumerWidget {
                   ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: Text(
-                      task.kind.title,
-                      style: AppType.bodyS.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: task.done ? t.textSecondary : t.text,
-                        decoration: task.done ? TextDecoration.lineThrough : null,
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(
+                        task.kind.title,
+                        style: AppType.bodyS.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: task.claimed ? t.textSecondary : t.text,
+                          decoration: task.claimed ? TextDecoration.lineThrough : null,
+                        ),
                       ),
-                    ),
+                      const SizedBox(height: 3),
+                      RewardChips(task.reward, dim: task.claimed, size: 12),
+                    ]),
                   ),
                   const SizedBox(width: 8),
-                  Opacity(opacity: task.done ? 0.5 : 1, child: CreditAmount(task.kind.credits, coin: 14)),
+                  ClaimButton(
+                    key: ValueKey('daily-claim-${task.kind.name}'),
+                    claimable: task.claimable,
+                    claimed: task.claimed,
+                    lockedLabel: 'TO DO',
+                    onClaim: () => runClaim(context, () => ref.read(rewardActionsProvider).claimDaily(task), title: 'Task reward'),
+                  ),
                 ]),
               ),
-            const Divider(height: 14),
-            Row(children: [
-              Icon(state.allDone ? Icons.celebration_rounded : Icons.stars_rounded, size: 16, color: state.allDone ? t.mint : t.textSecondary),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(state.allDone ? 'All done: bonus collected' : 'All three in one day: bonus',
-                    style: AppType.caption.copyWith(color: t.textSecondary)),
-              ),
-              CreditAmount(DailyTaskRules.allDoneBonus, coin: 14),
-            ]),
           ]),
         ),
         const SizedBox(height: 4),
@@ -499,4 +514,31 @@ class DailyTasksCard extends ConsumerWidget {
         DailyTaskKind.toFailure => Icons.bolt_rounded,
         DailyTaskKind.pr => Icons.emoji_events_outlined,
       };
+}
+
+/// "🔒 Level 30 / ✓ Platinum": each requirement of a locked item on its own line, ticked when met.
+class RequirementLines extends StatelessWidget {
+  const RequirementLines(this.parts, {super.key});
+  final List<(String, bool)> parts;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+      for (final (label, met) in parts)
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 1),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Icon(met ? Icons.check_circle_rounded : Icons.lock_outline_rounded, size: 14, color: met ? t.mint : t.textSecondary),
+            const SizedBox(width: 5),
+            Flexible(
+              child: Text(label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppType.bodyS.copyWith(fontWeight: FontWeight.w800, color: met ? t.mint : t.textSecondary)),
+            ),
+          ]),
+        ),
+    ]);
+  }
 }

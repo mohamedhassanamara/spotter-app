@@ -6,10 +6,13 @@ import 'package:spotter/core/db/database.dart';
 import 'package:spotter/core/domain/muscles.dart';
 import 'package:spotter/core/domain/training.dart';
 import 'package:spotter/features/gamification/domain/quests.dart';
+import 'package:spotter/features/store/data/claims_repository.dart';
+import 'package:spotter/features/store/data/daily_task_log.dart';
 import 'package:spotter/features/store/data/store_repository.dart';
 import 'package:spotter/features/store/domain/credit_rules.dart';
 import 'package:spotter/features/store/domain/daily_tasks.dart';
 import 'package:spotter/features/store/domain/deal_of_day.dart';
+import 'package:spotter/features/store/domain/rewards.dart';
 import 'package:spotter/features/store/domain/store_catalog.dart';
 
 SessionActivity _session({bool warmup = false, bool rpe = false, int reps = 8, int repMax = 10, int prs = 0, int minutes = 60, Set<BodyRegion> regions = const {BodyRegion.chest}}) =>
@@ -55,40 +58,48 @@ void main() {
       expect(DailyTaskKind.regions.doneBy([_session(), _session(regions: {BodyRegion.back})]), isTrue, reason: 'across the day');
     });
 
-    WorkoutFacts facts(List<DailyTaskKind> done, {bool logged = false, int sets = 12}) => WorkoutFacts(
-          sessionId: 1, name: 'Push', workingSets: sets, loggedAfterwards: logged, dayKey: '2026-12-16', dailyTasksDone: done);
+    WorkoutFacts facts(List<DailyTaskKind> done) => WorkoutFacts(
+          sessionId: 1, name: 'Push', workingSets: 12, loggedAfterwards: false, dayKey: '2026-12-16', dailyTasksDone: done);
 
-    test('pay credits (never XP), once a day each, and a bonus for all three', () {
-      final some = const CreditCalculator().forWorkout(facts([DailyTaskKind.warmup]));
-      final daily = some.where((e) => e.reason == CreditReason.dailyTask).toList();
-      expect(daily.single.amount, DailyTaskKind.warmup.credits);
-      expect(daily.single.sourceEventId, 'daily:2026-12-16:warmup');
-      expect(some.any((e) => e.reason == CreditReason.dailyAll), isFalse);
-
-      final all = const CreditCalculator().forWorkout(facts([DailyTaskKind.warmup, DailyTaskKind.logEffort, DailyTaskKind.pr]));
-      expect(all.where((e) => e.reason == CreditReason.dailyTask), hasLength(3));
-      expect(all.singleWhere((e) => e.reason == CreditReason.dailyAll).amount, DailyTaskRules.allDoneBonus);
-      expect(CreditReason.dailyTask.capped, isTrue, reason: 'inside the daily cap like the other everyday rules');
+    test('done is not paid: a finished workout pays no daily task and no all-three bonus', () {
+      final earns = const CreditCalculator().forWorkout(facts([DailyTaskKind.warmup, DailyTaskKind.logEffort, DailyTaskKind.pr]));
+      expect(earns.where((e) => e.reason == CreditReason.dailyTask || e.reason == CreditReason.dailyAll), isEmpty);
     });
 
-    test('a past-logged or too-short workout pays no daily tasks', () {
-      expect(const CreditCalculator().forWorkout(facts([DailyTaskKind.warmup], logged: true)).where((e) => e.reason == CreditReason.dailyTask), isEmpty);
-      expect(const CreditCalculator().forWorkout(facts([DailyTaskKind.warmup], sets: 3)), isEmpty);
+    test('a small XP and credit reward, bigger for harder tasks', () {
+      final easy = dailyTaskReward(DailyTaskKind.values.firstWhere((k) => k.tier == DailyTaskTier.easy));
+      final stretch = dailyTaskReward(DailyTaskKind.values.firstWhere((k) => k.tier == DailyTaskTier.stretch));
+      expect(easy.xp, greaterThan(0));
+      expect(easy.credits, greaterThan(0));
+      expect(stretch.xp, greaterThan(easy.xp));
+      expect(stretch.credits, greaterThan(easy.credits));
+      expect(stretch.credits, lessThanOrEqualTo(5), reason: 'small: a daily task is a nudge, not income');
     });
 
-    test('a second workout the same day doesn\'t pay a task again', () async {
+    test('the log keeps what each day did, for two weeks', () async {
       final db = AppDatabase(NativeDatabase.memory());
       addTearDown(db.close);
-      final repo = StoreRepository(db);
+      final log = DailyTaskLog(db);
+      final day = DateTime(2026, 12, 16, 18);
+      await log.markDone(day, [DailyTaskKind.warmup]);
+      await log.markDone(day.add(const Duration(hours: 2)), [DailyTaskKind.pr]);
+      expect(await log.doneOn(day), {DailyTaskKind.warmup, DailyTaskKind.pr});
+      await log.markDone(day.add(const Duration(days: 20)), [DailyTaskKind.quick]);
+      expect(await log.doneOn(day), isEmpty, reason: 'older than two weeks is dropped');
+    });
+
+    test('claimed once a day: the claim key is the ledger source', () async {
+      final db = AppDatabase(NativeDatabase.memory());
+      addTearDown(db.close);
+      final claims = ClaimsRepository(db);
       final at = DateTime(2026, 12, 16, 18);
-      final first = await repo.credits.award(const CreditCalculator().forWorkout(facts([DailyTaskKind.warmup])), at: at, sessionId: 1);
-      expect(first.where((p) => p.reason == CreditReason.dailyTask), hasLength(1));
-      final second = await repo.credits.award(
-        const CreditCalculator().forWorkout(WorkoutFacts(sessionId: 2, name: 'Pull', workingSets: 12, loggedAfterwards: false, dayKey: '2026-12-16', dailyTasksDone: [DailyTaskKind.warmup])),
-        at: at.add(const Duration(hours: 2)),
-        sessionId: 2,
-      );
-      expect(second.where((p) => p.reason == CreditReason.dailyTask), isEmpty);
+      final k = DailyTaskKind.warmup;
+      final key = dailyClaimKey('2026-12-16', k);
+      expect(key, 'daily:2026-12-16:warmup');
+      await claims.claim(key, dailyTaskReward(k), reason: CreditReason.dailyTask, note: k.name, at: at);
+      expect(await StoreRepository(db).credits.balance(), dailyTaskReward(k).credits);
+      await expectLater(claims.claim(key, dailyTaskReward(k), reason: CreditReason.dailyTask, note: k.name, at: at), throwsA(isA<ClaimRefusal>()));
+      expect(await StoreRepository(db).credits.balance(), dailyTaskReward(k).credits);
     });
   });
 

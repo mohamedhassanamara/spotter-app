@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:spotter/core/db/database.dart';
 import 'package:spotter/features/store/data/store_repository.dart';
 import 'package:spotter/features/store/domain/credit_rules.dart';
+import 'package:spotter/features/store/domain/rewards.dart';
 import 'package:spotter/features/store/domain/store_catalog.dart';
 
 /// The earn rules added with the legendary items: level-ups, the monthly goal, the weekly-target streak, the cardio week, the special
@@ -41,12 +42,9 @@ void main() {
     expect(creditNoteText('workout', 'Push_Day'), 'Push_Day', reason: 'only record notes are exercise ids');
   });
 
-  test('level up: one reward per level, a bigger one on a border level, once per level', () {
-    final e = of(calc.forWorkout(facts(levelBefore: 8, levelAfter: 11)), CreditReason.levelUp);
-    expect(e.map((x) => x.sourceEventId), ['level:9', 'level:10', 'level:11']);
-    expect(e.map((x) => x.amount), [CreditRules.levelUp, CreditRules.levelBorder, CreditRules.levelUp]);
-    expect(of(calc.forWorkout(facts(levelBefore: 11, levelAfter: 11)), CreditReason.levelUp), isEmpty);
-    expect(levelUpEarns(0, 5), isEmpty, reason: 'unknown starting level pays nothing');
+  test('a level-up pays nothing at the finish: its checkpoint reward is claimed by hand', () {
+    expect(of(calc.forWorkout(facts(levelBefore: 8, levelAfter: 11)), CreditReason.levelUp), isEmpty);
+    expect(CreditReason.levelReward.capped, isFalse);
   });
 
   test('target streak: from the 2nd week in a row, on the workout that hits the target', () {
@@ -78,20 +76,49 @@ void main() {
     expect(cardio(40, 200), isEmpty, reason: 'already past 150 before this one');
   });
 
-  test('perks: Stargazer +10%, Lucky 1 in 4 and the same answer for the same workout, Rebirth +50% on streaks and comebacks', () {
-    expect(perkBonusXp(MascotPerk.stargazer, 200, seed: 1), 20);
-    expect(perkBonusXp(null, 200, seed: 1), 0);
-    final lucky = [for (var i = 0; i < 2000; i++) perkBonusXp(MascotPerk.lucky, 100, seed: i)];
-    final hits = lucky.where((x) => x > 0).length / lucky.length;
-    expect(hits, closeTo(MascotPerks.luckyChance, 0.04));
-    expect(lucky.where((x) => x > 0).every((x) => x >= 25 && x <= 100), isTrue);
-    expect(perkBonusXp(MascotPerk.lucky, 100, seed: 42), perkBonusXp(MascotPerk.lucky, 100, seed: 42));
+  test('perks: each pulls a different lever', () {
+    expect(perkBonusXp(MascotPerk.stargazer, 200), 20);
+    expect(perkBonusXp(null, 200), 0);
+    expect(perkBonusXp(MascotPerk.lucky, 200), 0, reason: 'Lucky pays credits, not XP');
+    expect(perkBonusXp(MascotPerk.valor, 200, prCount: 2), 2 * MascotPerks.valorXpPerRecord);
+    expect(perkBonusXp(MascotPerk.dragonfire, 200), 40);
+    expect(perkBonusXp(MascotPerk.blessing, 200), 30);
+
     final earns = [
-      const CreditEarn(reason: CreditReason.streak, amount: 20, sourceEventId: 's'),
       const CreditEarn(reason: CreditReason.workout, amount: 20, sourceEventId: 'w'),
+      const CreditEarn(reason: CreditReason.pr, amount: 10, sourceEventId: 'p'),
+      const CreditEarn(reason: CreditReason.rankTier, amount: 30, sourceEventId: 'r'),
     ];
-    expect(applyRebirth(MascotPerk.rebirth, earns).map((e) => e.amount), [30, 20]);
-    expect(applyRebirth(MascotPerk.lucky, earns).map((e) => e.amount), [20, 20]);
+    // Lucky: 1 in 4 workouts, 10–40 extra, the same answer for the same workout.
+    final lucky = [for (var i = 0; i < 2000; i++) applyPerkCredits(MascotPerk.lucky, earns, sessionId: i)];
+    final hits = lucky.where((l) => l.length > earns.length).toList();
+    expect(hits.length / lucky.length, closeTo(MascotPerks.luckyChance, 0.04));
+    expect(hits.every((l) => l.last.reason == CreditReason.perk && l.last.amount >= 10 && l.last.amount <= 40), isTrue);
+    expect(applyPerkCredits(MascotPerk.lucky, earns, sessionId: 42).length, applyPerkCredits(MascotPerk.lucky, earns, sessionId: 42).length);
+    expect(applyPerkCredits(MascotPerk.lucky, const [], sessionId: 1), isEmpty, reason: 'a workout that pays nothing finds nothing');
+    // Valor: records and ranks +50%. Dragonfire: the finish ×2.
+    expect(applyPerkCredits(MascotPerk.valor, earns, sessionId: 1).map((e) => e.amount), [20, 15, 45]);
+    expect(applyPerkCredits(MascotPerk.dragonfire, earns, sessionId: 1).map((e) => e.amount), [40, 10, 30]);
+    expect(applyPerkCredits(MascotPerk.stargazer, earns, sessionId: 1).map((e) => e.amount), [20, 10, 30]);
+    // Blessing: +50% on daily tasks and challenges.
+    expect(blessedReward(const RewardBundle(xp: 40, credits: 3)).xp, 60);
+  });
+
+  test('Phoenix: one free shield a week, never past the most you can hold', () async {
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    final repo = StoreRepository(db);
+    final mon = DateTime(2026, 12, 14, 9);
+    expect(await repo.collectPhoenixShield(mon), isFalse, reason: 'not worn');
+    final phoenix = StoreCatalog.mascots.firstWhere((m) => m.perk == MascotPerk.rebirth);
+    await repo.credits.debugAdjustTo(10000, mon);
+    await repo.buyUnlock(phoenix, at: mon);
+    await repo.setCosmetic(CosmeticSlot.skin, phoenix.id);
+    expect(await repo.collectPhoenixShield(mon), isTrue);
+    expect(await repo.collectPhoenixShield(mon.add(const Duration(days: 3))), isFalse, reason: 'once a week');
+    expect(await repo.collectPhoenixShield(mon.add(const Duration(days: 7))), isTrue);
+    expect(await repo.heldShields(), 2);
+    expect(await repo.collectPhoenixShield(mon.add(const Duration(days: 14))), isFalse, reason: 'already holding 2');
   });
 
   group('Tycoon Spotter', () {

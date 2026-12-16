@@ -1,0 +1,59 @@
+{
+  "id": "apex",
+  "name": "Apex",
+  "tagline": "Jungle dark and predator amber, glowing in the night. Earned, not bought: level 50 with an overall Diamond rank.",
+  "tier": "premium",
+  "colors": {
+    "warning": "#FFC145",
+    "danger": "#FF6B78",
+    "streak": "#FF9447",
+    "textPrimary": "#FFFFFF",
+    "textSecondary": "#A9AEBB",
+    "textTertiary": "#9BA0AD",
+    "green": "#4BE38F",
+    "yellow": "#FFC145",
+    "red": "#FF6B78",
+    "volumeUnder": "#7A6BDC",
+    "volumeLow": "#B7A8FF",
+    "unranked": "#3A4255",
+    "background": "#06100B",
+    "surface": "#151E1A",
+    "surfaceHigh": "#1F2823",
+    "surfaceTop": "#333B37",
+    "outline": "#29260E",
+    "outlineBright": "#473A10",
+    "cardLight": "#12FFB020",
+    "cardEdge": "#47FFB020",
+    "pressHighlight": "#1AFFB020",
+    "primary": "#FFB020",
+    "onPrimary": "#1A1000",
+    "xp": "#4BE38F",
+    "hold": "#7FE7FF",
+    "shadow": "#73FFB020",
+    "bodyBase": "#1A231F",
+    "bodyStructure": "#1F200D"
+  },
+  "style": {
+    "card": {
+      "surface": "glass",
+      "radius": 20,
+      "border": "accent",
+      "shadow": "glow"
+    },
+    "nav": {
+      "look": "neon",
+      "radius": 28
+    },
+    "hero": "neon",
+    "bar": "glow",
+    "celebration": {
+      "effect": "embers",
+      "colors": [
+        "#FFB020",
+        "#FFD86B",
+        "#4BE38F",
+        "#FFF3D0"
+      ]
+    }
+  }
+}

@@ -260,6 +260,20 @@ class ExportService {
         for (final r in await _db.select(_db.rewardRedemptions).get())
           {'id': r.id, 'reward_id': r.rewardId, 'name': r.name, 'emoji': r.emoji, 'price': r.price, 'at': isoLocal(r.at), 'ledger_id': r.ledgerId},
       ],
+      'reward_claims': [
+        for (final c in await _db.select(_db.rewardClaims).get()) {'key': c.key, 'claimed_at': isoLocal(c.claimedAt), 'detail': c.detail},
+      ],
+      'inventory': [
+        for (final i in await _db.select(_db.inventoryItems).get())
+          {'id': i.id, 'item_id': i.itemId, 'source': i.source, 'acquired_at': isoLocal(i.acquiredAt), 'used_at': isoLocalOrNull(i.usedAt)},
+      ],
+      'profile': {
+        'title': settings['profile_title'],
+        'cover': settings['profile_cover'],
+        'border': settings['profile_border'],
+        'name': settings['profile_name'],
+      },
+      'daily_tasks_done': settings['daily_tasks_done'] == null ? null : jsonDecode(settings['daily_tasks_done']!),
     };
   }
 

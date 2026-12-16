@@ -9,9 +9,15 @@ import '../../../core/theme/theme_registry.dart';
 import '../../../core/ui/ui.dart';
 import '../../../router.dart';
 import '../../companion/rig/mascot_pose.dart';
+import '../data/reward_providers.dart';
 import '../data/store_providers.dart';
 import '../domain/boosts_shields.dart';
+import '../../../core/theme/rarity_palette.dart';
+import '../domain/rewards.dart';
 import '../domain/store_catalog.dart';
+import 'cosmetic_art.dart';
+import 'profile_cosmetics.dart';
+import 'reward_widgets.dart';
 import 'how_to_earn_sheet.dart';
 import 'purchase_flow.dart';
 import 'rewards_screens.dart';
@@ -29,7 +35,8 @@ class StoreScreen extends ConsumerWidget {
     final themes = [for (final i in StoreCatalog.themes(ThemeRegistry.all)) withDeal(ref, i)];
     final equippedTheme = ActiveTheme.equipped.id;
     final featured = [
-      ...themes.where((i) => ThemeRegistry.byId(i.themeId).legendary && !owned.contains(i.id)),
+      ...themes.where((i) => ThemeRegistry.byId(i.themeId).mythic && !owned.contains(i.id)),
+      ...themes.where((i) => ThemeRegistry.byId(i.themeId).tier == ThemeTier.legendary && !owned.contains(i.id)),
       ...themes.where((i) => ThemeRegistry.byId(i.themeId).premium && !owned.contains(i.id)),
       ...StoreCatalog.cosmetics.where((c) => c.season != null && c.inSeason(now) && !owned.contains(c.id)).map((c) => withDeal(ref, c)),
     ];
@@ -70,14 +77,25 @@ class StoreScreen extends ConsumerWidget {
                 key: ValueKey('store-item-${i.id}'),
                 item: i,
                 visual: ThemeSwatch(pack: ThemeRegistry.byId(i.themeId), height: 104),
-                owned: i.price == 0 || owned.contains(i.id),
+                owned: isOwned(i, owned),
                 equipped: equippedTheme == i.themeId,
-                badge: switch (ThemeRegistry.byId(i.themeId).tier) { ThemeTier.premium => 'PREMIUM', ThemeTier.legendary => 'LEGENDARY', _ => null },
+                requirements: isOwned(i, owned) ? null : lockParts(ref, i),
+                badge: i.freeUnlock
+                    ? 'FREE UNLOCK'
+                    : switch (ThemeRegistry.byId(i.themeId).tier) {
+                        ThemeTier.premium => 'PREMIUM',
+                        ThemeTier.legendary => 'LEGENDARY',
+                        ThemeTier.mythic => 'MYTHIC',
+                        _ => null,
+                      },
                 onTap: () => context.push(Routes.storePreview(i.themeId!)),
               ),
           ]),
           if (StoreFlags.spotterCosmetics) const _SpotterSection(),
           const _MascotsSection(),
+          const _ProfileSection(kind: StoreItemKind.title, title: 'Titles', blurb: 'Shown under your name on Profile and My Card. Owned: tap to wear, tap again to take off.'),
+          const _ProfileSection(kind: StoreItemKind.cover, title: 'Profile covers', blurb: 'The picture across the top of your Profile and My Card.'),
+          const _ProfileSection(kind: StoreItemKind.border, title: 'Special borders', blurb: 'A frame around your picture on Profile and My Card.'),
           const SectionTitle('Boosts'),
           const SizedBox(height: 10),
           const _BoostsSection(),
@@ -151,12 +169,12 @@ class _Grid extends StatelessWidget {
 }
 
 class _ItemCard extends StatelessWidget {
-  const _ItemCard({super.key, required this.item, required this.visual, required this.onTap, this.owned = false, this.equipped = false, this.locked, this.badge});
+  const _ItemCard({super.key, required this.item, required this.visual, required this.onTap, this.owned = false, this.equipped = false, this.requirements, this.badge});
   final StoreItem item;
   final Widget visual;
   final VoidCallback onTap;
   final bool owned, equipped;
-  final String? locked;
+  final List<(String, bool)>? requirements;
   final String? badge;
 
   @override
@@ -177,7 +195,11 @@ class _ItemCard extends StatelessWidget {
               right: 6,
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                decoration: BoxDecoration(color: AppColors.credit, borderRadius: BorderRadius.circular(6)),
+                decoration: BoxDecoration(
+                  color: badge == 'MYTHIC' ? null : (badge == 'FREE UNLOCK' ? AppColors.primary : AppColors.credit),
+                  gradient: badge == 'MYTHIC' ? const LinearGradient(colors: RarityPalette.mythicSheen) : null,
+                  borderRadius: BorderRadius.circular(6),
+                ),
                 child: Text(badge!, style: AppType.label.copyWith(fontSize: 9, color: AppColors.onPrimary)),
               ),
             ),
@@ -185,7 +207,7 @@ class _ItemCard extends StatelessWidget {
         const SizedBox(height: 10),
         Text(item.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppType.title.copyWith(fontSize: 15)),
         const SizedBox(height: 6),
-        Align(alignment: Alignment.centerLeft, child: ItemStateTag(price: item.price, listPrice: item.listPrice, owned: owned, equipped: equipped, locked: locked)),
+        Align(alignment: Alignment.centerLeft, child: ItemStateTag(price: item.price, listPrice: item.listPrice, owned: owned, equipped: equipped, requirements: requirements)),
       ]),
     );
   }
@@ -257,7 +279,7 @@ class _SpotterSection extends ConsumerWidget {
             visual: CosmeticPreview(item: c, size: 104, base: base),
             owned: owned.contains(c.id),
             equipped: worn[c.slot] == c.id,
-            locked: c.minOverallTier != null && overallTier < c.minOverallTier! && !owned.contains(c.id) ? 'Diamond+' : null,
+            requirements: c.minOverallTier != null && overallTier < c.minOverallTier! && !owned.contains(c.id) ? [('${tierLabelOf(c.minOverallTier!)} rank', false)] : null,
             onTap: () async {
               if (owned.contains(c.id)) {
                 Haptics.select();
@@ -282,7 +304,7 @@ class _MascotsSection extends ConsumerWidget {
     final owned = ref.watch(ownedItemsProvider).value ?? const <String>{};
     final skin = (ref.watch(equippedCosmeticsProvider).value ?? const {})[CosmeticSlot.skin];
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      const SectionTitle('Legendary Spotters'),
+      const SectionTitle('Special Spotters'),
       Padding(
         padding: const EdgeInsets.fromLTRB(4, 4, 4, 10),
         child: Text('A new look for your Spotter, with a power while it\'s on. Owned: tap to switch, tap again for the original.', style: AppType.caption.copyWith(color: t.textSecondary)),
@@ -292,15 +314,9 @@ class _MascotsSection extends ConsumerWidget {
           padding: const EdgeInsets.only(bottom: 12),
           child: SCard(
             key: ValueKey('store-item-${m.id}'),
-            onTap: () async {
-              if (owned.contains(m.id)) {
-                Haptics.select();
-                await ref.read(storeActionsProvider).wear(CosmeticSlot.skin, skin == m.id ? null : m.id);
-              } else {
-                await runPurchase(context, ref, PurchaseSubject.item(m));
-              }
-            },
-            accent: skin == m.id ? t.mint : null,
+            onTap: () => acquireOrEquip(context, ref, m, equipped: skin == m.id),
+            accent: skin == m.id ? t.mint : (m.mythic ? rarityColor(Rarity.mythic) : null),
+            glow: m.mythic && !owned.contains(m.id),
             semanticLabel: m.name,
             padding: const EdgeInsets.all(12),
             child: Row(children: [
@@ -311,7 +327,8 @@ class _MascotsSection extends ConsumerWidget {
                   // The tag moves under the name when both don't fit ("Equipped" is wider than a price).
                   Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
                     Text(m.name, style: AppType.title.copyWith(fontSize: 16)),
-                    ItemStateTag(price: m.price, listPrice: m.listPrice, owned: owned.contains(m.id), equipped: skin == m.id),
+                    if (m.mythic || m.freeUnlock) RarityTag(m.tierRarity),
+                    ItemStateTag(price: m.price, listPrice: m.listPrice, owned: owned.contains(m.id), equipped: skin == m.id, requirements: owned.contains(m.id) ? null : lockParts(ref, m)),
                   ]),
                   const SizedBox(height: 2),
                   Text(m.description, style: AppType.caption.copyWith(color: t.textSecondary)),
@@ -435,6 +452,51 @@ class _DealOfTheDay extends ConsumerWidget {
           ),
         ]),
       ),
+    ]);
+  }
+}
+
+
+/// Titles, covers or special borders: bought, claimed free (level and rank), or mythic (bought, with a level and a rank).
+class _ProfileSection extends ConsumerWidget {
+  const _ProfileSection({required this.kind, required this.title, required this.blurb});
+  final StoreItemKind kind;
+  final String title, blurb;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final owned = ref.watch(ownedItemsProvider).value ?? const <String>{};
+    final look = ref.watch(profileLookProvider).value ?? const ProfileLook();
+    final equippedId = switch (kind) { StoreItemKind.title => look.title, StoreItemKind.cover => look.cover, _ => look.border };
+    final items = switch (kind) { StoreItemKind.title => StoreCatalog.titles, StoreItemKind.cover => StoreCatalog.covers, _ => StoreCatalog.borders };
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      SectionTitle(title),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(4, 4, 4, 10),
+        child: Text(blurb, style: AppType.caption.copyWith(color: context.tokens.textSecondary)),
+      ),
+      _Grid(children: [
+        for (final i in items)
+          _ItemCard(
+            key: ValueKey('store-item-${i.id}'),
+            item: i,
+            visual: SizedBox(
+              height: 104,
+              child: Center(
+                child: switch (kind) {
+                  StoreItemKind.title => TitlePlaque(i.id, width: 150),
+                  StoreItemKind.cover => ClipRRect(borderRadius: BorderRadius.circular(12), child: SizedBox(width: 160, height: 96, child: CoverArt(id: i.id))),
+                  _ => ProfileAvatar(size: 100, borderId: i.id, photoPath: look.photo, name: look.name),
+                },
+              ),
+            ),
+            owned: owned.contains(i.id),
+            equipped: equippedId == i.id,
+            requirements: owned.contains(i.id) ? null : lockParts(ref, i),
+            badge: i.mythic ? 'MYTHIC' : (i.freeUnlock ? 'FREE UNLOCK' : null),
+            onTap: () => acquireOrEquip(context, ref, i, equipped: equippedId == i.id),
+          ),
+      ]),
     ]);
   }
 }

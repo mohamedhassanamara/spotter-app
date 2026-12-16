@@ -131,6 +131,22 @@ class StoreRepository {
     return paid.fold<int>(0, (a, p) => a + p.amount);
   }
 
+  // ---- the Phoenix Spotter: a free shield every week ----
+
+  /// With the Phoenix Spotter worn: one free streak shield per week (Monday to Sunday), while fewer than [StoreCatalog.maxShields] are
+  /// held. Returns whether one was given.
+  Future<bool> collectPhoenixShield(DateTime now) async {
+    if (StoreCatalog.perkOf(await equippedSkin()) != MascotPerk.rebirth) return false;
+    final week = dayKey(weekStart(dateOnly(now)));
+    if (await _db.getSetting(StoreKeys.phoenixWeek) == week) return false;
+    if (await heldShields() >= StoreCatalog.maxShields) return false;
+    await _db.transaction(() async {
+      await _db.into(_db.streakShields).insert(StreakShieldsCompanion.insert(boughtAt: now));
+      await _db.putSetting(StoreKeys.phoenixWeek, week);
+    });
+    return true;
+  }
+
   // ---- XP boosts ----
 
   BoostState _boost(XpBoost r) =>

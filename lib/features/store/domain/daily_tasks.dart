@@ -5,7 +5,7 @@ import '../../gamification/domain/quests.dart';
 /// How hard a daily task is: one of each is picked every day (the last one is a stretch).
 enum DailyTaskTier { easy, medium, stretch }
 
-/// Daily tasks: three a day, each one done inside a workout, paying credits (never XP). Like the earn rules they never pay for
+/// Daily tasks: three a day, each one done inside a workout, paying a little XP and a few credits when claimed on Home (rewards.dart). Like the earn rules they never pay for
 /// sets, minutes, kilos or volume, nor for following the coach's suggestions: they reward good habits in a session.
 /// Measured with the weekly challenges' engine over the day's workouts.
 enum DailyTaskKind {
@@ -31,12 +31,6 @@ enum DailyTaskKind {
   String sourceFor(String dayKey) => 'daily:$dayKey:$name';
 
   static DailyTaskKind? tryParse(String s) => values.where((k) => k.name == s).firstOrNull;
-}
-
-/// All three done in a day: a bonus on top.
-abstract final class DailyTaskRules {
-  static const allDoneBonus = 5;
-  static String allDoneSource(String dayKey) => 'daily:$dayKey:all';
 }
 
 /// The day's three tasks: an easy one, a medium one, and a stretch (a record half the days, else a second medium one).

@@ -57,6 +57,8 @@ void main() {
     final cap = StoreCatalog.cosmetics.firstWhere((c) => c.id == 'cos:cap');
     final card = find.byKey(ValueKey('store-item-${cap.id}'));
     await tester.scrollUntilVisible(card, 300, scrollable: find.byType(Scrollable).first);
+    await tester.ensureVisible(card);
+    await tester.pump();
     await tester.tap(card);
     await settle(tester);
     expect(find.byKey(const ValueKey('purchase-confirm')), findsOneWidget);
@@ -85,6 +87,8 @@ void main() {
     await settle(tester);
     final card = find.byKey(const ValueKey('store-item-cos:cap'));
     await tester.scrollUntilVisible(card, 300, scrollable: find.byType(Scrollable).first);
+    await tester.ensureVisible(card);
+    await tester.pump();
     await tester.tap(card);
     await settle(tester);
     expect(find.byKey(const ValueKey('purchase-confirm')), findsNothing);

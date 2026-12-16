@@ -123,6 +123,55 @@ abstract final class MascotPalette {
   static const suitDeep = Color(0xFF8A93A3);
   static const glass = Color(0x1A9FE8FF);
   static const glassShine = Color(0xB3FFFFFF);
+  // Titan: a Spartan's bronze, a crimson crest and cape, leather straps.
+  static const bronzeLight = Color(0xFFF6D29A);
+  static const bronze = Color(0xFFD7944A);
+  static const bronzeShade = Color(0xFFA2612A);
+  static const bronzeDeep = Color(0xFF5C3414);
+  static const crimsonLight = Color(0xFFF0554F);
+  static const crimson = Color(0xFFC8262E);
+  static const crimsonShade = Color(0xFF8A1520);
+  static const crimsonDeep = Color(0xFF560C14);
+  static const leather = Color(0xFF8A5530);
+  static const leatherShade = Color(0xFF5A3418);
+  static const titanLed = Color(0xFFFFC870);
+  static const titanLedGlow = Color(0x66FF9A3D);
+  static const heatGlow = Color(0x55E8873A);
+  static const dust = Color(0xFFD9B48A);
+  static const bronzeSpark = Color(0xFFFFD9A0);
+  // Dragon: emerald scales, molten gold, ivory horns, jade membranes.
+  static const dragonLight = Color(0xFF34C77E);
+  static const dragon = Color(0xFF13905A);
+  static const dragonShade = Color(0xFF0A6640);
+  static const dragonDeep = Color(0xFF053A24);
+  static const molten = Color(0xFFFFB524);
+  static const moltenLight = Color(0xFFFFE27A);
+  static const moltenDeep = Color(0xFFB86E0A);
+  static const horn = Color(0xFFF6EBCF);
+  static const hornShade = Color(0xFFC2A577);
+  static const membrane = Color(0xFF1E7A52);
+  static const membraneLight = Color(0xFF52C78E);
+  static const dragonLed = Color(0xFFC6FF7A);
+  static const dragonLedGlow = Color(0x6670FF9A);
+  static const dragonGlow = Color(0x5530E08A);
+  static const dragonFlame = Color(0xFF6CFFA8);
+  static const dragonFlameEdge = Color(0x0019B36A);
+  static const dragonEmber = Color(0xFFFFD45C);
+  // Celestial: white and gold robes, sky-blue trim, a halo, light.
+  static const robe = Color(0xFFFFFDF7);
+  static const robeShade = Color(0xFFE2DDCE);
+  static const robeDeep = Color(0xFFA9A28F);
+  static const sky = Color(0xFF7CC8FF);
+  static const skyShade = Color(0xFF3F8FD8);
+  static const skyDeep = Color(0xFF235A93);
+  static const halo = Color(0xFFFFE9A3);
+  static const haloGlow = Color(0x99FFD86B);
+  static const celestialLed = Color(0xFFFFF1BF);
+  static const celestialLedGlow = Color(0x66A8DCFF);
+  static const heavenGlow = Color(0x4498D8FF);
+  static const ray = Color(0x40FFF1C4);
+  static const rayEdge = Color(0x00FFF1C4);
+  static const mote = Color(0xFFFFF8DC);
 
   // Effects.
   static const spark = Color(0xFFFFD25C);

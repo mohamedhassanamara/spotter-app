@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spotter/core/theme/app_theme.dart';
+import 'package:spotter/features/store/domain/store_catalog.dart';
 
 /// Every theme the store sells, straight from assets/themes/.
 List<ThemePack> packs() {
@@ -89,7 +90,8 @@ void main() {
 
       test('a premium pack sets its own look; a simple theme keeps the shared layout styles', () {
         if (p.tier != ThemeTier.simple) {
-          if (p.premium) expect(p.spotterOutfit, isNotNull);
+          // A bought premium pack comes with its Spotter top; the free unlocks (earned by level and rank) don't.
+          if (p.premium && !StoreCatalog.themeUnlocks.containsKey(p.id)) expect(p.spotterOutfit, isNotNull);
           final styles = {p.card.surface, p.nav.look, p.hero, p.bar, p.celebration.effect};
           expect(styles, hasLength(5));
         } else {

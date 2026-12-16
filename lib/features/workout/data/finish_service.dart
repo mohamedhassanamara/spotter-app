@@ -12,7 +12,9 @@ import '../../coach/domain/guardrail.dart';
 import '../../gamification/data/gamification_repository.dart';
 import '../../gamification/domain/achievements.dart';
 import '../../gamification/domain/quests.dart';
+import '../../store/data/daily_task_log.dart';
 import '../../store/domain/daily_tasks.dart';
+import '../../store/domain/rewards.dart';
 import '../../gamification/domain/stats.dart';
 import '../../gamification/data/streak_service.dart';
 import '../../gamification/domain/streaks.dart';
@@ -79,6 +81,7 @@ class SessionSummary {
     this.streakBefore = 0,
     this.streakAfter = 0,
     this.credits = const [],
+    this.xpStreak = 0,
     this.xpBoost = 0,
     this.xpPerk = 0,
     this.perk,
@@ -117,6 +120,9 @@ class SessionSummary {
   final int streakAfter;
 
   bool get streakGrew => streakAfter > streakBefore;
+
+  /// Streak bonus XP (in [xpBonus]): the day's first workout on a streak.
+  final int xpStreak;
 
   /// Credits this workout paid (the after-workout count-up step and its breakdown).
   final List<PaidCredit> credits;
@@ -285,10 +291,10 @@ class FinishService {
     final xpBoost = boostBonusXp(xpBase, boost, now);
     if (xpBoost > 0) await _gami.addXp(at: end, amount: xpBoost, reason: 'boost', sessionId: sessionId);
     if (boost != null && session.workingSets.length >= CreditRules.minWorkingSets) await _store.useBoostWorkout(boost);
-    // A special Spotter's perk (live workouts with enough sets only): Lucky (a chance of bonus XP) or Stargazer (+10%).
+    // A special Spotter's XP perk (live workouts with enough sets only).
     final skin = await _store.equippedSkin();
     final perk = StoreCatalog.perkOf(skin);
-    final xpPerk = logged || duplicate || session.workingSets.length < CreditRules.minWorkingSets ? 0 : perkBonusXp(perk, xpBase, seed: sessionId);
+    final xpPerk = logged || duplicate || session.workingSets.length < CreditRules.minWorkingSets ? 0 : perkBonusXp(perk, xpBase, prCount: prs.length);
     if (xpPerk > 0) await _gami.addXp(at: end, amount: xpPerk, reason: 'perk:${perk!.name}', sessionId: sessionId);
     final xpSession = xpBase + xpBoost + xpPerk;
     var bonus = 0;
@@ -314,9 +320,8 @@ class FinishService {
     for (final q in await _gami.quests(session.startedAt)) {
       if (q.row.completedAt != null) continue;
       if (_quests.progress(q.def, activity) >= q.def.target) {
+        // Done: its XP and credits are claimed by hand (Home, Quests).
         await _gami.completeQuest(q.row.id, now);
-        await _gami.addXp(at: now, amount: XpRules.perQuest, reason: 'quest', sessionId: sessionId, week: week);
-        bonus += XpRules.perQuest;
         questsDone.add(q.def.title);
         questIds[q.row.id] = q.def.title;
       }
@@ -353,9 +358,6 @@ class FinishService {
     final newAchievements = const AchievementEvaluator().newlyUnlocked(defs, stats, unlocked);
     if (newAchievements.isNotEmpty) await _gami.unlock(newAchievements.map((d) => d.key), now);
 
-    await (_db.update(_db.sessions)..where((t) => t.id.equals(sessionId)))
-        .write(SessionsCompanion(xpEarned: Value(xpSession + bonus)));
-
     // The day streak: today is earned by finishing this workout (an empty one earns nothing).
     final offset = StreakOffset.decode(await _db.getSetting(StreakOffset.settingKey));
     // The same days that count on Home and Profile: lifting sessions and imported cardio, each calendar day once.
@@ -367,16 +369,33 @@ class FinishService {
     final streakAfterState = streakOf(after);
     final streakBefore = streakOf(before).days, streakAfter = streakAfterState.days;
 
+    // Streak bonus XP: the first live workout of the day on a streak earns more the longer the streak (once a day).
+    final egoFlagged = flags.isNotEmpty || session.workingSets.any((x) => x.isEgoSet);
+    final counts = !logged && !duplicate && session.workingSets.length >= CreditRules.minWorkingSets;
+    var xpStreak = 0;
+    if (counts) {
+      final reason = streakBonusReason(dayKey(dateOnly(session.startedAt)));
+      final already = await (_db.select(_db.xpEvents)..where((t) => t.reason.equals(reason))).get();
+      if (already.isEmpty) {
+        xpStreak = streakBonusXp(streakAfter) * (perk == MascotPerk.blessing ? 2 : 1);
+        await _gami.addXp(at: end, amount: xpStreak, reason: reason, sessionId: sessionId);
+        bonus += xpStreak;
+      }
+    }
+    await (_db.update(_db.sessions)..where((t) => t.id.equals(sessionId))).write(SessionsCompanion(xpEarned: Value(xpSession + bonus)));
+    // Today's tasks this workout did: ready to claim on Home (a past-logged, duplicate or ego-flagged workout does none).
+    if (counts && !egoFlagged && dailyDone.isNotEmpty) await DailyTaskLog(_db).markDone(today, dailyDone);
+
     // Credits (the store): what this workout paid, each source event once, the everyday rules within the daily cap.
     final credits = await CreditsRepository(_db).award(
-      applyRebirth(perk, const CreditCalculator().forWorkout(await _workoutFacts(
+      applyPerkCredits(perk, const CreditCalculator().forWorkout(await _workoutFacts(
         session: session,
         before: before,
         after: after,
         importedStarts: importedStarts,
         logged: logged,
         duplicate: duplicate,
-        egoFlagged: flags.isNotEmpty || session.workingSets.any((x) => x.isEgoSet),
+        egoFlagged: egoFlagged,
         prs: prs,
         rankChanges: rankChanges,
         streakBefore: streakBefore,
@@ -386,7 +405,7 @@ class FinishService {
         dailyDone: dailyDone,
         levelBefore: levelFor(xpBefore).level,
         levelAfter: levelFor(xpBefore + xpSession + bonus).level,
-      ))),
+      )), sessionId: sessionId),
       at: now,
       sessionId: sessionId,
     );
@@ -431,6 +450,7 @@ class FinishService {
       }(),
       streakBefore: streakBefore,
       streakAfter: streakAfter,
+      xpStreak: xpStreak,
       credits: credits,
       xpBoost: xpBoost,
       xpPerk: xpPerk,

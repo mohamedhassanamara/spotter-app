@@ -16,19 +16,20 @@ Every number lives in `lib/features/store/domain/credit_rules.dart` (`CreditRule
 | Muscle rank up | 3 / 8 | Same scaling | division counts, tier does not |
 | Overall rank up | 10 / 30 | Same scaling | division counts, tier does not |
 | Streak milestone | 20 (7 d), 30 (14), 60 (30), 90 (60), 150 (100), 200 (180), 365 (365) | Once per streak run | does not count |
-| Weekly challenge | 15 | Each completed | counts |
-| Achievement | 25 | Each unlocked | does not count |
+| Weekly challenge | 10 / 15 / 25 + 200 / 350 / 600 XP | By difficulty (easy / medium / hard); claimed by hand on Home | does not count |
+| Achievement | 15–200 | By how hard it is; claimed by hand from the achievement's details on Profile, any time later. Old 25-credit payments top up | does not count |
 | Comeback | 25 | First workout after 7+ days off | counts |
 | Starting grant | 5 per past workout, max 300 | Once, from history, one ledger row | — |
-| Daily task | 3 easy / 5 medium / 8 stretch | Three tasks a day on Home, done inside a workout; each pays once a day | counts |
-| Daily tasks: all three | 5 | All three done the same day | counts |
-| Level up | 15 each, 50 on every 5th level | Every new level, from XP | does not count |
+| Daily task | 2 / 3 / 5 + 25 / 40 / 60 XP | Easy / medium / stretch; done inside a workout, claimed by hand on Home the same day. No all-three bonus | does not count |
+| Level checkpoint | every 5 levels: credits, boosts, shields, titles | Claimed by hand on Profile ([REWARDS.md](REWARDS.md)) | does not count |
+| Season chest | 50 / 100 / 175 / 300 + items | By days trained in the season; claimed after it ends ([REWARDS.md](REWARDS.md)) | does not count |
 | Target streak | 5 × weeks in a row | Weekly target hit 2+ weeks running, on top of the target itself; counts at most 10 weeks (50) | counts |
 | Monthly goal | 75 | 12 workouts (lifting and cardio) in a calendar month | does not count |
 | Cardio week | 30 | 150 minutes of imported cardio Monday–Sunday | counts |
 | Spotter's earnings | 1 an hour away | Only with the Tycoon Spotter worn: up to 8 a day, collected when the app opens (a long absence pays up to 7 days) | does not count |
 
-- Daily cap: 60 credits a day from the everyday rules. Tier rank-ups, streak milestones and achievements are one-off big events and go through.
+- Daily cap: 60 credits a day from the everyday rules. Tier rank-ups, streak milestones and everything claimed by hand go through.
+- XP: a workout also earns streak bonus XP, `min(300, 20 + 3 × streak days)` from a 2-day streak, once a day (`xp_events` reason `streak:<day>`), doubled by the Celestial Spotter.
 - A workout that moves many ranks pays its best 3 lift/muscle rank-ups (plus the overall rank).
 - Never paid: sets, minutes, kilos or volume (no junk-volume incentive), following the coach's suggestions, ego sets (an ego-flagged workout earns the finish reward only).
 - Liftoff imports don't earn credits: the starting grant covers the history.
@@ -69,31 +70,31 @@ Mint Dark is free. Week figures come from the simulation with the new earn rules
 
 ## Simulation
 
-`test/store/economy_simulation_test.dart` replays the real history (127 workouts, April–November 2026) through the same PR, rank, streak and weekly logic the finish screen uses. Full report: [SIMULATION.md](SIMULATION.md).
+`test/store/economy_simulation_test.dart` replays the real history (127 workouts, April–November 2026) through the same PR, rank, streak and weekly logic the finish screen uses, and adds what is claimed by hand (every done daily task, level checkpoint and finished season's chests). Full report: [SIMULATION.md](SIMULATION.md).
 
-- Mean: 272 credits a week over all 33 weeks (233 before daily tasks, 210 before level-ups, target streaks, monthly goals and cardio weeks); 178 a week over the last 12 (steady state, once the first-months burst of new records and first ranks is over).
-- Where they come from: finishing workouts 27%, new tiers 19%, daily tasks 14% (12% tasks, 2% all-three bonus), records 12%, weekly target 6%, challenges 5%, divisions 5%, monthly goal 4%, level-ups 4%, streaks 3%, comebacks 1%, target streaks 1%. Finishing workouts stays the biggest source (the test checks it).
-- Daily tasks were first 5/8/12 credits with a 10 bonus: 20% of all credits, a simple theme in under a week. Lowered to 3/5/8 and 5, and prices raised with the extra income: simple themes 250 → 300, premium packs 1,000 → 1,200, the Gilded Spotter 1,800 → 2,000.
-- Targets met: a simple theme takes 1.1–1.7 weeks, a premium pack 4.4–6.7 weeks, a legendary theme 9.2–14.0 weeks (2–3 months), a legendary Spotter 7.3–19.6 weeks. The test fails if a price drifts out of those ranges.
-- Assumptions: one weekly challenge completed each training week, achievements left out, 80 kg bodyweight for the ranks (the snapshot has no weigh-ins), weekly target 3, no ego flags.
-- First version (before tuning) paid 344 a week, a third of it from tier-ups. Records and rank-ups were cut, rank-ups per workout capped at 3, the daily cap lowered from 100 to 60, and prices raised 20–35%.
+- Mean: 280 credits a week over all 33 weeks; 219 a week over the last 12 (steady state).
+- Where they come from: finishing workouts 26%, new tiers 18%, records 11%, season chests 10%, daily tasks 9%, weekly target 6%, challenges 5%, divisions 5%, monthly goal 4%, streaks 3%, comebacks, target streaks and level checkpoints 1% each. Finishing workouts stays the biggest source (the test checks it).
+- Season chests started at 100 / 200 / 350 / 600 (19% of all credits): halved.
+- Targets: a simple theme in 1–2 weeks, a premium pack in 4–9, a legendary theme in 8–26, a legendary Spotter in 7–30, a mythic Spotter in 20–60, a mythic theme in 20–50 (6,000: raised from 5,000 to stay the top). The test fails if a price drifts out of those ranges.
+- Before claiming: daily tasks were 3/5/8 with a 5 all-three bonus, level-ups paid 15 (50 every 5th) and achievements a flat 25, all at the finish.
+- Assumptions: one weekly challenge completed each training week, achievements left out, level from set and record XP only, 80 kg bodyweight for the ranks, weekly target 3, no ego flags.
 
 ## Daily tasks
 
-Three tasks a day on Home ("Today's tasks"), each done inside a workout, paying credits (never XP): an easy one, a medium one and a stretch. The same day always gives the same three (`lib/features/store/domain/daily_tasks.dart`).
+Three tasks a day on Home ("Today's tasks"), each done inside a workout: an easy one, a medium one and a stretch. The same day always gives the same three (`lib/features/store/domain/daily_tasks.dart`). A done task shows a Claim button; claiming pays a little XP and a few credits (`dailyTaskReward` in `rewards.dart`).
 
-| Task | Tier | Credits |
+| Task | Tier | Reward |
 |---|---|---:|
-| Warm up before your lifts | easy | 3 |
-| Train 2 different body regions | easy | 3 |
-| Finish a workout in 75 minutes or less | easy | 3 |
-| Log your effort on every working set | medium | 5 |
-| Hit the top of your rep range on a lift | medium | 5 |
-| Take a set to failure | medium | 5 |
-| Set a personal record (the stretch half the days, else a second medium task) | stretch | 8 |
+| Warm up before your lifts | easy | 25 XP · 2 |
+| Train 2 different body regions | easy | 25 XP · 2 |
+| Finish a workout in 75 minutes or less | easy | 25 XP · 2 |
+| Log your effort on every working set | medium | 40 XP · 3 |
+| Hit the top of your rep range on a lift | medium | 40 XP · 3 |
+| Take a set to failure | medium | 40 XP · 3 |
+| Set a personal record (the stretch half the days, else a second medium task) | stretch | 60 XP · 5 |
 
-- Measured with the weekly challenges' engine over the day's workouts, at the finish of a live workout with 6+ working sets. Like every rule: never sets, minutes, kilos or volume, never following suggestions. A past-logged or ego-flagged workout pays none.
-- Each pays once a day (source `daily:<day>:<task>`), all three add 5 (`daily:<day>:all`). Inside the daily cap. A task is ticked on Home when the ledger holds its live payment, so deleting the workout unticks it.
+- Measured at the finish of a live workout with 6+ working sets; a past-logged or ego-flagged workout ticks none. Done tasks are kept in settings (`daily_tasks_done`, two weeks) and claimed the same day.
+- Each claims once a day (claim key and ledger source `daily:<day>:<task>`, the same id the old automatic payment used, so a task paid before claiming shows as claimed).
 
 ## Deal of the day
 
@@ -118,12 +119,16 @@ Drawn in `lib/features/companion/rig/mascot_skins.dart` (`RigLook` holds each sk
 
 | Spotter | Look | Perk |
 |---|---|---|
-| Gilded | Solid gold, trailing sparkles | Lucky: a 1 in 4 chance per workout of +25% to +100% bonus XP |
+| Gilded | Solid gold, trailing sparkles | Lucky: one workout in four finds +10 to +40 credits |
 | Cosmic | Deep-space violet, twinkling stars | Stargazer: +10% XP on every workout |
-| Phoenix | Wreathed in flame, embers rising | Rebirth: streak milestones and comebacks pay 50% more credits |
+| Phoenix | Wreathed in flame, embers rising | Rebirth: a free streak shield every week while fewer than 2 are held |
 | Tycoon | Obsidian and gold, coins in orbit | Tycoon: 1 credit an hour away, up to 8 a day |
+| Titan (free at level 40 and overall Platinum) | Battle-worn armor, dust kicked up | Valor: records and rank-ups pay 50% more credits, +40 XP a record |
+| Dragon (mythic, 6,000, level 50 and overall Diamond) | Scales, horns and wings, fire around it | Dragonfire: +20% XP, and the finish reward pays double |
+| Celestial (mythic, 7,500, level 75 and overall Champion) | Robes, a halo and divine light | Blessing: +15% XP, double streak bonus XP, daily tasks and challenges +50% XP and credits |
 
 - XP perks apply to live workouts with 6+ working sets, are seeded by the session (the same workout always rolls the same), show on the summary and are stored as their own XP row (`perk:<name>`). XP only: never ranks, credits or streaks.
+- The perks pull different levers (credits, XP, streaks) and climb with the price: the free Titan beats the paid ones below it, the mythic two do the most. Lucky and Valor's credits and Dragonfire's double finish are applied to the workout's ledger rows (`applyPerkCredits`); Phoenix's shield is given on launch or resume (`store_phoenix_week`).
 - Tycoon: the app records when it goes to the background and pays on the next launch or resume. It was capped at 8 a day so resting never pays more than training (24 a day would have been up to 168 a week against about 150 from training).
 
 ## Level borders
@@ -144,11 +149,14 @@ The level ring on Home and Profile sits in a border that changes with the level,
 - After a workout that earned credits: a credits step last, the total counting up, then each line (struck-through amounts where the daily cap trimmed).
 - Wallet: every ledger row, filter All / Earned / Spent / Reversed.
 - Settings → Appearance: owned themes, tap to switch.
+- Locked items show what they need ("Lv 40 · Platinum"); a free unlock shows FREE UNLOCK and a Claim button once met. Mythic items wear a mythic badge and sheen.
+- Profile section of the store: titles, profile covers and special borders (some free at a level and rank, the mythic ones the priciest), worn from My Card. See [REWARDS.md](REWARDS.md).
 
 ## Backup and migration
 
 - Schema v15 adds `credit_ledger`, `owned_items`, `xp_boosts`, `streak_shields`, `real_rewards`, `reward_redemptions`. The automatic pre-migration backup is written before the upgrade (`v15-from-vN`). Covered by `test/data/migration_test.dart` (v14 → v15 and v1 → v15).
-- The JSON export has a `store` section: balance, ledger, owned items, equipped theme and cosmetics, weekly target, boosts, shields, rewards, redemptions.
+- Schema v16 adds `reward_claims` and `inventory_items` (empty; rewards paid before claiming existed read as claimed from the ledger). Covered by the v15 → v16 migration test.
+- The JSON export has a `store` section: balance, ledger, owned items, equipped theme and cosmetics, weekly target, boosts, shields, rewards, redemptions, reward claims, inventory, the profile look and the done daily tasks.
 
 ## Screenshots
 

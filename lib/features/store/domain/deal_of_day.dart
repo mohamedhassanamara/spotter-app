@@ -32,7 +32,8 @@ abstract final class DealRules {
           if ((i.kind == StoreItemKind.theme || i.kind == StoreItemKind.cosmetic || i.kind == StoreItemKind.mascot) &&
               i.price > 0 &&
               i.bundledWith == null &&
-              i.minOverallTier == null &&
+              !i.hasRequirement &&
+              !i.rewardOnly &&
               i.inSeason(now) &&
               !owned.contains(i.id))
             i,

@@ -2,11 +2,13 @@ import 'dart:math' as math;
 
 import '../../../core/theme/theme_pack.dart';
 import 'credit_rules.dart';
+import 'rewards.dart';
+import 'seasons.dart';
 
 /// Where an item sits in the store.
-enum StoreSection { themes, spotter, mascots, boosts, shields }
+enum StoreSection { themes, spotter, mascots, boosts, shields, titles, covers, borders }
 
-enum StoreItemKind { theme, cosmetic, mascot, boost, shield }
+enum StoreItemKind { theme, cosmetic, mascot, boost, shield, title, cover, border }
 
 /// The body part a Spotter cosmetic is worn on (one item per slot).
 /// [skin] holds the special Spotter (one at a time; any character).
@@ -32,6 +34,9 @@ class StoreItem {
     this.perk,
     this.listPrice,
     this.dealPercent,
+    this.minLevel,
+    this.rarity,
+    this.rewardOnly = false,
   });
 
   final String id;
@@ -51,8 +56,40 @@ class StoreItem {
   final double? multiplier;
   final int? boostWorkouts, boostHours;
 
-  /// Only for lifters whose overall rank has reached this tier (the cape).
+  /// Only for lifters whose overall rank has reached this tier (the cape, the free unlocks, the mythic items).
   final int? minOverallTier;
+
+  /// Only from this level on (the free unlocks, the mythic items).
+  final int? minLevel;
+
+  /// Overrides the rarity worked out from the kind and the price.
+  final Rarity? rarity;
+
+  /// Never sold: comes from a reward (a level checkpoint, a season chest). Shown in the inventory only.
+  final bool rewardOnly;
+
+  /// Free, but only for lifters who reach [minLevel] and [minOverallTier]: claimed, not bought.
+  bool get freeUnlock => price == 0 && listPrice == null && (minLevel != null || minOverallTier != null) && !rewardOnly;
+
+  bool get hasRequirement => minLevel != null || minOverallTier != null;
+
+  /// The lifter at [level] with an overall rank of tier [overallTier] (null: unranked) may have it.
+  bool meetsRequirement({required int level, required int? overallTier}) =>
+      (minLevel == null || level >= minLevel!) && (minOverallTier == null || (overallTier != null && overallTier >= minOverallTier!));
+
+  Rarity get tierRarity =>
+      rarity ??
+      (price >= 4000
+          ? Rarity.mythic
+          : price >= 1500
+              ? Rarity.legendary
+              : price >= 600
+                  ? Rarity.epic
+                  : price >= 250
+                      ? Rarity.rare
+                      : Rarity.common);
+
+  bool get mythic => tierRarity == Rarity.mythic;
 
   /// Seasonal items are sold only in these months (1–12).
   final Set<int>? season;
@@ -74,7 +111,8 @@ class StoreItem {
   StoreItem discounted(int newPrice, int percent) => StoreItem(
         id: id, kind: kind, name: name, price: newPrice, description: description, emoji: emoji, themeId: themeId, slot: slot,
         multiplier: multiplier, boostWorkouts: boostWorkouts, boostHours: boostHours, minOverallTier: minOverallTier, season: season,
-        bundledWith: bundledWith, perk: perk, listPrice: listPrice ?? price, dealPercent: percent,
+        bundledWith: bundledWith, perk: perk, listPrice: listPrice ?? price, dealPercent: percent, minLevel: minLevel, rarity: tierRarity,
+        rewardOnly: rewardOnly,
       );
 
   bool get consumable => kind == StoreItemKind.boost || kind == StoreItemKind.shield;
@@ -82,11 +120,16 @@ class StoreItem {
 }
 
 /// What a special Spotter does while equipped. Numbers in [MascotPerks].
+/// What a special Spotter does while worn. Each pulls a different lever (credits, XP, streaks), and they climb with the price: the
+/// free Titan beats the paid ones below it, the mythic Dragon and Celestial do the most.
 enum MascotPerk {
-  lucky('Lucky', 'Each workout has a 1 in 4 chance of bonus XP: +25% to +100% of the workout\'s XP.'),
+  lucky('Lucky', 'One workout in four turns up a pouch of gold: +10 to +40 credits.'),
   stargazer('Stargazer', '+10% XP on every workout.'),
-  rebirth('Rebirth', 'Streak milestones and comeback bonuses pay 50% more credits.'),
-  tycoon('Tycoon', 'Earns credits while you are away: 1 per hour, up to 8 a day, collected when you open Spotter.');
+  rebirth('Rebirth', 'A free streak shield every week while you hold fewer than 2: a missed day never ends your streak.'),
+  tycoon('Tycoon', 'Earns credits while you are away: 1 per hour, up to 8 a day, collected when you open Spotter.'),
+  valor('Valor', 'Records and rank-ups pay 50% more credits, and every record adds 40 XP.'),
+  dragonfire('Dragonfire', '+20% XP on every workout, and finishing a workout pays double credits.'),
+  blessing('Blessing', '+15% XP, double streak bonus XP, and daily tasks and weekly challenges give 50% more XP and credits.');
 
   const MascotPerk(this.label, this.blurb);
   final String label, blurb;
@@ -95,40 +138,59 @@ enum MascotPerk {
 /// The numbers behind the perks.
 abstract final class MascotPerks {
   static const double luckyChance = 0.25;
-  static const double luckyMin = 0.25, luckyMax = 1.0;
+  static const int luckyMin = 10, luckyMax = 40;
   static const double stargazer = 0.10;
-  static const double rebirth = 1.5;
   static const int tycoonPerHour = 1;
   static const int tycoonPerDay = 8;
+  static const double valorCredits = 1.5;
+  static const int valorXpPerRecord = 40;
+  static const double dragonfire = 0.20;
+  static const int dragonfireFinish = 2;
+  static const double blessing = 0.15;
+  static const double blessingClaims = 1.5;
 }
 
-/// The XP a perk adds to a workout that earned [xpBase]: Stargazer always +10%; Lucky, 1 time in 4, +25–100%. Decided by [seed] (the
-/// session id), so evaluating the same workout again gives the same answer.
-int perkBonusXp(MascotPerk? perk, int xpBase, {required int seed}) {
+/// The XP a perk adds to a workout that earned [xpBase] with [prCount] records: Stargazer +10%, Valor 40 a record, Dragonfire +20%,
+/// Blessing +15%.
+int perkBonusXp(MascotPerk? perk, int xpBase, {int prCount = 0}) {
   if (xpBase <= 0) return 0;
-  switch (perk) {
-    case MascotPerk.stargazer:
-      return (xpBase * MascotPerks.stargazer).round();
-    case MascotPerk.lucky:
-      final r = math.Random(seed * 7919 + 17);
-      if (r.nextDouble() >= MascotPerks.luckyChance) return 0;
-      final f = MascotPerks.luckyMin + r.nextDouble() * (MascotPerks.luckyMax - MascotPerks.luckyMin);
-      return (xpBase * f).round();
-    default:
-      return 0;
-  }
+  return switch (perk) {
+    MascotPerk.stargazer => (xpBase * MascotPerks.stargazer).round(),
+    MascotPerk.valor => prCount * MascotPerks.valorXpPerRecord,
+    MascotPerk.dragonfire => (xpBase * MascotPerks.dragonfire).round(),
+    MascotPerk.blessing => (xpBase * MascotPerks.blessing).round(),
+    _ => 0,
+  };
 }
 
-/// Rebirth (the Phoenix): streak milestones and comebacks pay 50% more.
-List<CreditEarn> applyRebirth(MascotPerk? perk, List<CreditEarn> earns) => perk != MascotPerk.rebirth
-    ? earns
-    : [
+/// A perk's effect on a workout's credits: Lucky's pouch (decided by [sessionId], so the same workout always rolls the same), Valor's
+/// +50% on records and rank-ups, Dragonfire's double finish reward. [earns] empty (a workout that pays nothing) stays empty.
+List<CreditEarn> applyPerkCredits(MascotPerk? perk, List<CreditEarn> earns, {required int sessionId}) {
+  if (earns.isEmpty) return earns;
+  CreditEarn scaled(CreditEarn e, double f, String why) =>
+      CreditEarn(reason: e.reason, amount: (e.amount * f).round(), sourceEventId: e.sourceEventId, note: '${e.note} · $why');
+  switch (perk) {
+    case MascotPerk.lucky:
+      final r = math.Random(sessionId * 7919 + 17);
+      if (r.nextDouble() >= MascotPerks.luckyChance) return earns;
+      final amount = MascotPerks.luckyMin + r.nextInt(MascotPerks.luckyMax - MascotPerks.luckyMin + 1);
+      return [...earns, CreditEarn(reason: CreditReason.perk, amount: amount, sourceEventId: 'lucky:$sessionId', note: 'Lucky · a pouch of gold')];
+    case MascotPerk.valor:
+      return [
         for (final e in earns)
-          if (e.reason == CreditReason.streak || e.reason == CreditReason.comeback)
-            CreditEarn(reason: e.reason, amount: (e.amount * MascotPerks.rebirth).round(), sourceEventId: e.sourceEventId, note: '${e.note} · Rebirth +50%')
+          if (e.reason == CreditReason.pr || e.reason == CreditReason.rankDivision || e.reason == CreditReason.rankTier)
+            scaled(e, MascotPerks.valorCredits, 'Valor +50%')
           else
             e,
       ];
+    case MascotPerk.dragonfire:
+      return [
+        for (final e in earns) e.reason == CreditReason.workout ? scaled(e, MascotPerks.dragonfireFinish.toDouble(), 'Dragonfire ×2') : e,
+      ];
+    default:
+      return earns;
+  }
+}
 
 /// Feature flag for the Spotter cosmetics (the companion's rig must be present: it is on this branch).
 abstract final class StoreFlags {
@@ -143,22 +205,45 @@ abstract final class StoreCatalog {
   /// Legendary themes: colors that move (with the workout, the hour, the streak). Several months of training.
   static const legendaryThemePrice = 2500;
 
-  static int themePrice(ThemePack t) => t.id == ThemePack.mintDark.id
+  /// Mythic themes: the priciest, and locked behind a level and an overall rank as well ([themeUnlocks]).
+  static const mythicThemePrice = 6000;
+
+  /// Themes that need a level and an overall rank (tier index: 4 Platinum, 5 Diamond, 6 Champion). [free]: claimed, not bought.
+  static const themeUnlocks = <String, ({int level, int tier, bool free})>{
+    'steel_champion': (level: 30, tier: 4, free: true),
+    'apex': (level: 50, tier: 5, free: true),
+    'eclipse': (level: 40, tier: 4, free: false),
+    'celestial': (level: 60, tier: 5, free: false),
+  };
+
+  static int themePrice(ThemePack t) => t.id == ThemePack.mintDark.id || (themeUnlocks[t.id]?.free ?? false)
       ? 0
       : switch (t.tier) {
           ThemeTier.simple => simpleThemePrice,
           ThemeTier.premium => premiumThemePrice,
           ThemeTier.legendary => legendaryThemePrice,
+          ThemeTier.mythic => mythicThemePrice,
         };
 
-  static StoreItem themeItem(ThemePack t) => StoreItem(
-        id: 'theme:${t.id}',
-        kind: StoreItemKind.theme,
-        name: t.name,
-        price: themePrice(t),
-        description: t.tagline,
-        themeId: t.id,
-      );
+  static StoreItem themeItem(ThemePack t) {
+    final u = themeUnlocks[t.id];
+    return StoreItem(
+      id: 'theme:${t.id}',
+      kind: StoreItemKind.theme,
+      name: t.name,
+      price: themePrice(t),
+      description: t.tagline,
+      themeId: t.id,
+      minLevel: u?.level,
+      minOverallTier: u?.tier,
+      rarity: switch (t.tier) {
+        ThemeTier.mythic => Rarity.mythic,
+        ThemeTier.legendary => Rarity.legendary,
+        ThemeTier.premium => u == null ? Rarity.epic : Rarity.legendary,
+        ThemeTier.simple => t.id == ThemePack.mintDark.id ? Rarity.common : Rarity.rare,
+      },
+    );
+  }
 
   static const cosmetics = [
     StoreItem(id: 'cos:headband_classic', kind: StoreItemKind.cosmetic, slot: CosmeticSlot.head, name: 'Classic headband', price: 150, emoji: '🎽', description: 'Coral terry headband. Old-school.'),
@@ -225,7 +310,165 @@ abstract final class StoreCatalog {
       perk: MascotPerk.tycoon,
       description: 'Obsidian and gold, coins in orbit. Makes money while you rest.',
     ),
+    // Free for the strong: claimed at level 40 with an overall Platinum rank.
+    StoreItem(
+      id: 'mascot:titan',
+      kind: StoreItemKind.mascot,
+      slot: CosmeticSlot.skin,
+      name: 'Titan Spotter',
+      price: 0,
+      emoji: '🛡️',
+      perk: MascotPerk.valor,
+      minLevel: 40,
+      minOverallTier: 4,
+      rarity: Rarity.legendary,
+      description: 'Bronze armour and a crested helm. Earned, never sold: level 40 and overall Platinum.',
+    ),
+    // Mythic: the most expensive, and only for high levels and high ranks.
+    StoreItem(
+      id: 'mascot:dragon',
+      kind: StoreItemKind.mascot,
+      slot: CosmeticSlot.skin,
+      name: 'Dragon Spotter',
+      price: 6000,
+      emoji: '🐉',
+      perk: MascotPerk.dragonfire,
+      minLevel: 50,
+      minOverallTier: 5,
+      rarity: Rarity.mythic,
+      description: 'Horns, jade scales and wings, wreathed in dragonfire. Mythic: level 50 and overall Diamond.',
+    ),
+    StoreItem(
+      id: 'mascot:celestial',
+      kind: StoreItemKind.mascot,
+      slot: CosmeticSlot.skin,
+      name: 'Celestial Spotter',
+      price: 7500,
+      emoji: '😇',
+      perk: MascotPerk.blessing,
+      minLevel: 75,
+      minOverallTier: 6,
+      rarity: Rarity.mythic,
+      description: 'A halo, white and gold robes, wings of light. Mythic: level 75 and overall Champion.',
+    ),
   ];
+
+  // ───── Profile: titles, covers, special borders ─────
+
+  static const titles = [
+    StoreItem(id: 'title:gym_rat', kind: StoreItemKind.title, name: 'Gym Rat', price: 100, description: 'Lives at the gym.'),
+    StoreItem(id: 'title:iron_addict', kind: StoreItemKind.title, name: 'Iron Addict', price: 200, description: 'One more set. Always.'),
+    StoreItem(id: 'title:rep_machine', kind: StoreItemKind.title, name: 'Rep Machine', price: 250, description: 'Reps for days.'),
+    StoreItem(id: 'title:primed_lifter', kind: StoreItemKind.title, name: 'Primed Lifter', price: 300, description: 'Warmed up and ready.'),
+    StoreItem(id: 'title:beast_mode', kind: StoreItemKind.title, name: 'Beast Mode', price: 600, description: 'Switched on.'),
+    StoreItem(id: 'title:plate_crusher', kind: StoreItemKind.title, name: 'Plate Crusher', price: 800, description: 'Plates fear you.'),
+    StoreItem(id: 'title:the_unbroken', kind: StoreItemKind.title, name: 'The Unbroken', price: 1500, description: 'Never misses a week.'),
+    StoreItem(
+      id: 'title:diamond_will',
+      kind: StoreItemKind.title,
+      name: 'Diamond Will',
+      price: 0,
+      minLevel: 30,
+      minOverallTier: 5,
+      rarity: Rarity.legendary,
+      description: 'Free for lifters at level 30 with an overall Diamond rank.',
+    ),
+    StoreItem(
+      id: 'title:titan_of_iron',
+      kind: StoreItemKind.title,
+      name: 'Titan of Iron',
+      price: 4000,
+      minLevel: 40,
+      minOverallTier: 6,
+      rarity: Rarity.mythic,
+      description: 'Mythic: level 40 and overall Champion.',
+    ),
+  ];
+
+  /// Titles that only rewards give (level checkpoints); a season's top chest gives its own ([seasonTitleId]).
+  static const rewardTitles = [
+    StoreItem(id: 'title:dedicated', kind: StoreItemKind.title, name: 'Dedicated', price: 0, rewardOnly: true, rarity: Rarity.rare, description: 'Level 25.'),
+    StoreItem(id: 'title:veteran', kind: StoreItemKind.title, name: 'Veteran', price: 0, rewardOnly: true, rarity: Rarity.epic, description: 'Level 50.'),
+    StoreItem(id: 'title:elite', kind: StoreItemKind.title, name: 'Elite', price: 0, rewardOnly: true, rarity: Rarity.epic, description: 'Level 75.'),
+    StoreItem(id: 'title:legend', kind: StoreItemKind.title, name: 'Legend', price: 0, rewardOnly: true, rarity: Rarity.legendary, description: 'Level 100.'),
+  ];
+
+  static const covers = [
+    StoreItem(id: 'cover:dawn_peaks', kind: StoreItemKind.cover, name: 'Dawn Peaks', price: 250, description: 'Mountains at first light.'),
+    StoreItem(id: 'cover:ocean_sunset', kind: StoreItemKind.cover, name: 'Ocean Sunset', price: 400, description: 'The sun goes down on the sea.'),
+    StoreItem(id: 'cover:winter_night', kind: StoreItemKind.cover, name: 'Winter Night', price: 500, description: 'Snowy pines under a full moon.'),
+    StoreItem(id: 'cover:city_neon', kind: StoreItemKind.cover, name: 'Neon City', price: 700, description: 'The skyline after dark.'),
+    StoreItem(id: 'cover:volcano', kind: StoreItemKind.cover, name: 'Volcano', price: 1000, description: 'Lava glow, embers rising.'),
+    StoreItem(id: 'cover:galaxy', kind: StoreItemKind.cover, name: 'Galaxy', price: 1600, description: 'Nebulae and twinkling stars.'),
+    StoreItem(
+      id: 'cover:olympus',
+      kind: StoreItemKind.cover,
+      name: 'Olympus',
+      price: 0,
+      minLevel: 50,
+      minOverallTier: 5,
+      rarity: Rarity.legendary,
+      description: 'A golden temple above the clouds. Free at level 50 with an overall Diamond rank.',
+    ),
+    StoreItem(
+      id: 'cover:eclipse',
+      kind: StoreItemKind.cover,
+      name: 'Eclipse',
+      price: 4000,
+      minLevel: 40,
+      minOverallTier: 4,
+      rarity: Rarity.mythic,
+      description: 'A total eclipse, its corona shimmering. Mythic: level 40 and overall Platinum.',
+    ),
+  ];
+
+  static const borders = [
+    StoreItem(id: 'border:circuit', kind: StoreItemKind.border, name: 'Circuit', price: 700, description: 'Neon traces, pulsing nodes.'),
+    StoreItem(id: 'border:fire', kind: StoreItemKind.border, name: 'Fire', price: 900, description: 'Flames lick the ring.'),
+    StoreItem(id: 'border:frost', kind: StoreItemKind.border, name: 'Frost', price: 900, description: 'An icy ring of crystal shards.'),
+    StoreItem(id: 'border:solaris', kind: StoreItemKind.border, name: 'Solaris', price: 1500, description: 'A ring of turning sun rays.'),
+    StoreItem(id: 'border:star_shine', kind: StoreItemKind.border, name: 'Star Shine', price: 2500, description: 'Gold, with sparkles in orbit.'),
+    StoreItem(
+      id: 'border:laurel',
+      kind: StoreItemKind.border,
+      name: 'Laurel',
+      price: 0,
+      minLevel: 30,
+      minOverallTier: 3,
+      rarity: Rarity.epic,
+      description: 'A gold laurel wreath. Free at level 30 with an overall Gold rank.',
+    ),
+    StoreItem(
+      id: 'border:champion',
+      kind: StoreItemKind.border,
+      name: 'Champion',
+      price: 0,
+      minLevel: 60,
+      minOverallTier: 6,
+      rarity: Rarity.legendary,
+      description: 'Crown and wings. Free at level 60 with an overall Champion rank.',
+    ),
+    StoreItem(
+      id: 'border:void',
+      kind: StoreItemKind.border,
+      name: 'Void',
+      price: 4500,
+      minLevel: 50,
+      minOverallTier: 5,
+      rarity: Rarity.mythic,
+      description: 'A black hole\'s swirl. Mythic: level 50 and overall Diamond.',
+    ),
+  ];
+
+  /// A title's item, including the season titles (made from their id).
+  static StoreItem? titleById(String id) {
+    final t = [...titles, ...rewardTitles].where((i) => i.id == id).firstOrNull;
+    if (t != null) return t;
+    final season = seasonTitleName(id);
+    return season == null
+        ? null
+        : StoreItem(id: id, kind: StoreItemKind.title, name: season, price: 0, rewardOnly: true, rarity: Rarity.legendary, description: 'The top chest of a season.');
+  }
 
   static const boosts = [
     StoreItem(
@@ -270,9 +513,13 @@ abstract final class StoreCatalog {
 
   static List<StoreItem> themes(List<ThemePack> packs) => [for (final p in packs) themeItem(p)];
 
-  static List<StoreItem> all(List<ThemePack> packs) => [...themes(packs), ...cosmetics, ...mascots, ...boosts, shield];
+  static List<StoreItem> all(List<ThemePack> packs) =>
+      [...themes(packs), ...cosmetics, ...mascots, ...boosts, shield, ...titles, ...rewardTitles, ...covers, ...borders];
 
   static MascotPerk? perkOf(String? skinId) => mascots.where((m) => m.id == skinId).firstOrNull?.perk;
 
-  static StoreItem? byId(String id, List<ThemePack> packs) => all(packs).where((i) => i.id == id).firstOrNull;
+  static StoreItem? byId(String id, List<ThemePack> packs) => all(packs).where((i) => i.id == id).firstOrNull ?? titleById(id);
+
+  /// A readable name for any reward or item id: consumables, titles (season ones too), covers, borders, the rest of the store.
+  static String nameOf(String id, List<ThemePack> packs) => Consumable.byId(id)?.label ?? byId(id, packs)?.name ?? id;
 }

@@ -17,4 +17,16 @@ abstract final class StoreKeys {
 
   /// JSON {day, item, pct}: today's deal, drawn once a day (buying something else doesn't move it).
   static const dealOfDay = 'store_deal_of_day';
+
+  /// The profile's title, cover and special border (item ids; absent: none).
+  static const equippedTitle = 'profile_title';
+  static const equippedCover = 'profile_cover';
+  static const equippedBorder = 'profile_border';
+
+  /// My Card: the name shown on it and the photo picked from the gallery (a file in the app's documents).
+  static const profileName = 'profile_name';
+  static const profilePhoto = 'profile_photo';
+
+  /// The Monday of the week the Phoenix Spotter last gave a shield.
+  static const phoenixWeek = 'store_phoenix_week';
 }

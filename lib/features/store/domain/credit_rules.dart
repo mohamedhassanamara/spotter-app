@@ -49,9 +49,6 @@ abstract final class CreditRules {
   static const int comeback = 25;
   static const int comebackDays = 7;
 
-  /// A new level: [levelUp] each, and [levelBorder] instead on a level that unlocks a new level border (every 5th).
-  static const int levelUp = 15;
-  static const int levelBorder = 50;
 
   /// Hitting the weekly target several weeks in a row: [targetRunPerWeek] × weeks in the run (from the 2nd week, at most
   /// [targetRunMaxWeeks] weeks counted), on top of the weekly target itself.
@@ -85,16 +82,19 @@ enum CreditReason {
   rankDivision('Rank up', capped: true),
   rankTier('New tier', capped: false),
   streak('Streak milestone', capped: false),
-  challenge('Weekly challenge', capped: true),
+  challenge('Weekly challenge', capped: false),
   achievement('Achievement', capped: false),
   comeback('Comeback bonus', capped: true),
   levelUp('Level up', capped: false),
-  dailyTask('Daily task', capped: true),
+  dailyTask('Daily task', capped: false),
   dailyAll('Daily tasks: all three', capped: true),
   targetRun('Target streak', capped: true),
   monthly('Monthly goal', capped: false),
   cardioWeek('Cardio week', capped: true),
   mascotIncome("Spotter's earnings", capped: false),
+  perk('Spotter perk', capped: false),
+  levelReward('Level reward', capped: false),
+  seasonChest('Season chest', capped: false),
   startingGrant('Starting balance', capped: false);
 
   const CreditReason(this.label, {required this.capped});
@@ -231,18 +231,6 @@ int targetWeeksInARow(List<DateTime> starts, {required DateTime week, required i
   return n;
 }
 
-/// Level-up rewards for going from [before] to [after]: one per level reached, bigger on a level that unlocks a border.
-List<CreditEarn> levelUpEarns(int before, int after) => [
-      if (before > 0)
-        for (var l = before + 1; l <= after; l++)
-          CreditEarn(
-            reason: CreditReason.levelUp,
-            amount: l % 5 == 0 ? CreditRules.levelBorder : CreditRules.levelUp,
-            sourceEventId: 'level:$l',
-            note: l % 5 == 0 ? 'Level $l · new border' : 'Level $l',
-          ),
-    ];
-
 /// The earn rules as a pure function: what a finished workout pays, before the daily cap and the once-per-event check.
 class CreditCalculator {
   const CreditCalculator();
@@ -298,22 +286,8 @@ class CreditCalculator {
     if (f.monthKey.isNotEmpty && f.workoutsThisMonth >= CreditRules.monthlyWorkouts && f.workoutsThisMonth - 1 < CreditRules.monthlyWorkouts) {
       out.add(CreditEarn(reason: CreditReason.monthly, amount: CreditRules.monthly, sourceEventId: 'month:${f.monthKey}', note: '${CreditRules.monthlyWorkouts} workouts this month'));
     }
-    out.addAll(levelUpEarns(f.levelBefore, f.levelAfter));
-    // Daily tasks: each once a day, and a bonus when the day's tasks are all done.
-    if (f.dayKey.isNotEmpty) {
-      for (final k in f.dailyTasksDone) {
-        out.add(CreditEarn(reason: CreditReason.dailyTask, amount: k.credits, sourceEventId: k.sourceFor(f.dayKey), note: k.title));
-      }
-      if (f.dailyTasksDone.length >= f.dailyTaskCount) {
-        out.add(CreditEarn(reason: CreditReason.dailyAll, amount: DailyTaskRules.allDoneBonus, sourceEventId: DailyTaskRules.allDoneSource(f.dayKey), note: 'All of today\'s tasks'));
-      }
-    }
-    for (final id in f.challengeIds) {
-      out.add(CreditEarn(reason: CreditReason.challenge, amount: CreditRules.challenge, sourceEventId: 'challenge:$id', note: f.challengeTitles[id] ?? ''));
-    }
-    for (final k in f.achievementKeys) {
-      out.add(CreditEarn(reason: CreditReason.achievement, amount: CreditRules.achievement, sourceEventId: 'achievement:$k', note: f.achievementTitles[k] ?? k));
-    }
+    // Level checkpoints, daily tasks, weekly challenges and achievements are claimed by hand (rewards.dart, ClaimsRepository): a
+    // workout only marks them done.
     return out;
   }
 
