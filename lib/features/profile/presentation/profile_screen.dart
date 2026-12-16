@@ -117,7 +117,7 @@ class ProfileScreen extends ConsumerWidget {
             glow: true,
             child: Row(
               children: [
-                // The level border around the ring changes as the level grows; tap it to see them all.
+                // The level border around the badge changes as the level grows; tap it to see them all.
                 GestureDetector(
                   key: const ValueKey('profile-level-border'),
                   onTap: () => showLevelBordersSheet(context, level: level.level),
@@ -125,19 +125,7 @@ class ProfileScreen extends ConsumerWidget {
                     level: level.level,
                     size: 128,
                     childSize: 92,
-                    child: ProgressRing(
-                      value: level.progress,
-                      color: AppColors.xp,
-                      size: 92,
-                      stroke: 8,
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text('LVL', style: AppType.label.copyWith(fontSize: 11, color: AppColors.textSecondary)),
-                          Text('${level.level}', style: AppType.displayL.copyWith(height: 1)),
-                        ],
-                      ),
-                    ),
+                    child: LevelBadge(level: level.level, size: 92, label: true),
                   ),
                 ),
                 const SizedBox(width: 12),

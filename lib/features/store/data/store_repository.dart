@@ -7,6 +7,7 @@ import '../../../core/db/database.dart';
 import '../../../core/domain/dates.dart';
 import '../domain/boosts_shields.dart';
 import '../domain/credit_rules.dart';
+import '../domain/deal_of_day.dart';
 import '../domain/store_catalog.dart';
 import 'credits_repository.dart';
 import 'store_keys.dart';
@@ -42,7 +43,21 @@ class StoreRepository {
     }
 
     if (item.price == 0) return _db.transaction(() => record(null));
-    await credits.spend(price: item.price, itemId: item.id, note: item.name, at: at, then: record);
+    final note = item.listPrice == null ? item.name : '${item.name} · deal of the day, ${item.percentOff}% off';
+    await credits.spend(price: item.price, itemId: item.id, note: note, at: at, then: record);
+  }
+
+  // ---- deal of the day ----
+
+  /// Today's deal: the one drawn earlier today, else a new draw from what [all] sells that isn't owned (null: nothing left).
+  Future<DealOfDay?> dealOfDay(DateTime now, List<StoreItem> all) async {
+    final day = dayKey(now);
+    final stored = DealOfDay.decode(await _db.getSetting(StoreKeys.dealOfDay));
+    if (stored != null && stored.day == day) return stored;
+    final dayNumber = DateTime.utc(now.year, now.month, now.day).millisecondsSinceEpoch ~/ Duration.millisecondsPerDay;
+    final deal = DealOfDay.draw(day, dayNumber, DealRules.candidates(all, await owned(), now));
+    if (deal != null) await _db.putSetting(StoreKeys.dealOfDay, deal.encode());
+    return deal;
   }
 
   // ---- equipped ----

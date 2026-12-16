@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import 'daily_tasks.dart';
+
 /// Every number of the credits economy in one place (docs/store/STORE.md has the table and the simulation behind it).
 /// Credits reward showing up and real progress. Never per set, per minute or per kg (no junk-volume incentive), never for following the
 /// coach's suggestions, never for ego sets: an ego-flagged workout still earns its finish reward, nothing more.
@@ -87,6 +89,8 @@ enum CreditReason {
   achievement('Achievement', capped: false),
   comeback('Comeback bonus', capped: true),
   levelUp('Level up', capped: false),
+  dailyTask('Daily task', capped: true),
+  dailyAll('Daily tasks: all three', capped: true),
   targetRun('Target streak', capped: true),
   monthly('Monthly goal', capped: false),
   cardioWeek('Cardio week', capped: true),
@@ -162,6 +166,9 @@ class WorkoutFacts {
     this.targetWeeksInARow = 0,
     this.workoutsThisMonth = 0,
     this.monthKey = '',
+    this.dayKey = '',
+    this.dailyTasksDone = const [],
+    this.dailyTaskCount = 3,
   });
 
   final int sessionId;
@@ -203,6 +210,11 @@ class WorkoutFacts {
   /// Workouts this calendar month including this one, and the month (yyyy-MM).
   final int workoutsThisMonth;
   final String monthKey;
+
+  /// The day the workout started (yyyy-MM-dd) and which of that day's tasks the day's workouts have done (this one included).
+  final String dayKey;
+  final List<DailyTaskKind> dailyTasksDone;
+  final int dailyTaskCount;
 }
 
 /// Weeks in a row (Monday–Sunday, ending with the week starting [week]) with at least [target] workouts in [starts].
@@ -287,6 +299,15 @@ class CreditCalculator {
       out.add(CreditEarn(reason: CreditReason.monthly, amount: CreditRules.monthly, sourceEventId: 'month:${f.monthKey}', note: '${CreditRules.monthlyWorkouts} workouts this month'));
     }
     out.addAll(levelUpEarns(f.levelBefore, f.levelAfter));
+    // Daily tasks: each once a day, and a bonus when the day's tasks are all done.
+    if (f.dayKey.isNotEmpty) {
+      for (final k in f.dailyTasksDone) {
+        out.add(CreditEarn(reason: CreditReason.dailyTask, amount: k.credits, sourceEventId: k.sourceFor(f.dayKey), note: k.title));
+      }
+      if (f.dailyTasksDone.length >= f.dailyTaskCount) {
+        out.add(CreditEarn(reason: CreditReason.dailyAll, amount: DailyTaskRules.allDoneBonus, sourceEventId: DailyTaskRules.allDoneSource(f.dayKey), note: 'All of today\'s tasks'));
+      }
+    }
     for (final id in f.challengeIds) {
       out.add(CreditEarn(reason: CreditReason.challenge, amount: CreditRules.challenge, sourceEventId: 'challenge:$id', note: f.challengeTitles[id] ?? ''));
     }

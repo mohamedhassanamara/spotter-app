@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/ui/ui.dart';
 import '../data/store_providers.dart';
 import '../domain/credit_rules.dart';
+import '../domain/daily_tasks.dart';
 import '../domain/store_catalog.dart';
 import 'store_widgets.dart';
 
@@ -20,6 +21,7 @@ class HowToEarnSheet extends ConsumerWidget {
     String scaled(int base) => '$base–${(base * CreditRules.tierScale(8)).round()}';
     final rows = <(IconData, String, String, String)>[
       (Icons.fitness_center_rounded, 'Finish a workout', 'At least ${CreditRules.minWorkingSets} working sets', '${CreditRules.workout}'),
+      (Icons.task_alt_rounded, 'Daily tasks', 'Three a day, done in a workout (on Home); a bonus for all three', '3–8 · +${DailyTaskRules.allDoneBonus}'),
       (Icons.directions_run_rounded, 'Cardio from Health', '${CreditRules.cardioMinMinutes} min or more', '${CreditRules.cardio}'),
       (Icons.event_available_rounded, 'Weekly target', '$target workouts, Monday to Sunday', '${CreditRules.weeklyTarget}'),
       (Icons.emoji_events_rounded, 'Personal record', 'Up to ${CreditRules.maxPrsPaid} per workout', '${CreditRules.pr}'),

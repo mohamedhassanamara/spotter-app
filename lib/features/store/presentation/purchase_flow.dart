@@ -116,7 +116,12 @@ class _ConfirmSheet extends StatelessWidget {
       SCard(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         child: Column(children: [
-          _line(context, 'Price', CreditAmount(subject.price)),
+          if (subject.item?.listPrice != null) ...[
+            _line(context, 'Deal of the day', DealBadge(subject.item!.percentOff)),
+            const SizedBox(height: 8),
+            _line(context, 'Price', DealPrice(price: subject.price, listPrice: subject.item!.listPrice!)),
+          ] else
+            _line(context, 'Price', CreditAmount(subject.price)),
           const SizedBox(height: 8),
           _line(context, 'Your balance', CreditAmount(balance)),
           const Divider(height: 20),

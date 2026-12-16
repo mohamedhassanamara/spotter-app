@@ -30,6 +30,8 @@ class StoreItem {
     this.season,
     this.bundledWith,
     this.perk,
+    this.listPrice,
+    this.dealPercent,
   });
 
   final String id;
@@ -60,6 +62,20 @@ class StoreItem {
 
   /// A special Spotter's power while it is equipped.
   final MascotPerk? perk;
+
+  /// On deal: the full price ([price] is what it costs today). Null at full price.
+  final int? listPrice;
+
+  /// Percent off when on deal (the deal's step; [price] is rounded to 5 credits).
+  final int? dealPercent;
+  int get percentOff => dealPercent ?? 0;
+
+  /// This item at [newPrice], [percent] off, for today (the deal of the day).
+  StoreItem discounted(int newPrice, int percent) => StoreItem(
+        id: id, kind: kind, name: name, price: newPrice, description: description, emoji: emoji, themeId: themeId, slot: slot,
+        multiplier: multiplier, boostWorkouts: boostWorkouts, boostHours: boostHours, minOverallTier: minOverallTier, season: season,
+        bundledWith: bundledWith, perk: perk, listPrice: listPrice ?? price, dealPercent: percent,
+      );
 
   bool get consumable => kind == StoreItemKind.boost || kind == StoreItemKind.shield;
   bool inSeason(DateTime now) => season == null || season!.contains(now.month);
@@ -121,8 +137,8 @@ abstract final class StoreFlags {
 
 /// The store's stock. Theme prices: simple palettes about 1–2 weeks of training, premium packs about 1–2 months.
 abstract final class StoreCatalog {
-  static const simpleThemePrice = 250;
-  static const premiumThemePrice = 1000;
+  static const simpleThemePrice = 300;
+  static const premiumThemePrice = 1200;
 
   /// Legendary themes: colors that move (with the workout, the hour, the streak). Several months of training.
   static const legendaryThemePrice = 2500;
@@ -174,7 +190,7 @@ abstract final class StoreCatalog {
       kind: StoreItemKind.mascot,
       slot: CosmeticSlot.skin,
       name: 'Gilded Spotter',
-      price: 1800,
+      price: 2000,
       emoji: '✨',
       perk: MascotPerk.lucky,
       description: 'Solid gold, trailing sparkles. Feeling lucky?',

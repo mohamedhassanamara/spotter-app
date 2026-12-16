@@ -12,6 +12,7 @@ import '../../coach/domain/guardrail.dart';
 import '../../gamification/data/gamification_repository.dart';
 import '../../gamification/domain/achievements.dart';
 import '../../gamification/domain/quests.dart';
+import '../../store/domain/daily_tasks.dart';
 import '../../gamification/domain/stats.dart';
 import '../../gamification/data/streak_service.dart';
 import '../../gamification/domain/streaks.dart';
@@ -304,6 +305,12 @@ class FinishService {
       if (m != null && m >= 420) nights++;
     }
     final activity = weekActivity(after, session.startedAt, prs: findPrs(after, bodyweightLoaded: bwLoaded, bodyweight: bodyweight), sleepNights: nights);
+    // Today's daily tasks (credits): what the day's workouts, this one included, have done.
+    final today = dateOnly(session.startedAt);
+    final dailyDone = [
+      for (final k in dailyTasksFor(today))
+        if (k.doneBy([for (final a in activity.sessions) if (dateOnly(a.date) == today) a])) k,
+    ];
     for (final q in await _gami.quests(session.startedAt)) {
       if (q.row.completedAt != null) continue;
       if (_quests.progress(q.def, activity) >= q.def.target) {
@@ -376,6 +383,7 @@ class FinishService {
         streakAfter: streakAfterState,
         achievements: newAchievements,
         challenges: questIds,
+        dailyDone: dailyDone,
         levelBefore: levelFor(xpBefore).level,
         levelAfter: levelFor(xpBefore + xpSession + bonus).level,
       ))),
@@ -445,6 +453,7 @@ class FinishService {
     required DayStreak streakAfter,
     required List<AchievementDef> achievements,
     required Map<int, String> challenges,
+    required List<DailyTaskKind> dailyDone,
     required int levelBefore,
     required int levelAfter,
   }) async {
@@ -499,6 +508,8 @@ class FinishService {
       achievementTitles: {for (final a in achievements) a.key: a.title},
       challengeIds: challenges.keys.toList(),
       challengeTitles: challenges,
+      dayKey: baseOnly ? '' : dayKey(day),
+      dailyTasksDone: dailyDone,
     );
   }
 

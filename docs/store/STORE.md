@@ -20,6 +20,8 @@ Every number lives in `lib/features/store/domain/credit_rules.dart` (`CreditRule
 | Achievement | 25 | Each unlocked | does not count |
 | Comeback | 25 | First workout after 7+ days off | counts |
 | Starting grant | 5 per past workout, max 300 | Once, from history, one ledger row | — |
+| Daily task | 3 easy / 5 medium / 8 stretch | Three tasks a day on Home, done inside a workout; each pays once a day | counts |
+| Daily tasks: all three | 5 | All three done the same day | counts |
 | Level up | 15 each, 50 on every 5th level | Every new level, from XP | does not count |
 | Target streak | 5 × weeks in a row | Weekly target hit 2+ weeks running, on top of the target itself; counts at most 10 weeks (50) | counts |
 | Monthly goal | 75 | 12 workouts (lifting and cardio) in a calendar month | does not count |
@@ -44,13 +46,13 @@ Every number lives in `lib/features/store/domain/credit_rules.dart` (`CreditRule
 
 | Item | Price | Weeks (mean) | Weeks (steady state) |
 |---|---:|---:|---:|
-| Simple theme (Ocean, Ember, Volt, Clean Light) | 250 | 1.1 | 1.6 |
-| Premium pack (Neon Arena, Gold Standard, Midnight Iron) | 1,000 | 4.3 | 6.5 |
-| Legendary theme (Aurora, Solar Cycle, Inferno, Chroma Shift) | 2,500 | 10.7 | 16.3 |
-| Gilded Spotter (Lucky) | 1,800 | 7.7 | 11.8 |
-| Cosmic Spotter (Stargazer) | 2,200 | 9.4 | 14.4 |
-| Phoenix Spotter (Rebirth) | 2,800 | 12.0 | 18.3 |
-| Tycoon Spotter (Tycoon) | 3,500 | 15.0 | 22.9 |
+| Simple theme (Ocean, Ember, Volt, Clean Light) | 300 | 1.1 | 1.7 |
+| Premium pack (Neon Arena, Gold Standard, Midnight Iron) | 1,200 | 4.4 | 6.7 |
+| Legendary theme (Aurora, Solar Cycle, Inferno, Chroma Shift) | 2,500 | 9.2 | 14.0 |
+| Gilded Spotter (Lucky) | 2,000 | 7.3 | 11.2 |
+| Cosmic Spotter (Stargazer) | 2,200 | 8.1 | 12.3 |
+| Phoenix Spotter (Rebirth) | 2,800 | 10.3 | 15.7 |
+| Tycoon Spotter (Tycoon) | 3,500 | 12.9 | 19.6 |
 | Classic headband | 150 | 0.7 | 1.1 |
 | Gym cap | 200 | 1.0 | 1.4 |
 | Sweatbands | 120 | 0.6 | 0.8 |
@@ -69,11 +71,38 @@ Mint Dark is free. Week figures come from the simulation with the new earn rules
 
 `test/store/economy_simulation_test.dart` replays the real history (127 workouts, April–November 2026) through the same PR, rank, streak and weekly logic the finish screen uses. Full report: [SIMULATION.md](SIMULATION.md).
 
-- Mean: 233 credits a week over all 33 weeks (210 before level-ups, target streaks, monthly goals and cardio weeks); 153 a week over the last 12 (steady state, once the first-months burst of new records and first ranks is over).
-- Where they come from: finishing workouts 31%, new tiers 22%, records 14%, weekly target 7%, challenges 6%, divisions 5%, monthly goal 5%, level-ups 4%, streaks 3%, comebacks 1%, target streaks 1%.
-- Targets met: a simple theme takes 1.1–1.6 weeks, a premium pack 4.3–6.5 weeks, a legendary theme 10.7–16.3 weeks (3–4 months), a legendary Spotter 7.7–22.9 weeks. The test fails if a price drifts out of those ranges.
+- Mean: 272 credits a week over all 33 weeks (233 before daily tasks, 210 before level-ups, target streaks, monthly goals and cardio weeks); 178 a week over the last 12 (steady state, once the first-months burst of new records and first ranks is over).
+- Where they come from: finishing workouts 27%, new tiers 19%, daily tasks 14% (12% tasks, 2% all-three bonus), records 12%, weekly target 6%, challenges 5%, divisions 5%, monthly goal 4%, level-ups 4%, streaks 3%, comebacks 1%, target streaks 1%. Finishing workouts stays the biggest source (the test checks it).
+- Daily tasks were first 5/8/12 credits with a 10 bonus: 20% of all credits, a simple theme in under a week. Lowered to 3/5/8 and 5, and prices raised with the extra income: simple themes 250 → 300, premium packs 1,000 → 1,200, the Gilded Spotter 1,800 → 2,000.
+- Targets met: a simple theme takes 1.1–1.7 weeks, a premium pack 4.4–6.7 weeks, a legendary theme 9.2–14.0 weeks (2–3 months), a legendary Spotter 7.3–19.6 weeks. The test fails if a price drifts out of those ranges.
 - Assumptions: one weekly challenge completed each training week, achievements left out, 80 kg bodyweight for the ranks (the snapshot has no weigh-ins), weekly target 3, no ego flags.
 - First version (before tuning) paid 344 a week, a third of it from tier-ups. Records and rank-ups were cut, rank-ups per workout capped at 3, the daily cap lowered from 100 to 60, and prices raised 20–35%.
+
+## Daily tasks
+
+Three tasks a day on Home ("Today's tasks"), each done inside a workout, paying credits (never XP): an easy one, a medium one and a stretch. The same day always gives the same three (`lib/features/store/domain/daily_tasks.dart`).
+
+| Task | Tier | Credits |
+|---|---|---:|
+| Warm up before your lifts | easy | 3 |
+| Train 2 different body regions | easy | 3 |
+| Finish a workout in 75 minutes or less | easy | 3 |
+| Log your effort on every working set | medium | 5 |
+| Hit the top of your rep range on a lift | medium | 5 |
+| Take a set to failure | medium | 5 |
+| Set a personal record (the stretch half the days, else a second medium task) | stretch | 8 |
+
+- Measured with the weekly challenges' engine over the day's workouts, at the finish of a live workout with 6+ working sets. Like every rule: never sets, minutes, kilos or volume, never following suggestions. A past-logged or ego-flagged workout pays none.
+- Each pays once a day (source `daily:<day>:<task>`), all three add 5 (`daily:<day>:all`). Inside the daily cap. A task is ticked on Home when the ledger holds its live payment, so deleting the workout unticks it.
+
+## Deal of the day
+
+One item off its price until midnight, at the top of the store (`lib/features/store/domain/deal_of_day.dart`).
+
+- What: a theme, a Spotter piece or a special Spotter that isn't owned and is on sale today (no boosts, shields, bundled tops, rank-locked or out-of-season items).
+- How much: 10% to 50% in steps of 5%, big discounts rare. Odds: 10% 27, 15% 21, 20% 16, 25% 12, 30% 9, 35% 6, 40% 4.5, 45% 3, 50% 1.5 (in percent: 50% off about one day in 70). The price is rounded to 5 credits.
+- Drawn on the first look each day and kept in settings (`store_deal_of_day`), so buying something else doesn't move it; once bought it shows "Bought today" until the next draw. Never something owned.
+- Shown with its badge and the struck-through price on the deal card, on the item's own card, in the purchase sheet and in a theme's preview. Buying at a deal price checks it is still today's deal (past midnight: "That deal has ended"). The ledger note says "deal of the day, N% off".
 
 ## Legendary Spotters
 
@@ -109,7 +138,7 @@ The level ring on Home and Profile sits in a border that changes with the level,
 ## Store UI
 
 - Entry: the credits chip on Home (top right) and the Store card on Profile. No sixth tab.
-- Store: balance (counts up), How to earn, Wallet; Featured (legendary items first); Themes (tap opens the live preview); Legendary Spotters (perk on each card); Spotter (tap to buy, or to put on/take off owned pieces; the cape is locked below overall Diamond); Boosts and shields; My rewards.
+- Store: balance (counts up), How to earn, Wallet; Deal of the day; Featured (legendary items first); Themes (tap opens the live preview); Legendary Spotters (perk on each card); Spotter (tap to buy, or to put on/take off owned pieces; the cape is locked below overall Diamond); Boosts and shields; My rewards.
 - Purchase: confirm sheet (price, balance, after) → coins fly into the item, the theme's celebration plays → Equip now / Wear it now / Later (or "Enjoy it!" for a reward).
 - Theme preview: for a legendary theme, a slider walks its gradient (first set → last set, midnight → midnight, day 1 → 60 days). The real Home (with the theme's tab bar) and the real logger on a demo workout in an in-memory database, drawn in the theme. Leaving gives the equipped theme back.
 - After a workout that earned credits: a credits step last, the total counting up, then each line (struck-through amounts where the daily cap trimmed).
@@ -133,6 +162,8 @@ In [shots/](shots/), taken on the iPhone 17 Pro simulator by `integration_test/s
 | Real-life rewards | ![](shots/reward-1-confirm.png) ![](shots/reward-2-enjoy.png) ![](shots/reward-3-editor.png) ![](shots/reward-4-history.png) |
 | Wallet, credits step | ![](shots/wallet-1-all.png) ![](shots/wallet-2-spent.png) ![](shots/after-credits.png) |
 | Level borders | ![](shots/legendary-1-home-border.png) ![](shots/legendary-2-profile-border.png) ![](shots/legendary-3-borders-sheet.png) ![](shots/legendary-4-borders-sheet-end.png) |
+| Daily tasks: Home, the credits step, ticked off | ![](shots/daily-1-home-tasks.png) ![](shots/daily-2-credits-step.png) ![](shots/daily-3-home-ticked.png) |
+| Deal of the day: store card, preview, purchase, bought | ![](shots/deal-1-store.png) ![](shots/deal-2-preview.png) ![](shots/deal-3-confirm.png) ![](shots/deal-4-bought.png) |
 | Legendary themes and Spotters | ![](shots/legendary-6-store-legendary-themes.png) ![](shots/legendary-7-store-spotters.png) ![](shots/legendary-8-store-spotters-2.png) |
 | Legendary preview | ![](shots/legendary-9-preview-aurora-start.png) ![](shots/legendary-10-preview-aurora-end.png) |
 | Buying a Spotter | ![](shots/legendary-11-buy-phoenix.png) ![](shots/legendary-12-phoenix-unlocked.png) ![](shots/legendary-13-phoenix-worn.png) |

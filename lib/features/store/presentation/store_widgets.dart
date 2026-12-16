@@ -7,12 +7,13 @@ import 'package:intl/intl.dart';
 
 import '../../../app_providers.dart' show clockProvider;
 import '../../../core/ui/ui.dart';
-import '../../../core/widgets/game_ui.dart' show GameCard;
+import '../../../core/widgets/game_ui.dart' show GameCard, SectionLabel;
 import '../../../router.dart';
 import '../../companion/rig/mascot_pose.dart';
 import '../../companion/rig/mascot_view.dart';
 import '../data/store_providers.dart';
 import '../../companion/application/companion_controller.dart' show currentCompanionSettingsProvider;
+import '../domain/daily_tasks.dart';
 import '../domain/store_catalog.dart';
 
 final _nf = NumberFormat.decimalPattern();
@@ -97,8 +98,11 @@ class CreditsChip extends ConsumerWidget {
 
 /// The state line of an item card: its price, "Owned", or "Equipped".
 class ItemStateTag extends StatelessWidget {
-  const ItemStateTag({super.key, required this.price, this.owned = false, this.equipped = false, this.locked});
+  const ItemStateTag({super.key, required this.price, this.owned = false, this.equipped = false, this.locked, this.listPrice});
   final int price;
+
+  /// On deal: the full price, struck through before [price].
+  final int? listPrice;
   final bool owned, equipped;
 
   /// Why it can't be bought yet ("Diamond+", "December").
@@ -111,8 +115,43 @@ class ItemStateTag extends StatelessWidget {
     if (owned) return Pill('Owned', color: t.textSecondary);
     if (locked != null) return Pill(locked!, icon: Icons.lock_outline_rounded, color: t.textSecondary);
     if (price == 0) return Pill('Free', color: t.mint);
+    if (listPrice != null) return DealPrice(price: price, listPrice: listPrice!);
     return CreditAmount(price);
   }
+}
+
+/// A deal's price: the full price struck through, then the deal price.
+class DealPrice extends StatelessWidget {
+  const DealPrice({super.key, required this.price, required this.listPrice, this.big = false});
+  final int price, listPrice;
+  final bool big;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    return Row(mainAxisSize: MainAxisSize.min, children: [
+      Text(
+        formatCredits(listPrice),
+        style: (big ? AppType.body : AppType.caption).copyWith(color: t.textSecondary, decoration: TextDecoration.lineThrough, decorationColor: t.textSecondary, fontFeatures: AppType.tabular),
+      ),
+      const SizedBox(width: 6),
+      CreditAmount(price, coin: big ? 20 : 16, style: big ? AppType.title.copyWith(color: AppColors.credit, fontFeatures: AppType.tabular) : AppType.bodyS.copyWith(fontWeight: FontWeight.w800, color: AppColors.credit, fontFeatures: AppType.tabular)),
+    ]);
+  }
+}
+
+/// The deal's "−30%" badge.
+class DealBadge extends StatelessWidget {
+  const DealBadge(this.percent, {super.key, this.big = false});
+  final int percent;
+  final bool big;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: EdgeInsets.symmetric(horizontal: big ? 9 : 6, vertical: big ? 4 : 2),
+        decoration: BoxDecoration(color: context.tokens.danger, borderRadius: BorderRadius.circular(big ? 8 : 6)),
+        child: Text('−$percent%', style: AppType.label.copyWith(fontSize: big ? 13 : 10, color: AppColors.onPrimary, fontWeight: FontWeight.w900)),
+      );
 }
 
 /// A theme in miniature, drawn from its own tokens and style flags (not the active theme): background, a card in its card style, a
@@ -388,4 +427,76 @@ class StoreEntryCard extends ConsumerWidget {
       ]),
     );
   }
+}
+
+
+/// Home: today's three tasks, the credits each pays, ticked once paid; a bonus for all three. Done inside a workout.
+class DailyTasksCard extends ConsumerWidget {
+  const DailyTasksCard({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = context.tokens;
+    final state = ref.watch(dailyTasksProvider);
+    final done = state.tasks.where((x) => x.done).length;
+    return Column(
+      key: const ValueKey('daily-tasks'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SectionLabel("Today's tasks", trailing: Text('$done/${state.tasks.length} done', style: AppType.bodyS.copyWith(color: t.textSecondary, fontWeight: FontWeight.w700))),
+        GameCard(
+          padding: const EdgeInsets.fromLTRB(16, 6, 16, 10),
+          child: Column(children: [
+            for (final task in state.tasks)
+              Padding(
+                key: ValueKey('daily-task-${task.kind.name}'),
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Row(children: [
+                  Container(
+                    width: 32,
+                    height: 32,
+                    decoration: BoxDecoration(color: (task.done ? t.mint : AppColors.credit).withValues(alpha: 0.14), borderRadius: BorderRadius.circular(9)),
+                    child: Icon(task.done ? Icons.check_rounded : _icon(task.kind), size: 18, color: task.done ? t.mint : AppColors.credit),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      task.kind.title,
+                      style: AppType.bodyS.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: task.done ? t.textSecondary : t.text,
+                        decoration: task.done ? TextDecoration.lineThrough : null,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Opacity(opacity: task.done ? 0.5 : 1, child: CreditAmount(task.kind.credits, coin: 14)),
+                ]),
+              ),
+            const Divider(height: 14),
+            Row(children: [
+              Icon(state.allDone ? Icons.celebration_rounded : Icons.stars_rounded, size: 16, color: state.allDone ? t.mint : t.textSecondary),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(state.allDone ? 'All done: bonus collected' : 'All three in one day: bonus',
+                    style: AppType.caption.copyWith(color: t.textSecondary)),
+              ),
+              CreditAmount(DailyTaskRules.allDoneBonus, coin: 14),
+            ]),
+          ]),
+        ),
+        const SizedBox(height: 4),
+      ],
+    );
+  }
+
+  static IconData _icon(DailyTaskKind k) => switch (k) {
+        DailyTaskKind.warmup => Icons.local_fire_department_outlined,
+        DailyTaskKind.regions => Icons.accessibility_new_rounded,
+        DailyTaskKind.quick => Icons.timer_outlined,
+        DailyTaskKind.logEffort => Icons.edit_note_rounded,
+        DailyTaskKind.topOfRange => Icons.vertical_align_top_rounded,
+        DailyTaskKind.toFailure => Icons.bolt_rounded,
+        DailyTaskKind.pr => Icons.emoji_events_outlined,
+      };
 }

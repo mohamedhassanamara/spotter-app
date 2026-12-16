@@ -64,7 +64,7 @@ class _ThemePreviewScreenState extends ConsumerState<ThemePreviewScreen> {
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
-    final item = StoreCatalog.themeItem(_pack);
+    final item = withDeal(ref, StoreCatalog.themeItem(_pack));
     final owned = item.price == 0 || (ref.watch(ownedItemsProvider).value ?? const {}).contains(item.id);
     final equipped = ActiveTheme.equipped.id == _pack.id;
     return Scaffold(
@@ -148,7 +148,7 @@ class _ThemePreviewScreenState extends ConsumerState<ThemePreviewScreen> {
             else
               SButton(
                 key: const ValueKey('preview-buy'),
-                label: 'Buy for ${formatCredits(item.price)}',
+                label: item.listPrice == null ? 'Buy for ${formatCredits(item.price)}' : 'Buy for ${formatCredits(item.price)} (${item.percentOff}% off)',
                 icon: Icons.lock_open_rounded,
                 onPressed: () async {
                   final bought = await runPurchase(context, ref, PurchaseSubject.item(item));

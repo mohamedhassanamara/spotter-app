@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/motion.dart';
 import '../../../core/theme/level_border_palette.dart';
+import '../../../core/ui/ui.dart';
 import '../domain/level_borders.dart';
 
 /// The level border around [child] (the level ring): [LevelBorder.forLevel]. [size] is the whole frame, ornaments included; the child
@@ -81,6 +82,34 @@ class _LevelFrameState extends State<LevelFrame> with SingleTickerProviderStateM
 
 /// Draws a [LevelBorder] in a square: [behind] the child (wings, flames, spikes) or over it (the bands, gems, crest, crown, sparks).
 /// [inner] is the child's diameter as a fraction of the square; the band sits just outside it. [t] (0..1, looping) drives animation.
+/// The level number on a plain disc, for the middle of a [LevelFrame] (no progress ring: it would fight the border).
+class LevelBadge extends StatelessWidget {
+  const LevelBadge({super.key, required this.level, required this.size, this.label = false});
+  final int level;
+  final double size;
+
+  /// Shows "LVL" above the number (big badges).
+  final bool label;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: RadialGradient(center: const Alignment(-0.3, -0.4), radius: 0.9, colors: [t.raised, t.card]),
+      ),
+      alignment: Alignment.center,
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        if (label) Text('LVL', style: t.label.copyWith(fontSize: size * 0.12, color: t.textSecondary)),
+        Text('$level', style: (label ? AppType.displayL : t.number).copyWith(height: 1, fontSize: size * (label ? 0.4 : 0.36))),
+      ]),
+    );
+  }
+}
+
 class LevelBorderPainter extends CustomPainter {
   LevelBorderPainter(this.border, {required this.t, required this.behind, this.inner = 0.66});
   final LevelBorder border;

@@ -25,6 +25,7 @@ import 'package:spotter/features/library/data/exercise_repository.dart';
 import 'package:spotter/features/ranks/data/ranks_repository.dart';
 import 'package:spotter/features/ranks/domain/ranks.dart';
 import 'package:spotter/features/store/domain/credit_rules.dart';
+import 'package:spotter/features/store/domain/daily_tasks.dart';
 import 'package:spotter/features/store/domain/store_catalog.dart';
 import 'package:spotter/features/workout/data/finish_service.dart';
 import 'package:spotter/features/workout/data/history_repository.dart';
@@ -92,7 +93,8 @@ void main() {
       final rBefore = i == 0 ? prevRanks : ranks(before, at);
       final rAfter = ranks(after, at);
       prevRanks = rAfter;
-      final prs = findPrs(after).where((p) => p.sessionId == s.id).map((p) => p.exerciseId).toSet().toList();
+      final allPrs = findPrs(after);
+      final prs = allPrs.where((p) => p.sessionId == s.id).map((p) => p.exerciseId).toSet().toList();
       final ex = {for (final e in s.exercises) e.name: e.exerciseId};
       final steps = [
         for (final r in FinishService.rankChangesBetween(rBefore, rAfter))
@@ -136,6 +138,12 @@ void main() {
         monthKey: '${day.year}-${day.month}',
         levelBefore: levelFor(xpBefore).level,
         levelAfter: levelFor(xp).level,
+        // Daily tasks, from what the day's workouts actually logged (warm-ups, effort, rep ranges, records, regions, duration).
+        dayKey: dayKey(day),
+        dailyTasksDone: [
+          for (final k in dailyTasksFor(day))
+            if (k.doneBy([for (final a in weekActivity(after, day, prs: allPrs).sessions) if (dateOnly(a.date) == day) a])) k,
+        ],
       ));
       prevDay = day;
       final fresh = [for (final e in earns) if (paidEvents.add(e.sourceEventId)) e];
@@ -237,7 +245,9 @@ void main() {
         expect(m.price / rate, inInclusiveRange(7.0, 30.0), reason: '${m.name}: a special Spotter in about 2–7 months');
       }
     }
-    // The rules that should carry the economy do: the workout itself, not records or ranks.
-    expect(byReason[CreditReason.workout]! / total, greaterThan(0.3));
+    // The rules that should carry the economy do: the workout itself is the biggest source, not records, ranks or daily tasks.
+    final top = byReason.entries.reduce((a, b) => a.value >= b.value ? a : b).key;
+    expect(top, CreditReason.workout);
+    expect(byReason[CreditReason.workout]! / total, greaterThan(0.25));
   }, timeout: const Timeout(Duration(minutes: 10)));
 }

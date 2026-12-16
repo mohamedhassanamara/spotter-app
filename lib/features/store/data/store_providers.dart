@@ -9,6 +9,8 @@ import '../../../core/theme/active_theme.dart';
 import '../../../core/theme/theme_registry.dart';
 import '../../gamification/domain/streaks.dart';
 import '../domain/boosts_shields.dart';
+import '../domain/daily_tasks.dart';
+import '../domain/deal_of_day.dart';
 import '../domain/store_catalog.dart';
 import 'credits_repository.dart';
 import 'store_repository.dart';
@@ -98,8 +100,15 @@ class StoreActions {
   StoreRepository get _repo => _ref.read(storeRepositoryProvider);
   DateTime get _now => _ref.read(clockProvider)();
 
-  /// Buys [item] (throws [InsufficientCredits] or [StoreRefusal]).
+  /// Buys [item] (throws [InsufficientCredits] or [StoreRefusal]). An item at a deal price must be today's deal at that price.
   Future<void> buy(StoreItem item) async {
+    if (item.listPrice != null) {
+      final deal = await _repo.dealOfDay(_now, StoreCatalog.all(ThemeRegistry.all));
+      if (deal == null || deal.itemId != item.id || deal.apply(StoreCatalog.byId(item.id, ThemeRegistry.all)!).price != item.price) {
+        _ref.invalidate(dealOfDayProvider);
+        throw const StoreRefusal('That deal has ended');
+      }
+    }
     switch (item.kind) {
       case StoreItemKind.theme:
         final pack = ThemeRegistry.byId(item.themeId);
@@ -136,3 +145,46 @@ class StoreActions {
 }
 
 final storeActionsProvider = Provider((ref) => StoreActions(ref));
+
+
+// ---- Daily tasks ----
+
+/// One of today's tasks and whether it has paid.
+class DailyTaskState {
+  const DailyTaskState(this.kind, {required this.done});
+  final DailyTaskKind kind;
+  final bool done;
+}
+
+/// Today's three tasks, done when the ledger holds a live payment for them (a deleted workout takes it back).
+final dailyTasksProvider = Provider<({List<DailyTaskState> tasks, bool allDone})>((ref) {
+  ref.watch(_minuteTickProvider);
+  final now = ref.watch(clockProvider)();
+  final key = dayKey(now);
+  final rows = ref.watch(ledgerProvider).value ?? const <CreditLedgerData>[];
+  final reversed = {for (final r in rows) if (r.reversesId != null) r.reversesId};
+  final paid = {
+    for (final r in rows)
+      if (r.kind == 'earn' && r.sourceEventId != null && r.sourceEventId!.startsWith('daily:$key:') && !reversed.contains(r.id)) r.sourceEventId,
+  };
+  final tasks = [for (final k in dailyTasksFor(now)) DailyTaskState(k, done: paid.contains(k.sourceFor(key)))];
+  return (tasks: tasks, allDone: paid.contains(DailyTaskRules.allDoneSource(key)));
+});
+
+
+// ---- Deal of the day ----
+
+/// Today's date (yyyy-MM-dd), changing at midnight.
+final todayKeyProvider = Provider<String>((ref) {
+  ref.watch(_minuteTickProvider);
+  return dayKey(ref.watch(clockProvider)());
+});
+
+/// Today's deal (drawn on first look each day and kept).
+final dealOfDayProvider = FutureProvider<DealOfDay?>((ref) {
+  ref.watch(todayKeyProvider);
+  return ref.watch(storeRepositoryProvider).dealOfDay(ref.read(clockProvider)(), StoreCatalog.all(ThemeRegistry.all));
+});
+
+/// [item] at today's deal price when it is today's deal.
+StoreItem withDeal(WidgetRef ref, StoreItem item) => ref.watch(dealOfDayProvider).value?.apply(item) ?? item;
