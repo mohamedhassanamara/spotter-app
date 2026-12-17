@@ -42,16 +42,19 @@ Weeks of training per item (at the mean rate, and at the steady-state rate):
 | Cosmic Spotter | 2200 | 7.9 | 10.0 |
 | Phoenix Spotter | 2800 | 10.0 | 12.8 |
 | Tycoon Spotter | 3500 | 12.5 | 16.0 |
-| Titan Spotter | 0 | 0.0 | 0.0 |
+| Titan Spotter | 3000 | 10.7 | 13.7 |
+| Olympian Spotter | 0 | 0.0 | 0.0 |
 | Dragon Spotter | 6000 | 21.4 | 27.4 |
 | Celestial Spotter | 7500 | 26.8 | 34.2 |
 | Classic headband | 150 | 0.5 | 0.7 |
-| Gym cap | 200 | 0.7 | 0.9 |
 | Sweatbands | 120 | 0.4 | 0.5 |
-| Gold chain | 350 | 1.3 | 1.6 |
-| Champion cape | 750 | 2.7 | 3.4 |
-| Santa hat | 180 | 0.6 | 0.8 |
-| Winter beanie | 160 | 0.6 | 0.7 |
+| Gym towel | 140 | 0.5 | 0.6 |
+| Protein shaker | 200 | 0.7 | 0.9 |
+| Earbuds | 220 | 0.8 | 1.0 |
+| Knee sleeves | 260 | 0.9 | 1.2 |
+| Running shoes | 300 | 1.1 | 1.4 |
+| Lifting belt | 350 | 1.3 | 1.6 |
+| Golden dumbbell | 3000 | 10.7 | 13.7 |
 | ×1.5 XP · 3 workouts | 100 | 0.4 | 0.5 |
 | ×2 XP · 24 hours | 140 | 0.5 | 0.6 |
 | Streak shield | 175 | 0.6 | 0.8 |

@@ -123,12 +123,12 @@ Drawn in `lib/features/companion/rig/mascot_skins.dart` (`RigLook` holds each sk
 | Cosmic | Deep-space violet, twinkling stars | Stargazer: +10% XP on every workout |
 | Phoenix | Wreathed in flame, embers rising | Rebirth: a free streak shield every week while fewer than 2 are held |
 | Tycoon | Obsidian and gold, coins in orbit | Tycoon: 1 credit an hour away, up to 8 a day |
-| Titan (free at level 40 and overall Platinum) | Battle-worn armor, dust kicked up | Valor: records and rank-ups pay 50% more credits, +40 XP a record |
+| Titan (3,000, only from level 40 and overall Platinum) | Battle-worn armor, dust kicked up | Valor: records and rank-ups pay 50% more credits, +40 XP a record |
 | Dragon (mythic, 6,000, level 50 and overall Diamond) | Scales, horns and wings, fire around it | Dragonfire: +20% XP, and the finish reward pays double |
 | Celestial (mythic, 7,500, level 75 and overall Champion) | Robes, a halo and divine light | Blessing: +15% XP, double streak bonus XP, daily tasks and challenges +50% XP and credits |
 
 - XP perks apply to live workouts with 6+ working sets, are seeded by the session (the same workout always rolls the same), show on the summary and are stored as their own XP row (`perk:<name>`). XP only: never ranks, credits or streaks.
-- The perks pull different levers (credits, XP, streaks) and climb with the price: the free Titan beats the paid ones below it, the mythic two do the most. Lucky and Valor's credits and Dragonfire's double finish are applied to the workout's ledger rows (`applyPerkCredits`); Phoenix's shield is given on launch or resume (`store_phoenix_week`).
+- The perks pull different levers (credits, XP, streaks) and climb with the price: the gated Titan beats the cheaper ones, the mythic two do the most. Lucky and Valor's credits and Dragonfire's double finish are applied to the workout's ledger rows (`applyPerkCredits`); Phoenix's shield is given on launch or resume (`store_phoenix_week`).
 - Tycoon: the app records when it goes to the background and pays on the next launch or resume. It was capped at 8 a day so resting never pays more than training (24 a day would have been up to 168 a week against about 150 from training).
 
 ## Level borders
@@ -213,7 +213,7 @@ switch), what they add, and the Spotter settings.
 
 ## Olympian Spotter
 
-Free, and the hardest to earn: **level 60 with an overall Olympian rank**. Like Titan, its store card says FREE UNLOCK until it is claimed. It wears a laurel, a white chiton and a royal-blue
+Free, and the hardest to earn: **level 60 with an overall Olympian rank**. Its store card says FREE UNLOCK until it is claimed. It wears a laurel, a white chiton and a royal-blue
 cape, with lightning around it. Its perk, **Thunder**, gives +15% XP, and records and rank-ups pay 50% more credits.
 
 ## Gated, sold for credits

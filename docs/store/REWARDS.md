@@ -70,7 +70,7 @@ Some store items need a level and an overall rank. Free ones are claimed for not
 | Apex theme | Level 50 · Diamond | free |
 | Eclipse theme (mythic) | Level 40 · Platinum | 6,000 |
 | Celestial theme (mythic) | Level 60 · Diamond | 6,000 |
-| Titan Spotter | Level 40 · Platinum | free |
+| Titan Spotter | Level 40 · Platinum | 3,000 |
 | Dragon Spotter (mythic) | Level 50 · Diamond | 6,000 |
 | Celestial Spotter (mythic) | Level 75 · Champion | 7,500 |
 | Diamond Will title | Level 30 · Diamond | free |

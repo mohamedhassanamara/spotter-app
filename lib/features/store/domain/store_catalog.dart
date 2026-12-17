@@ -123,7 +123,7 @@ class StoreItem {
 
 /// What a special Spotter does while equipped. Numbers in [MascotPerks].
 /// What a special Spotter does while worn. Each pulls a different lever (credits, XP, streaks), and they climb with the price: the
-/// free Titan beats the paid ones below it, the mythic Dragon and Celestial do the most.
+/// gated Titan beats the cheaper ones, the mythic Dragon and Celestial do the most.
 enum MascotPerk {
   lucky('Lucky', 'One workout in four turns up a pouch of gold: +10 to +40 credits.'),
   stargazer('Stargazer', '+10% XP on every workout.'),
@@ -401,19 +401,19 @@ abstract final class StoreCatalog {
       perk: MascotPerk.tycoon,
       description: 'Obsidian and gold, coins in orbit. Makes money while you rest.',
     ),
-    // Free for the strong: claimed at level 40 with an overall Platinum rank.
+    // For the strong: sold only from level 40 with an overall Platinum rank.
     StoreItem(
       id: 'mascot:titan',
       kind: StoreItemKind.mascot,
       slot: CosmeticSlot.skin,
       name: 'Titan Spotter',
-      price: 0,
+      price: 3000,
       emoji: '🛡️',
       perk: MascotPerk.valor,
       minLevel: 40,
       minOverallTier: 4,
       rarity: Rarity.legendary,
-      description: 'Bronze armour and a crested helm. Earned, never sold: level 40 and overall Platinum.',
+      description: 'Bronze armour and a crested helm. Only for level 40 and overall Platinum.',
     ),
     // The hardest free one: level 60 with an overall Olympian rank.
     StoreItem(
