@@ -6,11 +6,13 @@ import '../../../app_providers.dart';
 import '../../../core/db/database.dart';
 import '../../../core/domain/dates.dart';
 import '../../../core/theme/active_theme.dart';
+import '../../../core/theme/theme_pack.dart';
 import '../../../core/theme/theme_registry.dart';
 import '../../companion/rig/mascot_pose.dart';
 import '../../gamification/domain/streaks.dart';
 import '../domain/boosts_shields.dart';
 import '../domain/deal_of_day.dart';
+import '../domain/ego_penalty.dart';
 import '../domain/store_catalog.dart';
 import 'credits_repository.dart';
 import 'store_keys.dart';
@@ -23,6 +25,15 @@ final creditsBalanceProvider = StreamProvider<int>((ref) => ref.watch(creditsRep
 final ledgerProvider = StreamProvider<List<CreditLedgerData>>((ref) => ref.watch(creditsRepositoryProvider).watchLedger());
 final ownedItemsProvider = StreamProvider<Set<String>>((ref) => ref.watch(storeRepositoryProvider).watchOwned());
 final equippedCosmeticsProvider = StreamProvider<Map<CosmeticSlot, String>>((ref) => ref.watch(storeRepositoryProvider).watchCosmetics());
+
+/// The ego-lifting meter (ego_penalty.dart).
+final egoPenaltyProvider = StreamProvider<EgoPenaltyState>((ref) => ref.watch(storeRepositoryProvider).watchEgoPenalty());
+final penaltyTierProvider = Provider<PenaltyTier>((ref) => ref.watch(egoPenaltyProvider).value?.tier ?? PenaltyTier.none);
+
+/// The theme the app is drawn in: the equipped one, or the default while the ego penalty locks looks (the choice is kept).
+Future<ThemePack> shownTheme(AppDatabase db) async => EgoPenaltyState.decode(await db.getSetting(EgoPenaltyState.settingKey)).tier.locksLooks
+    ? ThemePack.mintDark
+    : ThemeRegistry.byId(await db.getSetting(StoreKeys.equippedTheme));
 final boostsProvider = StreamProvider<List<BoostState>>((ref) => ref.watch(storeRepositoryProvider).watchBoosts());
 final shieldsProvider = StreamProvider<List<StreakShield>>((ref) => ref.watch(storeRepositoryProvider).watchShields());
 final rewardsProvider = StreamProvider<List<RealReward>>((ref) => ref.watch(storeRepositoryProvider).watchRewards());
@@ -143,7 +154,8 @@ class StoreActions {
   Future<void> equipTheme(String themeId) async {
     final pack = ThemeRegistry.byId(themeId);
     await _repo.equipTheme(pack.id);
-    ActiveTheme.equip(pack);
+    // Under the ego penalty the choice is saved and shown once the lock lifts.
+    if (!(await _repo.egoPenalty()).tier.locksLooks) ActiveTheme.equip(pack);
     if (pack.spotterOutfit != null) {
       await _repo.setCosmetic(CosmeticSlot.top, pack.spotterOutfit);
     } else {
@@ -196,6 +208,8 @@ final todayKeyProvider = Provider<String>((ref) {
 /// Today's deal (drawn on first look each day and kept).
 final dealOfDayProvider = FutureProvider<DealOfDay?>((ref) {
   ref.watch(todayKeyProvider);
+  // The ego penalty hides it.
+  if (ref.watch(penaltyTierProvider).hidesDeal) return null;
   return ref.watch(storeRepositoryProvider).dealOfDay(ref.read(clockProvider)(), StoreCatalog.all(ThemeRegistry.all));
 });
 

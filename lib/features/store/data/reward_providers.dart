@@ -7,6 +7,7 @@ import '../../../core/db/database.dart';
 import '../../../core/domain/dates.dart';
 import '../../../core/theme/theme_registry.dart';
 import '../../gamification/domain/achievements.dart';
+import '../../gamification/domain/stats.dart' show findPrs;
 import '../../gamification/domain/streaks.dart';
 import '../domain/credit_rules.dart';
 import '../domain/daily_tasks.dart';
@@ -24,6 +25,15 @@ final claimsRepositoryProvider = Provider((ref) => ClaimsRepository(ref.watch(da
 final claimedProvider = StreamProvider<Set<String>>((ref) => ref.watch(claimsRepositoryProvider).watchClaimed());
 final inventoryProvider = StreamProvider<List<InventoryItem>>((ref) => ref.watch(claimsRepositoryProvider).watchInventory());
 final _dailyLogProvider = StreamProvider<Map<String, Set<DailyTaskKind>>>((ref) => DailyTaskLog(ref.watch(databaseProvider)).watch());
+
+/// Today's tasks done by today's workouts, read from the history: a workout finished before a rule changed still counts.
+final _dailyDoneFromHistoryProvider = FutureProvider<Set<DailyTaskKind>>((ref) async {
+  final day = parseDayKey(ref.watch(todayKeyProvider));
+  final history = await ref.watch(historyProvider.future);
+  final bwIds = await ref.watch(bodyweightLoadedIdsProvider.future);
+  final bw = ref.watch(latestBodyWeightProvider).value?.kg ?? 0;
+  return dailyTasksDoneOn(history, day, prs: findPrs(history, bodyweightLoaded: bwIds, bodyweight: bw));
+});
 
 /// Live earn rows by source id (rewards that paid by themselves before claiming existed count as claimed).
 final _paidSourcesProvider = Provider<Set<String>>((ref) {
@@ -61,7 +71,7 @@ class DailyTaskState {
 final dailyTasksProvider = Provider<List<DailyTaskState>>((ref) {
   final key = ref.watch(todayKeyProvider);
   final day = parseDayKey(key);
-  final done = ref.watch(_dailyLogProvider).value?[key] ?? const <DailyTaskKind>{};
+  final done = {...?ref.watch(_dailyLogProvider).value?[key], ...?ref.watch(_dailyDoneFromHistoryProvider).value};
   final blessed = ref.watch(_blessedProvider);
   return [
     for (final k in dailyTasksFor(day))

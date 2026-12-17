@@ -8,6 +8,7 @@ import '../../../core/domain/dates.dart';
 import '../domain/boosts_shields.dart';
 import '../domain/credit_rules.dart';
 import '../domain/deal_of_day.dart';
+import '../domain/ego_penalty.dart';
 import '../domain/store_catalog.dart';
 import 'credits_repository.dart';
 import 'store_keys.dart';
@@ -79,8 +80,20 @@ class StoreRepository {
     }
   }
 
-  Stream<Map<CosmeticSlot, String>> watchCosmetics() =>
-      _db.watchSettings().map((m) => decodeCosmetics(m[StoreKeys.equippedCosmetics])).distinct((a, b) => jsonEncode(_enc(a)) == jsonEncode(_enc(b)));
+  /// What Spotter wears. While the ego penalty locks looks, the special Spotter is off (and its perk with it); the choice is kept.
+  Stream<Map<CosmeticSlot, String>> watchCosmetics() => _db
+      .watchSettings()
+      .map((m) => _worn(decodeCosmetics(m[StoreKeys.equippedCosmetics]), EgoPenaltyState.decode(m[EgoPenaltyState.settingKey])))
+      .distinct((a, b) => jsonEncode(_enc(a)) == jsonEncode(_enc(b)));
+
+  static Map<CosmeticSlot, String> _worn(Map<CosmeticSlot, String> equipped, EgoPenaltyState penalty) =>
+      penalty.tier.locksLooks ? {for (final e in equipped.entries) if (e.key != CosmeticSlot.skin) e.key: e.value} : equipped;
+
+  // ---- the ego-lifting penalty (ego_penalty.dart) ----
+
+  Future<EgoPenaltyState> egoPenalty() async => EgoPenaltyState.decode(await _db.getSetting(EgoPenaltyState.settingKey));
+  Stream<EgoPenaltyState> watchEgoPenalty() => _db.watchSettings().map((m) => EgoPenaltyState.decode(m[EgoPenaltyState.settingKey]));
+  Future<void> saveEgoPenalty(EgoPenaltyState s) => _db.putSetting(EgoPenaltyState.settingKey, s.encode());
 
   static Map<String, String> _enc(Map<CosmeticSlot, String> m) => {for (final e in m.entries) e.key.name: e.value};
 
@@ -101,7 +114,8 @@ class StoreRepository {
       ];
 
   /// The special Spotter equipped (`mascot:<id>`), if any.
-  Future<String?> equippedSkin() async => decodeCosmetics(await _db.getSetting(StoreKeys.equippedCosmetics))[CosmeticSlot.skin];
+  Future<String?> equippedSkin() async =>
+      _worn(decodeCosmetics(await _db.getSetting(StoreKeys.equippedCosmetics)), await egoPenalty())[CosmeticSlot.skin];
 
   // ---- the Tycoon Spotter: credits while away ----
 

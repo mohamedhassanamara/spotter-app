@@ -80,6 +80,14 @@ class _SpotterAppState extends ConsumerState<SpotterApp> {
       final m = next.value ?? const {};
       spotterWardrobe.value = outfitOf(m);
     }, fireImmediately: true);
+    // The ego penalty locks themes: the default while it does, the equipped one again once it lifts.
+    ref.listenManual(penaltyTierProvider, (prev, next) {
+      if (prev == null || prev.locksLooks == next.locksLooks) return;
+      _step(() async {
+        ActiveTheme.equip(await shownTheme(ref.read(databaseProvider)));
+        return null;
+      });
+    });
     // Legendary themes move along their gradient: with the sets of the workout, the hour, and the streak.
     ref.listenManual(activeSessionProvider, (_, next) => ActiveTheme.setDrive(DynamicDrive.workout, workoutProgress(next.value)), fireImmediately: true);
     ref.listenManual(dayStreakProvider, (_, s) => ActiveTheme.setDrive(DynamicDrive.streak, (s?.days ?? 0) / 60), fireImmediately: true);

@@ -4,7 +4,7 @@ import 'core/db/data_fixes.dart';
 import 'core/db/database.dart';
 import 'core/theme/active_theme.dart';
 import 'core/theme/theme_registry.dart';
-import 'features/store/data/store_keys.dart';
+import 'features/store/data/store_providers.dart' show shownTheme;
 import 'features/coach/data/gym_repository.dart';
 import 'features/library/data/exercise_repository.dart';
 import 'features/library/domain/muscle_mapping.dart';
@@ -32,5 +32,5 @@ Future<void> bootstrapDatabase(AppDatabase db) async {
   await EdbMappingRepository(db).seedFromAsset(await rootBundle.loadString(EdbMappingRepository.assetPath), now: DateTime.now());
   // The equipped theme, before the first frame (themes are data files: assets/themes/).
   await ThemeRegistry.load();
-  ActiveTheme.equip(ThemeRegistry.byId(await db.getSetting(StoreKeys.equippedTheme)));
+  ActiveTheme.equip(await shownTheme(db));
 }

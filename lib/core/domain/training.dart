@@ -108,9 +108,19 @@ class LoggedSet {
 
   bool get belowRange => targetMin != null && reps < targetMin!;
 
-  /// Ego lifting (section 7): load above the suggestion *and* reps below the bottom of the range,
-  /// i.e. it was too heavy. Going to failure inside the range is never ego lifting.
-  bool get isEgoSet => isOverride && belowRange;
+  /// Reps under the bottom of the range that are still allowed: a 10-rep target accepts 9–11.
+  static const int egoRepSlack = 1;
+
+  /// Below the extended range: more than [egoRepSlack] reps under the bottom (8 on a 10-rep target).
+  bool get belowExtendedRange => targetMin != null && reps < targetMin! - egoRepSlack;
+
+  /// Ego lifting (section 7): load above the suggestion *and* reps below the extended range, i.e. it was too heavy.
+  /// One rep short of the range is fine; going to failure inside the range is never ego lifting. Penalized (ego_penalty.dart).
+  bool get isEgoSet => isOverride && belowExtendedRange;
+
+  /// A clean override: heavier than the suggestion and still inside the rep range (or above it), whatever the effort.
+  /// A real gain: it earns bonus XP ([XpRules.perCleanOverride]) and eases the ego penalty.
+  bool get isCleanOverride => isOverride && isWorking && !isFollowUp && targetMin != null && !belowRange;
 
   /// A good override: heavier than the suggestion (more than 5 %) and still inside the rep range (or above it) at the
   /// prescribed effort. It counts as disciplined, progression accepts the weight, and it is never an ego flag.

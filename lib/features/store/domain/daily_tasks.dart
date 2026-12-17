@@ -1,6 +1,10 @@
 import 'dart:math' as math;
 
+import '../../../core/domain/dates.dart';
+import '../../../core/domain/history.dart';
 import '../../gamification/domain/quests.dart';
+import '../../gamification/domain/stats.dart';
+import 'credit_rules.dart';
 
 /// How hard a daily task is: one of each is picked every day (the last one is a stretch).
 enum DailyTaskTier { easy, medium, stretch }
@@ -43,4 +47,25 @@ List<DailyTaskKind> dailyTasksFor(DateTime day) {
   final mediums = tier(DailyTaskTier.medium)..shuffle(rng);
   final stretch = rng.nextBool() ? DailyTaskKind.pr : mediums[1];
   return [easy, mediums[0], stretch];
+}
+
+/// Which of [day]'s tasks that day's workouts did, read from the history: live workouts only (not logged afterwards, not imported),
+/// each with enough working sets, and a workout that overlaps an earlier one is a duplicate and does nothing. [prs] are the whole
+/// history's records. Overrides and ego sets never block a task.
+Set<DailyTaskKind> dailyTasksDoneOn(TrainingHistory history, DateTime day, {List<PrRecord> prs = const []}) {
+  final d = dateOnly(day);
+  final week = history.inWeek(d).toList();
+  final activity = weekActivity(history, d, prs: prs).sessions;
+  bool duplicate(HistSession s) => history.sessions.any((o) =>
+      o.id < s.id && o.endedAt != null && s.endedAt != null && o.startedAt.isBefore(s.endedAt!) && o.endedAt!.isAfter(s.startedAt));
+  final counted = [
+    for (var i = 0; i < week.length && i < activity.length; i++)
+      if (dateOnly(week[i].startedAt) == d &&
+          week[i].source != 'logged' &&
+          !week[i].imported &&
+          week[i].workingSets.length >= CreditRules.minWorkingSets &&
+          !duplicate(week[i]))
+        activity[i],
+  ];
+  return {for (final k in dailyTasksFor(d)) if (k.doneBy(counted)) k};
 }

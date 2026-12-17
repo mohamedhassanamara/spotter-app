@@ -10,9 +10,14 @@ class XpRules {
   static const int perPr = 50;
   static const int perQuest = 40;
 
-  /// 10 XP per completed working set. Nothing here looks at the suggestion: following it, beating it or ignoring it
-  /// earns the same.
+  /// Extra XP for a clean override (heavier than the suggestion, still in the rep range): a real gain.
+  static const int perCleanOverride = 5;
+
+  /// 10 XP per completed working set, whatever the suggestion said.
   int forSet(LoggedSet s) => s.isWorking ? perWorkingSet : 0;
+
+  /// The clean-override bonus of a workout ([perCleanOverride] per clean override set).
+  int cleanOverrideBonus(Iterable<LoggedSet> sets) => sets.where((s) => s.isCleanOverride).length * perCleanOverride;
 
   int forSession({required Iterable<LoggedSet> sets, required int prCount}) =>
       sets.fold<int>(0, (sum, s) => sum + forSet(s)) + prCount * perPr;
