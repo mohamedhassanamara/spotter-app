@@ -44,14 +44,8 @@ abstract final class MascotPalette {
   static const led = Color(0xFF8CFFAA);
   static const ledGlow = Color(0x557EF29A);
 
-  // Store cosmetics: cap, Santa hat, beanie, chain, cape, and the premium packs' tanks.
-  static const capBlue = Color(0xFF2B3A55);
-  static const capShade = Color(0xFF1C2638);
-  static const santaRed = Color(0xFFD63A3A);
-  static const santaShade = Color(0xFFA82626);
+  // Gold (the medal, clasps), the special Spotters' capes, and the premium packs' tanks.
   static const fur = Color(0xFFF6F3EE);
-  static const beanie = Color(0xFF6C5CE7);
-  static const beanieShade = Color(0xFF4B3CC4);
   static const gold = Color(0xFFF2C14E);
   static const goldShade = Color(0xFFB8862A);
   static const goldLight = Color(0xFFFFE7A0);
@@ -123,6 +117,91 @@ abstract final class MascotPalette {
   static const suitDeep = Color(0xFF8A93A3);
   static const glass = Color(0x1A9FE8FF);
   static const glassShine = Color(0xB3FFFFFF);
+  // Titan: a Spartan's bronze, a crimson crest and cape, leather straps.
+  static const bronzeLight = Color(0xFFF6D29A);
+  static const bronze = Color(0xFFD7944A);
+  static const bronzeShade = Color(0xFFA2612A);
+  static const bronzeDeep = Color(0xFF5C3414);
+  static const crimsonLight = Color(0xFFF0554F);
+  static const crimson = Color(0xFFC8262E);
+  static const crimsonShade = Color(0xFF8A1520);
+  static const crimsonDeep = Color(0xFF560C14);
+  static const leather = Color(0xFF8A5530);
+  static const leatherShade = Color(0xFF5A3418);
+  static const titanLed = Color(0xFFFFC870);
+  static const titanLedGlow = Color(0x66FF9A3D);
+  static const heatGlow = Color(0x55E8873A);
+  static const dust = Color(0xFFD9B48A);
+  static const bronzeSpark = Color(0xFFFFD9A0);
+  // Dragon: emerald scales, molten gold, ivory horns, jade membranes.
+  static const dragonLight = Color(0xFF34C77E);
+  static const dragon = Color(0xFF13905A);
+  static const dragonShade = Color(0xFF0A6640);
+  static const dragonDeep = Color(0xFF053A24);
+  static const molten = Color(0xFFFFB524);
+  static const moltenLight = Color(0xFFFFE27A);
+  static const moltenDeep = Color(0xFFB86E0A);
+  static const horn = Color(0xFFF6EBCF);
+  static const hornShade = Color(0xFFC2A577);
+  static const membrane = Color(0xFF1E7A52);
+  static const membraneLight = Color(0xFF52C78E);
+  static const dragonLed = Color(0xFFC6FF7A);
+  static const dragonLedGlow = Color(0x6670FF9A);
+  static const dragonGlow = Color(0x5530E08A);
+  static const dragonFlame = Color(0xFF6CFFA8);
+  static const dragonFlameEdge = Color(0x0019B36A);
+  static const dragonEmber = Color(0xFFFFD45C);
+  // Celestial: white and gold robes, sky-blue trim, a halo, light.
+  static const robe = Color(0xFFFFFDF7);
+  static const robeShade = Color(0xFFE2DDCE);
+  static const robeDeep = Color(0xFFA9A28F);
+  static const sky = Color(0xFF7CC8FF);
+  static const skyShade = Color(0xFF3F8FD8);
+  static const skyDeep = Color(0xFF235A93);
+  static const halo = Color(0xFFFFE9A3);
+  static const haloGlow = Color(0x99FFD86B);
+  static const celestialLed = Color(0xFFFFF1BF);
+  static const celestialLedGlow = Color(0x66A8DCFF);
+  static const heavenGlow = Color(0x4498D8FF);
+  static const ray = Color(0x40FFF1C4);
+  static const rayEdge = Color(0x00FFF1C4);
+  static const mote = Color(0xFFFFF8DC);
+  // Olympian: white chiton, royal blue, a gold laurel, lightning.
+  static const royal = Color(0xFF3F63E0);
+  static const royalLight = Color(0xFF6E8DFF);
+  static const royalShade = Color(0xFF2843A8);
+  static const royalDeep = Color(0xFF172A70);
+  static const laurel = Color(0xFFE8C25A);
+  static const laurelLight = Color(0xFFFFE6A0);
+  static const laurelShade = Color(0xFFA9822A);
+  static const bolt = Color(0xFFEAF4FF);
+  static const boltCore = Color(0xFFFFF6C2);
+  static const boltGlow = Color(0x996FA8FF);
+  static const stormGlow = Color(0x553F63E0);
+  static const olympLed = Color(0xFFD9ECFF);
+  static const olympLedGlow = Color(0x666FA8FF);
+  // Gear: terry (headband, towel), the medal, a shaker, a lifting belt, knee sleeves, running shoes, the golden dumbbell.
+  static const terry = Color(0xFFF7F5EE);
+  static const terryShade = Color(0xFFC9C4B5);
+  static const medalRibbon = Color(0xFF3F63E0);
+  static const medalRibbonAlt = Color(0xFFE8475B);
+  static const shakerBody = Color(0xFFDCE6F0);
+  static const shakerShade = Color(0xFF9FB0C2);
+  static const shakerFill = Color(0xFFC9A27E);
+  static const shakerLid = Color(0xFF2B3340);
+  static const beltLeather = Color(0xFF6B3F22);
+  static const beltLeatherLight = Color(0xFF8C5A34);
+  static const beltStitch = Color(0xFFE2C79C);
+  static const sleeve = Color(0xFF30353E);
+  static const sleeveEdge = Color(0xFF4A515C);
+  static const runShoe = Color(0xFF3E7BFA);
+  static const runShoeShade = Color(0xFF2350B8);
+  static const sole = Color(0xFFF4F4F2);
+  static const budLight = Color(0xFF7EF29A);
+  static const barGold = Color(0xFFF2C94C);
+  static const barGoldLight = Color(0xFFFFF0B0);
+  static const barGoldDeep = Color(0xFF8E6A14);
+  static const barGlow = Color(0x66FFD86B);
 
   // Effects.
   static const spark = Color(0xFFFFD25C);

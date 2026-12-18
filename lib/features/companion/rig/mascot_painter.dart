@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:typed_data';
 import 'dart:ui' show Picture, PictureRecorder;
 
 import 'package:flutter/rendering.dart';
@@ -53,11 +54,11 @@ class MascotPainter extends CustomPainter {
     canvas.rotate(p.tilt);
     canvas.scale(1 - p.stretch * 0.6, 1 + p.stretch);
     canvas.translate(-50, -95);
-    final dressed = concept == MascotConcept.coach && !outfit.isEmpty;
-    if (dressed && outfit.back != null) _cape(canvas);
-    canvas.drawPicture(_body(concept, skin));
-    // A special Spotter's clothes win over a premium pack's tank.
-    if (dressed) _wear(canvas, outfit, withTop: skin == null);
+    // Gear fits every character, each piece on a spot of its own. Under a special Spotter it stays worn but isn't drawn, so the
+    // skin's design is never covered.
+    final dressed = skin == null && !outfit.isEmpty;
+    canvas.drawPicture(_body(concept, skin, bareHead: dressed && outfit.has(_Gear.headband), bareNeck: dressed && outfit.has(_Gear.medal)));
+    if (dressed) _wear(canvas, concept, outfit);
     switch (concept) {
       case MascotConcept.blob:
         // The blob stays mint: a special Spotter is a costume it wears.
@@ -65,10 +66,10 @@ class MascotPainter extends CustomPainter {
         skin?.blobFace(canvas);
       case MascotConcept.coach:
         _coach(canvas, p);
-        if (dressed && outfit.wrists != null) _sweatbands(canvas, p, look);
       case MascotConcept.robot:
         _robot(canvas, p, look);
     }
+    if (dressed) _wearOnArms(canvas, concept, p, look, outfit, effectT);
     canvas.restore();
     skin?.paintFront(canvas, effectT);
 
@@ -94,19 +95,21 @@ class MascotPainter extends CustomPainter {
 
   /// The parts that never move relative to the body (shell, gear, shading), recorded once per concept and replayed under
   /// the pose's transform every frame: only the face and arms are drawn live.
-  static final _bodies = <(MascotConcept, MascotSkin?), Picture>{};
-  static Picture _body(MascotConcept c, MascotSkin? skin) => _bodies[(c, skin)] ??= () {
+  static final _bodies = <(MascotConcept, MascotSkin?, bool, bool), Picture>{};
+
+  /// [bareHead]: a hat replaces the blob's headband. [bareNeck]: a chain or medal replaces the whistle on its lanyard.
+  static Picture _body(MascotConcept c, MascotSkin? skin, {bool bareHead = false, bool bareNeck = false}) => _bodies[(c, skin, bareHead, bareNeck)] ??= () {
         final rec = PictureRecorder();
         final canvas = Canvas(rec);
         final look = skin?.look ?? RigLook.standard;
         switch (c) {
           case MascotConcept.blob:
-            _blobStatic(canvas, RigLook.standard, skin);
+            _blobStatic(canvas, RigLook.standard, skin, bareHead: bareHead, bareNeck: bareNeck);
           case MascotConcept.coach:
             _coachStatic(canvas, look);
             skin?.coachFront(canvas);
           case MascotConcept.robot:
-            _robotStatic(canvas, look);
+            _robotStatic(canvas, look, bareNeck: bareNeck);
             skin?.robotFront(canvas);
         }
         return rec.endRecording();
@@ -117,7 +120,7 @@ class MascotPainter extends CustomPainter {
 
   /// Legs, torso and head. A special Spotter dresses it: [skin]'s pieces behind the body, its outfit over the torso, its
   /// headgear in place of the headband.
-  static void _blobStatic(Canvas c, RigLook l, MascotSkin? skin) {
+  static void _blobStatic(Canvas c, RigLook l, MascotSkin? skin, {bool bareHead = false, bool bareNeck = false}) {
     skin?.blobBehind(c);
     final stroke = Paint()
       ..style = PaintingStyle.stroke
@@ -150,7 +153,7 @@ class MascotPainter extends CustomPainter {
     c.drawPath(MascotShapes.blobTorso, stroke);
     if (skin != null) {
       skin.blobOutfit(c);
-    } else {
+    } else if (!bareNeck) {
       // Lanyard and whistle.
       final cord = Paint()
         ..style = PaintingStyle.stroke
@@ -180,6 +183,7 @@ class MascotPainter extends CustomPainter {
       skin.blobHeadgear(c);
       return;
     }
+    if (bareHead) return;
     // Headband round the head, the knot on the right.
     c.save();
     c.clipPath(MascotShapes.blobHead);
@@ -370,7 +374,7 @@ class MascotPainter extends CustomPainter {
   // ───────────────────────────── Concept C: robo-coach ─────────────────────────────
 
 
-  static void _robotStatic(Canvas c, RigLook l) {
+  static void _robotStatic(Canvas c, RigLook l, {bool bareNeck = false}) {
     final dark = Paint()..color = _P.visorEdge;
     c.drawRRect(RRect.fromLTRBR(37, 86, 46, 97, const Radius.circular(3)), dark);
     c.drawRRect(RRect.fromLTRBR(54, 86, 63, 97, const Radius.circular(3)), dark);
@@ -413,6 +417,7 @@ class MascotPainter extends CustomPainter {
       ..strokeWidth = 1.6
       ..color = _P.visorEdge);
 
+    if (bareNeck) return;
     // Lanyard and whistle (drawn over the neck).
     c.drawPath(
       Path()
@@ -664,59 +669,62 @@ class MascotPainter extends CustomPainter {
     c.drawCircle(h, width * 0.85, Paint()..color = handColor ?? color);
   }
 
-  // ───────────────────────────── Store cosmetics (coach) ─────────────────────────────
+  // ───────────────────────────── Gear ─────────────────────────────
+  // Gym and health kit, one piece per spot (head, ears, neck, shoulder, wrists, each hand, waist, knees, feet), so every piece can
+  // be worn with every other. Each is drawn for each character's own shape.
 
-  /// The cape, behind the body: from the shoulders to the calves, with a gold clasp.
-  static void _cape(Canvas c) {
-    final cape = Path()
-      ..moveTo(33, 47)
-      ..lineTo(67, 47)
-      ..quadraticBezierTo(76, 70, 79, 93)
-      ..quadraticBezierTo(50, 97, 21, 93)
-      ..quadraticBezierTo(24, 70, 33, 47)
-      ..close();
-    c.drawPath(
-      cape,
-      Paint()
-        ..shader = const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [_P.capeRed, _P.capeShade])
-            .createShader(const Rect.fromLTRB(21, 47, 79, 95)),
-    );
-    c.drawPath(cape, Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1
-      ..color = _P.capeShade);
+  /// The medal is drawn for the coach's neck and moved onto the blob's and the robot's.
+  static void _onNeck(Canvas c, MascotConcept concept, void Function() draw) {
+    if (concept == MascotConcept.coach) return draw();
+    final (Offset to, double sx, double sy) = concept == MascotConcept.blob ? (const Offset(50, 59), 1.2, 1.2) : (const Offset(50, 63.5), 1.4, 1.35);
+    c.save();
+    c.translate(to.dx, to.dy);
+    c.scale(sx, sy);
+    c.translate(-50, -45.5);
+    draw();
+    c.restore();
   }
 
-  /// Everything worn over the body picture: a premium tank, the chain, the headwear, the cape's clasps.
-  static void _wear(Canvas c, MascotOutfit o, {bool withTop = true}) {
-    if (withTop && o.top != null) _tankTop(c, o.top!);
-    if (o.back != null) {
-      for (final x in [37.0, 63.0]) {
-        c.drawCircle(Offset(x, 48.5), 2.2, Paint()..color = _P.gold);
-        c.drawCircle(Offset(x - 0.6, 47.9), 0.8, Paint()..color = _P.goldLight);
-      }
-    }
-    if (o.neck != null) _chain(c);
-    switch (o.head) {
-      case 'cos:headband_classic':
-        _headband(c);
-      case 'cos:cap':
-        _cap(c);
-      case 'cos:santa_hat':
-        _santaHat(c);
-      case 'cos:beanie':
-        _beanie(c);
-      default:
-        break;
-    }
+  /// Everything worn on the body (not the arms), back to front: the pack's top, the belt, knee sleeves, shoes, the medal, the
+  /// towel, the headband, the earbuds.
+  static void _wear(Canvas c, MascotConcept k, MascotOutfit o) {
+    if (o.top != null) _tankTop(c, o.top!, k);
+    if (o.has(_Gear.belt)) _belt(c, k);
+    if (o.has(_Gear.kneeSleeves)) _kneeSleeves(c, k);
+    if (o.has(_Gear.sneakers)) _sneakers(c, k);
+    if (o.has(_Gear.medal)) _onNeck(c, k, () => _medal(c));
+    if (o.has(_Gear.towel)) _towel(c, k);
+    if (o.has(_Gear.headband)) _headband(c, k);
+    if (o.has(_Gear.earbuds)) _earbuds(c, k);
   }
 
-  static void _tankTop(Canvas c, String id) {
+  static void _tankTop(Canvas c, String id, MascotConcept k) {
     final (List<Color> fill, Color edge, Color trim) = switch (id) {
       'top_neon' => (const [_P.neonPink, _P.neonViolet], _P.neonViolet, _P.neonCyan),
       'top_gold' => (const [_P.tankBlack, _P.tankBlackShade], _P.tankBlackShade, _P.gold),
       _ => (const [_P.ironTank, _P.ironTankShade], _P.ironTankShade, _P.steel),
     };
+    if (k != MascotConcept.coach) {
+      // The blob's torso, or a tabard over the robot's plating with its chest light showing through.
+      final shape = k == MascotConcept.blob ? MascotShapes.blobTorso : (Path()..addRRect(RRect.fromLTRBR(33.5, 65.5, 66.5, 90, const Radius.circular(9))));
+      final top = k == MascotConcept.blob ? 58.0 : 65.5;
+      c.drawPath(shape, Paint()..shader = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: fill).createShader(Rect.fromLTRB(30, top, 70, 90)));
+      c.drawPath(shape, Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.1
+        ..color = edge);
+      final trimPaint = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.3
+        ..color = trim;
+      c.drawPath(Path()..moveTo(42, top + 0.5)..quadraticBezierTo(50, top + 9, 58, top + 0.5), trimPaint);
+      c.drawLine(Offset(35, k == MascotConcept.blob ? 84 : 87), Offset(65, k == MascotConcept.blob ? 84 : 87), trimPaint);
+      if (k == MascotConcept.robot) {
+        c.drawRRect(RRect.fromLTRBR(42, 78, 58, 87, const Radius.circular(3)), Paint()..color = _P.visor);
+        c.drawRRect(RRect.fromLTRBR(45, 81.5, 55, 83.5, const Radius.circular(1)), Paint()..color = trim);
+      }
+      return;
+    }
     c.drawPath(
       MascotShapes.tank,
       Paint()..shader = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: fill).createShader(const Rect.fromLTRB(31, 46, 69, 77)),
@@ -742,119 +750,262 @@ class MascotPainter extends CustomPainter {
     c.drawRRect(RRect.fromLTRBR(47.5, 59, 53.5, 63, const Radius.circular(2)), Paint()..color = _P.steel);
   }
 
-  static void _chain(Canvas c) {
-    final chain = Path()
-      ..moveTo(42.5, 45.5)
-      ..quadraticBezierTo(50, 58, 57.5, 45.5);
-    c.drawPath(chain, Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2
-      ..color = _P.goldShade);
-    c.drawPath(chain, Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.1
-      ..color = _P.gold);
-    // Links: small bright dots along the chain.
-    for (final m in chain.computeMetrics()) {
-      for (var d = 1.5; d < m.length; d += 2.6) {
-        final t = m.getTangentForOffset(d);
-        if (t != null) c.drawCircle(t.position, 0.45, Paint()..color = _P.goldLight);
+  static Paint _line(double w, Color color) => Paint()
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = w
+    ..strokeCap = StrokeCap.round
+    ..color = color;
+
+  /// A leather lifting belt round the waist, stitched, with a steel buckle.
+  static void _belt(Canvas c, MascotConcept k) {
+    final (Rect r, Path? clip) = switch (k) {
+      MascotConcept.coach => (const Rect.fromLTRB(36.8, 73.6, 63.2, 78.4), null),
+      MascotConcept.blob => (const Rect.fromLTRB(28, 78, 72, 83), MascotShapes.blobTorso),
+      MascotConcept.robot => (const Rect.fromLTRB(28, 87.4, 72, 91.6), Path()..addRRect(MascotShapes.robotTorso)),
+    };
+    c.save();
+    if (clip != null) c.clipPath(clip);
+    final band = RRect.fromRectAndRadius(r, const Radius.circular(1.4));
+    c.drawRRect(band, Paint()..shader = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: const [_P.beltLeatherLight, _P.beltLeather]).createShader(r));
+    for (final y in [r.top + r.height * 0.22, r.bottom - r.height * 0.22]) {
+      for (var x = r.left + 1; x < r.right - 1; x += 2.2) {
+        c.drawLine(Offset(x, y), Offset(x + 1.1, y), _line(0.35, _P.beltStitch));
       }
     }
-    // Pendant: a small plate.
-    c.drawCircle(const Offset(50, 53.5), 2.6, Paint()..color = _P.goldShade);
-    c.drawCircle(const Offset(50, 53.5), 2, Paint()..color = _P.gold);
-    c.drawCircle(const Offset(50, 53.5), 0.8, Paint()..color = _P.goldShade);
+    c.restore();
+    final h = r.height + 1.2;
+    final buckle = RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(50, r.center.dy), width: h * 1.3, height: h), const Radius.circular(1));
+    c.drawRRect(buckle, Paint()..color = _P.steel);
+    c.drawRRect(buckle.deflate(h * 0.2), Paint()..color = _P.beltLeather);
+    c.drawLine(Offset(50 - h * 0.45, r.center.dy), Offset(50 + h * 0.1, r.center.dy), _line(h * 0.14, _P.steelShade));
   }
 
-  static void _headband(Canvas c) {
+  /// Neoprene sleeves over the knees (the top of the calves; on the robot, its short legs).
+  static void _kneeSleeves(Canvas c, MascotConcept k) {
+    final legs = switch (k) {
+      MascotConcept.coach => const [Rect.fromLTRB(39.1, 84.4, 47.4, 90.2), Rect.fromLTRB(52.6, 84.4, 60.9, 90.2)],
+      MascotConcept.blob => const [Rect.fromLTRB(37, 83.6, 48, 89.8), Rect.fromLTRB(52, 83.6, 63, 89.8)],
+      MascotConcept.robot => const [Rect.fromLTRB(36.5, 91.8, 46.5, 94.2), Rect.fromLTRB(53.5, 91.8, 63.5, 94.2)],
+    };
+    for (final r in legs) {
+      final rr = RRect.fromRectAndRadius(r, const Radius.circular(1.6));
+      c.drawRRect(rr, Paint()..color = _P.sleeve);
+      c.drawLine(Offset(r.left + 0.6, r.top + 0.7), Offset(r.right - 0.6, r.top + 0.7), _line(0.8, _P.sleeveEdge));
+      c.drawLine(Offset(r.left + 0.6, r.bottom - 0.7), Offset(r.right - 0.6, r.bottom - 0.7), _line(0.8, _P.sleeveEdge));
+      if (r.height > 4) c.drawCircle(r.center, 0.9, Paint()..color = _P.coral);
+    }
+  }
+
+  /// Blue running shoes: a white sole, a coral flash along the side.
+  static void _sneakers(Canvas c, MascotConcept k) {
+    final shoes = switch (k) {
+      MascotConcept.coach => const [Rect.fromLTRB(36.5, 92.5, 49, 98), Rect.fromLTRB(50.5, 92.5, 63, 98)],
+      MascotConcept.blob => const [Rect.fromLTRB(35, 90.5, 49, 97), Rect.fromLTRB(50, 90.5, 64, 97)],
+      MascotConcept.robot => const [Rect.fromLTRB(35.5, 94.3, 47.5, 98.6), Rect.fromLTRB(52.5, 94.3, 64.5, 98.6)],
+    };
+    for (final r in shoes) {
+      final rr = RRect.fromRectAndRadius(r, Radius.circular(r.height * 0.55));
+      c.drawRRect(rr, Paint()..shader = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: const [_P.runShoe, _P.runShoeShade]).createShader(r));
+      c.save();
+      c.clipRRect(rr);
+      c.drawRect(Rect.fromLTRB(r.left, r.bottom - r.height * 0.28, r.right, r.bottom), Paint()..color = _P.sole);
+      c.restore();
+      final y = r.top + r.height * 0.45;
+      c.drawPath(Path()..moveTo(r.left + r.width * 0.2, y + 0.8)..quadraticBezierTo(r.center.dx, y - 1.2, r.right - r.width * 0.15, y), _line(0.9, _P.coral));
+    }
+  }
+
+  /// A gym towel over the left shoulder, hanging down the front, two stripes at its end.
+  static void _towel(Canvas c, MascotConcept k) {
+    final pts = switch (k) {
+      MascotConcept.coach => const [Offset(34.2, 45.6), Offset(41.6, 46.4), Offset(38.6, 66), Offset(32.4, 64.8)],
+      MascotConcept.blob => const [Offset(31.5, 58.6), Offset(40.5, 58.8), Offset(37.6, 78), Offset(30.4, 76.4)],
+      MascotConcept.robot => const [Offset(31.6, 63.4), Offset(40.4, 63.4), Offset(38.2, 82), Offset(31.4, 80.6)],
+    };
+    final towel = Path()
+      ..moveTo(pts[0].dx, pts[0].dy)
+      ..quadraticBezierTo((pts[0].dx + pts[1].dx) / 2, pts[0].dy - 2.2, pts[1].dx, pts[1].dy)
+      ..lineTo(pts[2].dx, pts[2].dy)
+      ..quadraticBezierTo((pts[2].dx + pts[3].dx) / 2, pts[2].dy + 1, pts[3].dx, pts[3].dy)
+      ..close();
+    c.drawPath(towel, Paint()..color = _P.terry);
+    c.drawPath(towel, _line(0.7, _P.terryShade));
     c.save();
-    c.clipPath(MascotShapes.coachHead);
-    final band = Path()
-      ..moveTo(35, 21.5)
-      ..quadraticBezierTo(50, 16, 65, 21.5);
-    c.drawPath(band, Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 4.2
-      ..color = _P.coral);
-    c.drawPath(band, Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.9
-      ..color = _P.stripe);
+    c.clipPath(towel);
+    for (final f in [0.78, 0.86]) {
+      final a = Offset.lerp(pts[0], pts[3], f)!, b = Offset.lerp(pts[1], pts[2], f)!;
+      c.drawLine(a, b, _line(1, _P.medalRibbon));
+    }
+    // A fold down the middle.
+    c.drawLine(Offset.lerp(pts[0], pts[1], 0.55)!, Offset.lerp(pts[3], pts[2], 0.5)!, _line(0.5, _P.terryShade));
     c.restore();
   }
 
-  static void _cap(Canvas c) {
-    final dome = Path()
-      ..moveTo(35.8, 22)
-      ..cubicTo(35.5, 7, 64.5, 7, 64.2, 22)
-      ..quadraticBezierTo(50, 18.5, 35.8, 22)
-      ..close();
-    c.drawPath(dome, Paint()..color = _P.capBlue);
-    c.drawPath(Path()..moveTo(50, 10)..lineTo(50, 19.5), Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.7
-      ..color = _P.capShade);
-    // Brim, facing the viewer: a flat ellipse under the dome.
-    c.drawOval(Rect.fromCenter(center: const Offset(50, 21.2), width: 31, height: 4.6), Paint()..color = _P.capShade);
-    c.drawCircle(const Offset(50, 9.6), 1.2, Paint()..color = _P.capShade);
-    c.drawPath(Path()..moveTo(41, 15)..quadraticBezierTo(50, 11.5, 59, 15), Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.6
-      ..color = _P.coral);
-  }
-
-  static void _santaHat(Canvas c) {
-    final hat = Path()
-      ..moveTo(36, 20)
-      ..cubicTo(38, 6, 56, 2, 70, 9)
-      ..quadraticBezierTo(66, 12, 64, 20)
-      ..close();
-    c.drawPath(
-      hat,
-      Paint()..shader = const LinearGradient(colors: [_P.santaRed, _P.santaShade]).createShader(const Rect.fromLTRB(36, 2, 70, 20)),
-    );
-    c.drawRRect(RRect.fromLTRBR(34.5, 17.5, 65.5, 23, const Radius.circular(2.8)), Paint()..color = _P.fur);
-    c.drawCircle(const Offset(70.5, 9.5), 3.3, Paint()..color = _P.fur);
-  }
-
-  static void _beanie(Canvas c) {
-    final dome = Path()
-      ..moveTo(36, 21)
-      ..cubicTo(35, 5, 65, 5, 64, 21)
-      ..close();
-    c.drawPath(dome, Paint()..color = _P.beanie);
-    final rib = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.6
-      ..color = _P.beanieShade;
-    for (var x = 40.0; x <= 60; x += 4) {
-      c.drawLine(Offset(x, 10 + (x - 50).abs() * 0.25), Offset(x, 18), rib);
+  /// Wireless earbuds: a white bud in each ear, a short stem, a mint light.
+  static void _earbuds(Canvas c, MascotConcept k) {
+    final (List<Offset> at, double r) = switch (k) {
+      MascotConcept.coach => (const [Offset(36.6, 28.2), Offset(63.4, 28.2)], 1.9),
+      MascotConcept.blob => (const [Offset(15.8, 41), Offset(84.2, 41)], 3.3),
+      MascotConcept.robot => (const [Offset(17.5, 40), Offset(82.5, 40)], 3.4),
+    };
+    for (final p in at) {
+      c.drawLine(p, p + Offset(0, r * 2.2), _line(r * 0.62 + 0.4, _P.terryShade));
+      c.drawLine(p, p + Offset(0, r * 2.2), _line(r * 0.62, _P.terry));
+      c.drawCircle(p, r + 0.4, Paint()..color = _P.terryShade);
+      c.drawCircle(p, r, Paint()..color = _P.terry);
+      c.drawCircle(p, r * 0.3, Paint()..color = _P.budLight);
     }
-    c.drawRRect(RRect.fromLTRBR(35, 17, 65, 23.5, const Radius.circular(2.5)), Paint()..color = _P.beanieShade);
-    c.drawCircle(const Offset(50, 6), 3, Paint()..color = _P.fur);
   }
 
-  /// Sweatbands just above each hand, along the forearm.
-  void _sweatbands(Canvas c, MascotPose p, RigLook l) {
-    const chin = Offset(-14, -9.5);
-    for (final (shoulder, side, hand) in [(const Offset(29.5, 55), -1.0, p.handL), (const Offset(70.5, 55), 1.0, p.handR)]) {
-      final rel = _hand(hand, chin, reach: 1.25, spread: 0.3);
+  /// The classic headband: old-school white terry with two coral stripes, no knot (so it never looks like the blob's own
+  /// coral band). Round the coach's brow, the blob's big head, the robot's helm.
+  static void _headband(Canvas c, MascotConcept k) {
+    final (Path clip, Path band, double width) = switch (k) {
+      MascotConcept.coach => (MascotShapes.coachHead, Path()..moveTo(35, 21.5)..quadraticBezierTo(50, 16, 65, 21.5), 4.6),
+      MascotConcept.blob => (MascotShapes.blobHead, Path()..moveTo(6, 24)..quadraticBezierTo(50, 8, 94, 24), 9.5),
+      MascotConcept.robot => (Path()..addRRect(MascotShapes.robotHead), Path()..moveTo(14, 21)..quadraticBezierTo(50, 12, 86, 21), 7),
+    };
+    Paint line(double w, Color color) => Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = w
+      ..color = color;
+    c.save();
+    c.clipPath(clip);
+    c.drawPath(band, line(width + 1.2, _P.terryShade));
+    c.drawPath(band, line(width, _P.terry));
+    // Two stripes, a third of the way in from each edge.
+    for (final off in [-width * 0.2, width * 0.2]) {
+      final m = Float64List(16)
+        ..[0] = 1
+        ..[5] = 1
+        ..[10] = 1
+        ..[15] = 1
+        ..[13] = off;
+      c.drawPath(band.transform(m), line(width * 0.16, _P.coral));
+    }
+    // Terry texture: short ribs across the band.
+    for (final metric in band.computeMetrics()) {
+      for (var d = 2.0; d < metric.length; d += width * 0.45) {
+        final tan = metric.getTangentForOffset(d);
+        if (tan == null) continue;
+        final n = Offset(-tan.vector.dy, tan.vector.dx) * (width * 0.42);
+        c.drawLine(tan.position - n, tan.position + n, line(0.35, _P.terryShade));
+      }
+    }
+    c.restore();
+  }
+
+  /// A gold medal on a two-colour ribbon, in place of the whistle.
+  static void _medal(Canvas c) {
+    for (final (from, color) in const [(Offset(42.5, 45), _P.medalRibbon), (Offset(57.5, 45), _P.medalRibbonAlt)]) {
+      c.drawPath(
+        Path()
+          ..moveTo(from.dx - 2, from.dy)
+          ..lineTo(from.dx + 2, from.dy)
+          ..lineTo(50 + (from.dx - 50) * 0.12 + 1.6, 56)
+          ..lineTo(50 + (from.dx - 50) * 0.12 - 1.6, 56)
+          ..close(),
+        Paint()..color = color,
+      );
+    }
+    c.drawCircle(const Offset(50, 59), 4.6, Paint()..color = _P.goldShade);
+    c.drawCircle(const Offset(50, 59), 3.9, Paint()..shader = const RadialGradient(colors: [_P.goldLight, _P.gold]).createShader(Rect.fromCircle(center: const Offset(48.8, 57.8), radius: 4)));
+    MascotSkin.twinkle(c, const Offset(50, 59), 2.4, _P.goldShade);
+  }
+
+  /// Where each character's hands are, as its arms draw them: (left hand, right hand, arm width).
+  static (Offset, Offset, double) _handsOf(MascotConcept k, MascotPose p) {
+    final (Offset chin, Offset left, Offset right, double reach, double spread, double width) = switch (k) {
+      MascotConcept.coach => (const Offset(-14, -9.5), const Offset(29.5, 55), const Offset(70.5, 55), 1.25, 0.3, 6.6),
+      MascotConcept.blob => (const Offset(-17, -10), const Offset(33.5, 66), const Offset(66.5, 66), 0.8, 0.4, 5.6),
+      MascotConcept.robot => (const Offset(-12, -8), const Offset(32, 72), const Offset(68, 72), 0.75, 0.7, 5.0),
+    };
+    Offset at(Offset shoulder, double side, Offset hand) {
+      final rel = _hand(hand, chin, reach: reach, spread: spread);
+      return shoulder + Offset(side * rel.dx, rel.dy);
+    }
+
+    return (at(left, -1, p.handL), at(right, 1, p.handR), width);
+  }
+
+  /// Over the arms: sweatbands, the shaker in the left hand, the golden dumbbell in the right.
+  void _wearOnArms(Canvas c, MascotConcept k, MascotPose p, RigLook l, MascotOutfit o, double t) {
+    if (o.has(_Gear.sweatbands)) _sweatbands(c, k, p, l);
+    final (left, right, width) = _handsOf(k, p);
+    final (Color hand, Color edge) = switch (k) {
+      MascotConcept.coach => (_P.plate, _P.skinShade),
+      MascotConcept.blob => (RigLook.standard.body, RigLook.standard.bodyDeep),
+      MascotConcept.robot => (l.body, l.shellShade),
+    };
+    void grip(Offset at) {
+      // The fingers back over what the hand holds.
+      final r = width * 0.62;
+      c.drawCircle(at, r + 1, Paint()..color = edge);
+      c.drawCircle(at, r, Paint()..color = hand);
+    }
+
+    if (o.has(_Gear.shaker)) {
+      final w = width * 1.35, h = width * 2.5;
+      final body = RRect.fromRectAndRadius(Rect.fromCenter(center: left - Offset(0, h * 0.18), width: w, height: h), Radius.circular(w * 0.3));
+      c.drawRRect(body, Paint()..color = _P.shakerBody);
+      c.save();
+      c.clipRRect(body);
+      c.drawRect(Rect.fromLTRB(body.left, body.top + h * 0.38, body.right, body.bottom), Paint()..color = _P.shakerFill);
+      c.drawLine(Offset(body.left + w * 0.22, body.top + h * 0.15), Offset(body.left + w * 0.22, body.bottom - h * 0.12), _line(w * 0.12, _P.shine.withValues(alpha: 0.6)));
+      c.restore();
+      c.drawRRect(body, _line(0.6, _P.shakerShade));
+      final lid = RRect.fromRectAndRadius(Rect.fromLTRB(body.left - 0.4, body.top - h * 0.16, body.right + 0.4, body.top + h * 0.06), Radius.circular(w * 0.2));
+      c.drawRRect(lid, Paint()..color = _P.shakerLid);
+      c.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(body.center.dx, lid.top - h * 0.04), width: w * 0.36, height: h * 0.1), const Radius.circular(0.6)), Paint()..color = _P.shakerLid);
+      grip(left);
+    }
+    if (o.has(_Gear.dumbbell)) {
+      final len = width * 3.4;
+      final glow = 0.6 + 0.4 * math.sin(t * 2 * math.pi);
+      c.drawCircle(right, width * 2.4, Paint()..shader = RadialGradient(colors: [_P.barGlow.withValues(alpha: 0.55 * glow), _P.barGlow.withValues(alpha: 0)]).createShader(Rect.fromCircle(center: right, radius: width * 2.4)));
+      c.drawLine(right - Offset(len / 2, 0), right + Offset(len / 2, 0), _line(width * 0.36, _P.barGoldDeep));
+      c.drawLine(right - Offset(len / 2, 0), right + Offset(len / 2, 0), _line(width * 0.22, _P.barGold));
+      for (final side in [-1.0, 1.0]) {
+        for (final (dx, ph, pw) in [(0.36, 1.9, 0.5), (0.47, 1.35, 0.32)]) {
+          final ctr = right + Offset(side * len * dx, 0);
+          final plate = RRect.fromRectAndRadius(Rect.fromCenter(center: ctr, width: width * pw, height: width * ph), Radius.circular(width * 0.12));
+          c.drawRRect(plate, Paint()..shader = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: const [_P.barGoldLight, _P.barGold, _P.barGoldDeep], stops: const [0, 0.45, 1]).createShader(plate.outerRect));
+          c.drawRRect(plate, _line(0.5, _P.barGoldDeep));
+        }
+      }
+      // A glint running from plate to plate.
+      final g = right + Offset((t * 2 % 2 < 1 ? -1 : 1) * len * 0.36, -width * 0.6);
+      MascotSkin.twinkle(c, g, width * 0.75 * math.sin((t * 2 % 1) * math.pi), _P.barGoldLight);
+      grip(right);
+    }
+  }
+
+  /// Sweatbands just above each hand, along the forearm, on whichever character (each with its own arms).
+  void _sweatbands(Canvas c, MascotConcept k, MascotPose p, RigLook l) {
+    final (Offset chin, Offset left, Offset right, double reach, double spread, double width) = switch (k) {
+      MascotConcept.coach => (const Offset(-14, -9.5), const Offset(29.5, 55), const Offset(70.5, 55), 1.25, 0.3, 6.6),
+      MascotConcept.blob => (const Offset(-17, -10), const Offset(33.5, 66), const Offset(66.5, 66), 0.8, 0.4, 5.6),
+      MascotConcept.robot => (const Offset(-12, -8), const Offset(32, 72), const Offset(68, 72), 0.75, 0.7, 5.0),
+    };
+    final gear = k == MascotConcept.coach ? l.gear : _P.coral;
+    final gearShade = k == MascotConcept.coach ? l.gearShade : _P.coralShade;
+    for (final (shoulder, side, hand) in [(left, -1.0, p.handL), (right, 1.0, p.handR)]) {
+      final rel = _hand(hand, chin, reach: reach, spread: spread);
       final h = shoulder + Offset(side * rel.dx, rel.dy);
       final mid = Offset((shoulder.dx + h.dx) / 2 + side * 3.5, (shoulder.dy + h.dy) / 2 + 2.5);
       final dir = mid - h;
       final n = dir / math.max(0.001, dir.distance);
-      final a = h + n * 5.2, b = h + n * 8.4;
+      final a = h + n * (width * 0.8), b = h + n * (width * 1.28);
       c.drawLine(a, b, Paint()
-        ..strokeWidth = 8.4
+        ..strokeWidth = width * 1.28
         ..strokeCap = StrokeCap.butt
-        ..color = l.gearShade);
+        ..color = gearShade);
       c.drawLine(a, b, Paint()
-        ..strokeWidth = 7.4
+        ..strokeWidth = width * 1.12
         ..strokeCap = StrokeCap.butt
-        ..color = l.gear);
+        ..color = gear);
       final s1 = a + (b - a) * 0.5;
-      c.drawLine(s1 - Offset(-n.dy, n.dx) * 3.6, s1 + Offset(-n.dy, n.dx) * 3.6, Paint()
+      c.drawLine(s1 - Offset(-n.dy, n.dx) * (width * 0.55), s1 + Offset(-n.dy, n.dx) * (width * 0.55), Paint()
         ..strokeWidth = 0.8
         ..color = l.stripe);
     }
@@ -972,4 +1123,18 @@ class MascotPainter extends CustomPainter {
   @override
   bool shouldRepaint(MascotPainter old) =>
       old.pose != pose || old.effectT != effectT || old.concept != concept || old.rankColor != rankColor || old.talk != talk || old.outfit != outfit;
+}
+
+/// The gear's store ids.
+abstract final class _Gear {
+  static const headband = 'cos:headband_classic';
+  static const earbuds = 'cos:earbuds';
+  static const medal = 'cos:medal';
+  static const towel = 'cos:towel';
+  static const sweatbands = 'cos:sweatbands';
+  static const shaker = 'cos:shaker';
+  static const dumbbell = 'cos:dumbbell';
+  static const belt = 'cos:belt';
+  static const kneeSleeves = 'cos:knee_sleeves';
+  static const sneakers = 'cos:sneakers';
 }

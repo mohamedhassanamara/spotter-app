@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/ui/ui.dart';
 import '../data/store_providers.dart';
 import '../domain/credit_rules.dart';
-import '../domain/daily_tasks.dart';
+import '../domain/rewards.dart';
 import '../domain/store_catalog.dart';
 import 'store_widgets.dart';
 
@@ -21,7 +21,7 @@ class HowToEarnSheet extends ConsumerWidget {
     String scaled(int base) => '$base–${(base * CreditRules.tierScale(8)).round()}';
     final rows = <(IconData, String, String, String)>[
       (Icons.fitness_center_rounded, 'Finish a workout', 'At least ${CreditRules.minWorkingSets} working sets', '${CreditRules.workout}'),
-      (Icons.task_alt_rounded, 'Daily tasks', 'Three a day, done in a workout (on Home); a bonus for all three', '3–8 · +${DailyTaskRules.allDoneBonus}'),
+      (Icons.task_alt_rounded, 'Daily tasks', 'Three a day, done in a workout; claim each on Home (plus 25–60 XP)', '2–5'),
       (Icons.directions_run_rounded, 'Cardio from Health', '${CreditRules.cardioMinMinutes} min or more', '${CreditRules.cardio}'),
       (Icons.event_available_rounded, 'Weekly target', '$target workouts, Monday to Sunday', '${CreditRules.weeklyTarget}'),
       (Icons.emoji_events_rounded, 'Personal record', 'Up to ${CreditRules.maxPrsPaid} per workout', '${CreditRules.pr}'),
@@ -29,10 +29,12 @@ class HowToEarnSheet extends ConsumerWidget {
       (Icons.accessibility_new_rounded, 'Muscle ranks up', 'New division / new tier', '${scaled(CreditRules.muscleDivision)} / ${scaled(CreditRules.muscleTier)}'),
       (Icons.military_tech_rounded, 'Overall rank up', 'New division / new tier', '${scaled(CreditRules.overallDivision)} / ${scaled(CreditRules.overallTier)}'),
       (Icons.local_fire_department_rounded, 'Streak milestones', CreditRules.streakMilestones.keys.map((d) => '$d').join(' · '), '${CreditRules.streakMilestones.values.first}–${CreditRules.streakMilestones.values.last}'),
-      (Icons.flag_rounded, 'Weekly challenge', 'Each one completed', '${CreditRules.challenge}'),
-      (Icons.workspace_premium_rounded, 'Achievement', 'Each one unlocked', '${CreditRules.achievement}'),
+      (Icons.flag_rounded, 'Weekly challenge', 'Claim on Home: easy / medium / hard (plus ${QuestDifficulty.easy.xp}–${QuestDifficulty.hard.xp} XP)',
+          '${QuestDifficulty.easy.credits}–${QuestDifficulty.hard.credits}'),
+      (Icons.workspace_premium_rounded, 'Achievement', 'Claim on Profile: more for harder ones, any time after unlocking', '15–200'),
       (Icons.replay_rounded, 'Comeback', 'First workout after ${CreditRules.comebackDays}+ days off', '${CreditRules.comeback}'),
-      (Icons.military_tech_rounded, 'Level up', 'Each new level; a new level border every 5 levels', '${CreditRules.levelUp} / ${CreditRules.levelBorder}'),
+      (Icons.military_tech_rounded, 'Level rewards', 'Every 5 levels: credits, XP boosts, shields, titles (claim on Profile)', 'up to 500'),
+      (Icons.inventory_2_rounded, 'Season chests', 'Four a season, by days trained; open when the season ends', '50–300'),
       (Icons.date_range_rounded, 'Target streak', 'Weekly target hit 2+ weeks in a row: ${CreditRules.targetRunPerWeek} per week in the run (up to ${CreditRules.targetRunMaxWeeks})',
           '${CreditRules.targetRunPerWeek * 2}–${CreditRules.targetRunPerWeek * CreditRules.targetRunMaxWeeks}'),
       (Icons.calendar_month_rounded, 'Monthly goal', '${CreditRules.monthlyWorkouts} workouts in a calendar month', '${CreditRules.monthly}'),

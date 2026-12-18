@@ -141,6 +141,21 @@ class CreditsRepository {
         return id;
       });
 
+  /// Takes up to [amount] credits as an ego-lifting penalty for [sessionId] (never below a zero balance). Returns what was taken.
+  Future<int> penalize({required int amount, required DateTime at, required int sessionId, required String note}) => _db.transaction(() async {
+        final take = amount.clamp(0, await balance());
+        if (take <= 0) return 0;
+        await _db.into(_db.creditLedger).insert(CreditLedgerCompanion.insert(
+              at: at,
+              amount: -take,
+              kind: 'penalty',
+              reason: 'egoPenalty',
+              sessionId: Value(sessionId),
+              note: Value(note),
+            ));
+        return take;
+      });
+
   /// The one-time starting balance from history: one ledger row, never twice. Returns the amount (0 when already granted).
   Future<int> grantStartingBalance({required int pastWorkouts, required DateTime at}) => _db.transaction(() async {
         if ((await _sourceState(grantSource)).earns > 0) return 0;

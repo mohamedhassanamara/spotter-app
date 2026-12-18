@@ -7,7 +7,6 @@ import '../../gamification/domain/streaks.dart';
 import '../../store/data/store_repository.dart';
 import '../../store/domain/credit_rules.dart';
 import '../../gamification/domain/achievements.dart';
-import '../../gamification/domain/xp.dart';
 import '../../gamification/data/gamification_repository.dart';
 import '../domain/cardio_rewards.dart';
 import '../domain/engine_rank.dart';
@@ -71,7 +70,6 @@ class CardioRewards {
     final xp = cardioXp(zones);
     final now = _ref.read(clockProvider)();
     final gami = _ref.read(gamificationRepositoryProvider);
-    final xpBefore = await gami.totalXp();
     if (xp > 0) await gami.addXp(at: now, amount: xp, reason: 'cardio');
     await repo.setXp(id, xp);
 
@@ -117,8 +115,7 @@ class CardioRewards {
           workoutsThisMonth: streakWorkoutStarts(history).where(inMonth).length + imported.where(inMonth).length,
           monthKey: '${day.year}-${day.month.toString().padLeft(2, '0')}',
         ),
-        ...levelUpEarns(levelFor(xpBefore).level, levelFor(xpBefore + xp).level),
-        for (final a in fresh) CreditEarn(reason: CreditReason.achievement, amount: CreditRules.achievement, sourceEventId: 'achievement:${a.key}', note: a.title),
+        // Level checkpoints and achievements are claimed by hand (Profile), not paid here.
       ];
       await store.credits.award(earns, at: now);
     } catch (e, st) {

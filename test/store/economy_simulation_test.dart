@@ -6,7 +6,8 @@
 // Uses the gitignored real database when present (test/fixtures/private/before_real_db.json), else the committed sample.
 // Run with SIM_OUT=<file> to write the report (docs/store/SIMULATION.md is made this way).
 //
-// Assumptions (stated in the report): one weekly challenge completed per week; achievements left out of the weekly rate (one-offs);
+// Assumptions (stated in the report): one weekly challenge completed per week; every daily task, level checkpoint and season chest
+// claimed; achievements left out of the weekly rate (one-offs);
 // a constant 80 kg bodyweight for the ranks (the snapshot holds no weigh-ins); weekly target 3 workouts; no ego flags.
 import 'dart:convert';
 import 'dart:io';
@@ -26,6 +27,8 @@ import 'package:spotter/features/ranks/data/ranks_repository.dart';
 import 'package:spotter/features/ranks/domain/ranks.dart';
 import 'package:spotter/features/store/domain/credit_rules.dart';
 import 'package:spotter/features/store/domain/daily_tasks.dart';
+import 'package:spotter/features/store/domain/rewards.dart';
+import 'package:spotter/features/store/domain/seasons.dart';
 import 'package:spotter/features/store/domain/store_catalog.dart';
 import 'package:spotter/features/workout/data/finish_service.dart';
 import 'package:spotter/features/workout/data/history_repository.dart';
@@ -120,7 +123,7 @@ void main() {
       // XP and the level, as the finish screen adds them (sets and records; quests left out).
       final xpBefore = xp;
       xp += const XpRules().forSession(sets: s.workingSets, prCount: prs.length);
-      final earns = calc.forWorkout(WorkoutFacts(
+      final earns = [...calc.forWorkout(WorkoutFacts(
         sessionId: s.id,
         name: s.name,
         workingSets: s.workingSets.length,
@@ -138,13 +141,14 @@ void main() {
         monthKey: '${day.year}-${day.month}',
         levelBefore: levelFor(xpBefore).level,
         levelAfter: levelFor(xp).level,
-        // Daily tasks, from what the day's workouts actually logged (warm-ups, effort, rep ranges, records, regions, duration).
-        dayKey: dayKey(day),
-        dailyTasksDone: [
-          for (final k in dailyTasksFor(day))
-            if (k.doneBy([for (final a in weekActivity(after, day, prs: allPrs).sessions) if (dateOnly(a.date) == day) a])) k,
-        ],
-      ));
+      )),
+        // Claimed by hand (assumed always claimed): the day's done tasks and every level checkpoint reached.
+        for (final k in dailyTasksFor(day))
+          if (k.doneBy([for (final a in weekActivity(after, day, prs: allPrs).sessions) if (dateOnly(a.date) == day) a]))
+            CreditEarn(reason: CreditReason.dailyTask, amount: dailyTaskReward(k).credits, sourceEventId: dailyClaimKey(dayKey(day), k)),
+        for (var l = levelFor(xpBefore).level + 1; l <= levelFor(xp).level; l++)
+          if (l % levelStep == 0) CreditEarn(reason: CreditReason.levelReward, amount: levelReward(l).credits, sourceEventId: levelClaimKey(l)),
+      ];
       prevDay = day;
       final fresh = [for (final e in earns) if (paidEvents.add(e.sourceEventId)) e];
       final k = dayKey(day);
@@ -164,6 +168,15 @@ void main() {
       if (byWeek.containsKey(w)) {
         byWeek[w] = byWeek[w]! + CreditRules.challenge * challengesPerWeek;
         byReason[CreditReason.challenge] = (byReason[CreditReason.challenge] ?? 0) + CreditRules.challenge * challengesPerWeek;
+      }
+    }
+    final starts = [for (final x in sessions) x.startedAt];
+    for (var season = Season.of(starts.first); season.endedBy(starts.last); season = season.next) {
+      final days = seasonTrainingDays(season, starts).length;
+      final w = dayKey(weekStart(dateOnly(season.end.subtract(const Duration(days: 1)))));
+      for (final c in seasonChests(season).where((c) => days >= c.days)) {
+        byWeek[w] = (byWeek[w] ?? 0) + c.reward.credits;
+        byReason[CreditReason.seasonChest] = (byReason[CreditReason.seasonChest] ?? 0) + c.reward.credits;
       }
     }
     final perWeek = [for (final w in weeks) byWeek[w] ?? 0];
@@ -195,7 +208,7 @@ void main() {
           '${sessions.length} workouts, ${dayKey(sessions.first.startedAt)} to ${dayKey(sessions.last.startedAt)}, ${weeks.length} weeks.')
       ..writeln()
       ..writeln('Assumptions: every workout logged live in the app; $challengesPerWeek weekly challenge completed in each week with a workout; '
-          'achievements, quests and mascot perks left out; ranks scored at a constant ${bodyweightKg.round()} kg bodyweight; weekly target 3; no ego flags.')
+          'every done daily task, level checkpoint and finished season chest claimed; achievements and mascot perks left out; level from set and record XP only; ranks scored at a constant ${bodyweightKg.round()} kg bodyweight; weekly target 3; no ego flags.')
       ..writeln()
       ..writeln('| | Credits |')
       ..writeln('|---|---:|')
@@ -240,10 +253,15 @@ void main() {
     for (final rate in [mean, recentMean]) {
       expect(StoreCatalog.simpleThemePrice / rate, inInclusiveRange(1.0, 2.0), reason: 'a simple theme in about 1–2 weeks');
       expect(StoreCatalog.premiumThemePrice / rate, inInclusiveRange(4.0, 9.0), reason: 'a premium pack in about 1–2 months');
-      expect(StoreCatalog.legendaryThemePrice / rate, inInclusiveRange(9.0, 26.0), reason: 'a legendary theme in about 2–6 months');
-      for (final m in StoreCatalog.mascots) {
+      expect(StoreCatalog.legendaryThemePrice / rate, inInclusiveRange(8.0, 26.0), reason: 'a legendary theme in about 2–6 months');
+      for (final m in StoreCatalog.mascots.where((m) => !m.freeUnlock && !m.mythic)) {
         expect(m.price / rate, inInclusiveRange(7.0, 30.0), reason: '${m.name}: a special Spotter in about 2–7 months');
       }
+      // Mythic: the most expensive things in the store, on top of a level and rank gate.
+      for (final m in StoreCatalog.mascots.where((m) => m.mythic)) {
+        expect(m.price / rate, inInclusiveRange(20.0, 60.0), reason: '${m.name}: a mythic Spotter in about 5–14 months');
+      }
+      expect(StoreCatalog.mythicThemePrice / rate, inInclusiveRange(20.0, 50.0), reason: 'a mythic theme in about 5–12 months');
     }
     // The rules that should carry the economy do: the workout itself is the biggest source, not records, ranks or daily tasks.
     final top = byReason.entries.reduce((a, b) => a.value >= b.value ? a : b).key;

@@ -6,13 +6,16 @@ import '../../../app_providers.dart';
 import '../../../core/db/database.dart';
 import '../../../core/domain/dates.dart';
 import '../../../core/theme/active_theme.dart';
+import '../../../core/theme/theme_pack.dart';
 import '../../../core/theme/theme_registry.dart';
+import '../../companion/rig/mascot_pose.dart';
 import '../../gamification/domain/streaks.dart';
 import '../domain/boosts_shields.dart';
-import '../domain/daily_tasks.dart';
 import '../domain/deal_of_day.dart';
+import '../domain/ego_penalty.dart';
 import '../domain/store_catalog.dart';
 import 'credits_repository.dart';
+import 'store_keys.dart';
 import 'store_repository.dart';
 
 final storeRepositoryProvider = Provider((ref) => StoreRepository(ref.watch(databaseProvider)));
@@ -22,6 +25,15 @@ final creditsBalanceProvider = StreamProvider<int>((ref) => ref.watch(creditsRep
 final ledgerProvider = StreamProvider<List<CreditLedgerData>>((ref) => ref.watch(creditsRepositoryProvider).watchLedger());
 final ownedItemsProvider = StreamProvider<Set<String>>((ref) => ref.watch(storeRepositoryProvider).watchOwned());
 final equippedCosmeticsProvider = StreamProvider<Map<CosmeticSlot, String>>((ref) => ref.watch(storeRepositoryProvider).watchCosmetics());
+
+/// The ego-lifting meter (ego_penalty.dart).
+final egoPenaltyProvider = StreamProvider<EgoPenaltyState>((ref) => ref.watch(storeRepositoryProvider).watchEgoPenalty());
+final penaltyTierProvider = Provider<PenaltyTier>((ref) => ref.watch(egoPenaltyProvider).value?.tier ?? PenaltyTier.none);
+
+/// The theme the app is drawn in: the equipped one, or the default while the ego penalty locks looks (the choice is kept).
+Future<ThemePack> shownTheme(AppDatabase db) async => EgoPenaltyState.decode(await db.getSetting(EgoPenaltyState.settingKey)).tier.locksLooks
+    ? ThemePack.mintDark
+    : ThemeRegistry.byId(await db.getSetting(StoreKeys.equippedTheme));
 final boostsProvider = StreamProvider<List<BoostState>>((ref) => ref.watch(storeRepositoryProvider).watchBoosts());
 final shieldsProvider = StreamProvider<List<StreakShield>>((ref) => ref.watch(storeRepositoryProvider).watchShields());
 final rewardsProvider = StreamProvider<List<RealReward>>((ref) => ref.watch(storeRepositoryProvider).watchRewards());
@@ -68,6 +80,8 @@ class StoreStartup {
     await repo.credits.grantStartingBalance(pastWorkouts: starts.length, at: now);
     await repo.ensureStarterRewards(now);
     await consumeShields(starts, now);
+    await repo.refundRetiredGear(now);
+    await repo.collectPhoenixShield(now);
     final earned = await repo.collectAwayIncome(now);
     if (earned > 0) _ref.read(awayIncomeProvider.notifier).set(earned);
   }
@@ -109,7 +123,16 @@ class StoreActions {
         throw const StoreRefusal('That deal has ended');
       }
     }
+    if (item.hasRequirement) {
+      final level = _ref.read(levelProvider).level;
+      final tier = _ref.read(ranksProvider).value?.overall?.tier.index;
+      if (!item.meetsRequirement(level: level, overallTier: tier)) throw StoreRefusal(requirementText(item));
+    }
     switch (item.kind) {
+      case StoreItemKind.title:
+      case StoreItemKind.cover:
+      case StoreItemKind.border:
+        await _repo.buyUnlock(item, at: _now);
       case StoreItemKind.theme:
         final pack = ThemeRegistry.byId(item.themeId);
         await _repo.buyUnlock(item, at: _now, bundledTop: pack.spotterOutfit);
@@ -131,7 +154,8 @@ class StoreActions {
   Future<void> equipTheme(String themeId) async {
     final pack = ThemeRegistry.byId(themeId);
     await _repo.equipTheme(pack.id);
-    ActiveTheme.equip(pack);
+    // Under the ego penalty the choice is saved and shown once the lock lifts.
+    if (!(await _repo.egoPenalty()).tier.locksLooks) ActiveTheme.equip(pack);
     if (pack.spotterOutfit != null) {
       await _repo.setCosmetic(CosmeticSlot.top, pack.spotterOutfit);
     } else {
@@ -142,34 +166,35 @@ class StoreActions {
   }
 
   Future<void> wear(CosmeticSlot slot, String? itemId) => _repo.setCosmetic(slot, itemId);
+
+  /// Puts a title, cover or special border on the profile (null takes it off).
+  Future<void> equipProfile(StoreItemKind kind, String? itemId) async {
+    final key = switch (kind) {
+      StoreItemKind.title => StoreKeys.equippedTitle,
+      StoreItemKind.cover => StoreKeys.equippedCover,
+      StoreItemKind.border => StoreKeys.equippedBorder,
+      _ => throw ArgumentError(kind),
+    };
+    final db = _ref.read(databaseProvider);
+    itemId == null ? await db.deleteSetting(key) : await db.putSetting(key, itemId);
+  }
 }
+
+/// `Level 40 · overall Platinum`: what an item asks for.
+String requirementText(StoreItem i) => [
+      if (i.minLevel != null) 'Level ${i.minLevel}',
+      if (i.minOverallTier != null) 'overall ${tierLabelOf(i.minOverallTier!)}',
+    ].join(' · ');
+
+/// `Lv 40 · Platinum`: the short form for item cards.
+String requirementShort(StoreItem i) => [
+      if (i.minLevel != null) 'Lv ${i.minLevel}',
+      if (i.minOverallTier != null) tierLabelOf(i.minOverallTier!),
+    ].join(' · ');
+
+String tierLabelOf(int index) => const ['Iron', 'Bronze', 'Silver', 'Gold', 'Platinum', 'Diamond', 'Champion', 'Olympian', 'Immortal'][index.clamp(0, 8)];
 
 final storeActionsProvider = Provider((ref) => StoreActions(ref));
-
-
-// ---- Daily tasks ----
-
-/// One of today's tasks and whether it has paid.
-class DailyTaskState {
-  const DailyTaskState(this.kind, {required this.done});
-  final DailyTaskKind kind;
-  final bool done;
-}
-
-/// Today's three tasks, done when the ledger holds a live payment for them (a deleted workout takes it back).
-final dailyTasksProvider = Provider<({List<DailyTaskState> tasks, bool allDone})>((ref) {
-  ref.watch(_minuteTickProvider);
-  final now = ref.watch(clockProvider)();
-  final key = dayKey(now);
-  final rows = ref.watch(ledgerProvider).value ?? const <CreditLedgerData>[];
-  final reversed = {for (final r in rows) if (r.reversesId != null) r.reversesId};
-  final paid = {
-    for (final r in rows)
-      if (r.kind == 'earn' && r.sourceEventId != null && r.sourceEventId!.startsWith('daily:$key:') && !reversed.contains(r.id)) r.sourceEventId,
-  };
-  final tasks = [for (final k in dailyTasksFor(now)) DailyTaskState(k, done: paid.contains(k.sourceFor(key)))];
-  return (tasks: tasks, allDone: paid.contains(DailyTaskRules.allDoneSource(key)));
-});
 
 
 // ---- Deal of the day ----
@@ -183,8 +208,21 @@ final todayKeyProvider = Provider<String>((ref) {
 /// Today's deal (drawn on first look each day and kept).
 final dealOfDayProvider = FutureProvider<DealOfDay?>((ref) {
   ref.watch(todayKeyProvider);
+  // The ego penalty hides it.
+  if (ref.watch(penaltyTierProvider).hidesDeal) return null;
   return ref.watch(storeRepositoryProvider).dealOfDay(ref.read(clockProvider)(), StoreCatalog.all(ThemeRegistry.all));
 });
 
 /// [item] at today's deal price when it is today's deal.
 StoreItem withDeal(WidgetRef ref, StoreItem item) => ref.watch(dealOfDayProvider).value?.apply(item) ?? item;
+
+/// What Spotter wears, from the equipped pieces [m]: every gear slot, the pack's top, and the special Spotter unless [withSkin] is
+/// false.
+MascotOutfit outfitOf(Map<CosmeticSlot, String> m, {bool withSkin = true}) => MascotOutfit(
+      gear: {
+        for (final e in m.entries)
+          if (e.key != CosmeticSlot.top && e.key != CosmeticSlot.skin && StoreCatalog.gear.containsKey(e.value)) e.value,
+      },
+      top: m[CosmeticSlot.top],
+      skin: withSkin ? m[CosmeticSlot.skin] : null,
+    );

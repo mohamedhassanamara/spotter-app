@@ -20,7 +20,7 @@ enum WalletFilter {
   bool matches(CreditLedgerData r) => switch (this) {
         all => true,
         earned => r.kind == 'earn' || r.kind == 'grant' || (r.kind == 'adjust' && r.amount > 0),
-        spent => r.kind == 'spend' || (r.kind == 'adjust' && r.amount < 0),
+        spent => r.kind == 'spend' || r.kind == 'penalty' || (r.kind == 'adjust' && r.amount < 0),
         reversed => r.kind == 'reversal',
       };
 }
@@ -98,6 +98,7 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
         'spend' => r.reason.startsWith('reward:') ? 'Real-life reward' : 'Store purchase',
         'reversal' => 'Reversed: ${CreditReason.tryParse(r.reason)?.label ?? r.reason}',
         'adjust' => 'Debug adjustment',
+        'penalty' => 'Ego lifting penalty',
         _ => CreditReason.tryParse(r.reason)?.label ?? r.reason,
       };
 
@@ -105,6 +106,7 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
         'spend' => Icons.shopping_bag_outlined,
         'reversal' => Icons.undo_rounded,
         'adjust' => Icons.build_outlined,
+        'penalty' => Icons.gavel_rounded,
         'grant' => Icons.card_giftcard_rounded,
         _ => switch (CreditReason.tryParse(r.reason)) {
             CreditReason.workout => Icons.fitness_center_rounded,
@@ -121,6 +123,8 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
             CreditReason.monthly => Icons.calendar_month_rounded,
             CreditReason.cardioWeek => Icons.favorite_rounded,
             CreditReason.mascotIncome => Icons.savings_rounded,
+            CreditReason.perk => Icons.auto_awesome_rounded,
+            CreditReason.refund => Icons.undo_rounded,
             CreditReason.dailyTask => Icons.task_alt_rounded,
             CreditReason.dailyAll => Icons.celebration_rounded,
             _ => Icons.add_circle_outline_rounded,

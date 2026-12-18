@@ -95,10 +95,10 @@ void main() {
       expect(calc.forWorkout(facts(week: 2)).where((x) => x.reason == CreditReason.weeklyTarget), isEmpty);
     });
 
-    test('comeback bonus after a week off; achievements pay', () {
+    test('comeback bonus after a week off; achievements are claimed by hand, not paid at the finish', () {
       expect(calc.forWorkout(facts(daysSince: CreditRules.comebackDays)).map((e) => e.reason), contains(CreditReason.comeback));
       expect(calc.forWorkout(facts(daysSince: CreditRules.comebackDays - 1)).map((e) => e.reason), isNot(contains(CreditReason.comeback)));
-      expect(calc.forWorkout(facts(achievements: ['first_pr'])).last.sourceEventId, 'achievement:first_pr');
+      expect(calc.forWorkout(facts(achievements: ['first_pr'])).map((e) => e.reason), isNot(contains(CreditReason.achievement)));
     });
 
     test('a past-logged (or ego-flagged) workout earns the base reward only', () {

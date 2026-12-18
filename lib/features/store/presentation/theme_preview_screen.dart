@@ -12,6 +12,7 @@ import '../../../core/domain/equipment.dart';
 import '../../../core/domain/history.dart';
 import '../../../core/domain/training.dart';
 import '../../../core/notifications/notification_service.dart';
+import '../../../core/theme/rarity_palette.dart';
 import '../../../core/theme/theme_registry.dart';
 import '../../../core/ui/ui.dart';
 import '../../../shell/app_shell.dart';
@@ -65,7 +66,8 @@ class _ThemePreviewScreenState extends ConsumerState<ThemePreviewScreen> {
   Widget build(BuildContext context) {
     final t = context.tokens;
     final item = withDeal(ref, StoreCatalog.themeItem(_pack));
-    final owned = item.price == 0 || (ref.watch(ownedItemsProvider).value ?? const {}).contains(item.id);
+    final owned = isOwned(item, ref.watch(ownedItemsProvider).value ?? const {});
+    final lock = lockReason(ref, item);
     final equipped = ActiveTheme.equipped.id == _pack.id;
     return Scaffold(
       key: const ValueKey('theme-preview'),
@@ -115,6 +117,10 @@ class _ThemePreviewScreenState extends ConsumerState<ThemePreviewScreen> {
         Padding(
           padding: EdgeInsets.fromLTRB(t.screenMargin, 12, t.screenMargin, 12 + MediaQuery.paddingOf(context).bottom),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
+            if (_pack.effect != MythicEffect.none) ...[
+              const _MythicNote(),
+              const SizedBox(height: 8),
+            ],
             if (_pack.tagline.isNotEmpty) Text(_pack.tagline, textAlign: TextAlign.center, style: AppType.caption.copyWith(color: t.textSecondary)),
             if (_pack.gradient != null) ...[
               const SizedBox(height: 6),
@@ -143,6 +149,18 @@ class _ThemePreviewScreenState extends ConsumerState<ThemePreviewScreen> {
                 onPressed: () async {
                   await ref.read(storeActionsProvider).equipTheme(_pack.id);
                   if (context.mounted) context.pop();
+                },
+              )
+            else if (lock != null)
+              SButton(key: const ValueKey('preview-locked'), label: 'Unlocks at ${requirementShort(item).replaceFirst('Lv', 'Level')}', icon: Icons.lock_outline_rounded, variant: SButtonVariant.secondary, onPressed: null)
+            else if (item.freeUnlock)
+              SButton(
+                key: const ValueKey('preview-claim'),
+                label: 'Claim for free',
+                icon: Icons.redeem_rounded,
+                onPressed: () async {
+                  final ok = await runFreeUnlock(context, ref, item);
+                  if (ok && context.mounted && ActiveTheme.equipped.id == _pack.id) context.pop();
                 },
               )
             else
@@ -271,5 +289,40 @@ class _LoggerPreviewState extends ConsumerState<LoggerPreview> {
     final c = _container;
     if (c == null) return const Center(child: CircularProgressIndicator());
     return UncontrolledProviderScope(container: c, child: const ActiveWorkoutScreen());
+  }
+}
+
+/// The mythic badge under a mythic theme's preview: what its living effect does (the effect itself plays over the whole screen).
+class _MythicNote extends StatelessWidget {
+  const _MythicNote();
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    final effect = ActiveTheme.pack.effect;
+    return Container(
+      key: const ValueKey('preview-mythic-effect'),
+      padding: const EdgeInsets.all(1.5),
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(14), gradient: const LinearGradient(colors: RarityPalette.mythicSheen)),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(color: t.card, borderRadius: BorderRadius.circular(12.5)),
+        child: Row(children: [
+          ShaderMask(
+            blendMode: BlendMode.srcIn,
+            shaderCallback: (r) => const LinearGradient(colors: RarityPalette.mythicSheen).createShader(r),
+            child: Icon(Icons.auto_awesome_rounded, color: AppColors.onPrimary, size: 22),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('MYTHIC EFFECT · ALWAYS ON', style: AppType.label.copyWith(fontSize: 10, color: t.textSecondary)),
+              const SizedBox(height: 2),
+              Text(effect.blurb, style: AppType.caption.copyWith(color: t.text)),
+            ]),
+          ),
+        ]),
+      ),
+    );
   }
 }

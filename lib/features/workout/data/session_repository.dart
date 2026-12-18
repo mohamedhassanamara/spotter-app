@@ -810,9 +810,9 @@ class SessionRepository {
       !set.isFollowUp && _guardrail.isOverride(weight: weight, suggested: set.suggestedWeight, isWarmup: isWarmup ?? set.isWarmup);
 
   /// Section 7: a reason is asked for only when the set was too heavy, i.e. an override whose reps also
-  /// fell below the bottom of its range. Failure inside the range is never flagged.
+  /// fell below the extended range (more than [LoggedSet.egoRepSlack] under the bottom). Failure inside the range is never flagged.
   bool needsReason(WorkoutSet set, {required double weight, required int reps, required int exerciseRepMin}) =>
-      wouldOverride(set, weight) && reps < (set.targetRepMin ?? exerciseRepMin);
+      wouldOverride(set, weight) && reps < (set.targetRepMin ?? exerciseRepMin) - LoggedSet.egoRepSlack;
 
   /// Marks a set done. Ego sets (see [needsReason]) must carry a reason.
   Future<void> completeSet(
@@ -828,7 +828,7 @@ class SessionRepository {
   }) async {
     final override = wouldOverride(set, weight, isWarmup: isWarmup);
     if (exerciseRepMin != null && needsReason(set, weight: weight, reps: reps, exerciseRepMin: exerciseRepMin) && reason == null) {
-      throw StateError('A set that was too heavy (override below the rep range) needs a reason');
+      throw StateError('A set that was too heavy (override below the extended rep range) needs a reason');
     }
     // The rest actually taken before this set: from the previous done set of the exercise to this ✓, or to the moment the
     // rest timer was skipped (then it is over, whatever came after).

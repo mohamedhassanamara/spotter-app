@@ -8,6 +8,7 @@ import '../../../core/domain/dates.dart';
 import '../domain/boosts_shields.dart';
 import '../domain/credit_rules.dart';
 import '../domain/deal_of_day.dart';
+import '../domain/ego_penalty.dart';
 import '../domain/store_catalog.dart';
 import 'credits_repository.dart';
 import 'store_keys.dart';
@@ -79,8 +80,20 @@ class StoreRepository {
     }
   }
 
-  Stream<Map<CosmeticSlot, String>> watchCosmetics() =>
-      _db.watchSettings().map((m) => decodeCosmetics(m[StoreKeys.equippedCosmetics])).distinct((a, b) => jsonEncode(_enc(a)) == jsonEncode(_enc(b)));
+  /// What Spotter wears. While the ego penalty locks looks, the special Spotter is off (and its perk with it); the choice is kept.
+  Stream<Map<CosmeticSlot, String>> watchCosmetics() => _db
+      .watchSettings()
+      .map((m) => _worn(decodeCosmetics(m[StoreKeys.equippedCosmetics]), EgoPenaltyState.decode(m[EgoPenaltyState.settingKey])))
+      .distinct((a, b) => jsonEncode(_enc(a)) == jsonEncode(_enc(b)));
+
+  static Map<CosmeticSlot, String> _worn(Map<CosmeticSlot, String> equipped, EgoPenaltyState penalty) =>
+      penalty.tier.locksLooks ? {for (final e in equipped.entries) if (e.key != CosmeticSlot.skin) e.key: e.value} : equipped;
+
+  // ---- the ego-lifting penalty (ego_penalty.dart) ----
+
+  Future<EgoPenaltyState> egoPenalty() async => EgoPenaltyState.decode(await _db.getSetting(EgoPenaltyState.settingKey));
+  Stream<EgoPenaltyState> watchEgoPenalty() => _db.watchSettings().map((m) => EgoPenaltyState.decode(m[EgoPenaltyState.settingKey]));
+  Future<void> saveEgoPenalty(EgoPenaltyState s) => _db.putSetting(EgoPenaltyState.settingKey, s.encode());
 
   static Map<String, String> _enc(Map<CosmeticSlot, String> m) => {for (final e in m.entries) e.key.name: e.value};
 
@@ -94,8 +107,15 @@ class StoreRepository {
     await _db.putSetting(StoreKeys.equippedCosmetics, jsonEncode(_enc(now)));
   }
 
+  /// The pieces of gear Spotter wears (every slot but the special Spotter).
+  Future<List<String>> equippedGear() async => [
+        for (final e in decodeCosmetics(await _db.getSetting(StoreKeys.equippedCosmetics)).entries)
+          if (e.key != CosmeticSlot.skin) e.value,
+      ];
+
   /// The special Spotter equipped (`mascot:<id>`), if any.
-  Future<String?> equippedSkin() async => decodeCosmetics(await _db.getSetting(StoreKeys.equippedCosmetics))[CosmeticSlot.skin];
+  Future<String?> equippedSkin() async =>
+      _worn(decodeCosmetics(await _db.getSetting(StoreKeys.equippedCosmetics)), await egoPenalty())[CosmeticSlot.skin];
 
   // ---- the Tycoon Spotter: credits while away ----
 
@@ -131,10 +151,48 @@ class StoreRepository {
     return paid.fold<int>(0, (a, p) => a + p.amount);
   }
 
+  // ---- retired gear ----
+
+  /// Pieces no longer sold ([StoreCatalog.retiredGear]): each owner gets its price back once, and the piece leaves the wardrobe.
+  /// Returns the credits refunded.
+  Future<int> refundRetiredGear(DateTime now) async {
+    final mine = await owned();
+    var total = 0;
+    for (final e in StoreCatalog.retiredGear.entries) {
+      if (!mine.contains(e.key)) continue;
+      final paid = await credits.award([
+        CreditEarn(reason: CreditReason.refund, amount: e.value, sourceEventId: 'retired:${e.key}', note: 'Retired piece: ${e.key.replaceFirst('cos:', '').replaceAll('_', ' ')}'),
+      ], at: now);
+      total += paid.fold<int>(0, (a, p) => a + p.amount);
+      await (_db.delete(_db.ownedItems)..where((t) => t.itemId.equals(e.key))).go();
+    }
+    final worn = decodeCosmetics(await _db.getSetting(StoreKeys.equippedCosmetics));
+    for (final e in worn.entries) {
+      if (StoreCatalog.retiredGear.containsKey(e.value)) await setCosmetic(e.key, null);
+    }
+    return total;
+  }
+
+  // ---- the Phoenix Spotter: a free shield every week ----
+
+  /// With the Phoenix Spotter worn: one free streak shield per week (Monday to Sunday), while fewer than [StoreCatalog.maxShields] are
+  /// held. Returns whether one was given.
+  Future<bool> collectPhoenixShield(DateTime now) async {
+    if (StoreCatalog.perkOf(await equippedSkin()) != MascotPerk.rebirth) return false;
+    final week = dayKey(weekStart(dateOnly(now)));
+    if (await _db.getSetting(StoreKeys.phoenixWeek) == week) return false;
+    if (await heldShields() >= StoreCatalog.maxShields) return false;
+    await _db.transaction(() async {
+      await _db.into(_db.streakShields).insert(StreakShieldsCompanion.insert(boughtAt: now));
+      await _db.putSetting(StoreKeys.phoenixWeek, week);
+    });
+    return true;
+  }
+
   // ---- XP boosts ----
 
   BoostState _boost(XpBoost r) =>
-      BoostState(id: r.id, itemId: r.itemId, multiplier: r.multiplier, startedAt: r.startedAt, expiresAt: r.expiresAt, workoutsLeft: r.workoutsLeft);
+      BoostState(id: r.id, itemId: r.itemId, multiplier: r.multiplier, startedAt: r.startedAt, workoutsLeft: r.workoutsLeft);
 
   Stream<List<BoostState>> watchBoosts() => (_db.select(_db.xpBoosts)..orderBy([(t) => OrderingTerm.desc(t.id)])).watch().map((r) => r.map(_boost).toList());
 
@@ -160,7 +218,6 @@ class StoreRepository {
               itemId: item.id,
               multiplier: item.multiplier!,
               startedAt: at,
-              expiresAt: Value(item.boostHours == null ? null : at.add(Duration(hours: item.boostHours!))),
               workoutsLeft: Value(item.boostWorkouts),
               ledgerId: Value(ledgerId),
             ));

@@ -54,9 +54,11 @@ void main() {
     await settle(tester);
     expect(find.byKey(const ValueKey('store-screen')), findsOneWidget);
 
-    final cap = StoreCatalog.cosmetics.firstWhere((c) => c.id == 'cos:cap');
+    final cap = StoreCatalog.cosmetics.firstWhere((c) => c.id == 'cos:shaker');
     final card = find.byKey(ValueKey('store-item-${cap.id}'));
     await tester.scrollUntilVisible(card, 300, scrollable: find.byType(Scrollable).first);
+    await tester.ensureVisible(card);
+    await tester.pump();
     await tester.tap(card);
     await settle(tester);
     expect(find.byKey(const ValueKey('purchase-confirm')), findsOneWidget);
@@ -68,7 +70,7 @@ void main() {
 
     expect(await tester.runAsync(store.owned), contains(cap.id));
     expect(await tester.runAsync(store.credits.balance), 500 - cap.price);
-    expect((await tester.runAsync(() => store.watchCosmetics().first))![CosmeticSlot.head], cap.id);
+    expect((await tester.runAsync(() => store.watchCosmetics().first))![CosmeticSlot.hand], cap.id);
     await tester.pumpWidget(const SizedBox());
     await settle(tester, 3);
     await tester.runAsync(db.close);
@@ -83,8 +85,10 @@ void main() {
     await tester.runAsync(() => store.credits.debugAdjustTo(10, now));
     await tester.pumpWidget(app(db, const StoreScreen()));
     await settle(tester);
-    final card = find.byKey(const ValueKey('store-item-cos:cap'));
+    final card = find.byKey(const ValueKey('store-item-cos:shaker'));
     await tester.scrollUntilVisible(card, 300, scrollable: find.byType(Scrollable).first);
+    await tester.ensureVisible(card);
+    await tester.pump();
     await tester.tap(card);
     await settle(tester);
     expect(find.byKey(const ValueKey('purchase-confirm')), findsNothing);

@@ -1,0 +1,138 @@
+{
+  "id": "celestial",
+  "name": "Celestial",
+  "tagline": "Mythic. Rise through the heavens with every set: night blue, starlight violet, then gold and white light at the last set.",
+  "tier": "mythic",
+  "colors": {
+    "warning": "#FFC145",
+    "danger": "#FF6B78",
+    "streak": "#FF9447",
+    "textPrimary": "#FFFFFF",
+    "textSecondary": "#A9AEBB",
+    "textTertiary": "#9BA0AD",
+    "green": "#4BE38F",
+    "yellow": "#FFC145",
+    "red": "#FF6B78",
+    "volumeUnder": "#7A6BDC",
+    "volumeLow": "#B7A8FF",
+    "unranked": "#3A4255",
+    "background": "#070A16",
+    "surface": "#161924",
+    "surfaceHigh": "#20222D",
+    "surfaceTop": "#343640",
+    "outline": "#1A2237",
+    "outlineBright": "#2A3753",
+    "cardLight": "#128FB6FF",
+    "cardEdge": "#478FB6FF",
+    "pressHighlight": "#1A8FB6FF",
+    "primary": "#8FB6FF",
+    "onPrimary": "#0A0A10",
+    "xp": "#FFE08A",
+    "hold": "#C9F5FF",
+    "shadow": "#738FB6FF",
+    "bodyBase": "#1B1E29",
+    "bodyStructure": "#151B2D"
+  },
+  "style": {
+    "card": {
+      "surface": "sheen",
+      "radius": 24,
+      "border": "accent",
+      "shadow": "glow"
+    },
+    "nav": {
+      "look": "glass",
+      "radius": 32
+    },
+    "hero": "foil",
+    "bar": "glow",
+    "celebration": {
+      "effect": "sparks",
+      "colors": [
+        "#FFF1B8",
+        "#FFE08A",
+        "#8FB6FF",
+        "#FFFFFF"
+      ]
+    },
+    "effect": "celestial"
+  },
+  "gradient": {
+    "drive": "workout",
+    "loop": false,
+    "stops": [
+      {
+        "background": "#070A16",
+        "surface": "#161924",
+        "surfaceHigh": "#20222D",
+        "surfaceTop": "#343640",
+        "outline": "#1A2237",
+        "outlineBright": "#2A3753",
+        "cardLight": "#128FB6FF",
+        "cardEdge": "#478FB6FF",
+        "pressHighlight": "#1A8FB6FF",
+        "primary": "#8FB6FF",
+        "onPrimary": "#0A0A10",
+        "xp": "#FFE08A",
+        "hold": "#C9F5FF",
+        "shadow": "#738FB6FF",
+        "bodyBase": "#1B1E29",
+        "bodyStructure": "#151B2D"
+      },
+      {
+        "background": "#0A0C18",
+        "surface": "#191B26",
+        "surfaceHigh": "#22242F",
+        "surfaceTop": "#363842",
+        "outline": "#222238",
+        "outlineBright": "#383454",
+        "cardLight": "#12B9A6FF",
+        "cardEdge": "#47B9A6FF",
+        "pressHighlight": "#1AB9A6FF",
+        "primary": "#B9A6FF",
+        "onPrimary": "#0A0A10",
+        "xp": "#FFE08A",
+        "hold": "#E6DBFF",
+        "shadow": "#73B9A6FF",
+        "bodyBase": "#1E1F2A",
+        "bodyStructure": "#1C1B2F"
+      },
+      {
+        "background": "#0D0C12",
+        "surface": "#1C1B20",
+        "surfaceHigh": "#25242A",
+        "surfaceTop": "#39383D",
+        "outline": "#2F2A23",
+        "outlineBright": "#4C4331",
+        "cardLight": "#12FFE08A",
+        "cardEdge": "#47FFE08A",
+        "pressHighlight": "#1AFFE08A",
+        "primary": "#FFE08A",
+        "onPrimary": "#1A1200",
+        "xp": "#8FB6FF",
+        "hold": "#FFF6D6",
+        "shadow": "#73FFE08A",
+        "bodyBase": "#201F25",
+        "bodyStructure": "#25211E"
+      },
+      {
+        "background": "#0F0E0B",
+        "surface": "#1D1C1A",
+        "surfaceHigh": "#272623",
+        "surfaceTop": "#3A3937",
+        "outline": "#312E23",
+        "outlineBright": "#4D4938",
+        "cardLight": "#12FFF1B8",
+        "cardEdge": "#47FFF1B8",
+        "pressHighlight": "#1AFFF1B8",
+        "primary": "#FFF1B8",
+        "onPrimary": "#1A1200",
+        "xp": "#FFB36B",
+        "hold": "#FFFFFF",
+        "shadow": "#73FFF1B8",
+        "bodyBase": "#22211F",
+        "bodyStructure": "#27251C"
+      }
+    ]
+  }
+}

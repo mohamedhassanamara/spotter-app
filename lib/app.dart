@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'app_providers.dart';
 import 'core/diagnostics/error_log.dart';
 import 'core/theme/app_theme.dart';
+import 'core/ui/mythic_effects.dart';
 import 'core/widgets/keyboard_dismisser.dart';
 import 'features/cardio/data/health_access.dart';
 import 'features/gamification/data/streak_service.dart';
@@ -19,7 +20,8 @@ import 'features/workout/data/workout_activity_sync.dart';
 import 'features/workout/presentation/rest_timer.dart';
 import 'features/store/data/store_providers.dart';
 import 'features/companion/rig/mascot_pose.dart';
-import 'features/store/domain/store_catalog.dart';
+import 'features/ranks/domain/weight_rank_change.dart';
+import 'features/ranks/presentation/weight_change_popup.dart';
 import 'router.dart';
 
 class SpotterApp extends ConsumerStatefulWidget {
@@ -76,18 +78,31 @@ class _SpotterAppState extends ConsumerState<SpotterApp> {
     // Spotter wears what the store says (everywhere the rig is drawn).
     ref.listenManual(equippedCosmeticsProvider, (_, next) {
       final m = next.value ?? const {};
-      spotterWardrobe.value = MascotOutfit(
-        head: m[CosmeticSlot.head],
-        neck: m[CosmeticSlot.neck],
-        wrists: m[CosmeticSlot.wrists],
-        back: m[CosmeticSlot.back],
-        top: m[CosmeticSlot.top],
-        skin: m[CosmeticSlot.skin],
-      );
+      spotterWardrobe.value = outfitOf(m);
     }, fireImmediately: true);
+    // The ego penalty locks themes: the default while it does, the equipped one again once it lifts.
+    ref.listenManual(penaltyTierProvider, (prev, next) {
+      if (prev == null || prev.locksLooks == next.locksLooks) return;
+      _step(() async {
+        ActiveTheme.equip(await shownTheme(ref.read(databaseProvider)));
+        return null;
+      });
+    });
     // Legendary themes move along their gradient: with the sets of the workout, the hour, and the streak.
     ref.listenManual(activeSessionProvider, (_, next) => ActiveTheme.setDrive(DynamicDrive.workout, workoutProgress(next.value)), fireImmediately: true);
     ref.listenManual(dayStreakProvider, (_, s) => ActiveTheme.setDrive(DynamicDrive.streak, (s?.days ?? 0) / 60), fireImmediately: true);
+    // A new latest weigh-in (typed in Settings or synced from Apple Health) re-scores every lift: say so, and show the global rank move on tap.
+    ref.listenManual(latestBodyWeightProvider, (prev, next) {
+      final a = prev?.value, b = next.value;
+      final moved = detectWeightChange(prev: a == null ? null : (id: a.id, kg: a.kg), next: b == null ? null : (id: b.id, kg: b.kg));
+      if (moved == null) return;
+      _step(() async {
+        final ranks = await ref.read(ranksProvider.future);
+        final nav = rootNavigatorKey.currentState;
+        if (mounted && nav != null) showWeightChangePopup(nav, weightRankChange(ranks, fromKg: moved.fromKg, toKg: moved.toKg));
+        return null;
+      });
+    });
     _syncHour();
     _hourTick = Timer.periodic(const Duration(minutes: 5), (_) => _syncHour());
     // Midnight while the app is open: a missed day may need a streak shield.
@@ -177,7 +192,7 @@ class _SpotterAppState extends ConsumerState<SpotterApp> {
           darkTheme: buildAppTheme(),
           themeMode: ActiveTheme.pack.isLight ? ThemeMode.light : ThemeMode.dark,
           routerConfig: _router,
-          builder: (context, child) => KeyboardDismisser(child: child ?? const SizedBox.shrink()),
+          builder: (context, child) => MythicAmbience(child: KeyboardDismisser(child: child ?? const SizedBox.shrink())),
         );
       },
     );

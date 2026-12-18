@@ -9,7 +9,15 @@ import '../../../app_providers.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/common.dart';
 import '../../../router.dart';
-import '../../store/presentation/store_widgets.dart' show StoreEntryCard;
+import '../../store/data/reward_providers.dart';
+import '../../store/domain/rewards.dart';
+import '../../store/presentation/my_card_screen.dart';
+import '../../store/presentation/profile_cosmetics.dart';
+import '../../store/presentation/progression_screens.dart';
+import '../../store/presentation/season_screens.dart';
+import '../../store/presentation/reward_widgets.dart';
+import '../../store/presentation/cosmetic_art.dart';
+import '../../store/presentation/store_widgets.dart' show CoinIcon, CreditAmount, StoreEntryCard;
 import '../../cardio/data/cardio_engine_providers.dart';
 import '../../cardio/data/cardio_rewards.dart';
 import '../../cardio/presentation/engine_orb.dart';
@@ -111,6 +119,10 @@ class ProfileScreen extends ConsumerWidget {
       body: ListView(
         padding: EdgeInsets.fromLTRB(16, 8, 16, 24 + MediaQuery.paddingOf(context).bottom),
         children: [
+          const _ProfileHeader(),
+          const SizedBox(height: 12),
+          const _RewardsHub(),
+          const SizedBox(height: 12),
           // Level
           GameCard(
             accent: AppColors.xp,
@@ -147,6 +159,10 @@ class ProfileScreen extends ConsumerWidget {
               ],
             ),
           ),
+          const SizedBox(height: 12),
+          const LevelRewardsCard(),
+          const SizedBox(height: 12),
+          SeasonCard(onTap: () => context.push(Routes.season)),
           const SizedBox(height: 12),
           const StoreEntryCard(),
           const SizedBox(height: 12),
@@ -345,19 +361,23 @@ Color achievementColor(AchievementDef d) => switch (d.level) {
         },
     };
 
-class _AchievementTile extends StatelessWidget {
+class _AchievementTile extends ConsumerWidget {
   const _AchievementTile(this.a);
   final AchievementState a;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final unlocked = a.unlockedAt != null;
     final color = achievementColor(a.def);
+    final claim = ref.watch(achievementClaimsProvider)[a.def.key];
+    final due = claim?.due ?? 0;
     return InkWell(
       borderRadius: BorderRadius.circular(Radii.card),
       onTap: () => showDialog<void>(
         context: context,
-        builder: (ctx) => AlertDialog(
+        builder: (ctx) => Consumer(builder: (ctx, ref, _) {
+          final c = ref.watch(achievementClaimsProvider)[a.def.key];
+          return AlertDialog(
           icon: _Medallion(icon: achievementIcon(a.def.icon), color: color, unlocked: unlocked, progress: a.progress, size: 84),
           title: Text(a.def.title),
           content: Column(
@@ -375,17 +395,58 @@ class _AchievementTile extends StatelessWidget {
                   : Column(children: [
                       RrBar(progress: a.progress, color: color, trailing: '${(a.progress * 100).round()}%'),
                     ]),
+              const SizedBox(height: 14),
+              // The reward: by difficulty, claimed whenever you like once unlocked.
+              Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                RarityTag(achievementRarity(a.def)),
+                const SizedBox(width: 8),
+                CreditAmount(achievementCredits(a.def)),
+              ]),
+              if (c != null && c.alreadyPaid > 0 && c.due > 0)
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text('${c.alreadyPaid} paid when it unlocked: ${c.due} more to claim',
+                      textAlign: TextAlign.center, style: AppType.caption.copyWith(color: AppColors.textSecondary)),
+                ),
             ],
           ),
-          actions: [TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('Close'))],
-        ),
+          actions: [
+            if (unlocked && c != null)
+              c.due > 0
+                  ? FilledButton.icon(
+                      key: ValueKey('achievement-claim-${a.def.key}'),
+                      icon: const CoinIcon(size: 18),
+                      label: Text('Claim ${c.due}'),
+                      onPressed: () async {
+                        Navigator.of(ctx).pop();
+                        await runClaim(context, () => ref.read(rewardActionsProvider).claimAchievement(a.def, c), title: a.def.title);
+                      },
+                    )
+                  : TextButton.icon(onPressed: null, icon: const Icon(Icons.check_rounded), label: const Text('Claimed')),
+            TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('Close')),
+          ],
+        );
+        }),
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 6),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.start,
           children: [
-            _Medallion(icon: achievementIcon(a.def.icon), color: color, unlocked: unlocked, progress: a.progress, size: 72),
+            Stack(clipBehavior: Clip.none, children: [
+              _Medallion(icon: achievementIcon(a.def.icon), color: color, unlocked: unlocked, progress: a.progress, size: 72),
+              if (due > 0)
+                Positioned(
+                  right: -4,
+                  top: -2,
+                  child: Container(
+                    key: ValueKey('achievement-due-${a.def.key}'),
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    decoration: BoxDecoration(color: AppColors.credit, borderRadius: BorderRadius.circular(10)),
+                    child: Text('+$due', style: AppType.label.copyWith(fontSize: 10, fontWeight: FontWeight.w900, color: AppColors.onPrimary)),
+                  ),
+                ),
+            ]),
             const SizedBox(height: 8),
             Text(
               a.def.title,
@@ -507,4 +568,102 @@ class _HexPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _HexPainter old) => old.color != color || old.lit != lit;
+}
+
+
+/// The top of Profile: the cover, the picture in its special border, the name and the title. Tap for My Card.
+class _ProfileHeader extends ConsumerWidget {
+  const _ProfileHeader();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final look = ref.watch(profileLookProvider).value ?? const ProfileLook();
+    final photo = ref.watch(profilePhotoPathProvider);
+    return GestureDetector(
+      key: const ValueKey('profile-header'),
+      onTap: () => context.push(Routes.myCard),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(Radii.card),
+        child: SizedBox(
+          height: 170,
+          child: Stack(children: [
+            Positioned.fill(child: look.cover == null ? ColoredBox(color: AppColors.surfaceHigh) : CoverArt(id: look.cover!)),
+            Positioned.fill(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(colors: [AppColors.background.withValues(alpha: 0.75), AppColors.background.withValues(alpha: 0.05)]),
+                ),
+              ),
+            ),
+            Positioned(
+              left: 14,
+              top: 0,
+              bottom: 0,
+              child: Row(children: [
+                ProfileAvatar(size: 120, photoPath: photo, name: look.name, borderId: look.border),
+                const SizedBox(width: 10),
+                Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(look.name ?? 'Add your name', style: AppType.displayL.copyWith(fontSize: 26, color: AppColors.textPrimary)),
+                  if (look.title != null) TitleText(look.title!, size: 16) else Text('No title yet', style: AppType.bodyS.copyWith(color: AppColors.textSecondary)),
+                  const SizedBox(height: 8),
+                  Row(children: [
+                    Icon(Icons.badge_outlined, size: 16, color: AppColors.textSecondary),
+                    const SizedBox(width: 4),
+                    Text('My Card', style: AppType.bodyS.copyWith(color: AppColors.textSecondary, fontWeight: FontWeight.w700)),
+                  ]),
+                ]),
+              ]),
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+/// Quick ways in: the store, the inventory, the season, My Card. A dot when something waits to be claimed.
+class _RewardsHub extends ConsumerWidget {
+  const _RewardsHub();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final claimable = ref.watch(claimableCountProvider);
+    final held = (ref.watch(inventoryProvider).value ?? const []).length;
+    Widget tile(String key, IconData icon, Color color, String label, VoidCallback onTap, {int? badge, String? note}) => Expanded(
+          child: InkWell(
+            key: ValueKey('hub-$key'),
+            borderRadius: BorderRadius.circular(14),
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Column(children: [
+                Stack(clipBehavior: Clip.none, children: [
+                  Icon(icon, size: 40, color: color),
+                  if (badge != null && badge > 0)
+                    Positioned(
+                      right: -8,
+                      top: -4,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                        decoration: BoxDecoration(color: AppColors.danger, borderRadius: BorderRadius.circular(8)),
+                        child: Text('$badge', style: AppType.label.copyWith(fontSize: 10, color: AppColors.textPrimary)),
+                      ),
+                    ),
+                ]),
+                const SizedBox(height: 6),
+                Text(label, style: AppType.bodyS.copyWith(fontWeight: FontWeight.w700)),
+                // A quiet count under the label (held items are not a to-do, so no red badge).
+                if (note != null) Text(note, key: ValueKey('hub-$key-note'), style: AppType.caption.copyWith(fontSize: 11, color: context.tokens.textSecondary)),
+              ]),
+            ),
+          ),
+        );
+    return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      tile('store', Icons.storefront_rounded, AppColors.xp, 'Store', () => context.push(Routes.store)),
+      tile('inventory', Icons.backpack_rounded, AppColors.streak, 'Inventory', () => context.push(Routes.inventory), note: held == 0 ? null : '$held item${held == 1 ? '' : 's'}'),
+      tile('season', Icons.inventory_2_rounded, AppColors.credit, 'Season', () => context.push(Routes.season)),
+      tile('card', Icons.badge_rounded, AppColors.primary, 'My Card', () => context.push(Routes.myCard)),
+      tile('rewards', Icons.redeem_rounded, AppColors.danger, 'Rewards', () => showLevelRewards(context), badge: claimable),
+    ]);
+  }
 }

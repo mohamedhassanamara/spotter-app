@@ -14,6 +14,7 @@ import '../../gamification/domain/stats.dart';
 import '../../ranks/presentation/rank_badge.dart';
 import '../domain/after_workout.dart';
 import 'after_workout_screens.dart';
+import '../../store/presentation/ego_meter.dart';
 import '../data/finish_service.dart';
 import '../../companion/application/workout_spotter.dart';
 import '../../companion/domain/companion.dart';
@@ -61,7 +62,7 @@ class SummaryScreen extends ConsumerWidget {
       _StatsRow(s: s),
       if (s.prs.isNotEmpty) _PrSection(prs: s.prs),
       if (s.rankDowns.isNotEmpty) _RankSection(s: s),
-      if (s.flags.isNotEmpty || s.overrideSets > 0) _GuardrailSection(s: s),
+      if (s.flags.isNotEmpty || s.overrideSets > 0 || s.egoSets > 0 || s.penaltyAfter != s.penaltyBefore) _GuardrailSection(s: s),
       if (s.achievements.isNotEmpty || s.questsCompleted.isNotEmpty) _UnlocksSection(s: s),
       _HealthLine(saved: s.healthSaved),
     ];
@@ -197,9 +198,14 @@ class _XpCard extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   [
-                    '${s.xpSession - s.xpPerk} from sets and PRs',
+                    '${s.xpSession - s.xpPerk - s.xpGear - s.xpOverride + s.xpPenalty} from sets and PRs',
+                    if (s.xpOverride > 0) '${s.xpOverride} clean overrides',
+                    if (s.xpPenalty > 0) '−${s.xpPenalty} ego penalty',
+                    if (s.creditsPenalty > 0) '−${s.creditsPenalty} credits ego penalty',
                     if (s.xpPerk > 0) '${s.xpPerk} ${s.perk?.label ?? 'Spotter'}',
-                    if (s.xpBonus > 0) '${s.xpBonus} bonus',
+                    if (s.xpGear > 0) '${s.xpGear} gear',
+                    if (s.xpStreak > 0) '${s.xpStreak} streak bonus (${s.streakAfter} days)',
+                    if (s.xpBonus - s.xpStreak > 0) '${s.xpBonus - s.xpStreak} bonus',
                   ].join(' · '),
                   style: AppType.bodyS.copyWith(color: AppColors.textSecondary),
                 ),
@@ -414,7 +420,22 @@ class _GuardrailSection extends StatelessWidget {
             child: GuardrailBanner(
               tone: GuardrailTone.override,
               title: '${s.overrideSets} override set${s.overrideSets == 1 ? '' : 's'} today',
-              details: 'Override sets earn no XP. If they also fell below the rep range they don\'t count for ranks or PRs.',
+              details: [
+                if (s.xpOverride > 0) 'Clean overrides (heavier, still in your rep range) earned +${s.xpOverride} bonus XP.',
+                'One rep under your range is fine. Lower than that with a heavier weight is ego lifting: it doesn\'t count for ranks or PRs and adds to the ego penalty.',
+              ].join('\n'),
+            ),
+          ),
+        if (s.egoSets > 0 || s.penaltyAfter != s.penaltyBefore)
+          Padding(
+            key: const ValueKey('summary-ego-penalty'),
+            padding: const EdgeInsets.only(bottom: 8),
+            child: EgoMeterResult(
+              egoSets: s.egoSets,
+              before: s.penaltyBefore,
+              after: s.penaltyAfter,
+              xpLost: s.xpPenalty,
+              creditsLost: s.creditsPenalty,
             ),
           ),
         for (final f in s.flags)
@@ -464,11 +485,11 @@ class _UnlocksSection extends StatelessWidget {
       children: [
         if (s.achievements.isNotEmpty) ...[
           const SectionLabel('Achievements unlocked', padding: EdgeInsets.fromLTRB(4, 8, 4, 10)),
-          for (final a in s.achievements) tile(Icons.military_tech_rounded, AppColors.xp, a.title, a.description, null),
+          for (final a in s.achievements) tile(Icons.military_tech_rounded, AppColors.xp, a.title, 'Claim its credits on Profile', null),
         ],
         if (s.questsCompleted.isNotEmpty) ...[
-          const SectionLabel('Quests completed', padding: EdgeInsets.fromLTRB(4, 8, 4, 10)),
-          for (final q in s.questsCompleted) tile(Icons.flag_rounded, AppColors.accent, q, null, '+40 XP'),
+          const SectionLabel('Challenges completed', padding: EdgeInsets.fromLTRB(4, 8, 4, 10)),
+          for (final q in s.questsCompleted) tile(Icons.flag_rounded, AppColors.accent, q, 'Ready to claim on Home', null),
         ],
       ],
     );

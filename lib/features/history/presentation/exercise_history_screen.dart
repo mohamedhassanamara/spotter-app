@@ -107,7 +107,7 @@ class ExerciseStatsTab extends ConsumerWidget {
               Padding(
                 padding: const EdgeInsets.only(top: 8, left: 4),
                 child: Text(
-                  '${n.egoSets} ego set${n.egoSets == 1 ? '' : 's'} (heavier than suggested and below the rep range) excluded from the chart, PRs and ranks.',
+                  '${n.egoSets} ego set${n.egoSets == 1 ? '' : 's'} (heavier than suggested and more than 1 rep below the range) excluded from the chart, PRs and ranks.',
                   style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
                 ),
               ),

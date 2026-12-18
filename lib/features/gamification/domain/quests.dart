@@ -254,7 +254,7 @@ class QuestEngine {
       case QuestKey.regions:
         return {for (final s in sessions) for (final e in s.exercises) if (e.working.isNotEmpty) ...e.primaryRegions}.length;
       case QuestKey.toFailure:
-        return sessions.fold<int>(0, (n, s) => n + s.workingSets.where((x) => x.rpe != null && x.rpe! >= 9.9).length);
+        return sessions.fold<int>(0, (n, s) => n + s.workingSets.where((x) => x.effectiveRpe >= 9.9).length);
       case QuestKey.sleep:
         return week.sleepNights;
       case QuestKey.quickSession:

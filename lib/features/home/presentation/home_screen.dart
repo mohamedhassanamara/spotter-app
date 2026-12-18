@@ -25,6 +25,13 @@ import '../../ranks/presentation/rank_badge.dart';
 import '../../ranks/presentation/rank_hero_card.dart';
 import '../../readiness/presentation/readiness_card.dart';
 import '../../recovery/presentation/recovery_card.dart';
+import '../../store/data/reward_providers.dart';
+import '../../store/data/store_providers.dart' show egoPenaltyProvider;
+import '../../store/domain/ego_penalty.dart';
+import '../../store/domain/rewards.dart';
+import '../../store/presentation/reward_widgets.dart';
+import '../../store/presentation/ego_meter.dart';
+import '../../store/presentation/spotter_sheet.dart';
 import '../../store/presentation/store_widgets.dart' show AwayIncomeNotice, CreditsChip, DailyTasksCard, ShieldUsedNotice;
 import '../../workout/presentation/workout_actions.dart';
 
@@ -60,7 +67,7 @@ class HomeScreen extends ConsumerWidget {
           padding: EdgeInsets.fromLTRB(16, 4, 16, 28 + MediaQuery.paddingOf(context).bottom),
           // The cards arrive one after the other (once: coming back to the tab does not replay it).
           children: [
-            const Entrance(index: 0, child: HomeSpotter()),
+            Entrance(index: 0, child: HomeSpotter(key: const ValueKey('home-spotter'), onTap: () => showSpotterSheet(context))),
             const Entrance(index: 0, child: _HeroCard()),
             const ShieldUsedNotice(),
             const AwayIncomeNotice(),
@@ -113,11 +120,18 @@ class _HeroCard extends ConsumerWidget {
         children: [
           Row(
             children: [
-              // Press and hold the badge to pick it up and turn it in the light.
-              Tilt(child: RankBadge(score: overall, size: BadgeSize.medium, width: 92)),
+              // Press and hold the badge to pick it up and turn it in the light; tap the rank to see the whole ladder.
+              GestureDetector(
+                key: const ValueKey('home-rank-ladder'),
+                onTap: () => context.push(Routes.ladder),
+                child: Tilt(child: RankBadge(score: overall, size: BadgeSize.medium, width: 92)),
+              ),
               const SizedBox(width: 16),
               Expanded(
-                child: Column(
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => context.push(Routes.ladder),
+                  child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text('OVERALL RANK', style: AppType.label.copyWith(color: AppColors.textSecondary)),
@@ -131,7 +145,13 @@ class _HeroCard extends ConsumerWidget {
                       RrBar(progress: overall.divisionProgress, color: color, tier: overall.tier, rr: overall.rr)
                     else
                       Text('Log a ranked lift to place on the ladder.', style: TextStyle(color: AppColors.textSecondary)),
+                    const SizedBox(height: 6),
+                    Row(children: [
+                      Text('See the ladder', style: AppType.caption.copyWith(color: AppColors.textSecondary, fontWeight: FontWeight.w700)),
+                      Icon(Icons.chevron_right_rounded, size: 16, color: AppColors.textSecondary),
+                    ]),
                   ],
+                ),
                 ),
               ),
             ],
@@ -236,13 +256,19 @@ class _EgoFlags extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final freezes = ref.watch(activeFreezesProvider);
-    if (freezes.isEmpty) return const SizedBox.shrink();
+    final penalty = ref.watch(egoPenaltyProvider).value ?? const EgoPenaltyState();
     final catalog = ref.watch(catalogProvider).value ?? const {};
     final now = ref.watch(clockProvider)();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SectionLabel('Ego flags'),
+        const SectionLabel('Ego meter'),
+        // Always there, so everyone knows the rules before they cost anything.
+        Padding(
+          key: const ValueKey('ego-penalty-card'),
+          padding: const EdgeInsets.only(bottom: 8),
+          child: EgoMeterCard(state: penalty),
+        ),
         for (final f in freezes.values)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
@@ -268,21 +294,31 @@ class _Quests extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final quests = ref.watch(questsProvider);
+    final quests = ref.watch(questClaimsProvider);
+    final error = ref.watch(questsProvider).error;
+    final now = ref.watch(clockProvider)();
+    final daysLeft = 7 - now.weekday + 1;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SectionLabel('Weekly challenges',
-            trailing: Text('+40 XP each', style: TextStyle(color: AppColors.xp, fontWeight: FontWeight.w700))),
-        quests.when(
-          loading: () => const Skeleton(height: 170, radius: Radii.card),
-          error: (e, _) => Text('$e'),
-          data: (list) => GameCard(
-            padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+            trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+              Icon(Icons.timer_outlined, size: 16, color: AppColors.textSecondary),
+              const SizedBox(width: 4),
+              Text(daysLeft == 1 ? 'Last day' : '$daysLeft days', style: TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.w700)),
+            ])),
+        if (error != null)
+          Text('$error')
+        else if (quests == null)
+          const Skeleton(height: 170, radius: Radii.card)
+        else
+          GameCard(
+            padding: const EdgeInsets.fromLTRB(16, 10, 12, 10),
             child: Column(
               children: [
-                for (final q in list)
+                for (final q in quests)
                   Padding(
+                    key: ValueKey('quest-${q.q.quest.row.id}'),
                     padding: const EdgeInsets.symmetric(vertical: 10),
                     child: Row(
                       children: [
@@ -290,34 +326,51 @@ class _Quests extends ConsumerWidget {
                           width: 36,
                           height: 36,
                           decoration: BoxDecoration(
-                            color: (q.done ? AppColors.primary : AppColors.accent).withValues(alpha: 0.14),
+                            color: (q.q.done ? AppColors.primary : AppColors.accent).withValues(alpha: 0.14),
                             borderRadius: BorderRadius.circular(10),
                           ),
-                          child: Icon(q.done ? Icons.check_rounded : Icons.flag_rounded,
-                              color: q.done ? AppColors.primary : AppColors.accent, size: 20),
+                          child: Icon(q.q.done ? Icons.check_rounded : Icons.flag_rounded, color: q.q.done ? AppColors.primary : AppColors.accent, size: 20),
                         ),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
-                                q.quest.def.title,
-                                style: AppType.bodyS.copyWith(
-                                  fontWeight: FontWeight.w700,
-                                  color: q.done ? AppColors.textSecondary : AppColors.textPrimary,
-                                  decoration: q.done ? TextDecoration.lineThrough : null,
+                              Row(children: [
+                                Flexible(
+                                  child: Text(
+                                    q.q.quest.def.title,
+                                    style: AppType.bodyS.copyWith(
+                                      fontWeight: FontWeight.w700,
+                                      color: q.claimed ? AppColors.textSecondary : AppColors.textPrimary,
+                                      decoration: q.claimed ? TextDecoration.lineThrough : null,
+                                    ),
+                                  ),
                                 ),
-                              ),
+                              ]),
                               const SizedBox(height: 6),
                               RrBar(
-                                progress: q.progress / q.quest.def.target,
-                                color: q.done ? AppColors.primary : AppColors.accent,
+                                progress: q.q.progress / q.q.quest.def.target,
+                                color: q.q.done ? AppColors.primary : AppColors.accent,
                                 height: 7,
-                                trailing: '${q.progress.clamp(0, q.quest.def.target)}/${q.quest.def.target}',
+                                trailing: '${q.q.progress.clamp(0, q.q.quest.def.target)}/${q.q.quest.def.target}',
                               ),
+                              const SizedBox(height: 6),
+                              Row(children: [
+                                _DifficultyTag(q.difficulty),
+                                const SizedBox(width: 8),
+                                Flexible(child: RewardChips(q.reward, dim: q.claimed, size: 12)),
+                              ]),
                             ],
                           ),
+                        ),
+                        const SizedBox(width: 10),
+                        ClaimButton(
+                          key: ValueKey('quest-claim-${q.q.quest.row.id}'),
+                          claimable: q.claimable,
+                          claimed: q.claimed,
+                          lockedLabel: 'CLAIM',
+                          onClaim: () => runClaim(context, () => ref.read(rewardActionsProvider).claimQuest(q), title: 'Challenge complete'),
                         ),
                       ],
                     ),
@@ -325,8 +378,22 @@ class _Quests extends ConsumerWidget {
               ],
             ),
           ),
-        ),
       ],
+    );
+  }
+}
+
+class _DifficultyTag extends StatelessWidget {
+  const _DifficultyTag(this.d);
+  final QuestDifficulty d;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = switch (d) { QuestDifficulty.easy => AppColors.green, QuestDifficulty.medium => AppColors.warning, QuestDifficulty.hard => AppColors.danger };
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+      decoration: BoxDecoration(color: color.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(5)),
+      child: Text(d.name.toUpperCase(), style: AppType.label.copyWith(fontSize: 9, fontWeight: FontWeight.w900, color: color)),
     );
   }
 }

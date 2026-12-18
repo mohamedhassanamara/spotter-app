@@ -25,6 +25,7 @@ class ThemePack {
     this.celebration = const CelebrationStyle(),
     this.spotterOutfit,
     this.gradient,
+    this.effect = MythicEffect.none,
   });
 
   final String id, name, tagline;
@@ -43,9 +44,13 @@ class ThemePack {
   /// A legendary theme's colors move along a gradient of stops as something changes (the workout, the hour, the streak).
   final DynamicTheme? gradient;
 
+  /// A mythic theme's living effect, drawn over the whole app (docs/store/THEMES.md).
+  final MythicEffect effect;
+
   bool get isLight => brightness == Brightness.light;
   bool get premium => tier == ThemeTier.premium;
-  bool get legendary => tier == ThemeTier.legendary;
+  bool get legendary => tier == ThemeTier.legendary || tier == ThemeTier.mythic;
+  bool get mythic => tier == ThemeTier.mythic;
 
   /// This pack with its colors at point [t] (0..1) of its gradient; the pack itself when it is not dynamic.
   ThemePack at(double t) {
@@ -65,6 +70,7 @@ class ThemePack {
       celebration: celebration,
       spotterOutfit: spotterOutfit,
       gradient: d,
+      effect: effect,
     );
   }
 
@@ -86,6 +92,7 @@ class ThemePack {
       celebration: CelebrationStyle.fromJson((style['celebration'] as Map<String, dynamic>?) ?? const {}),
       spotterOutfit: style['spotterOutfit'] as String?,
       gradient: j['gradient'] == null ? null : DynamicTheme.fromJson(j['gradient'] as Map<String, dynamic>),
+      effect: MythicEffect.values.byName((style['effect'] as String?) ?? 'none'),
     );
   }
 
@@ -95,7 +102,17 @@ class ThemePack {
   static const mintDark = ThemePack(id: 'mint_dark', name: 'Mint Dark', tagline: 'The original.', colors: ThemeColors.mintDark);
 }
 
-enum ThemeTier { simple, premium, legendary }
+enum ThemeTier { simple, premium, legendary, mythic }
+
+/// A mythic theme's living effect.
+enum MythicEffect {
+  none(''),
+  eclipse('A corona of light circles the edge of the screen, a diamond-ring flare runs along it, and embers rise through the app.'),
+  celestial('A starfield twinkles over the app, shooting stars cross it, and gold light pours down from above.');
+
+  const MythicEffect(this.blurb);
+  final String blurb;
+}
 
 /// What moves a legendary theme along its gradient.
 enum DynamicDrive {

@@ -21,8 +21,10 @@ void main() {
       expect(set(90, 10).isGoodOverride, isTrue, reason: 'above the top of the range is fine too');
     });
 
-    test('below the range stays an ego warning; going past the prescribed effort is not a good override', () {
-      final ego = set(90, 5);
+    test('below the extended range stays an ego warning; going past the prescribed effort is not a good override', () {
+      expect(set(90, 5).isEgoSet, isFalse, reason: 'one rep under the range is allowed');
+      expect(set(90, 5).isGoodOverride, isFalse);
+      final ego = set(90, 4);
       expect(ego.isGoodOverride, isFalse);
       expect(ego.isEgoSet, isTrue);
       expect(ego.isDisciplined, isFalse);

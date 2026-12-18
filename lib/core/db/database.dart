@@ -36,6 +36,8 @@ part 'database.g.dart';
     StreakShields,
     RealRewards,
     RewardRedemptions,
+    RewardClaims,
+    InventoryItems,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -61,7 +63,7 @@ class AppDatabase extends _$AppDatabase {
   }
 
   @override
-  int get schemaVersion => 15;
+  int get schemaVersion => 17;
 
   /// Every table as JSON `{table: [row, …]}`, read with plain SQL so it works on any schema version (blobs as base64).
   Future<String> exportAllTables() async {
@@ -91,8 +93,8 @@ class AppDatabase extends _$AppDatabase {
           await _storeIndexes();
         },
         onUpgrade: (m, from, to) async {
-          // Before anything changes: a full export of the app data (the cardio plan feature is removed in v14).
-          if (from < 15 && backup != null) {
+          // Before anything changes: a full export of the app data (the cardio plan feature is removed in v14; v17 converts boosts).
+          if (from < 17 && backup != null) {
             try {
               await backup!(from, await exportAllTables());
             } catch (e) {
@@ -176,11 +178,49 @@ class AppDatabase extends _$AppDatabase {
             await m.createTable(rewardRedemptions);
             await _storeIndexes();
           }
+          if (from < 16) {
+            // Rewards claimed by hand and the inventory (both new, nothing converted).
+            await m.createTable(rewardClaims);
+            await m.createTable(inventoryItems);
+          }
+          if (from < 17) await convertTimedBoosts(DateTime.now());
         },
         beforeOpen: (details) async {
           await customStatement('PRAGMA foreign_keys = ON');
         },
       );
+
+  /// The retired 24-hour boosts → their workout-based replacements and how many workouts those last (`Consumable` in
+  /// lib/features/store/domain/rewards.dart).
+  static const _timedBoosts = {'boost:x2_24h': ('boost:x2_2w', 2), 'boost:x3_24h': ('boost:x3_2w', 2)};
+
+  /// v17: XP boosts count workouts, never hours. Held 24-hour boosts (the inventory, used or not) become their replacement, so
+  /// nothing anyone holds is lost. A 24-hour boost still running at [now] keeps running as its replacement, for its workouts less the
+  /// workouts it already boosted, and at least 1 (it still had time left). One that had ended is closed (0 workouts left; its end
+  /// time stays, for the history). Running it again changes nothing.
+  Future<void> convertTimedBoosts(DateTime now) => transaction(() async {
+        for (final e in _timedBoosts.entries) {
+          await (update(inventoryItems)..where((t) => t.itemId.equals(e.key))).write(InventoryItemsCompanion(itemId: Value(e.value.$1)));
+        }
+        for (final b in await (select(xpBoosts)..where((t) => t.expiresAt.isNotNull())).get()) {
+          final (newId, workouts) = _timedBoosts[b.itemId] ?? (b.itemId, 1);
+          final running = !now.isBefore(b.startedAt) && now.isBefore(b.expiresAt!);
+          var left = 0;
+          if (running) {
+            final boosted = await customSelect(
+              "SELECT COUNT(DISTINCT session_id) AS n FROM xp_events WHERE reason = 'boost' AND at >= ?",
+              variables: [Variable<DateTime>(b.startedAt)],
+              readsFrom: {xpEvents},
+            ).getSingle();
+            left = (workouts - boosted.read<int>('n')).clamp(1, workouts);
+          }
+          await (update(xpBoosts)..where((t) => t.id.equals(b.id))).write(XpBoostsCompanion(
+                itemId: Value(newId),
+                workoutsLeft: Value(left),
+                expiresAt: running ? const Value(null) : const Value.absent(),
+              ));
+        }
+      });
 
   /// v14: the cardio plan feature is gone. Finished cardio sessions (with their Health links) become imported sessions; the plan, weeks,
   /// session plans and their settings are dropped. Lifting tables are not touched. v13 is the only version that has a `cardio_sessions` table.

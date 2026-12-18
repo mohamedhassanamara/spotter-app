@@ -8,10 +8,10 @@ ExerciseSessionLog session(int day, List<LoggedSet> sets) =>
 
 // Prescribed range 6–8 unless stated.
 const normal = LoggedSet(weight: 80, reps: 8, rpe: 8, suggestedWeight: 80, targetMin: 6, targetMax: 8);
-// Too heavy: more than 5 % above the suggestion and below the bottom of the range.
-const egoSet = LoggedSet(weight: 90, reps: 5, rpe: 9.5, suggestedWeight: 80, isOverride: true, targetMin: 6, targetMax: 8);
-// Ego (7 < 8) but with a better e1RM (90×7 @9.5 → 112.5), so only the repeated-ego trigger can fire.
-const strongEgoSet = LoggedSet(weight: 90, reps: 7, rpe: 9.5, suggestedWeight: 80, isOverride: true, targetMin: 8, targetMax: 10);
+// Too heavy: more than 5 % above the suggestion and below the extended range (more than 1 rep under the bottom).
+const egoSet = LoggedSet(weight: 90, reps: 4, rpe: 9.5, suggestedWeight: 80, isOverride: true, targetMin: 6, targetMax: 8);
+// Ego (6 < 8 − 1) but with a better e1RM (90×6 @9.5 → 109.5), so only the repeated-ego trigger can fire.
+const strongEgoSet = LoggedSet(weight: 90, reps: 6, rpe: 9.5, suggestedWeight: 80, isOverride: true, targetMin: 8, targetMax: 10);
 // Heavier than suggested, to failure, but inside the range: never ego.
 const strongOverride = LoggedSet(weight: 90, reps: 6, rpe: 10, suggestedWeight: 80, isOverride: true, targetMin: 6, targetMax: 8);
 
@@ -121,10 +121,10 @@ void main() {
       expect(egoSet.isValidForRecords, isFalse);
       expect(strongOverride.isValidForRecords, isTrue);
       final l = session(1, [normal, egoSet]);
-      // e1RM: normal 80×(1+10/30)=106.67; ego set 90×(1+5.5/30)=106.5 → valid best stays normal.
+      // e1RM: normal 80×(1+10/30)=106.67; ego set 90×(1+4.5/30)=103.5 → valid best stays normal.
       expect(l.bestE1rm(validOnly: true), closeTo(106.667, 1e-3));
-      final l2 = session(2, [normal, const LoggedSet(weight: 100, reps: 5, rpe: 10, suggestedWeight: 80, isOverride: true, targetMin: 6)]);
-      expect(l2.bestE1rm(), closeTo(116.667, 1e-3));
+      final l2 = session(2, [normal, const LoggedSet(weight: 100, reps: 4, rpe: 10, suggestedWeight: 80, isOverride: true, targetMin: 6)]);
+      expect(l2.bestE1rm(), closeTo(113.333, 1e-3));
       expect(l2.bestE1rm(validOnly: true), closeTo(106.667, 1e-3));
     });
   });
@@ -135,8 +135,11 @@ void main() {
       expect(strongOverride.isValidForRecords, isTrue);
     });
 
-    test('ego = load above the suggestion + reps below the bottom of the range', () {
+    test('ego = load above the suggestion + reps below the extended range (one rep under the bottom is allowed)', () {
       expect(egoSet.isEgoSet, isTrue);
+      const oneShort = LoggedSet(weight: 90, reps: 5, suggestedWeight: 80, isOverride: true, targetMin: 6, targetMax: 8);
+      expect(oneShort.isEgoSet, isFalse);
+      expect(oneShort.isValidForRecords, isTrue);
       const lightButShort = LoggedSet(weight: 80, reps: 4, suggestedWeight: 80, targetMin: 6);
       expect(lightButShort.isEgoSet, isFalse, reason: 'missing reps at the suggested load is just a hard day');
     });

@@ -1,0 +1,189 @@
+import 'package:flutter/material.dart';
+
+import '../../../core/theme/rarity_palette.dart';
+import '../../../core/theme/theme_registry.dart';
+import '../../../core/ui/ui.dart';
+import '../data/claims_repository.dart';
+import '../data/store_repository.dart';
+import '../domain/rewards.dart';
+import '../domain/store_catalog.dart';
+import 'store_widgets.dart';
+
+Color rarityColor(Rarity r) => RarityPalette.colors[r.index];
+
+/// "+350 XP  🪙 15": what a reward pays, compact.
+class RewardChips extends StatelessWidget {
+  const RewardChips(this.reward, {super.key, this.dim = false, this.size = 14});
+  final RewardBundle reward;
+  final bool dim;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    final style = AppType.bodyS.copyWith(fontWeight: FontWeight.w800, fontSize: size, fontFeatures: AppType.tabular);
+    return Opacity(
+      opacity: dim ? 0.45 : 1,
+      child: Wrap(spacing: 10, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
+        if (reward.xp > 0)
+          Row(mainAxisSize: MainAxisSize.min, children: [
+            Icon(Icons.diamond_outlined, size: size + 2, color: AppColors.xp),
+            const SizedBox(width: 3),
+            Text('${reward.xp}', style: style.copyWith(color: AppColors.xp)),
+          ]),
+        if (reward.credits > 0) CreditAmount(reward.credits, coin: size, style: style.copyWith(color: t.text)),
+        for (final i in reward.items) ConsumableBadge(i, size: size + 8),
+        for (final u in reward.unlocks) Pill(StoreCatalog.nameOf(u, ThemeRegistry.all), icon: Icons.workspace_premium_rounded, color: AppColors.warning),
+      ]),
+    );
+  }
+}
+
+/// A consumable's little icon (boost multiplier, shield).
+class ConsumableBadge extends StatelessWidget {
+  const ConsumableBadge(this.itemId, {super.key, this.size = 22, this.count});
+  final String itemId;
+  final double size;
+  final int? count;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Consumable.byId(itemId);
+    final color = c == null ? AppColors.textSecondary : rarityColor(c.rarity);
+    final label = c == null
+        ? '?'
+        : c.isBoost
+            ? '×${c.multiplier! == c.multiplier!.roundToDouble() ? c.multiplier!.toStringAsFixed(0) : c.multiplier}'
+            : '';
+    return Tooltip(
+      message: c?.label ?? itemId,
+      child: Container(
+        height: size,
+        padding: EdgeInsets.symmetric(horizontal: size * 0.25),
+        decoration: BoxDecoration(color: color.withValues(alpha: 0.18), borderRadius: BorderRadius.circular(size / 2), border: Border.all(color: color.withValues(alpha: 0.6))),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Icon(c?.isBoost ?? false ? Icons.bolt_rounded : Icons.shield_rounded, size: size * 0.62, color: color),
+          if (label.isNotEmpty) Text(label, style: AppType.caption.copyWith(fontSize: size * 0.48, fontWeight: FontWeight.w900, color: color)),
+          if (count != null) Text(' $count', style: AppType.caption.copyWith(fontSize: size * 0.48, fontWeight: FontWeight.w900, color: context.tokens.text)),
+        ]),
+      ),
+    );
+  }
+}
+
+/// CLAIM / CLAIMED / a lock: the button on anything claimable.
+class ClaimButton extends StatelessWidget {
+  const ClaimButton({super.key, required this.claimable, required this.claimed, required this.onClaim, this.lockedLabel = 'CLAIM'});
+  final bool claimable, claimed;
+  final Future<void> Function() onClaim;
+  final String lockedLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    if (claimed) return Pill('Claimed', icon: Icons.check_rounded, color: t.textSecondary);
+    return Pressable(
+      onTap: claimable ? onClaim : null,
+      haptic: true,
+      semanticLabel: claimable ? 'Claim' : lockedLabel,
+      child: AnimatedContainer(
+        duration: Motion.medium,
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+        decoration: BoxDecoration(
+          color: claimable ? t.mint : t.raised,
+          borderRadius: BorderRadius.circular(12),
+          boxShadow: claimable ? [BoxShadow(color: t.mint.withValues(alpha: 0.45), blurRadius: 14)] : null,
+        ),
+        child: Text(claimable ? 'CLAIM' : lockedLabel,
+            style: AppType.label.copyWith(fontWeight: FontWeight.w900, letterSpacing: 0.8, color: claimable ? t.onMint : t.textTertiary)),
+      ),
+    );
+  }
+}
+
+/// Runs a claim and shows what it gave (or why it couldn't).
+Future<void> runClaim(BuildContext context, Future<RewardBundle> Function() claim, {String title = 'Reward claimed'}) async {
+  try {
+    final r = await claim();
+    Haptics.celebrate();
+    if (!context.mounted || r.isEmpty) return;
+    await showRewardMoment(context, r, title: title);
+  } on ClaimRefusal catch (e) {
+    if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+  } on StoreRefusal catch (e) {
+    if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+  }
+}
+
+/// The "you got" sheet: a burst, then every piece of the reward.
+Future<void> showRewardMoment(BuildContext context, RewardBundle r, {String title = 'Reward claimed'}) => showAppSheet<void>(
+      context: context,
+      builder: (ctx) => AppSheet(children: [
+        const SizedBox(height: 8),
+        Center(
+          child: Burst(
+            playOnBuild: true,
+            radius: 90,
+            sparks: 16,
+            child: Container(
+              width: 84,
+              height: 84,
+              decoration: BoxDecoration(shape: BoxShape.circle, color: AppColors.credit.withValues(alpha: 0.16)),
+              alignment: Alignment.center,
+              child: const CoinIcon(size: 46),
+            ),
+          ),
+        ),
+        const SizedBox(height: 16),
+        Text(title, key: const ValueKey('reward-moment'), textAlign: TextAlign.center, style: AppType.titleL.copyWith(fontSize: 22)),
+        const SizedBox(height: 14),
+        if (r.xp > 0) _line(ctx, Icon(Icons.diamond_outlined, color: AppColors.xp), '+${r.xp} XP'),
+        if (r.credits > 0) _line(ctx, const CoinIcon(size: 22), '+${formatCredits(r.credits)} credits'),
+        for (final i in r.items) _line(ctx, ConsumableBadge(i), '${Consumable.byId(i)?.label ?? i} · in your inventory'),
+        for (final u in r.unlocks) _line(ctx, Icon(Icons.workspace_premium_rounded, color: AppColors.warning), '${StoreCatalog.nameOf(u, ThemeRegistry.all)} · unlocked'),
+        const SizedBox(height: 16),
+        SButton(key: const ValueKey('reward-moment-done'), label: 'Nice', onPressed: () => Navigator.of(ctx).pop()),
+      ]),
+    );
+
+Widget _line(BuildContext context, Widget icon, String text) => Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(children: [
+        SizedBox(width: 40, child: Center(child: icon)),
+        const SizedBox(width: 10),
+        Expanded(child: Text(text, style: AppType.body.copyWith(fontWeight: FontWeight.w700))),
+      ]),
+    );
+
+/// A small rarity label: COMMON, RARE … MYTHIC.
+/// "FREE UNLOCK": an item claimed for free once its level and rank are reached (same look as the store cards' badge).
+class FreeUnlockTag extends StatelessWidget {
+  const FreeUnlockTag({super.key});
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+        decoration: BoxDecoration(borderRadius: BorderRadius.circular(6), color: AppColors.primary),
+        child: Text('FREE UNLOCK', style: AppType.label.copyWith(fontSize: 9.5, fontWeight: FontWeight.w900, letterSpacing: 0.8, color: AppColors.onPrimary)),
+      );
+}
+
+class RarityTag extends StatelessWidget {
+  const RarityTag(this.rarity, {super.key});
+  final Rarity rarity;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = rarityColor(rarity);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(6),
+        gradient: rarity == Rarity.mythic ? const LinearGradient(colors: RarityPalette.mythicSheen) : null,
+        color: rarity == Rarity.mythic ? null : c.withValues(alpha: 0.18),
+      ),
+      child: Text(rarity.label.toUpperCase(),
+          style: AppType.label.copyWith(fontSize: 9.5, fontWeight: FontWeight.w900, letterSpacing: 0.8, color: rarity == Rarity.mythic ? AppColors.onPrimary : c)),
+    );
+  }
+}

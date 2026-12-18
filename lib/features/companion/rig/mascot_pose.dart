@@ -250,23 +250,32 @@ class MascotPose {
 /// What Spotter wears from the store, one cosmetic id per slot (null: nothing there). Drawn on the coach.
 @immutable
 class MascotOutfit {
-  const MascotOutfit({this.head, this.neck, this.wrists, this.back, this.top, this.skin});
-  final String? head, neck, wrists, back, top;
+  const MascotOutfit({this.gear = const {}, this.top, this.skin});
 
-  /// A special Spotter from the store (`mascot:<id>`): recolors every character and adds its aura. Not clothing: [isEmpty] ignores it.
+  /// The pieces of gear worn (store ids): each sits on its own spot, so any set of them can be worn together.
+  final Set<String> gear;
+
+  /// A premium pack's tank top.
+  final String? top;
+
+  /// A special Spotter from the store (`mascot:<id>`): its own design of every character, and its aura. Not clothing: [isEmpty]
+  /// ignores it. While one is on, gear and tops stay worn but are not drawn, so its design is never covered.
   final String? skin;
 
   static const none = MascotOutfit();
-  bool get isEmpty => head == null && neck == null && wrists == null && back == null && top == null;
+  bool get isEmpty => gear.isEmpty && top == null;
+  bool has(String id) => gear.contains(id);
 
-  MascotOutfit withSkin(String? s) => MascotOutfit(head: head, neck: neck, wrists: wrists, back: back, top: top, skin: s);
+  MascotOutfit withSkin(String? s) => MascotOutfit(gear: gear, top: top, skin: s);
+  MascotOutfit withGear(String id) => MascotOutfit(gear: {...gear, id}, top: top, skin: skin);
+  MascotOutfit withTop(String? t) => MascotOutfit(gear: gear, top: t, skin: skin);
 
   @override
   bool operator ==(Object other) =>
-      other is MascotOutfit && other.head == head && other.neck == neck && other.wrists == wrists && other.back == back && other.top == top && other.skin == skin;
+      other is MascotOutfit && other.top == top && other.skin == skin && other.gear.length == gear.length && other.gear.containsAll(gear);
 
   @override
-  int get hashCode => Object.hash(head, neck, wrists, back, top, skin);
+  int get hashCode => Object.hash(Object.hashAllUnordered(gear), top, skin);
 }
 
 /// The outfit Spotter wears everywhere in the app (kept in step with the store's equipped cosmetics by SpotterApp).

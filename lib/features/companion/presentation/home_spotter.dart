@@ -33,7 +33,10 @@ CompanionEvent homeEvent({required DayStreak? streak, required DateTime now, Dat
 /// Home's Spotter, at the top under the date: a bigger mascot with the line of the day. It speaks once per event per day;
 /// coming back to Home later shows it without saying it again.
 class HomeSpotter extends ConsumerWidget {
-  const HomeSpotter({super.key});
+  const HomeSpotter({super.key, this.onTap});
+
+  /// Tapping Spotter: Home opens its sheet (character, special Spotter, gear, settings).
+  final VoidCallback? onTap;
 
   static final _said = <String>{};
 
@@ -74,6 +77,7 @@ class HomeSpotter extends ConsumerWidget {
         restingPose: event == CompanionEvent.restDay ? MascotState.sleepy : (event == CompanionEvent.homeGreeting ? MascotState.idle : null),
         situation: situation,
         values: values,
+        onMascotTap: onTap,
       ),
     );
   }

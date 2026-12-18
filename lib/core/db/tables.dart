@@ -393,7 +393,8 @@ class OwnedItems extends Table {
   Set<Column<Object>> get primaryKey => {itemId};
 }
 
-/// XP boosts bought. One runs at a time: it starts when bought and ends at [expiresAt] or when [workoutsLeft] reaches 0.
+/// XP boosts bought or used from the inventory. One runs at a time: it starts then and ends when [workoutsLeft] reaches 0.
+/// [expiresAt] is only set on the retired 24-hour boosts (before v17); v17 turned the ones still running into workouts.
 class XpBoosts extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get itemId => text()();
@@ -440,4 +441,33 @@ class RewardRedemptions extends Table {
   IntColumn get price => integer()();
   DateTimeColumn get at => dateTime()();
   IntColumn get ledgerId => integer().nullable()();
+}
+
+// ───────────────────────────── v16: rewards to claim and the inventory (docs/store/REWARDS.md) ─────────────────────────────
+
+/// Every reward the lifter claimed by hand (a weekly challenge, a daily task, an achievement, a level checkpoint, a season chest).
+/// The key is the reward's id (`quest:12`, `daily:2026-12-16:warmup`, `achievement:sessions_25`, `level:20`, `season:2026-4:2`):
+/// a reward is claimed at most once.
+class RewardClaims extends Table {
+  TextColumn get key => text()();
+  DateTimeColumn get claimedAt => dateTime()();
+
+  /// What it paid, for the history (e.g. `120 XP · 15 credits · ×2 XP 24 h`).
+  TextColumn get detail => text().withDefault(const Constant(''))();
+
+  @override
+  Set<Column<Object>> get primaryKey => {key};
+}
+
+/// Items held to use later: XP boosts and streak shields from level checkpoints and season chests. [usedAt] is set when used.
+class InventoryItems extends Table {
+  IntColumn get id => integer().autoIncrement()();
+
+  /// A consumable's id: `boost:x15_3w`, `boost:x2_2w`, `boost:x3_2w`, `shield` (v17 renamed the 24-hour boosts).
+  TextColumn get itemId => text()();
+
+  /// The reward it came from (a [RewardClaims] key) or `store`.
+  TextColumn get source => text()();
+  DateTimeColumn get acquiredAt => dateTime()();
+  DateTimeColumn get usedAt => dateTime().nullable()();
 }
