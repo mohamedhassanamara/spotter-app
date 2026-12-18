@@ -1,5 +1,6 @@
 import Motion from "@/components/Motion";
-import { HeroCanvas, RankCanvas } from "@/components/Scenes";
+import HeroStage from "@/components/HeroStage";
+import { RankBadge } from "@/components/RankBadge";
 import PhoneStory from "@/components/PhoneStory";
 import EgoMeter from "@/components/EgoMeter";
 import ThemeRing from "@/components/ThemeRing";
@@ -59,7 +60,6 @@ export default function Home() {
         <div className="orb b" />
         <div className="orb c" />
       </div>
-      <div className="grain" aria-hidden />
 
       <nav className="nav">
         <a className="brand" href="#top">
@@ -114,7 +114,7 @@ export default function Home() {
             </div>
           </div>
           <div className="hero-canvas">
-            <HeroCanvas fallback={<img className="phone" src={shot("home-aurora")} alt="Spotter home screen" />} />
+            <HeroStage />
             <div className="chip c1">
               <span className="ic">✦</span>
               <span>
@@ -132,7 +132,9 @@ export default function Home() {
               <span>Ego set flagged</span>
             </div>
             <div className="chip c4">
-              <span className="ic">▲</span>
+              <span className="ic">
+                <RankBadge tier={4} division={1} uid="chip" />
+              </span>
               <span>
                 <b>Platinum 1</b> reached
               </span>
@@ -176,13 +178,13 @@ export default function Home() {
           </div>
           <div className="ego-phones">
             <div className="phone sm p2" data-parallax="40">
-              <img src={shot("ego-rules")} alt="Ego Meter rules sheet" loading="lazy" />
+              <img decoding="async" src={shot("ego-rules")} alt="Ego Meter rules sheet" loading="lazy" />
             </div>
             <div className="phone p1" data-reveal>
-              <img src={shot("ego-home")} alt="Home showing the Ego Meter at Marked" loading="lazy" />
+              <img decoding="async" src={shot("ego-home")} alt="Home showing the Ego Meter at Marked" loading="lazy" />
             </div>
             <div className="phone sm p3" data-parallax="80">
-              <img src={shot("ego-summary")} alt="Summary showing ego sets and clean workouts" loading="lazy" />
+              <img decoding="async" src={shot("ego-summary")} alt="Summary showing ego sets and clean workouts" loading="lazy" />
             </div>
           </div>
         </div>
@@ -202,36 +204,52 @@ export default function Home() {
             </p>
           </div>
         </div>
-        <RankCanvas />
         <div className="wrap">
-          <div className="rank-names">
-            {TIERS.map((t) => (
-              <div key={t.name}>
+          <ol className="ladder">
+            {TIERS.map((t, i) => (
+              <li key={t.name} data-reveal style={{ ["--i" as string]: i }}>
+                <div className="lb">
+                  <RankBadge tier={i} division={i === 8 ? 0 : 3} uid={`l${i}`} title={`${t.name} badge`} />
+                </div>
                 <b style={{ color: t.a }}>{t.name}</b>
-                <span>I · II · III</span>
-              </div>
+                <span>{i === 8 ? "Apex" : "I · II · III"}</span>
+              </li>
             ))}
+          </ol>
+          <div className="divs-demo" data-reveal>
+            <div className="divs-copy">
+              <h3>Climb the divisions</h3>
+              <p>Each tier has three divisions. The badge grows with you: an inlay and studs at II, a glowing edge and crest at III.</p>
+            </div>
+            <div className="divs-row">
+              {[1, 2, 3].map((d) => (
+                <figure key={d}>
+                  <RankBadge tier={3} division={d} uid={`d${d}`} title={`Gold ${"I".repeat(d)} badge`} />
+                  <figcaption>Gold {"I".repeat(d)}</figcaption>
+                </figure>
+              ))}
+            </div>
           </div>
           <div className="bento" style={{ marginTop: 90 }}>
             <div className="card span2 crop" data-reveal>
               <h3>Rank up, in four beats</h3>
               <p>Charge, flash, landing, shine. With haptics you can feel.</p>
               <div className="shot">
-                <img src={shot("rankup")} alt="Rank up to Platinum 1" loading="lazy" />
+                <img decoding="async" src={shot("rankup")} alt="Rank up to Platinum 1" loading="lazy" />
               </div>
             </div>
             <div className="card span2 crop" data-reveal>
               <h3>Your rank, over time</h3>
               <p>A glowing line that takes the color of every tier it crosses.</p>
               <div className="shot">
-                <img src={shot("ranks")} alt="Overall rank and rank evolution chart" loading="lazy" />
+                <img decoding="async" src={shot("ranks")} alt="Overall rank and rank evolution chart" loading="lazy" />
               </div>
             </div>
             <div className="card span2 crop" data-reveal>
               <h3>Per lift, per muscle</h3>
               <p>See every lift&apos;s rank and what it takes to reach the next.</p>
               <div className="shot">
-                <img src={shot("ex-rank")} alt="Exercise rank tab" loading="lazy" />
+                <img decoding="async" src={shot("ex-rank")} alt="Exercise rank tab" loading="lazy" />
               </div>
             </div>
           </div>
@@ -252,14 +270,14 @@ export default function Home() {
               <h3>Your body, ranked</h3>
               <p>A muscle map that lights up by rank, recovery or weekly volume. Find the weak spot in one look.</p>
               <div className="shot">
-                <img src={shot("body")} alt="Body map colored by muscle rank" loading="lazy" />
+                <img decoding="async" src={shot("body")} alt="Body map colored by muscle rank" loading="lazy" />
               </div>
             </div>
             <div className="card span3 crop" data-reveal>
               <h3>Volume vs. your normal</h3>
               <p>Under-trained, on track or above: last 7 days against your 4-week average.</p>
               <div className="shot">
-                <img src={shot("volume")} alt="Body map colored by weekly volume" loading="lazy" />
+                <img decoding="async" src={shot("volume")} alt="Body map colored by weekly volume" loading="lazy" />
               </div>
             </div>
             <div className="card span2" data-reveal>
@@ -287,14 +305,14 @@ export default function Home() {
               <h3>Train, your way</h3>
               <p>Routines, programs, an empty workout, or log one you forgot to track.</p>
               <div className="shot">
-                <img src={shot("train")} alt="Train tab with routines" loading="lazy" />
+                <img decoding="async" src={shot("train")} alt="Train tab with routines" loading="lazy" />
               </div>
             </div>
             <div className="card span3 crop" data-reveal>
               <h3>Lifts that keep climbing</h3>
               <p>Every exercise with its e1RM trend, sessions and last time trained.</p>
               <div className="shot">
-                <img src={shot("lifts")} alt="Lifts list with e1RM trends" loading="lazy" />
+                <img decoding="async" src={shot("lifts")} alt="Lifts list with e1RM trends" loading="lazy" />
               </div>
             </div>
           </div>
@@ -304,12 +322,12 @@ export default function Home() {
       {/* ENGINE */}
       <section className="engine" id="engine">
         <div className="wrap split">
-          <div className="media" style={{ display: "flex", justifyContent: "center", gap: 20 }}>
+          <div className="media duo">
             <div className="phone sm" data-parallax="50">
-              <img src={shot("engine-forms")} alt="Engine forms gallery" loading="lazy" />
+              <img decoding="async" src={shot("engine-forms")} alt="Engine forms gallery" loading="lazy" />
             </div>
             <div className="phone sm" style={{ marginTop: 80, ["--glow" as string]: "rgba(255,93,60,.45)" }} data-parallax="-30">
-              <img src={shot("engine-rankup")} alt="Engine rank-up to Inferno III" loading="lazy" />
+              <img decoding="async" src={shot("engine-rankup")} alt="Engine rank-up to Inferno III" loading="lazy" />
             </div>
           </div>
           <div>
@@ -441,13 +459,13 @@ export default function Home() {
                 </li>
               </ul>
             </div>
-            <div style={{ position: "relative", display: "flex", justifyContent: "center", gap: 20 }}>
+            <div className="media duo">
               <div className="halo" style={{ background: "var(--gold)", opacity: 0.18 }} />
               <div className="phone sm" data-parallax="40" style={{ marginTop: 60 }}>
-                <img src={shot("deal")} alt="Store with the deal of the day" loading="lazy" />
+                <img decoding="async" src={shot("deal")} alt="Store with the deal of the day" loading="lazy" />
               </div>
               <div className="phone sm" data-parallax="-40" style={{ ["--glow" as string]: "rgba(255,193,69,.4)" }}>
-                <img src={shot("store")} alt="Store with credits balance" loading="lazy" />
+                <img decoding="async" src={shot("store")} alt="Store with credits balance" loading="lazy" />
               </div>
             </div>
           </div>
@@ -471,14 +489,14 @@ export default function Home() {
               <h3>Treat yourself, for real</h3>
               <p>Create your own rewards (a cheat meal, a movie night, a new shirt) and price them in credits. Buying one is a promise to enjoy it.</p>
               <div className="shot">
-                <img src={shot("boosts")} alt="Boosts and real-life rewards in the store" loading="lazy" />
+                <img decoding="async" src={shot("boosts")} alt="Boosts and real-life rewards in the store" loading="lazy" />
               </div>
             </div>
             <div className="card span3 crop" data-reveal>
               <h3>A wallet you can trust</h3>
               <p>Every credit in and out is in an append-only ledger. A workout pays once, even if you edit it.</p>
               <div className="shot">
-                <img src={shot("how-to-earn")} alt="How to earn credits" loading="lazy" />
+                <img decoding="async" src={shot("how-to-earn")} alt="How to earn credits" loading="lazy" />
               </div>
             </div>
           </div>
@@ -502,7 +520,7 @@ export default function Home() {
               <h3>Today&apos;s tasks</h3>
               <p>Three a day: easy, medium and a stretch. Done inside a workout, claimed on Home.</p>
               <div className="shot">
-                <img src={shot("home-tasks")} alt="Today's tasks and weekly challenges on Home" loading="lazy" />
+                <img decoding="async" src={shot("home-tasks")} alt="Today's tasks and weekly challenges on Home" loading="lazy" />
               </div>
             </div>
             <div className="card span4" data-reveal>
@@ -555,21 +573,21 @@ export default function Home() {
               <h3>My Card</h3>
               <p>Your title, border and cover. Save or share it as an image.</p>
               <div className="shot">
-                <img src={shot("my-card")} alt="My Card with title picker" loading="lazy" />
+                <img decoding="async" src={shot("my-card")} alt="My Card with title picker" loading="lazy" />
               </div>
             </div>
             <div className="card span3 crop" data-reveal>
               <h3>Season progress</h3>
               <p>A ring of days trained, the chest track and every month at a glance.</p>
               <div className="shot">
-                <img src={shot("season")} alt="Season screen with days trained" loading="lazy" />
+                <img decoding="async" src={shot("season")} alt="Season screen with days trained" loading="lazy" />
               </div>
             </div>
             <div className="card span3 crop" data-reveal>
               <h3>Your profile hub</h3>
               <p>Store, inventory, season, card and rewards, one tap each.</p>
               <div className="shot">
-                <img src={shot("profile-hub")} alt="Profile hub" loading="lazy" />
+                <img decoding="async" src={shot("profile-hub")} alt="Profile hub" loading="lazy" />
               </div>
             </div>
           </div>
@@ -612,7 +630,7 @@ export default function Home() {
                 <h3>Train from your wrist</h3>
                 <p>On Apple Watch: live sets, rest timer and heart rate. Your phone stays in your pocket.</p>
               </div>
-              <img src={shot("watch")} alt="Spotter on Apple Watch" style={{ width: 150, borderRadius: 30, border: "1px solid var(--line)" }} loading="lazy" />
+              <img decoding="async" src={shot("watch")} alt="Spotter on Apple Watch" style={{ width: 150, borderRadius: 30, border: "1px solid var(--line)" }} loading="lazy" />
             </div>
           </div>
         </div>

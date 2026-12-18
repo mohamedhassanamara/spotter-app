@@ -49,13 +49,6 @@ export default function Motion() {
         });
       });
 
-      // generic fade-up reveals, batched so siblings stagger
-      ScrollTrigger.batch("[data-reveal]", {
-        start: "top 90%",
-        onEnter: (els) =>
-          gsap.to(els, { opacity: 1, y: 0, duration: 1, ease: "power3.out", stagger: 0.08, overwrite: true }),
-      });
-
       // parallax
       gsap.utils.toArray<HTMLElement>("[data-parallax]").forEach((el) => {
         const amt = parseFloat(el.dataset.parallax || "60");
@@ -78,6 +71,23 @@ export default function Motion() {
       });
     });
 
+    // Fade-up reveals: CSS transitions on `opacity` and the standalone `translate` property, so they never
+    // fight transforms set elsewhere (tilt, hover, parallax). Siblings entering together are staggered.
+    const io = new IntersectionObserver(
+      (entries) => {
+        let n = 0;
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          const el = e.target as HTMLElement;
+          el.style.transitionDelay = `${Math.min(n++, 6) * 70}ms`;
+          el.classList.add("in");
+          io.unobserve(el);
+        }
+      },
+      { rootMargin: "0px 0px -8% 0px" },
+    );
+    document.querySelectorAll("[data-reveal]").forEach((el) => io.observe(el));
+
     // card spotlight follows the pointer
     const onMove = (e: PointerEvent) => {
       const c = (e.target as HTMLElement).closest?.(".card") as HTMLElement | null;
@@ -93,6 +103,7 @@ export default function Motion() {
     window.addEventListener("load", refresh);
 
     return () => {
+      io.disconnect();
       document.removeEventListener("pointermove", onMove);
       window.removeEventListener("load", refresh);
       ctx.revert();

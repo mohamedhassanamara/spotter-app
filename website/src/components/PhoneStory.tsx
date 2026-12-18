@@ -125,7 +125,7 @@ export default function PhoneStory() {
               <div className="phone" style={{ width: "100%" }}>
                 <div className="screens">
                   {STEPS.map((s) => (
-                    <img key={s.img} src={shot(s.img)} alt="" />
+                    <img key={s.img} src={shot(s.img)} alt="" loading="lazy" decoding="async" />
                   ))}
                 </div>
               </div>
