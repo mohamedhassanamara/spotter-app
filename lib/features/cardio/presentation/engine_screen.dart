@@ -10,6 +10,7 @@ import '../domain/engine_rank.dart';
 import 'engine_chart.dart';
 import 'engine_orb.dart';
 import 'fitness_snapshot.dart';
+import '../../../core/platform/platform_words.dart';
 
 /// The Engine: your cardio rank. VO2 max percentile for age and sex is the main part.
 class EngineScreen extends ConsumerWidget {
@@ -28,12 +29,14 @@ class EngineScreen extends ConsumerWidget {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(
                 snap?.vo2Max != null
-                    ? 'VO2 max found (${snap!.vo2Max!.toStringAsFixed(1)}), but your rank needs your age and sex. Add them in Settings → Cardio, or in your Health profile.'
-                    : 'No VO2 max found. Apple Health creates one from outdoor walks, runs and hikes with your Watch; or Spotter cannot read it yet.',
+                    ? 'VO2 max found (${snap!.vo2Max!.toStringAsFixed(1)}), but your rank needs your age and sex. Add them in Settings → Cardio${PlatformWords.isAndroid ? '' : ', or in your Health profile'}.'
+                    : PlatformWords.isAndroid
+                        ? 'No VO2 max found. Your watch\'s app (Fitbit, Samsung Health, Garmin…) has to share VO2 max with Health Connect; or Spotter cannot read it yet.'
+                        : 'No VO2 max found. Apple Health creates one from outdoor walks, runs and hikes with your Watch; or Spotter cannot read it yet.',
                 key: const ValueKey('engine-none'),
               ),
               const SizedBox(height: 8),
-              Text(snap?.vo2Max != null ? 'Health never says whether access was granted, so check both.' : 'Health does not tell an app whether it may read VO2 max, so "none" can mean no data or no access.', style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
+              Text(snap?.vo2Max != null ? (PlatformWords.isAndroid ? 'Health Connect does not store age or sex, so they are entered once in Spotter.' : 'Health never says whether access was granted, so check both.') : (PlatformWords.isAndroid ? 'Check that Spotter may read VO2 max in Health Connect, and that your watch\'s app shares it there.' : 'Health does not tell an app whether it may read VO2 max, so "none" can mean no data or no access.'), style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
               const SizedBox(height: 8),
               Wrap(spacing: 8, children: [
                 FilledButton(key: const ValueKey('engine-how-to'), onPressed: () => showHealthHelp(context, ref), child: const Text('How to enable')),

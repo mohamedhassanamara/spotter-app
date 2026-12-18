@@ -64,17 +64,21 @@ FitnessRating restingHrRating(double bpm, {int? age, BiologicalSex? sex}) {
   return FitnessRating(_rhrLabels[i], good: i <= 4);
 }
 
-/// HRV (SDNN, ms, as Apple Health records it). HRV falls with age and differs between people, so this is a general reference, not an age
-/// rating: the trend against your own numbers matters more.
-FitnessRating hrvRating(double sdnnMs) => sdnnMs < 20
-    ? const FitnessRating('Low', forAge: false, good: false)
-    : sdnnMs < 35
-        ? const FitnessRating('Below typical', forAge: false, good: false)
-        : sdnnMs < 65
-            ? const FitnessRating('Typical', forAge: false)
-            : sdnnMs < 100
-                ? const FitnessRating('Above typical', forAge: false)
-                : const FitnessRating('High', forAge: false);
+/// HRV in ms. HRV falls with age and differs between people, so this is a general reference, not an age rating: the trend against
+/// your own numbers matters more. Apple Health records SDNN; Health Connect records RMSSD, which runs lower for the same person, so it
+/// has its own bands ([rmssd]).
+FitnessRating hrvRating(double ms, {bool rmssd = false}) {
+  final (low, below, typical, above) = rmssd ? (15.0, 25.0, 50.0, 80.0) : (20.0, 35.0, 65.0, 100.0);
+  return ms < low
+      ? const FitnessRating('Low', forAge: false, good: false)
+      : ms < below
+          ? const FitnessRating('Below typical', forAge: false, good: false)
+          : ms < typical
+              ? const FitnessRating('Typical', forAge: false)
+              : ms < above
+                  ? const FitnessRating('Above typical', forAge: false)
+                  : const FitnessRating('High', forAge: false);
+}
 
 /// One-minute heart-rate recovery (beats). 12 or fewer is abnormal (Cole et al., NEJM 1999); the bands above that are Spotter's own.
 FitnessRating hrRecoveryRating(double bpm) => bpm <= 12

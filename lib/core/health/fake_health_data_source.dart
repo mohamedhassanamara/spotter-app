@@ -23,6 +23,9 @@ class FakeHealthDataSource implements HealthDataSource {
   bool get isFake => true;
 
   @override
+  bool get hrvIsRmssd => false;
+
+  @override
   Future<bool> isAvailable() async => true;
 
   @override
@@ -81,7 +84,7 @@ class FakeHealthDataSource implements HealthDataSource {
   }
 
   @override
-  Future<List<TimedValue>> hrvSdnn(DateTime from, DateTime to) async {
+  Future<List<TimedValue>> hrv(DateTime from, DateTime to) async {
     final out = <TimedValue>[];
     for (final d in _days(from, to)) {
       final r = _rng(d, 3);

@@ -13,6 +13,7 @@ import '../../tutorials/data/edb_v2/edb_budget.dart';
 import '../../tutorials/data/edb_v2/edb_client.dart';
 import '../../tutorials/data/edb_v2/edb_providers.dart';
 import '../data/seed_generator.dart';
+import '../../../core/platform/platform_words.dart';
 
 final _tableCountsProvider = FutureProvider.autoDispose<Map<String, int>>((ref) async {
   final db = ref.watch(databaseProvider);
@@ -137,7 +138,7 @@ class _DebugMenuScreenState extends ConsumerState<DebugMenuScreen> {
                           await ref.read(settingsControllerProvider).setUseFakeHealth(v);
                           await ref.read(settingsProvider.future);
                           await ref.read(healthSyncProvider.notifier).sync();
-                          return v ? 'Fake Health data on and synced' : 'Apple Health on and synced';
+                          return v ? 'Fake Health data on and synced' : '${PlatformWords.health} on and synced';
                         }),
               ),
               ListTile(

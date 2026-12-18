@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app_providers.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/ui/ui.dart';
 import '../../../core/widgets/game_ui.dart';
@@ -53,7 +54,7 @@ class FitnessSnapshot extends ConsumerWidget {
         unit: 'ms',
         trend: hrv,
         upIsGood: true,
-        rating: hrv?.latest == null ? null : hrvRating(hrv!.latest!),
+        rating: hrv?.latest == null ? null : hrvRating(hrv!.latest!, rmssd: ref.watch(healthSourceProvider).hrvIsRmssd),
         empty: 'Not in Health yet',
       ),
       _Tile(

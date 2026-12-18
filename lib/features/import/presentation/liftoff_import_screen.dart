@@ -13,6 +13,7 @@ import '../../../core/widgets/common.dart';
 import '../../../router.dart';
 import '../data/liftoff_import_service.dart';
 import '../domain/liftoff_mapping.dart';
+import '../../../core/platform/platform_words.dart';
 
 /// The picked CSV's text, or null when the picker was cancelled. Integration tests replace it with
 /// a fixture, since the iOS document picker can't be driven from a test.
@@ -85,7 +86,7 @@ class _LiftoffImportScreenState extends ConsumerState<LiftoffImportScreen> {
       context,
       title: 'Your bodyweight',
       suffix: 'kg',
-      message: 'Apple Health has no weight for you. Ranks compare your lifts to your bodyweight, '
+      message: '${PlatformWords.health} has no weight for you. Ranks compare your lifts to your bodyweight, '
           'so enter it once (you can change it in Settings).',
     );
     if (kg == null || kg < 30 || kg > 300) {

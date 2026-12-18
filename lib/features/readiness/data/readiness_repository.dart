@@ -45,7 +45,7 @@ class ReadinessRepository {
     final from = DateTime(today.year, today.month, today.day - days - 1, 12);
     final to = now;
     final results = await Future.wait([
-      source.hrvSdnn(from, to),
+      source.hrv(from, to),
       source.restingHeartRate(from, to),
       source.activeEnergy(from, to),
       source.dietaryEnergy(from, to).catchError((_) => <TimedValue>[]),

@@ -77,10 +77,10 @@ final rhrTrendProvider = FutureProvider<BodyTrend>((ref) async {
   return BodyTrend(mean(recent), mean(recent) - mean(before));
 });
 
-/// HRV (SDNN) over about a month: the last 7 days against the days before the last 21, from the Health source the readiness score uses.
+/// HRV (SDNN on iPhone, RMSSD on Android) over about a month: the last 7 days against the days before the last 21, from the Health source the readiness score uses.
 final hrvTrendProvider = FutureProvider<BodyTrend>((ref) async {
   final now = ref.watch(clockProvider)();
-  final s = await ref.watch(healthSourceProvider).hrvSdnn(now.subtract(const Duration(days: 60)), now);
+  final s = await ref.watch(healthSourceProvider).hrv(now.subtract(const Duration(days: 60)), now);
   if (s.isEmpty) return const BodyTrend(null, null);
   double mean(Iterable<double> v) => v.reduce((a, b) => a + b) / v.length;
   final recent = [for (final x in s) if (x.from.isAfter(now.subtract(const Duration(days: 7)))) x.value];

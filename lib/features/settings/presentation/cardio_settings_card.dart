@@ -7,6 +7,7 @@ import '../../../core/widgets/common.dart';
 import '../../cardio/data/cardio_providers.dart';
 import '../../cardio/data/health_access.dart';
 import '../../cardio/domain/max_hr.dart';
+import '../../../core/platform/platform_words.dart';
 
 /// Settings → Cardio: the max HR (value, source, editable), the resting HR, the zones, the Health permissions help and the VO2 max diagnostics.
 class CardioSettingsCard extends ConsumerWidget {
@@ -17,7 +18,7 @@ class CardioSettingsCard extends ConsumerWidget {
     final s = ref.watch(currentCardioSettingsProvider);
     final snap = ref.watch(cardioSnapshotProvider).value;
     final ctrl = ref.read(cardioSettingsControllerProvider);
-    if (snap == null) return const AppCard(child: Text('Reading Apple Health…'));
+    if (snap == null) return AppCard(child: Text('Reading ${PlatformWords.health}…'));
     final run = snap.zones();
 
     return AppCard(
@@ -36,7 +37,7 @@ class CardioSettingsCard extends ConsumerWidget {
         ),
         ListTile(
           title: const Text('Resting heart rate'),
-          subtitle: Text(snap.restingHrKnown ? '7-day average from Apple Health, refreshed weekly' : 'No recent reading in Health: using a default'),
+          subtitle: Text(snap.restingHrKnown ? '7-day average from ${PlatformWords.health}, refreshed weekly' : 'No recent reading in Health: using a default'),
           trailing: Text('${snap.restingHr.round()} bpm', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
         ),
         Padding(

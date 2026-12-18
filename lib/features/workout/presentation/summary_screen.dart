@@ -19,6 +19,7 @@ import '../data/finish_service.dart';
 import '../../companion/application/workout_spotter.dart';
 import '../../companion/domain/companion.dart';
 import '../../companion/presentation/spotter_reaction.dart';
+import '../../../core/platform/platform_words.dart';
 
 /// Celebration after finishing a workout: XP counts up, then PRs, rank changes, discipline and
 /// guardrail notes, with a staggered entrance.
@@ -511,8 +512,8 @@ class _HealthLine extends StatelessWidget {
         Expanded(
           child: Text(
             ok
-                ? 'Saved to Apple Health as Traditional Strength Training.'
-                : 'Not saved to Apple Health (no write permission or Health unavailable).',
+                ? 'Saved to ${PlatformWords.health} as ${PlatformWords.isAndroid ? 'Strength Training' : 'Traditional Strength Training'}.'
+                : 'Not saved to ${PlatformWords.health} (no write permission or Health unavailable).',
             style: AppType.bodyS.copyWith(color: AppColors.textSecondary),
           ),
         ),

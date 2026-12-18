@@ -15,6 +15,7 @@ import '../domain/engine_rank.dart';
 import 'engine_orb.dart';
 import 'fitness_snapshot.dart';
 import 'imported_widgets.dart';
+import '../../../core/platform/platform_words.dart';
 
 /// The Cardio tab: Fitness snapshot, Engine, Import from Health, Imported sessions.
 class CardioScreen extends ConsumerWidget {
@@ -56,7 +57,7 @@ class _EngineCard extends ConsumerWidget {
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(rank?.name ?? 'No Engine yet', key: const ValueKey('cardio-engine-name'), style: AppType.titleL),
-            Text(rank == null ? 'Needs a VO2 max in Apple Health' : '${rank.heat.round()}° / 100° to the next level', style: TextStyle(color: AppColors.textSecondary)),
+            Text(rank == null ? 'Needs a VO2 max in ${PlatformWords.health}' : '${rank.heat.round()}° / 100° to the next level', style: TextStyle(color: AppColors.textSecondary)),
           ]),
         ),
         const Icon(Icons.chevron_right_rounded),
@@ -105,7 +106,7 @@ class _ImportCard extends ConsumerWidget {
         child: Row(children: [
           Icon(Icons.download_rounded, color: AppColors.primary),
           SizedBox(width: 12),
-          Expanded(child: Text('Import workouts of the last 30 days from Apple Health', style: TextStyle(fontWeight: FontWeight.w700))),
+          Expanded(child: Text('Import workouts of the last 30 days from ${PlatformWords.health}', style: TextStyle(fontWeight: FontWeight.w700))),
           Icon(Icons.chevron_right_rounded),
         ]),
       ),
@@ -128,7 +129,7 @@ class _SessionListState extends ConsumerState<_SessionList> {
   Widget build(BuildContext context) {
     final all = [...(ref.watch(importedSessionsProvider).value ?? const <ImportedRecord>[])].reversed.toList();
     if (all.isEmpty) {
-      return AppCard(key: ValueKey('cardio-empty'), child: Text('No sessions yet. Import a workout from Apple Health to see its zones, score and feedback.', style: TextStyle(color: AppColors.textSecondary)));
+      return AppCard(key: ValueKey('cardio-empty'), child: Text('No sessions yet. Import a workout from ${PlatformWords.health} to see its zones, score and feedback.', style: TextStyle(color: AppColors.textSecondary)));
     }
     final types = <String, String>{for (final r in all) r.type: r.title};
     final shown = [for (final r in all) if (_type == null || r.type == _type) r];

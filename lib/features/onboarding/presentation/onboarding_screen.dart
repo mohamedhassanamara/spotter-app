@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app_providers.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/platform/platform_words.dart';
 
 /// Three steps: bodyweight, Apple Health permissions, how the streak works.
 class OnboardingScreen extends ConsumerStatefulWidget {
@@ -54,9 +55,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       _healthBusy = false;
       _healthAsked = true;
       _healthStatus = !ok
-          ? 'Apple Health isn\'t available. Spotter will work without it and readiness stays neutral.'
+          ? '${PlatformWords.health} isn\'t available. Spotter will work without it and readiness stays neutral.'
           : days == 0
-              ? 'Connected. No recovery data found yet — wear your Apple Watch to sleep. You can change access in the Health app.'
+              ? 'Connected. No recovery data found yet — wear ${PlatformWords.yourWatch} to sleep. You can change access in ${PlatformWords.healthApp}.'
               : 'Connected. Found recovery data for $days of the last ${sync.lastResult?.days ?? 0} days.';
       if (mass != null && _bw.text.isEmpty) _bw.text = mass.kg.toStringAsFixed(1);
     });
@@ -128,13 +129,13 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       icon: Icons.shield_moon_rounded,
       title: 'Spotter',
       body: 'Your coach suggests weight, reps and sets for every exercise from your history and last night\'s recovery, '
-          'and calls you out when ego takes over. Everything stays on this iPhone.',
+          'and calls you out when ego takes over. Everything stays on this ${PlatformWords.device}.',
       children: [
         TextField(
           controller: _bw,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800),
-          decoration: const InputDecoration(labelText: 'Bodyweight', suffixText: 'kg', helperText: 'Used to rank your lifts. Apple Health\'s latest weight wins if available.'),
+          decoration: InputDecoration(labelText: 'Bodyweight', suffixText: 'kg', helperMaxLines: 2, helperText: 'Used to rank your lifts. ${PlatformWords.health}\'s latest weight wins if available.'),
           onChanged: (_) => setState(() {}),
         ),
         const SizedBox(height: 24),
@@ -147,8 +148,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     final fake = ref.watch(healthSourceProvider).isFake;
     return _frame(
       icon: Icons.favorite_rounded,
-      title: 'Connect Apple Health',
-      body: 'Spotter reads HRV, resting heart rate and sleep from your Apple Watch to score your readiness each morning, '
+      title: PlatformWords.isAndroid ? 'Use Health Connect' : 'Connect Apple Health',
+      body: 'Spotter reads HRV, resting heart rate and sleep from ${PlatformWords.yourWatch} to score your readiness each morning, '
           'plus active energy and body weight. It saves each finished session as a strength workout.\n\n'
           'If you deny access or data is missing, the app keeps working with a neutral readiness and tells you what\'s missing. '
           'It also asks to send rest-timer alerts.',
@@ -158,7 +159,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           icon: _healthBusy
               ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
               : const Icon(Icons.link_rounded),
-          label: Text(_healthAsked ? 'Ask again' : (fake ? 'Connect fake data (debug)' : 'Connect Apple Health')),
+          label: Text(_healthAsked ? 'Ask again' : (fake ? 'Connect fake data (debug)' : (PlatformWords.isAndroid ? 'Use Health Connect' : 'Connect Apple Health'))),
         ),
         if (_healthStatus != null)
           Padding(

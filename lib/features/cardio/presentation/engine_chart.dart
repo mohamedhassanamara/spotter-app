@@ -14,6 +14,7 @@ import '../../ranks/domain/rank_history.dart';
 import '../data/cardio_engine_providers.dart';
 import '../domain/engine_rank.dart';
 import 'engine_orb.dart';
+import '../../../core/platform/platform_words.dart';
 
 /// The Engine over time: Week / Month / 3 Months / Year / All, tap a point to inspect it (same behaviour as the strength chart).
 class EngineHistoryCard extends ConsumerStatefulWidget {
@@ -53,7 +54,7 @@ class _EngineHistoryCardState extends ConsumerState<EngineHistoryCard> {
             SizedBox(
               height: 220,
               child: line.length < 2
-                  ? Center(child: Text(all.isEmpty ? 'The chart fills in as Apple Health records your VO2 max.' : 'Not enough readings in this range yet.', key: const ValueKey('engine-empty'), textAlign: TextAlign.center, style: AppType.bodyS.copyWith(color: AppColors.textSecondary)))
+                  ? Center(child: Text(all.isEmpty ? 'The chart fills in as ${PlatformWords.health} records your VO2 max.' : 'Not enough readings in this range yet.', key: const ValueKey('engine-empty'), textAlign: TextAlign.center, style: AppType.bodyS.copyWith(color: AppColors.textSecondary)))
                   : _chart(line, w.start, now),
             ),
           ]);

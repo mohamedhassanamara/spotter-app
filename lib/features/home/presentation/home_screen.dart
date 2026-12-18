@@ -34,6 +34,7 @@ import '../../store/presentation/ego_meter.dart';
 import '../../store/presentation/spotter_sheet.dart';
 import '../../store/presentation/store_widgets.dart' show AwayIncomeNotice, CreditsChip, DailyTasksCard, ShieldUsedNotice;
 import '../../workout/presentation/workout_actions.dart';
+import '../../../core/platform/platform_words.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -84,7 +85,7 @@ class HomeScreen extends ConsumerWidget {
                 child: Row(children: [
                   Icon(Icons.monitor_weight_outlined, color: AppColors.warning),
                   SizedBox(width: 12),
-                  Expanded(child: Text('No bodyweight in Apple Health. Tap to enter it so your lifts can be ranked.')),
+                  Expanded(child: Text('No bodyweight in ${PlatformWords.health}. Tap to enter it so your lifts can be ranked.')),
                 ]),
               ),
             ],

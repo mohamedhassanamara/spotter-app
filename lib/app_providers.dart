@@ -12,7 +12,7 @@ import 'core/domain/history.dart';
 import 'core/domain/muscles.dart';
 import 'core/health/fake_health_data_source.dart';
 import 'core/health/health_data_source.dart';
-import 'core/health/healthkit_data_source.dart';
+import 'core/health/platform_health_data_source.dart';
 import 'core/live_activity/live_activity_service.dart';
 import 'core/notifications/notification_service.dart';
 import 'core/providers.dart';
@@ -63,9 +63,9 @@ export 'core/providers.dart';
 final notificationServiceProvider = Provider<NotificationService>((ref) => NotificationService());
 
 /// The rest timer's lock-screen Live Activity (iOS).
-final liveActivityProvider = Provider<LiveActivityService>((ref) => defaultLiveActivityService());
+final liveActivityProvider = Provider<LiveActivityService>((ref) => defaultLiveActivityService(ref.watch(notificationServiceProvider)));
 
-final _healthKitProvider = Provider<HealthDataSource>((ref) => HealthKitDataSource());
+final _healthKitProvider = Provider<HealthDataSource>((ref) => PlatformHealthDataSource());
 final _fakeHealthProvider = Provider<HealthDataSource>((ref) => FakeHealthDataSource());
 
 /// Real HealthKit, or the fake source when toggled in the debug menu (debug builds only).

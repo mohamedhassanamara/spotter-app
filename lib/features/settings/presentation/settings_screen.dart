@@ -18,6 +18,7 @@ import '../../companion/presentation/spotter_settings_card.dart';
 import '../../store/presentation/appearance_card.dart';
 import 'cardio_settings_card.dart';
 import 'gym_equipment_card.dart';
+import '../../../core/platform/platform_words.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -94,7 +95,7 @@ class SettingsScreen extends ConsumerWidget {
               title: const Text('Bodyweight'),
               subtitle: Text(bw == null
                   ? 'Not set: needed for ranks'
-                  : '${bw.source == 'health' ? 'From Apple Health' : 'Entered manually'} · ${DateFormat.yMMMd().format(bw.measuredAt)}'),
+                  : '${bw.source == 'health' ? 'From ${PlatformWords.health}' : 'Entered manually'} · ${DateFormat.yMMMd().format(bw.measuredAt)}'),
               trailing: Text(bw == null ? 'Set' : '${formatKg(bw.kg)} kg', style: _valueStyle),
               onTap: () async {
                 final v = await promptNumber(context, title: 'Bodyweight', initial: bw?.kg, suffix: 'kg');
@@ -107,7 +108,7 @@ class SettingsScreen extends ConsumerWidget {
               },
             ),
           ),
-          const SectionHeader('Apple Health'),
+          SectionHeader(PlatformWords.health),
           AppCard(
             padding: const EdgeInsets.symmetric(vertical: 4),
             child: Column(children: [
@@ -125,7 +126,9 @@ class SettingsScreen extends ConsumerWidget {
               ListTile(
                 leading: const Icon(Icons.lock_open_rounded),
                 title: const Text('Request permissions again'),
-                subtitle: const Text('If you denied access, change it in the Health app under Sharing → Apps → Spotter.'),
+                subtitle: Text(PlatformWords.isAndroid
+                    ? 'If you denied access, change it in ${PlatformWords.reenableAccess}.'
+                    : 'If you denied access, change it in the Health app under Sharing → Apps → Spotter.'),
                 onTap: () async {
                   final ok = await ref.read(healthSourceProvider).requestPermissions();
                   await ref.read(cardioHealthAccessProvider).ensure();
@@ -133,8 +136,8 @@ class SettingsScreen extends ConsumerWidget {
                   await ref.read(healthSyncProvider.notifier).sync();
                   if (context.mounted && !ok) {
                     await showHealthHelp(context, ref,
-                        title: 'Apple Health did not answer',
-                        message: 'Spotter could not show the Health permission sheet here. If you denied access before, turn it on again: Health app → profile picture → Privacy → Apps → Spotter. Spotter keeps working without Health; readiness stays neutral.');
+                        title: '${PlatformWords.health} did not answer',
+                        message: 'Spotter could not show the ${PlatformWords.health} permission sheet here. If you denied access before, turn it on again: ${PlatformWords.reenableAccess}. Spotter keeps working without it; readiness stays neutral.');
                   }
                 },
               ),
@@ -221,7 +224,7 @@ class SettingsScreen extends ConsumerWidget {
               ListTile(
                 leading: const Icon(Icons.info_outline_rounded),
                 title: const Text('Spotter 1.0.0'),
-                subtitle: const Text('All data stays on this iPhone. Long-press for the error log.'),
+                subtitle: Text('All data stays on this ${PlatformWords.device}. Long-press for the error log.'),
                 // Release builds too: the error log is how bugs get reported from the phone.
                 onLongPress: () => context.push(Routes.errorLog),
               ),

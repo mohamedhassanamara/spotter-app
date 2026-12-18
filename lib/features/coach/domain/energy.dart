@@ -1,4 +1,5 @@
 import '../../../core/domain/dates.dart';
+import '../../../core/platform/platform_words.dart';
 
 /// Bodyweight trend + nutrition from Apple Health, as the coach uses them. All thresholds here;
 /// the effect on suggestions is deliberately modest (see SuggestionEngine and DECISIONS.md).
@@ -91,7 +92,7 @@ class EnergyContext {
       if (kcal7 != null) '${kcal7!.round()} kcal/day',
       if (proteinPerKg != null) 'protein ${proteinPerKg!.toStringAsFixed(1)} g/kg${lowProtein ? ' (low)' : ''}',
     ];
-    final nutrition = hasNutrition ? '' : 'No nutrition data in Apple Health, so it isn\'t used.';
+    final nutrition = hasNutrition ? '' : 'No nutrition data in ${PlatformWords.health}, so it isn\'t used.';
     return [if (parts.isNotEmpty) parts.join(' · '), if (nutrition.isNotEmpty) nutrition].join('\n');
   }
 

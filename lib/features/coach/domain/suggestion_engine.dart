@@ -7,6 +7,7 @@ import '../../../core/domain/training.dart';
 import '../../readiness/domain/readiness.dart';
 import '../../workout/domain/drop_suggestions.dart';
 import 'energy.dart';
+import '../../../core/platform/platform_words.dart';
 
 /// An active progression freeze caused by an ego flag.
 class FreezeState {
@@ -894,7 +895,7 @@ class SuggestionEngine {
 
     // Nutrition: modest, transparent, never a reason to add or cut load.
     if (!energy.hasNutrition && energy.trend == null) {
-      why.add('Nutrition: no nutrition or bodyweight trend data in Apple Health, so it isn\'t used.');
+      why.add('Nutrition: no nutrition or bodyweight trend data in ${PlatformWords.health}, so it isn\'t used.');
     } else {
       if (energy.deficit) {
         why.add('Nutrition: deficit (${energy.deficitReason}): stalls are expected, so missing reps holds the weight and nothing is lowered.');

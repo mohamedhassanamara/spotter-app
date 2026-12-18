@@ -70,7 +70,9 @@ class CardioProfile {
 }
 
 /// Cardio-related Health reads (the `health` plugin lacks VO2 max, heart-rate recovery and
-/// the profile characteristics, so the real source uses a small native channel).
+/// the profile characteristics, so the real source uses a small native channel: HealthKit on iOS,
+/// Health Connect on Android, where walking heart rate, heart-rate recovery and the profile do not exist
+/// and come back empty).
 abstract interface class CardioHealthSource {
   Future<bool> requestPermissions();
   Future<CardioProfile> profile();
@@ -96,8 +98,10 @@ abstract interface class CardioHealthSource {
 class ChannelCardioHealthSource implements CardioHealthSource {
   static const _channel = MethodChannel('spotter/cardio_health');
 
+  static bool get _supported => !kIsWeb && (Platform.isIOS || Platform.isAndroid);
+
   Future<List<Object?>> _list(String method, Map<String, Object?> args) async {
-    if (!Platform.isIOS) return const [];
+    if (!_supported) return const [];
     try {
       return (await _channel.invokeMethod<List<Object?>>(method, args)) ?? const [];
     } catch (e) {
@@ -117,7 +121,7 @@ class ChannelCardioHealthSource implements CardioHealthSource {
 
   @override
   Future<bool> requestPermissions() async {
-    if (!Platform.isIOS) return false;
+    if (!_supported) return false;
     try {
       return await _channel.invokeMethod<bool>('requestAuthorization') ?? false;
     } catch (_) {
@@ -127,7 +131,7 @@ class ChannelCardioHealthSource implements CardioHealthSource {
 
   @override
   Future<CardioProfile> profile() async {
-    if (!Platform.isIOS) return const CardioProfile();
+    if (!_supported) return const CardioProfile();
     try {
       final m = await _channel.invokeMapMethod<String, Object?>('profile') ?? const {};
       return CardioProfile(
@@ -144,7 +148,7 @@ class ChannelCardioHealthSource implements CardioHealthSource {
 
   @override
   Future<TimedValue?> latestVo2Max() async {
-    if (!Platform.isIOS) return null;
+    if (!_supported) return null;
     try {
       final r = await _channel.invokeMapMethod<Object?, Object?>('latest', {'type': 'vo2Max'});
       return r == null ? null : TimedValue(_t(r['from']), _t(r['to']), (r['value']! as num).toDouble());
@@ -156,7 +160,7 @@ class ChannelCardioHealthSource implements CardioHealthSource {
 
   @override
   Future<HealthAskState> askState() async {
-    if (!Platform.isIOS) return HealthAskState.unknown;
+    if (!_supported) return HealthAskState.unknown;
     try {
       return switch (await _channel.invokeMethod<String>('authStatus')) {
         'shouldRequest' => HealthAskState.shouldAsk,

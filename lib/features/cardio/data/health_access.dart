@@ -1,7 +1,12 @@
+import 'dart:io' show Platform;
+
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show MethodChannel;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/platform/platform_words.dart';
 import '../../../core/providers.dart';
 import '../../../core/ui/ui.dart';
 import '../../readiness/domain/metrics_aggregator.dart' show TimedValue;
@@ -74,22 +79,32 @@ final vo2DiagnosticsProvider = FutureProvider.autoDispose<Vo2Diagnostics>((ref) 
   );
 });
 
-/// How to give Spotter access to Cardio Fitness in Health. The wording is what iOS shows; there is no URL that opens that page, so the
-/// button opens the Health app itself (where the path starts) and the steps are written out.
-const vo2HowToEnable = 'Open the Health app → tap your profile picture (top right) → Privacy → Apps → Spotter → turn on Cardio Fitness (and Heart Rate, Resting Heart Rate, Workouts). Then come back and pull to refresh.';
+/// How to give Spotter access to Cardio Fitness in Health. The wording is what the system shows. On iOS there is no URL that opens that
+/// page, so the button opens the Health app itself (where the path starts) and the steps are written out; on Android the button opens
+/// Health Connect's own settings.
+String get vo2HowToEnable => PlatformWords.isAndroid
+    ? 'Open Health Connect → App permissions → Spotter → allow VO2 max (and Heart rate, Resting heart rate, Exercise). Your watch\'s app '
+        '(Fitbit, Samsung Health, Garmin…) also has to share its data with Health Connect. Then come back and pull to refresh.'
+    : 'Open the Health app → tap your profile picture (top right) → Privacy → Apps → Spotter → turn on Cardio Fitness (and Heart Rate, '
+        'Resting Heart Rate, Workouts). Then come back and pull to refresh.';
 
+const _settingsChannel = MethodChannel('spotter/cardio_health');
+
+/// Opens where Health access is managed: the Health app on iOS, Health Connect on Android.
 Future<bool> openHealthApp() async {
   try {
+    if (!kIsWeb && Platform.isAndroid) return await _settingsChannel.invokeMethod<bool>('openHealthSettings') ?? false;
     return await launchUrl(Uri.parse('x-apple-health://'));
   } catch (_) {
     return false;
   }
 }
 
-/// The iPhone's Settings page of this app (exists for every app: Settings → Spotter). Health permissions are not on it; for those use
+/// This app's page in the system Settings (exists for every app). Health permissions are not on it on iOS; for those use
 /// [openHealthApp] and the steps above.
 Future<bool> openAppSettings() async {
   try {
+    if (!kIsWeb && Platform.isAndroid) return await _settingsChannel.invokeMethod<bool>('openAppSettings') ?? false;
     return await launchUrl(Uri.parse('app-settings:'));
   } catch (_) {
     return false;
@@ -97,12 +112,12 @@ Future<bool> openAppSettings() async {
 }
 
 /// The dialog every "no VO2 max / no Health access" message offers: the steps, a button that asks again, and one that opens Health.
-Future<void> showHealthHelp(BuildContext context, WidgetRef ref, {String title = 'How to enable', String message = vo2HowToEnable}) => showAppDialog<void>(
+Future<void> showHealthHelp(BuildContext context, WidgetRef ref, {String title = 'How to enable', String? message}) => showAppDialog<void>(
       context: context,
       builder: (ctx) => AppDialog(
         stacked: true,
         title: title,
-        message: message,
+        message: message ?? vo2HowToEnable,
         actions: [
           SButton(
             key: const ValueKey('health-help-ask'),
@@ -114,7 +129,7 @@ Future<void> showHealthHelp(BuildContext context, WidgetRef ref, {String title =
               ref.invalidate(cardioSnapshotProvider);
             },
           ),
-          SButton(key: const ValueKey('health-help-open'), label: 'Open Health', variant: SButtonVariant.secondary, background: ctx.tokens.track, onPressed: () async {
+          SButton(key: const ValueKey('health-help-open'), label: PlatformWords.isAndroid ? 'Open Health Connect' : 'Open Health', variant: SButtonVariant.secondary, background: ctx.tokens.track, onPressed: () async {
             Navigator.pop(ctx);
             await openHealthApp();
           }),

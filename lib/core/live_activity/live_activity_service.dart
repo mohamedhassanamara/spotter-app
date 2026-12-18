@@ -3,6 +3,7 @@ import 'dart:io' show Platform;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
+import '../notifications/notification_service.dart';
 import '../theme/active_theme.dart';
 import '../theme/theme_pack.dart';
 
@@ -88,7 +89,8 @@ class RestActivity {
       RestActivity(workoutName: workoutName, exerciseName: exerciseName, nextTarget: nextTarget, startsAt: startsAt, endsAt: end);
 }
 
-/// iOS Live Activity for the whole workout (native WidgetKit extension in ios/SpotterLiveActivity).
+/// The workout on the lock screen: an iOS Live Activity (native WidgetKit extension in ios/SpotterLiveActivity) or, on Android, an
+/// ongoing notification.
 abstract class LiveActivityService {
   /// Starts the activity, or updates it when one is running.
   Future<void> sync(WorkoutActivity activity);
@@ -167,4 +169,57 @@ class ChannelLiveActivityService implements LiveActivityService {
   }
 }
 
-LiveActivityService defaultLiveActivityService() => !kIsWeb && Platform.isIOS ? ChannelLiveActivityService() : const NoopLiveActivityService();
+/// Android's version of the Live Activity: an ongoing, silent notification with the current exercise, the next set and a clock the
+/// system keeps running (the rest countdown while resting, the workout time otherwise).
+class NotificationLiveActivityService implements LiveActivityService {
+  NotificationLiveActivityService(this._notifications);
+  final NotificationService _notifications;
+
+  /// Title, text, small label and clock for [a] (pure, for tests).
+  static ({String title, String body, String? subText, DateTime clockFrom, bool countDown}) content(WorkoutActivity a, DateTime now) {
+    final resting = a.phase == 'rest' && a.restEnd != null && a.restEnd!.isAfter(now);
+    final title = a.exerciseName.isEmpty ? a.workoutName : '${a.workoutName} · ${a.exerciseName}';
+    final next = a.nextTarget.isEmpty ? null : a.nextTarget;
+    return (
+      title: title,
+      body: resting ? 'Resting${next == null ? '' : ' · $next'}' : (next ?? (a.phase == 'warmup' ? 'Warm-up' : 'Working set')),
+      subText: a.setLabel.isEmpty ? null : a.setLabel,
+      clockFrom: resting ? a.restEnd! : a.workoutStart,
+      countDown: resting,
+    );
+  }
+
+  @override
+  Future<void> sync(WorkoutActivity a) async {
+    final c = content(a, DateTime.now());
+    try {
+      await _notifications.showWorkout(
+        title: c.title,
+        body: c.body,
+        subText: c.subText,
+        clockFrom: c.clockFrom,
+        countDown: c.countDown,
+        color: ActiveTheme.pack.colors.primary,
+      );
+    } catch (e) {
+      debugPrint('Workout notification failed: $e');
+    }
+  }
+
+  @override
+  Future<void> end() async {
+    try {
+      await _notifications.cancelWorkout();
+    } catch (e) {
+      debugPrint('Workout notification cancel failed: $e');
+    }
+  }
+}
+
+/// The lock-screen workout: a Live Activity on iPhone, an ongoing notification on Android, nothing elsewhere (tests, desktop).
+LiveActivityService defaultLiveActivityService([NotificationService? notifications]) {
+  if (kIsWeb) return const NoopLiveActivityService();
+  if (Platform.isIOS) return ChannelLiveActivityService();
+  if (Platform.isAndroid && notifications != null) return NotificationLiveActivityService(notifications);
+  return const NoopLiveActivityService();
+}

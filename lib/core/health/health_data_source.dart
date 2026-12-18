@@ -9,12 +9,12 @@ class BodyMassSample {
 
 enum HealthAccess { unknown, requested, unavailable }
 
-/// Abstraction over Apple Health so the app (and tests) never touch HealthKit directly.
+/// Abstraction over the phone's health store (Apple Health, Health Connect) so the app (and tests) never touch HealthKit directly.
 ///
 /// iOS never reveals whether *read* access was granted, so "missing" is inferred from
 /// empty results and reported in the UI.
 abstract interface class HealthDataSource {
-  /// Short name for the UI ("Apple Health", "Fake data").
+  /// Short name for the UI ("Apple Health", "Health Connect", "Fake data").
   String get name;
 
   bool get isFake;
@@ -24,7 +24,11 @@ abstract interface class HealthDataSource {
   /// Shows the system permission sheet. Returns false if the request itself failed.
   Future<bool> requestPermissions();
 
-  Future<List<TimedValue>> hrvSdnn(DateTime from, DateTime to);
+  /// Whether [hrv] is RMSSD (Health Connect) rather than SDNN (Apple Health). Both are milliseconds but not the same measure.
+  bool get hrvIsRmssd;
+
+  /// Heart-rate variability samples in ms: SDNN from Apple Health, RMSSD from Health Connect.
+  Future<List<TimedValue>> hrv(DateTime from, DateTime to);
 
   Future<List<TimedValue>> restingHeartRate(DateTime from, DateTime to);
 

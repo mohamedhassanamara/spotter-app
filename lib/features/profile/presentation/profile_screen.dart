@@ -28,6 +28,7 @@ import '../../gamification/presentation/level_frame.dart';
 import '../../ranks/domain/ranks.dart';
 import '../../ranks/presentation/progress_screen.dart' show enterBodyweight;
 import '../../ranks/presentation/rank_badge.dart';
+import '../../../core/platform/platform_words.dart';
 
 IconData achievementIcon(String name) => switch (name) {
       'fitness' => Icons.fitness_center_rounded,
@@ -237,7 +238,7 @@ class ProfileScreen extends ConsumerWidget {
                       Text(
                         bw == null
                             ? 'Tap to enter — needed for ranks'
-                            : '${bw.source == 'health' ? 'Apple Health' : 'Manual'} · ${DateFormat('d MMM').format(bw.measuredAt)} · tap to update',
+                            : '${bw.source == 'health' ? PlatformWords.health : 'Manual'} · ${DateFormat('d MMM').format(bw.measuredAt)} · tap to update',
                         style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
                       ),
                     ],

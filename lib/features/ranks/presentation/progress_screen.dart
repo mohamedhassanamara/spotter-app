@@ -29,6 +29,7 @@ import 'muscle_sheet.dart';
 import 'rank_badge.dart';
 import 'rank_evolution.dart';
 import 'rank_toggle.dart';
+import '../../../core/platform/platform_words.dart';
 
 /// Progress tab. Deep-linkable: `/progress?tab=ranks`, `/progress?back=1&mode=volume&group=chest`.
 class ProgressScreen extends StatelessWidget {
@@ -92,7 +93,7 @@ class _BodyweightCard extends ConsumerWidget {
               children: [
                 Text('Bodyweight needed', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
                 SizedBox(height: 4),
-                Text('Ranks compare your e1RM to your bodyweight. No body mass found in Apple Health — tap to enter it.',
+                Text('Ranks compare your e1RM to your bodyweight. No body mass found in ${PlatformWords.health} — tap to enter it.',
                     style: TextStyle(color: AppColors.textSecondary)),
               ],
             ),

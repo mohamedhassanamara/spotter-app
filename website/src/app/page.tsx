@@ -625,13 +625,6 @@ export default function Home() {
               <h3>On Android</h3>
               <p>The full app: coach, ranks, Spotter, store, seasons and rewards, with recovery from Health Connect.</p>
             </div>
-            <div className="card span6 row" data-reveal>
-              <div>
-                <h3>Train from your wrist</h3>
-                <p>On Apple Watch: live sets, rest timer and heart rate. Your phone stays in your pocket.</p>
-              </div>
-              <img decoding="async" src={shot("watch")} alt="Spotter on Apple Watch" style={{ width: 150, borderRadius: 30, border: "1px solid var(--line)" }} loading="lazy" />
-            </div>
           </div>
         </div>
       </section>

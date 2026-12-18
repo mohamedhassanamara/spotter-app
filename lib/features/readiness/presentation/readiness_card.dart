@@ -8,6 +8,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/ui/surfaces.dart' show IconChip;
 import '../../../core/widgets/common.dart';
 import '../domain/readiness.dart';
+import '../../../core/platform/platform_words.dart';
 
 /// Home card: today's score and band, the three metrics vs. baseline, and a plain-English reason.
 class ReadinessCard extends ConsumerWidget {
@@ -113,7 +114,7 @@ class ReadinessCard extends ConsumerWidget {
                     child: Text(
                       r.missing.length == 3
                           ? 'No HRV, resting HR or sleep from ${source.name} for last night. '
-                              'Wear your Apple Watch to sleep, or check Health permissions in Settings.'
+                              'Wear ${PlatformWords.yourWatch} to sleep, or check Health permissions in Settings.'
                           : 'Missing ${r.missing.join(' and ')} — readiness re-weighted over the other metrics.',
                       style: TextStyle(color: AppColors.warning, fontSize: 13),
                     ),
