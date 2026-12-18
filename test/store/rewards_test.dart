@@ -104,13 +104,14 @@ void main() {
     tearDown(() => db.close());
 
     test('a claim pays XP, credits, items and unlocks once', () async {
-      const r = RewardBundle(xp: 100, credits: 40, items: ['shield', 'boost:x2_24h'], unlocks: ['title:veteran']);
+      const r = RewardBundle(xp: 100, credits: 40, items: ['shield', 'boost:x2_2w'], unlocks: ['title:veteran']);
       await claims.claim('level:50', r, reason: CreditReason.levelReward, note: 'Level 50', at: at);
       expect(await StoreRepository(db).credits.balance(), 40);
       expect((await db.select(db.xpEvents).get()).single.amount, 100);
-      expect((await claims.inventory()).map((i) => i.itemId), ['shield', 'boost:x2_24h']);
+      expect((await claims.inventory()).map((i) => i.itemId), ['shield', 'boost:x2_2w']);
       expect((await db.select(db.ownedItems).get()).map((o) => o.itemId), ['title:veteran']);
       expect(await claims.claimed(), {'level:50'});
+      expect(Consumable.byId('boost:x2_24h'), Consumable.boost2, reason: 'a retired 24-hour id still resolves');
       await expectLater(claims.claim('level:50', r, reason: CreditReason.levelReward, note: 'Level 50', at: at), throwsA(isA<ClaimRefusal>()));
       expect(await StoreRepository(db).credits.balance(), 40);
     });
@@ -124,16 +125,16 @@ void main() {
     });
 
     test('using items: a boost starts (one at a time), shields up to the max', () async {
-      await claims.claim('x', const RewardBundle(items: ['boost:x2_24h', 'boost:x15_3w', 'shield', 'shield', 'shield']),
+      await claims.claim('x', const RewardBundle(items: ['boost:x2_2w', 'boost:x15_3w', 'shield', 'shield', 'shield']),
           reason: CreditReason.levelReward, note: 'x', at: at);
-      await claims.use('boost:x2_24h', at: at);
+      await claims.use('boost:x2_2w', at: at);
       expect((await StoreRepository(db).activeBoost(at))!.multiplier, 2);
       await expectLater(claims.use('boost:x15_3w', at: at), throwsA(isA<ClaimRefusal>()));
       await claims.use('shield', at: at);
       await claims.use('shield', at: at);
       await expectLater(claims.use('shield', at: at), throwsA(isA<ClaimRefusal>()));
       expect((await claims.inventory()).map((i) => i.itemId), ['boost:x15_3w', 'shield']);
-      await expectLater(claims.use('boost:x2_24h', at: at), throwsA(isA<ClaimRefusal>()), reason: 'none left');
+      await expectLater(claims.use('boost:x2_2w', at: at), throwsA(isA<ClaimRefusal>()), reason: 'none left');
     });
   });
 }

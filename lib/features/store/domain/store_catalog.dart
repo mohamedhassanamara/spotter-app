@@ -29,7 +29,6 @@ class StoreItem {
     this.slot,
     this.multiplier,
     this.boostWorkouts,
-    this.boostHours,
     this.minOverallTier,
     this.season,
     this.bundledWith,
@@ -54,9 +53,9 @@ class StoreItem {
   /// Cosmetics: where Spotter wears it.
   final CosmeticSlot? slot;
 
-  /// Boosts: the XP multiplier and how long it runs (a number of workouts or hours).
+  /// Boosts: the XP multiplier and how many workouts it runs.
   final double? multiplier;
-  final int? boostWorkouts, boostHours;
+  final int? boostWorkouts;
 
   /// Only for lifters whose overall rank has reached this tier (the cape, the free unlocks, the mythic items).
   final int? minOverallTier;
@@ -112,7 +111,7 @@ class StoreItem {
   /// This item at [newPrice], [percent] off, for today (the deal of the day).
   StoreItem discounted(int newPrice, int percent) => StoreItem(
         id: id, kind: kind, name: name, price: newPrice, description: description, emoji: emoji, themeId: themeId, slot: slot,
-        multiplier: multiplier, boostWorkouts: boostWorkouts, boostHours: boostHours, minOverallTier: minOverallTier, season: season,
+        multiplier: multiplier, boostWorkouts: boostWorkouts, minOverallTier: minOverallTier, season: season,
         bundledWith: bundledWith, perk: perk, listPrice: listPrice ?? price, dealPercent: percent, minLevel: minLevel, rarity: tierRarity,
         rewardOnly: rewardOnly,
       );
@@ -615,14 +614,14 @@ abstract final class StoreCatalog {
       description: 'Your next 3 workouts earn 1.5× XP. XP and level only: never ranks, credits or streaks.',
     ),
     StoreItem(
-      id: 'boost:x2_24h',
+      id: 'boost:x2_2w',
       kind: StoreItemKind.boost,
-      name: '×2 XP · 24 hours',
+      name: '×2 XP · 2 workouts',
       price: 140,
       emoji: '🔥',
       multiplier: 2,
-      boostHours: 24,
-      description: 'Double XP for 24 hours from now. XP and level only: never ranks, credits or streaks.',
+      boostWorkouts: 2,
+      description: 'Your next 2 workouts earn double XP. XP and level only: never ranks, credits or streaks.',
     ),
   ];
 
@@ -651,7 +650,10 @@ abstract final class StoreCatalog {
 
   static MascotPerk? perkOf(String? skinId) => mascots.where((m) => m.id == skinId).firstOrNull?.perk;
 
-  static StoreItem? byId(String id, List<ThemePack> packs) => all(packs).where((i) => i.id == id).firstOrNull ?? titleById(id);
+  static StoreItem? byId(String id, List<ThemePack> packs) {
+    final current = legacyBoostIds[id] ?? id; // a retired 24-hour boost: its workout-based replacement
+    return all(packs).where((i) => i.id == current).firstOrNull ?? titleById(id);
+  }
 
   /// A readable name for any reward or item id: consumables, titles (season ones too), covers, borders, the rest of the store.
   static String nameOf(String id, List<ThemePack> packs) => Consumable.byId(id)?.label ?? byId(id, packs)?.name ?? id;

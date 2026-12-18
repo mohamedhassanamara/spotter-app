@@ -313,13 +313,15 @@ class _InventoryTile extends ConsumerWidget {
         child: Stack(children: [
           Center(
             child: Column(mainAxisSize: MainAxisSize.min, children: [
-              Icon(c.isBoost ? Icons.bolt_rounded : Icons.shield_rounded, size: 44, color: color),
+              Icon(c.isBoost ? Icons.bolt_rounded : Icons.shield_rounded, size: c.isBoost ? 38 : 44, color: color),
               const SizedBox(height: 4),
               Text(c.isBoost ? '×${c.multiplier! % 1 == 0 ? c.multiplier!.toInt() : c.multiplier}' : 'Shield',
                   style: AppType.title.copyWith(fontSize: 15, color: color)),
+              if (c.isBoost)
+                Text('${c.workouts} workout${c.workouts == 1 ? '' : 's'}', style: AppType.caption.copyWith(color: t.textSecondary)),
             ]),
           ),
-          Positioned(right: 10, bottom: 6, child: Text('$count', style: AppType.titleL.copyWith(fontSize: 20))),
+          Positioned(right: 10, top: 6, child: Text('$count', style: AppType.titleL.copyWith(fontSize: 20))),
         ]),
       ),
     );
@@ -330,9 +332,7 @@ class _InventoryTile extends ConsumerWidget {
         builder: (ctx) => AppSheet(title: c.label, subtitle: '$count held · ${c.rarity.label}', children: [
           Text(
             c.isBoost
-                ? (c.workouts != null
-                    ? 'Your next ${c.workouts} workouts earn ×${c.multiplier} XP. XP and level only. One boost at a time.'
-                    : '×${c.multiplier} XP for ${c.hours} hours from now. XP and level only. One boost at a time.')
+                ? 'Your next ${c.workouts == 1 ? 'workout earns' : '${c.workouts} workouts earn'} ×${c.multiplier} XP. XP and level only. One boost at a time.'
                 : 'Joins your held shields (up to ${StoreCatalog.maxShields}): it covers one missed day that would end your streak, by itself.',
             style: AppType.body.copyWith(color: ctx.tokens.textSecondary),
           ),

@@ -14,7 +14,7 @@ import '../../gamification/domain/stats.dart';
 import '../../ranks/presentation/rank_badge.dart';
 import '../domain/after_workout.dart';
 import 'after_workout_screens.dart';
-import '../../store/domain/ego_penalty.dart';
+import '../../store/presentation/ego_meter.dart';
 import '../data/finish_service.dart';
 import '../../companion/application/workout_spotter.dart';
 import '../../companion/domain/companion.dart';
@@ -430,12 +430,12 @@ class _GuardrailSection extends StatelessWidget {
           Padding(
             key: const ValueKey('summary-ego-penalty'),
             padding: const EdgeInsets.only(bottom: 8),
-            child: GuardrailBanner(
-              tone: s.egoSets > 0 ? GuardrailTone.egoFlag : GuardrailTone.override,
-              title: s.egoSets > 0
-                  ? '${s.egoSets} ego set${s.egoSets == 1 ? '' : 's'}: penalty ${s.penaltyBefore} → ${s.penaltyAfter}/${EgoPenaltyRules.maxPoints}'
-                  : 'Clean workout: penalty ${s.penaltyBefore} → ${s.penaltyAfter}/${EgoPenaltyRules.maxPoints}',
-              details: s.penaltyTier == PenaltyTier.none ? 'No penalty left.' : s.penaltyTier.effects.join(' · '),
+            child: EgoMeterResult(
+              egoSets: s.egoSets,
+              before: s.penaltyBefore,
+              after: s.penaltyAfter,
+              xpLost: s.xpPenalty,
+              creditsLost: s.creditsPenalty,
             ),
           ),
         for (final f in s.flags)

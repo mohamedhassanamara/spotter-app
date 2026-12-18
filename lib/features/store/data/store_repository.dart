@@ -192,7 +192,7 @@ class StoreRepository {
   // ---- XP boosts ----
 
   BoostState _boost(XpBoost r) =>
-      BoostState(id: r.id, itemId: r.itemId, multiplier: r.multiplier, startedAt: r.startedAt, expiresAt: r.expiresAt, workoutsLeft: r.workoutsLeft);
+      BoostState(id: r.id, itemId: r.itemId, multiplier: r.multiplier, startedAt: r.startedAt, workoutsLeft: r.workoutsLeft);
 
   Stream<List<BoostState>> watchBoosts() => (_db.select(_db.xpBoosts)..orderBy([(t) => OrderingTerm.desc(t.id)])).watch().map((r) => r.map(_boost).toList());
 
@@ -218,7 +218,6 @@ class StoreRepository {
               itemId: item.id,
               multiplier: item.multiplier!,
               startedAt: at,
-              expiresAt: Value(item.boostHours == null ? null : at.add(Duration(hours: item.boostHours!))),
               workoutsLeft: Value(item.boostWorkouts),
               ledgerId: Value(ledgerId),
             ));

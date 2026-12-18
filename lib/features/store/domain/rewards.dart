@@ -47,20 +47,29 @@ RewardBundle blessedReward(RewardBundle r) => RewardBundle(xp: (r.xp * 1.5).roun
 /// Items the inventory holds until used. The ×3 boost is a reward only: never sold.
 enum Consumable {
   boost15('boost:x15_3w', '×1.5 XP · 3 workouts', Rarity.common, multiplier: 1.5, workouts: 3),
-  boost2('boost:x2_24h', '×2 XP · 24 hours', Rarity.rare, multiplier: 2, hours: 24),
-  boost3('boost:x3_24h', '×3 XP · 24 hours', Rarity.epic, multiplier: 3, hours: 24),
+  boost2('boost:x2_2w', '×2 XP · 2 workouts', Rarity.rare, multiplier: 2, workouts: 2),
+  boost3('boost:x3_2w', '×3 XP · 2 workouts', Rarity.epic, multiplier: 3, workouts: 2),
   shield('shield', 'Streak shield', Rarity.rare);
 
-  const Consumable(this.id, this.label, this.rarity, {this.multiplier, this.workouts, this.hours});
+  const Consumable(this.id, this.label, this.rarity, {this.multiplier, this.workouts});
   final String id, label;
   final Rarity rarity;
   final double? multiplier;
-  final int? workouts, hours;
+
+  /// Boosts: how many workouts they last. Every boost counts workouts (the 24-hour boosts were converted in v17).
+  final int? workouts;
 
   bool get isBoost => multiplier != null;
 
-  static Consumable? byId(String id) => values.where((c) => c.id == id).firstOrNull;
+  /// Also finds the retired 24-hour boosts ([legacyBoostIds]) under their workout-based replacements.
+  static Consumable? byId(String id) {
+    final current = legacyBoostIds[id] ?? id;
+    return values.where((c) => c.id == current).firstOrNull;
+  }
 }
+
+/// The retired 24-hour boosts → the workout-based boosts that replaced them (DB v17 converts held and running ones).
+const legacyBoostIds = {'boost:x2_24h': 'boost:x2_2w', 'boost:x3_24h': 'boost:x3_2w'};
 
 // ───────────────────────────── Weekly challenges ─────────────────────────────
 
@@ -153,7 +162,7 @@ const levelTitles = {
 const levelTrackEnd = 100;
 
 /// Every checkpoint past level 100: a big one, the same each time.
-const levelRepeatReward = RewardBundle(credits: 400, items: ['boost:x3_24h', 'shield']);
+const levelRepeatReward = RewardBundle(credits: 400, items: ['boost:x3_2w', 'shield']);
 
 String levelClaimKey(int level) => 'level:$level';
 

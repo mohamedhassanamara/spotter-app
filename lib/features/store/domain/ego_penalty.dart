@@ -3,17 +3,23 @@ import 'dart:math' as math;
 
 /// How hard the ego-lifting penalty bites. Each level keeps the ones before it.
 enum PenaltyTier {
-  none(0, 'No penalty'),
-  xpCut(1, 'Less XP'),
-  noDeal(3, 'No deal of the day'),
-  lockedLooks(5, 'Themes and special Spotters locked'),
-  deductions(7, 'XP and credits taken');
+  none(0, 'No penalty', 'Clean'),
+  xpCut(1, 'Less XP', 'Warned'),
+  noDeal(3, 'No deal of the day', 'Marked'),
+  lockedLooks(5, 'Themes and special Spotters locked', 'Cursed'),
+  deductions(7, 'XP and credits taken', 'Banished');
 
-  const PenaltyTier(this.fromPoints, this.label);
+  const PenaltyTier(this.fromPoints, this.label, this.title);
 
   /// The meter reading this level starts at.
   final int fromPoints;
   final String label;
+
+  /// The level's name on the Ego Meter ("Cursed").
+  final String title;
+
+  /// The meter reading this level ends at (inclusive).
+  int get toPoints => index == values.length - 1 ? EgoPenaltyRules.maxPoints : values[index + 1].fromPoints - 1;
 
   static PenaltyTier of(int points) => values.lastWhere((t) => points >= t.fromPoints);
 

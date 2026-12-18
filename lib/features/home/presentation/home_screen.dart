@@ -27,12 +27,10 @@ import '../../readiness/presentation/readiness_card.dart';
 import '../../recovery/presentation/recovery_card.dart';
 import '../../store/data/reward_providers.dart';
 import '../../store/data/store_providers.dart' show egoPenaltyProvider;
-import '../../../core/domain/training.dart';
-import '../../gamification/domain/xp.dart';
-import '../../store/domain/credit_rules.dart';
 import '../../store/domain/ego_penalty.dart';
 import '../../store/domain/rewards.dart';
 import '../../store/presentation/reward_widgets.dart';
+import '../../store/presentation/ego_meter.dart';
 import '../../store/presentation/spotter_sheet.dart';
 import '../../store/presentation/store_widgets.dart' show AwayIncomeNotice, CreditsChip, DailyTasksCard, ShieldUsedNotice;
 import '../../workout/presentation/workout_actions.dart';
@@ -264,18 +262,12 @@ class _EgoFlags extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SectionLabel('Ego flags'),
+        const SectionLabel('Ego meter'),
         // Always there, so everyone knows the rules before they cost anything.
         Padding(
           key: const ValueKey('ego-penalty-card'),
           padding: const EdgeInsets.only(bottom: 8),
-          child: GuardrailBanner(
-            tone: penalty.points > 0 ? GuardrailTone.egoFlag : GuardrailTone.info,
-            title: penalty.points > 0
-                ? 'Ego lifting penalty: ${penalty.points}/${EgoPenaltyRules.maxPoints} · ${penalty.tier.label}'
-                : 'Ego lifting penalty: 0/${EgoPenaltyRules.maxPoints} · tap to see how it works',
-            details: _penaltyDetails(penalty),
-          ),
+          child: EgoMeterCard(state: penalty),
         ),
         for (final f in freezes.values)
           Padding(
@@ -289,26 +281,6 @@ class _EgoFlags extends ConsumerWidget {
           ),
       ],
     );
-  }
-
-  static String _penaltyDetails(EgoPenaltyState p) {
-    final tier = p.tier;
-    final clear = EgoPenaltyRules.cleanWorkoutsBelow(p.points, PenaltyTier.xpCut);
-    final next = PenaltyTier.values.where((t) => t.index > tier.index).firstOrNull;
-    final toNext = next == null ? 0 : next.fromPoints - p.points;
-    return [
-      if (tier == PenaltyTier.none) 'No penalty. Keep it that way.' else 'Now: ${tier.effects.join(' · ')}.',
-      if (next != null) '$toNext more ego set${toNext == 1 ? '' : 's'}: ${next.label.toLowerCase()}.',
-      if (clear > 0) 'About $clear clean workout${clear == 1 ? '' : 's'} to clear it.',
-      '',
-      'How it works',
-      'Ego set: heavier than suggested and more than ${LoggedSet.egoRepSlack} rep below your range (target 10: 9 is fine, 8 is ego). '
-          'Each one adds ${EgoPenaltyRules.perEgoSet} point, and points add up.',
-      for (final t in PenaltyTier.values.skip(1)) '${t.fromPoints}+ points: ${t.label.toLowerCase()}.',
-      'Each clean workout (${CreditRules.minWorkingSets}+ sets, no ego set) takes ${EgoPenaltyRules.cleanWorkoutRelief} point off, '
-          '${EgoPenaltyRules.cleanWorkoutRelief + EgoPenaltyRules.cleanOverrideRelief} with a clean override.',
-      'Clean override: heavier than suggested and still in your range. A real gain: +${XpRules.perCleanOverride} XP a set.',
-    ].join('\n');
   }
 
   static String _daysLeft(DateTime until, DateTime now) {

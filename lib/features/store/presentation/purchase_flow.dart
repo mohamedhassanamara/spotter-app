@@ -208,7 +208,7 @@ class _UnlockMomentState extends State<UnlockMoment> with SingleTickerProviderSt
       StoreItemKind.theme => ('Unlocked', '${s.name} is yours. Switch any time in Settings → Appearance.'),
       StoreItemKind.cosmetic => ('Unlocked', 'Spotter can wear it now.'),
       StoreItemKind.mascot => ('Unlocked', '${s.name} is yours. ${item!.perk?.label ?? ''}: ${item.perk?.blurb ?? ''}'),
-      StoreItemKind.boost => ('Boost running', item!.boostWorkouts != null ? 'Your next ${item.boostWorkouts} workouts earn ×${item.multiplier} XP.' : '×${item.multiplier?.toStringAsFixed(0)} XP for the next ${item.boostHours} hours.'),
+      StoreItemKind.boost => ('Boost running', 'Your next ${item!.boostWorkouts == 1 ? 'workout earns' : '${item.boostWorkouts} workouts earn'} ×${item.multiplier} XP.'),
       StoreItemKind.shield => ('Shield ready', 'It covers one missed day that would end your streak, by itself.'),
       StoreItemKind.title => ('Unlocked', '${s.name} can go under your name on Profile and My Card.'),
       StoreItemKind.cover => ('Unlocked', '${s.name} can be your Profile cover.'),

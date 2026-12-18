@@ -100,7 +100,6 @@ class ClaimsRepository {
                 itemId: c.id,
                 multiplier: c.multiplier!,
                 startedAt: at,
-                expiresAt: Value(c.hours == null ? null : at.add(Duration(hours: c.hours!))),
                 workoutsLeft: Value(c.workouts),
               ));
         } else {

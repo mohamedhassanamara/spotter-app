@@ -393,7 +393,8 @@ class OwnedItems extends Table {
   Set<Column<Object>> get primaryKey => {itemId};
 }
 
-/// XP boosts bought. One runs at a time: it starts when bought and ends at [expiresAt] or when [workoutsLeft] reaches 0.
+/// XP boosts bought or used from the inventory. One runs at a time: it starts then and ends when [workoutsLeft] reaches 0.
+/// [expiresAt] is only set on the retired 24-hour boosts (before v17); v17 turned the ones still running into workouts.
 class XpBoosts extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get itemId => text()();
@@ -462,7 +463,7 @@ class RewardClaims extends Table {
 class InventoryItems extends Table {
   IntColumn get id => integer().autoIncrement()();
 
-  /// A consumable's id: `boost:x15_3w`, `boost:x2_24h`, `boost:x3_24h`, `shield`.
+  /// A consumable's id: `boost:x15_3w`, `boost:x2_2w`, `boost:x3_2w`, `shield` (v17 renamed the 24-hour boosts).
   TextColumn get itemId => text()();
 
   /// The reward it came from (a [RewardClaims] key) or `store`.

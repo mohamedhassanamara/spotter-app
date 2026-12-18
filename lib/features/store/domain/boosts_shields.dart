@@ -2,31 +2,20 @@ import 'dart:math' as math;
 
 import '../../../core/domain/dates.dart';
 
-/// An XP boost as stored: one runs at a time.
+/// An XP boost as stored: one runs at a time, for a number of workouts (time-based boosts are retired: v17 converted them).
 class BoostState {
-  const BoostState({required this.id, required this.itemId, required this.multiplier, required this.startedAt, this.expiresAt, this.workoutsLeft});
+  const BoostState({required this.id, required this.itemId, required this.multiplier, required this.startedAt, this.workoutsLeft});
   final int id;
   final String itemId;
   final double multiplier;
   final DateTime startedAt;
-  final DateTime? expiresAt;
   final int? workoutsLeft;
 
-  /// Still running at [now]: before its end time, or with workouts left.
-  bool activeAt(DateTime now) {
-    if (now.isBefore(startedAt)) return false;
-    if (expiresAt != null) return now.isBefore(expiresAt!);
-    return (workoutsLeft ?? 0) > 0;
-  }
+  /// Still running at [now]: started, with workouts left.
+  bool activeAt(DateTime now) => !now.isBefore(startedAt) && (workoutsLeft ?? 0) > 0;
 
-  /// "2 workouts left" / "5 h 20 min left".
+  /// "2 workouts left".
   String remainingLabel(DateTime now) {
-    if (expiresAt != null) {
-      final d = expiresAt!.difference(now);
-      if (d.isNegative) return 'Ended';
-      final h = d.inHours, m = d.inMinutes % 60;
-      return h > 0 ? '$h h ${m.toString().padLeft(2, '0')} min left' : '$m min left';
-    }
     final n = workoutsLeft ?? 0;
     return '$n workout${n == 1 ? '' : 's'} left';
   }

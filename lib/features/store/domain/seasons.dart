@@ -82,14 +82,14 @@ String? seasonTitleName(String id) {
 /// The four chests of [s]: about one workout a week opens the first, four a week all of them.
 List<SeasonChest> seasonChests(Season s) => [
       const SeasonChest(index: 0, days: 12, name: 'Bronze chest', rarity: Rarity.common, reward: RewardBundle(credits: 50, items: ['boost:x15_3w'])),
-      const SeasonChest(index: 1, days: 25, name: 'Silver chest', rarity: Rarity.rare, reward: RewardBundle(credits: 100, items: ['boost:x2_24h'])),
-      const SeasonChest(index: 2, days: 38, name: 'Gold chest', rarity: Rarity.epic, reward: RewardBundle(credits: 175, items: ['shield', 'boost:x2_24h'])),
+      const SeasonChest(index: 1, days: 25, name: 'Silver chest', rarity: Rarity.rare, reward: RewardBundle(credits: 100, items: ['boost:x2_2w'])),
+      const SeasonChest(index: 2, days: 38, name: 'Gold chest', rarity: Rarity.epic, reward: RewardBundle(credits: 175, items: ['shield', 'boost:x2_2w'])),
       SeasonChest(
         index: 3,
         days: 50,
         name: 'Diamond chest',
         rarity: Rarity.legendary,
-        reward: RewardBundle(credits: 300, items: const ['boost:x3_24h'], unlocks: [seasonTitleId(s)]),
+        reward: RewardBundle(credits: 300, items: const ['boost:x3_2w'], unlocks: [seasonTitleId(s)]),
       ),
     ];
 

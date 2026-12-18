@@ -56,24 +56,28 @@ void main() {
       final b = BoostState(id: 1, itemId: 'x', multiplier: 1.5, startedAt: now, workoutsLeft: 3);
       expect(boostBonusXp(200, b, now), 100);
       expect(boostBonusXp(200, null, now), 0);
-      final timed = BoostState(id: 2, itemId: 'y', multiplier: 2, startedAt: now, expiresAt: now.add(const Duration(hours: 24)));
-      expect(boostBonusXp(200, timed, now.add(const Duration(hours: 23))), 200);
-      expect(boostBonusXp(200, timed, now.add(const Duration(hours: 25))), 0);
-      expect(timed.remainingLabel(now.add(const Duration(hours: 20, minutes: 30))), '3 h 30 min left');
+      // Workouts, never hours: still on days later while workouts are left, off once they are used.
+      final w2 = BoostState(id: 2, itemId: 'boost:x2_2w', multiplier: 2, startedAt: now, workoutsLeft: 2);
+      expect(boostBonusXp(200, w2, now.add(const Duration(days: 9))), 200);
+      expect(w2.remainingLabel(now), '2 workouts left');
+      final used = BoostState(id: 3, itemId: 'boost:x2_2w', multiplier: 2, startedAt: now, workoutsLeft: 0);
+      expect(boostBonusXp(200, used, now), 0);
+      expect(StoreCatalog.boosts.every((b) => b.boostWorkouts != null && b.boostWorkouts! > 0), isTrue);
     });
 
     test('one boost at a time; a workout boost counts down and ends', () async {
       await fund(1000);
-      final [w3, h24] = StoreCatalog.boosts;
+      final [w3, w2] = StoreCatalog.boosts;
       await store.buyBoost(w3, at: now);
-      await expectLater(store.buyBoost(h24, at: now), throwsA(isA<StoreRefusal>()));
+      await expectLater(store.buyBoost(w2, at: now), throwsA(isA<StoreRefusal>()));
       expect(await store.credits.balance(), 1000 - w3.price, reason: 'a refused boost costs nothing');
       for (var i = 0; i < 3; i++) {
         await store.useBoostWorkout((await store.activeBoost(now))!);
       }
       expect(await store.activeBoost(now), isNull);
-      await store.buyBoost(h24, at: now);
-      expect((await store.activeBoost(now))!.remainingLabel(now), '24 h 00 min left');
+      await store.buyBoost(w2, at: now);
+      expect((await store.activeBoost(now))!.remainingLabel(now), '2 workouts left');
+      expect((await store.activeBoost(now.add(const Duration(days: 30))))?.multiplier, 2, reason: 'no clock on it');
     });
   });
 
