@@ -14,6 +14,7 @@ export 'overlays.dart';
 export 'pressable.dart';
 export 'progress.dart';
 export 'skeleton.dart';
+export 'smooth.dart';
 export 'surfaces.dart';
 export 'tab_icons.dart';
 export 'tilt.dart';

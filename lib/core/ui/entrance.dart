@@ -33,12 +33,68 @@ class _EntranceState extends State<Entrance> with AutomaticKeepAliveClientMixin 
   }
 }
 
-/// A number that counts up to [value] when it first appears and again whenever it changes (from the old value to the new one).
+/// Follows [value]: the first time it is simply there (or comes from [from], for a celebration that counts up), and every change after
+/// that moves from what is on screen right now to the new value. A change nobody can see (a hidden tab, a covered page) is held
+/// back and plays when the screen is visible again. Under Reduce Motion it is always the value.
+class FollowValue extends StatefulWidget {
+  const FollowValue({super.key, required this.value, required this.builder, this.from, this.duration = Motion.slow});
+  final double value;
+  final double? from;
+  final Duration duration;
+  final Widget Function(BuildContext context, double value) builder;
+
+  @override
+  State<FollowValue> createState() => _FollowValueState();
+}
+
+class _FollowValueState extends State<FollowValue> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: widget.duration, value: 1);
+  late double _a = widget.from ?? widget.value, _b = _a;
+
+  double get _shown => _a + (_b - _a) * Motion.enter.transform(_c.value);
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _sync();
+  }
+
+  @override
+  void didUpdateWidget(FollowValue old) {
+    super.didUpdateWidget(old);
+    _sync();
+  }
+
+  void _sync() {
+    final visible = TickerMode.valuesOf(context).enabled;
+    if (reduceMotion(context)) {
+      _a = _b = widget.value;
+      _c.value = 1;
+    } else if (_b != widget.value && visible) {
+      _a = _shown;
+      _b = widget.value;
+      _c.duration = widget.duration;
+      _c.forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(animation: _c, builder: (context, _) => widget.builder(context, _shown));
+}
+
+/// A number that counts from its old value to the new one. With [from] it also counts when it first appears (a result being revealed).
 /// Tabular digits, so the width does not jitter. Under Reduce Motion it just shows the value.
 class CountUpText extends StatelessWidget {
   const CountUpText(
     this.value, {
     super.key,
+    this.from,
     this.style,
     this.decimals = 0,
     this.prefix = '',
@@ -49,6 +105,7 @@ class CountUpText extends StatelessWidget {
   });
 
   final num value;
+  final double? from;
   final TextStyle? style;
   final int decimals;
   final String prefix, suffix;
@@ -63,17 +120,17 @@ class CountUpText extends StatelessWidget {
     final base = DefaultTextStyle.of(context).style;
     final s = base.merge(style).copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
     String fmt(double v) => format != null ? format!(v) : v.toStringAsFixed(decimals);
-    if (reduceMotion(context)) return Text('$prefix${fmt(value.toDouble())}$suffix', style: s, textAlign: textAlign);
-    return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0, end: value.toDouble()),
+    return FollowValue(
+      value: value.toDouble(),
+      from: from,
       duration: duration,
-      curve: Motion.enter,
-      builder: (_, v, _) => Text('$prefix${fmt(decimals == 0 && format == null ? v.roundToDouble() : v)}$suffix', style: s, textAlign: textAlign),
+      builder: (_, v) => Text('$prefix${fmt(decimals == 0 && format == null ? v.roundToDouble() : v)}$suffix', style: s, textAlign: textAlign),
     );
   }
 }
 
-/// Fraction fill from 0 on first appearance, and between values afterwards. Used by the progress bar and the ring.
+/// The fill of a progress bar or ring: at its value when it first appears, then moving from the old value to the new one (never from
+/// zero again).
 class AnimatedFill extends StatelessWidget {
   const AnimatedFill({super.key, required this.value, required this.builder, this.duration = Motion.slow, this.animate = true});
 
@@ -86,12 +143,6 @@ class AnimatedFill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final v = value.isNaN ? 0.0 : math.min(1.0, math.max(0.0, value));
-    if (!animate || reduceMotion(context)) return builder(context, v);
-    return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0, end: v),
-      duration: duration,
-      curve: Motion.enter,
-      builder: (ctx, t, _) => builder(ctx, t),
-    );
+    return animate ? FollowValue(value: v, duration: duration, builder: builder) : builder(context, v);
   }
 }

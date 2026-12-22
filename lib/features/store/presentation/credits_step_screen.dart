@@ -51,6 +51,7 @@ class _CreditsStepScreenState extends ConsumerState<CreditsStepScreen> {
                   const SizedBox(width: 10),
                   CountUpText(
                     total.toDouble(),
+                    from: 0,
                     key: const ValueKey('credits-step-total'),
                     duration: still ? Duration.zero : const Duration(milliseconds: 1100),
                     format: (v) => '+${formatCredits(v.round())}',

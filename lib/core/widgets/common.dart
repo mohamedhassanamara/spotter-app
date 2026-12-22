@@ -25,7 +25,9 @@ class AsyncBody<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // A reload keeps showing what is there until the new data arrives (it used to fall back to the skeleton after every change).
     final Widget body = value.when(
+      skipLoadingOnReload: true,
       data: (d) => KeyedSubtree(key: const ValueKey('async-data'), child: builder(d)),
       loading: () => KeyedSubtree(key: const ValueKey('async-loading'), child: loading ?? const SkeletonList()),
       error: (e, st) => Center(

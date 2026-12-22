@@ -66,7 +66,7 @@ class CreditAmount extends StatelessWidget {
     return Row(mainAxisSize: MainAxisSize.min, children: [
       CoinIcon(size: coin),
       const SizedBox(width: 5),
-      animate ? CountUpText(amount.toDouble(), style: s, format: (v) => formatCredits(v.round())) : Text(formatCredits(amount), style: s),
+      animate ? RollingText(formatCredits(amount), style: s) : Text(formatCredits(amount), style: s),
     ]);
   }
 }

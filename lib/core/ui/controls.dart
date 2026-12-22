@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../motion.dart';
 import '../theme/app_theme.dart';
 import 'pressable.dart';
+import 'smooth.dart';
 
 enum SButtonVariant { primary, secondary, text, destructive }
 
@@ -47,7 +48,7 @@ class SButton extends StatelessWidget {
       SButtonVariant.destructive => (t.raised, t.danger),
     };
     final height = compact ? 44.0 : 54.0;
-    final content = busy
+    final face = busy
         ? SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: fg))
         // Flexible only where the width is bounded: in a Row, a ListTile's trailing slot or any other unbounded parent a Flexible makes the
         // whole button throw (and, in release, take the whole width and squeeze its neighbours into a column one letter wide).
@@ -59,18 +60,22 @@ class SButton extends StatelessWidget {
               if (trailingIcon != null) ...[const SizedBox(width: 8), Icon(trailingIcon, size: 22, color: fg)],
             ]);
           });
+    // Busy and back: the label and the spinner cross-fade.
+    final content = Swap(id: busy, sized: false, alignment: Alignment.center, duration: Motion.fast, child: face);
     // [expand] fills the width only where there is a bounded width to fill: in a Row or a ListTile's trailing slot it falls back to the button's
     // own size instead of throwing (the Apple Watch card's one-letter-per-line bug).
     return LayoutBuilder(builder: (context, box) {
       final fill = expand && box.hasBoundedWidth;
-      return Opacity(
+      return AnimatedOpacity(
+        duration: motion(context, Motion.fast),
         opacity: onPressed == null ? 0.4 : 1,
         child: Pressable(
           onTap: enabled ? onPressed : null,
           haptic: haptic && variant == SButtonVariant.primary,
           semanticLabel: label,
           child: ExcludeSemantics(
-            child: Container(
+            child: AnimatedContainer(
+              duration: motion(context, Motion.fast),
               height: height,
               constraints: BoxConstraints(minWidth: compact ? 64 : 88),
               padding: EdgeInsets.symmetric(horizontal: compact ? 16 : 20),

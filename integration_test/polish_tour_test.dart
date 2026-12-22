@@ -121,13 +121,14 @@ void main() {
     }
 
     if (_runs('art')) {
-      final chest = sets['Chest Press'];
+      // The logger part may already have ticked some of them.
+      final chest = (await activeSets(h))['Chest Press']?.where((s) => !s.completed).firstOrNull;
       if (chest != null) {
-        await openCell(h, chest[0], 'reps');
+        await openCell(h, chest, 'reps');
         await typeOnKeypad(h, '10');
         await h.tap(key('key-hide'));
         await h.wait(400);
-        await checkSet(h, chest[0]);
+        await checkSet(h, chest);
       } else {
         final left = check(first[0].id);
         if (has(left)) await h.press(left);

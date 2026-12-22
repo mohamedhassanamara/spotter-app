@@ -13,6 +13,7 @@ import '../ui/entrance.dart';
 import '../ui/pressable.dart';
 import '../ui/progress.dart';
 import '../ui/skeleton.dart';
+import '../ui/smooth.dart';
 import '../ui/surfaces.dart';
 
 /// The old card API on the new flat card ([SCard]).
@@ -64,7 +65,7 @@ class SectionLabel extends StatelessWidget {
 
 /// Tier-coloured progress bar with an optional RR readout.
 class RrBar extends StatelessWidget {
-  const RrBar({super.key, required this.progress, required this.color, this.tier, this.rr, this.height = 8, this.trailing});
+  const RrBar({super.key, required this.progress, required this.color, this.tier, this.rr, this.height = 8, this.trailing, this.animate = true});
   final double progress;
   final Color color;
 
@@ -74,14 +75,17 @@ class RrBar extends StatelessWidget {
   final double height;
   final String? trailing;
 
+  /// False while the owner animates [progress] itself.
+  final bool animate;
+
   @override
   Widget build(BuildContext context) {
-    final bar = SProgressBar(value: progress, color: color, height: height.clamp(6.0, 8.0));
+    final bar = SProgressBar(value: progress, color: color, height: height.clamp(6.0, 8.0), animate: animate);
     if (rr == null && trailing == null) return bar;
     return Row(children: [
       Expanded(child: bar),
       const SizedBox(width: 10),
-      Text(
+      RollingText(
         trailing ?? '$rr RR',
         style: AppType.bodyS.copyWith(fontFamily: AppType.display, fontWeight: FontWeight.w700, color: color),
       ),
@@ -100,7 +104,7 @@ class ProgressRing extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // The arc grows from 0 when it first appears and between values afterwards.
+    // The arc moves from its old value to the new one.
     return SizedBox(
       width: size,
       height: size,

@@ -266,7 +266,7 @@ class _StatsRow extends StatelessWidget {
                 // Numbers count up to their value (same text at the end).
                 child: count == null
                     ? Text(value, style: AppType.number.copyWith(color: color ?? AppColors.textPrimary))
-                    : CountUpText(count, format: format, duration: const Duration(milliseconds: 900), style: AppType.number.copyWith(color: color ?? AppColors.textPrimary)),
+                    : CountUpText(count, from: 0, format: format, duration: const Duration(milliseconds: 900), style: AppType.number.copyWith(color: color ?? AppColors.textPrimary)),
               ),
             ],
           ),

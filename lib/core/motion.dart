@@ -9,6 +9,8 @@ abstract final class Motion {
   /// A finger going down: the press must show even on the quickest tap.
   static const press = Duration(milliseconds: 90);
   static const fast = Duration(milliseconds: 150); // press feedback, small state changes
+  /// Something appears, leaves, swaps or slides to its new place: the pace of an action repeated many times (logging sets).
+  static const quick = Duration(milliseconds: 200);
   static const medium = Duration(milliseconds: 250); // transitions, entrances, tab switches
   static const slow = Duration(milliseconds: 400); // sheets, container transforms, fills
   /// A celebration inside a screen (a set ticked, a burst, a shine sweeping over a card): the only thing longer than [slow].
@@ -24,6 +26,10 @@ abstract final class Motion {
   static const Curve exit = Curves.easeInCubic;
   static const Curve standard = Curves.easeInOutCubic;
   static const Curve pop = Curves.easeOutBack;
+
+  /// Exactly symmetric (what it does backwards is what it does forwards), unlike [standard]: for sizes, so one thing closing while
+  /// another opens always adds up to the same height.
+  static const Curve even = Cubic(0.65, 0, 0.35, 1);
 
   /// The named springs. [spring]: the tab pill and other snappy moves (settles in ~0.35 s with a small overshoot);
   /// [springSoft]: sheets and success moments (a bit bouncier).

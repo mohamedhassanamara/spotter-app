@@ -2,10 +2,11 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../motion.dart';
 import '../theme/app_theme.dart';
 import 'entrance.dart';
 
-/// Slim, rounded progress bar. Mint by default (the tier color for rank). Fills from 0 when it first appears.
+/// Slim, rounded progress bar. Mint by default (the tier color for rank). It moves from its old value (and color) to the new one.
 class SProgressBar extends StatelessWidget {
   const SProgressBar({
     super.key,
@@ -38,7 +39,8 @@ class SProgressBar extends StatelessWidget {
     // The active theme's bar style: rounded (original), glowing, segmented in tens, or square-ended.
     final style = ActiveTheme.pack.bar;
     final r = BorderRadius.circular(style == BarStyle.square ? 1.5 : height);
-    final fill = DecoratedBox(
+    final fill = AnimatedContainer(
+      duration: motion(context, Motion.medium),
       decoration: BoxDecoration(
         color: g == null ? color : null,
         gradient: g == null ? null : LinearGradient(colors: [g.$1, g.$2]),
@@ -85,7 +87,7 @@ class _NotchPainter extends CustomPainter {
   bool shouldRepaint(_NotchPainter old) => old.color != color;
 }
 
-/// Circular progress with a centered child; the arc grows from 0 when it first appears.
+/// Circular progress with a centered child; the arc moves from its old value to the new one.
 class SRing extends StatelessWidget {
   const SRing({super.key, required this.value, this._color, this.size = 56, this.stroke = 6, this._track, this.child, this.animate = true});
   final double value;
