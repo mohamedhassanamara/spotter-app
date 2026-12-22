@@ -78,7 +78,7 @@ void main() {
       await tester.runAsync(() async {
         final box = ProviderScope.containerOf(tester.element(find.byType(Scaffold).first));
         final sessions = box.read(sessionRepositoryProvider);
-        await sessions.discard((await sessions.activeSession())!.session.id);
+        await sessions.discard((await sessions.activeSession())!.id);
       });
       await h.wait(600);
     }
