@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/ui/ui.dart';
 import '../../cardio/data/health_access.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -83,7 +84,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 children: [
                   for (var i = 0; i < 3; i++)
                     Expanded(
-                      child: Container(
+                      child: AnimatedContainer(
+                        duration: motion(context, Motion.medium),
                         height: 6,
                         margin: const EdgeInsets.symmetric(horizontal: 3),
                         decoration: BoxDecoration(
@@ -161,11 +163,11 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               : const Icon(Icons.link_rounded),
           label: Text(_healthAsked ? 'Ask again' : (fake ? 'Connect fake data (debug)' : (PlatformWords.isAndroid ? 'Use Health Connect' : 'Connect Apple Health'))),
         ),
-        if (_healthStatus != null)
+        Reveal(child: _healthStatus == null ? null :
           Padding(
             padding: const EdgeInsets.only(top: 12),
             child: Text(_healthStatus!, style: const TextStyle(height: 1.4)),
-          ),
+          )),
         const SizedBox(height: 16),
         OutlinedButton(onPressed: _next, child: Text(_healthAsked ? 'Next' : 'Not now')),
       ],

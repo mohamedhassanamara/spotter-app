@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/ui/ui.dart';
 import '../../../core/ui/overlays.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -55,8 +56,8 @@ Future<void> showMuscleSheet(
 }
 
 /// One exercise feeding (or switched off from) a muscle, with its "Counts toward rank" switch.
-Widget _exerciseRow(ExerciseRank r, double weight, {required bool counted}) => Opacity(
-      key: ValueKey('muscle-exercise-${r.exerciseId}'),
+Widget _exerciseRow(ExerciseRank r, double weight, {required bool counted}) => Builder(key: ValueKey('muscle-exercise-${r.exerciseId}'), builder: (context) => AnimatedOpacity(
+      duration: motion(context, Motion.quick),
       opacity: counted ? 1 : 0.55,
       child: Builder(builder: (context) => ListTile(
         // Opens the exercise (the same name the logger shows).
@@ -72,7 +73,7 @@ Widget _exerciseRow(ExerciseRank r, double weight, {required bool counted}) => O
             : 'Not counted · ${r.score.label} · ${liftLine(r)}'),
         trailing: RankToggle(exerciseId: r.exerciseId),
       )),
-    );
+    ));
 
 List<Widget> _hiddenRows(RankSummary summary, Muscle muscle) => [
       for (final r in summary.hidden)
@@ -104,7 +105,7 @@ List<Widget> _rankContent(BuildContext context, Muscle muscle, RankSummary summa
       if (_hiddenRows(summary, muscle).isNotEmpty) ...[
         const SizedBox(height: 12),
         Text('NOT COUNTED', style: TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.w800, letterSpacing: 1.2, fontSize: 12)),
-        ..._hiddenRows(summary, muscle),
+        SmoothColumn(children: _hiddenRows(summary, muscle)),
       ],
     ];
   }
@@ -113,7 +114,7 @@ List<Widget> _rankContent(BuildContext context, Muscle muscle, RankSummary summa
   return [
     Row(
       children: [
-        RankBadge(score: g.score, size: BadgeSize.medium, width: 84),
+        Swap(id: g.score.label, sized: false, alignment: Alignment.center, child: RankBadge(score: g.score, size: BadgeSize.medium, width: 84)),
         const SizedBox(width: 16),
         Expanded(
           child: Column(
@@ -121,7 +122,7 @@ List<Widget> _rankContent(BuildContext context, Muscle muscle, RankSummary summa
             children: [
               region,
               title,
-              Text(g.score.label, style: TextStyle(color: color, fontWeight: FontWeight.w900, fontSize: 20)),
+              RollingText(g.score.label, style: TextStyle(color: color, fontWeight: FontWeight.w900, fontSize: 20)),
               const SizedBox(height: 8),
               ProgressBar(value: g.score.divisionProgress, color: color),
               const SizedBox(height: 4),
@@ -185,8 +186,11 @@ List<Widget> _rankContent(BuildContext context, Muscle muscle, RankSummary summa
     ],
     const SizedBox(height: 16),
     Text('CONTRIBUTING EXERCISES', style: TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.w800, letterSpacing: 1.2, fontSize: 12)),
-    for (final c in g.contributions) _exerciseRow(c.rank, c.weight, counted: true),
-    ..._hiddenRows(summary, muscle),
+    // One list: an exercise switched off slides to its new place instead of vanishing and coming back.
+    SmoothColumn(children: [
+      for (final c in g.contributions) _exerciseRow(c.rank, c.weight, counted: true),
+      ..._hiddenRows(summary, muscle),
+    ]),
     const SizedBox(height: 8),
     Text(
       'A muscle\'s rank is the weighted average of its exercises\' best strength scores in the last 90 days '

@@ -171,9 +171,9 @@ class TierBadge extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          RankBadge(score: s, size: BadgeSize.small, width: large ? 26 : 20, animate: false),
+          Swap(id: s?.label ?? '', sized: false, alignment: Alignment.center, child: RankBadge(score: s, size: BadgeSize.small, width: large ? 26 : 20, animate: false)),
           const SizedBox(width: 6),
-          Text(
+          RollingText(
             s?.label ?? 'Unranked',
             style: TextStyle(color: color, fontWeight: FontWeight.w800, fontSize: large ? 16 : 13),
           ),

@@ -172,7 +172,7 @@ GoRouter buildRouter(ValueListenable<bool> onboarded) {
               GoRoute(
                 path: 'rank-up',
                 parentNavigatorKey: rootNavigatorKey,
-                pageBuilder: (context, _) => CustomTransitionPage<void>(child: const EngineRankUpScreen(), transitionsBuilder: (_, a, _, child) => FadeTransition(opacity: a, child: child)),
+                pageBuilder: (context, _) => CustomTransitionPage<void>(transitionDuration: motion(context, Motion.medium), child: const EngineRankUpScreen(), transitionsBuilder: (_, a, _, child) => FadeTransition(opacity: a, child: child)),
               ),
             ]),
           ]),

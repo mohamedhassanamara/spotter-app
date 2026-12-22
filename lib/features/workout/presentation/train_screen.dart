@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/ui/ui.dart';
 import '../../../core/motion.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -103,21 +104,21 @@ class _TrainScreenState extends ConsumerState<TrainScreen> {
               ),
             ]),
             const SectionHeader('Routines'),
-            if (list.isEmpty)
+            Reveal(child: list.isNotEmpty ? null :
               const EmptyState(
                 icon: Icons.view_list_rounded,
                 title: 'No routines yet',
                 message: 'Create a template like "Push A" with ordered exercises, rep ranges, sets and rest.',
-              ),
+              )),
             if (list.isNotEmpty)
-              ReorderableListView(
+              HeldOrder<RoutineWithExercises>(items: list, idOf: (r) => r.routine.id, onReorder: (next) => ref.read(routineRepositoryProvider).reorderRoutines([for (final r in next) r.routine.id]), builder: (context, list, reorder) => ReorderableListView(
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
                 buildDefaultDragHandles: false,
                 onReorderItem: (from, to) {
-                  final ids = list.map((r) => r.routine.id).toList();
-                  ids.insert(to, ids.removeAt(from));
-                  ref.read(routineRepositoryProvider).reorderRoutines(ids);
+                  final next = [...list];
+                  next.insert(to, next.removeAt(from));
+                  reorder(next);
                 },
                 children: [
                   for (var i = 0; i < list.length; i++)
@@ -136,7 +137,7 @@ class _TrainScreenState extends ConsumerState<TrainScreen> {
                       ),
                     ),
                 ],
-              ),
+              )),
           ],
         ),
       ),

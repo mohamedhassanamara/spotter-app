@@ -44,7 +44,8 @@ class AppearanceCard extends ConsumerWidget {
                 child: SizedBox(
                   width: 92,
                   child: Column(children: [
-                    DecoratedBox(
+                    AnimatedContainer(
+                      duration: motion(context, Motion.quick),
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(14),
                         border: Border.all(color: on ? AppColors.primary : t.hairline, width: on ? 2.5 : 1),
@@ -77,7 +78,7 @@ Future<void> editBalanceDebug(BuildContext context, WidgetRef ref) async {
   final balance = await ref.read(creditsRepositoryProvider).balance();
   if (!context.mounted) return;
   final ctrl = TextEditingController(text: '$balance');
-  final target = await showDialog<int>(
+  final target = await showAppDialog<int>(
     context: context,
     builder: (c) => AlertDialog(
       title: const Text('Credits balance'),

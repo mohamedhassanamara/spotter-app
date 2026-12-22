@@ -985,7 +985,7 @@ class _RestMarker extends StatelessWidget {
 }
 
 /// The ⓘ on a target that changed during the workout: what it was and why it moved.
-void _explainAdjustment(BuildContext context, WorkoutSet s) => showDialog<void>(
+void _explainAdjustment(BuildContext context, WorkoutSet s) => showAppDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
         key: ValueKey('adjusted-dialog-${s.id}'),

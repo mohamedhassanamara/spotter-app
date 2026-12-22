@@ -120,7 +120,7 @@ class _LogPastWorkoutScreenState extends ConsumerState<LogPastWorkoutScreen> {
         title: Text(draft == null ? 'Log a past workout' : 'Log · ${DateFormat('EEE d MMM').format(draft.start)}'),
         leading: IconButton(icon: const Icon(Icons.close_rounded), onPressed: () => context.pop()),
       ),
-      body: SafeArea(child: draft == null ? _setup(context) : _Grid(draft: draft, replacing: _replace != null, busy: _busy, onSave: _save, onChanged: () => setState(() {}))),
+      body: SafeArea(child: Swap(id: draft == null, fill: true, child: draft == null ? _setup(context) : _Grid(draft: draft, replacing: _replace != null, busy: _busy, onSave: _save, onChanged: () => setState(() {})))),
     );
   }
 
@@ -137,7 +137,7 @@ class _LogPastWorkoutScreenState extends ConsumerState<LogPastWorkoutScreen> {
                 key: const ValueKey('past-date'),
                 leading: const Icon(Icons.event_rounded),
                 title: const Text('Date'),
-                trailing: Text(DateFormat('EEE d MMM yyyy').format(_date), style: const TextStyle(fontWeight: FontWeight.w700)),
+                trailing: RollingText(DateFormat('EEE d MMM yyyy').format(_date), align: TextAlign.end, style: const TextStyle(fontWeight: FontWeight.w700)),
                 onTap: () async {
                   final d = await showDatePicker(context: context, initialDate: _date, firstDate: DateTime(today.year - 5), lastDate: today);
                   if (d != null) setState(() => _date = dateOnly(d));
@@ -147,7 +147,7 @@ class _LogPastWorkoutScreenState extends ConsumerState<LogPastWorkoutScreen> {
                 key: const ValueKey('past-time'),
                 leading: const Icon(Icons.schedule_rounded),
                 title: const Text('Start time (optional)'),
-                trailing: Text(_time.format(context), style: const TextStyle(fontWeight: FontWeight.w700)),
+                trailing: RollingText(_time.format(context), align: TextAlign.end, style: const TextStyle(fontWeight: FontWeight.w700)),
                 onTap: () async {
                   final t = await showTimePicker(context: context, initialTime: _time);
                   if (t != null) setState(() => _time = t);
@@ -158,7 +158,7 @@ class _LogPastWorkoutScreenState extends ConsumerState<LogPastWorkoutScreen> {
                 title: const Text('Duration'),
                 trailing: Row(mainAxisSize: MainAxisSize.min, children: [
                   IconButton(key: const ValueKey('past-dur-minus'), icon: const Icon(Icons.remove_circle_outline), onPressed: () => setState(() => _duration = (_duration - 5).clamp(5, 600))),
-                  Text('$_duration min', key: const ValueKey('past-dur'), style: const TextStyle(fontWeight: FontWeight.w700)),
+                  RollingText('$_duration min', textKey: const ValueKey('past-dur'), style: const TextStyle(fontWeight: FontWeight.w700)),
                   IconButton(key: const ValueKey('past-dur-plus'), icon: const Icon(Icons.add_circle_outline), onPressed: () => setState(() => _duration = (_duration + 5).clamp(5, 600))),
                 ]),
               ),
@@ -217,16 +217,16 @@ class _GridState extends ConsumerState<_Grid> {
       Expanded(
         child: ListView(padding: const EdgeInsets.fromLTRB(12, 8, 12, 12), children: [
           if (widget.replacing) Padding(padding: EdgeInsets.only(bottom: 8), child: Text('Editing the existing workout: saving replaces it.', style: TextStyle(color: AppColors.warning, fontSize: 13))),
-          for (var i = 0; i < d.exercises.length; i++) _ExerciseCard(
+          SmoothColumn(children: [for (var i = 0; i < d.exercises.length; i++) KeyedSubtree(key: ObjectKey(d.exercises[i]), child: _ExerciseCard(
             key: ValueKey('past-ex-$i-${d.exercises[i].exerciseId}'),
             index: i,
             exercise: d.exercises[i],
             onChanged: () { setState(() {}); widget.onChanged(); },
             onRemove: () { setState(() => d.exercises.removeAt(i)); widget.onChanged(); },
             onReplace: () => _addExercise(replaceAt: i),
-          ),
+          ))]),
           OutlinedButton.icon(key: const ValueKey('past-add-exercise'), onPressed: _addExercise, icon: const Icon(Icons.add_rounded), label: const Text('Add exercise')),
-          if (d.exercises.isEmpty) Padding(padding: EdgeInsets.only(top: 12), child: Text('Add the exercises you did.', style: TextStyle(color: AppColors.textSecondary))),
+          Reveal(child: d.exercises.isNotEmpty ? null : Padding(padding: EdgeInsets.only(top: 12), child: Text('Add the exercises you did.', style: TextStyle(color: AppColors.textSecondary)))),
         ]),
       ),
       Padding(
@@ -264,7 +264,7 @@ class _ExerciseCard extends StatelessWidget {
               itemBuilder: (_) => const [PopupMenuItem(value: 'replace', child: Text('Replace exercise')), PopupMenuItem(value: 'remove', child: Text('Remove exercise'))],
             ),
           ]),
-          for (var i = 0; i < e.sets.length; i++)
+          SmoothColumn(children: [for (var i = 0; i < e.sets.length; i++)
             _SetRow(
               key: ObjectKey(e.sets[i]),
               exerciseIndex: index,
@@ -276,7 +276,7 @@ class _ExerciseCard extends StatelessWidget {
                 e.sets.removeAt(i);
                 onChanged();
               },
-            ),
+            )]),
           TextButton.icon(key: ValueKey('past-add-set-$index'), onPressed: () { e.addSet(); onChanged(); }, icon: const Icon(Icons.add_rounded, size: 18), label: const Text('Add set')),
         ]),
       ),
@@ -358,7 +358,7 @@ class _SetRowState extends State<_SetRow> {
               setState(() {});
               widget.onChanged();
             },
-            child: Container(width: 36, height: 36, alignment: Alignment.center, decoration: BoxDecoration(color: context.tokens.raised, shape: BoxShape.circle), child: Text(_effort(s.effort), style: const TextStyle(fontWeight: FontWeight.w800))),
+            child: Container(width: 36, height: 36, alignment: Alignment.center, decoration: BoxDecoration(color: context.tokens.raised, shape: BoxShape.circle), child: RollingText(_effort(s.effort), align: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w800))),
           )
         else
           const SizedBox(width: 36),
@@ -366,7 +366,7 @@ class _SetRowState extends State<_SetRow> {
         IconButton(
           key: ValueKey('past-done-$key'),
           tooltip: s.done ? 'Done' : 'Accept this set',
-          icon: Icon(s.done ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded, color: s.done ? AppColors.primary : AppColors.textSecondary),
+          icon: Swap(id: s.done, sized: false, alignment: Alignment.center, duration: Motion.fast, child: Icon(s.done ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded, color: s.done ? AppColors.primary : AppColors.textSecondary)),
           onPressed: () {
             s.done = !s.done;
             setState(() {});

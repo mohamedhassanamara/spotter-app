@@ -44,20 +44,19 @@ class _HealthImportScreenState extends ConsumerState<HealthImportScreen> {
     }
   }
 
-  List<Widget> _ignoredSection() {
+  Widget _ignoredSection() {
     final ignored = ref.watch(ignoredHealthWorkoutsProvider).value ?? const <HealthWorkout>[];
-    if (ignored.isEmpty) return const [];
-    return [
+    return Reveal(child: ignored.isEmpty ? null : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       const SectionHeader('Ignored'),
-      for (final w in ignored)
+      SmoothColumn(children: [for (final w in ignored)
         AppCard(
           key: ValueKey('ignored-${w.id}'),
           child: Row(children: [
             Expanded(child: Text('${w.label} · ${DateFormat('EEE d MMM, HH:mm').format(w.start)} · ${w.minutes} min')),
             TextButton(key: ValueKey('restore-${w.id}'), onPressed: () => ref.read(healthImportProvider).restore(w.id), child: const Text('Restore')),
           ]),
-        ),
-    ];
+        )]),
+    ]));
   }
 
   @override
@@ -71,7 +70,7 @@ class _HealthImportScreenState extends ConsumerState<HealthImportScreen> {
           ListView(padding: EdgeInsets.fromLTRB(16, 16, 16, 96 + MediaQuery.paddingOf(context).bottom), children: [
             Text('Workouts of the last 30 days that are not in Spotter yet. Strength training is not listed.', style: TextStyle(color: AppColors.textSecondary)),
             const SizedBox(height: 12),
-            if (items.isEmpty)
+            Reveal(child: items.isNotEmpty ? null :
               AppCard(
                 key: const ValueKey('import-empty'),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -79,9 +78,10 @@ class _HealthImportScreenState extends ConsumerState<HealthImportScreen> {
                   const SizedBox(height: 8),
                   OutlinedButton(key: const ValueKey('import-check-access'), onPressed: () => showHealthHelp(context, ref, title: 'Can Spotter see your workouts?', message: 'Health: profile picture → Privacy → Apps → Spotter → turn on Workouts (and Heart Rate). Then refresh this list.'), child: const Text('Check Health access')),
                 ]),
-              ),
-            for (final w in items)
+              )),
+            SmoothColumn(children: [for (final w in items)
               _WorkoutRow(
+                key: ValueKey('row-${w.id}'),
                 workout: w,
                 selected: _selected.contains(w.id),
                 onChanged: (v) => setState(() => v ? _selected.add(w.id) : _selected.remove(w.id)),
@@ -89,20 +89,19 @@ class _HealthImportScreenState extends ConsumerState<HealthImportScreen> {
                   _selected.remove(w.id);
                   ref.read(healthImportProvider).hide(w.id);
                 },
-              ),
-            ..._ignoredSection(),
+              )]),
+            _ignoredSection(),
           ]),
-          if (items.isNotEmpty)
             Positioned(
               left: 16,
               right: 16,
               bottom: 16 + MediaQuery.paddingOf(context).bottom,
-              child: SButton(
+              child: Reveal(child: items.isEmpty ? null : SButton(
                 key: const ValueKey('import-go'),
                 label: _selected.isEmpty ? 'Select workouts to import' : 'Import ${_selected.length} ${_selected.length == 1 ? 'workout' : 'workouts'}',
                 busy: _busy,
                 onPressed: _selected.isEmpty || _busy ? null : () => _import(items),
-              ),
+              )),
             ),
         ]),
       ),
@@ -111,7 +110,7 @@ class _HealthImportScreenState extends ConsumerState<HealthImportScreen> {
 }
 
 class _WorkoutRow extends StatelessWidget {
-  const _WorkoutRow({required this.workout, required this.selected, required this.onChanged, required this.onIgnore});
+  const _WorkoutRow({super.key, required this.workout, required this.selected, required this.onChanged, required this.onIgnore});
   final HealthWorkout workout;
   final bool selected;
   final ValueChanged<bool> onChanged;

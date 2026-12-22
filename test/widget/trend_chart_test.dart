@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spotter/core/ui/ui.dart';
 
-Widget _app({bool reduce = false, List<TrendBand> bands = const []}) => MaterialApp(
+Widget _app({bool reduce = false, List<TrendBand> bands = const [], double maxY = 6}) => MaterialApp(
       theme: buildAppTheme(),
       home: Builder(
         builder: (c) => MediaQuery(
@@ -19,7 +19,7 @@ Widget _app({bool reduce = false, List<TrendBand> bands = const []}) => Material
                     tooltipKey: const ValueKey('tip'),
                     points: const [TrendPoint(0, 1), TrendPoint(5, 2), TrendPoint(10, 2.5), TrendPoint(20, 4)],
                     minY: 0,
-                    maxY: 6,
+                    maxY: maxY,
                     spanX: 20,
                     bands: bands,
                     xTicks: const [TrendTick(0, 'start'), TrendTick(20, 'end')],
@@ -95,6 +95,26 @@ void main() {
       expect(r.left, greaterThanOrEqualTo(plot.left - 0.5), reason: '$label is cut on the left');
       expect(r.right, lessThanOrEqualTo(plot.right + 0.5), reason: '$label is cut on the right');
     }
+  });
+
+  testWidgets('a new scale morphs: the grid slides to it, a change of mind goes on from there, Reduce Motion jumps', (tester) async {
+    double y() => tester.getCenter(find.text('4')).dy;
+    await tester.pumpWidget(_app());
+    await tester.pumpAndSettle();
+    final small = y();
+    await tester.pumpWidget(_app(maxY: 12));
+    expect(y(), closeTo(small, 0.5), reason: 'it starts from what was on screen');
+    await tester.pump(const Duration(milliseconds: 200));
+    final mid = y();
+    expect(mid, greaterThan(small + 1));
+    await tester.pumpWidget(_app());
+    expect(y(), closeTo(mid, 0.5));
+    await tester.pumpAndSettle();
+    expect(y(), closeTo(small, 0.5));
+    await tester.pumpWidget(_app(reduce: true));
+    await tester.pumpWidget(_app(reduce: true, maxY: 12));
+    await tester.pump();
+    expect(y(), greaterThan(mid));
   });
 
   testWidgets('Reduce Motion: drawn at once', (tester) async {

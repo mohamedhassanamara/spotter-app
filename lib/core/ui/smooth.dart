@@ -1070,3 +1070,93 @@ class _KeptPageState extends State<KeptPage> with AutomaticKeepAliveClientMixin 
     return widget.child;
   }
 }
+
+/// For lists that [SmoothColumn] can't hold (lazy, reorderable): [builder] gets the items with what is still on its way out among them, each
+/// with its animation, to be shown in a [PresenceItem].
+class PresenceBuilder<T> extends StatefulWidget {
+  const PresenceBuilder({super.key, required this.items, required this.idOf, required this.builder});
+  final List<T> items;
+  final Object Function(T item) idOf;
+  final Widget Function(BuildContext context, List<Presence<T>> shown) builder;
+
+  @override
+  State<PresenceBuilder<T>> createState() => _PresenceBuilderState<T>();
+}
+
+class _PresenceBuilderState<T> extends State<PresenceBuilder<T>> with TickerProviderStateMixin {
+  late final PresenceList<T> _list = PresenceList<T>(
+    vsync: this,
+    idOf: (i) => widget.idOf(i),
+    onGone: () {
+      if (mounted) setState(() {});
+    },
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    _list.sync(widget.items, instant: true);
+  }
+
+  @override
+  void didUpdateWidget(PresenceBuilder<T> old) {
+    super.didUpdateWidget(old);
+    _list.sync(widget.items, instant: _instant(context));
+  }
+
+  @override
+  void dispose() {
+    _list.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.builder(context, List.of(_list.items));
+}
+
+/// One item of a [PresenceBuilder]: opens as it arrives, closes (and takes no more taps) as it leaves.
+class PresenceItem extends StatelessWidget {
+  const PresenceItem({super.key, required this.presence, required this.child});
+  final Presence<Object?> presence;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => RevealBox(animation: presence.animation, leaving: presence.leaving, child: child);
+}
+
+/// For lists the user reorders by hand: keeps the order they dropped until the data has caught up, so a dropped row never flicks back.
+class HeldOrder<T> extends StatefulWidget {
+  const HeldOrder({super.key, required this.items, required this.idOf, required this.onReorder, required this.builder});
+  final List<T> items;
+  final Object Function(T item) idOf;
+
+  /// The new order, to be saved.
+  final void Function(List<T> items) onReorder;
+  final Widget Function(BuildContext context, List<T> items, void Function(List<T> items) reorder) builder;
+
+  @override
+  State<HeldOrder<T>> createState() => _HeldOrderState<T>();
+}
+
+class _HeldOrderState<T> extends State<HeldOrder<T>> {
+  List<Object>? _held;
+
+  List<Object> _ids(HeldOrder<T> w) => [for (final i in w.items) w.idOf(i)];
+
+  @override
+  void didUpdateWidget(HeldOrder<T> old) {
+    super.didUpdateWidget(old);
+    // Any news from the data (this order saved, a row added or gone) takes over.
+    if (_held != null && !listEquals(_ids(old), _ids(widget))) _held = null;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final held = _held;
+    final items = held == null ? widget.items : ([...widget.items]..sort((a, b) => held.indexOf(widget.idOf(a)).compareTo(held.indexOf(widget.idOf(b)))));
+    return widget.builder(context, items, (next) {
+      setState(() => _held = [for (final i in next) widget.idOf(i)]);
+      widget.onReorder(next);
+    });
+  }
+}

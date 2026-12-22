@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/ui/ui.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/common.dart';
 import '../../cardio/data/cardio_providers.dart';
@@ -82,7 +83,7 @@ class CardioSettingsCard extends ConsumerWidget {
   /// Returns the new max HR, -1 for "use automatic", null when cancelled.
   static Future<int?> _editMaxHr(BuildContext context, MaxHrEstimate current, {required bool hasManual}) {
     final c = TextEditingController(text: '${current.bpm}');
-    return showDialog<int>(
+    return showAppDialog<int>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Max heart rate'),

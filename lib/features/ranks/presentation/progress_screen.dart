@@ -510,7 +510,7 @@ class _RanksTab extends ConsumerWidget {
       builder: (summary) {
         final lifts = [...summary.exercises]..sort((a, b) => b.score.value.compareTo(a.score.value));
         void open(Muscle m) => showMuscleSheet(context, group: m, mode: BodyGraphMode.ranks, summary: summary, volume: null);
-        return ListView(
+        return PresenceBuilder<ExerciseRank>(items: lifts, idOf: (r) => r.exerciseId, builder: (context, counted) => PresenceBuilder<ExerciseRank>(items: summary.hidden, idOf: (r) => r.exerciseId, builder: (context, off) => ListView(
           padding: EdgeInsets.fromLTRB(16, 16, 16, 24 + MediaQuery.paddingOf(context).bottom),
           children: [
             Reveal(child: bw.hasValue && bw.value == null ? const Padding(padding: EdgeInsets.only(bottom: 12), child: _BodyweightCard()) : null),
@@ -537,16 +537,10 @@ class _RanksTab extends ConsumerWidget {
                 child: Text('No ranked exercises yet. Every exercise in your routines and Liftoff history has a standard.',
                     style: AppType.bodyS.copyWith(color: AppColors.textSecondary)),
               ),
-            for (final r in lifts) ...[
-              _LiftRankCard(rank: r),
-              const SizedBox(height: 10),
-            ],
+            for (final p in counted) PresenceItem(key: ValueKey('lift-${p.item.exerciseId}'), presence: p, child: Padding(padding: const EdgeInsets.only(bottom: 10), child: _LiftRankCard(rank: p.item))),
+            Reveal(child: hidden.isEmpty ? null : SectionLabel('Hidden from ranks (${hidden.length})')),
+            for (final p in off) PresenceItem(key: ValueKey('off-${p.item.exerciseId}'), presence: p, child: Padding(padding: const EdgeInsets.only(bottom: 10), child: _LiftRankCard(rank: p.item, counted: false))),
             if (hidden.isNotEmpty) ...[
-              SectionLabel('Hidden from ranks (${hidden.length})'),
-              for (final r in summary.hidden) ...[
-                _LiftRankCard(rank: r, counted: false),
-                const SizedBox(height: 10),
-              ],
               // Hidden exercises with nothing logged in the last 90 days.
               for (final id in hidden)
                 if (!summary.hidden.any((r) => r.exerciseId == id))
@@ -560,7 +554,7 @@ class _RanksTab extends ConsumerWidget {
                   ),
             ],
           ],
-        );
+        )));
       },
     );
   }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/ui/ui.dart';
 import '../../../core/ui/delight.dart';
 import '../../../core/ui/overlays.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -119,7 +120,7 @@ class _DetailViewState extends ConsumerState<_DetailView> {
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
             child: Align(alignment: Alignment.centerLeft, child: Text(info.name, key: const ValueKey('exercise-title'), style: Theme.of(context).textTheme.headlineSmall)),
           ),
-          if (freeze != null)
+          Reveal(child: freeze == null ? null :
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
               child: AppCard(
@@ -139,7 +140,7 @@ class _DetailViewState extends ConsumerState<_DetailView> {
                   ),
                 ]),
               ),
-            ),
+            )),
           const TabBar(padding: EdgeInsets.symmetric(horizontal: 12), indicatorPadding: EdgeInsets.symmetric(horizontal: 2, vertical: 6), tabs: [
             Tab(key: ValueKey('tab-about'), text: 'About'),
             Tab(key: ValueKey('tab-rank'), text: 'Rank'),
@@ -351,7 +352,10 @@ class _RankTab extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final summary = ref.watch(ranksProvider).value;
+    final ranks = ref.watch(ranksProvider);
+    final summary = ranks.value;
+    // Not known yet is not "Unranked".
+    final loading = ranks.isLoading && !ranks.hasValue;
     final all = [...?summary?.exercises, ...?summary?.hidden];
     final rank = all.where((r) => r.exerciseId == info.id).firstOrNull;
     final standards = ref.watch(standardsProvider).value ?? const <StrengthStandard>[];
@@ -360,8 +364,10 @@ class _RankTab extends ConsumerWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 40),
       children: [
-        if (rank == null)
-          AppCard(
+        Swap(id: loading ? 0 : rank == null ? 1 : 2, child: loading
+          ? const SkeletonBox(height: 140, radius: Radii.card)
+          : rank == null
+          ? AppCard(
             key: const ValueKey('rank-empty'),
             child: Row(children: [
               const RankBadge(score: null, size: BadgeSize.small, width: 52, animate: false),
@@ -380,12 +386,11 @@ class _RankTab extends ConsumerWidget {
               ),
             ]),
           )
-        else
-          _RankCard(rank: rank),
-        if (rank != null) ...[
+          : _RankCard(rank: rank)),
+        Reveal(child: rank == null ? null : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           const SectionHeader('Ladder'),
           AppCard(child: _LadderPosition(score: rank.score)),
-        ],
+        ])),
         const SizedBox(height: 12),
         AppCard(
           padding: const EdgeInsets.symmetric(vertical: 4),
@@ -430,18 +435,17 @@ class _RankCard extends ConsumerWidget {
             Text('Best e1RM ${rank.bestE1rm.toStringAsFixed(1)} kg · ${formatKg(rank.weight)} kg × ${rank.reps}',
                 style: AppType.bodyS.copyWith(color: AppColors.textSecondary, fontFeatures: AppType.tabular)),
             if (next != null && nextLabel != null) ...[
-              if (ref.watch(rankTargetModeProvider) == RankTargetMode.bodyweight)
-                whatIfText(
+              Swap(id: ref.watch(rankTargetModeProvider), child: ref.watch(rankTargetModeProvider) == RankTargetMode.bodyweight
+                ? whatIfText(
                   bodyweightTargetLine(rank, bodyweightTargetFor(rank, ref.watch(currentBodyweightProvider)), nextLabel) ?? '',
                   key: const ValueKey('rank-card-target'),
                   style: AppType.bodyS.copyWith(fontSize: 13, color: AppColors.textTertiary, fontFeatures: AppType.tabular),
                 )
-              else
-                Text(
+                : Text(
                   rankTargetLineFor(ref, exerciseId: rank.exerciseId, standard: rank.standard, bodyweight: rank.bodyweight, targetE1rm: next, nextLabel: nextLabel) ?? '',
                   key: const ValueKey('rank-card-target'),
                   style: AppType.bodyS.copyWith(fontSize: 13, color: AppColors.textTertiary, fontFeatures: AppType.tabular),
-                ),
+                )),
               const SizedBox(height: 4),
               const RankTargetModeToggle(),
             ],

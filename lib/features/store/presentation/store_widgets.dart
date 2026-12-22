@@ -446,7 +446,7 @@ class StoreEntryCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final balance = ref.watch(creditsBalanceProvider).value ?? 0;
+    final balance = ref.watch(creditsBalanceProvider).value;
     final boost = ref.watch(activeBoostProvider);
     final shields = ref.watch(heldShieldsProvider);
     final now = ref.watch(clockProvider)();
@@ -466,11 +466,13 @@ class StoreEntryCard extends ConsumerWidget {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('Store', style: AppType.title),
             const SizedBox(height: 2),
-            Text(extras.isEmpty ? 'Themes, Spotter gear, boosts and your own rewards' : extras.join(' · '),
-                style: AppType.bodyS.copyWith(color: t.textSecondary)),
+            Swap(
+              id: extras.join(' · '),
+              child: Text(extras.isEmpty ? 'Themes, Spotter gear, boosts and your own rewards' : extras.join(' · '), style: AppType.bodyS.copyWith(color: t.textSecondary)),
+            ),
           ]),
         ),
-        Text(formatCredits(balance), style: AppType.number.copyWith(color: t.text)),
+        RollingText(balance == null ? ' ' : formatCredits(balance), align: TextAlign.end, style: AppType.number.copyWith(color: t.text)),
         Icon(Icons.chevron_right_rounded, color: t.textTertiary),
       ]),
     );

@@ -1183,7 +1183,7 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
     if (rows.isNotEmpty && session.exercises.every((e) => e.row.routineExerciseId == null)) return true;
     final diff = diffSessionAgainstRoutine(session: session.exercises, routine: rows, catalog: catalog);
     if (diff.isEmpty || !mounted) return true;
-    final choice = await showDialog<bool>(
+    final choice = await showAppDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Update routine?'),
@@ -1234,7 +1234,7 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
     var move = false;
     if (ex.sets.any((s) => s.completed)) {
       final oldName = ex.row.displayName ?? catalog[ex.row.exerciseId]?.name ?? 'the original';
-      final answer = await showDialog<bool>(
+      final answer = await showAppDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
           key: const ValueKey('move-logged-dialog'),

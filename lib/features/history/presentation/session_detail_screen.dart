@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../../../core/ui/ui.dart';
 import '../../../app_providers.dart';
 import '../../../core/domain/history.dart';
 import '../../../core/domain/training.dart';
@@ -113,9 +114,9 @@ class SessionDetailScreen extends ConsumerWidget {
                   ]),
                 ]),
               ),
-              if (suspects.isNotEmpty) ...[
-                const SizedBox(height: 12),
-                AppCard(
+              Reveal(child: suspects.isEmpty ? null : Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: AppCard(
                   key: const ValueKey('suspect-sets-card'),
                   borderColor: AppColors.warning,
                   child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -131,7 +132,7 @@ class SessionDetailScreen extends ConsumerWidget {
                     ),
                   ]),
                 ),
-              ],
+              )),
               if (s.notes.trim().isNotEmpty) ...[
                 const SectionHeader('Notes'),
                 Text(s.notes, style: const TextStyle(fontSize: 15, height: 1.4)),
@@ -202,7 +203,7 @@ class _SetRow extends ConsumerWidget {
   final bool suspect;
 
   Future<void> _correct(BuildContext context, WidgetRef ref) async {
-    final result = await showDialog<(double, int)>(
+    final result = await showAppDialog<(double, int)>(
       context: context,
       builder: (_) => _CorrectSetDialog(weight: set.set.weight, reps: set.set.reps),
     );
@@ -237,15 +238,15 @@ class _SetRow extends ConsumerWidget {
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(
+            Swap(id: (s.weight, s.reps), child: Text(
               '${formatKg(s.weight)} kg × ${s.reps}${s.partials ? ' + partials' : ''}${s.rpe == null ? '' : ' @ RPE ${formatRpe(s.rpe!)}'}',
               style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-            ),
-            if (suspect)
+            )),
+            Reveal(child: !suspect ? null :
               Padding(
                 padding: EdgeInsets.only(top: 2),
                 child: Text('= the suggestion · tap to correct', style: TextStyle(color: AppColors.warning, fontSize: 13, fontWeight: FontWeight.w600)),
-              ),
+              )),
             if (s.isGoodOverride)
               Padding(
                 padding: const EdgeInsets.only(top: 2),

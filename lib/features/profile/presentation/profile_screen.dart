@@ -394,7 +394,7 @@ class _AchievementTile extends ConsumerWidget {
     final due = claim?.due ?? 0;
     return InkWell(
       borderRadius: BorderRadius.circular(Radii.card),
-      onTap: () => showDialog<void>(
+      onTap: () => showAppDialog<void>(
         context: context,
         builder: (ctx) => Consumer(builder: (ctx, ref, _) {
           final c = ref.watch(achievementClaimsProvider)[a.def.key];
@@ -455,7 +455,7 @@ class _AchievementTile extends ConsumerWidget {
           mainAxisAlignment: MainAxisAlignment.start,
           children: [
             Stack(clipBehavior: Clip.none, children: [
-              _Medallion(icon: achievementIcon(a.def.icon), color: color, unlocked: unlocked, progress: a.progress, size: 72),
+              Swap(id: unlocked, sized: false, alignment: Alignment.center, duration: Motion.medium, child: _Medallion(icon: achievementIcon(a.def.icon), color: color, unlocked: unlocked, progress: a.progress, size: 72)),
               Positioned(
                   right: -4,
                   top: -2,

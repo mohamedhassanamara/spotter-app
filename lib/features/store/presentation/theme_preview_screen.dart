@@ -15,6 +15,7 @@ import '../../../core/notifications/notification_service.dart';
 import '../../../core/theme/rarity_palette.dart';
 import '../../../core/theme/theme_registry.dart';
 import '../../../core/ui/ui.dart';
+import '../../../core/widgets/game_ui.dart';
 import '../../../shell/app_shell.dart';
 import '../../coach/data/coach_context.dart';
 import '../../home/presentation/home_screen.dart';
@@ -102,12 +103,11 @@ class _ThemePreviewScreenState extends ConsumerState<ThemePreviewScreen> {
                 child: IgnorePointer(
                   // A navigator of its own: the screens inside are each the first page, as in the app (no back arrow).
                   child: HeroControllerScope.none(
-                    child: Navigator(
-                      key: ValueKey(_tab),
+                    child: Swap(id: _tab, fill: true, child: Navigator(
                       onGenerateRoute: (_) => PageRouteBuilder<void>(
                         pageBuilder: (_, _, _) => _tab == PreviewTab.home ? const _HomePreview() : const LoggerPreview(),
                       ),
-                    ),
+                    )),
                   ),
                 ),
               ),
@@ -140,10 +140,10 @@ class _ThemePreviewScreenState extends ConsumerState<ThemePreviewScreen> {
               ]),
             ],
             const SizedBox(height: 10),
-            if (equipped)
-              const SButton(label: 'Equipped', icon: Icons.check_rounded, variant: SButtonVariant.secondary, onPressed: null)
-            else if (owned)
-              SButton(
+            Swap(id: (equipped, owned, lock), child: equipped
+              ? const SButton(label: 'Equipped', icon: Icons.check_rounded, variant: SButtonVariant.secondary, onPressed: null)
+              : owned
+              ? SButton(
                 key: const ValueKey('preview-equip'),
                 label: 'Equip',
                 onPressed: () async {
@@ -151,10 +151,10 @@ class _ThemePreviewScreenState extends ConsumerState<ThemePreviewScreen> {
                   if (context.mounted) context.pop();
                 },
               )
-            else if (lock != null)
-              SButton(key: const ValueKey('preview-locked'), label: 'Unlocks at ${requirementShort(item).replaceFirst('Lv', 'Level')}', icon: Icons.lock_outline_rounded, variant: SButtonVariant.secondary, onPressed: null)
-            else if (item.freeUnlock)
-              SButton(
+              : lock != null
+              ? SButton(key: const ValueKey('preview-locked'), label: 'Unlocks at ${requirementShort(item).replaceFirst('Lv', 'Level')}', icon: Icons.lock_outline_rounded, variant: SButtonVariant.secondary, onPressed: null)
+              : item.freeUnlock
+              ? SButton(
                 key: const ValueKey('preview-claim'),
                 label: 'Claim for free',
                 icon: Icons.redeem_rounded,
@@ -163,8 +163,7 @@ class _ThemePreviewScreenState extends ConsumerState<ThemePreviewScreen> {
                   if (ok && context.mounted && ActiveTheme.equipped.id == _pack.id) context.pop();
                 },
               )
-            else
-              SButton(
+              : SButton(
                 key: const ValueKey('preview-buy'),
                 label: item.listPrice == null ? 'Buy for ${formatCredits(item.price)}' : 'Buy for ${formatCredits(item.price)} (${item.percentOff}% off)',
                 icon: Icons.lock_open_rounded,
@@ -172,7 +171,7 @@ class _ThemePreviewScreenState extends ConsumerState<ThemePreviewScreen> {
                   final bought = await runPurchase(context, ref, PurchaseSubject.item(item));
                   if (bought && context.mounted && ActiveTheme.equipped.id == _pack.id) context.pop();
                 },
-              ),
+              )),
           ]),
         ),
       ]),
@@ -287,8 +286,11 @@ class _LoggerPreviewState extends ConsumerState<LoggerPreview> {
   @override
   Widget build(BuildContext context) {
     final c = _container;
-    if (c == null) return const Center(child: CircularProgressIndicator());
-    return UncontrolledProviderScope(container: c, child: const ActiveWorkoutScreen());
+    return Swap(
+      id: c == null,
+      fill: true,
+      child: c == null ? const SkeletonList() : UncontrolledProviderScope(container: c, child: const ActiveWorkoutScreen()),
+    );
   }
 }
 

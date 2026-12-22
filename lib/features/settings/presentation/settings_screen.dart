@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../../../core/ui/ui.dart';
 import '../../../app_providers.dart';
 import '../../gamification/domain/streaks.dart';
 import '../../../core/domain/training.dart';
@@ -43,7 +44,7 @@ class SettingsScreen extends ConsumerWidget {
               ListTile(
                 title: const Text('Compound rep range'),
                 subtitle: const Text('Default for new routine exercises'),
-                trailing: Text('${s.compoundRange}', style: _valueStyle),
+                trailing: RollingText('${s.compoundRange}', align: TextAlign.end, style: _valueStyle),
                 onTap: () async {
                   final r = await _editRange(context, 'Compound rep range', s.compoundRange);
                   if (r != null) await ctrl.setCompoundRange(r);
@@ -52,7 +53,7 @@ class SettingsScreen extends ConsumerWidget {
               ListTile(
                 title: const Text('Isolation rep range'),
                 subtitle: const Text('Default for new routine exercises'),
-                trailing: Text('${s.isolationRange}', style: _valueStyle),
+                trailing: RollingText('${s.isolationRange}', align: TextAlign.end, style: _valueStyle),
                 onTap: () async {
                   final r = await _editRange(context, 'Isolation rep range', s.isolationRange);
                   if (r != null) await ctrl.setIsolationRange(r);
@@ -67,7 +68,7 @@ class SettingsScreen extends ConsumerWidget {
               ),
               ListTile(
                 title: const Text('Rest after compounds'),
-                trailing: Text(formatClock(Duration(seconds: s.defaultRestCompound)), style: _valueStyle),
+                trailing: RollingText(formatClock(Duration(seconds: s.defaultRestCompound)), align: TextAlign.end, style: _valueStyle),
                 onTap: () async {
                   final v = await promptNumber(context, title: 'Rest after compounds', initial: s.defaultRestCompound.toDouble(), suffix: 's', decimal: false);
                   if (v != null && v >= 15 && v <= 900) await ctrl.setRestCompound(v.round());
@@ -75,7 +76,7 @@ class SettingsScreen extends ConsumerWidget {
               ),
               ListTile(
                 title: const Text('Rest after isolations'),
-                trailing: Text(formatClock(Duration(seconds: s.defaultRestIsolation)), style: _valueStyle),
+                trailing: RollingText(formatClock(Duration(seconds: s.defaultRestIsolation)), align: TextAlign.end, style: _valueStyle),
                 onTap: () async {
                   final v = await promptNumber(context, title: 'Rest after isolations', initial: s.defaultRestIsolation.toDouble(), suffix: 's', decimal: false);
                   if (v != null && v >= 15 && v <= 900) await ctrl.setRestIsolation(v.round());
@@ -96,7 +97,7 @@ class SettingsScreen extends ConsumerWidget {
               subtitle: Text(bw == null
                   ? 'Not set: needed for ranks'
                   : '${bw.source == 'health' ? 'From ${PlatformWords.health}' : 'Entered manually'} · ${DateFormat.yMMMd().format(bw.measuredAt)}'),
-              trailing: Text(bw == null ? 'Set' : '${formatKg(bw.kg)} kg', style: _valueStyle),
+              trailing: RollingText(bw == null ? 'Set' : '${formatKg(bw.kg)} kg', align: TextAlign.end, style: _valueStyle),
               onTap: () async {
                 final v = await promptNumber(context, title: 'Bodyweight', initial: bw?.kg, suffix: 'kg');
                 if (v == null) return;
@@ -115,8 +116,11 @@ class SettingsScreen extends ConsumerWidget {
               ListTile(
                 leading: Icon(Icons.favorite_rounded, color: health.isFake ? AppColors.warning : AppColors.danger),
                 title: Text(health.name),
-                subtitle: Text(_syncText(sync)),
-                trailing: sync.syncing ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5)) : null,
+                subtitle: Swap(id: _syncText(sync), child: Text(_syncText(sync))),
+                trailing: SizedBox.square(
+                  dimension: 22,
+                  child: Swap(id: sync.syncing, fill: true, child: sync.syncing ? const CircularProgressIndicator(strokeWidth: 2.5) : const SizedBox.expand()),
+                ),
               ),
               ListTile(
                 leading: const Icon(Icons.sync_rounded),
@@ -288,7 +292,7 @@ class SettingsScreen extends ConsumerWidget {
 
   static Future<RepRange?> _editRange(BuildContext context, String title, RepRange current) {
     var min = current.min, max = current.max;
-    return showDialog<RepRange>(
+    return showAppDialog<RepRange>(
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setState) => AlertDialog(
@@ -333,7 +337,7 @@ class _CounterTile extends StatelessWidget {
       subtitle: subtitle == null ? null : Text(subtitle!),
       trailing: Row(mainAxisSize: MainAxisSize.min, children: [
         IconButton(iconSize: 28, onPressed: onMinus, icon: const Icon(Icons.remove_circle_outline_rounded)),
-        SizedBox(width: 28, child: Text(value, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 18))),
+        SizedBox(width: 28, child: RollingText(value, align: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 18))),
         IconButton(iconSize: 28, onPressed: onPlus, icon: const Icon(Icons.add_circle_outline_rounded)),
       ]),
     );
@@ -370,7 +374,7 @@ class _ExportButtonState extends ConsumerState<_ExportButton> {
   Widget build(BuildContext context) {
     return OutlinedButton.icon(
       onPressed: _busy ? null : _export,
-      icon: _busy ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : Icon(widget.icon),
+      icon: SizedBox.square(dimension: 20, child: Swap(id: _busy, sized: false, alignment: Alignment.center, child: _busy ? const Padding(padding: EdgeInsets.all(1), child: CircularProgressIndicator(strokeWidth: 2)) : Icon(widget.icon, size: 20))),
       label: Text(widget.label),
     );
   }

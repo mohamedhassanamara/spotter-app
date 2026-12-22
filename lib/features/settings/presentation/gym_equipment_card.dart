@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/ui/ui.dart';
 import '../../../app_providers.dart';
 import '../../../core/domain/gym.dart';
 import '../../../core/domain/load_types.dart';
@@ -45,7 +46,7 @@ class GymEquipmentCard extends ConsumerWidget {
           title: const Text('Smallest plate'),
           subtitle: Text('One-sided plate machines (T-bar, pendulum) move in ${formatKg(g.smallestPlate)} kg steps; '
               'two-sided machines and barbells in ${formatKg(g.barbellStep)} kg (a pair)'),
-          trailing: Text('${formatKg(g.smallestPlate)} kg', style: value),
+          trailing: RollingText('${formatKg(g.smallestPlate)} kg', align: TextAlign.end, style: value),
           onTap: () async {
             final v = await promptNumber(context, title: 'Smallest plate', initial: g.smallestPlate, suffix: 'kg');
             if (v != null && v > 0 && v <= 25) await repo.save(g.copyWith(smallestPlate: v));
@@ -65,7 +66,7 @@ class GymEquipmentCard extends ConsumerWidget {
           key: const ValueKey('gym-smith'),
           title: const Text('Smith machine bar'),
           subtitle: const Text('Counted only when you log it as part of the weight (Weight steps → bar counts)'),
-          trailing: Text('${formatKg(g.smithBar)} kg', style: value),
+          trailing: RollingText('${formatKg(g.smithBar)} kg', align: TextAlign.end, style: value),
           onTap: () async {
             final v = await promptNumber(context, title: 'Smith machine bar', initial: g.smithBar, suffix: 'kg');
             if (v != null && v >= 0 && v <= 40) await repo.save(g.copyWith(smithBar: v));
@@ -75,13 +76,13 @@ class GymEquipmentCard extends ConsumerWidget {
           key: const ValueKey('gym-stack'),
           title: const Text('Machines and cables'),
           subtitle: Text('Default stack: first plate, step and add-on weights${g.stack.addOns.isEmpty ? '' : ' (+${g.stack.addOns.map(formatKg).join(', ')})'}. Override per exercise from its menu.'),
-          trailing: Text('${formatKg(g.stack.start)} + ${formatKg(g.stack.step)} kg', style: value),
+          trailing: RollingText('${formatKg(g.stack.start)} + ${formatKg(g.stack.step)} kg', align: TextAlign.end, style: value),
           onTap: () async {
             final spec = await editStack(context, title: 'Default machine / cable stack', initial: g.stack);
             if (spec != null) await repo.save(g.copyWith(stack: spec));
           },
         ),
-        for (final id in {...g.typeOverrides.keys, ...g.perExercise.keys})
+        SmoothColumn(children: [for (final id in {...g.typeOverrides.keys, ...g.perExercise.keys})
           ListTile(
             key: ValueKey('gym-override-$id'),
             dense: true,
@@ -96,7 +97,7 @@ class GymEquipmentCard extends ConsumerWidget {
                 await repo.setLoadType(id, null);
               },
             ),
-          ),
+          )]),
       ]),
     );
   }
@@ -153,7 +154,7 @@ Future<LoadChoice?> editLoad(
   double? maxLoad,
   PlateSpec? plateSpec,
 }) =>
-    showDialog<LoadChoice>(
+    showAppDialog<LoadChoice>(
       context: context,
       builder: (_) => _LoadDialog(title: title, current: current, stack: stack, plate: plate, maxLoad: maxLoad, plateSpec: plateSpec),
     );
@@ -235,7 +236,7 @@ class _LoadDialogState extends State<_LoadDialog> {
                   ),
               ]),
             ),
-            if (_type == LoadType.stack) ...[
+            Reveal(child: _type != LoadType.stack ? null : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               TextField(
                 key: const ValueKey('stack-start'),
                 controller: _start,
@@ -254,8 +255,8 @@ class _LoadDialogState extends State<_LoadDialog> {
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 decoration: const InputDecoration(labelText: 'Add-on weights (kg, optional)', helperText: 'A magnetic 1.25 or 2.5 kg plate on top of the stack, e.g. 1.25, 2.5'),
               ),
-            ],
-            if (_type == LoadType.plateOneSide || _type == LoadType.plateBothSides) ...[
+            ])),
+            Reveal(child: _type != LoadType.plateOneSide && _type != LoadType.plateBothSides ? null : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               TextField(
                 key: const ValueKey('plate-base'),
                 controller: _base,
@@ -271,7 +272,7 @@ class _LoadDialogState extends State<_LoadDialog> {
                 value: _baseCounts,
                 onChanged: (v) => setState(() => _baseCounts = v),
               ),
-            ],
+            ])),
             TextField(
               key: const ValueKey('max-load'),
               controller: _max,
@@ -297,7 +298,7 @@ Future<StackSpec?> editStack(BuildContext context, {required String title, requi
   final start = TextEditingController(text: formatKg(initial.start));
   final step = TextEditingController(text: formatKg(initial.step));
   final addOns = TextEditingController(text: initial.addOns.map(formatKg).join(', '));
-  final ok = await showDialog<bool>(
+  final ok = await showAppDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
       title: Text(title),
@@ -344,7 +345,7 @@ List<double>? parseAddOns(String text) {
 }
 
 /// How many of each plate the gym has (20, 15, 10, 5, 2.5, 1.25 kg by default); a count of 0 means that plate doesn't exist.
-Future<PlateInventory?> editPlates(BuildContext context, PlateInventory current) => showDialog<PlateInventory>(
+Future<PlateInventory?> editPlates(BuildContext context, PlateInventory current) => showAppDialog<PlateInventory>(
       context: context,
       builder: (_) => _PlatesDialog(current: current),
     );
@@ -380,7 +381,7 @@ class _PlatesDialogState extends State<_PlatesDialog> {
                 icon: const Icon(Icons.remove_circle_outline_rounded),
                 onPressed: (_counts[p] ?? 0) > 0 ? () => setState(() => _counts[p] = _counts[p]! - 1) : null,
               ),
-              SizedBox(width: 28, child: Text('${_counts[p]}', textAlign: TextAlign.center, key: ValueKey('plate-count-${formatKg(p)}'))),
+              SizedBox(width: 28, child: RollingText('${_counts[p]}', align: TextAlign.center, textKey: ValueKey('plate-count-${formatKg(p)}'))),
               IconButton(
                 key: ValueKey('plate-plus-${formatKg(p)}'),
                 icon: const Icon(Icons.add_circle_outline_rounded),

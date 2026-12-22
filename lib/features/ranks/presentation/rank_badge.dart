@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../../core/ui/ui.dart';
+import '../../../core/motion.dart';
 import '../../../core/theme/app_theme.dart';
 import '../domain/ranks.dart';
 
@@ -49,11 +51,11 @@ class RankBadge extends StatefulWidget {
 class _RankBadgeState extends State<RankBadge> with SingleTickerProviderStateMixin {
   AnimationController? _c;
 
-  bool get _animated => widget.animate && (widget.score?.isApex ?? false);
+  bool get _animated => widget.animate && (widget.score?.isApex ?? false) && !reduceMotion(context);
 
   @override
-  void initState() {
-    super.initState();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
     _sync();
   }
 

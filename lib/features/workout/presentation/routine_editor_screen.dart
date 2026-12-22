@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/ui/ui.dart';
 import '../../../core/ui/overlays.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -73,30 +74,31 @@ class RoutineEditorScreen extends ConsumerWidget {
             icon: const Icon(Icons.add_rounded),
             label: const Text('Exercise'),
           ),
-          body: r.exercises.isEmpty
+          body: Swap(id: r.exercises.isEmpty, fill: true, child: r.exercises.isEmpty
               ? const EmptyState(
                   icon: Icons.playlist_add_rounded,
                   title: 'Add exercises',
                   message: 'Compounds default to 6–10 reps, isolations to 10–15, with a target of 2 reps in reserve.',
                 )
-              : ReorderableListView(
+              : HeldOrder<RoutineExercise>(items: r.exercises, idOf: (e) => e.id, onReorder: (next) => repo.reorder([for (final e in next) e.id]), builder: (context, ordered, reorder) => PresenceBuilder<RoutineExercise>(items: ordered, idOf: (e) => e.id, builder: (context, shown) => ReorderableListView(
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
                   onReorderItem: (from, to) {
-                    final ids = r.exercises.map((e) => e.id).toList();
-                    ids.insert(to, ids.removeAt(from));
-                    repo.reorder(ids);
+                    // (What is on its way out still has a place here, but not in the new order.)
+                    final moved = [...shown];
+                    moved.insert(to, moved.removeAt(from));
+                    reorder([for (final p in moved) if (!p.leaving) p.item]);
                   },
                   children: [
-                    for (final (i, e) in r.exercises.indexed)
-                      Padding(
-                        key: ValueKey(e.id),
+                    for (final (:p, :e, :i) in [for (final p in shown) (p: p, e: p.item, i: r.exercises.indexWhere((x) => x.id == p.item.id))])
+                      PresenceItem(key: ValueKey(e.id), presence: p, child: Padding(
                         padding: const EdgeInsets.only(bottom: 10),
                         child: AppCard(
                           padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
                           onTap: () => context.push(Routes.exercise(e.exerciseId)), // the exercise page; the sliders button edits targets
                           child: Row(
                             children: [
-                              if (labels[e.id] case final l?) ...[
+                              // The superset's mark slides in and pushes the row aside.
+                              Reveal(axis: Axis.horizontal, child: labels[e.id] == null ? null : Builder(builder: (context) { final l = labels[e.id]!; return Row(mainAxisSize: MainAxisSize.min, children: [
                                 Container(
                                   key: ValueKey('routine-superset-${e.id}'),
                                   width: 4,
@@ -108,7 +110,7 @@ class RoutineEditorScreen extends ConsumerWidget {
                                   width: 24,
                                   child: Text(l.label, style: AppType.label.copyWith(color: l.color, letterSpacing: 0)),
                                 ),
-                              ],
+                              ]); })),
                               if (catalog[e.exerciseId] != null) ...[
                                 ExerciseThumb(exercise: catalog[e.exerciseId]!, size: 44, radius: 10),
                                 const SizedBox(width: 12),
@@ -130,7 +132,7 @@ class RoutineEditorScreen extends ConsumerWidget {
                                   ],
                                 ),
                               ),
-                              if (i + 1 < r.exercises.length)
+                              if (i >= 0 && i + 1 < r.exercises.length)
                                 IconButton(
                                   key: ValueKey('link-${e.id}'),
                                   tooltip: 'Superset with next',
@@ -167,9 +169,9 @@ class RoutineEditorScreen extends ConsumerWidget {
                             ],
                           ),
                         ),
-                      ),
+                      )),
                   ],
-                ),
+                )))),
         );
       },
     );
