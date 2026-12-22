@@ -21,8 +21,8 @@ final importedSessionSamplesProvider = FutureProvider.autoDispose.family<List<Hr
   return combineHeartRate([full?.hr ?? const <HrSample>[], await source.heartRateSamples(rec.start, rec.end)]);
 });
 
-/// An imported session: the heart-rate graph with its zone bands, the zone breakdown, the score and a short message. A reference page: it does
-/// not animate.
+/// An imported session: the heart-rate graph with its zone bands, the zone breakdown, the score and a short message. A reference page: only
+/// what arrives late fades in.
 class CardioDetailsScreen extends ConsumerWidget {
   const CardioDetailsScreen({super.key, required this.id});
   final int id;
@@ -32,7 +32,7 @@ class CardioDetailsScreen extends ConsumerWidget {
     final rec = ref.watch(importedSessionsProvider).value?.where((r) => r.id == id).firstOrNull;
     return Scaffold(
       appBar: AppBar(title: const Text('Session')),
-      body: rec == null ? const Center(child: CircularProgressIndicator()) : _Body(rec: rec),
+      body: Swap(id: rec == null, fill: true, child: rec == null ? const SkeletonList() : _Body(rec: rec)),
     );
   }
 }
@@ -44,7 +44,9 @@ class _Body extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final row = rec.row;
-    final samples = ref.watch(importedSessionSamplesProvider(rec.id)).value ?? const <HrSample>[];
+    final loaded = ref.watch(importedSessionSamplesProvider(rec.id));
+    final loading = loaded.isLoading && !loaded.hasValue;
+    final samples = loaded.value ?? const <HrSample>[];
     final snap = ref.watch(cardioSnapshotProvider).value;
     final zones = snap?.zones();
     final verdict = ref.watch(sessionVerdictProvider(rec.id)).value;
@@ -54,7 +56,8 @@ class _Body extends ConsumerWidget {
       Text(rec.title, key: const ValueKey('details-title'), style: AppType.titleL),
       Text(DateFormat('EEEE d MMMM, HH:mm').format(rec.start), style: TextStyle(color: AppColors.textSecondary)),
       const SizedBox(height: 12),
-      if (verdict != null)
+      // As tall as the card that is coming, so the page below stays put.
+      StableSlot(id: 'cardio-score', estimate: 92, child: verdict == null ? null :
         GameCard(
           key: const ValueKey('details-score'),
           child: Row(children: [
@@ -74,11 +77,11 @@ class _Body extends ConsumerWidget {
               ]),
             ),
           ]),
-        ),
-      if (verdict?.feedback != null) ...[
-        const SizedBox(height: 10),
-        GameCard(key: const ValueKey('details-feedback'), child: Text(verdict!.feedback!, style: const TextStyle(fontSize: 15, height: 1.35))),
-      ],
+        )),
+      Reveal(child: verdict?.feedback == null ? null : Padding(
+        padding: const EdgeInsets.only(top: 10),
+        child: GameCard(key: const ValueKey('details-feedback'), child: Text(verdict!.feedback!, style: const TextStyle(fontSize: 15, height: 1.35))),
+      )),
       const SizedBox(height: 10),
       GameCard(
         child: Wrap(spacing: 24, runSpacing: 12, children: [
@@ -98,13 +101,13 @@ class _Body extends ConsumerWidget {
       GameCard(
         child: SizedBox(
           height: 150,
-          child: samples.isEmpty || zones == null
+          child: Swap(id: loading ? 0 : samples.isEmpty || zones == null ? 1 : 2, fill: true, child: loading ? const SizedBox.expand() : samples.isEmpty || zones == null
               ? Center(child: Text('No heart rate was recorded.', style: TextStyle(color: AppColors.textSecondary)))
               // The heart rate draws itself from left to right when the page opens.
               : DrawIn(
-                  duration: const Duration(milliseconds: 900),
+                  duration: Motion.emphasized,
                   builder: (_, t) => CustomPaint(key: const ValueKey('details-graph'), size: const Size(double.infinity, 150), painter: ZoneHrGraphPainter(samples: samples, start: rec.start, end: rec.end, zones: zones, progress: t)),
-                ),
+                )),
         ),
       ),
       if (a.hasHeartRate) ...[

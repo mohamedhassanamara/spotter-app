@@ -44,9 +44,9 @@ class SpotterSheet extends ConsumerWidget {
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(skin?.name ?? concept.label, style: AppType.title),
+              RollingText(skin?.name ?? concept.label, style: AppType.title),
               const SizedBox(height: 6),
-              if (skin?.perk != null) _Bonus(key: const ValueKey('spotter-sheet-perk'), title: skin!.perk!.label, text: skin.perk!.blurb),
+              Swap(id: skin?.perk == null ? '' : skinId!, child: skin?.perk == null ? const SizedBox(width: double.infinity) : _Bonus(key: const ValueKey('spotter-sheet-perk'), title: skin!.perk!.label, text: skin.perk!.blurb)),
               _Bonus(
                 key: const ValueKey('spotter-sheet-gear'),
                 title: 'Gear',
@@ -81,13 +81,13 @@ class SpotterSheet extends ConsumerWidget {
         label('GEAR'),
         Padding(
           padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
-          child: Text(
+          child: Swap(id: skinId != null, child: Text(
             skinId != null
                 ? 'Hidden while a special Spotter is on, so its look stays whole. The bonuses still count.'
                 : 'One piece per spot: wear them all at once.',
             key: const ValueKey('sheet-gear-note'),
             style: t.caption.copyWith(color: t.textSecondary),
-          ),
+          )),
         ),
         if (pieces.isEmpty)
           Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: Text('No pieces yet. Hats, chains, capes and more are in the store.', style: t.caption.copyWith(color: t.textSecondary)))

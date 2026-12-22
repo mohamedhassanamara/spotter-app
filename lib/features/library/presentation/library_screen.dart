@@ -98,15 +98,20 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                   decoration: InputDecoration(
                     hintText: 'Search ${listed.length} exercises',
                     prefixIcon: const Icon(Icons.search_rounded),
-                    suffixIcon: _search.text.isEmpty
-                        ? null
-                        : IconButton(
-                            icon: const Icon(Icons.close_rounded),
-                            onPressed: () {
-                              _search.clear();
-                              setState(() => _filter = _filter.copyWith(query: ''));
-                            },
-                          ),
+                    suffixIcon: Swap(
+                      id: _search.text.isEmpty,
+                      sized: false,
+                      alignment: Alignment.center,
+                      child: _search.text.isEmpty
+                          ? const SizedBox.square(dimension: 48)
+                          : IconButton(
+                              icon: const Icon(Icons.close_rounded),
+                              onPressed: () {
+                                _search.clear();
+                                setState(() => _filter = _filter.copyWith(query: ''));
+                              },
+                            ),
+                    ),
                   ),
                   onChanged: (v) => setState(() => _filter = _filter.copyWith(query: v.trim())),
                 ),
@@ -133,27 +138,32 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                     ),
                     const SizedBox(width: 8),
                     SChip(
-                      label: Text(_filter.muscle == null ? 'Muscle' : _filter.muscle!.label),
+                      label: RollingText(_filter.muscle == null ? 'Muscle' : _filter.muscle!.label),
                       selected: _filter.muscle != null,
                       onSelected: (_) => _pickMuscle(),
                     ),
                     const SizedBox(width: 8),
                     SChip(
-                      label: Text(_filter.equipment ?? 'Equipment'),
+                      label: RollingText(_filter.equipment ?? 'Equipment'),
                       selected: _filter.equipment != null,
                       onSelected: (_) => _pickEquipment(listed),
                     ),
-                    if (_filter.isActive) ...[
-                      const SizedBox(width: 8),
-                      SChip(
-                        label: const Text('Clear'),
-                        avatar: const Icon(Icons.filter_alt_off_rounded, size: 18),
-                        onPressed: () {
-                          _search.clear();
-                          setState(() => _filter = const ExerciseFilter());
-                        },
-                      ),
-                    ],
+                    Reveal(
+                      axis: Axis.horizontal,
+                      child: !_filter.isActive
+                          ? null
+                          : Padding(
+                              padding: const EdgeInsets.only(left: 8),
+                              child: SChip(
+                                label: const Text('Clear'),
+                                avatar: const Icon(Icons.filter_alt_off_rounded, size: 18),
+                                onPressed: () {
+                                  _search.clear();
+                                  setState(() => _filter = const ExerciseFilter());
+                                },
+                              ),
+                            ),
+                    ),
                   ],
                 ),
               ),
@@ -161,14 +171,18 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                 padding: const EdgeInsets.fromLTRB(20, 6, 20, 4),
                 child: Align(
                   alignment: Alignment.centerLeft,
-                  child: Text(
+                  child: RollingText(
                     '${results.length} ${results.length == 1 ? 'exercise' : 'exercises'}',
                     style: TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.w600),
                   ),
                 ),
               ),
               Expanded(
-                child: results.isEmpty
+                // A new filter is a new list and fades over the old one; while typing the rows simply follow the keys.
+                child: Swap(
+                  id: (results.isEmpty, _filter.muscle, _filter.equipment, _filter.favoritesOnly, _filter.inRoutinesOnly),
+                  fill: true,
+                  child: results.isEmpty
                     ? const EmptyState(
                         icon: Icons.search_off_rounded,
                         title: 'No matches',
@@ -191,6 +205,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                               .setFavorite(results[i].id, !results[i].isFavorite),
                         )),
                       ),
+                ),
               ),
             ],
           );

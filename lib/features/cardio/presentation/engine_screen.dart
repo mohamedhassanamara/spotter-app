@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/ui/ui.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/common.dart';
 import '../data/cardio_engine_providers.dart';
@@ -24,8 +25,8 @@ class EngineScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Engine'), actions: [IconButton(key: const ValueKey('engine-info'), tooltip: 'VO2 max diagnostics', icon: const Icon(Icons.info_outline_rounded), onPressed: () => showVo2Diagnostics(context, ref))]),
       body: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 32), children: [
-        if (rank == null)
-          GameCard(
+        StableSlot(id: 'engine-top', estimate: 320, child: rank == null && !ref.watch(cardioSnapshotProvider).hasValue ? null : rank == null
+          ? GameCard(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(
                 snap?.vo2Max != null
@@ -44,13 +45,13 @@ class EngineScreen extends ConsumerWidget {
               ]),
             ]),
           )
-        else ...[
+          : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Center(child: EngineOrb(rank: rank, size: 250)),
-          Center(child: Text(rank.progressLabel, key: const ValueKey('engine-label'), style: AppType.titleL)),
+          Center(child: RollingText(rank.progressLabel, textKey: const ValueKey('engine-label'), style: AppType.titleL)),
           if (peak != null) Center(child: Text('Peak: ${peak.name}', key: const ValueKey('engine-peak'), style: TextStyle(color: AppColors.textSecondary))),
           const SizedBox(height: 4),
           Center(child: Text('VO2 max percentile ${snap?.vo2Percentile?.round() ?? '–'} for your age and sex', style: TextStyle(fontSize: 12, color: AppColors.textTertiary))),
-        ],
+        ])),
         const SectionHeader('Your numbers'),
         const FitnessSnapshot(),
         const SectionHeader('History'),

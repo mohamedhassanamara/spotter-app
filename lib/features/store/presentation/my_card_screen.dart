@@ -204,7 +204,7 @@ class _PickChip extends StatelessWidget {
       onTap: onTap,
       haptic: true,
       child: AnimatedContainer(
-        duration: Motion.fast,
+        duration: motion(context, Motion.fast),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
           color: selected ? t.mint.withValues(alpha: 0.12) : t.raised.withValues(alpha: 0.6),
@@ -212,7 +212,7 @@ class _PickChip extends StatelessWidget {
           border: Border.all(color: selected ? t.mint.withValues(alpha: 0.8) : AppColors.outline, width: selected ? 1.5 : 1),
         ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          if (selected) ...[Icon(Icons.check_rounded, size: 16, color: t.mint), const SizedBox(width: 6)],
+          Reveal(axis: Axis.horizontal, child: selected ? Padding(padding: const EdgeInsets.only(right: 6), child: Icon(Icons.check_rounded, size: 16, color: t.mint)) : null),
           child,
         ]),
       ),
@@ -241,7 +241,7 @@ class ProfileCard extends ConsumerWidget {
         width: width,
         height: h,
         child: Stack(children: [
-          Positioned.fill(child: look.cover == null ? ColoredBox(color: t.raised) : CoverArt(id: look.cover!)),
+          Positioned.fill(child: Swap(id: look.cover ?? '', fill: true, duration: Motion.medium, child: look.cover == null ? ColoredBox(color: t.raised) : CoverArt(id: look.cover!))),
           // Shade the lower half so the text reads on any cover.
           Positioned.fill(
             child: DecoratedBox(
@@ -259,15 +259,15 @@ class ProfileCard extends ConsumerWidget {
             top: 18,
             left: 0,
             right: 0,
-            child: Center(child: ProfileAvatar(size: width * 0.52, photoPath: photo, name: look.name, borderId: look.border)),
+            child: Center(child: Swap(id: (photo, look.border), sized: false, alignment: Alignment.center, duration: Motion.medium, child: ProfileAvatar(size: width * 0.52, photoPath: photo, name: look.name, borderId: look.border))),
           ),
           Positioned(
             left: 18,
             right: 18,
             bottom: 18,
             child: Column(children: [
-              Text(look.name ?? 'Lifter', key: const ValueKey('card-name'), style: AppType.displayL.copyWith(fontSize: 30, color: AppColors.textPrimary)),
-              if (look.title != null) TitleText(look.title!, size: 18),
+              RollingText(look.name ?? 'Lifter', align: TextAlign.center, textKey: const ValueKey('card-name'), style: AppType.displayL.copyWith(fontSize: 30, color: AppColors.textPrimary)),
+              Swap(id: look.title ?? '', alignment: Alignment.bottomCenter, child: look.title == null ? const SizedBox.shrink() : TitleText(look.title!, size: 18)),
               const SizedBox(height: 14),
               Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
                 _Stat(icon: StreakIcon(days: streak?.days ?? 0, size: 32), value: '${streak?.days ?? 0}', label: 'day streak'),

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../../../core/ui/ui.dart';
 import '../../../app_providers.dart';
 import '../../../core/domain/dates.dart';
 import '../../../core/domain/history.dart';
@@ -66,7 +67,12 @@ class ProgressScreen extends StatelessWidget {
             tabs: [Tab(text: 'Body'), Tab(text: 'Ranks'), Tab(text: 'Lifts'), Tab(text: 'History')],
           ),
         ),
-        body: TabBarView(children: [_BodyTab(mode: mode, openGroup: openGroup), const _RanksTab(), const _LiftsTab(), const _HistoryTab()]),
+        body: TabBarView(children: [
+          KeptPage(child: _BodyTab(mode: mode, openGroup: openGroup)),
+          const KeptPage(child: _RanksTab()),
+          const KeptPage(child: _LiftsTab()),
+          const KeptPage(child: _HistoryTab()),
+        ]),
       ),
     );
   }
@@ -133,8 +139,8 @@ class _BodyTabState extends ConsumerState<_BodyTab> {
   /// The "What if" bodyweight (kg) while the projection is on; null = real ranks. Never stored.
   double? _whatIf;
 
-  /// How long the callout shows before the sheet opens.
-  static const calloutDelay = Duration(milliseconds: 650);
+  /// How long the callout shows before the sheet opens over it: long enough to see it land, short enough not to wait for.
+  static const calloutDelay = Duration(milliseconds: 220);
 
   @override
   void didUpdateWidget(covariant _BodyTab old) {
@@ -191,7 +197,7 @@ class _BodyTabState extends ConsumerState<_BodyTab> {
         return ListView(
           padding: EdgeInsets.fromLTRB(16, 12, 16, 24 + MediaQuery.paddingOf(context).bottom),
           children: [
-            if (bw.hasValue && bw.value == null) ...[const _BodyweightCard(), const SizedBox(height: 12)],
+            Reveal(child: bw.hasValue && bw.value == null ? const Padding(padding: EdgeInsets.only(bottom: 12), child: _BodyweightCard()) : null),
             _BodyRankHeader(score: summary.overall),
             const SizedBox(height: 12),
             SSegmented<BodyGraphMode>(
@@ -232,10 +238,12 @@ class _BodyTabState extends ConsumerState<_BodyTab> {
             ),
             const SizedBox(height: 14),
             // The legend cross-fades with the map.
-            AnimatedSwitcher(
-              duration: motion(context, Motion.medium),
-              child: KeyedSubtree(
-                key: ValueKey(_mode),
+            SizedBox(
+              width: double.infinity,
+              child: Swap(
+                id: _mode,
+                duration: Motion.medium,
+                alignment: Alignment.topCenter,
                 child: switch (_mode) {
                   BodyGraphMode.ranks => const _TierLegend(),
                   BodyGraphMode.volume => const _VolumeLegend(),
@@ -245,7 +253,7 @@ class _BodyTabState extends ConsumerState<_BodyTab> {
             ),
             const SizedBox(height: 8),
             Center(
-              child: Text(
+              child: Swap(id: _mode, alignment: Alignment.topCenter, child: Text(
                 switch (_mode) {
                   BodyGraphMode.ranks => 'Tap a muscle for its rank · grey = unranked',
                   BodyGraphMode.volume => 'Working sets, last 7 days vs. your 4-week weekly average',
@@ -253,20 +261,25 @@ class _BodyTabState extends ConsumerState<_BodyTab> {
                 },
                 textAlign: TextAlign.center,
                 style: AppType.bodyS.copyWith(fontSize: 12, color: AppColors.textTertiary),
-              ),
+              )),
             ),
             // Liftoff's list under the map: regions with "X/Y ranked", each muscle with its thumbnail.
-            if (_mode == BodyGraphMode.ranks) ...[
-              const SizedBox(height: 16),
-              for (final region in BodyRegion.values) ...[
-                _RegionCard(
-                  region: summary.regions[region]!,
-                  summary: summary,
-                  onMuscle: (m) => _open(m, summary, volume, back: muscleOnBack(m), callout: false),
-                ),
-                const SizedBox(height: 8),
-              ],
-            ],
+            Reveal(
+              duration: Motion.medium,
+              child: _mode != BodyGraphMode.ranks
+                  ? null
+                  : Column(children: [
+                      const SizedBox(height: 16),
+                      for (final region in BodyRegion.values) ...[
+                        _RegionCard(
+                          region: summary.regions[region]!,
+                          summary: summary,
+                          onMuscle: (m) => _open(m, summary, volume, back: muscleOnBack(m), callout: false),
+                        ),
+                        const SizedBox(height: 8),
+                      ],
+                    ]),
+            ),
           ],
         );
       },
@@ -303,9 +316,9 @@ class _WhatIfPanel extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           Expanded(
-            child: Text(
+            child: RollingText(
               'Projection at ${formatKg(v)} kg',
-              key: const ValueKey('what-if-banner'),
+              textKey: const ValueKey('what-if-banner'),
               style: AppType.title.copyWith(fontSize: 15, color: AppColors.primary),
             ),
           ),
@@ -329,6 +342,21 @@ class _WhatIfPanel extends StatelessWidget {
   }
 }
 
+/// A small still badge that cross-fades to the next one when the rank it shows changes (the "What if" slider, a new weigh-in).
+class _LiveBadge extends StatelessWidget {
+  const _LiveBadge({required this.score, required this.width});
+  final RankScore? score;
+  final double width;
+
+  @override
+  Widget build(BuildContext context) => Swap(
+        id: score?.label ?? 'unranked',
+        sized: false,
+        alignment: Alignment.center,
+        child: RankBadge(score: score, size: BadgeSize.small, width: width, animate: false),
+      );
+}
+
 /// "BODY RANK · Silver II" with the overall badge.
 class _BodyRankHeader extends StatelessWidget {
   const _BodyRankHeader({required this.score});
@@ -342,10 +370,10 @@ class _BodyRankHeader extends StatelessWidget {
       key: const ValueKey('body-rank-header'),
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        RankBadge(score: s, size: BadgeSize.small, width: 40, animate: false),
+        _LiveBadge(score: s, width: 40),
         const SizedBox(width: 10),
         Text('BODY RANK · ', style: AppType.label.copyWith(fontSize: 14, color: AppColors.textSecondary)),
-        Text(s?.label ?? 'Unranked', style: AppType.title.copyWith(color: color)),
+        RollingText(s?.label ?? 'Unranked', style: AppType.title.copyWith(color: color)),
       ],
     );
   }
@@ -406,7 +434,7 @@ class _OverallCard extends StatelessWidget {
       glow: s != null,
       child: Row(
         children: [
-          Tilt(child: RankBadge(score: s, size: BadgeSize.medium, width: 76)),
+          Tilt(child: Swap(id: s?.label ?? 'unranked', sized: false, alignment: Alignment.center, child: RankBadge(score: s, size: BadgeSize.medium, width: 76))),
           const SizedBox(width: 16),
           Expanded(
             child: Column(
@@ -414,7 +442,7 @@ class _OverallCard extends StatelessWidget {
               children: [
                 Text('OVERALL RANK', style: AppType.label.copyWith(color: AppColors.textSecondary)),
                 const SizedBox(height: 2),
-                Text(s?.label ?? 'Unranked', style: AppType.titleL.copyWith(color: s == null ? AppColors.textSecondary : color)),
+                RollingText(s?.label ?? 'Unranked', style: AppType.titleL.copyWith(color: s == null ? AppColors.textSecondary : color)),
                 const SizedBox(height: 10),
                 if (s == null)
                   Text('Log ranked lifts to place on the ladder.', style: AppType.bodyS.copyWith(color: AppColors.textSecondary))
@@ -485,7 +513,7 @@ class _RanksTab extends ConsumerWidget {
         return ListView(
           padding: EdgeInsets.fromLTRB(16, 16, 16, 24 + MediaQuery.paddingOf(context).bottom),
           children: [
-            if (bw.hasValue && bw.value == null) ...[const _BodyweightCard(), const SizedBox(height: 12)],
+            Reveal(child: bw.hasValue && bw.value == null ? const Padding(padding: EdgeInsets.only(bottom: 12), child: _BodyweightCard()) : null),
             _OverallCard(score: summary.overall, rankedRegions: summary.rankedRegions),
             const SizedBox(height: 10),
             const RankEvolutionCard(),
@@ -565,13 +593,13 @@ class _RegionCardState extends State<_RegionCard> {
             key: ValueKey('region-${r.region.name}'),
             onTap: () => setState(() => _open = !_open),
             child: Row(children: [
-              RankBadge(score: s, size: BadgeSize.small, width: 44, animate: false),
+              _LiveBadge(score: s, width: 44),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text('${r.region.label} · ${r.ranked}/${r.total} ranked', style: AppType.title),
                   const SizedBox(height: 2),
-                  Text(
+                  RollingText(
                     s?.label ?? 'Unranked',
                     style: AppType.bodyS.copyWith(fontFamily: AppType.display, fontWeight: FontWeight.w700, color: color),
                   ),
@@ -618,7 +646,7 @@ class _MuscleRow extends StatelessWidget {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
                 Expanded(child: Text(muscle.label, style: AppType.body.copyWith(fontWeight: FontWeight.w700))),
-                Text(s == null ? 'Unranked' : '${s.label} · ${s.rr} RR',
+                RollingText(s == null ? 'Unranked' : '${s.label} · ${s.rr} RR', align: TextAlign.end,
                     style: AppType.bodyS.copyWith(fontFamily: AppType.display, fontWeight: FontWeight.w700, color: color)),
               ]),
               const SizedBox(height: 4),
@@ -634,7 +662,7 @@ class _MuscleRow extends StatelessWidget {
             ]),
           ),
           const SizedBox(width: 8),
-          RankBadge(score: s, size: BadgeSize.small, width: 34, animate: false),
+          _LiveBadge(score: s, width: 34),
         ]),
       ),
     );
@@ -651,7 +679,8 @@ class _LiftRankCard extends StatelessWidget {
     final next = rank.nextThresholdKg;
     final nextLabel = nextDivisionLabel(rank.score);
     final color = tierColor(rank.score.tier);
-    return Opacity(
+    return AnimatedOpacity(
+      duration: motion(context, Motion.quick),
       key: ValueKey('lift-rank-${rank.exerciseId}'),
       opacity: counted ? 1 : 0.55,
       child: GameCard(
@@ -774,7 +803,7 @@ class _LiftsTab extends ConsumerWidget {
                     width: 64,
                     height: 34,
                     child: DrawIn(
-                      delay: Duration(milliseconds: 60 * i.clamp(0, 8)),
+                      delay: Duration(milliseconds: 30 * i.clamp(0, 8)),
                       builder: (_, t) => CustomPaint(painter: SparklinePainter(it.points.length > 12 ? it.points.sublist(it.points.length - 12) : it.points, progress: t)),
                     ),
                   ),
@@ -938,9 +967,9 @@ class _HistoryTabState extends ConsumerState<_HistoryTab> {
                       Expanded(
                         child: Column(
                           children: [
-                            Text(DateFormat('MMMM yyyy').format(_month),
+                            RollingText(DateFormat('MMMM yyyy').format(_month), align: TextAlign.center,
                                 style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
-                            Text('$monthCount session${monthCount == 1 ? '' : 's'}',
+                            RollingText(align: TextAlign.center, '$monthCount session${monthCount == 1 ? '' : 's'}',
                                 style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
                           ],
                         ),
@@ -1017,22 +1046,25 @@ class _HistoryTabState extends ConsumerState<_HistoryTab> {
             SectionHeader(
               selected == null ? 'This month' : DateFormat('EEEE d MMMM').format(selected),
               trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-                if (selected == null || !selected.isAfter(today))
+                Reveal(axis: Axis.horizontal, child: selected != null && selected.isAfter(today) ? null :
                   IconButton(
                     key: const ValueKey('history-log-past'),
                     tooltip: 'Log a workout on this day',
                     icon: const Icon(Icons.add_circle_outline_rounded),
                     onPressed: () => context.push(Routes.logPast(selected ?? today)),
-                  ),
-                if (selected != null) TextButton(onPressed: () => setState(() => _selected = null), child: const Text('Show month')),
+                  )),
+                Reveal(axis: Axis.horizontal, child: selected == null ? null : TextButton(onPressed: () => setState(() => _selected = null), child: const Text('Show month', softWrap: false))),
               ]),
             ),
-            if (listed.isEmpty)
-              AppCard(child: Text('No sessions.', style: TextStyle(color: AppColors.textSecondary))),
-            for (final (i, s) in listed.indexed) ...[
-              Entrance(key: ValueKey('session-${s.id}'), index: i, child: _SessionTile(session: s)),
-              const SizedBox(height: 10),
-            ],
+            // Picking a day filters the month: what stays slides together, what doesn't leaves. Another month is another list.
+            Swap(
+              id: _month,
+              alignment: Alignment.topCenter,
+              child: SmoothColumn(children: [
+                if (listed.isEmpty) Padding(key: const ValueKey('no-sessions'), padding: const EdgeInsets.only(bottom: 10), child: SizedBox(width: double.infinity, child: AppCard(child: Text('No sessions.', style: TextStyle(color: AppColors.textSecondary))))),
+                for (final s in listed) Padding(key: ValueKey('session-${s.id}'), padding: const EdgeInsets.only(bottom: 10), child: _SessionTile(session: s)),
+              ]),
+            ),
           ],
         );
       },

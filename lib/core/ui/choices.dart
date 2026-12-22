@@ -146,9 +146,12 @@ class _Mark extends StatelessWidget {
         color: selected ? t.mint : Colors.transparent,
         border: Border.all(color: selected ? t.mint : t.textTertiary, width: 1.5),
       ),
-      child: selected
-          ? Icon(multi ? Icons.check_rounded : Icons.circle, size: multi ? 18 : 8, color: t.onMint)
-          : null,
+      child: AnimatedScale(
+        scale: selected ? 1 : 0,
+        duration: motion(context, Motion.fast),
+        curve: selected ? Motion.spring : Motion.exit,
+        child: Icon(multi ? Icons.check_rounded : Icons.circle, size: multi ? 18 : 8, color: t.onMint),
+      ),
     );
   }
 }

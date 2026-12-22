@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../../core/ui/ui.dart';
 import '../../../core/providers.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/ui/controls.dart';
@@ -36,8 +37,8 @@ class _EngineHistoryCardState extends ConsumerState<EngineHistoryCard> {
     return GameCard(
       key: const ValueKey('engine-history'),
       padding: const EdgeInsets.fromLTRB(14, 14, 14, 10),
-      child: async.when(
-        loading: () => const SkeletonBox(height: 200, radius: 14),
+      child: Swap(id: async.hasValue, child: async.when(
+        loading: () => const SkeletonBox(height: 296, radius: 14),
         error: (e, _) => Text('Could not build the Engine history: $e'),
         data: (all) {
           final w = windowSamples(all, _range, now);
@@ -53,13 +54,13 @@ class _EngineHistoryCardState extends ConsumerState<EngineHistoryCard> {
             const SizedBox(height: 8),
             SizedBox(
               height: 220,
-              child: line.length < 2
+              child: Swap(id: line.length < 2, fill: true, child: line.length < 2
                   ? Center(child: Text(all.isEmpty ? 'The chart fills in as ${PlatformWords.health} records your VO2 max.' : 'Not enough readings in this range yet.', key: const ValueKey('engine-empty'), textAlign: TextAlign.center, style: AppType.bodyS.copyWith(color: AppColors.textSecondary)))
-                  : _chart(line, w.start, now),
+                  : _chart(line, w.start, now)),
             ),
           ]);
         },
-      ),
+      )),
     );
   }
 

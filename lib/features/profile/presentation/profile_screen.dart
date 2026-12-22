@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../../../core/ui/ui.dart';
 import '../../../app_providers.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/common.dart';
@@ -53,13 +54,20 @@ IconData achievementIcon(String name) => switch (name) {
     };
 
 /// The Strength badge and the Engine orb side by side; "Hybrid Athlete" when strength is Platinum+ and the Engine Blaze+.
-class _StrengthAndEngine extends ConsumerWidget {
+class _StrengthAndEngine extends StatelessWidget {
   const _StrengthAndEngine({required this.overall});
   final RankScore? overall;
 
   @override
+  Widget build(BuildContext context) => OnceShown(height: 150, builder: (_) => _StrengthAndEngineCard(overall: overall));
+}
+
+class _StrengthAndEngineCard extends ConsumerWidget {
+  const _StrengthAndEngineCard({required this.overall});
+  final RankScore? overall;
+
+  @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (!TickerMode.valuesOf(context).enabled) return const SizedBox(height: 150);
     final engine = ref.watch(engineRankProvider);
     final hybrid = ref.watch(hybridAthleteProvider);
     return AppCard(
@@ -71,20 +79,32 @@ class _StrengthAndEngine extends ConsumerWidget {
             RankBadge(score: overall, size: BadgeSize.small, width: 70, animate: false),
             const SizedBox(height: 6),
             Text('Strength', style: AppType.label.copyWith(color: AppColors.textSecondary)),
-            Text(overall?.label ?? 'Unranked', key: const ValueKey('profile-strength-name'), style: const TextStyle(fontWeight: FontWeight.w800)),
+            RollingText(overall?.label ?? 'Unranked', textKey: const ValueKey('profile-strength-name'), style: const TextStyle(fontWeight: FontWeight.w800)),
           ]),
           Container(width: 1, height: 90, color: AppColors.outline),
           Column(children: [
-            engine == null ? SizedBox(width: 70, height: 70, child: Icon(Icons.local_fire_department_outlined, size: 40, color: AppColors.textTertiary)) : EngineOrb(rank: engine, size: 84, gauge: false),
+            SizedBox.square(
+              dimension: 84,
+              child: Swap(
+                id: engine?.tier ?? 'none',
+                sized: false,
+                alignment: Alignment.center,
+                child: engine == null ? Center(child: Icon(Icons.local_fire_department_outlined, size: 40, color: AppColors.textTertiary)) : EngineOrb(rank: engine, size: 84, gauge: false),
+              ),
+            ),
             const SizedBox(height: 6),
             Text('Engine', style: AppType.label.copyWith(color: AppColors.textSecondary)),
-            Text(engine?.name ?? 'No Engine yet', key: const ValueKey('profile-engine-name'), style: const TextStyle(fontWeight: FontWeight.w800)),
+            RollingText(engine?.name ?? 'No Engine yet', textKey: const ValueKey('profile-engine-name'), style: const TextStyle(fontWeight: FontWeight.w800)),
           ]),
         ]),
-        if (hybrid) ...[
-          const SizedBox(height: 10),
-          Chip(key: ValueKey('hybrid-title'), avatar: Icon(Icons.workspace_premium_rounded, size: 18, color: AppColors.warning), label: Text('Hybrid Athlete')),
-        ],
+        Reveal(
+          child: !hybrid
+              ? null
+              : Padding(
+                  padding: const EdgeInsets.only(top: 10),
+                  child: Chip(key: const ValueKey('hybrid-title'), avatar: Icon(Icons.workspace_premium_rounded, size: 18, color: AppColors.warning), label: const Text('Hybrid Athlete')),
+                ),
+        ),
       ]),
     );
   }
@@ -146,13 +166,13 @@ class ProfileScreen extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Level ${level.level}', style: AppType.titleL),
+                      RollingText('Level ${level.level}', style: AppType.titleL),
                       const SizedBox(height: 10),
                       RrBar(progress: level.progress, color: AppColors.xp, trailing: '${(level.progress * 100).round()}%'),
                       const SizedBox(height: 6),
-                      Text('${level.xpIntoLevel} / ${level.xpForNext} XP to level ${level.level + 1}',
+                      RollingText('${level.xpIntoLevel} / ${level.xpForNext} XP to level ${level.level + 1}',
                           style: AppType.bodyS.copyWith(color: AppColors.textSecondary, fontFeatures: AppType.tabular)),
-                      Text('${NumberFormat.decimalPattern().format(level.totalXp)} XP total',
+                      RollingText('${NumberFormat.decimalPattern().format(level.totalXp)} XP total',
                           style: AppType.bodyS.copyWith(fontFamily: AppType.display, fontWeight: FontWeight.w800, color: AppColors.xp)),
                     ],
                   ),
@@ -231,7 +251,7 @@ class ProfileScreen extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      RollingText(
                         bw == null ? 'Bodyweight not set' : '${bw.kg.toStringAsFixed(1)} kg',
                         style: AppType.number.copyWith(fontSize: 20),
                       ),
@@ -331,7 +351,7 @@ class _DisciplineCard extends StatelessWidget {
               children: [
                 Text('DISCIPLINE', style: AppType.label.copyWith(color: AppColors.textSecondary)),
                 const SizedBox(height: 2),
-                Text(p == null ? '—' : '${p.round()}%', style: AppType.displayL.copyWith(color: color)),
+                RollingText(p == null ? '—' : '${p.round()}%', style: AppType.displayL.copyWith(color: color)),
                 Text('Working sets within ±5% of the suggestion, or heavier and still inside the rep range, last 30 days. Information only: it never earns or blocks anything.',
                     style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
                 const SizedBox(height: 4),
@@ -436,16 +456,15 @@ class _AchievementTile extends ConsumerWidget {
           children: [
             Stack(clipBehavior: Clip.none, children: [
               _Medallion(icon: achievementIcon(a.def.icon), color: color, unlocked: unlocked, progress: a.progress, size: 72),
-              if (due > 0)
-                Positioned(
+              Positioned(
                   right: -4,
                   top: -2,
-                  child: Container(
+                  child: PopBadge(child: due == 0 ? null : Container(
                     key: ValueKey('achievement-due-${a.def.key}'),
                     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                     decoration: BoxDecoration(color: AppColors.credit, borderRadius: BorderRadius.circular(10)),
                     child: Text('+$due', style: AppType.label.copyWith(fontSize: 10, fontWeight: FontWeight.w900, color: AppColors.onPrimary)),
-                  ),
+                  )),
                 ),
             ]),
             const SizedBox(height: 8),
@@ -588,7 +607,7 @@ class _ProfileHeader extends ConsumerWidget {
         child: SizedBox(
           height: 170,
           child: Stack(children: [
-            Positioned.fill(child: look.cover == null ? ColoredBox(color: AppColors.surfaceHigh) : CoverArt(id: look.cover!)),
+            Positioned.fill(child: Swap(id: look.cover ?? '', fill: true, duration: Motion.medium, child: look.cover == null ? ColoredBox(color: AppColors.surfaceHigh) : CoverArt(id: look.cover!))),
             Positioned.fill(
               child: DecoratedBox(
                 decoration: BoxDecoration(
@@ -601,11 +620,11 @@ class _ProfileHeader extends ConsumerWidget {
               top: 0,
               bottom: 0,
               child: Row(children: [
-                ProfileAvatar(size: 120, photoPath: photo, name: look.name, borderId: look.border),
+                Swap(id: (photo, look.border), sized: false, alignment: Alignment.center, duration: Motion.medium, child: ProfileAvatar(size: 120, photoPath: photo, name: look.name, borderId: look.border)),
                 const SizedBox(width: 10),
                 Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(look.name ?? 'Add your name', style: AppType.displayL.copyWith(fontSize: 26, color: AppColors.textPrimary)),
-                  if (look.title != null) TitleText(look.title!, size: 16) else Text('No title yet', style: AppType.bodyS.copyWith(color: AppColors.textSecondary)),
+                  Swap(id: look.title ?? '', child: look.title != null ? TitleText(look.title!, size: 16) : Text('No title yet', style: AppType.bodyS.copyWith(color: AppColors.textSecondary))),
                   const SizedBox(height: 8),
                   Row(children: [
                     Icon(Icons.badge_outlined, size: 16, color: AppColors.textSecondary),
@@ -640,15 +659,15 @@ class _RewardsHub extends ConsumerWidget {
               child: Column(children: [
                 Stack(clipBehavior: Clip.none, children: [
                   Icon(icon, size: 40, color: color),
-                  if (badge != null && badge > 0)
+                  if (badge != null)
                     Positioned(
                       right: -8,
                       top: -4,
-                      child: Container(
+                      child: PopBadge(child: badge == 0 ? null : Container(
                         padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                         decoration: BoxDecoration(color: AppColors.danger, borderRadius: BorderRadius.circular(8)),
                         child: Text('$badge', style: AppType.label.copyWith(fontSize: 10, color: AppColors.textPrimary)),
-                      ),
+                      )),
                     ),
                 ]),
                 const SizedBox(height: 6),

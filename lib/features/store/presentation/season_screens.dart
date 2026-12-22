@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 
 import '../../../app_providers.dart';
 import '../../../core/theme/season_palette.dart';
+import '../../../core/widgets/game_ui.dart';
 import '../../../core/ui/ui.dart';
 import '../data/reward_providers.dart';
 import '../domain/seasons.dart';
@@ -264,8 +265,6 @@ class SeasonTrack extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = context.tokens;
-    final look = SeasonLook(state.season);
     final chests = state.chests;
     // How far along, in chest steps: a full step per chest reached, then the part of the way to the next one.
     var pos = 0.0;
@@ -275,7 +274,14 @@ class SeasonTrack extends StatelessWidget {
       pos += seg;
       if (seg < 1) break;
     }
-    final frac = pos / chests.length;
+    // The bar and its thumb slide on to a new day.
+    return FollowValue(value: pos / chests.length, duration: Motion.emphasized, builder: (context, frac) => _track(context, frac, pos < chests.length));
+  }
+
+  Widget _track(BuildContext context, double frac, bool more) {
+    final t = context.tokens;
+    final look = SeasonLook(state.season);
+    final chests = state.chests;
     const bar = 8.0, thumb = 24.0;
     return LayoutBuilder(builder: (context, c) {
       final m = chestSize / 2;
@@ -329,7 +335,7 @@ class SeasonTrack extends StatelessWidget {
           ],
           // The start: the season's emblem, small.
           Positioned(left: x(0) - 6, top: barTop - 2, child: _Emblem(look: look, size: 12)),
-          if (pos < chests.length)
+          if (more)
             Positioned(
               left: x(frac) - thumb / 2,
               top: barTop + bar / 2 - thumb / 2,
@@ -361,9 +367,12 @@ class SeasonCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t = context.tokens;
     final s = ref.watch(currentSeasonProvider);
-    if (s == null) return const SizedBox.shrink();
+    return StableSlot(id: 'season-card', estimate: 196, child: s == null ? null : _card(context, ref, s));
+  }
+
+  Widget _card(BuildContext context, WidgetRef ref, SeasonState s) {
+    final t = context.tokens;
     final look = SeasonLook(s.season);
     final past = ref.watch(pastSeasonsProvider).fold<int>(0, (a, x) => a + x.claimableCount);
     final now = ref.watch(clockProvider)();
@@ -391,7 +400,7 @@ class SeasonCard extends ConsumerWidget {
           SeasonTrack(state: s, chestSize: 38),
           const SizedBox(height: 6),
           Row(children: [
-            Text('${s.count}', style: AppType.titleL.copyWith(color: look.light, fontFeatures: AppType.tabular)),
+            RollingText('${s.count}', style: AppType.titleL.copyWith(color: look.light, fontFeatures: AppType.tabular)),
             const SizedBox(width: 6),
             Text('days trained', style: AppType.bodyS.copyWith(color: t.textSecondary)),
             const Spacer(),
@@ -446,7 +455,7 @@ class SeasonScreen extends ConsumerWidget {
     final past = ref.watch(pastSeasonsProvider);
     final now = ref.watch(clockProvider)();
     if (s == null) {
-      return Scaffold(key: const ValueKey('season-screen'), appBar: AppBar(title: const Text('Season')), body: const Center(child: CircularProgressIndicator()));
+      return Scaffold(key: const ValueKey('season-screen'), appBar: AppBar(title: const Text('Season')), body: const SkeletonList());
     }
     final look = SeasonLook(s.season);
     final next = s.nextChest;
@@ -579,10 +588,10 @@ class _Ring extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SizedBox.square(
         dimension: size,
-        child: CustomPaint(
-          painter: _RingPainter(value: value.clamp(0.0, 1.0), track: context.tokens.raised, a: look.main, b: look.light),
+        child: FollowValue(value: value.clamp(0.0, 1.0), duration: Motion.emphasized, builder: (context, v) => CustomPaint(
+          painter: _RingPainter(value: v, track: context.tokens.raised, a: look.main, b: look.light),
           child: Center(child: child),
-        ),
+        )),
       );
 }
 
@@ -655,7 +664,7 @@ class _ChestCard extends ConsumerWidget {
               Expanded(
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(3),
-                  child: LinearProgressIndicator(value: state.count / chest.days, minHeight: 5, color: look.main, backgroundColor: t.raised),
+                  child: FollowValue(value: state.count / chest.days, builder: (context, v) => LinearProgressIndicator(value: v, minHeight: 5, color: look.main, backgroundColor: t.raised)),
                 ),
               ),
               const SizedBox(width: 8),
@@ -666,7 +675,7 @@ class _ChestCard extends ConsumerWidget {
         ]),
       ),
       const SizedBox(width: 10),
-      SizedBox(width: 78, child: Center(child: status)),
+      SizedBox(width: 78, child: Center(child: Swap(id: (claimed, state.claimable(chest), reached), alignment: Alignment.center, child: status))),
     ]);
     if (flat) return Padding(key: ValueKey('chest-${state.season.key}-${chest.index}'), padding: const EdgeInsets.only(top: 12), child: content);
     return Padding(

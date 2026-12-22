@@ -11,6 +11,7 @@ import '../../features/ranks/domain/ranks.dart';
 import '../../features/ranks/presentation/rank_badge.dart';
 import '../../features/readiness/domain/readiness.dart';
 import '../motion.dart';
+import '../ui/smooth.dart';
 import '../theme/app_theme.dart';
 import '../ui/delight.dart';
 import '../ui/overlays.dart' show showAppDialog;
@@ -213,7 +214,7 @@ class StatTile extends StatelessWidget {
           Flexible(child: Text(label, style: TextStyle(color: AppColors.textSecondary, fontSize: 13), overflow: TextOverflow.ellipsis)),
         ]),
         const SizedBox(height: 4),
-        Text(value, style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: color ?? AppColors.textPrimary)),
+        RollingText(value, style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: color ?? AppColors.textPrimary)),
       ],
     );
   }

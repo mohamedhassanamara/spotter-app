@@ -32,7 +32,8 @@ class TrendTick {
 ///  * a smooth line that never overshoots its points, with a soft glow and an area that fades toward the axis;
 ///  * with [bands], the line takes the color of the band it is crossing (gold while in Gold) and each band is a quiet tint with
 ///    its name at its lower edge; without bands, hairline grid lines at the [yTicks];
-///  * it **draws itself** from left to right when it appears and again when its data changes ([Motion.emphasized]);
+///  * it **draws itself** from left to right when it first appears; when its data or its range changes, the line and the scale **morph**
+///    from what was on screen ([Motion.slow]), also in the middle of a previous morph;
 ///  * it answers the finger: a tap selects the nearest point, and a horizontal drag **scrubs** along the line with a haptic tick
 ///    on each point; a guide line drops from the selected point and [tooltipBuilder]'s card follows it, always inside the chart;
 ///  * the latest point is the one that stands out.
@@ -85,8 +86,12 @@ class TrendChart extends StatefulWidget {
   State<TrendChart> createState() => _TrendChartState();
 }
 
-class _TrendChartState extends State<TrendChart> with SingleTickerProviderStateMixin {
-  late final AnimationController _draw = AnimationController(vsync: this, duration: const Duration(milliseconds: 750));
+class _TrendChartState extends State<TrendChart> with TickerProviderStateMixin {
+  late final AnimationController _draw = AnimationController(vsync: this, duration: Motion.emphasized);
+
+  /// 0 → 1: from [_from] to the widget's data.
+  late final AnimationController _morph = AnimationController(vsync: this, duration: Motion.slow, value: 1);
+  _Shown? _from;
   int? _selected;
   bool _started = false;
 
@@ -96,6 +101,7 @@ class _TrendChartState extends State<TrendChart> with SingleTickerProviderStateM
   void initState() {
     super.initState();
     _draw.value = 0; // created now, never in dispose()
+    _morph.value = 1;
   }
 
   @override
@@ -112,8 +118,37 @@ class _TrendChartState extends State<TrendChart> with SingleTickerProviderStateM
     super.didUpdateWidget(old);
     if (_signature(old) != _signature(widget)) {
       _selected = null;
-      _play();
+      if (old.points.isEmpty || reduceMotion(context)) {
+        _from = null;
+        _morph.value = 1;
+        _play();
+      } else {
+        _from = _shown(old);
+        _morph.forward(from: 0);
+      }
     }
+  }
+
+  /// What is on screen for [w] at this moment of the morph. A point slides up or down from where the line was at its place.
+  _Shown _shown(TrendChart w) {
+    final from = _from;
+    final t = Motion.standard.transform(_morph.value);
+    if (from == null || t >= 1) return _Shown(w.points, w.minY, w.maxY, w.spanX);
+    double at(double part) {
+      final x = part * from.spanX, p = from.points;
+      if (x <= p.first.x) return p.first.y;
+      for (var i = 1; i < p.length; i++) {
+        if (x <= p[i].x) return ui.lerpDouble(p[i - 1].y, p[i].y, p[i].x == p[i - 1].x ? 1 : (x - p[i - 1].x) / (p[i].x - p[i - 1].x))!;
+      }
+      return p.last.y;
+    }
+
+    return _Shown(
+      [for (final p in w.points) TrendPoint(p.x, ui.lerpDouble(at(w.spanX <= 0 ? 0.5 : p.x / w.spanX), p.y, t)!)],
+      ui.lerpDouble(from.minY, w.minY, t)!,
+      ui.lerpDouble(from.maxY, w.maxY, t)!,
+      w.spanX,
+    );
   }
 
   void _play() {
@@ -127,6 +162,7 @@ class _TrendChartState extends State<TrendChart> with SingleTickerProviderStateM
   @override
   void dispose() {
     _draw.dispose();
+    _morph.dispose();
     super.dispose();
   }
 
@@ -137,13 +173,18 @@ class _TrendChartState extends State<TrendChart> with SingleTickerProviderStateM
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => AnimatedBuilder(animation: _morph, builder: (context, _) => _chart(context));
+
+  Widget _chart(BuildContext context) {
     final w0 = widget;
+    final shown = _shown(w0);
+    // The labels of the new scale come in with it.
+    final labels = Curves.easeIn.transform(_morph.value);
     final selected = _selected != null && _selected! < w0.points.length ? _selected : null;
     return LayoutBuilder(builder: (context, box) {
       final w = box.maxWidth, h = box.maxHeight;
-      final geo = _Geometry(size: Size(w, h), labelColumn: w0.labelColumn, axisHeight: w0.axisHeight, inset: w0.inset, spanX: w0.spanX, minY: w0.minY, maxY: w0.maxY);
-      final pixels = [for (final p in w0.points) geo.pixel(p)];
+      final geo = _Geometry(size: Size(w, h), labelColumn: w0.labelColumn, axisHeight: w0.axisHeight, inset: w0.inset, spanX: shown.spanX, minY: shown.minY, maxY: shown.maxY);
+      final pixels = [for (final p in shown.points) geo.pixel(p)];
 
       int nearest(double dx) {
         var best = 0;
@@ -239,7 +280,7 @@ class _TrendChartState extends State<TrendChart> with SingleTickerProviderStateM
                       width: w0.labelColumn - 8,
                       top: (geo.y(t.at) - 8).clamp(0.0, math.max(0.0, geo.plotBottom - 16)),
                       height: 16,
-                      child: Align(alignment: Alignment.centerRight, child: Text(t.label, maxLines: 1, softWrap: false, style: labelStyle)),
+                      child: Align(alignment: Alignment.centerRight, child: Opacity(opacity: labels, child: Text(t.label, maxLines: 1, softWrap: false, style: labelStyle))),
                     ),
                 for (final t in w0.xTicks)
                   Positioned(
@@ -247,7 +288,7 @@ class _TrendChartState extends State<TrendChart> with SingleTickerProviderStateM
                     left: (geo.x(t.at) - 32).clamp(geo.plotLeft - 8, math.max(geo.plotLeft - 8, w - 64)),
                     width: 64,
                     top: geo.plotBottom + 7,
-                    child: Center(child: Text(t.label, maxLines: 1, softWrap: false, style: labelStyle)),
+                    child: Center(child: Opacity(opacity: labels, child: Text(t.label, maxLines: 1, softWrap: false, style: labelStyle))),
                   ),
               ]),
             ),
@@ -257,6 +298,13 @@ class _TrendChartState extends State<TrendChart> with SingleTickerProviderStateM
       );
     });
   }
+}
+
+/// The data and scale on screen at one moment.
+class _Shown {
+  const _Shown(this.points, this.minY, this.maxY, this.spanX);
+  final List<TrendPoint> points;
+  final double minY, maxY, spanX;
 }
 
 /// Where things are: the plot is the area right of the label column and above the x axis, with [inset] pixels of air on both

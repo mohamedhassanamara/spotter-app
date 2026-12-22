@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../motion.dart';
+import 'smooth.dart';
+
 import '../theme/app_theme.dart';
 import 'pressable.dart';
 
@@ -72,7 +75,9 @@ class SCard extends StatelessWidget {
     final r = radius == Radii.card ? t.cardRadius : radius;
     final shape = BorderRadius.circular(r);
     // A transparent Material inside the decoration: ListTiles and ink inside the card need a Material ancestor.
-    final Widget card = DecoratedBox(
+    // (A new accent, "equipped", washes in.)
+    final Widget card = AnimatedContainer(
+      duration: motion(context, Motion.quick),
       decoration: gradient == null ? cardDecoration(fill: color ?? t.card, radius: r, accent: accent, glow: glow) : BoxDecoration(gradient: gradient, borderRadius: shape),
       child: Material(type: MaterialType.transparency, borderRadius: shape, child: Padding(padding: padding ?? t.cardPadding, child: child)),
     );
@@ -196,18 +201,28 @@ class ListCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
+    final line = Divider(height: 0.5, thickness: 0.5, indent: 60, endIndent: 0, color: t.hairline);
     return DecoratedBox(
       decoration: cardDecoration(fill: t.card, radius: t.cardRadius),
       child: Padding(
         padding: padding,
         child: ClipRRect(
           borderRadius: BorderRadius.circular(t.cardRadius),
-          child: Column(children: [
-            for (var i = 0; i < children.length; i++) ...[
-              if (i > 0) Divider(height: 0.5, thickness: 0.5, indent: 60, endIndent: 0, color: t.hairline),
-              children[i],
-            ],
-          ]),
+          // A row that is added, removed or filtered opens and closes in place. (Not in a very long list: it would cost more than it shows.)
+          child: children.length > 60
+              ? Column(children: [
+                  for (var i = 0; i < children.length; i++) ...[
+                    if (i > 0) line,
+                    children[i],
+                  ],
+                ])
+              : SmoothColumn(children: [
+                  for (var i = 0; i < children.length; i++)
+                    Column(key: ValueKey(children[i].key ?? i), children: [
+                      if (i > 0) line,
+                      children[i],
+                    ]),
+                ]),
         ),
       ),
     );

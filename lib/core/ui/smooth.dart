@@ -236,7 +236,15 @@ class Swap extends StatelessWidget {
       transitionBuilder: (child, a) => FadeTransition(opacity: a, child: child),
       // Only the current state gives the size; the leaving one is drawn over it.
       layoutBuilder: (current, previous) => fill
-          ? Stack(fit: StackFit.expand, children: [for (final p in previous) IgnorePointer(key: p.key, child: ExcludeSemantics(child: p)), ?current])
+          ? Stack(fit: StackFit.expand, children: [
+              // (The same widgets around both, so what leaves keeps its state: a list stays where it was scrolled.)
+              for (final p in [...previous, ?current])
+                IgnorePointer(
+                  key: p.key,
+                  ignoring: p != current,
+                  child: ExcludeSemantics(excluding: p != current, child: HeroMode(enabled: p == current, child: p)),
+                ),
+            ])
           : Stack(clipBehavior: Clip.none, fit: StackFit.passthrough, alignment: alignment, children: [
         for (final p in previous)
           Positioned.fill(
@@ -1019,5 +1027,46 @@ class _RenderMeasured extends RenderProxyBox {
   void performLayout() {
     super.performLayout();
     onHeight(size.height);
+  }
+}
+
+/// Builds [builder] the first time its tab is in front and keeps showing the result afterwards, also behind another tab, so coming back
+/// (or seeing it leave) never goes through a blank page. Until then: an empty box [height] tall.
+class OnceShown extends StatefulWidget {
+  const OnceShown({super.key, required this.builder, this.height = 0});
+  final WidgetBuilder builder;
+  final double height;
+
+  @override
+  State<OnceShown> createState() => _OnceShownState();
+}
+
+class _OnceShownState extends State<OnceShown> {
+  bool _shown = false;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_shown && TickerMode.valuesOf(context).enabled) _shown = true;
+    return _shown ? Builder(builder: widget.builder) : SizedBox(height: widget.height);
+  }
+}
+
+/// A page of a [TabBarView] that stays as it was while another one shows.
+class KeptPage extends StatefulWidget {
+  const KeptPage({super.key, required this.child});
+  final Widget child;
+
+  @override
+  State<KeptPage> createState() => _KeptPageState();
+}
+
+class _KeptPageState extends State<KeptPage> with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    return widget.child;
   }
 }

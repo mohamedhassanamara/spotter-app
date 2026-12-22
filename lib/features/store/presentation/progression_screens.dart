@@ -9,6 +9,7 @@ import '../../../core/ui/ui.dart';
 import '../data/claims_repository.dart';
 import '../data/reward_providers.dart';
 import '../data/store_providers.dart';
+import '../domain/boosts_shields.dart';
 import '../domain/rewards.dart';
 import '../domain/store_catalog.dart';
 import 'cosmetic_art.dart';
@@ -118,7 +119,8 @@ class _CheckpointTile extends ConsumerWidget {
         Pressable(
           key: ValueKey('checkpoint-${cp.level}'),
           onTap: cp.claimable ? () => runClaim(context, () => ref.read(rewardActionsProvider).claimLevel(cp.level), title: 'Level ${cp.level}') : null,
-          child: Container(
+          child: AnimatedContainer(
+            duration: motion(context, Motion.medium),
             height: 112,
             decoration: BoxDecoration(
               color: t.raised,
@@ -147,8 +149,19 @@ class _CheckpointTile extends ConsumerWidget {
                   ]),
                 ),
               ),
-              if (cp.claimed) Positioned(top: 8, right: 8, child: Icon(Icons.check_rounded, color: t.mint, size: 20)),
-              if (!cp.reached) Positioned(top: 8, right: 8, child: Icon(Icons.lock_outline_rounded, color: t.textTertiary, size: 16)),
+              Positioned(
+                top: 8,
+                right: 8,
+                child: Swap(
+                  id: (cp.claimed, cp.reached),
+                  sized: false,
+                  child: cp.claimed
+                      ? Icon(Icons.check_rounded, color: t.mint, size: 20)
+                      : cp.reached
+                          ? const SizedBox.square(dimension: 20)
+                          : Icon(Icons.lock_outline_rounded, color: t.textTertiary, size: 16),
+                ),
+              ),
             ]),
           ),
         ),
@@ -237,13 +250,13 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
           ),
         ),
         Expanded(
-          child: switch (_tab) {
+          child: Swap(id: _tab, fill: true, child: switch (_tab) {
             0 => const _ItemsTab(),
             1 => const _OwnedTab(kind: _OwnedKind.titles),
             2 => const _OwnedTab(kind: _OwnedKind.covers),
             3 => const _OwnedTab(kind: _OwnedKind.borders),
             _ => const _OwnedTab(kind: _OwnedKind.looks),
-          },
+          }),
         ),
       ]),
     );
@@ -255,13 +268,20 @@ class _ItemsTab extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t = context.tokens;
-    final held = ref.watch(inventoryProvider).value ?? const <InventoryItem>[];
+    final loaded = ref.watch(inventoryProvider);
+    if (!loaded.hasValue && !loaded.hasError) return const SkeletonList();
+    final held = loaded.value ?? const <InventoryItem>[];
     final counts = <String, int>{};
     for (final i in held) {
       counts[i.itemId] = (counts[i.itemId] ?? 0) + 1;
     }
     final boost = ref.watch(activeBoostProvider);
+    // The last one of a kind is used up: the shelf cross-fades to what is left.
+    return Swap(id: (counts.keys.toList()..sort()).join(','), fill: true, child: _shelf(context, ref, counts, boost));
+  }
+
+  Widget _shelf(BuildContext context, WidgetRef ref, Map<String, int> counts, BoostState? boost) {
+    final t = context.tokens;
     if (counts.isEmpty) {
       return const EmptyState(icon: Icons.inventory_2_outlined, title: 'Nothing here yet', message: 'Level rewards and season chests put XP boosts and streak shields in your inventory.');
     }
@@ -273,11 +293,11 @@ class _ItemsTab extends ConsumerWidget {
     return ListView(
       padding: EdgeInsets.fromLTRB(t.screenMargin, 4, t.screenMargin, 32),
       children: [
-        if (boost != null)
-          Padding(
+        Reveal(
+          child: boost == null ? null : Padding(
             padding: const EdgeInsets.only(bottom: 8),
             child: Pill('A ×${boost.multiplier} boost is running · ${boost.remainingLabel(ref.watch(clockProvider)())}', icon: Icons.bolt_rounded, color: AppColors.xp),
-          ),
+          )),
         for (final r in Rarity.values.reversed)
           if (byRarity[r] != null) ...[
             Padding(
@@ -322,7 +342,7 @@ class _InventoryTile extends ConsumerWidget {
                 Text('${c.workouts} workout${c.workouts == 1 ? '' : 's'}', style: AppType.caption.copyWith(color: t.textSecondary)),
             ]),
           ),
-          Positioned(right: 10, top: 6, child: Text('$count', style: AppType.titleL.copyWith(fontSize: 20))),
+          Positioned(right: 10, top: 6, child: RollingText('$count', style: AppType.titleL.copyWith(fontSize: 20))),
         ]),
       ),
     );
@@ -433,7 +453,7 @@ class _OwnedTab extends ConsumerWidget {
                     RarityTag(i.tierRarity),
                   ]),
                 ),
-                equipped(i) ? Pill('Equipped', icon: Icons.check_rounded, color: t.mint) : Text('Equip', style: AppType.bodyS.copyWith(color: t.mint, fontWeight: FontWeight.w800)),
+                Swap(id: equipped(i), alignment: Alignment.centerRight, child: equipped(i) ? Pill('Equipped', icon: Icons.check_rounded, color: t.mint) : Text('Equip', style: AppType.bodyS.copyWith(color: t.mint, fontWeight: FontWeight.w800))),
               ]),
             ),
           ),

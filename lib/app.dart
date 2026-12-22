@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'app_providers.dart';
+import 'core/ui/theme_fade.dart';
 import 'core/diagnostics/error_log.dart';
 import 'core/theme/app_theme.dart';
 import 'core/ui/mythic_effects.dart';
@@ -192,7 +193,7 @@ class _SpotterAppState extends ConsumerState<SpotterApp> {
           darkTheme: buildAppTheme(),
           themeMode: ActiveTheme.pack.isLight ? ThemeMode.light : ThemeMode.dark,
           routerConfig: _router,
-          builder: (context, child) => MythicAmbience(child: KeyboardDismisser(child: child ?? const SizedBox.shrink())),
+          builder: (context, child) => ThemeFade(themeId: ActiveTheme.pack.id, child: MythicAmbience(child: KeyboardDismisser(child: child ?? const SizedBox.shrink()))),
         );
       },
     );

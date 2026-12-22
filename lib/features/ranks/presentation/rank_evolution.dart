@@ -76,8 +76,8 @@ class _RankEvolutionCardState extends ConsumerState<RankEvolutionCard> {
     return GameCard(
       key: const ValueKey('rank-evolution'),
       padding: const EdgeInsets.fromLTRB(14, 14, 14, 10),
-      child: async.when(
-        loading: () => const SkeletonBox(height: 220, radius: 14),
+      child: Swap(id: async.hasValue, child: async.when(
+        loading: () => const SkeletonBox(height: 358, radius: 14),
         error: (e, _) => Text('Could not build the rank history: $e'),
         data: (points) {
           final full = [for (final p in points) if (_series.at(p) != null) (p, _series.at(p)!)];
@@ -88,13 +88,13 @@ class _RankEvolutionCardState extends ConsumerState<RankEvolutionCard> {
             Row(children: [
               Expanded(child: Text('RANK EVOLUTION', style: AppType.label.copyWith(color: AppColors.textSecondary))),
               if (full.isNotEmpty)
-                Text(full.last.$2.label, key: const ValueKey('evolution-now'), style: AppType.bodyS.copyWith(color: tierColor(full.last.$2.tier), fontWeight: FontWeight.w800)),
+                RollingText(full.last.$2.label, align: TextAlign.end, textKey: const ValueKey('evolution-now'), style: AppType.bodyS.copyWith(color: tierColor(full.last.$2.tier), fontWeight: FontWeight.w800)),
             ]),
             const SizedBox(height: 2),
             Row(children: [
-              Expanded(child: Text(_series.label, key: const ValueKey('evolution-series'), style: AppType.title)),
+              Expanded(child: RollingText(_series.label, textKey: const ValueKey('evolution-series'), style: AppType.title)),
               // How far the line has come over the range shown (100 RR per division, as everywhere else).
-              if (line.length >= 2)
+              Reveal(axis: Axis.horizontal, child: line.length < 2 ? null :
                 Builder(builder: (context) {
                   final rr = ((line.last.value - line.first.value) * 100).round();
                   final up = rr >= 0;
@@ -106,17 +106,21 @@ class _RankEvolutionCardState extends ConsumerState<RankEvolutionCard> {
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
                       Icon(rr == 0 ? Icons.east_rounded : (up ? Icons.north_east_rounded : Icons.south_east_rounded), size: 13, color: c),
                       const SizedBox(width: 4),
-                      Text('${up ? '+' : '−'}${rr.abs()} RR', style: AppType.caption.copyWith(fontWeight: FontWeight.w700, color: c, fontFeatures: AppType.tabular)),
+                      RollingText('${up ? '+' : '−'}${rr.abs()} RR', style: AppType.caption.copyWith(fontWeight: FontWeight.w700, color: c, fontFeatures: AppType.tabular)),
                     ]),
                   );
-                }),
+                })),
             ]),
             const SizedBox(height: 10),
             _rangePicker(),
             const SizedBox(height: 8),
             SizedBox(
               height: 230,
-              child: line.length < 2
+              // One chart for every line and range: it morphs from one to the next.
+              child: Swap(
+                id: line.length < 2,
+                fill: true,
+                child: line.length < 2
                   ? Center(
                       child: Text(
                         _range == EvolutionRange.all ? 'Log a few weeks of ranked lifts to draw this.' : 'Not enough ranked lifts in this range yet.',
@@ -125,13 +129,14 @@ class _RankEvolutionCardState extends ConsumerState<RankEvolutionCard> {
                         style: AppType.bodyS.copyWith(color: AppColors.textSecondary),
                       ),
                     )
-                  : _Chart(key: ValueKey('chart-${_series.id}'), line: line, range: _range, start: window.start, end: now),
+                  : _Chart(line: line, range: _range, start: window.start, end: now),
+              ),
             ),
             const SizedBox(height: 10),
             _picker(),
           ]);
         },
-      ),
+      )),
     );
   }
 
@@ -186,7 +191,7 @@ const double _plotInset = 24;
 /// The rank over time on the app's own chart ([TrendChart]): one band per tier, the line in the color of the tier it is crossing,
 /// tap or scrub to read any point.
 class _Chart extends StatelessWidget {
-  const _Chart({super.key, required this.line, required this.range, required this.start, required this.end});
+  const _Chart({required this.line, required this.range, required this.start, required this.end});
   final List<EvolutionSample> line;
   final EvolutionRange range;
   final DateTime start;

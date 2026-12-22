@@ -12,6 +12,7 @@ import '../../companion/rig/mascot_pose.dart';
 import '../data/reward_providers.dart';
 import '../data/store_providers.dart';
 import '../domain/boosts_shields.dart';
+import '../domain/deal_of_day.dart';
 import '../../../core/theme/rarity_palette.dart';
 import '../domain/rewards.dart';
 import '../domain/store_catalog.dart';
@@ -112,7 +113,7 @@ class _BalanceCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.tokens;
-    final balance = ref.watch(creditsBalanceProvider).value ?? 0;
+    final balance = ref.watch(creditsBalanceProvider).value;
     return SCard(
       key: const ValueKey('store-balance'),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -121,7 +122,8 @@ class _BalanceCard extends ConsumerWidget {
         Row(children: [
           const CoinIcon(size: 34),
           const SizedBox(width: 10),
-          CountUpText(balance, duration: Motion.emphasized, format: (v) => formatCredits(v.round()), style: AppType.displayXL.copyWith(color: t.text)),
+          // (Until it is known: a space, never a wrong 0.)
+          balance == null ? Text(' ', style: AppType.displayXL) : CountUpText(balance, duration: Motion.emphasized, format: (v) => formatCredits(v.round()), style: AppType.displayXL.copyWith(color: t.text)),
         ]),
         const SizedBox(height: 4),
         Text('Earned by training. No real money, ever.', style: AppType.caption.copyWith(color: t.textSecondary)),
@@ -144,14 +146,13 @@ class _ActiveBoostAndShields extends ConsumerWidget {
     final boost = ref.watch(activeBoostProvider);
     final shields = ref.watch(heldShieldsProvider);
     final now = ref.watch(clockProvider)();
-    if (boost == null && shields == 0) return const SizedBox.shrink();
-    return Padding(
+    return Reveal(child: boost == null && shields == 0 ? null : Padding(
       padding: const EdgeInsets.only(top: 12),
       child: Wrap(spacing: 8, runSpacing: 8, children: [
         if (boost != null) Pill('×${_mult(boost.multiplier)} XP · ${boost.remainingLabel(now)}', key: const ValueKey('active-boost'), icon: Icons.bolt_rounded, color: AppColors.xp),
         if (shields > 0) Pill('$shields of ${StoreCatalog.maxShields} shields held', key: const ValueKey('held-shields'), icon: Icons.shield_rounded, color: AppColors.streak),
       ]),
-    );
+    ));
   }
 }
 
@@ -409,10 +410,13 @@ class _DealOfTheDay extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    return Reveal(child: _deal(context, ref, ref.watch(dealOfDayProvider).value));
+  }
+
+  Widget? _deal(BuildContext context, WidgetRef ref, DealOfDay? deal) {
     final t = context.tokens;
-    final deal = ref.watch(dealOfDayProvider).value;
     final full = deal == null ? null : StoreCatalog.byId(deal.itemId, ThemeRegistry.all);
-    if (deal == null || full == null) return const SizedBox.shrink();
+    if (deal == null || full == null) return null;
     final item = deal.apply(full);
     final bought = (ref.watch(ownedItemsProvider).value ?? const <String>{}).contains(item.id);
     final now = ref.watch(clockProvider)();
@@ -446,10 +450,10 @@ class _DealOfTheDay extends ConsumerWidget {
               const SizedBox(height: 4),
               Text(item.description, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppType.caption.copyWith(color: t.textSecondary)),
               const SizedBox(height: 8),
-              if (bought)
-                Pill('Bought today', icon: Icons.check_rounded, color: t.mint)
-              else
-                DealPrice(price: item.price, listPrice: item.listPrice!, big: true),
+              Swap(
+                id: bought,
+                child: bought ? Pill('Bought today', icon: Icons.check_rounded, color: t.mint) : DealPrice(price: item.price, listPrice: item.listPrice!, big: true),
+              ),
               const SizedBox(height: 6),
               Row(children: [
                 Icon(Icons.schedule_rounded, size: 13, color: t.textSecondary),

@@ -61,25 +61,35 @@ bool reduceMotion(BuildContext context) => MediaQuery.maybeDisableAnimationsOf(c
 /// [d], or zero under Reduce Motion.
 Duration motion(BuildContext context, Duration d) => reduceMotion(context) ? Duration.zero : d;
 
-/// Fade + slide-up entrance for list items, [index] x 40 ms apart (capped at 10 so a long list never waits). Plays once, when the item is first built.
-class FadeSlideIn extends StatelessWidget {
+/// Fade + slide-up entrance for list items, 25 ms apart. Only for what is on the screen when its list first appears: a row that scrolls into
+/// view later is simply there. Plays once.
+class FadeSlideIn extends StatefulWidget {
   const FadeSlideIn({super.key, required this.index, required this.child});
   final int index;
   final Widget child;
 
   @override
+  State<FadeSlideIn> createState() => _FadeSlideInState();
+}
+
+class _FadeSlideInState extends State<FadeSlideIn> {
+  bool? _plays;
+
+  @override
   Widget build(BuildContext context) {
-    if (reduceMotion(context)) return child;
-    final delay = index.clamp(0, 10) * 40;
-    final total = delay + 280;
+    final position = Scrollable.maybeOf(context)?.position;
+    final plays = _plays ??= !reduceMotion(context) && widget.index < 12 && !(position != null && position.hasPixels && (position.pixels > 0 || position.isScrollingNotifier.value));
+    if (!plays || reduceMotion(context)) return widget.child;
+    final delay = widget.index.clamp(0, 8) * 25;
+    final total = delay + 220;
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
       duration: Duration(milliseconds: total),
       builder: (context, v, child) {
-        final t = Curves.easeOutCubic.transform(((v * total - delay) / 280).clamp(0.0, 1.0));
-        return Opacity(opacity: t, child: Transform.translate(offset: Offset(0, (1 - t) * 14), child: child));
+        final t = Curves.easeOutCubic.transform(((v * total - delay) / 220).clamp(0.0, 1.0));
+        return Opacity(opacity: t, child: Transform.translate(offset: Offset(0, (1 - t) * 12), child: child));
       },
-      child: child,
+      child: widget.child,
     );
   }
 }

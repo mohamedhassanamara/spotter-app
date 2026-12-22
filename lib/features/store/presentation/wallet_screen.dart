@@ -40,7 +40,9 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
-    final rows = ref.watch(ledgerProvider).value ?? const <CreditLedgerData>[];
+    final ledger = ref.watch(ledgerProvider);
+    final loading = ledger.isLoading && !ledger.hasValue;
+    final rows = ledger.value ?? const <CreditLedgerData>[];
     final balance = ref.watch(creditsBalanceProvider).value ?? 0;
     final shown = rows.where(_filter.matches).toList();
     final df = DateFormat('EEE d MMM · HH:mm');
@@ -56,10 +58,10 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   SLabel('Balance'),
                   const SizedBox(height: 4),
-                  CreditAmount(balance, coin: 24, style: AppType.displayL.copyWith(color: t.text)),
+                  CreditAmount(balance, animate: true, coin: 24, style: AppType.displayL.copyWith(color: t.text)),
                 ]),
               ),
-              Text('${rows.length} transactions', style: AppType.caption.copyWith(color: t.textSecondary)),
+              RollingText(loading ? ' ' : '${rows.length} transactions', align: TextAlign.end, style: AppType.caption.copyWith(color: t.textSecondary)),
             ]),
           ),
           const SizedBox(height: 12),
@@ -67,10 +69,14 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
             for (final f in WalletFilter.values) Pill(f.label, key: ValueKey('wallet-filter-${f.name}'), selected: _filter == f, onTap: () => setState(() => _filter = f)),
           ]),
           const SizedBox(height: 12),
-          if (shown.isEmpty)
-            const EmptyState(icon: Icons.receipt_long_rounded, title: 'Nothing here yet')
-          else
-            ListCard(children: [
+          Swap(
+            id: (loading, _filter),
+            alignment: Alignment.topCenter,
+            child: loading
+                ? const SkeletonBox(height: 320, radius: Radii.card)
+                : shown.isEmpty
+                ? const EmptyState(icon: Icons.receipt_long_rounded, title: 'Nothing here yet')
+                : ListCard(children: [
               for (final r in shown)
                 ListRow(
                   key: ValueKey('ledger-${r.id}'),
@@ -90,6 +96,7 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
                   ),
                 ),
             ]),
+          ),
         ],
       ),
     );

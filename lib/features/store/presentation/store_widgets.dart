@@ -133,7 +133,9 @@ class ItemStateTag extends StatelessWidget {
   final List<(String, bool)>? requirements;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Swap(id: (equipped, owned, locked, price, listPrice, requirements?.length), child: _tag(context));
+
+  Widget _tag(BuildContext context) {
     final t = context.tokens;
     if (equipped) return Pill('Equipped', icon: Icons.check_rounded, color: t.mint);
     if (owned) return Pill('Owned', color: t.textSecondary);

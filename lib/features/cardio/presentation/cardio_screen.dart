@@ -23,9 +23,8 @@ class CardioScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // Another tab is showing: subscribe to nothing.
-    if (!TickerMode.valuesOf(context).enabled) return const SizedBox.shrink();
-    return Scaffold(
+    // Until the tab is first opened: subscribe to nothing. (Behind another tab Riverpod pauses it, and it keeps its last picture.)
+    return OnceShown(builder: (context) => Scaffold(
       appBar: AppBar(title: const Text('Cardio')),
       body: ListView(padding: EdgeInsets.fromLTRB(16, 4, 16, 24 + MediaQuery.paddingOf(context).bottom), children: const [
         SectionHeader('Fitness snapshot'),
@@ -37,7 +36,7 @@ class CardioScreen extends ConsumerWidget {
         SectionHeader('Imported sessions'),
         _SessionList(),
       ]),
-    );
+    ));
   }
 }
 
@@ -46,18 +45,33 @@ class _EngineCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final pct = ref.watch(cardioSnapshotProvider).value?.vo2Percentile;
+    final snapshot = ref.watch(cardioSnapshotProvider);
+    // Not known yet is not the same as none.
+    final loading = snapshot.isLoading && !snapshot.hasValue;
+    final pct = snapshot.value?.vo2Percentile;
     final rank = pct == null ? null : engineRankFromPercentile(pct);
     return GameCard(
       key: const ValueKey('cardio-engine'),
       onTap: () => context.push(Routes.cardioEngine),
       child: Row(children: [
-        if (rank != null) EngineOrbPlaceholder(rank: rank) else SizedBox(width: 72, height: 72, child: Icon(Icons.local_fire_department_outlined, size: 40, color: AppColors.textTertiary)),
+        SizedBox.square(
+          dimension: 72,
+          child: Swap(
+            id: loading ? 'loading' : rank?.tier ?? 'none',
+            sized: false,
+            alignment: Alignment.center,
+            child: loading
+                ? const SkeletonBox(height: 72, width: 72, radius: 36)
+                : rank != null
+                    ? EngineOrbPlaceholder(rank: rank)
+                    : Center(child: Icon(Icons.local_fire_department_outlined, size: 40, color: AppColors.textTertiary)),
+          ),
+        ),
         const SizedBox(width: 16),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(rank?.name ?? 'No Engine yet', key: const ValueKey('cardio-engine-name'), style: AppType.titleL),
-            Text(rank == null ? 'Needs a VO2 max in ${PlatformWords.health}' : '${rank.heat.round()}° / 100° to the next level', style: TextStyle(color: AppColors.textSecondary)),
+            RollingText(loading ? ' ' : rank?.name ?? 'No Engine yet', textKey: const ValueKey('cardio-engine-name'), style: AppType.titleL),
+            RollingText(loading ? ' ' : rank == null ? 'Needs a VO2 max in ${PlatformWords.health}' : '${rank.heat.round()}° / 100° to the next level', style: TextStyle(color: AppColors.textSecondary)),
           ]),
         ),
         const Icon(Icons.chevron_right_rounded),
@@ -75,8 +89,12 @@ class _ImportCard extends ConsumerWidget {
     final suggestion = ref.watch(importSuggestionProvider).value;
     final svc = ref.read(healthImportProvider);
     return Column(children: [
-      if (suggestion != null)
-        GameCard(
+      Reveal(
+        child: suggestion == null
+            ? null
+            : Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: GameCard(
           key: const ValueKey('cardio-import-suggestion'),
           accent: AppColors.accent,
           onTap: () => context.push(Routes.cardioImport),
@@ -99,7 +117,8 @@ class _ImportCard extends ConsumerWidget {
             ]),
           ]),
         ),
-      if (suggestion != null) const SizedBox(height: 8),
+      ),
+      ),
       AppCard(
         key: const ValueKey('cardio-import'),
         onTap: () => context.push(Routes.cardioImport),
@@ -127,7 +146,12 @@ class _SessionListState extends ConsumerState<_SessionList> {
 
   @override
   Widget build(BuildContext context) {
-    final all = [...(ref.watch(importedSessionsProvider).value ?? const <ImportedRecord>[])].reversed.toList();
+    final imported = ref.watch(importedSessionsProvider);
+    return StableSlot(id: 'cardio-sessions', estimate: 96, child: imported.isLoading && !imported.hasValue ? null : _list(imported.value ?? const []));
+  }
+
+  Widget _list(List<ImportedRecord> records) {
+    final all = records.reversed.toList();
     if (all.isEmpty) {
       return AppCard(key: ValueKey('cardio-empty'), child: Text('No sessions yet. Import a workout from ${PlatformWords.health} to see its zones, score and feedback.', style: TextStyle(color: AppColors.textSecondary)));
     }
@@ -146,14 +170,14 @@ class _SessionListState extends ConsumerState<_SessionList> {
       AppCard(
         key: const ValueKey('cardio-sessions'),
         padding: const EdgeInsets.symmetric(vertical: 4),
-        child: Column(children: [for (final r in shown) _SessionRow(rec: r)]),
+        child: SmoothColumn(children: [for (final r in shown) _SessionRow(key: ValueKey('row-${r.id}'), rec: r)]),
       ),
     ]);
   }
 }
 
 class _SessionRow extends ConsumerWidget {
-  const _SessionRow({required this.rec});
+  const _SessionRow({super.key, required this.rec});
   final ImportedRecord rec;
 
   @override

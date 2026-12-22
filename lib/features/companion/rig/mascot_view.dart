@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 
+import '../../../core/ui/ui.dart';
 import '../../../core/motion.dart';
 import 'mascot_painter.dart';
 import 'mascot_pose.dart';
@@ -167,13 +168,18 @@ class _MascotViewState extends State<MascotView> with SingleTickerProviderStateM
     // Syllable beats: two incommensurate sines, clipped, so the mouth opens and shuts irregularly (~6 per second).
     final beat = (math.sin(_t * 2 * math.pi * 5.3) * 0.6 + math.sin(_t * 2 * math.pi * 2.9 + 1) * 0.4).clamp(0.0, 1.0);
     final talk = _talk * (0.25 + 0.75 * beat);
+    // New clothes cross-fade onto the same moving body.
     return RepaintBoundary(
-      child: SizedBox.square(
+      child: Swap(
+        id: (widget.concept, outfit),
+        sized: false,
+        alignment: Alignment.center,
+        child: SizedBox.square(
         dimension: widget.size,
         child: CustomPaint(
           painter: MascotPainter(concept: widget.concept, pose: pose, rankColor: rank, effectT: (_t / 1.6) % 1, talk: talk, outfit: outfit),
         ),
-      ),
+      )),
     );
   }
 }

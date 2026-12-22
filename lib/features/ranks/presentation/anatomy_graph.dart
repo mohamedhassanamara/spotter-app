@@ -6,7 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/domain/muscles.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../../core/ui/delight.dart';
+import '../../../core/ui/ui.dart';
 import '../data/body_map.dart';
 import '../domain/body_regions.dart';
 import '../domain/ranks.dart';
@@ -128,7 +128,8 @@ class _AnatomyGraphState extends ConsumerState<AnatomyGraph> with TickerProvider
   void didUpdateWidget(AnatomyGraph old) {
     super.didUpdateWidget(old);
     final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-    if (old.mode != widget.mode && !still) {
+    // (Also when only the colors change: a new week of sets, the "What if" slider.)
+    if (!still && Muscle.values.any((m) => old.fillFor(m) != widget.fillFor(m))) {
       // Start from what is on screen right now (also in the middle of a blend).
       _from = {for (final m in Muscle.values) m: _shown(m, old)};
       _blend.forward(from: 0);
@@ -156,7 +157,8 @@ class _AnatomyGraphState extends ConsumerState<AnatomyGraph> with TickerProvider
   Widget build(BuildContext context) {
     final map = ref.watch(bodyMapProvider);
     return map.when(
-      loading: () => const AspectRatio(aspectRatio: 1, child: SizedBox()),
+      // As tall as the figures: nothing below moves when they arrive (they then light up).
+      loading: () => const AspectRatio(aspectRatio: 0.98, child: SizedBox()),
       error: (e, _) => Text('Body map failed to load: $e'),
       data: (m) {
         if (!_revealed) {
@@ -233,14 +235,26 @@ class _ViewCanvas extends StatelessWidget {
               // Its own layer: while it animates, nothing around it repaints.
               child: RepaintBoundary(child: CustomPaint(size: c.biggest, painter: painter)),
             ),
-            if (anchor != null)
-              Positioned(
-                left: 0,
-                right: 0,
-                top: math.max(0, anchor.dy - 40),
-                // The callout pops out of the muscle it names.
-                child: IgnorePointer(child: Center(child: PopIn(key: ValueKey(selected), from: 0.7, duration: Motion.medium, child: callout!))),
+            // The callout pops out of the muscle it names, and fades when it closes.
+            Positioned.fill(
+              child: IgnorePointer(
+                child: Swap(
+                  id: anchor == null ? 'none' : selected!,
+                  fill: true,
+                  child: anchor == null
+                      ? const SizedBox.expand()
+                      : Padding(
+                          padding: EdgeInsets.only(top: math.max(0, anchor.dy - 40)),
+                          child: OverflowBox(
+                            alignment: Alignment.topCenter,
+                            minHeight: 0,
+                            maxHeight: double.infinity,
+                            child: PopIn(from: 0.7, duration: Motion.medium, child: callout!),
+                          ),
+                        ),
+                ),
               ),
+            ),
           ]);
         },
       ),

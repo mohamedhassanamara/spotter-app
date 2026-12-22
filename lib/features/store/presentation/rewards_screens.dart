@@ -151,7 +151,7 @@ class _RewardEditorState extends ConsumerState<_RewardEditor> {
         for (final c in _cooldowns)
           Pill(c == null ? 'None' : (c == 1 ? 'Daily' : (c == 7 ? 'Weekly' : (c == 30 ? 'Monthly' : '$c days'))), selected: _cooldown == c, onTap: () => setState(() => _cooldown = c)),
       ]),
-      if (_error != null) Padding(padding: const EdgeInsets.only(top: 10), child: Text(_error!, style: AppType.bodyS.copyWith(color: t.danger))),
+      Reveal(child: _error == null ? null : Padding(padding: const EdgeInsets.only(top: 10), child: Text(_error!, style: AppType.bodyS.copyWith(color: t.danger)))),
       const SizedBox(height: 18),
       SButton(key: const ValueKey('reward-save'), label: 'Save', onPressed: _save),
       if (widget.reward != null) ...[
@@ -176,11 +176,14 @@ class RewardHistoryScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.tokens;
-    final rows = ref.watch(redemptionsProvider).value ?? const <RewardRedemption>[];
+    final loaded = ref.watch(redemptionsProvider);
+    final rows = loaded.value ?? const <RewardRedemption>[];
     final df = DateFormat('EEE d MMM y');
     return Scaffold(
       appBar: AppBar(title: const Text('Reward history')),
-      body: rows.isEmpty
+      body: Swap(id: (loaded.hasValue, rows.isEmpty), fill: true, child: !loaded.hasValue && !loaded.hasError
+          ? const SkeletonList()
+          : rows.isEmpty
           ? const EmptyState(icon: Icons.card_giftcard_rounded, title: 'Nothing yet', message: 'Rewards you buy show up here with their date.')
           : ListView(padding: EdgeInsets.all(t.screenMargin), children: [
               ListCard(children: [
@@ -193,7 +196,7 @@ class RewardHistoryScreen extends ConsumerWidget {
                     trailing: CreditAmount(r.price),
                   ),
               ]),
-            ]),
+            ])),
     );
   }
 }
