@@ -1,0 +1,2 @@
+# The recordings stay on disk next to the report but out of git (about 45 MB of binaries): `git add -f` them if you want them in history.
+*.mp4
