@@ -1,9 +1,9 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 
 import '../motion.dart';
 import '../theme/app_theme.dart';
+
+export 'burst.dart';
 
 /// The small one-shot animations behind the app's moments: things that pop in, open, burst and shine. All of them play once and
 /// stop (nothing here loops), and under Reduce Motion each one is simply its end state.
@@ -124,149 +124,6 @@ class FadeUp extends StatelessWidget {
       child: child,
     );
   }
-}
-
-/// A burst behind (or over) its child: a ring that expands and fades, and a handful of sparks thrown outward that fall a little.
-/// It plays once each time [trigger] changes to a new non-null value (and on first build when [playOnBuild]). Painted outside
-/// the child's bounds, never hit-tested, and nothing at all under Reduce Motion.
-class Burst extends StatefulWidget {
-  const Burst({super.key, required this.child, this.trigger, this.playOnBuild = false, this._color, this.radius = 44, this.sparks = 10, this.delay = Duration.zero});
-  final Widget child;
-
-  /// Change it to play again.
-  final Object? trigger;
-  final bool playOnBuild;
-  final Color? _color;
-  Color get color => _color ?? AppColors.primary;
-
-  /// How far the ring and the sparks travel from the child's center.
-  final double radius;
-  final int sparks;
-  final Duration delay;
-
-  @override
-  State<Burst> createState() => _BurstState();
-}
-
-class _BurstState extends State<Burst> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(vsync: this, duration: Motion.emphasized + widget.delay);
-  int _seed = 0;
-
-  @override
-  void initState() {
-    super.initState();
-    if (widget.playOnBuild) WidgetsBinding.instance.addPostFrameCallback((_) => _play());
-  }
-
-  @override
-  void didUpdateWidget(Burst old) {
-    super.didUpdateWidget(old);
-    if (widget.trigger != null && widget.trigger != old.trigger) _play();
-  }
-
-  void _play() {
-    if (!mounted || reduceMotion(context)) return;
-    _seed++;
-    _c.forward(from: 0);
-  }
-
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final start = widget.delay.inMicroseconds / _c.duration!.inMicroseconds;
-    return CustomPaint(
-      foregroundPainter: _BurstPainter(
-        animation: _c,
-        start: start,
-        color: widget.color,
-        radius: widget.radius,
-        sparks: widget.sparks,
-        seed: _seed,
-        style: ActiveTheme.pack.celebration,
-      ),
-      child: widget.child,
-    );
-  }
-}
-
-class _BurstPainter extends CustomPainter {
-  _BurstPainter({required this.animation, required this.start, required this.color, required this.radius, required this.sparks, required this.seed, required this.style})
-      : super(repaint: animation);
-  final Animation<double> animation;
-  final double start, radius;
-  final Color color;
-  final int sparks, seed;
-
-  /// The theme's celebration: sparks (original), confetti, embers or coins, in its colors.
-  final CelebrationStyle style;
-
-  Color _pieceColor(math.Random rnd) =>
-      style.colors.isEmpty ? Color.lerp(color, AppColors.textPrimary, rnd.nextDouble() * 0.5)! : style.colors[rnd.nextInt(style.colors.length)];
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final v = animation.value;
-    if (v <= start || v >= 1) return;
-    final t = (v - start) / (1 - start);
-    final c = size.center(Offset.zero);
-    final out = Curves.easeOutCubic.transform(t);
-    final fade = 1 - Curves.easeIn.transform(t);
-    final base = math.min(size.width, size.height) / 2;
-    canvas.drawCircle(
-      c,
-      base + (radius - base) * out,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1 + 3 * fade
-        ..color = color.withValues(alpha: 0.7 * fade),
-    );
-    final rnd = math.Random(seed * 7919 + 13);
-    final spark = Paint()..strokeCap = StrokeCap.round;
-    final n = style.effect == CelebrationEffect.sparks ? sparks : sparks + 4;
-    for (var i = 0; i < n; i++) {
-      final a = (i + rnd.nextDouble() * 0.6) * 2 * math.pi / n;
-      final reach = radius * (0.75 + rnd.nextDouble() * 0.6);
-      final d = base * 0.6 + (reach - base * 0.6) * out;
-      final pieceColor = _pieceColor(rnd).withValues(alpha: fade);
-      switch (style.effect) {
-        case CelebrationEffect.sparks:
-          // Thrown outward, then a little gravity.
-          final p = c + Offset(math.cos(a), math.sin(a)) * d + Offset(0, 10 * t * t);
-          final len = (3 + rnd.nextDouble() * 4) * fade;
-          spark
-            ..strokeWidth = 2.2 * fade + 0.4
-            ..color = pieceColor;
-          canvas.drawLine(p, p + Offset(math.cos(a), math.sin(a)) * len, spark);
-        case CelebrationEffect.confetti:
-          // Paper squares that tumble as they fall.
-          final p = c + Offset(math.cos(a), math.sin(a)) * d + Offset(0, 22 * t * t);
-          canvas.save();
-          canvas.translate(p.dx, p.dy);
-          canvas.rotate(a + t * 6 * (rnd.nextBool() ? 1 : -1));
-          canvas.drawRect(Rect.fromCenter(center: Offset.zero, width: 5, height: 3), Paint()..color = pieceColor);
-          canvas.restore();
-        case CelebrationEffect.embers:
-          // Glowing dots that drift up instead of falling.
-          final p = c + Offset(math.cos(a) * d * 0.8, math.sin(a) * d * 0.5 - 26 * t);
-          canvas.drawCircle(p, 2.4 * fade + 0.6, Paint()..color = pieceColor);
-          canvas.drawCircle(p, 5 * fade + 1, Paint()..color = pieceColor.withValues(alpha: 0.25 * fade));
-        case CelebrationEffect.coins:
-          // Coins spinning out (an ellipse that narrows and widens) with a highlight.
-          final p = c + Offset(math.cos(a), math.sin(a)) * d + Offset(0, 16 * t * t);
-          final w = 7 * (0.3 + 0.7 * math.cos(t * 10 + i).abs());
-          canvas.drawOval(Rect.fromCenter(center: p, width: w, height: 7), Paint()..color = pieceColor);
-          canvas.drawOval(Rect.fromCenter(center: p - const Offset(0.8, 0.8), width: w * 0.45, height: 2.4), Paint()..color = AppColors.textPrimary.withValues(alpha: 0.6 * fade));
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(_BurstPainter old) => old.seed != seed || old.color != color || old.style != style;
 }
 
 /// One pass of light sweeping across its child (a card that deserves a second look: a personal record, a new badge). Plays once on

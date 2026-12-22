@@ -16,6 +16,12 @@ enum ParticleShape {
 
   /// A piece of paper that tumbles (it is drawn at the width it shows while turning).
   confetti,
+
+  /// A coin that spins: a disc with a rim, as wide as it shows while turning.
+  coin,
+
+  /// A short stroke along its flight: a spark thrown hard.
+  streak,
 }
 
 /// How a kind of particle is born and how it moves. Every pair is a range: each particle picks its own value, so no two are alike.
@@ -143,7 +149,7 @@ class ParticlePool {
   /// The width of a tumbling piece of paper: full, three quarters, half, a quarter.
   static const _turns = 4;
 
-  /// One row: spark, dot, then the paper at each of its [_turns].
+  /// One row: spark, dot, the paper at each of its [_turns], the coin at each of them, the stroke.
   static final ui.Image _atlas = () {
     final rec = ui.PictureRecorder();
     final c = Canvas(rec);
@@ -164,7 +170,23 @@ class ParticlePool {
       final w = (_cell - 4) * (i + 1) / _turns;
       c.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(_cell * (2 + i) + r, r), width: w, height: _cell * 0.62), const Radius.circular(3)), Paint()..color = Colors.white);
     }
-    return rec.endRecording().toImageSync((_cell * (2 + _turns)).toInt(), _cell.toInt());
+    for (var i = 0; i < _turns; i++) {
+      final w = (_cell - 2) * (i + 1) / _turns, at = Offset(_cell * (2 + _turns + i) + r, r);
+      final face = Rect.fromCenter(center: at, width: w, height: _cell - 2);
+      c.drawOval(face, Paint()..color = Colors.white);
+      // The rim: the face inside it is a shade darker, with a glint on the left.
+      c.drawOval(Rect.fromCenter(center: at, width: w * 0.72, height: (_cell - 2) * 0.72), Paint()..color = Color.lerp(Colors.white, Colors.black, 0.18)!);
+      c.drawOval(Rect.fromCenter(center: at - Offset(w * 0.14, _cell * 0.16), width: w * 0.22, height: _cell * 0.2), Paint()..color = Colors.white);
+    }
+    c.drawPath(
+      Path()
+        ..moveTo(_cell * (2 + 2 * _turns) + 1, r)
+        ..quadraticBezierTo(_cell * (2 + 2 * _turns) + 22, r - 7, _cell * (3 + 2 * _turns) - 1, r)
+        ..quadraticBezierTo(_cell * (2 + 2 * _turns) + 22, r + 7, _cell * (2 + 2 * _turns) + 1, r)
+        ..close(),
+      Paint()..color = Colors.white,
+    );
+    return rec.endRecording().toImageSync((_cell * (3 + 2 * _turns)).toInt(), _cell.toInt());
   }();
 
   void paint(Canvas canvas, {double opacity = 1}) {
@@ -182,8 +204,16 @@ class ParticlePool {
         ParticleShape.spark => 0,
         ParticleShape.dot => 1,
         ParticleShape.confetti => 2 + (math.cos(_d[o + _flip]).abs() * (_turns - 0.01)).floor(),
+        ParticleShape.coin => 2 + _turns + (math.cos(_d[o + _flip]).abs() * (_turns - 0.01)).floor(),
+        ParticleShape.streak => 2 + 2 * _turns,
       };
-      final cos = math.cos(_d[o + _rot]) * scale, sin = math.sin(_d[o + _rot]) * scale;
+      // Coins stay upright, strokes point where they fly, the rest turns freely.
+      final rot = switch (s.shape) {
+        ParticleShape.coin => 0.0,
+        ParticleShape.streak => math.atan2(_d[o + _vy], _d[o + _vx]),
+        _ => _d[o + _rot],
+      };
+      final cos = math.cos(rot) * scale, sin = math.sin(rot) * scale;
       const half = _cell / 2;
       final k = n * 4;
       _transforms[k] = cos;
