@@ -5,6 +5,8 @@ import 'package:integration_test/integration_test.dart';
 import 'package:spotter/app_providers.dart';
 import 'package:spotter/features/store/data/credits_repository.dart';
 import 'package:spotter/features/store/data/store_providers.dart';
+import 'package:spotter/core/theme/theme_registry.dart';
+import 'package:spotter/features/ranks/presentation/anatomy_graph.dart';
 import 'package:spotter/router.dart';
 import 'package:spotter/features/cardio/domain/engine_rank.dart';
 import 'package:spotter/features/cardio/presentation/engine_rank_up_screen.dart';
@@ -160,6 +162,65 @@ void main() {
         await h.wait(1200);
       });
       if (_part == 'steps') {
+        await h.quitCapture();
+        await h.dispose();
+        return;
+      }
+    }
+
+    // The screens finished after the checkpoint.
+    if (_runs('screens')) {
+      await clip('screen-progress', () async {
+        await h.press(key('tab-progress'), after: 1400);
+        for (final label in ['Ranks', 'Lifts', 'Body']) {
+          final f = find.text(label).hitTestable();
+          if (has(f)) await h.press(f.first, after: 900);
+        }
+        for (final m in BodyGraphMode.values.reversed) {
+          if (has(key('mode-${m.name}').hitTestable())) await h.press(key('mode-${m.name}'), after: 900);
+        }
+      });
+      await clip('screen-library', () async {
+        await h.press(key('tab-train'), after: 800);
+        await h.press(key('train-seg-library'), after: 1000);
+        await h.swipe(-900, ms: 200);
+        await h.wait(700);
+        await h.swipe(900, ms: 200);
+        await h.wait(700);
+        final chip = key('filter-in-routines').hitTestable();
+        if (has(chip)) {
+          await h.press(chip, after: 900);
+          await h.press(key('filter-in-routines'), after: 900);
+        }
+        await h.press(key('train-seg-routines'), after: 700);
+      });
+      await clip('screen-cardio-profile', () async {
+        await h.press(key('tab-cardio'), after: 1300);
+        await h.press(key('tab-profile'), after: 1300);
+        await h.press(key('tab-cardio'), after: 900);
+        await h.press(key('tab-profile'), after: 900);
+      });
+      await clip('screen-store', () async {
+        h.router.push(Routes.store);
+        await h.wait(1500);
+        for (var i = 0; i < 3; i++) {
+          await h.swipe(-500, ms: 300);
+          await h.wait(500);
+        }
+        h.router.pop();
+        await h.wait(700);
+      });
+      h.router.go(Routes.home);
+      await h.wait(800);
+      final box = ProviderScope.containerOf(tester.element(find.byType(Scaffold).first));
+      await clip('screen-theme', () async {
+        final ids = [for (final t in ThemeRegistry.all) t.id];
+        for (final id in [ids[1], ids[0]]) {
+          await tester.runAsync(() => box.read(storeActionsProvider).equipTheme(id));
+          await h.wait(1300);
+        }
+      });
+      if (_part == 'screens') {
         await h.quitCapture();
         await h.dispose();
         return;
