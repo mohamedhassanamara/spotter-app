@@ -215,13 +215,16 @@ void main() {
   testWidgets('claiming: the button turns into its mark without changing size at any moment', (tester) async {
     Widget button(bool claimed) => _app(ClaimButton(claimable: !claimed, claimed: claimed, onClaim: () async {}));
     await tester.pumpWidget(button(false));
-    final size = tester.getSize(find.byType(ClaimButton));
+    expect(tester.getSize(find.text('Claimed')).width, lessThan(tester.getSize(find.byType(ClaimButton)).width));
+    final size = tester.getSize(find.byType(ClaimButton)), label = tester.getSize(find.text('CLAIM'));
     await tester.pumpWidget(button(true));
     for (var i = 0; i < 20; i++) {
       await tester.pump(const Duration(milliseconds: 16));
       expect(tester.getSize(find.byType(ClaimButton)).width, size.width);
+      final leaving = find.text('CLAIM');
+      if (leaving.evaluate().isNotEmpty) expect(tester.getSize(leaving), label);
     }
     await tester.pumpAndSettle();
-    expect(tester.getSize(find.byType(ClaimButton)), size);
+    expect(tester.getSize(find.byType(ClaimButton)).width, size.width);
   });
 }

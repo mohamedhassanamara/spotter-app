@@ -85,10 +85,14 @@ class ClaimButton extends StatelessWidget {
     final t = context.tokens;
     // The button turns into the "Claimed" mark in its own place, which is as wide as the mark from the start: the text next to it never
     // wraps anew.
-    final mark = Pill('Claimed', icon: Icons.check_rounded, color: t.textSecondary);
+    final mark = Row(mainAxisSize: MainAxisSize.min, children: [
+      Icon(Icons.check_rounded, size: 14, color: t.textSecondary),
+      const SizedBox(width: 3),
+      Text('Claimed', style: AppType.caption.copyWith(fontWeight: FontWeight.w700, color: t.textSecondary)),
+    ]);
     return Stack(alignment: Alignment.centerRight, children: [
       if (!claimed) Visibility(visible: false, maintainSize: true, maintainAnimation: true, maintainState: true, child: mark),
-      Swap(id: claimed, sized: false, alignment: Alignment.centerRight, child: claimed ? mark : _button(context, t)),
+      Swap(id: claimed, sized: false, alignment: Alignment.centerRight, child: Align(widthFactor: 1, heightFactor: 1, alignment: Alignment.centerRight, child: claimed ? mark : _button(context, t))),
     ]);
   }
 
