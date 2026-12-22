@@ -248,9 +248,12 @@ class _EmberPainter extends CustomPainter {
 /// The light of a fire on whatever is around it: a warm, flickering glow over [child], strongest near [center] (in fractions of the child,
 /// which may lie outside it) and gone at [reach] logical pixels. It warms light text and edges more than dark surfaces.
 class FlameLight extends StatelessWidget {
-  const FlameLight({super.key, required this.fire, required this.child, this.center = Alignment.bottomCenter, this.reach = 240, this.strength = 1, this.radius = 0});
+  const FlameLight({super.key, required this.fire, required this.child, this.center = Alignment.bottomCenter, this.reach = 240, this.strength = 1, this.radius = 0, this.text = false});
   final FlameController fire;
   final Widget child;
+
+  /// The child has no surface of its own (text, an icon): only what it draws catches the light.
+  final bool text;
   final Alignment center;
   final double reach, strength;
 
@@ -258,7 +261,22 @@ class FlameLight extends StatelessWidget {
   final double radius;
 
   @override
-  Widget build(BuildContext context) => CustomPaint(foregroundPainter: _LightPainter(this), child: child);
+  Widget build(BuildContext context) => text
+      ? AnimatedBuilder(
+          animation: fire,
+          child: child,
+          builder: (_, child) => ShaderMask(
+            blendMode: BlendMode.srcATop,
+            shaderCallback: (r) => _light((fire.glow * strength * 0.7).clamp(0.0, 0.9), center.withinRect(r)),
+            child: child,
+          ),
+        )
+      : CustomPaint(foregroundPainter: _LightPainter(this), child: child);
+
+  Shader _light(double alpha, Offset at) => RadialGradient(
+        colors: [FlamePalette.light.withValues(alpha: alpha), FlamePalette.light.withValues(alpha: alpha * 0.35), FlamePalette.light.withValues(alpha: 0)],
+        stops: const [0, 0.45, 1],
+      ).createShader(Rect.fromCircle(center: at, radius: reach));
 }
 
 class _LightPainter extends CustomPainter {
@@ -273,10 +291,7 @@ class _LightPainter extends CustomPainter {
     final box = RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(w.radius));
     Paint light(double alpha, BlendMode mode) => Paint()
       ..blendMode = mode
-      ..shader = RadialGradient(
-        colors: [FlamePalette.light.withValues(alpha: alpha), FlamePalette.light.withValues(alpha: alpha * 0.35), FlamePalette.light.withValues(alpha: 0)],
-        stops: const [0, 0.45, 1],
-      ).createShader(Rect.fromCircle(center: at, radius: w.reach));
+      ..shader = w._light(alpha, at);
     canvas.drawRRect(box, light(0.16 * a, BlendMode.plus));
     canvas.drawRRect(box, light(math.min(0.55 * a, 1), BlendMode.overlay));
   }

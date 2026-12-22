@@ -154,6 +154,7 @@ class _AnimationLabScreenState extends State<AnimationLabScreen> {
       ),
       FlameLight(
         fire: _fire,
+        text: true,
         center: const Alignment(0, -2.2),
         reach: 200,
         child: SizedBox(

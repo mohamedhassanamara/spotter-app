@@ -105,7 +105,9 @@ void main() {
         }
         await clip('flame-$f', () async {
           await h.press(key('lab-$f'), after: 2600);
-          await h.press(key('lab-tick'), after: 3000);
+          // Without h.press's scroll: the flame has to stay in the picture.
+          await h.tester.tapAt(h.tester.getCenter(key('lab-tick')));
+          await h.wait(3000);
         });
       }
       if (_part == 'flames') {
