@@ -74,6 +74,11 @@ void main() {
         }
         await h.press(start.first, after: 1500);
         await h.press(find.byTooltip('Minimize workout').evaluate().isEmpty ? find.bySemanticsLabel('Minimize workout') : find.byTooltip('Minimize workout'), after: 1200);
+        final resume = find.textContaining(RegExp(r'^Resume '));
+        for (var i = 0; i < 6 && !has(resume.hitTestable()); i++) {
+          await h.swipe(200, ms: 250);
+          await h.wait(200);
+        }
         await h.press(find.textContaining(RegExp(r'^Resume ')).first, after: 1200);
       });
       if (_part == 'home') {
@@ -88,6 +93,22 @@ void main() {
         await sessions.discard((await sessions.activeSession())!.id);
       });
       await h.wait(600);
+    }
+
+    if (_runs('flames')) {
+      h.router.push('/settings/animation-lab');
+      await h.wait(1200);
+      for (final f in ['A', 'B', 'C']) {
+        await clip('flame-$f', () async {
+          await h.press(key('lab-$f'), after: 2600);
+          await h.press(key('lab-tick'), after: 3000);
+        });
+      }
+      if (_part == 'flames') {
+        await h.quitCapture();
+        await h.dispose();
+        return;
+      }
     }
 
     // The moments a seeded workout does not reach by itself, each on its real screen.

@@ -12,6 +12,7 @@ import 'features/cardio/presentation/engine_rank_up_screen.dart';
 import 'features/cardio/presentation/cardio_screen.dart';
 import 'features/cardio/presentation/engine_screen.dart';
 import 'features/companion/presentation/mascot_lab_screen.dart';
+import 'features/debug/presentation/animation_lab_screen.dart';
 import 'features/debug/presentation/badge_gallery_screen.dart';
 import 'features/debug/presentation/component_gallery_screen.dart';
 import 'features/debug/presentation/engine_gallery_screen.dart';
@@ -91,6 +92,7 @@ abstract final class Routes {
   static const cardio = '/cardio';
   static const cardioEngine = '/cardio/engine';
   static const cardioImport = '/cardio/import';
+  static const animationLab = '/settings/animation-lab';
   static const cardioRankUp = '/cardio/rank-up';
   static String cardioDetails(int id) => '/cardio/details/$id';
 
@@ -258,6 +260,8 @@ GoRouter buildRouter(ValueListenable<bool> onboarded) {
           GoRoute(path: 'errors', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const ErrorLogScreen()),
           GoRoute(path: 'import-liftoff', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const LiftoffImportScreen()),
           GoRoute(path: 'duplicates', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const DuplicateAuditScreen()),
+          // Also in profile builds: the only fair way to judge an animation on a phone.
+          if (!kReleaseMode) GoRoute(path: 'animation-lab', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const AnimationLabScreen()),
           if (kDebugMode)
             GoRoute(
               path: 'debug',

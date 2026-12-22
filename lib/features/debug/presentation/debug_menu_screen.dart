@@ -173,6 +173,13 @@ class _DebugMenuScreenState extends ConsumerState<DebugMenuScreen> {
                 onTap: () => showVo2Diagnostics(context, ref),
               ),
               ListTile(
+                key: const ValueKey('animation-lab-tile'),
+                leading: const Icon(Icons.whatshot_rounded),
+                title: const Text('Animation lab'),
+                subtitle: const Text('The three streak flames, at 32 and 300 pt'),
+                onTap: () => context.push(Routes.animationLab),
+              ),
+              ListTile(
                 key: const ValueKey('component-gallery-tile'),
                 leading: const Icon(Icons.widgets_rounded),
                 title: const Text('Component gallery'),

@@ -238,6 +238,16 @@ class SettingsScreen extends ConsumerWidget {
                   '(github.com/hasaneyldrm/exercises-dataset, MIT). Body map: react-native-body-highlighter (MIT).',
                 ),
               ),
+              // Profile builds have no debug menu (it can wipe data), only the lab.
+              if (kProfileMode)
+                ListTile(
+                  key: const ValueKey('animation-lab-tile'),
+                  leading: Icon(Icons.whatshot_rounded, color: AppColors.warning),
+                  title: const Text('Animation lab'),
+                  subtitle: const Text('The three streak flames'),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => context.push(Routes.animationLab),
+                ),
               if (kDebugMode)
                 ListTile(
                   leading: Icon(Icons.bug_report_outlined, color: AppColors.warning),
