@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show ValueNotifier;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app_providers.dart';
@@ -133,6 +134,7 @@ class WorkoutSpotter {
     final prev = _previous(ex, row);
     final events = setEvents(SetOutcome(set: logged, previous: prev, bestE1rm: best, bodyweight: bw));
     if (events.isEmpty) return;
+    if (events.contains(CompanionEvent.pr)) record.value = row.id;
     if (events.contains(CompanionEvent.beatLastTime)) _beats.update(session.session.id, (v) => v + 1, ifAbsent: () => 1);
     final name = _name(ex, catalog);
     final sit = situation(session, catalog);
@@ -165,6 +167,9 @@ class WorkoutSpotter {
   }
 
   static final _beats = <int, int>{};
+
+  /// The set that just broke a record, for the burst at its check.
+  static final record = ValueNotifier<int?>(null);
 
   /// Sets that beat last time in workout [sessionId] (for the finish line).
   static int beatsIn(int sessionId) => _beats[sessionId] ?? 0;

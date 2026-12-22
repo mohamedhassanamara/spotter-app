@@ -4,13 +4,15 @@ import '../../../core/haptics.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/ui/burst.dart';
 import '../../../core/ui/tilt.dart';
 import '../../workout/data/finish_service.dart';
 import '../domain/ranks.dart';
 import 'rank_badge.dart';
 
-/// Full-screen rank-up moment, in four beats: the old badge charges (it trembles and glows, with rising haptic ticks), a flash,
-/// the new badge lands in a burst (the heavy haptic) and light sweeps over it, then the new rank name rises.
+/// Full-screen rank-up moment, in four beats: the old badge charges (it trembles, glows and draws energy in, with rising haptic ticks), the
+/// new one lands on the frame of the shockwave, the flash and the heavy haptic, light sweeps over it, then the new rank name rises.
+/// A new tier shakes the screen and leaves its light behind the badge; a new division is the same moment at half the strength.
 /// A first placement has no old badge: the new one flies in. 2.6 s, tap anywhere to skip. Calls [onDone] once (on skip or at the end).
 class RankUpScreen extends StatefulWidget {
   const RankUpScreen({super.key, required this.changes, required this.onDone, this.loop = false});
@@ -51,15 +53,13 @@ class _RankUpScreenState extends State<RankUpScreen> with SingleTickerProviderSt
       WidgetsBinding.instance.addPostFrameCallback((_) => _finish());
       return;
     }
-    // Rising ticks while the old badge charges, the heavy beat as the new one lands.
-    void haptics() => Haptics.rankUp(lead: RankUpScreen.duration * RankUpScreen.landsAt);
-    haptics();
+    _c.addListener(_haptics);
     if (widget.loop) {
       _c.addStatusListener((s) {
         if (s == AnimationStatus.completed) {
           Future<void>.delayed(const Duration(milliseconds: 900), () {
             if (!mounted) return;
-            haptics();
+            _beat = 0;
             _c.forward(from: 0);
           });
         }
@@ -78,6 +78,14 @@ class _RankUpScreenState extends State<RankUpScreen> with SingleTickerProviderSt
       _c.stop();
       _c.value = 1;
     }
+  }
+
+  /// Rising ticks while the old badge charges. (The heavy beat belongs to the burst: it is given on the frame of the impact.)
+  int _beat = 0;
+  void _haptics() {
+    if (_beat > 2 || _done || _c.value < RankUpScreen.landsAt * _beat / 3) return;
+    _beat < 2 ? Haptics.select() : Haptics.tap();
+    _beat++;
   }
 
   void _finish() {
@@ -115,8 +123,13 @@ class _RankUpScreenState extends State<RankUpScreen> with SingleTickerProviderSt
             final slam = from == null
                 ? Curves.easeOutBack.transform((v / 0.3).clamp(0.0, 1.0)) // a first placement flies in
                 : Curves.easeOutBack.transform(((v - land) / 0.2).clamp(0.0, 1.0));
-            final flash = from == null ? 0.0 : (1 - ((v - land) / 0.14).clamp(0.0, 1.0)) * (v >= land ? 1 : 0);
-            final burst = ((v - land) / 0.36).clamp(0.0, 1.0);
+            final tier = from == null || from.tier != hero.toScore.tier;
+            final width = MediaQuery.sizeOf(context).width;
+            // The light the new badge keeps behind it once it has landed.
+            final halo = v < land ? 0.0 : Curves.easeOutCubic.transform(((v - land) / 0.2).clamp(0.0, 1.0)) * (tier ? 0.42 : 0.24);
+            // A new tier shakes the screen: a few points, gone in 300 ms.
+            final hit = ((v - land) / 0.12).clamp(0.0, 1.0);
+            final shake = tier && v >= land && hit < 1 ? Offset(math.sin(hit * math.pi * 5) * 5, math.cos(hit * math.pi * 6) * 7) * (1 - hit) * (1 - hit) : Offset.zero;
             final shine = ((v - 0.46) / 0.3).clamp(0.0, 1.0);
             final title = Curves.easeOutCubic.transform(((v - 0.38) / 0.22).clamp(0.0, 1.0));
             final rest = Curves.easeOut.transform(((v - 0.55) / 0.25).clamp(0.0, 1.0));
@@ -126,10 +139,9 @@ class _RankUpScreenState extends State<RankUpScreen> with SingleTickerProviderSt
             return Stack(
               fit: StackFit.expand,
               children: [
-                // The glow that builds under the old badge while it charges.
-                if (!landed) CustomPaint(painter: _ChargePainter(progress: charge, color: fromColor)),
-                CustomPaint(painter: _BurstPainter(progress: burst, color: color)),
-                SafeArea(
+                Transform.translate(
+                  offset: shake,
+                  child: SafeArea(
                   child: Column(
                     children: [
                       const Spacer(flex: 2),
@@ -147,23 +159,34 @@ class _RankUpScreenState extends State<RankUpScreen> with SingleTickerProviderSt
                         ),
                       ),
                       const SizedBox(height: 16),
-                      if (!landed)
-                        Transform.translate(
-                          offset: Offset(tremble, 0),
-                          child: Transform.scale(scale: 1 + 0.12 * Curves.easeIn.transform(charge), child: RankBadge(score: from, size: BadgeSize.hero, animate: false)),
-                        )
-                      else if (from == null)
-                        Transform.translate(
-                          offset: Offset(0, (1 - slam) * 420),
-                          child: Transform.scale(scale: 0.4 + 0.6 * slam, child: RankBadge(score: hero.toScore, size: BadgeSize.hero)),
-                        )
-                      else
-                        // Lands from a little too large, with one pass of light once it has settled.
-                        Transform.scale(
-                          scale: 1.5 - 0.5 * slam,
-                          // The new badge can be turned in the light with a drag (a tap still continues).
-                          child: Tilt(immediate: true, child: _Sheen(progress: shine, child: RankBadge(score: hero.toScore, size: BadgeSize.hero))),
+                      // The burst and the light come from the badge itself, wherever the layout puts it.
+                      CustomPaint(
+                        painter: landed ? _HaloPainter(strength: halo, color: color, radius: width * 0.72) : _ChargePainter(progress: charge, color: fromColor, reach: width * 0.5),
+                        child: Burst(
+                          trigger: v >= land && v < 1 ? true : null,
+                          power: tier ? BurstPower.big : BurstPower.medium,
+                          radius: width * (tier ? 0.62 : 0.44),
+                          sparks: tier ? 64 : 26,
+                          color: color,
+                          onImpact: Haptics.milestone,
+                          child: !landed
+                              ? Transform.translate(
+                                  offset: Offset(tremble, 0),
+                                  child: Transform.scale(scale: 1 + 0.12 * Curves.easeIn.transform(charge), child: RankBadge(score: from, size: BadgeSize.hero, animate: false)),
+                                )
+                              : from == null
+                                  ? Transform.translate(
+                                      offset: Offset(0, (1 - slam) * 420),
+                                      child: Transform.scale(scale: 0.4 + 0.6 * slam, child: RankBadge(score: hero.toScore, size: BadgeSize.hero)),
+                                    )
+                                  // Lands from a little too large, with one pass of light once it has settled.
+                                  : Transform.scale(
+                                      scale: 1.5 - 0.5 * slam,
+                                      // The new badge can be turned in the light with a drag (a tap still continues).
+                                      child: Tilt(immediate: true, child: _Sheen(progress: shine, child: RankBadge(score: hero.toScore, size: BadgeSize.hero))),
+                                    ),
                         ),
+                      ),
                       const SizedBox(height: 20),
                       Opacity(
                         opacity: title,
@@ -219,8 +242,7 @@ class _RankUpScreenState extends State<RankUpScreen> with SingleTickerProviderSt
                     ],
                   ),
                 ),
-                // The flash between the old rank and the new one.
-                if (flash > 0) IgnorePointer(child: CustomPaint(painter: _FlashPainter(strength: flash, color: color))),
+                ),
               ],
             );
           },
@@ -230,110 +252,64 @@ class _RankUpScreenState extends State<RankUpScreen> with SingleTickerProviderSt
   }
 }
 
-/// Expanding ring + light rays + sparks behind the badge.
-class _BurstPainter extends CustomPainter {
-  _BurstPainter({required this.progress, required this.color});
-  final double progress;
+/// The new tier's light behind its badge.
+class _HaloPainter extends CustomPainter {
+  _HaloPainter({required this.strength, required this.color, required this.radius});
+  final double strength, radius;
   final Color color;
 
   @override
   void paint(Canvas canvas, Size size) {
-    if (progress <= 0) return;
-    final c = Offset(size.width / 2, size.height * 0.42);
-    final fade = (1 - progress).clamp(0.0, 1.0);
-    final maxR = size.width * 0.9;
+    if (strength <= 0) return;
+    final c = size.center(Offset.zero);
     canvas.drawCircle(
       c,
-      maxR * 0.55,
+      radius,
       Paint()
-        ..shader = RadialGradient(colors: [color.withValues(alpha: 0.45 * (0.4 + 0.6 * fade)), color.withValues(alpha: 0)])
-            .createShader(Rect.fromCircle(center: c, radius: maxR * 0.55)),
+        ..shader = RadialGradient(colors: [color.withValues(alpha: strength), color.withValues(alpha: strength * 0.35), color.withValues(alpha: 0)], stops: const [0, 0.45, 1])
+            .createShader(Rect.fromCircle(center: c, radius: radius)),
     );
-    canvas.drawCircle(
-      c,
-      40 + maxR * Curves.easeOutCubic.transform(progress),
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 6 * fade + 1
-        ..color = color.withValues(alpha: 0.8 * fade),
-    );
-    final rnd = math.Random(7);
-    final spark = Paint()..color = Colors.white.withValues(alpha: fade);
-    for (var i = 0; i < 28; i++) {
-      final a = rnd.nextDouble() * math.pi * 2;
-      final d = 60 + (maxR * 0.6) * Curves.easeOut.transform(progress) * (0.5 + rnd.nextDouble() * 0.5);
-      canvas.drawCircle(c + Offset(math.cos(a), math.sin(a)) * d, 1.5 + rnd.nextDouble() * 2.5 * fade, spark);
-    }
-    final ray = Paint()
-      ..strokeWidth = 3
-      ..strokeCap = StrokeCap.round
-      ..color = color.withValues(alpha: 0.35 * fade);
-    for (var i = 0; i < 16; i++) {
-      final a = i * math.pi / 8;
-      final r0 = 90.0 + progress * 40, r1 = r0 + 60 * fade;
-      canvas.drawLine(c + Offset(math.cos(a), math.sin(a)) * r0, c + Offset(math.cos(a), math.sin(a)) * r1, ray);
-    }
   }
 
   @override
-  bool shouldRepaint(covariant _BurstPainter old) => old.progress != progress || old.color != color;
+  bool shouldRepaint(covariant _HaloPainter old) => old.strength != strength || old.color != color || old.radius != radius;
 }
 
-/// The glow gathering behind the old badge while it charges.
+/// Energy gathering behind the old badge while it charges: its glow, and strokes of light pulled in from [reach], faster and faster.
 class _ChargePainter extends CustomPainter {
-  _ChargePainter({required this.progress, required this.color});
-  final double progress;
+  _ChargePainter({required this.progress, required this.color, required this.reach});
+  final double progress, reach;
   final Color color;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final c = Offset(size.width / 2, size.height * 0.42);
-    final r = size.width * (0.28 + 0.22 * progress);
+    final c = size.center(Offset.zero);
+    final r = reach * (0.56 + 0.44 * progress);
     canvas.drawCircle(
       c,
       r,
       Paint()..shader = RadialGradient(colors: [color.withValues(alpha: 0.5 * progress), color.withValues(alpha: 0)]).createShader(Rect.fromCircle(center: c, radius: r)),
     );
-    // Sparks drawn inward: energy gathering.
     final rnd = math.Random(11);
-    final p = Paint()..color = AppColors.textPrimary.withValues(alpha: 0.7 * progress);
-    for (var i = 0; i < 18; i++) {
-      final a = rnd.nextDouble() * math.pi * 2;
-      final phase = (progress * 2 + rnd.nextDouble()) % 1;
-      final d = size.width * 0.5 * (1 - phase) + 60;
-      canvas.drawCircle(c + Offset(math.cos(a), math.sin(a)) * d, 1 + 1.5 * phase, p);
+    final p = Paint()..strokeCap = StrokeCap.round;
+    const n = 30;
+    for (var i = 0; i < n; i++) {
+      final a = (i + rnd.nextDouble()) * 2 * math.pi / n;
+      final starts = rnd.nextDouble() * 0.62, wide = 1.2 + rnd.nextDouble() * 1.8, far = reach * (0.8 + rnd.nextDouble() * 0.5);
+      final t = ((progress - starts) / 0.38).clamp(0.0, 1.0);
+      if (t <= 0 || t >= 1) continue;
+      final k = t * t; // it accelerates
+      final d = far * (1 - k) + size.width * 0.2 * k, long = 8 + 46 * k * (1 - t * 0.5);
+      final dir = Offset(math.cos(a), math.sin(a));
+      p
+        ..strokeWidth = wide
+        ..color = Color.lerp(color, AppColors.textPrimary, 0.25 + 0.6 * k)!.withValues(alpha: math.min(1, t * 4) * 0.85);
+      canvas.drawLine(c + dir * d, c + dir * (d + long), p);
     }
   }
 
   @override
   bool shouldRepaint(covariant _ChargePainter old) => old.progress != progress || old.color != color;
-}
-
-/// A soft white flash from the badge outward, in the new tier's color at its edge.
-class _FlashPainter extends CustomPainter {
-  _FlashPainter({required this.strength, required this.color});
-  final double strength;
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final c = Offset(size.width / 2, size.height * 0.42);
-    final rect = Offset.zero & size;
-    canvas.drawRect(
-      rect,
-      Paint()
-        ..shader = RadialGradient(
-          center: Alignment(0, 0.42 * 2 - 1),
-          radius: 1.1,
-          // Kept soft and short (a glow from the badge, not a white screen).
-          colors: [AppColors.textPrimary.withValues(alpha: 0.55 * strength), color.withValues(alpha: 0.22 * strength), color.withValues(alpha: 0)],
-          stops: const [0, 0.35, 0.8],
-        ).createShader(Rect.fromCircle(center: c, radius: size.height * 0.6)),
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant _FlashPainter old) => old.strength != strength;
 }
 
 /// One pass of light across the landed badge (only where the badge is: the light is masked by its own shape).

@@ -218,3 +218,73 @@ class _SparkPainter extends CustomPainter {
   @override
   bool shouldRepaint(_SparkPainter old) => old.s != s;
 }
+
+/// Strikes its child onto the screen like a medal: after [delay] it comes down from above in 170 ms, lands on the frame of the [Burst] (and
+/// of [onImpact]), and springs from the hit. Several in a row, each with a later [delay], land one after the other. The child has its room
+/// from the start. Under Reduce Motion it is simply there.
+class Strike extends StatefulWidget {
+  const Strike({super.key, required this.child, this.delay = Duration.zero, this._color, this.radius = 44, this.sparks = 12, this.power = BurstPower.subtle, this.onImpact, this.from = 2.1});
+  final Widget child;
+  final Duration delay;
+  final Color? _color;
+  final double radius, from;
+  final int sparks;
+  final BurstPower power;
+  final VoidCallback? onImpact;
+
+  static const fall = Duration(milliseconds: 170);
+
+  @override
+  State<Strike> createState() => _StrikeState();
+}
+
+class _StrikeState extends State<Strike> with SingleTickerProviderStateMixin {
+  static const _spring = Duration(milliseconds: 420);
+  late final Duration _total = widget.delay + Strike.fall + _spring;
+  late final AnimationController _c = AnimationController(vsync: this, duration: _total);
+  late final double _starts = widget.delay.inMicroseconds / _total.inMicroseconds, _lands = (widget.delay + Strike.fall).inMicroseconds / _total.inMicroseconds;
+  bool _started = false, _landed = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_started) return;
+    _started = true;
+    if (reduceMotion(context)) {
+      _c.value = 1;
+      _landed = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) => widget.onImpact?.call());
+      return;
+    }
+    _c.addListener(() {
+      if (!_landed && _c.value >= _lands) setState(() => _landed = true);
+    });
+    _c.forward();
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Burst(
+        trigger: _landed && !_c.isCompleted ? true : null,
+        color: widget._color,
+        radius: widget.radius,
+        sparks: widget.sparks,
+        power: widget.power,
+        onImpact: widget.onImpact,
+        child: AnimatedBuilder(
+          animation: _c,
+          builder: (context, child) {
+            final fall = ((_c.value - _starts) / (_lands - _starts)).clamp(0.0, 1.0);
+            final after = ((_c.value - _lands) / (1 - _lands)).clamp(0.0, 1.0);
+            final scale = fall < 1 ? widget.from + (0.88 - widget.from) * Curves.easeIn.transform(fall) : 0.88 + 0.12 * Curves.elasticOut.transform(after);
+            return Opacity(opacity: Curves.easeOut.transform(math.min(1, fall * 1.6)), child: Transform.scale(scale: scale, child: child));
+          },
+          child: widget.child,
+        ),
+      );
+}

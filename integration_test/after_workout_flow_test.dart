@@ -36,7 +36,7 @@ void main() {
     await tester.runAsync(() => onlyWorkout(h.db!, 1)); // trained yesterday: today's workout grows the streak
     await h.pumpApp();
 
-    debugPrint('STEP Finish: the "Calculating your results…" loader first');
+    debugPrint('STEP Finish: straight to the results');
     await startUpperAndTick(h);
     await h.scrollToTop();
     await tester.tap(find.text('Finish'));
@@ -46,10 +46,6 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('keep-routine')));
       await tester.pump(const Duration(milliseconds: 400));
     }
-    expect(find.byKey(const ValueKey('calculating-results')), findsOneWidget, reason: 'the loader comes right after Finish');
-    expect(find.textContaining('Calculating your results'), findsOneWidget);
-    expect(find.text('WORKOUT COMPLETE'), findsNothing, reason: 'nothing else before the loader is done');
-    await h.shot('after-0-loader');
 
     debugPrint('STEP Congratulations: duration, effort, volume, PRs, XP');
     await h.waitForSummary(reason: 'Congratulations after the loader');

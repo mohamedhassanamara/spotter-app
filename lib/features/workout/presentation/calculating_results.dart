@@ -1,94 +1,30 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
+
 import '../../../core/ui/ui.dart';
 
-
-/// Shown for a moment after Finish while the results are worked out: purely for anticipation (the work itself is fast).
-class CalculatingResults extends StatefulWidget {
+/// Between Finish and the results. Saving is almost always done before anyone would notice, so this stays empty for the first moment and
+/// only then says what it is doing.
+class CalculatingResults extends StatelessWidget {
   const CalculatingResults({super.key});
 
-  /// How long the loader plays at least.
-  static const minimum = Duration(milliseconds: 1800);
+  /// Nothing is shown before this: a loader that flashes is worse than none.
+  static const patience = Duration(milliseconds: 400);
 
   @override
-  State<CalculatingResults> createState() => _CalculatingResultsState();
-}
-
-class _CalculatingResultsState extends State<CalculatingResults> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(vsync: this, duration: CalculatingResults.minimum)..forward();
-
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final still = reduceMotion(context);
-    return Scaffold(
-      key: const ValueKey('calculating-results'),
-      body: Center(
-        child: AnimatedBuilder(
-          animation: _c,
-          builder: (context, _) {
-            final t = _c.value;
-            final dots = '.' * (1 + (t * 9).floor() % 3);
-            return Column(mainAxisSize: MainAxisSize.min, children: [
-              SizedBox(
-                width: 120,
-                height: 120,
-                child: CustomPaint(
-                  painter: _RingPainter(turn: still ? 0.25 : t * 3, progress: t),
-                  child: Center(
-                    child: Transform.scale(
-                      scale: still ? 1 : 1 + 0.08 * math.sin(t * math.pi * 6),
-                      child: Icon(Icons.fitness_center_rounded, size: 44, color: AppColors.primary),
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 28),
-              SizedBox(
-                width: 260,
-                child: Text('Calculating your results$dots', textAlign: TextAlign.left, style: AppType.title),
-              ),
-              const SizedBox(height: 14),
-              SizedBox(
-                width: 220,
-                child: SProgressBar(value: Curves.easeInOut.transform(t), height: 6, animate: false, semanticLabel: 'Calculating'),
-              ),
-            ]);
-          },
+  Widget build(BuildContext context) => Scaffold(
+        key: const ValueKey('calculating-results'),
+        body: Center(
+          child: TweenAnimationBuilder<double>(
+            tween: Tween(begin: 0, end: 1),
+            duration: patience + Motion.quick,
+            curve: Interval(patience.inMilliseconds / (patience + Motion.quick).inMilliseconds, 1),
+            builder: (_, v, child) => Opacity(opacity: v, child: child),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              SizedBox.square(dimension: 44, child: CircularProgressIndicator(strokeWidth: 4, color: AppColors.primary)),
+              const SizedBox(height: 20),
+              Text('Calculating your results', style: AppType.title),
+            ]),
+          ),
         ),
-      ),
-    );
-  }
-}
-
-class _RingPainter extends CustomPainter {
-  _RingPainter({required this.turn, required this.progress});
-  final double turn;
-  final double progress;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final rect = Offset.zero & size;
-    canvas.drawCircle(size.center(Offset.zero), size.width / 2 - 4, Paint()..style = PaintingStyle.stroke..strokeWidth = 5..color = AppColors.outline);
-    canvas.drawArc(
-      rect.deflate(4),
-      turn * 2 * math.pi - math.pi / 2,
-      math.pi * (0.5 + 0.5 * math.sin(progress * math.pi)),
-      false,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeCap = StrokeCap.round
-        ..strokeWidth = 5
-        ..color = AppColors.primary,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_RingPainter old) => old.turn != turn || old.progress != progress;
+      );
 }

@@ -6,7 +6,7 @@ import '../../../app_providers.dart';
 import '../../../core/domain/dates.dart';
 import '../../../core/motion.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../../core/ui/delight.dart';
+import '../../../core/ui/ui.dart';
 import '../../../core/widgets/common.dart';
 import '../../../router.dart';
 import '../../gamification/domain/streaks.dart' show StreakDayMark;
@@ -63,7 +63,9 @@ class _RankStepScreenState extends ConsumerState<RankStepScreen> {
   late bool _showRankUp = _summary?.overallRankUp != null;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Swap(id: _showRankUp, fill: true, duration: Motion.medium, child: _step(context));
+
+  Widget _step(BuildContext context) {
     final summary = _summary;
     final up = summary?.overallRankUp;
     if (_showRankUp && up != null) {

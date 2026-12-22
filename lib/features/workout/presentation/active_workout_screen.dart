@@ -29,7 +29,6 @@ import '../data/session_repository.dart';
 import '../domain/drop_suggestions.dart' show failureAllowed;
 import '../domain/set_kinds.dart';
 import '../domain/superset_rounds.dart';
-import '../data/finish_service.dart';
 import 'calculating_results.dart';
 import 'exercise_block.dart';
 import 'exercise_navigator.dart';
@@ -1350,18 +1349,13 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
     setState(() => _finishing = true);
     try {
       await ref.read(restTimerProvider).stop();
-      // The loader plays for a moment even though the work is fast: anticipation.
-      final results = await Future.wait([
-        ref.read(finishServiceProvider).finish(
-              sessionId: current.session.id,
-              now: ref.read(clockProvider)(),
-              catalog: catalog,
-              settings: ref.read(currentSettingsProvider),
-              health: ref.read(healthSourceProvider),
-            ),
-        Future<void>.delayed(CalculatingResults.minimum),
-      ]);
-      final summary = results.first as SessionSummary;
+      final summary = await ref.read(finishServiceProvider).finish(
+            sessionId: current.session.id,
+            now: ref.read(clockProvider)(),
+            catalog: catalog,
+            settings: ref.read(currentSettingsProvider),
+            health: ref.read(healthSourceProvider),
+          );
       ref.read(lastSummaryProvider.notifier).set(summary);
       if (mounted) context.pushReplacement(Routes.summary);
     } catch (e, st) {

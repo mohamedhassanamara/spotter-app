@@ -5,13 +5,13 @@ import 'package:spotter/core/ui/ui.dart';
 import 'package:spotter/features/workout/presentation/calculating_results.dart';
 
 void main() {
-  testWidgets('the loader says what it is doing and plays for at least 1.8 s', (tester) async {
+  testWidgets('the loader holds back: nothing for a moment, then it says what it is doing', (tester) async {
     await tester.pumpWidget(MaterialApp(theme: buildAppTheme(), home: const CalculatingResults()));
-    expect(find.textContaining('Calculating your results'), findsOneWidget);
-    await tester.pump(const Duration(milliseconds: 900));
-    final bar = tester.widget<SProgressBar>(find.byType(SProgressBar));
-    expect(bar.value, inExclusiveRange(0.3, 0.7), reason: 'the bar fills over the 1.8 s');
-    await tester.pump(const Duration(seconds: 2));
+    double shown() => tester.widget<Opacity>(find.ancestor(of: find.text('Calculating your results'), matching: find.byType(Opacity)).first).opacity;
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(shown(), 0);
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(shown(), 1);
   });
 
   testWidgets('the flame ticks the streak up and reports when the show is over', (tester) async {

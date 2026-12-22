@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../companion/application/workout_spotter.dart';
 import '../../../core/ui/ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -1278,7 +1279,7 @@ class _SetRow extends ConsumerWidget {
                           ),
                   ),
                 ),
-                _CheckButton(done: done, warm: warm, circleKey: ctx.checkKey?.call(s.id), onTap: () => ctx.onComplete(s)),
+                _CheckButton(setId: s.id, done: done, warm: warm, circleKey: ctx.checkKey?.call(s.id), onTap: () => ctx.onComplete(s)),
               ]),
               // The active set of plate-loaded equipment: the plates to move, under its KG cell. It closes here as it opens on the next set.
               Reveal(
@@ -1362,7 +1363,8 @@ class _EffortBadge extends StatelessWidget {
 
 /// The set's check: an outlined circle that fills mint from its center while the check is drawn in one stroke.
 class _CheckButton extends StatelessWidget {
-  const _CheckButton({required this.done, required this.warm, required this.onTap, this.circleKey});
+  const _CheckButton({required this.setId, required this.done, required this.warm, required this.onTap, this.circleKey});
+  final int setId;
   final bool done;
   final bool warm;
   final VoidCallback onTap;
@@ -1382,8 +1384,19 @@ class _CheckButton extends StatelessWidget {
           width: 48,
           height: 44,
           child: Center(
-            // A small burst leaves the button as the check lands.
-            child: Burst(
+            // A small burst leaves the button as the check lands; a record adds a gold one of its own.
+            child: ValueListenableBuilder(
+              valueListenable: WorkoutSpotter.record,
+              builder: (_, record, check) => Burst(
+                trigger: record == setId ? record : null,
+                color: AppColors.warning,
+                power: BurstPower.medium,
+                radius: 70,
+                sparks: 20,
+                onImpact: Haptics.milestone,
+                child: check!,
+              ),
+              child: Burst(
               trigger: done ? true : null,
               radius: warm ? 20 : 26,
               sparks: warm ? 6 : 8,
@@ -1395,6 +1408,7 @@ class _CheckButton extends StatelessWidget {
                   duration: Motion.quick,
                   builder: (_, v) => CustomPaint(painter: _CheckPainter(v, fill: t.mint, ink: t.onMint, idle: t.textTertiary)),
                 ),
+              ),
               ),
             ),
           ),

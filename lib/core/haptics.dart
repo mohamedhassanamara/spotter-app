@@ -14,7 +14,7 @@ import 'package:flutter/services.dart';
 /// Patterns (several beats, for the moments worth remembering):
 ///  * [exerciseDone]: the last set of an exercise: a firm beat and a soft echo.
 ///  * [celebrate]: a personal record or a level-up: two strong beats.
-///  * [rankUp]: three rising ticks while the badge charges, then the landing.
+/// (A rank-up is three rising ticks while the badge charges, then [milestone] on the frame it lands: the screen gives them itself.)
 ///  * [warning]: a destructive action committed (a swipe that deletes): two quick medium beats.
 ///  * [countdown]: one tick for each of the last seconds of a rest.
 abstract final class Haptics {
@@ -30,12 +30,6 @@ abstract final class Haptics {
   static void exerciseDone() => _pattern([(0, success), (130, tap)]);
   static void celebrate() => _pattern([(0, milestone), (120, milestone)]);
   static void warning() => _pattern([(0, success), (90, success)]);
-
-  /// [lead] is how long the charge lasts before the landing beat.
-  static void rankUp({Duration lead = const Duration(milliseconds: 600)}) {
-    final ms = lead.inMilliseconds;
-    _pattern([(0, select), (ms ~/ 3, select), (ms * 2 ~/ 3, tap), (ms, milestone)]);
-  }
 
   static void _pattern(List<(int, void Function())> beats) {
     for (final (delay, beat) in beats) {

@@ -4,7 +4,7 @@ import '../../../core/haptics.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_theme.dart';
-import '../../../core/ui/delight.dart';
+import '../../../core/ui/ui.dart';
 import '../../../core/widgets/common.dart';
 import '../../workout/data/finish_service.dart';
 import '../domain/ranks.dart';
@@ -26,9 +26,9 @@ class RankSequenceScreen extends StatefulWidget {
   final VoidCallback onDone;
 
   /// Total time budget for the whole sequence; each row gets an equal share within [minRow]..[maxRow].
-  static const budget = Duration(milliseconds: 6500);
-  static const minRow = Duration(milliseconds: 380);
-  static const maxRow = Duration(milliseconds: 1000);
+  static const budget = Duration(milliseconds: 2600);
+  static const minRow = Duration(milliseconds: 200);
+  static const maxRow = Duration(milliseconds: 800);
 
   @override
   State<RankSequenceScreen> createState() => _RankSequenceScreenState();
@@ -69,7 +69,7 @@ class _RankSequenceScreenState extends State<RankSequenceScreen> with SingleTick
     final changes = widget.gains.length;
     final ms = (RankSequenceScreen.budget.inMilliseconds / math.max(1, changes)).clamp(RankSequenceScreen.minRow.inMilliseconds, RankSequenceScreen.maxRow.inMilliseconds);
     _rowTime = Duration(milliseconds: ms.round());
-    _c = AnimationController(vsync: this, duration: _rowTime * changes + const Duration(milliseconds: 700));
+    _c = AnimationController(vsync: this, duration: _rowTime * changes + const Duration(milliseconds: 350));
     _c.addListener(_haptics);
     if (changes == 0) {
       _complete = true;
@@ -77,6 +77,17 @@ class _RankSequenceScreenState extends State<RankSequenceScreen> with SingleTick
       _c.forward().whenComplete(() {
         if (mounted) setState(() => _complete = true);
       });
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Reduce Motion: the result, without the show.
+    if (reduceMotion(context) && !_complete) {
+      _c.removeListener(_haptics);
+      _c.value = 1;
+      _complete = true;
     }
   }
 
@@ -92,8 +103,10 @@ class _RankSequenceScreenState extends State<RankSequenceScreen> with SingleTick
       final ch = _rows[r].change;
       if (ch == null) continue;
       final i = _changeIndex(r);
-      if (_c.value >= _end(i) - 0.002 && _buzzedRows.add(i)) {
-        final labelChanged = ch.fromScore == null || ch.fromScore!.label != ch.toScore.label;
+      final labelChanged = ch.fromScore == null || ch.fromScore!.label != ch.toScore.label;
+      // A new division is felt as its badge pops, the rest as the bar stops.
+      final at = labelChanged ? _start(i) + (_end(i) - _start(i)) * _GainRow.popsAt : _end(i) - 0.002;
+      if (_c.value >= at && _buzzedRows.add(i)) {
         if (labelChanged) {
           Haptics.milestone();
         } else {
@@ -106,6 +119,7 @@ class _RankSequenceScreenState extends State<RankSequenceScreen> with SingleTick
   /// A tap while it plays: jump to the end of the animation (the Continue button then shows).
   void _fastForward() {
     if (_complete) return;
+    _c.removeListener(_haptics);
     _c.value = 1;
     setState(() => _complete = true);
   }
@@ -184,16 +198,26 @@ class _RankSequenceScreenState extends State<RankSequenceScreen> with SingleTick
       // A header shows with the first change after it.
       final next = _changeIndex(r) + 1;
       if (v < _start(next)) return const SizedBox.shrink();
-      return Padding(padding: const EdgeInsets.fromLTRB(4, 14, 4, 6), child: Text(row.header!, style: AppType.label.copyWith(color: AppColors.textSecondary)));
+      return _grow(v - _start(next), Padding(padding: const EdgeInsets.fromLTRB(4, 14, 4, 6), child: Text(row.header!, style: AppType.label.copyWith(color: AppColors.textSecondary))));
     }
     final i = _changeIndex(r);
     if (v < _start(i)) return const SizedBox.shrink();
     final p = ((v - _start(i)) / (_end(i) - _start(i))).clamp(0.0, 1.0);
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: _GainRow(key: ValueKey('gain-${row.change!.scope.name}-${row.change!.name}'), change: row.change!, progress: p),
+    return _grow(
+      v - _start(i),
+      Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: _GainRow(key: ValueKey('gain-${row.change!.scope.name}-${row.change!.name}'), change: row.change!, progress: p),
+      ),
     );
   }
+
+  /// Makes room for a row in its first 160 ms ([since] its start, in fractions of the timeline), so the rows above slide instead of jumping.
+  Widget _grow(double since, Widget child) => Align(
+        alignment: Alignment.topCenter,
+        heightFactor: Curves.easeOutCubic.transform((since * _c.duration!.inMilliseconds / 160).clamp(0.0, 1.0)),
+        child: child,
+      );
 }
 
 /// One rank climbing from its old score to its new one: the badge follows the number, the RR bar fills (and wraps at a
@@ -201,6 +225,9 @@ class _RankSequenceScreenState extends State<RankSequenceScreen> with SingleTick
 class _GainRow extends StatelessWidget {
   const _GainRow({super.key, required this.change, required this.progress});
   final RankChange change;
+
+  /// Where in the row's time the badge of a new division pops.
+  static const popsAt = 0.72;
 
   /// 0..1 through this row's animation.
   final double progress;
@@ -212,7 +239,7 @@ class _GainRow extends StatelessWidget {
     // A first placement has no "from": the badge shows the new rank and only the bar fills.
     final shown = from == null ? to : RankScore(from.value + (to.value - from.value) * eased);
     final labelChanged = from == null || from.label != to.label;
-    final pop = labelChanged && progress > 0.7 ? 1 + 0.28 * Curves.elasticOut.transform(((progress - 0.7) / 0.3).clamp(0.0, 1.0)).clamp(0.0, 1.0) * (1 - (progress - 0.7) / 0.3) : 1.0;
+    final pop = labelChanged && progress > popsAt ? 1 + 0.28 * Curves.elasticOut.transform(((progress - popsAt) / (1 - popsAt)).clamp(0.0, 1.0)).clamp(0.0, 1.0) * (1 - (progress - popsAt) / (1 - popsAt)) : 1.0;
     final color = tierColor(shown.tier);
     final gainLp = ((to.value - (from?.value ?? 0)) * 100).round();
     final barProgress = from == null ? to.divisionProgress * eased : shown.divisionProgress;
@@ -233,9 +260,11 @@ class _GainRow extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(12, 10, 14, 10),
         child: Row(children: [
           Burst(
-            trigger: labelChanged && progress > 0.72 ? true : null,
+            trigger: labelChanged && progress >= popsAt && progress < 1 ? true : null,
+            // A new tier hits harder than a new division.
+            power: from != null && from.tier != to.tier ? BurstPower.medium : BurstPower.subtle,
             color: color,
-            radius: 40,
+            radius: from != null && from.tier != to.tier ? 58 : 40,
             child: Transform.scale(scale: pop, child: RankBadge(score: shown, size: BadgeSize.small, width: 44, animate: false)),
           ),
           const SizedBox(width: 12),
@@ -254,7 +283,7 @@ class _GainRow extends StatelessWidget {
                 style: AppType.bodyS.copyWith(color: color, fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: 6),
-              RrBar(progress: barProgress, color: color, tier: shown.tier, height: 7),
+              RrBar(progress: barProgress, color: color, tier: shown.tier, height: 7, animate: false),
             ]),
           ),
         ]),

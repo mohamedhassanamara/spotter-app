@@ -1,16 +1,14 @@
 import 'package:flutter/material.dart';
-import '../../../core/haptics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../app_providers.dart';
-import '../../../core/theme/app_theme.dart';
-import '../../../core/ui/delight.dart';
-import '../../../core/ui/entrance.dart';
+import '../../../core/ui/ui.dart';
 import '../../../core/widgets/common.dart';
 import '../../../router.dart';
 import '../../gamification/domain/stats.dart';
+import '../../gamification/domain/xp.dart' show levelFor;
 import '../../ranks/presentation/rank_badge.dart';
 import '../domain/after_workout.dart';
 import 'after_workout_screens.dart';
@@ -130,7 +128,7 @@ class _Stagger extends StatelessWidget {
     final total = delay + 320;
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
-      duration: Duration(milliseconds: total),
+      duration: motion(context, Duration(milliseconds: total)),
       builder: (context, v, child) {
         final t = Curves.easeOutCubic.transform(((v * total - delay) / 320).clamp(0.0, 1.0));
         return Opacity(opacity: t, child: Transform.translate(offset: Offset(0, (1 - t) * 18), child: child));
@@ -140,35 +138,22 @@ class _Stagger extends StatelessWidget {
   }
 }
 
-class _Hero extends StatefulWidget {
+class _Hero extends StatelessWidget {
   const _Hero({required this.s});
   final SessionSummary s;
-
-  @override
-  State<_Hero> createState() => _HeroState();
-}
-
-class _HeroState extends State<_Hero> {
-  SessionSummary get s => widget.s;
-
-  @override
-  void initState() {
-    super.initState();
-    // The seal lands: one success beat (the records, if any, get their own two beats a moment later).
-    Haptics.success();
-  }
 
   @override
   Widget build(BuildContext context) {
     return Column(
       children: [
-        // The seal pops in on the spring and throws a burst.
-        Burst(
-          playOnBuild: true,
-          delay: Duration(milliseconds: 180),
-          radius: 64,
-          sparks: 14,
-          child: PopIn(from: 0.3, duration: Duration(milliseconds: 520), child: Icon(Icons.verified_rounded, color: AppColors.primary, size: 52)),
+        // The seal is struck: one success beat on the frame it lands (the records, if any, get theirs a moment later).
+        Strike(
+          delay: const Duration(milliseconds: 120),
+          radius: 84,
+          sparks: 18,
+          power: BurstPower.medium,
+          onImpact: Haptics.success,
+          child: Icon(Icons.verified_rounded, color: AppColors.primary, size: 56),
         ),
         const SizedBox(height: 8),
         Text('WORKOUT COMPLETE', textAlign: TextAlign.center, style: AppType.displayL.copyWith(letterSpacing: 1.5, fontSize: 30)),
@@ -189,13 +174,14 @@ class _XpCard extends StatelessWidget {
     return GameCard(
       accent: AppColors.xp,
       glow: true,
-      child: Row(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Row(
         children: [
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                CountUp(value: s.xpTotal, prefix: '+', suffix: ' XP', style: AppType.displayXL.copyWith(color: AppColors.xp)),
+                CountUp(value: s.xpTotal, duration: const Duration(milliseconds: 900), prefix: '+', suffix: ' XP', style: AppType.displayXL.copyWith(color: AppColors.xp)),
                 const SizedBox(height: 4),
                 Text(
                   [
@@ -213,35 +199,103 @@ class _XpCard extends StatelessWidget {
               ],
             ),
           ),
-          if (s.levelAfter > s.levelBefore)
-            // After the XP has counted most of the way: the pill pops in with a burst and a pass of light.
-            Burst(
-              playOnBuild: true,
-              delay: const Duration(milliseconds: 900),
+        ],
+      ),
+        if (s.levelAfter > s.levelBefore) ...[const SizedBox(height: 14), _LevelUp(s: s)],
+      ]),
+    );
+  }
+}
+
+/// A new level: the bar runs to its end, breaks into sparks there, and on that frame the number turns over and the haptic lands; then the
+/// bar starts again on the new level.
+class _LevelUp extends ConsumerStatefulWidget {
+  const _LevelUp({required this.s});
+  final SessionSummary s;
+
+  @override
+  ConsumerState<_LevelUp> createState() => _LevelUpState();
+}
+
+class _LevelUpState extends ConsumerState<_LevelUp> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1500));
+  static const _starts = 0.2, _breaks = 0.62;
+  bool _started = false, _broke = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_started) return;
+    _started = true;
+    if (reduceMotion(context)) {
+      _c.value = 1;
+      _broke = true;
+      return;
+    }
+    _c.addListener(() {
+      if (!_broke && _c.value >= _breaks) setState(() => _broke = true);
+    });
+    _c.forward();
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final now = ref.watch(levelProvider);
+    // Where the bar stood before this workout (from the start of the level when the total isn't known).
+    final before = levelFor(now.totalXp - widget.s.xpTotal);
+    final from = before.level == widget.s.levelBefore ? before.progress : 0.0;
+    final to = now.level == widget.s.levelAfter ? now.progress : 0.0;
+    return Semantics(
+      label: 'Level up: level ${widget.s.levelAfter}',
+      child: ExcludeSemantics(
+        child: Row(children: [
+          Bump(
+            trigger: _broke,
+            scale: 1.35,
+            child: Burst(
+              trigger: _broke && _c.isAnimating ? true : null,
+              power: BurstPower.medium,
               color: AppColors.xp,
-              radius: 70,
-              sparks: 12,
-              child: PopIn(
-              delay: const Duration(milliseconds: 700),
-              from: 0,
-              child: Shine(
-              delay: const Duration(milliseconds: 1300),
-              radius: Radii.control,
-              strength: 0.5,
+              radius: 74,
+              sparks: 20,
+              onImpact: Haptics.milestone,
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                decoration: BoxDecoration(
-                  color: AppColors.xp,
-                  borderRadius: BorderRadius.circular(Radii.control),
-                  boxShadow: [BoxShadow(color: AppColors.xp.withValues(alpha: 0.5), blurRadius: 14)],
-                ),
-                child: Text('LEVEL UP → ${s.levelAfter}',
-                    style: AppType.bodyS.copyWith(fontFamily: AppType.display, fontWeight: FontWeight.w800, color: AppColors.onPrimary)),
-              ),
-              ),
+                width: 46,
+                height: 46,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(color: AppColors.xp, shape: BoxShape.circle, boxShadow: [BoxShadow(color: AppColors.xp.withValues(alpha: 0.5), blurRadius: 14)]),
+                child: RollingText('${_broke ? widget.s.levelAfter : widget.s.levelBefore}', align: TextAlign.center, style: AppType.number.copyWith(fontSize: 20, color: AppColors.onPrimary)),
               ),
             ),
-        ],
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Swap(
+                id: _broke,
+                sized: false,
+                child: Text(_broke ? 'LEVEL UP' : 'LEVEL ${widget.s.levelBefore}', style: AppType.label.copyWith(fontWeight: FontWeight.w800, letterSpacing: 1.2, color: AppColors.xp)),
+              ),
+              const SizedBox(height: 6),
+              AnimatedBuilder(
+                animation: _c,
+                builder: (_, _) {
+                  final v = _c.value;
+                  final fill = v < _breaks
+                      ? from + (1 - from) * Curves.easeInOut.transform(((v - _starts) / (_breaks - _starts)).clamp(0.0, 1.0))
+                      : to * Curves.easeOutCubic.transform((v - _breaks) / (1 - _breaks));
+                  return SProgressBar(value: fill, color: AppColors.xp, height: 8, animate: false);
+                },
+              ),
+            ]),
+          ),
+        ]),
       ),
     );
   }
@@ -291,23 +345,9 @@ class _StatsRow extends StatelessWidget {
   }
 }
 
-class _PrSection extends StatefulWidget {
+class _PrSection extends StatelessWidget {
   const _PrSection({required this.prs});
   final List<PrRecord> prs;
-
-  @override
-  State<_PrSection> createState() => _PrSectionState();
-}
-
-class _PrSectionState extends State<_PrSection> {
-  @override
-  void initState() {
-    super.initState();
-    // Two heavy taps when the PRs appear.
-    Future<void>.delayed(const Duration(milliseconds: 450), () {
-      if (mounted) Haptics.celebrate();
-    });
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -316,19 +356,24 @@ class _PrSectionState extends State<_PrSection> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SectionLabel('Personal records', padding: EdgeInsets.fromLTRB(4, 8, 4, 10)),
-        for (final (i, p) in widget.prs.indexed)
+        for (final (i, p) in prs.indexed)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
-            // Each record gets a pass of light, one after the other, and its trophy pops in.
+            // One after the other: the medal is struck (the first with the two beats of a record), then light runs over the card.
             child: Shine(
-            delay: Duration(milliseconds: 600 + 160 * i),
+            delay: Duration(milliseconds: 640 + 180 * i),
             child: GameCard(
               accent: gold,
               glow: true,
               padding: const EdgeInsets.all(14),
               child: Row(children: [
-                PopIn(
-                  delay: Duration(milliseconds: 450 + 160 * i),
+                Strike(
+                  delay: Duration(milliseconds: 420 + 180 * i),
+                  color: gold,
+                  power: BurstPower.medium,
+                  radius: 58,
+                  sparks: 16,
+                  onImpact: i == 0 ? Haptics.celebrate : Haptics.tap,
                   child: Container(
                     width: 48,
                     height: 48,
@@ -462,13 +507,17 @@ class _UnlocksSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget tile(IconData icon, Color color, String title, String? subtitle, String? trailing) => Padding(
+    // Struck one after the other, after the records.
+    final first = 520 + 180 * s.prs.length.clamp(0, 4);
+    Widget tile(int i, IconData icon, Color color, String title, String? subtitle, String? trailing) => Padding(
           padding: const EdgeInsets.only(bottom: 8),
-          child: GameCard(
+          child: Shine(
+            delay: Duration(milliseconds: first + 200 + 180 * i),
+            child: GameCard(
             accent: color,
             padding: const EdgeInsets.all(12),
             child: Row(children: [
-              PopIn(delay: const Duration(milliseconds: 500), child: Icon(icon, color: color, size: 28)),
+              Strike(delay: Duration(milliseconds: first + 180 * i), color: color, radius: 36, sparks: 10, onImpact: Haptics.tap, child: Icon(icon, color: color, size: 28)),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -480,17 +529,18 @@ class _UnlocksSection extends StatelessWidget {
                 Text(trailing, style: AppType.bodyS.copyWith(fontFamily: AppType.display, fontWeight: FontWeight.w800, color: AppColors.xp)),
             ]),
           ),
+          ),
         );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (s.achievements.isNotEmpty) ...[
           const SectionLabel('Achievements unlocked', padding: EdgeInsets.fromLTRB(4, 8, 4, 10)),
-          for (final a in s.achievements) tile(Icons.military_tech_rounded, AppColors.xp, a.title, 'Claim its credits on Profile', null),
+          for (final (i, a) in s.achievements.indexed) tile(i, Icons.military_tech_rounded, AppColors.xp, a.title, 'Claim its credits on Profile', null),
         ],
         if (s.questsCompleted.isNotEmpty) ...[
           const SectionLabel('Challenges completed', padding: EdgeInsets.fromLTRB(4, 8, 4, 10)),
-          for (final q in s.questsCompleted) tile(Icons.flag_rounded, AppColors.accent, q, 'Ready to claim on Home', null),
+          for (final (i, q) in s.questsCompleted.indexed) tile(s.achievements.length + i, Icons.flag_rounded, AppColors.accent, q, 'Ready to claim on Home', null),
         ],
       ],
     );
