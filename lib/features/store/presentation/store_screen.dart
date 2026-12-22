@@ -410,7 +410,9 @@ class _DealOfTheDay extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return Reveal(child: _deal(context, ref, ref.watch(dealOfDayProvider).value));
+    final deal = ref.watch(dealOfDayProvider);
+    // Its place is kept while it loads: the page opens with everything below where it stays.
+    return StableSlot(id: 'store-deal', estimate: 176, child: deal.isLoading && !deal.hasValue ? null : Reveal(child: _deal(context, ref, deal.value)));
   }
 
   Widget? _deal(BuildContext context, WidgetRef ref, DealOfDay? deal) {

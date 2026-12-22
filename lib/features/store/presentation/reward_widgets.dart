@@ -83,12 +83,13 @@ class ClaimButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
-    // The button turns into the "Claimed" mark in its own place.
-    return Swap(
-      id: claimed,
-      alignment: Alignment.centerRight,
-      child: claimed ? Pill('Claimed', icon: Icons.check_rounded, color: t.textSecondary) : _button(context, t),
-    );
+    // The button turns into the "Claimed" mark in its own place, which is as wide as the mark from the start: the text next to it never
+    // wraps anew.
+    final mark = Pill('Claimed', icon: Icons.check_rounded, color: t.textSecondary);
+    return Stack(alignment: Alignment.centerRight, children: [
+      if (!claimed) Visibility(visible: false, maintainSize: true, maintainAnimation: true, maintainState: true, child: mark),
+      Swap(id: claimed, sized: false, alignment: Alignment.centerRight, child: claimed ? mark : _button(context, t)),
+    ]);
   }
 
   Widget _button(BuildContext context, SpotterTokens t) {

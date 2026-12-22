@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import '../../../core/ui/ui.dart';
 
@@ -30,6 +31,24 @@ class LibraryScreen extends ConsumerStatefulWidget {
 class _LibraryScreenState extends ConsumerState<LibraryScreen> {
   final _search = TextEditingController();
   ExerciseFilter _filter = const ExerciseFilter();
+
+  /// Counts the lists that fade over one another. A filter that leaves the rows on screen as they are keeps the list it has.
+  int _list = 0;
+  Object? _filteredBy;
+  List<String> _firstRows = const [];
+  bool _atTop = true;
+
+  int _listFor(List<ExerciseInfo> results) {
+    final by = (_filter.muscle, _filter.equipment, _filter.favoritesOnly, _filter.inRoutinesOnly);
+    final first = [for (final e in results.take(10)) e.id];
+    if (_filteredBy != null && by != _filteredBy && !(_atTop && listEquals(first, _firstRows))) {
+      _list++;
+      _atTop = true;
+    }
+    _filteredBy = by;
+    _firstRows = first;
+    return _list;
+  }
 
   @override
   void dispose() {
@@ -178,9 +197,15 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                 ),
               ),
               Expanded(
-                // A new filter is a new list and fades over the old one; while typing the rows simply follow the keys.
-                child: Swap(
-                  id: (results.isEmpty, _filter.muscle, _filter.equipment, _filter.favoritesOnly, _filter.inRoutinesOnly),
+                // A new filter is a new list and fades over the old one, unless what is on screen stays the same; while typing the rows
+                // simply follow the keys.
+                child: NotificationListener<ScrollUpdateNotification>(
+                  onNotification: (n) {
+                    if (n.metrics.axis == Axis.vertical) _atTop = n.metrics.pixels <= n.metrics.minScrollExtent;
+                    return false;
+                  },
+                  child: Swap(
+                  id: (results.isEmpty, _listFor(results)),
                   fill: true,
                   child: results.isEmpty
                     ? const EmptyState(
@@ -193,6 +218,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                         itemCount: results.length,
                         itemBuilder: (context, i) => FadeSlideIn(
                           index: i,
+                          enabled: _list == 0,
                           child: ExerciseListTile(
                           heroTag: widget.pickMode ? null : 'ex-hero-${results[i].id}',
                           alsoKnownAs: _filter.matchedAlias(results[i], ref.watch(exerciseAliasesProvider).value ?? const {}),
@@ -205,6 +231,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                               .setFavorite(results[i].id, !results[i].isFavorite),
                         )),
                       ),
+                ),
                 ),
               ),
             ],

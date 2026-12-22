@@ -64,8 +64,11 @@ Duration motion(BuildContext context, Duration d) => reduceMotion(context) ? Dur
 /// Fade + slide-up entrance for list items, 25 ms apart. Only for what is on the screen when its list first appears: a row that scrolls into
 /// view later is simply there. Plays once.
 class FadeSlideIn extends StatefulWidget {
-  const FadeSlideIn({super.key, required this.index, required this.child});
+  const FadeSlideIn({super.key, required this.index, required this.child, this.enabled = true});
   final int index;
+
+  /// False for a list that already arrives in another way.
+  final bool enabled;
   final Widget child;
 
   @override
@@ -78,7 +81,7 @@ class _FadeSlideInState extends State<FadeSlideIn> {
   @override
   Widget build(BuildContext context) {
     final position = Scrollable.maybeOf(context)?.position;
-    final plays = _plays ??= !reduceMotion(context) && widget.index < 12 && !(position != null && position.hasPixels && (position.pixels > 0 || position.isScrollingNotifier.value));
+    final plays = _plays ??= widget.enabled && !reduceMotion(context) && widget.index < 12 && !(position != null && position.hasPixels && (position.pixels > 0 || position.isScrollingNotifier.value));
     if (!plays || reduceMotion(context)) return widget.child;
     final delay = widget.index.clamp(0, 8) * 25;
     final total = delay + 220;

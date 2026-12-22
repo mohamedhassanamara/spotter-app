@@ -48,7 +48,11 @@ class _ThemeFadeState extends State<ThemeFade> with SingleTickerProviderStateMix
       final image = box.toImageSync(pixelRatio: 1);
       _drop();
       _old = image;
-      _c.forward(from: 0);
+      _c.value = 0;
+      // The clock starts once the app has been rebuilt in its new colors: that frame is the longest there is, and would eat the fade.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && identical(_old, image)) _c.forward(from: 0);
+      });
     } catch (_) {
       // Nothing painted yet: nothing to fade from.
     }

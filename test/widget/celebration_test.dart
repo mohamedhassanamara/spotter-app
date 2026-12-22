@@ -10,6 +10,7 @@ import 'package:spotter/features/cardio/presentation/engine_rank_up_screen.dart'
 import 'package:spotter/features/store/domain/store_catalog.dart';
 import 'package:spotter/features/store/presentation/coin_flight.dart';
 import 'package:spotter/features/store/presentation/purchase_flow.dart';
+import 'package:spotter/features/store/presentation/reward_widgets.dart';
 import 'package:spotter/features/gamification/presentation/fire_streak.dart';
 
 final _theme = buildAppTheme();
@@ -200,11 +201,27 @@ void main() {
     await tester.pumpWidget(app('a'));
     await tester.pumpWidget(app('b'));
     expect(find.byType(RawImage), findsOneWidget);
+    // Rebuilding everything can take a long frame; the fade still starts from the old picture.
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(tester.widget<RawImage>(find.byType(RawImage)).opacity!.value, 1);
     await tester.tapAt(const Offset(100, 100));
     expect(taps, 1);
     await tester.pumpAndSettle();
     expect(find.byType(RawImage), findsNothing);
     await tester.pumpWidget(app('c', reduce: true));
     expect(find.byType(RawImage), findsNothing);
+  });
+
+  testWidgets('claiming: the button turns into its mark without changing size at any moment', (tester) async {
+    Widget button(bool claimed) => _app(ClaimButton(claimable: !claimed, claimed: claimed, onClaim: () async {}));
+    await tester.pumpWidget(button(false));
+    final size = tester.getSize(find.byType(ClaimButton));
+    await tester.pumpWidget(button(true));
+    for (var i = 0; i < 20; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(tester.getSize(find.byType(ClaimButton)).width, size.width);
+    }
+    await tester.pumpAndSettle();
+    expect(tester.getSize(find.byType(ClaimButton)), size);
   });
 }

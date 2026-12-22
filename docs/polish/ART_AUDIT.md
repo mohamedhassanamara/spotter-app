@@ -24,10 +24,38 @@ Rive. Recordings are in [`videos/before/`](videos/before).
 
 Rank badge designs stay as they are.
 
-## Techniques now in the app
+## What is there now
 
-- **Fragment shader** `shaders/flame.frag`: flames A and B. Shape, heat, glow and flat tones come from one distance field that flowing noise bends. Time never wraps, so there is no loop to notice.
-- **Lottie**: flame C. The file repeats every 1.1 s; the app varies its pace and lean, but the shapes themselves do come back. Source and licence: [LICENSES.md](../../LICENSES.md).
+You chose flame **B · Stylized**. Every celebration lands on the frame of its haptic, a tap always skips it, and under Reduce Motion the end state is there at once.
+
+| Strength | Length | Used for |
+|---|---|---|
+| Subtle | 0.5 s | A set, a calendar day, a division in the rank list |
+| Medium | 0.7 s | Record, level-up, achievement, credits, claim, purchase, new division full screen |
+| Big, full screen | 1.05 s | New tier, Engine tier |
+
+| # | Animation | Now |
+|---|---|---|
+| 1, 2 | Streak fire | Ignites, flares on the frame the number turns, throws light on the page. Grows at 7, 30, 100, 200 and 365 days (two smaller flames join it). 2.1 s with the stamp. The same flame on Home and My Card |
+| 3 | Calendar stamp | Falls, squashes, sparks and haptic when it hits |
+| 4 | Rank-up | The old badge draws in, the new one strikes with a shockwave in the tier's colors; 2.6 s. A division gets the medium strength, a tier the big one. Badge designs unchanged |
+| 5 | Level-up | The bar fills to its end and bursts there, the number turns over |
+| 6 | Record | In the logger the burst comes from the set itself |
+| 7 | Confetti | Pooled particles: sizes, spin, drag, slow fall |
+| 8 | Credits | Coins fly into the balance, which rolls as they land |
+| 9 | Purchase | Coins leave the balance one by one, the item gets brighter with each and bursts on the last: 0.9 s |
+| 10 | Claims | The sheet arrives first, then the coin strikes; afterwards the coins fly to the balance on Home |
+| 11 | Achievements | Struck one after the other |
+| 12 | Engine orb | Shader: flowing noise, bright core, no seam in any form |
+| 13 | Engine rank-up | The old orb collapses to a point, one beat of nothing, the new one bursts out: 2.4 s |
+| 14 | Mascot | Same character. Loops without a jump, squash and stretch in the hops |
+| 15 | Loaders | One shimmer for all; no forced waiting |
+| 16 | Empty states | One piece, with Spotter |
+
+## Techniques
+
+- **Fragment shaders**: `flame.frag` (the fire), `impact.frag` (shockwaves, rays, flash), `orb.frag` (the Engine). Time never wraps, so there is no loop to notice.
 - **Particles** `lib/core/ui/particles.dart`: one pool, drawn in a single call, with size, spin, gravity, drag, turbulence and fade. Embers, sparks and confetti all use it.
+- **Lottie and Rive**: none. Flame C was a Lottie file; it was not chosen, so the file and the package are gone and nothing needs a credit in the app.
 
-See them in Settings → Debug → Animation lab (in a profile build: Settings → Animation lab).
+Flames A and B can still be compared in Settings → Debug → Animation lab (in a profile build: Settings → Animation lab).
