@@ -90,8 +90,7 @@ class CreditsChip extends ConsumerWidget {
       child: ValueListenableBuilder(
         valueListenable: CoinsToBalance.landed,
         builder: (_, landed, chip) => Bump(trigger: landed, child: chip!),
-        child: Container(
-        key: CoinsToBalance.chip,
+        child: CoinTarget(child: Container(
         height: 36,
         padding: const EdgeInsets.symmetric(horizontal: 12),
         decoration: BoxDecoration(color: t.raised, borderRadius: BorderRadius.circular(Radii.pill)),
@@ -111,7 +110,7 @@ class CreditsChip extends ConsumerWidget {
                   ),
           ),
         ]),
-      ),
+      )),
       ),
     );
   }

@@ -56,15 +56,22 @@ class CoinFlightPainter extends CustomPainter {
 }
 
 /// The center of what [key] marks, in the coordinates of [inside].
-Offset? centerOf(GlobalKey key, GlobalKey inside) {
-  final a = key.currentContext?.findRenderObject(), b = inside.currentContext?.findRenderObject();
+Offset? centerOf(GlobalKey key, GlobalKey inside) => _centerIn(key.currentContext, inside);
+
+Offset? _centerIn(BuildContext? what, GlobalKey inside) {
+  final a = what?.findRenderObject(), b = inside.currentContext?.findRenderObject();
   if (a is! RenderBox || b is! RenderBox || !a.hasSize || !b.hasSize) return null;
   return b.globalToLocal(a.localToGlobal(a.size.center(Offset.zero)));
 }
 
 /// Claimed credits on their way to Home's balance: the chip holds them back ([held]) until the coins arrive.
 abstract final class CoinsToBalance {
-  static final chip = GlobalKey();
+  /// The credits chips there are right now, the newest last. There can be two: a theme preview shows a whole Home of its own.
+  static final _chips = <BuildContext>[];
+
+  /// The chip on the page in front, if any.
+  static BuildContext? get chip => _chips.where((c) => c.mounted && TickerMode.valuesOf(c).enabled).lastOrNull;
+
   static final held = ValueNotifier<int>(0);
 
   /// Grows by one each time coins land in the chip.
@@ -72,8 +79,8 @@ abstract final class CoinsToBalance {
 
   /// True when the chip is on the screen in front, so coins have somewhere to go.
   static bool reachable() {
-    final c = chip.currentContext;
-    if (c == null || !TickerMode.valuesOf(c).enabled || reduceMotion(c)) return false;
+    final c = chip;
+    if (c == null || reduceMotion(c)) return false;
     final box = c.findRenderObject();
     if (box is! RenderBox || !box.hasSize || !box.attached) return false;
     final y = box.localToGlobal(Offset.zero).dy;
@@ -81,7 +88,7 @@ abstract final class CoinsToBalance {
   }
 
   static void launch(Offset from) {
-    final c = chip.currentContext;
+    final c = chip;
     final overlay = c == null ? null : Overlay.maybeOf(c, rootOverlay: true);
     if (overlay == null) return land();
     late final OverlayEntry entry;
@@ -99,6 +106,32 @@ abstract final class CoinsToBalance {
     landed.value++;
     Haptics.tap();
   }
+}
+
+/// Around a credits chip: coins on their way to the balance land here.
+class CoinTarget extends StatefulWidget {
+  const CoinTarget({super.key, required this.child});
+  final Widget child;
+
+  @override
+  State<CoinTarget> createState() => _CoinTargetState();
+}
+
+class _CoinTargetState extends State<CoinTarget> {
+  @override
+  void initState() {
+    super.initState();
+    CoinsToBalance._chips.add(context);
+  }
+
+  @override
+  void dispose() {
+    CoinsToBalance._chips.remove(context);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
 
 class _Flight extends StatefulWidget {
@@ -126,7 +159,7 @@ class _FlightState extends State<_Flight> with SingleTickerProviderStateMixin {
         child: CustomPaint(
           key: _area,
           size: Size.infinite,
-          painter: CoinFlightPainter(progress: _c, count: 7, size: 20, from: () => widget.from, to: () => centerOf(CoinsToBalance.chip, _area)),
+          painter: CoinFlightPainter(progress: _c, count: 7, size: 20, from: () => widget.from, to: () => _centerIn(CoinsToBalance.chip, _area)),
         ),
       );
 }

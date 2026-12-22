@@ -209,7 +209,7 @@ void main() {
       await h.settle(2);
       await tester.tap(find.byKey(ValueKey(chip)));
       await h.settle(4);
-      await h.waitFor(find.byKey(ValueKey(chart)), scroll: false);
+      await h.waitFor(find.byKey(const ValueKey('evolution-plot')), scroll: false);
       if (find.byKey(const ValueKey('evolution-empty')).evaluate().isNotEmpty) continue;
       await checkChart(chart);
     }

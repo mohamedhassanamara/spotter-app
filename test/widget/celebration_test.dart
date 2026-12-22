@@ -106,6 +106,23 @@ void main() {
     }
   });
 
+  testWidgets('two credit chips at once (a theme preview has a Home of its own): the one in front takes the coins', (tester) async {
+    Widget chips({required bool preview}) => _app(Column(children: [
+          TickerMode(enabled: !preview, child: const CoinTarget(child: Text('home'))),
+          if (preview) const CoinTarget(child: Text('preview')),
+        ]));
+    String? front() => ((CoinsToBalance.chip as Element?)?.widget as CoinTarget?)?.child.toString();
+    await tester.pumpWidget(chips(preview: false));
+    expect(front(), contains('home'));
+    await tester.pumpWidget(chips(preview: true));
+    expect(tester.takeException(), isNull);
+    expect(front(), contains('preview'));
+    await tester.pumpWidget(chips(preview: false));
+    expect(front(), contains('home'));
+    await tester.pumpWidget(const SizedBox());
+    expect(CoinsToBalance.chip, isNull);
+  });
+
   testWidgets('Engine rank-up: one tap jumps to the burst, the next to the end', (tester) async {
     await tester.pumpWidget(ProviderScope(overrides: [pendingEngineRankUpProvider.overrideWith(_Pending.new)], child: _app(const EngineRankUpScreen())));
     await tester.pump(const Duration(milliseconds: 100));
