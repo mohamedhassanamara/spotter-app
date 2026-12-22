@@ -1160,3 +1160,25 @@ class _HeldOrderState<T> extends State<HeldOrder<T>> {
     });
   }
 }
+
+/// A [DecoratedBox] whose decoration changes smoothly. Unlike an [AnimatedContainer] it takes no room for the border, so what is inside
+/// never moves or gets narrower.
+class AnimatedDecoration extends ImplicitlyAnimatedWidget {
+  const AnimatedDecoration({super.key, required this.decoration, required this.child, required super.duration});
+  final Decoration decoration;
+  final Widget child;
+
+  @override
+  AnimatedWidgetBaseState<AnimatedDecoration> createState() => _AnimatedDecorationState();
+}
+
+class _AnimatedDecorationState extends AnimatedWidgetBaseState<AnimatedDecoration> {
+  DecorationTween? _decoration;
+
+  @override
+  void forEachTween(TweenVisitor<dynamic> visitor) =>
+      _decoration = visitor(_decoration, widget.decoration, (v) => DecorationTween(begin: v as Decoration)) as DecorationTween?;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(decoration: _decoration!.evaluate(animation), child: widget.child);
+}

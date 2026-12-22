@@ -76,7 +76,7 @@ class SCard extends StatelessWidget {
     final shape = BorderRadius.circular(r);
     // A transparent Material inside the decoration: ListTiles and ink inside the card need a Material ancestor.
     // (A new accent, "equipped", washes in.)
-    final Widget card = AnimatedContainer(
+    final Widget card = AnimatedDecoration(
       duration: motion(context, Motion.quick),
       decoration: gradient == null ? cardDecoration(fill: color ?? t.card, radius: r, accent: accent, glow: glow) : BoxDecoration(gradient: gradient, borderRadius: shape),
       child: Material(type: MaterialType.transparency, borderRadius: shape, child: Padding(padding: padding ?? t.cardPadding, child: child)),

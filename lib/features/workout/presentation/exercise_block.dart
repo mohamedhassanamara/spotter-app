@@ -854,7 +854,7 @@ class _PinnedHeader extends SliverPersistentHeaderDelegate {
   @override
   Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
     final t = context.tokens;
-    return AnimatedContainer(
+    return AnimatedDecoration(
       duration: motion(context, Motion.fast),
       decoration: BoxDecoration(
         color: t.card,

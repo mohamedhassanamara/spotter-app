@@ -99,6 +99,7 @@ In `lib/core/ui/` (exported by `ui.dart`), on the motion tokens. All of them can
 | `PresenceBuilder`, `PresenceItem` | The same for long lists that build their rows lazily |
 | `HeldOrder` | A list you reorder by hand keeps the order you dropped until it is saved |
 | `KeptPage`, `OnceShown` | A sub-tab that stays as you left it; a page that waits until its tab is in front |
+| `AnimatedDecoration` | A border or color that changes without moving what is inside |
 | `ThemeFade` | The old look of the whole app dissolves into the new one |
 | `Burst`, `Strike` | One impact for every celebration, in three strengths, with the haptic on its frame |
 | `ParticleBurst` | One pool of sparks, embers and confetti |

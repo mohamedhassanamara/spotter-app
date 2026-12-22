@@ -256,4 +256,17 @@ void main() {
     expect(box, findsOneWidget);
     expect(find.byType(SlidingMarks), paintsNothing);
   });
+
+  testWidgets('AnimatedDecoration: a border that grows never moves what is inside', (tester) async {
+    Widget box(double border) => _app(AnimatedDecoration(duration: Motion.quick, decoration: BoxDecoration(border: Border.all(width: border)), child: _box('a')));
+    await tester.pumpWidget(box(1));
+    final at = tester.getRect(find.byKey(const ValueKey('a')));
+    await tester.pumpWidget(box(4));
+    await tester.pump(_half);
+    expect(tester.getRect(find.byKey(const ValueKey('a'))), at);
+    final mid = tester.widget<DecoratedBox>(find.descendant(of: find.byType(AnimatedDecoration), matching: find.byType(DecoratedBox))).decoration as BoxDecoration;
+    expect(mid.border!.top.width, inExclusiveRange(1, 4));
+    await tester.pumpAndSettle();
+    expect(tester.getRect(find.byKey(const ValueKey('a'))), at);
+  });
 }
