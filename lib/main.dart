@@ -1,7 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'core/ui/burst.dart';
+import 'features/gamification/presentation/flames/shader_flame.dart';
 import 'app.dart';
 import 'core/db/database.dart';
 import 'core/diagnostics/error_log.dart';
@@ -21,4 +25,7 @@ Future<void> main() async {
     overrides: [databaseProvider.overrideWithValue(db)],
     child: const SpotterApp(),
   ));
+  // The first burst and the first flame should not wait for their shaders.
+  unawaited(Burst.preload());
+  unawaited(ShaderFlame.preload());
 }

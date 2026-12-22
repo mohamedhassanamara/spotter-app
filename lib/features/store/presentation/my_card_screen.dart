@@ -8,6 +8,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../gamification/presentation/fire_streak.dart';
 import '../../../app_providers.dart';
 import '../../../core/theme/theme_registry.dart';
 import '../../../core/ui/ui.dart';
@@ -269,7 +270,7 @@ class ProfileCard extends ConsumerWidget {
               if (look.title != null) TitleText(look.title!, size: 18),
               const SizedBox(height: 14),
               Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
-                _Stat(icon: Icon(Icons.local_fire_department_rounded, color: AppColors.streak, size: 30), value: '${streak?.days ?? 0}', label: 'day streak'),
+                _Stat(icon: StreakIcon(days: streak?.days ?? 0, size: 32), value: '${streak?.days ?? 0}', label: 'day streak'),
                 _Stat(icon: LevelFrame(level: level.level, size: 34, childSize: 24, child: LevelBadge(level: level.level, size: 24)), value: '${level.level}', label: 'level'),
                 _Stat(icon: RankBadge(score: overall, size: BadgeSize.small, width: 30, animate: false), value: overall?.tier.label ?? '—', label: 'rank'),
               ]),

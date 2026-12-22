@@ -19,7 +19,7 @@ void main() {
     await tester.pumpWidget(MaterialApp(theme: buildAppTheme(), home: Scaffold(body: FireStreak(from: 4, to: 5, onDone: () => over++))));
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('4-day streak'), findsOneWidget);
-    await tester.pump(const Duration(milliseconds: 1500));
+    await tester.pump(const Duration(milliseconds: 800));
     expect(find.text('5-day streak'), findsOneWidget);
     expect(over, 0);
     await tester.pump(const Duration(seconds: 2));

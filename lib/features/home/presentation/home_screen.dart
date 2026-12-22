@@ -1,3 +1,4 @@
+import '../../gamification/presentation/fire_streak.dart';
 import '../../companion/presentation/home_spotter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -490,7 +491,7 @@ class _StreakState extends ConsumerState<_Streak> {
             children: [
               Row(
                 children: [
-                  Icon(Icons.local_fire_department_rounded, color: AppColors.warning, size: 34),
+                  StreakIcon(days: days.days, size: 36),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

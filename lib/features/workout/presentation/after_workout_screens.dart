@@ -11,6 +11,7 @@ import '../../../core/widgets/common.dart';
 import '../../../router.dart';
 import '../../gamification/domain/streaks.dart' show StreakDayMark;
 import '../../gamification/presentation/fire_streak.dart';
+import '../../gamification/presentation/flames/flame.dart';
 import '../../gamification/presentation/streak_week.dart';
 import '../../ranks/presentation/rank_sequence_screen.dart';
 import '../../ranks/presentation/rank_up_screen.dart';
@@ -110,7 +111,7 @@ class _RankStepScreenState extends ConsumerState<RankStepScreen> {
 }
 
 /// Screen 3: the streak. Order: the week calendar appears → today's dumbbell stamp lands (haptic) → the flame flares → the number
-/// ticks up → Continue appears when the show is over.
+/// ticks up → Continue appears when the show is over (about two seconds in; a tap anywhere gets there at once).
 class StreakStepScreen extends ConsumerStatefulWidget {
   const StreakStepScreen({super.key});
 
@@ -120,7 +121,18 @@ class StreakStepScreen extends ConsumerStatefulWidget {
 
 class _StreakStepScreenState extends ConsumerState<StreakStepScreen> with SingleTickerProviderStateMixin {
   /// The calendar's part of the show: fade-in, the stamp falling, its landing. The flame ignites right after.
-  static const _calendarShow = Duration(milliseconds: 1300);
+  static const _calendarShow = Duration(milliseconds: 750);
+
+  /// Out until the flame's turn; it also lights the calendar above it.
+  final _fire = FlameController(lit: false);
+  bool _skipped = false;
+
+  /// A tap anywhere: straight to the end.
+  void _skip() {
+    if (_over || _skipped) return;
+    _stamp.value = 1;
+    setState(() => _skipped = true);
+  }
 
   late final AnimationController _stamp = AnimationController(vsync: this, duration: _calendarShow);
   bool _over = false;
@@ -129,6 +141,7 @@ class _StreakStepScreenState extends ConsumerState<StreakStepScreen> with Single
   @override
   void dispose() {
     _stamp.dispose();
+    _fire.dispose();
     super.dispose();
   }
 
@@ -148,7 +161,10 @@ class _StreakStepScreenState extends ConsumerState<StreakStepScreen> with Single
     // The workout that was just finished is today's mark, whether or not the history has caught up yet.
     final marks = {...ref.watch(streakMarksProvider), today: StreakDayMark.workout};
     return Scaffold(
-      body: SafeArea(
+      body: GestureDetector(
+        behavior: HitTestBehavior.translucent,
+        onTap: _skip,
+        child: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -167,14 +183,16 @@ class _StreakStepScreenState extends ConsumerState<StreakStepScreen> with Single
             const Spacer(),
             Text('STREAK', textAlign: TextAlign.center, style: AppType.displayL.copyWith(letterSpacing: 4, fontSize: 24)),
             const SizedBox(height: 14),
-            StreakWeek(marks: marks, today: today, stamp: _stamp),
+            FlameLight(fire: _fire, center: const Alignment(0, 2.6), reach: 260, radius: Radii.card, child: StreakWeek(marks: marks, today: today, stamp: _stamp)),
             const SizedBox(height: 8),
             if (s != null)
               FireStreak(
                 from: s.streakBefore,
                 to: s.streakAfter,
                 height: 220,
-                startDelay: still ? Duration.zero : _calendarShow,
+                fire: _fire,
+                skip: _skipped,
+                startDelay: still ? Duration.zero : const Duration(milliseconds: 650),
                 onDone: () => setState(() => _over = true),
               ),
             const Spacer(),
@@ -187,6 +205,7 @@ class _StreakStepScreenState extends ConsumerState<StreakStepScreen> with Single
             ),
           ]),
         ),
+      ),
       ),
     );
   }

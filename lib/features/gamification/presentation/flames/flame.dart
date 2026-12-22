@@ -88,7 +88,7 @@ double noise1(double x) {
 /// A burning flame [height] tall (and as wide as [aspect] times that). It draws its own glow and embers a little outside its box.
 /// Give it a [controller] to light things around it, or change [flares] to make it flare. Under Reduce Motion it is a still flame.
 class StreakFlame extends StatefulWidget {
-  const StreakFlame({super.key, required this.style, required this.height, this.controller, this.flares = 0, this.ignites = false, this.embers = true});
+  const StreakFlame({super.key, required this.style, required this.height, this.controller, this.flares = 0, this.ignites = false, this.embers = true, this.burnFor});
   final FlameStyle style;
   final double height;
   final FlameController? controller;
@@ -99,6 +99,9 @@ class StreakFlame extends StatefulWidget {
   /// Starts out and catches fire when it first appears.
   final bool ignites;
   final bool embers;
+
+  /// Burns this long whenever it comes into view or flares, then calms to a still flame and costs nothing. Null: for as long as it is shown.
+  final Duration? burnFor;
 
   static const aspect = 0.86;
 
@@ -113,6 +116,9 @@ class _StreakFlameState extends State<StreakFlame> with SingleTickerProviderStat
   final _rnd = math.Random();
   Duration _last = Duration.zero;
   double _due = 0;
+
+  /// Seconds of burning so far, against [StreakFlame.burnFor].
+  double _burned = 0;
   late double _lastFlare = 0;
 
   @override
@@ -134,11 +140,17 @@ class _StreakFlameState extends State<StreakFlame> with SingleTickerProviderStat
       if (old.controller == null) _own.dispose();
       _own = widget.controller!;
     }
-    if (widget.flares != old.flares) _own.surge();
-    _sync();
+    if (widget.flares != old.flares) {
+      _own.surge();
+      _burned = 0;
+      _sync();
+    }
   }
 
   void _sync() {
+    // (Asked for so that coming back to a tab lights it again.)
+    final shown = TickerMode.valuesOf(context).enabled;
+    if (shown) _burned = 0;
     final still = reduceMotion(context);
     if (still) {
       if (_ticker.isActive) _ticker.stop();
@@ -156,9 +168,17 @@ class _StreakFlameState extends State<StreakFlame> with SingleTickerProviderStat
     // (A long pause, such as the app coming back, is not caught up on.)
     final dt = math.min((now - _last).inMicroseconds / 1e6, 0.05);
     _last = now;
-    if (widget.embers) _throwEmbers(dt);
+    var pace = 1.0;
+    if (widget.burnFor case final limit?) {
+      _burned += dt;
+      // The last second and a half gets slower and slower: it settles, it doesn't freeze.
+      final left = (limit.inMicroseconds / 1e6 - _burned) / 1.5;
+      pace = Curves.easeOut.transform(left.clamp(0.0, 1.0));
+      if (left <= 0) _ticker.stop();
+    }
+    if (widget.embers && pace == 1) _throwEmbers(dt);
     _pool.step(dt);
-    _own.step(dt);
+    _own.step(dt * pace);
   }
 
   void _throwEmbers(double dt) {

@@ -1,9 +1,12 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import '../../../core/haptics.dart';
 
 import '../../../core/domain/dates.dart';
 import '../../../core/motion.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/ui/delight.dart';
 import '../../../core/widgets/common.dart';
 import '../domain/streaks.dart';
 
@@ -43,7 +46,7 @@ class _StreakWeekState extends State<StreakWeek> {
 
   void _onTick() {
     if (!_landed && widget.stamp.value >= StreakWeek.landsAt) {
-      _landed = true;
+      setState(() => _landed = true);
       Haptics.success();
     }
   }
@@ -63,7 +66,8 @@ class _StreakWeekState extends State<StreakWeek> {
         return Opacity(
           opacity: appear,
           child: Transform.translate(
-            offset: Offset(0, 12 * (1 - appear)),
+            // The card gives a little under the stamp.
+            offset: Offset(0, 12 * (1 - appear) + 2.5 * math.sin(math.pi * Curves.easeOut.transform(settle))),
             child: AppCard(
               key: const ValueKey('streak-week'),
               child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -87,31 +91,29 @@ class _StreakWeekState extends State<StreakWeek> {
     final mark = widget.marks[d];
     Widget face;
     if (isToday) {
-      // Hollow ring first; the stamp falls on it from 2.6× with a slight turn and lands with a bounce and an expanding ring.
-      final scale = 1 + 1.6 * (1 - Curves.easeIn.transform(drop)) + 0.18 * (1 - Curves.easeOut.transform(settle)) * (drop >= 1 ? 1 : 0);
+      // Hollow ring first; the stamp falls on it from 2.6× with a slight turn and lands flat, with a wave and dust.
+      final scale = 1 + 1.6 * (1 - Curves.easeIn.transform(drop));
+      // It lands flat and springs back to round.
+      final squash = drop >= 1 ? 0.2 * (1 - Curves.elasticOut.transform(settle)) : 0.0;
       final turn = -0.35 * (1 - Curves.easeIn.transform(drop));
-      face = SizedBox(
+      face = Burst(
+        trigger: _landed ? true : null,
+        radius: 34,
+        sparks: 9,
+        child: SizedBox(
         key: const ValueKey('streak-stamp'),
         width: size,
         height: size,
         child: Stack(clipBehavior: Clip.none, alignment: Alignment.center, children: [
           Container(width: size, height: size, decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: AppColors.primary, width: 2))),
-          if (settle > 0 && settle < 1)
-            Opacity(
-              opacity: 1 - settle,
-              child: Container(
-                width: size * (1 + 0.9 * settle),
-                height: size * (1 + 0.9 * settle),
-                decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: AppColors.primary, width: 2)),
-              ),
-            ),
           if (drop > 0)
             Opacity(
               opacity: drop.clamp(0.0, 1.0),
               child: Transform.rotate(
                 angle: turn,
                 child: Transform.scale(
-                  scale: scale,
+                  scaleX: scale * (1 + squash),
+                  scaleY: scale * (1 - squash),
                   child: Container(
                     width: size,
                     height: size,
@@ -126,6 +128,7 @@ class _StreakWeekState extends State<StreakWeek> {
               ),
             ),
         ]),
+        ),
       );
     } else if (d.isAfter(today)) {
       face = Container(width: size, height: size, decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: AppColors.outline)));
