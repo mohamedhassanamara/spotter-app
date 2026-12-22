@@ -6,6 +6,13 @@ import 'package:spotter/app_providers.dart';
 import 'package:spotter/features/store/data/credits_repository.dart';
 import 'package:spotter/features/store/data/store_providers.dart';
 import 'package:spotter/router.dart';
+import 'package:spotter/features/cardio/domain/engine_rank.dart';
+import 'package:spotter/features/cardio/presentation/engine_rank_up_screen.dart';
+import 'package:spotter/features/debug/presentation/summary_preview.dart';
+import 'package:spotter/features/store/data/daily_task_log.dart';
+import 'package:spotter/features/store/domain/credit_rules.dart';
+import 'package:spotter/features/store/domain/daily_tasks.dart';
+import 'package:spotter/features/workout/data/finish_service.dart';
 
 import 'experience_support.dart';
 import 'harness.dart';
@@ -81,6 +88,55 @@ void main() {
         await sessions.discard((await sessions.activeSession())!.id);
       });
       await h.wait(600);
+    }
+
+    // The moments a seeded workout does not reach by itself, each on its real screen.
+    if (_runs('steps')) {
+      final box = ProviderScope.containerOf(tester.element(find.byType(Scaffold).first));
+      final d = demoSummary();
+      box.read(lastSummaryProvider.notifier).set(SessionSummary(
+            sessionId: 0, name: d.name, duration: d.duration, volume: d.volume, workingSets: d.workingSets, prs: d.prs, xpSession: d.xpSession, xpBonus: d.xpBonus,
+            levelBefore: d.levelBefore, levelAfter: d.levelAfter, rankChanges: d.rankChanges, overrideSets: 0, flags: const [], achievements: d.achievements,
+            questsCompleted: d.questsCompleted, healthSaved: true, disciplinePct: d.disciplinePct, streakBefore: 29, streakAfter: 30,
+            credits: const [PaidCredit(reason: CreditReason.workout, amount: 20, note: 'Workout'), PaidCredit(reason: CreditReason.pr, amount: 15, note: 'Record')],
+          ));
+      await clip('art-streak', () async {
+        h.router.go(Routes.streak);
+        await h.wait(6500);
+      });
+      h.router.go(Routes.home);
+      await h.wait(700);
+      await clip('art-credits', () async {
+        h.router.go(Routes.creditsEarned);
+        await h.wait(2800);
+      });
+      h.router.go(Routes.home);
+      await h.wait(700);
+      box.read(pendingEngineRankUpProvider.notifier).set((engineRankFromPercentile(58), engineRankFromPercentile(62)));
+      await clip('art-engine-rank-up', () async {
+        h.router.go(Routes.cardioRankUp);
+        await h.wait(5000);
+      });
+      h.router.go(Routes.home);
+      await tester.runAsync(() => DailyTaskLog(h.db!).markDone(DateTime.now(), DailyTaskKind.values));
+      await h.wait(900);
+      await h.scrollToTop();
+      final claim = find.text('CLAIM');
+      final daily = find.descendant(of: key('daily-tasks'), matching: claim);
+      for (var i = 0; i < 8 && !has(daily.hitTestable()); i++) {
+        await h.swipe(-240, ms: 300);
+        await h.wait(250);
+      }
+      await clip('art-claim', () async {
+        await h.press(daily.first, after: 2600);
+        await tester.tapAt(const Offset(200, 90));
+        await h.wait(1200);
+      });
+      if (_part == 'steps') {
+        await h.quitCapture();
+        await h.dispose();
+        return;
+      }
     }
 
     await h.goTrain();

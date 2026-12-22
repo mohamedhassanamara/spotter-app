@@ -560,13 +560,13 @@ class _EngineCardState extends ConsumerState<_EngineCard> {
                 key: const ValueKey('home-engine'),
                 onTap: () => context.go(Routes.cardio),
                 child: Row(children: [
-                  Swap(id: rank, sized: false, child: EngineOrbPlaceholder(rank: rank, size: 48)),
+                  Swap(id: rank.name, sized: false, child: EngineOrbPlaceholder(rank: rank, size: 48)),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text('Engine', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
                       Swap(
-                        id: rank,
+                        id: rank.name,
                         child: Text(rank.name, key: const ValueKey('home-engine-name'), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18)),
                       ),
                     ]),
