@@ -4,7 +4,16 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:spotter/app_providers.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:spotter/features/cardio/domain/engine_rank.dart';
+import 'package:spotter/features/cardio/presentation/engine_rank_up_screen.dart';
+import 'package:spotter/features/debug/presentation/summary_preview.dart';
+import 'package:spotter/features/store/data/credits_repository.dart';
+import 'package:spotter/features/store/domain/credit_rules.dart';
+import 'package:spotter/features/workout/data/finish_service.dart';
+import 'package:spotter/router.dart';
 
 import 'experience_support.dart';
 import 'harness.dart';
@@ -105,6 +114,38 @@ void main() {
       await scrollRounds(2);
     });
 
+    // The celebrations, each from its first frame (shaders compile and warm up inside the measurement, as for a user).
+    final box = ProviderScope.containerOf(tester.element(find.byType(Scaffold).first));
+    final d = demoSummary();
+    box.read(lastSummaryProvider.notifier).set(SessionSummary(
+          sessionId: 0, name: d.name, duration: d.duration, volume: d.volume, workingSets: d.workingSets, prs: d.prs, xpSession: d.xpSession, xpBonus: d.xpBonus,
+          levelBefore: d.levelBefore, levelAfter: d.levelAfter, rankChanges: d.rankChanges, overrideSets: 0, flags: const [], achievements: d.achievements,
+          questsCompleted: d.questsCompleted, healthSaved: true, disciplinePct: d.disciplinePct, streakBefore: 29, streakAfter: 30,
+          credits: const [PaidCredit(reason: CreditReason.workout, amount: 20, note: 'Workout')],
+        ));
+    h.router.go(Routes.home);
+    await h.wait(900);
+    await measure('streak', () async {
+      h.router.go(Routes.streak);
+      await h.wait(5000);
+    });
+    h.router.go(Routes.home);
+    await h.wait(700);
+    await measure('rank_sequence', () async {
+      h.router.go(Routes.rankSequence);
+      await h.wait(6000);
+    });
+    h.router.go(Routes.home);
+    await h.wait(700);
+    box.read(pendingEngineRankUpProvider.notifier).set((engineRankFromPercentile(58), engineRankFromPercentile(62)));
+    await measure('engine_rank_up', () async {
+      h.router.go(Routes.cardioRankUp);
+      await h.wait(4500);
+    });
+    h.router.go(Routes.home);
+    await h.wait(700);
+
+    binding.reportData = results;
     if (experienceDir.isNotEmpty) {
       await tester.runAsync(() async {
         Directory(experienceDir).createSync(recursive: true);

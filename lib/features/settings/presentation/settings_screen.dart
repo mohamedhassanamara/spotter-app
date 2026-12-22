@@ -248,7 +248,7 @@ class SettingsScreen extends ConsumerWidget {
                   key: const ValueKey('animation-lab-tile'),
                   leading: Icon(Icons.whatshot_rounded, color: AppColors.warning),
                   title: const Text('Animation lab'),
-                  subtitle: const Text('The three streak flames'),
+                  subtitle: const Text('The streak flames and the particles'),
                   trailing: const Icon(Icons.chevron_right_rounded),
                   onTap: () => context.push(Routes.animationLab),
                 ),

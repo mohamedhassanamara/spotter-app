@@ -33,7 +33,6 @@ dependencies:
   animations: 3.0.0
   flutter_animate: 4.5.2
   image_picker: 1.2.4
-  lottie: 3.8.2
 
 dev_dependencies:
   flutter_test:
@@ -55,7 +54,6 @@ flutter:
     - assets/library/
     - assets/library/thumbs/
     - assets/library/gifs/
-    - assets/animations/
   shaders:
     - shaders/flame.frag
     - shaders/impact.frag

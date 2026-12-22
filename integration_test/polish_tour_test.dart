@@ -100,7 +100,7 @@ void main() {
     if (_runs('flames')) {
       h.router.push('/settings/animation-lab');
       await h.wait(1200);
-      for (final f in ['A', 'B', 'C']) {
+      for (final f in ['A', 'B']) {
         for (var i = 0; i < 4 && !has(key('lab-$f').hitTestable()); i++) {
           await h.swipe(500, ms: 200);
           await h.wait(300);

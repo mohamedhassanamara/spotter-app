@@ -5,14 +5,12 @@ import 'package:flutter/scheduler.dart';
 
 import '../../../../core/theme/flame_palette.dart';
 import '../../../../core/ui/ui.dart';
-import 'lottie_flame.dart';
 import 'shader_flame.dart';
 
-/// The three candidates for the streak fire (Settings → Debug → Animation lab).
+/// The streak burns with [stylized]; [realistic] is the runner-up, still in the Animation lab (Settings → Debug).
 enum FlameStyle {
   realistic('A', 'Realistic', 'Shader: flowing noise, bright core, embers'),
-  stylized('B', 'Stylized', 'Four flat tones, big soft curves, soft glow'),
-  emoji('C', 'Noto emoji', 'Google\'s animated emoji (CC BY 4.0), recolored');
+  stylized('B', 'Stylized', 'Four flat tones, big soft curves, soft glow');
 
   const FlameStyle(this.letter, this.title, this.how);
   final String letter, title, how;
@@ -245,7 +243,6 @@ class _StreakFlameState extends State<StreakFlame> with SingleTickerProviderStat
             child: switch (widget.style) {
               FlameStyle.realistic => ShaderFlame(fire: _own, height: widget.height),
               FlameStyle.stylized => ShaderFlame(fire: _own, height: widget.height, flat: true),
-              FlameStyle.emoji => LottieFlame(fire: _own),
             },
           ),
         ),

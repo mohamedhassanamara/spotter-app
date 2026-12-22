@@ -104,7 +104,7 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(400, 1600));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(MaterialApp(theme: theme, home: const AnimationLabScreen()));
-    for (final k in ['lab-B', 'lab-C', 'lab-A']) {
+    for (final k in ['lab-B', 'lab-A']) {
       await tester.tap(find.byKey(ValueKey(k)));
       await tester.pump(const Duration(milliseconds: 100));
       await tester.tap(find.byKey(const ValueKey('lab-tick')));
