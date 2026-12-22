@@ -130,6 +130,20 @@ CustomTransitionPage<void> _morphPage(GoRouterState state, MorphPlace place, Wid
       transitionsBuilder: (context, a, _, child) => MorphTransition(animation: a, place: place, child: child),
     );
 
+/// An ordinary page: it slides in with the theme's page transition, shared elements fly to it, and it can be swiped back from the edge.
+///
+/// go_router builds these itself for a `GoRoute(builder:)`, but since version 18 it only recognizes the `MaterialApp` of the separate `material_ui`
+/// package. For ours it fell back to a page without any transition (a cut in one frame), so every route here names its page.
+MaterialPage<void> screenPage(GoRouterState state, Widget child) => MaterialPage<void>(
+      key: state.pageKey,
+      name: state.name ?? state.path,
+      arguments: <String, String>{...state.pathParameters, ...state.uri.queryParameters},
+      restorationId: state.pageKey.value,
+      child: child,
+    );
+
+GoRouterPageBuilder _screen(Widget Function(BuildContext, GoRouterState) build) => (context, state) => screenPage(state, build(context, state));
+
 GoRouter buildRouter(ValueListenable<bool> onboarded) {
   final router = GoRouter(
     navigatorKey: rootNavigatorKey,
@@ -142,19 +156,19 @@ GoRouter buildRouter(ValueListenable<bool> onboarded) {
       return null;
     },
     routes: [
-      GoRoute(path: Routes.onboarding, builder: (_, _) => const OnboardingScreen()),
+      GoRoute(path: Routes.onboarding, pageBuilder: _screen((_, _) => const OnboardingScreen())),
       GoRoute(path: Routes.library, redirect: (_, _) => Routes.train),
       StatefulShellRoute(
-        builder: (context, state, shell) => AppShell(shell: shell),
+        pageBuilder: (_, state, shell) => screenPage(state, AppShell(shell: shell)),
         navigatorContainerBuilder: (context, shell, children) => FadeBranches(currentIndex: shell.currentIndex, children: children),
         branches: [
-          StatefulShellBranch(routes: [GoRoute(path: Routes.home, builder: (_, _) => const HomeScreen())]),
-          StatefulShellBranch(routes: [GoRoute(path: Routes.train, builder: (_, _) => const TrainScreen())]),
+          StatefulShellBranch(routes: [GoRoute(path: Routes.home, pageBuilder: _screen((_, _) => const HomeScreen()))]),
+          StatefulShellBranch(routes: [GoRoute(path: Routes.train, pageBuilder: _screen((_, _) => const TrainScreen()))]),
           StatefulShellBranch(routes: [
-            GoRoute(path: Routes.cardio, builder: (_, _) => const CardioScreen(), routes: [
-              GoRoute(path: 'engine', builder: (_, _) => const InTabPage(child: EngineScreen())),
-              GoRoute(path: 'details/:id', builder: (_, s) => InTabPage(child: CardioDetailsScreen(id: int.parse(s.pathParameters['id']!)))),
-              GoRoute(path: 'import', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const HealthImportScreen()),
+            GoRoute(path: Routes.cardio, pageBuilder: _screen((_, _) => const CardioScreen()), routes: [
+              GoRoute(path: 'engine', pageBuilder: _screen((_, _) => const InTabPage(child: EngineScreen()))),
+              GoRoute(path: 'details/:id', pageBuilder: _screen((_, s) => InTabPage(child: CardioDetailsScreen(id: int.parse(s.pathParameters['id']!))))),
+              GoRoute(path: 'import', parentNavigatorKey: rootNavigatorKey, pageBuilder: _screen((_, _) => const HealthImportScreen())),
               GoRoute(
                 path: 'rank-up',
                 parentNavigatorKey: rootNavigatorKey,
@@ -162,8 +176,8 @@ GoRouter buildRouter(ValueListenable<bool> onboarded) {
               ),
             ]),
           ]),
-          StatefulShellBranch(routes: [GoRoute(path: Routes.progress, builder: (_, s) => ProgressScreen.fromQuery(s.uri.queryParameters))]),
-          StatefulShellBranch(routes: [GoRoute(path: Routes.profile, builder: (_, _) => const ProfileScreen())]),
+          StatefulShellBranch(routes: [GoRoute(path: Routes.progress, pageBuilder: _screen((_, s) => ProgressScreen.fromQuery(s.uri.queryParameters)))]),
+          StatefulShellBranch(routes: [GoRoute(path: Routes.profile, pageBuilder: _screen((_, _) => const ProfileScreen()))]),
         ],
       ),
       GoRoute(
@@ -174,7 +188,7 @@ GoRouter buildRouter(ValueListenable<bool> onboarded) {
       GoRoute(
         path: '/log-past',
         parentNavigatorKey: rootNavigatorKey,
-        builder: (_, st) => LogPastWorkoutScreen(date: DateTime.tryParse(st.uri.queryParameters['date'] ?? '') ?? DateTime.now()),
+        pageBuilder: _screen((_, st) => LogPastWorkoutScreen(date: DateTime.tryParse(st.uri.queryParameters['date'] ?? '') ?? DateTime.now())),
       ),
       GoRoute(
         path: Routes.rankSequence,
@@ -194,11 +208,11 @@ GoRouter buildRouter(ValueListenable<bool> onboarded) {
       GoRoute(
         path: Routes.store,
         parentNavigatorKey: rootNavigatorKey,
-        builder: (_, _) => const StoreScreen(),
+        pageBuilder: _screen((_, _) => const StoreScreen()),
         routes: [
-          GoRoute(path: 'wallet', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const WalletScreen()),
-          GoRoute(path: 'rewards', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const RewardHistoryScreen()),
-          GoRoute(path: 'preview/:id', parentNavigatorKey: rootNavigatorKey, builder: (_, s) => ThemePreviewScreen(themeId: s.pathParameters['id']!)),
+          GoRoute(path: 'wallet', parentNavigatorKey: rootNavigatorKey, pageBuilder: _screen((_, _) => const WalletScreen())),
+          GoRoute(path: 'rewards', parentNavigatorKey: rootNavigatorKey, pageBuilder: _screen((_, _) => const RewardHistoryScreen())),
+          GoRoute(path: 'preview/:id', parentNavigatorKey: rootNavigatorKey, pageBuilder: _screen((_, s) => ThemePreviewScreen(themeId: s.pathParameters['id']!))),
         ],
       ),
       GoRoute(
@@ -206,79 +220,79 @@ GoRouter buildRouter(ValueListenable<bool> onboarded) {
         parentNavigatorKey: rootNavigatorKey,
         pageBuilder: (_, state) => _fadePage(state, const SummaryScreen()),
       ),
-      GoRoute(path: Routes.inventory, parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const InventoryScreen()),
-      GoRoute(path: Routes.season, parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const SeasonScreen()),
-      GoRoute(path: Routes.myCard, parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const MyCardScreen()),
+      GoRoute(path: Routes.inventory, parentNavigatorKey: rootNavigatorKey, pageBuilder: _screen((_, _) => const InventoryScreen())),
+      GoRoute(path: Routes.season, parentNavigatorKey: rootNavigatorKey, pageBuilder: _screen((_, _) => const SeasonScreen())),
+      GoRoute(path: Routes.myCard, parentNavigatorKey: rootNavigatorKey, pageBuilder: _screen((_, _) => const MyCardScreen())),
       GoRoute(
         path: Routes.ladder,
         parentNavigatorKey: rootNavigatorKey,
-        builder: (_, _) => const LadderScreen(),
+        pageBuilder: _screen((_, _) => const LadderScreen()),
       ),
       GoRoute(
         path: Routes.pickExercise,
         parentNavigatorKey: rootNavigatorKey,
-        builder: (_, _) => const LibraryScreen(pickMode: true),
+        pageBuilder: _screen((_, _) => const LibraryScreen(pickMode: true)),
       ),
       GoRoute(
         path: Routes.newExercise,
         parentNavigatorKey: rootNavigatorKey,
-        builder: (_, _) => const CustomExerciseScreen(),
+        pageBuilder: _screen((_, _) => const CustomExerciseScreen()),
       ),
       GoRoute(
         path: '/routine/:id',
         parentNavigatorKey: rootNavigatorKey,
-        builder: (_, s) => RoutineEditorScreen(routineId: int.parse(s.pathParameters['id']!)),
+        pageBuilder: _screen((_, s) => RoutineEditorScreen(routineId: int.parse(s.pathParameters['id']!))),
       ),
       GoRoute(
         path: '/exercise/:id',
         parentNavigatorKey: rootNavigatorKey,
-        builder: (_, s) => ExerciseDetailScreen(exerciseId: s.pathParameters['id']!),
+        pageBuilder: _screen((_, s) => ExerciseDetailScreen(exerciseId: s.pathParameters['id']!)),
         routes: [
           GoRoute(
             path: 'history',
             parentNavigatorKey: rootNavigatorKey,
-            builder: (_, s) => ExerciseDetailScreen(exerciseId: s.pathParameters['id']!, initialTab: ExerciseTab.stats),
+            pageBuilder: _screen((_, s) => ExerciseDetailScreen(exerciseId: s.pathParameters['id']!, initialTab: ExerciseTab.stats)),
           ),
           GoRoute(
             path: 'edit',
             parentNavigatorKey: rootNavigatorKey,
-            builder: (_, s) => CustomExerciseScreen(editId: s.pathParameters['id']!),
+            pageBuilder: _screen((_, s) => CustomExerciseScreen(editId: s.pathParameters['id']!)),
           ),
         ],
       ),
       GoRoute(
         path: '/session/:id',
         parentNavigatorKey: rootNavigatorKey,
-        builder: (_, s) => SessionDetailScreen(sessionId: int.parse(s.pathParameters['id']!)),
+        pageBuilder: _screen((_, s) => SessionDetailScreen(sessionId: int.parse(s.pathParameters['id']!))),
       ),
       GoRoute(
         path: Routes.settings,
         parentNavigatorKey: rootNavigatorKey,
-        builder: (_, _) => const SettingsScreen(),
+        pageBuilder: _screen((_, _) => const SettingsScreen()),
         routes: [
           // Available in release builds too: that's how bugs get reported from the phone.
-          GoRoute(path: 'errors', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const ErrorLogScreen()),
-          GoRoute(path: 'import-liftoff', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const LiftoffImportScreen()),
-          GoRoute(path: 'duplicates', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const DuplicateAuditScreen()),
+          GoRoute(path: 'errors', parentNavigatorKey: rootNavigatorKey, pageBuilder: _screen((_, _) => const ErrorLogScreen())),
+          GoRoute(path: 'import-liftoff', parentNavigatorKey: rootNavigatorKey, pageBuilder: _screen((_, _) => const LiftoffImportScreen())),
+          GoRoute(path: 'duplicates', parentNavigatorKey: rootNavigatorKey, pageBuilder: _screen((_, _) => const DuplicateAuditScreen())),
           // Also in profile builds: the only fair way to judge an animation on a phone.
-          if (!kReleaseMode) GoRoute(path: 'animation-lab', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const AnimationLabScreen()),
+          if (!kReleaseMode) GoRoute(path: 'animation-lab', parentNavigatorKey: rootNavigatorKey, pageBuilder: _screen((_, _) => const AnimationLabScreen())),
           if (kDebugMode)
             GoRoute(
               path: 'debug',
               parentNavigatorKey: rootNavigatorKey,
-              builder: (_, _) => const DebugMenuScreen(),
+              pageBuilder: _screen((_, _) => const DebugMenuScreen()),
               routes: [
-                GoRoute(path: 'badges', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const BadgeGalleryScreen()),
-                GoRoute(path: 'gallery', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const ComponentGalleryScreen()),
-                GoRoute(path: 'badge-sheet', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const BadgeSheetScreen()),
-                GoRoute(path: 'engine', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const EngineGalleryScreen()),
-                GoRoute(path: 'mascot-lab', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const MascotLabScreen()),
-                GoRoute(path: 'library-review', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const LibraryReviewScreen()),
-                GoRoute(path: 'summary-preview', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const SummaryPreviewScreen()),
+                GoRoute(path: 'badges', parentNavigatorKey: rootNavigatorKey, pageBuilder: _screen((_, _) => const BadgeGalleryScreen())),
+                GoRoute(path: 'gallery', parentNavigatorKey: rootNavigatorKey, pageBuilder: _screen((_, _) => const ComponentGalleryScreen())),
+                GoRoute(path: 'badge-sheet', parentNavigatorKey: rootNavigatorKey, pageBuilder: _screen((_, _) => const BadgeSheetScreen())),
+                GoRoute(path: 'engine', parentNavigatorKey: rootNavigatorKey, pageBuilder: _screen((_, _) => const EngineGalleryScreen())),
+                GoRoute(path: 'mascot-lab', parentNavigatorKey: rootNavigatorKey, pageBuilder: _screen((_, _) => const MascotLabScreen())),
+                GoRoute(path: 'library-review', parentNavigatorKey: rootNavigatorKey, pageBuilder: _screen((_, _) => const LibraryReviewScreen())),
+                GoRoute(path: 'summary-preview', parentNavigatorKey: rootNavigatorKey, pageBuilder: _screen((_, _) => const SummaryPreviewScreen())),
                 GoRoute(
                   path: 'rank-up-preview',
                   parentNavigatorKey: rootNavigatorKey,
-                  builder: (_, _) => RankUpScreen(changes: demoRankUps(), onDone: () {}, loop: true),
+                  pageBuilder: _screen((_, _) => RankUpScreen(changes: demoRankUps(), onDone: () {}, loop: true)),
                 ),
               ],
             ),
