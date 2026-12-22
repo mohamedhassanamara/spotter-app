@@ -55,8 +55,10 @@ class PlateChip extends StatelessWidget {
             Icon(Icons.album_outlined, size: 14, color: t.mint),
             const SizedBox(width: 5),
             Flexible(
-              child: Text(plan.chip,
-                  maxLines: 1, overflow: TextOverflow.ellipsis, style: AppType.bodyS.copyWith(fontSize: 12, color: t.text, fontFeatures: AppType.tabular)),
+              child: Swap(
+                id: plan.chip,
+                child: Text(plan.chip, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppType.bodyS.copyWith(fontSize: 12, color: t.text, fontFeatures: AppType.tabular)),
+              ),
             ),
           ]),
         ),

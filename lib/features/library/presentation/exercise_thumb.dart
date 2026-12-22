@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../ranks/presentation/anatomy_graph.dart' show ExerciseMuscleThumb;
 import '../../../core/theme/app_theme.dart';
+import '../../../core/ui/smooth.dart';
 import '../domain/exercise_info.dart';
 import '../domain/v2/library_meta.dart';
 
@@ -40,6 +41,7 @@ class ExerciseThumb extends StatelessWidget {
               fit: BoxFit.cover,
               cacheWidth: (size * MediaQuery.devicePixelRatioOf(context)).round().clamp(1, 360),
               gaplessPlayback: true,
+              frameBuilder: fadeInFrame,
               errorBuilder: (_, _, _) => generated,
             ),
           );

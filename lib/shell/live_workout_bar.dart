@@ -8,28 +8,31 @@ import '../features/workout/presentation/rest_timer.dart';
 import '../router.dart';
 
 /// Sits just above the tab bar while a lifting workout is running minimized: routine name, elapsed time or rest countdown;
-/// a tap returns to the workout. Cardio has no bar: a session sent to the Watch shows as "In progress" on Home and the Cardio tab. It animates in and out ([Motion.medium]).
+/// a tap returns to the workout. Cardio has no bar: a session sent to the Watch shows as "In progress" on Home and the Cardio tab. It opens and closes in place ([Motion.medium]).
 class LiveWorkoutBar extends ConsumerWidget {
   const LiveWorkoutBar({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final lifting = ref.watch(activeSessionProvider).value;
-    final bars = <Widget>[
-      if (lifting != null)
-        _Bar(
-          key: const ValueKey('mini-workout-bar'),
-          icon: Icons.fitness_center_rounded,
-          title: lifting.session.name,
-          clock: WorkoutClock(startedAt: lifting.session.startedAt),
-          onTap: () => context.push(Routes.workout),
-        ),
-    ];
-    return AnimatedSize(
-      duration: motion(context, Motion.medium),
-      curve: Motion.enter,
-      alignment: Alignment.bottomCenter,
-      child: Column(mainAxisSize: MainAxisSize.min, children: [for (final b in bars) Padding(padding: const EdgeInsets.only(bottom: 8), child: b)]),
+    return Reveal(
+      duration: Motion.medium,
+      child: lifting == null
+          ? null
+          : Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              // The logger shrinks into this bar and grows out of it.
+              child: KeyedSubtree(
+                key: workoutPlace.home,
+                child: _Bar(
+                  key: const ValueKey('mini-workout-bar'),
+                  icon: Icons.fitness_center_rounded,
+                  title: lifting.session.name,
+                  clock: WorkoutClock(startedAt: lifting.session.startedAt),
+                  onTap: () => context.push(Routes.workout),
+                ),
+              ),
+            ),
     );
   }
 }

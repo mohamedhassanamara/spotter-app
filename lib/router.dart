@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 
 import 'core/motion.dart';
+import 'core/ui/morph.dart';
 import 'shell/app_shell.dart';
 import 'shell/in_tab_page.dart';
 import 'features/cardio/presentation/cardio_details_screen.dart';
@@ -115,17 +116,16 @@ CustomTransitionPage<void> _fadePage(GoRouterState state, Widget child) => Custo
       },
     );
 
-/// A page that rises from the bottom edge on the sheet spring (no overshoot) and leaves the same way.
-CustomTransitionPage<void> _risePage(GoRouterState state, Widget child) => CustomTransitionPage<void>(
+/// The running workout as one surface: it grows out of the card or bar that was tapped and shrinks into the live bar when minimized.
+final workoutPlace = MorphPlace();
+
+/// A page that grows out of [place] and shrinks back into it.
+CustomTransitionPage<void> _morphPage(GoRouterState state, MorphPlace place, Widget child) => CustomTransitionPage<void>(
       key: state.pageKey,
       child: child,
       transitionDuration: Motion.slow,
-      reverseTransitionDuration: Motion.medium,
-      transitionsBuilder: (context, a, _, child) {
-        if (reduceMotion(context)) return child;
-        final t = CurvedAnimation(parent: a, curve: Motion.springSheet, reverseCurve: Motion.exit);
-        return SlideTransition(position: Tween<Offset>(begin: const Offset(0, 1), end: Offset.zero).animate(t), child: child);
-      },
+      reverseTransitionDuration: const Duration(milliseconds: 300),
+      transitionsBuilder: (context, a, _, child) => MorphTransition(animation: a, place: place, child: child),
     );
 
 GoRouter buildRouter(ValueListenable<bool> onboarded) {
@@ -164,11 +164,10 @@ GoRouter buildRouter(ValueListenable<bool> onboarded) {
           StatefulShellBranch(routes: [GoRoute(path: Routes.profile, builder: (_, _) => const ProfileScreen())]),
         ],
       ),
-      // The workout rises from the bottom (where its mini bar lives) and sinks back when minimized.
       GoRoute(
         path: Routes.workout,
         parentNavigatorKey: rootNavigatorKey,
-        pageBuilder: (_, state) => _risePage(state, const ActiveWorkoutScreen()),
+        pageBuilder: (_, state) => _morphPage(state, workoutPlace, const ActiveWorkoutScreen()),
       ),
       GoRoute(
         path: '/log-past',

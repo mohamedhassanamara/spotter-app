@@ -104,7 +104,7 @@ class _SpotterStripState extends ConsumerState<SpotterStrip> {
   Widget build(BuildContext context) {
     final t = context.tokens;
     final settings = ref.watch(currentCompanionSettingsProvider);
-    if (!settings.enabled) return widget.child ?? const SizedBox.shrink();
+    if (!settings.enabled) return Reveal(child: widget.child);
     final spot = ref.watch(companionProvider);
     final ctrl = ref.read(companionProvider.notifier);
     final line = spot.line;
@@ -113,7 +113,8 @@ class _SpotterStripState extends ConsumerState<SpotterStrip> {
       height: widget.height,
       child: Stack(clipBehavior: Clip.none, children: [
         Row(children: [
-          Expanded(child: widget.child ?? const SizedBox.shrink()),
+          // (One exercise: no strip. It fades in with the second.)
+          Expanded(child: Swap(id: widget.child == null, sized: false, child: widget.child ?? const SizedBox.shrink())),
           Padding(
             padding: EdgeInsets.only(right: t.screenMargin - 4),
             child: Semantics(
@@ -147,17 +148,20 @@ class _SpotterStripState extends ConsumerState<SpotterStrip> {
                       size: spotterLoggerSize,
                       talking: !widget.muted && spot.talking,
                     ),
-                    if (widget.muted)
-                      Positioned(
-                        right: 0,
-                        bottom: 6,
-                        child: Container(
-                          key: const ValueKey('spotter-muted-badge'),
-                          padding: const EdgeInsets.all(2),
-                          decoration: BoxDecoration(color: t.raised, shape: BoxShape.circle, border: Border.all(color: t.hairline)),
-                          child: Icon(Icons.volume_off_rounded, size: 11, color: t.textSecondary),
-                        ),
+                    Positioned(
+                      right: 0,
+                      bottom: 6,
+                      child: PopBadge(
+                        child: !widget.muted
+                            ? null
+                            : Container(
+                                key: const ValueKey('spotter-muted-badge'),
+                                padding: const EdgeInsets.all(2),
+                                decoration: BoxDecoration(color: t.raised, shape: BoxShape.circle, border: Border.all(color: t.hairline)),
+                                child: Icon(Icons.volume_off_rounded, size: 11, color: t.textSecondary),
+                              ),
                       ),
+                    ),
                   ]),
                 ),
               ),

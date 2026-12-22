@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../../../core/haptics.dart';
 import '../../../core/ui/overlays.dart';
+import '../../../core/ui/smooth.dart';
+import '../../../core/motion.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app_providers.dart';
@@ -46,7 +48,7 @@ class _RankRowState extends ConsumerState<RankRow> with SingleTickerProviderStat
   @override
   void initState() {
     super.initState();
-    _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1100));
+    _c = AnimationController(vsync: this, duration: Motion.emphasized);
   }
 
   @override
@@ -71,14 +73,14 @@ class _RankRowState extends ConsumerState<RankRow> with SingleTickerProviderStat
       _from = shown;
       _to = live;
       _labelChanged = shown.label != live.label;
-      _c.forward(from: 0);
+      reduceMotion(context) ? _c.value = 1 : _c.forward(from: 0);
       _labelChanged ? Haptics.milestone() : Haptics.select();
     } else {
-      // A set was un-ticked: back down without ceremony.
-      _from = null;
+      // A set was un-ticked: the bar goes back down without ceremony.
+      _from = shown;
       _to = live;
       _labelChanged = false;
-      _c.value = 1;
+      reduceMotion(context) ? _c.value = 1 : _c.forward(from: 0.4);
     }
   }
 
@@ -86,7 +88,8 @@ class _RankRowState extends ConsumerState<RankRow> with SingleTickerProviderStat
     final to = _to, from = _from;
     if (to == null) return fallback;
     if (from == null || !_c.isAnimating) return to;
-    return RankScore(from.value + (to.value - from.value) * Curves.easeOutCubic.transform(_c.value));
+    final start = to.value < from.value ? 0.4 : 0.0;
+    return RankScore(from.value + (to.value - from.value) * Curves.easeOutCubic.transform(((_c.value - start) / (1 - start)).clamp(0.0, 1.0)));
   }
 
   /// The target text for the current state and mode, plus the set behind it.
@@ -165,21 +168,25 @@ class _RankRowState extends ConsumerState<RankRow> with SingleTickerProviderStat
                     const SizedBox(width: 8),
                     ConstrainedBox(
                       constraints: BoxConstraints(maxWidth: labelMax),
-                      child: Text(label,
-                          key: ValueKey('rank-strip-label-$id'),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          softWrap: false,
-                          style: AppType.bodyS.copyWith(fontSize: 12, fontWeight: FontWeight.w700, color: s == null ? AppColors.textTertiary : AppColors.textPrimary)),
+                      child: Swap(
+                        id: label,
+                        alignment: Alignment.centerLeft,
+                        child: Text(label,
+                            key: ValueKey('rank-strip-label-$id'),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            softWrap: false,
+                            style: AppType.bodyS.copyWith(fontSize: 12, fontWeight: FontWeight.w700, color: s == null ? AppColors.textTertiary : AppColors.textPrimary)),
+                      ),
                     ),
                     const SizedBox(width: 8),
-                    Expanded(child: RrBar(key: ValueKey('rank-strip-lp-$id'), progress: s?.divisionProgress ?? 0, color: color, tier: s?.tier ?? Tier.iron, height: 5)),
+                    Expanded(child: RrBar(key: ValueKey('rank-strip-lp-$id'), progress: s?.divisionProgress ?? 0, color: color, tier: s?.tier ?? Tier.iron, height: 5, animate: !_c.isAnimating)),
                   ]);
                 }),
               ),
               SizedBox(
                 key: ValueKey('rank-row-line2-$id'),
-                child: OneLineFit(r.text.line, key: ValueKey('rank-gap-$id'), style: muted, minScale: 0.8),
+                child: Swap(id: r.text.line, sized: false, child: OneLineFit(r.text.line, key: ValueKey('rank-gap-$id'), style: muted, minScale: 0.8)),
               ),
             ]),
           ),

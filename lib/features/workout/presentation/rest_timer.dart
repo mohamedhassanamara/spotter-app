@@ -8,6 +8,7 @@ import '../../../app_providers.dart';
 import '../../../core/live_activity/live_activity_service.dart';
 import '../data/workout_activity_sync.dart';
 import '../../../core/widgets/common.dart';
+import 'rest_flight.dart';
 
 /// Which exercise and set follow the rest (the Live Activity's text).
 class RestPreview {
@@ -36,6 +37,9 @@ class RestTimerController {
     await stop();
     return true;
   }
+
+  /// True while the rest started by [setId] is running.
+  bool isFor(int setId) => _restSetId == setId && (_ref.read(currentSettingsProvider).restEndsAt?.isAfter(_ref.read(clockProvider)()) ?? false);
 
   /// What the Live Activity shows for the running rest (kept so it can be re-shown after the app was in the
   /// background: iOS lets it run out on its own there).
@@ -118,8 +122,11 @@ class RestTimerController {
 /// The workout header's clock: elapsed time, or "REST 1:26" while resting (tap for the rest sheet).
 /// Buzzes once when the rest ends; the local notification covers a locked phone.
 class WorkoutClock extends ConsumerStatefulWidget {
-  const WorkoutClock({super.key, required this.startedAt});
+  const WorkoutClock({super.key, required this.startedAt, this.ringKey});
   final DateTime startedAt;
+
+  /// The rest ring's place: where the ring of the ticked set lands.
+  final GlobalKey? ringKey;
 
   @override
   ConsumerState<WorkoutClock> createState() => _WorkoutClockState();
@@ -191,27 +198,42 @@ class _WorkoutClockState extends ConsumerState<WorkoutClock> {
         constraints: const BoxConstraints(minHeight: 44),
         child: Center(
           widthFactor: 1,
-          // Rest over: a ring leaves the clock (with the heavy haptic). The pill grows and shrinks instead of snapping.
+          // Rest over: a ring leaves the clock (with the heavy haptic). The pill and its ring open and close.
           child: Burst(
             trigger: _ended == 0 ? null : _ended,
             radius: 46,
             sparks: 0,
-            child: AnimatedSize(
-            duration: motion(context, Motion.fast),
-            curve: Motion.enter,
             child: AnimatedContainer(
-            duration: motion(context, Motion.fast),
-            padding: EdgeInsets.fromLTRB(resting ? 8 : 4, 5, resting ? 12 : 4, 5),
-            decoration: resting ? BoxDecoration(color: t.mint.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(Radii.pill)) : null,
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              if (resting) ...[SRing(value: left, size: 22, stroke: 3, color: t.mint, track: t.mint.withValues(alpha: 0.25), animate: false), const SizedBox(width: 8)],
-              Text(
-                text,
-                style: AppType.title.copyWith(fontSize: resting ? 16 : 18, color: resting ? t.mint : t.text, fontFeatures: AppType.tabular),
-              ),
-            ]),
-          ),
-          ),
+              duration: motion(context, Motion.quick),
+              curve: Motion.even,
+              padding: EdgeInsets.fromLTRB(resting ? 8 : 4, 5, resting ? 12 : 4, 5),
+              decoration: BoxDecoration(color: t.mint.withValues(alpha: resting ? 0.16 : 0), borderRadius: BorderRadius.circular(Radii.pill)),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                Reveal(
+                  axis: Axis.horizontal,
+                  child: !resting
+                      ? null
+                      : Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: ValueListenableBuilder<bool>(
+                            valueListenable: RestFlight.flying,
+                            builder: (_, flying, child) => Opacity(opacity: flying && widget.ringKey != null ? 0 : 1, child: child),
+                            child: SRing(key: widget.ringKey, value: left, size: 22, stroke: 3, color: t.mint, track: t.mint.withValues(alpha: 0.25), animate: false),
+                          ),
+                        ),
+                ),
+                Swap(
+                  id: resting,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    text,
+                    maxLines: 1,
+                    softWrap: false,
+                    style: AppType.title.copyWith(fontSize: resting ? 16 : 18, color: resting ? t.mint : t.text, fontFeatures: AppType.tabular),
+                  ),
+                ),
+              ]),
+            ),
           ),
         ),
       ),
@@ -276,7 +298,6 @@ class _RestSheetState extends ConsumerState<_RestSheet> {
             value: progress,
             size: 76,
             stroke: 7,
-            animate: false,
             child: Text(formatClock(remaining.isNegative ? Duration.zero : remaining), style: AppType.number.copyWith(fontSize: 18)),
           ),
           const SizedBox(width: 16),

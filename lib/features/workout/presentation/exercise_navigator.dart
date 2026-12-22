@@ -31,6 +31,9 @@ class ExerciseNavigator extends StatefulWidget {
 class _ExerciseNavigatorState extends State<ExerciseNavigator> {
   final _scroll = ScrollController();
 
+  /// Where the ring of the current exercise sits, per exercise.
+  final Map<int, GlobalKey> _places = {};
+
   @override
   void didUpdateWidget(ExerciseNavigator old) {
     super.didUpdateWidget(old);
@@ -63,63 +66,85 @@ class _ExerciseNavigatorState extends State<ExerciseNavigator> {
     return SizedBox(
       key: const ValueKey('exercise-navigator'),
       height: ExerciseNavigator.height,
-      child: ListView.separated(
+      child: SingleChildScrollView(
         controller: _scroll,
         scrollDirection: Axis.horizontal,
-        padding: EdgeInsets.symmetric(horizontal: t.screenMargin, vertical: 8),
-        itemCount: widget.exercises.length,
-        separatorBuilder: (_, _) => const SizedBox(width: ExerciseNavigator._gap),
-        itemBuilder: (context, i) {
-          final e = widget.exercises[i];
-          final info = widget.catalog[e.row.exerciseId];
-          final done = exerciseDone(e);
-          final current = i == widget.currentIndex;
-          final name = e.row.displayName ?? info?.name ?? e.row.exerciseId;
-          return Pressable(
-            key: ValueKey('exercise-nav-${e.row.id}'),
-            onTap: () => widget.onTap(i),
-            haptic: true,
-            semanticLabel: 'Exercise ${i + 1} of ${widget.exercises.length}: $name${done ? ', done' : current ? ', current' : ''}',
-            child: AnimatedOpacity(
-              duration: motion(context, Motion.fast),
-              opacity: done || current ? 1 : 0.5,
-              child: SizedBox(
+        padding: EdgeInsets.only(left: t.screenMargin, right: t.screenMargin - ExerciseNavigator._gap, top: 8, bottom: 8),
+        // One mint ring for the strip: it slides to the exercise you move on to.
+        child: SlidingMarks(
+          duration: Motion.medium,
+          marks: [
+            SlidingMark(
+              target: widget.currentIndex < widget.exercises.length ? _placeOf(widget.exercises[widget.currentIndex]) : null,
+              over: true,
+              decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: t.mint, width: 2)),
+            ),
+          ],
+          child: SizedBox(
+            height: ExerciseNavigator._item,
+            child: SmoothColumn(axis: Axis.horizontal, children: [for (final i in Iterable<int>.generate(widget.exercises.length)) _item(context, i)]),
+          ),
+        ),
+      ),
+    );
+  }
+
+  GlobalKey _placeOf(ActiveExercise e) => _places.putIfAbsent(e.row.id, GlobalKey.new);
+
+  Widget _item(BuildContext context, int i) {
+    final t = context.tokens;
+    final e = widget.exercises[i];
+    final info = widget.catalog[e.row.exerciseId];
+    final done = exerciseDone(e);
+    final current = i == widget.currentIndex;
+    final name = e.row.displayName ?? info?.name ?? e.row.exerciseId;
+    return Padding(
+      key: ValueKey('nav-item-${e.row.id}'),
+      padding: const EdgeInsets.only(right: ExerciseNavigator._gap),
+      child: Pressable(
+        key: ValueKey('exercise-nav-${e.row.id}'),
+        onTap: () => widget.onTap(i),
+        haptic: true,
+        semanticLabel: 'Exercise ${i + 1} of ${widget.exercises.length}: $name${done ? ', done' : current ? ', current' : ''}',
+        child: AnimatedOpacity(
+          duration: motion(context, Motion.quick),
+          opacity: done || current ? 1 : 0.5,
+          child: SizedBox(
+            key: _placeOf(e),
+            width: ExerciseNavigator._item,
+            height: ExerciseNavigator._item,
+            child: Stack(clipBehavior: Clip.none, alignment: Alignment.center, children: [
+              AnimatedContainer(
+                duration: motion(context, Motion.quick),
                 width: ExerciseNavigator._item,
                 height: ExerciseNavigator._item,
-                child: Stack(clipBehavior: Clip.none, alignment: Alignment.center, children: [
-                  AnimatedContainer(
-                    duration: motion(context, Motion.fast),
-                    width: ExerciseNavigator._item,
-                    height: ExerciseNavigator._item,
-                    padding: const EdgeInsets.all(3),
-                    decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: current ? t.mint : (done ? t.mint.withValues(alpha: 0.5) : Colors.transparent), width: 2)),
-                    child: ClipOval(
-                      child: info == null
-                          ? ColoredBox(color: t.raised, child: Icon(Icons.fitness_center_rounded, size: 18, color: t.textSecondary))
-                          : ExerciseThumb(exercise: info, size: 36, radius: 18),
-                    ),
-                  ),
-                  // The check pops in when the last set of the exercise is ticked.
-                  Positioned(
-                      right: -2,
-                      bottom: -2,
-                      child: AnimatedScale(
-                        scale: done ? 1 : 0,
-                        duration: motion(context, done ? Motion.springDuration : Motion.fast),
-                        curve: done ? Motion.springSoft : Motion.exit,
-                        child: Container(
-                        width: 18,
-                        height: 18,
-                        decoration: BoxDecoration(color: t.mint, shape: BoxShape.circle, border: Border.all(color: t.background, width: 2)),
-                        child: Icon(Icons.check_rounded, size: 12, color: t.onMint),
-                      ),
-                      ),
-                    ),
-                ]),
+                padding: const EdgeInsets.all(3),
+                decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: t.mint.withValues(alpha: done && !current ? 0.5 : 0), width: 2)),
+                child: ClipOval(
+                  child: info == null
+                      ? ColoredBox(color: t.raised, child: Icon(Icons.fitness_center_rounded, size: 18, color: t.textSecondary))
+                      : Swap(id: info.id, sized: false, child: ExerciseThumb(exercise: info, size: 36, radius: 18)),
+                ),
               ),
-            ),
-          );
-        },
+              // The check pops in when the last set of the exercise is ticked.
+              Positioned(
+                right: -2,
+                bottom: -2,
+                child: AnimatedScale(
+                  scale: done ? 1 : 0,
+                  duration: motion(context, done ? Motion.springDuration : Motion.fast),
+                  curve: done ? Motion.springSoft : Motion.exit,
+                  child: Container(
+                    width: 18,
+                    height: 18,
+                    decoration: BoxDecoration(color: t.mint, shape: BoxShape.circle, border: Border.all(color: t.background, width: 2)),
+                    child: Icon(Icons.check_rounded, size: 12, color: t.onMint),
+                  ),
+                ),
+              ),
+            ]),
+          ),
+        ),
       ),
     );
   }

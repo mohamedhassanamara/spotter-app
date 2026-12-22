@@ -172,7 +172,8 @@ class _FadeBranchesState extends State<FadeBranches> with SingleTickerProviderSt
                   transformHitTests: false,
                   child: ScaleTransition(
                     scale: i == widget.currentIndex ? Tween<double>(begin: 0.985, end: 1).animate(incoming) : const AlwaysStoppedAnimation<double>(1),
-                    child: widget.children[i],
+                    // Only the tab on screen takes part in shared-element flights.
+                    child: HeroMode(enabled: i == widget.currentIndex, child: widget.children[i]),
                   ),
                 ),
               ),

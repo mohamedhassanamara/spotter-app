@@ -61,6 +61,23 @@ class _SwipeSetRowState extends State<SwipeSetRow> with SingleTickerProviderStat
     if (mounted) _c.value = target;
   }
 
+  /// Deleted: the row stays swiped away while the list closes over it.
+  bool _deleted = false;
+
+  Future<void> _delete() async {
+    await widget.onDelete();
+    _deleted = true;
+  }
+
+  /// Built again after its deletion: the set is back (undone at once), so the row slides back in.
+  @override
+  void didUpdateWidget(SwipeSetRow old) {
+    super.didUpdateWidget(old);
+    if (!_deleted) return;
+    _deleted = _busy = false;
+    _springTo(0, 0);
+  }
+
   void _onUpdate(DragUpdateDetails d) {
     if (_busy) return;
     // Left is negative; right travel is limited (it only triggers an action).
@@ -80,11 +97,7 @@ class _SwipeSetRowState extends State<SwipeSetRow> with SingleTickerProviderStat
       _busy = true;
       Haptics.warning();
       await _animateTo(-_width);
-      await widget.onDelete();
-      if (mounted) {
-        _c.value = 0;
-        _busy = false;
-      }
+      await _delete();
     } else if (_dx <= -_reveal * 0.5) {
       await _springTo(-_reveal, v);
     } else if (_dx >= _completeAt && widget.onSwipeRight != null) {
@@ -100,11 +113,7 @@ class _SwipeSetRowState extends State<SwipeSetRow> with SingleTickerProviderStat
     _busy = true;
     Haptics.warning();
     await _animateTo(-_width);
-    await widget.onDelete();
-    if (mounted) {
-      _c.value = 0;
-      _busy = false;
-    }
+    await _delete();
   }
 
   @override
