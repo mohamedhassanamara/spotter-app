@@ -13,6 +13,7 @@ import '../data/store_providers.dart';
 import '../data/store_repository.dart';
 import '../domain/rewards.dart';
 import '../domain/store_catalog.dart';
+import 'coin_flight.dart';
 import 'cosmetic_art.dart';
 import 'how_to_earn_sheet.dart';
 import 'profile_cosmetics.dart';
@@ -84,14 +85,13 @@ Future<bool> runPurchase(BuildContext context, WidgetRef ref, PurchaseSubject s)
     if (context.mounted) _snack(context, e.message);
     return false;
   }
-  Haptics.celebrate();
   if (!context.mounted) return true;
   final equip = await showGeneralDialog<bool>(
     context: context,
     barrierDismissible: false,
     barrierColor: AppColors.background.withValues(alpha: 0.92),
     transitionDuration: motion(context, Motion.medium),
-    pageBuilder: (_, _, _) => UnlockMoment(subject: s),
+    pageBuilder: (_, _, _) => UnlockMoment(subject: s, balance: s.price > 0 ? balance : null),
   );
   if (equip == true && s.item != null && context.mounted) await equipItem(ref, s.item!);
   return true;
@@ -161,34 +161,44 @@ class _ConfirmSheet extends StatelessWidget {
       Row(children: [Text(label, style: AppType.bodyS.copyWith(color: context.tokens.textSecondary)), const Spacer(), value]);
 }
 
-/// The unlock moment: coins fly in from the top and are swallowed by the item, which pops in with the theme's celebration; then
-/// the next step (equip now? / boost running / shield ready / enjoy it!).
+/// The unlock moment: the price leaves your balance as coins that dive into the item; it lights up more with each one, and on the last it is
+/// struck: burst, haptic, its name and the next step (equip now? / boost running / shield ready / enjoy it!), all on that frame. Under a
+/// second; a tap gets there at once. Without a [balance] (a free unlock) there are no coins: the item is struck straight away.
 class UnlockMoment extends StatefulWidget {
-  const UnlockMoment({super.key, required this.subject});
+  const UnlockMoment({super.key, required this.subject, this.balance});
   final PurchaseSubject subject;
+
+  /// What you had before paying.
+  final int? balance;
 
   @override
   State<UnlockMoment> createState() => _UnlockMomentState();
 }
 
 class _UnlockMomentState extends State<UnlockMoment> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1500));
-  bool _done = false;
+  late final AnimationController _c = AnimationController(vsync: this, duration: Duration(milliseconds: widget.balance == null ? 180 : 880));
+  final _area = GlobalKey(), _purse = GlobalKey(), _item = GlobalKey();
+  bool _done = false, _started = false;
 
   @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      if (reduceMotion(context)) {
-        _c.value = 1;
-        setState(() => _done = true);
-      } else {
-        _c.forward().whenComplete(() {
-          if (mounted) setState(() => _done = true);
-        });
-      }
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_started) return;
+    _started = true;
+    _c.addStatusListener((s) {
+      if (s == AnimationStatus.completed && mounted && !_done) setState(() => _done = true);
     });
+    if (reduceMotion(context)) {
+      _c.value = 1;
+      _done = true;
+      Haptics.celebrate();
+    } else {
+      _c.forward();
+    }
+  }
+
+  void _skip() {
+    if (!_done) _c.value = 1;
   }
 
   @override
@@ -217,37 +227,69 @@ class _UnlockMomentState extends State<UnlockMoment> with SingleTickerProviderSt
     return Scaffold(
       key: const ValueKey('unlock-moment'),
       backgroundColor: Colors.transparent,
-      body: SafeArea(
+      body: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: _skip,
+        child: CustomPaint(
+        key: _area,
+        foregroundPainter: widget.balance == null ? null : CoinFlightPainter(progress: _c, count: 11, size: 28, from: () => centerOf(_purse, _area), to: () => centerOf(_item, _area)),
+        child: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Column(children: [
+            // The purse: it counts down as the coins leave.
+            SizedBox(
+              height: 40,
+              child: widget.balance == null
+                  ? null
+                  : AnimatedOpacity(
+                      opacity: _done ? 0.55 : 1,
+                      duration: motion(context, Motion.medium),
+                      child: AnimatedBuilder(
+                        animation: _c,
+                        builder: (_, _) => Row(mainAxisSize: MainAxisSize.min, children: [
+                          CoinIcon(key: _purse, size: 24),
+                          const SizedBox(width: 8),
+                          Text(
+                            formatCredits(widget.balance! - (s.price * (_c.value / (1 - CoinFlightPainter.firstLands)).clamp(0.0, 1.0)).round()),
+                            style: AppType.title.copyWith(fontSize: 20, fontFeatures: AppType.tabular),
+                          ),
+                        ]),
+                      ),
+                    ),
+            ),
             const Spacer(),
             SizedBox(
               height: 260,
-              child: AnimatedBuilder(
-                animation: _c,
-                builder: (context, _) {
-                  final v = _c.value;
-                  final pop = Curves.easeOutBack.transform(((v - 0.55) / 0.45).clamp(0.0, 1.0));
-                  return Stack(alignment: Alignment.center, clipBehavior: Clip.none, children: [
-                    // The item: small and dim while the coins arrive, then it pops and the theme's burst plays.
-                    Opacity(
-                      opacity: (0.25 + 0.75 * pop).clamp(0.0, 1.0),
-                      child: Transform.scale(
-                        scale: 0.6 + 0.4 * pop,
-                        child: Burst(trigger: v > 0.55 ? 1 : null, radius: 120, sparks: 18, color: t.mint, child: s.visual),
-                      ),
+              child: Center(
+                child: Burst(
+                  trigger: _done && !reduceMotion(context) ? true : null,
+                  power: BurstPower.medium,
+                  radius: 170,
+                  sparks: 34,
+                  color: t.mint,
+                  onImpact: Haptics.celebrate,
+                  child: Bump(
+                    trigger: _done,
+                    scale: 1.22,
+                    child: AnimatedBuilder(
+                      animation: _c,
+                      builder: (context, child) {
+                        // Dim and small at first; every coin it takes makes it brighter, and shakes it a little.
+                        final landed = widget.balance == null ? _c.value : CoinFlightPainter.landed(_c.value);
+                        final gulp = landed > 0 && landed < 1 ? 0.03 * math.sin(landed * 11 * math.pi).abs() : 0.0;
+                        return Opacity(opacity: 0.3 + 0.7 * landed, child: Transform.scale(scale: 0.8 + 0.2 * landed + gulp, child: child));
+                      },
+                      child: KeyedSubtree(key: _item, child: s.visual),
                     ),
-                    // Coins: from the top, along gentle arcs, into the item.
-                    for (var i = 0; i < 9; i++) _coin(i, v),
-                  ]);
-                },
+                  ),
+                ),
               ),
             ),
             const SizedBox(height: 18),
             AnimatedOpacity(
               opacity: _done ? 1 : 0,
-              duration: Motion.medium,
+              duration: motion(context, Motion.medium),
               child: Column(children: [
                 Text(title, style: AppType.largeTitle),
                 const SizedBox(height: 8),
@@ -257,7 +299,7 @@ class _UnlockMomentState extends State<UnlockMoment> with SingleTickerProviderSt
             const Spacer(),
             AnimatedOpacity(
               opacity: _done ? 1 : 0,
-              duration: Motion.medium,
+              duration: motion(context, Motion.medium),
               child: IgnorePointer(
                 ignoring: !_done,
                 child: Column(children: [
@@ -281,24 +323,11 @@ class _UnlockMomentState extends State<UnlockMoment> with SingleTickerProviderSt
           ]),
         ),
       ),
-    );
-  }
-
-  Widget _coin(int i, double v) {
-    final start = i * 0.045;
-    final p = ((v - start) / 0.5).clamp(0.0, 1.0);
-    if (p <= 0 || p >= 1) return const SizedBox.shrink();
-    final e = Curves.easeInCubic.transform(p);
-    final side = (i.isEven ? 1 : -1) * (40.0 + 14 * (i % 4));
-    final x = side * math.sin(math.pi * e) * 0.9;
-    final y = -260 + 260 * e;
-    return Transform.translate(
-      offset: Offset(x, y),
-      child: Opacity(opacity: 1 - e * 0.3, child: Transform.scale(scale: 1 - e * 0.45, child: const CoinIcon(size: 26))),
+      ),
+      ),
     );
   }
 }
-
 
 /// Owned without buying: Mint Dark, a free unlock once claimed.
 bool isOwned(StoreItem i, Set<String> owned) => owned.contains(i.id) || (i.price == 0 && !i.freeUnlock && !i.rewardOnly && i.kind == StoreItemKind.theme);
@@ -330,7 +359,6 @@ Future<bool> runFreeUnlock(BuildContext context, WidgetRef ref, StoreItem i) asy
     if (context.mounted) _snack(context, e.message);
     return false;
   }
-  Haptics.celebrate();
   if (!context.mounted) return true;
   final equip = await showGeneralDialog<bool>(
     context: context,

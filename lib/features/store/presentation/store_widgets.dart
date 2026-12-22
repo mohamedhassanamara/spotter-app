@@ -18,6 +18,7 @@ import 'reward_widgets.dart';
 import '../../companion/application/companion_controller.dart' show currentCompanionSettingsProvider;
 import '../domain/daily_tasks.dart';
 import '../domain/store_catalog.dart';
+import 'coin_flight.dart';
 
 final _nf = NumberFormat.decimalPattern();
 String formatCredits(int n) => _nf.format(n);
@@ -86,7 +87,11 @@ class CreditsChip extends ConsumerWidget {
       onTap: () => context.push(Routes.store),
       haptic: true,
       semanticLabel: 'Store, ${balance ?? 0} credits',
-      child: Container(
+      child: ValueListenableBuilder(
+        valueListenable: CoinsToBalance.landed,
+        builder: (_, landed, chip) => Bump(trigger: landed, child: chip!),
+        child: Container(
+        key: CoinsToBalance.chip,
         height: 36,
         padding: const EdgeInsets.symmetric(horizontal: 12),
         decoration: BoxDecoration(color: t.raised, borderRadius: BorderRadius.circular(Radii.pill)),
@@ -99,9 +104,14 @@ class CreditsChip extends ConsumerWidget {
           Swap(
             id: balance != null,
             alignment: Alignment.centerLeft,
-            child: balance == null ? const SizedBox(width: 44, child: Align(alignment: Alignment.centerLeft, child: CoinIcon(size: 16))) : CreditAmount(balance, animate: true),
+            child: balance == null ? const SizedBox(width: 44, child: Align(alignment: Alignment.centerLeft, child: CoinIcon(size: 16))) : ValueListenableBuilder(
+                    // (Credits just claimed wait for their coins.)
+                    valueListenable: CoinsToBalance.held,
+                    builder: (_, held, _) => CreditAmount(math.max(0, balance - held), animate: true),
+                  ),
           ),
         ]),
+      ),
       ),
     );
   }

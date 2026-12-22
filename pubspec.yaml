@@ -59,6 +59,7 @@ flutter:
   shaders:
     - shaders/flame.frag
     - shaders/impact.frag
+    - shaders/orb.frag
   fonts:
     - family: Barlow
       fonts:

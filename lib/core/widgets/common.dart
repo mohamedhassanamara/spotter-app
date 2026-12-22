@@ -4,6 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 export '../domain/format.dart';
 export 'game_ui.dart';
 
+import '../../features/companion/application/companion_controller.dart';
+import '../../features/companion/rig/mascot_pose.dart';
+import '../../features/companion/rig/mascot_view.dart';
 import '../../features/ranks/domain/ranks.dart';
 import '../../features/ranks/presentation/rank_badge.dart';
 import '../../features/readiness/domain/readiness.dart';
@@ -88,8 +91,8 @@ class AppCard extends StatelessWidget {
       GameCard(onTap: onTap, padding: padding, fill: color, accent: borderColor, child: child);
 }
 
-class EmptyState extends StatelessWidget {
-  const EmptyState({super.key, required this.icon, required this.title, required this.message, this.action});
+class EmptyState extends ConsumerWidget {
+  const EmptyState({super.key, required this.icon, required this.title, this.message = '', this.action});
 
   final IconData icon;
   final String title;
@@ -97,22 +100,31 @@ class EmptyState extends StatelessWidget {
   final Widget? action;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final spotter = ref.watch(currentCompanionSettingsProvider);
+    final chip = IconChip(icon: icon, color: AppColors.primary, size: spotter.enabled ? 38 : 76, iconSize: spotter.enabled ? 20 : 34);
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // The icon pops in on a mint-tinted chip, then the words rise into place: an empty screen still greets you.
-            PopIn(child: IconChip(icon: icon, color: AppColors.primary, size: 76, iconSize: 34)),
+            // Spotter pops in with what is missing (without Spotter, the icon alone), then the words rise into place.
+            PopIn(
+              child: spotter.enabled
+                  ? Stack(clipBehavior: Clip.none, children: [
+                      MascotView(concept: spotter.character, state: MascotState.idle, size: 104),
+                      Positioned(right: -10, bottom: -2, child: DecoratedBox(decoration: BoxDecoration(color: AppColors.background, shape: BoxShape.circle), child: chip)),
+                    ])
+                  : chip,
+            ),
             const SizedBox(height: 18),
             FadeUp(
               delay: const Duration(milliseconds: 90),
               child: Column(mainAxisSize: MainAxisSize.min, children: [
                 Text(title, style: AppType.titleL.copyWith(fontSize: 21), textAlign: TextAlign.center),
-                const SizedBox(height: 8),
-                Text(message, style: AppType.body.copyWith(fontSize: 15, color: AppColors.textSecondary), textAlign: TextAlign.center),
+                if (message.isNotEmpty) const SizedBox(height: 8),
+                if (message.isNotEmpty) Text(message, style: AppType.body.copyWith(fontSize: 15, color: AppColors.textSecondary), textAlign: TextAlign.center),
                 if (action != null) ...[const SizedBox(height: 20), action!],
               ]),
             ),

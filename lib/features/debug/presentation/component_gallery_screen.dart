@@ -1,6 +1,7 @@
 import 'package:animations/animations.dart';
 import 'package:flutter/material.dart';
 
+import '../../../core/widgets/common.dart';
 import '../../../core/ui/ui.dart';
 import '../../ranks/presentation/rank_hero_card.dart';
 import '../../ranks/domain/ranks.dart';
@@ -223,7 +224,7 @@ class _ComponentGalleryScreenState extends State<ComponentGalleryScreen> {
             ),
           )),
           item(section('Skeleton', widget.staticFrame ? const SizedBox(height: 0) : const Column(children: [SkeletonCard(height: 90), SizedBox(height: 10), SkeletonBox(height: 16, width: 180)]))),
-          item(section('Empty state', const SizedBox(height: 260, child: SEmptyState(icon: Icons.fitness_center_rounded, title: 'No routines yet', message: 'Build your first routine to start training.')))),
+          item(section('Empty state', const SizedBox(height: 260, child: EmptyState(icon: Icons.fitness_center_rounded, title: 'No routines yet', message: 'Build your first routine to start training.')))),
           item(section(
             'Type scale',
             SCard(

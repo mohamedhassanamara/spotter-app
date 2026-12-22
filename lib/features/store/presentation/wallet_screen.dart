@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../../core/widgets/common.dart';
 import '../../../core/db/database.dart';
 import '../../../core/ui/ui.dart';
 import '../data/store_providers.dart';
@@ -67,7 +68,7 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
           ]),
           const SizedBox(height: 12),
           if (shown.isEmpty)
-            const SEmptyState(icon: Icons.receipt_long_rounded, title: 'Nothing here yet')
+            const EmptyState(icon: Icons.receipt_long_rounded, title: 'Nothing here yet')
           else
             ListCard(children: [
               for (final r in shown)

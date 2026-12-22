@@ -97,6 +97,9 @@ class _MascotViewState extends State<MascotView> with SingleTickerProviderStateM
     });
   }
 
+  /// Feet on the ground between two hops: the body gives.
+  static double _squash(double hop) => 0.12 * math.pow(1 - hop, 4);
+
   /// The live pose of [s] at the current time (key pose + its motion).
   MascotPose _currentPose(MascotState s) {
     var p = MascotPose.of(s);
@@ -108,13 +111,13 @@ class _MascotViewState extends State<MascotView> with SingleTickerProviderStateM
         p = p.copyWith(handR: p.handR + Offset(w * 5, -w.abs() * 2), tilt: p.tilt + w * 0.02);
       case MascotState.hyped:
         final hop = math.sin(t * 2 * math.pi * 1.8).abs();
-        p = p.copyWith(lift: hop * 7, stretch: p.stretch * (0.4 + hop), handL: p.handL + Offset(0, -hop * 3), handR: p.handR + Offset(0, -hop * 3));
+        p = p.copyWith(lift: hop * 7, stretch: p.stretch * (0.4 + hop) - _squash(hop), handL: p.handL + Offset(0, -hop * 3), handR: p.handR + Offset(0, -hop * 3));
       case MascotState.pr:
         final hop = math.sin(t * 2 * math.pi * 1.4).abs();
-        p = p.copyWith(lift: hop * 10, stretch: p.stretch * (0.3 + hop), tilt: math.sin(t * 2 * math.pi * 0.7) * 0.06);
+        p = p.copyWith(lift: hop * 10, stretch: p.stretch * (0.3 + hop) - _squash(hop), tilt: math.sin(t * 2 * math.pi * 0.7) * 0.06);
       case MascotState.rankUp:
         final hop = math.sin(t * 2 * math.pi * 1.2).abs();
-        p = p.copyWith(lift: 3 + hop * 6, stretch: p.stretch * (0.5 + hop));
+        p = p.copyWith(lift: 3 + hop * 6, stretch: p.stretch * (0.5 + hop) - _squash(hop));
       case MascotState.watching:
         p = p.copyWith(pupilX: p.pupilX + math.sin(t * 2 * math.pi * 0.25) * 0.25, handR: p.handR + Offset(0, math.sin(t * 2 * math.pi * 0.9) * 1.5));
       case MascotState.sleepy:

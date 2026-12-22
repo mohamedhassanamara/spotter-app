@@ -633,7 +633,7 @@ class _ChestCard extends ConsumerWidget {
                 key: ValueKey('chest-claim-${state.season.key}-${chest.index}'),
                 claimable: true,
                 claimed: false,
-                onClaim: () => runClaim(context, () => ref.read(rewardActionsProvider).claimChest(state, chest), title: chest.name),
+                onClaim: () => runClaim(context, () => ref.read(rewardActionsProvider).claimChest(state, chest), title: chest.name, hero: (open) => ChestArt(color: metal, size: 116, open: open, ready: true)),
               )
             : reached
                 ? _Status(icon: Icons.lock_clock_rounded, color: look.light, text: 'Opens\n${_opens(state.season)}')

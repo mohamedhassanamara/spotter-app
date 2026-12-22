@@ -39,8 +39,12 @@ class Burst extends StatefulWidget {
     this.delay = Duration.zero,
     this.power = BurstPower.subtle,
     this.onImpact,
+    this.edge,
   });
   final Widget child;
+
+  /// Where the wave starts, from the center; the child's own edge unless what is hit is smaller than its box.
+  final double? edge;
 
   /// Change it to play again.
   final Object? trigger;
@@ -127,7 +131,7 @@ class _BurstState extends State<Burst> with SingleTickerProviderStateMixin {
     final box = context.findRenderObject() as RenderBox?;
     if (box == null || !box.hasSize) return;
     final pool = _pool ??= ParticlePool(capacity: math.max(24, widget.sparks * 2));
-    final c = box.size.center(Offset.zero), edge = math.min(box.size.width, box.size.height) * 0.32;
+    final c = box.size.center(Offset.zero), edge = (widget.edge ?? box.size.shortestSide / 2) * 0.64;
     // Even around the circle, uneven in everything else; each starts at the edge of what was hit.
     final n = widget.sparks, rnd = math.Random(_seed * 7919 + 13);
     for (var i = 0; i < n; i++) {
@@ -177,7 +181,7 @@ class _WavePainter extends CustomPainter {
     var i = 0;
     for (final v in [
       side, side, r, //
-      (size.shortestSide / 2 / r).clamp(0.05, 0.7), (t / (w.power.duration.inMicroseconds / 1e6)).clamp(0.0, 1.0), s._seed % 97 + 0.5, w.power.strength,
+      ((w.edge ?? size.shortestSide / 2) / r).clamp(0.05, 0.7), (t / (w.power.duration.inMicroseconds / 1e6)).clamp(0.0, 1.0), s._seed % 97 + 0.5, w.power.strength,
       w.color.r, w.color.g, w.color.b, hot.r, hot.g, hot.b,
     ]) {
       shader.setFloat(i++, v.toDouble());

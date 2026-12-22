@@ -84,7 +84,7 @@ class MascotPainter extends CustomPainter {
       case MascotEffect.zzz:
         _zzz(canvas, effectT);
       case MascotEffect.sweat:
-        _sweat(canvas, Offset(concept == MascotConcept.coach ? 33 : 20, (concept == MascotConcept.coach ? 21 : 22) + 3 * effectT));
+        _sweat(canvas, Offset(concept == MascotConcept.coach ? 33 : 20, (concept == MascotConcept.coach ? 21 : 22) + 5 * effectT * effectT), math.min(1, math.min(effectT * 6, (1 - effectT) * 4)));
       case MascotEffect.thought:
         _thought(canvas, effectT);
       case MascotEffect.none:
@@ -1059,10 +1059,13 @@ class MascotPainter extends CustomPainter {
     for (var i = 0; i < 22; i++) {
       final x = rnd.nextDouble() * 100;
       final y0 = rnd.nextDouble() * 60 - 10;
-      final y = (y0 + t * 50) % 70 - 8;
+      // Exactly one fall and whole turns per loop, faded at both ends: no seam.
+      final fall = (y0 + 10 + t * 70) % 70;
+      final y = fall - 8;
+      final a = math.min(1.0, math.min(fall, 70 - fall) / 7);
       if (x > 22 && x < 78 && y > 24) continue; // keep the face clear
-      final rot = rnd.nextDouble() * math.pi + t * 6 * (i.isEven ? 1 : -1);
-      final color = _P.confetti[i % _P.confetti.length];
+      final rot = rnd.nextDouble() * math.pi + t * 2 * math.pi * (i.isEven ? 1 : -1);
+      final color = _P.confetti[i % _P.confetti.length].withValues(alpha: a);
       c.save();
       c.translate(x, y);
       c.rotate(rot);
@@ -1076,29 +1079,29 @@ class MascotPainter extends CustomPainter {
   }
 
   static void _zzz(Canvas c, double t) {
-    const zs = [(Offset(74, 22), 6.0), (Offset(84, 11), 8.0), (Offset(95, -1), 10.0)];
-    for (var i = 0; i < zs.length; i++) {
-      final (o, s) = zs[i];
-      final a = ((math.sin((t - i * 0.2) * 2 * math.pi) + 1) / 2 * 0.6 + 0.4);
-      final dy = -2 * t;
+    // Three on their way up, one after the other: each grows, drifts and fades out where the next begins.
+    for (var i = 0; i < 3; i++) {
+      final life = (t + i / 3) % 1;
+      final o = Offset(72 + 25 * life + 2 * math.sin(life * 2 * math.pi), 25 - 28 * life), s = 5 + 6 * life;
+      final a = math.min(1.0, math.min(life * 5, (1 - life) * 3));
       final paint = Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.6 + i * 0.3
+        ..strokeWidth = 1.5 + 0.9 * life
         ..strokeCap = StrokeCap.round
         ..strokeJoin = StrokeJoin.round
         ..color = _P.zzz.withValues(alpha: a);
       c.drawPath(
         Path()
-          ..moveTo(o.dx - s / 2, o.dy - s / 2 + dy)
-          ..lineTo(o.dx + s / 2, o.dy - s / 2 + dy)
-          ..lineTo(o.dx - s / 2, o.dy + s / 2 + dy)
-          ..lineTo(o.dx + s / 2, o.dy + s / 2 + dy),
+          ..moveTo(o.dx - s / 2, o.dy - s / 2)
+          ..lineTo(o.dx + s / 2, o.dy - s / 2)
+          ..lineTo(o.dx - s / 2, o.dy + s / 2)
+          ..lineTo(o.dx + s / 2, o.dy + s / 2),
         paint,
       );
     }
   }
 
-  static void _sweat(Canvas c, Offset o) {
+  static void _sweat(Canvas c, Offset o, double alpha) {
     final x = o.dx, y = o.dy;
     final drop = Path()
       ..moveTo(x, y - 7)
@@ -1106,8 +1109,8 @@ class MascotPainter extends CustomPainter {
       ..arcToPoint(Offset(x - 4.5, y + 2.5), radius: const Radius.circular(4.5))
       ..cubicTo(x - 4.5, y - 0.5, x - 1.5, y - 3, x, y - 7)
       ..close();
-    c.drawPath(drop, Paint()..color = _P.sweat);
-    c.drawCircle(Offset(x - 1.6, y + 1.8), 1.1, Paint()..color = _P.shine.withValues(alpha: 0.8));
+    c.drawPath(drop, Paint()..color = _P.sweat.withValues(alpha: alpha));
+    c.drawCircle(Offset(x - 1.6, y + 1.8), 1.1, Paint()..color = _P.shine.withValues(alpha: 0.8 * alpha));
   }
 
   static void _thought(Canvas c, double t) {
@@ -1115,8 +1118,9 @@ class MascotPainter extends CustomPainter {
     const dots = [(Offset(80, 24), 2.0), (Offset(87, 15), 3.0), (Offset(94, 4), 4.4)];
     for (var i = 0; i < dots.length; i++) {
       final (o, r) = dots[i];
-      final on = ((t * 3).floor() % 4) >= i;
-      c.drawCircle(o, r, paint..color = _P.zzz.withValues(alpha: on ? 1 : 0.3));
+      // They light one after the other and go out together before the loop starts over.
+      final on = ((t * 3.4 - i) * 3).clamp(0.0, 1.0) * ((1 - t) * 8).clamp(0.0, 1.0);
+      c.drawCircle(o, r, paint..color = _P.zzz.withValues(alpha: 0.3 + 0.7 * on));
     }
   }
 

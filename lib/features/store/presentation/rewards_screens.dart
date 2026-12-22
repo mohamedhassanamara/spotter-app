@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../app_providers.dart';
+import '../../../core/widgets/common.dart';
 import '../../../core/db/database.dart';
 import '../../../core/ui/ui.dart';
 import '../../../router.dart';
@@ -180,7 +181,7 @@ class RewardHistoryScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Reward history')),
       body: rows.isEmpty
-          ? const SEmptyState(icon: Icons.card_giftcard_rounded, title: 'Nothing yet', message: 'Rewards you buy show up here with their date.')
+          ? const EmptyState(icon: Icons.card_giftcard_rounded, title: 'Nothing yet', message: 'Rewards you buy show up here with their date.')
           : ListView(padding: EdgeInsets.all(t.screenMargin), children: [
               ListCard(children: [
                 for (final r in rows)

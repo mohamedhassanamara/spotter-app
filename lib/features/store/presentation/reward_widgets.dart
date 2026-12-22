@@ -7,6 +7,7 @@ import '../data/claims_repository.dart';
 import '../data/store_repository.dart';
 import '../domain/rewards.dart';
 import '../domain/store_catalog.dart';
+import 'coin_flight.dart';
 import 'store_widgets.dart';
 
 Color rarityColor(Rarity r) => RarityPalette.colors[r.index];
@@ -164,12 +165,17 @@ class ClaimTitle extends StatelessWidget {
 }
 
 /// Runs a claim and shows what it gave (or why it couldn't).
-Future<void> runClaim(BuildContext context, Future<RewardBundle> Function() claim, {String title = 'Reward claimed'}) async {
+/// [hero] stands in for the coin at the top (a season chest: closed until the burst). The credits then fly into Home's balance, if it is there.
+Future<void> runClaim(BuildContext context, Future<RewardBundle> Function() claim, {String title = 'Reward claimed', Widget Function(bool open)? hero}) async {
+  final flies = CoinsToBalance.reachable();
   try {
     final r = await claim();
-    Haptics.celebrate();
-    if (!context.mounted || r.isEmpty) return;
-    await showRewardMoment(context, r, title: title);
+    if (flies) CoinsToBalance.held.value += r.credits;
+    if (!context.mounted || r.isEmpty) return CoinsToBalance.land();
+    Offset? coin;
+    await showRewardMoment(context, r, title: title, hero: hero, onClose: (at) => coin = at);
+    final at = coin;
+    at != null && CoinsToBalance.held.value > 0 && CoinsToBalance.reachable() ? CoinsToBalance.launch(at) : CoinsToBalance.land();
   } on ClaimRefusal catch (e) {
     if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
   } on StoreRefusal catch (e) {
@@ -177,36 +183,88 @@ Future<void> runClaim(BuildContext context, Future<RewardBundle> Function() clai
   }
 }
 
-/// The "you got" sheet: a burst, then every piece of the reward.
-Future<void> showRewardMoment(BuildContext context, RewardBundle r, {String title = 'Reward claimed'}) => showAppSheet<void>(
-      context: context,
-      builder: (ctx) => AppSheet(children: [
-        const SizedBox(height: 8),
-        Center(
-          child: Burst(
-            playOnBuild: true,
-            radius: 90,
-            sparks: 16,
-            child: Container(
-              width: 84,
-              height: 84,
-              decoration: BoxDecoration(shape: BoxShape.circle, color: AppColors.credit.withValues(alpha: 0.16)),
-              alignment: Alignment.center,
-              child: const CoinIcon(size: 46),
-            ),
-          ),
-        ),
-        const SizedBox(height: 16),
-        Text(title, key: const ValueKey('reward-moment'), textAlign: TextAlign.center, style: AppType.titleL.copyWith(fontSize: 22)),
-        const SizedBox(height: 14),
-        if (r.xp > 0) _line(ctx, Icon(Icons.diamond_outlined, color: AppColors.xp), '+${r.xp} XP'),
-        if (r.credits > 0) _line(ctx, const CoinIcon(size: 22), '+${formatCredits(r.credits)} credits'),
-        for (final i in r.items) _line(ctx, ConsumableBadge(i), '${Consumable.byId(i)?.label ?? i} · in your inventory'),
-        for (final u in r.unlocks) _line(ctx, Icon(Icons.workspace_premium_rounded, color: AppColors.warning), '${StoreCatalog.nameOf(u, ThemeRegistry.all)} · unlocked'),
-        const SizedBox(height: 16),
-        SButton(key: const ValueKey('reward-moment-done'), label: 'Nice', onPressed: () => Navigator.of(ctx).pop()),
-      ]),
-    );
+/// The "you got" sheet: once it is up, the coin (or the chest) is struck with the haptic, then every piece of the reward follows, one by one.
+/// [onClose] gets the place of the coin on the screen when "Nice" is pressed.
+Future<void> showRewardMoment(BuildContext context, RewardBundle r, {String title = 'Reward claimed', Widget Function(bool open)? hero, void Function(Offset at)? onClose}) =>
+    showAppSheet<void>(context: context, builder: (_) => _RewardSheet(reward: r, title: title, hero: hero, onClose: onClose));
+
+class _RewardSheet extends StatefulWidget {
+  const _RewardSheet({required this.reward, required this.title, this.hero, this.onClose});
+  final RewardBundle reward;
+  final String title;
+  final Widget Function(bool open)? hero;
+  final void Function(Offset at)? onClose;
+
+  @override
+  State<_RewardSheet> createState() => _RewardSheetState();
+}
+
+class _RewardSheetState extends State<_RewardSheet> {
+  final _coin = GlobalKey();
+  bool _open = false;
+
+  void _hit() {
+    Haptics.celebrate();
+    if (mounted) setState(() => _open = true);
+  }
+
+  void _close() {
+    final box = _coin.currentContext?.findRenderObject();
+    if (box is RenderBox && box.hasSize) widget.onClose?.call(box.localToGlobal(box.size.center(Offset.zero)));
+    Navigator.of(context).pop();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final r = widget.reward, hero = widget.hero;
+    final lines = [
+      if (r.xp > 0) _line(context, Icon(Icons.diamond_outlined, color: AppColors.xp), '+${r.xp} XP'),
+      if (r.credits > 0) _line(context, const CoinIcon(size: 22), '+${formatCredits(r.credits)} credits'),
+      for (final i in r.items) _line(context, ConsumableBadge(i), '${Consumable.byId(i)?.label ?? i} · in your inventory'),
+      for (final u in r.unlocks) _line(context, Icon(Icons.workspace_premium_rounded, color: AppColors.warning), '${StoreCatalog.nameOf(u, ThemeRegistry.all)} · unlocked'),
+    ];
+    // The burst waits for the sheet to be up: before that nobody sees it.
+    const up = Duration(milliseconds: 240);
+    return AppSheet(children: [
+      const SizedBox(height: 8),
+      Center(
+        child: hero != null
+            ? Burst(
+                playOnBuild: true,
+                delay: up + const Duration(milliseconds: 160),
+                power: BurstPower.medium,
+                color: AppColors.credit,
+                radius: 130,
+                sparks: 30,
+                onImpact: _hit,
+                child: KeyedSubtree(key: _coin, child: Bump(trigger: _open, scale: 1.25, child: hero(_open))),
+              )
+            : Strike(
+                delay: up,
+                power: BurstPower.medium,
+                color: AppColors.credit,
+                radius: 104,
+                sparks: 22,
+                onImpact: _hit,
+                child: Container(
+                  key: _coin,
+                  width: 84,
+                  height: 84,
+                  decoration: BoxDecoration(shape: BoxShape.circle, color: AppColors.credit.withValues(alpha: 0.16)),
+                  alignment: Alignment.center,
+                  child: const CoinIcon(size: 50),
+                ),
+              ),
+      ),
+      const SizedBox(height: 16),
+      Text(widget.title, key: const ValueKey('reward-moment'), textAlign: TextAlign.center, style: AppType.titleL.copyWith(fontSize: 22)),
+      const SizedBox(height: 14),
+      for (final (i, l) in lines.indexed) FadeUp(delay: up + Duration(milliseconds: 160 + 70 * i.clamp(0, 6)), child: l),
+      const SizedBox(height: 16),
+      SButton(key: const ValueKey('reward-moment-done'), label: 'Nice', onPressed: _close),
+    ]);
+  }
+}
 
 Widget _line(BuildContext context, Widget icon, String text) => Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),

@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/ui/burst.dart';
+import 'features/cardio/presentation/engine_orb.dart';
 import 'features/gamification/presentation/flames/shader_flame.dart';
 import 'app.dart';
 import 'core/db/database.dart';
@@ -28,4 +29,5 @@ Future<void> main() async {
   // The first burst and the first flame should not wait for their shaders.
   unawaited(Burst.preload());
   unawaited(ShaderFlame.preload());
+  unawaited(EngineOrbPainter.preload());
 }

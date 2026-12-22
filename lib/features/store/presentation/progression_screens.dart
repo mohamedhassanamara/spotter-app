@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app_providers.dart';
+import '../../../core/widgets/common.dart';
 import '../../../core/db/database.dart';
 import '../../../core/theme/theme_registry.dart';
 import '../../../core/ui/ui.dart';
@@ -262,7 +263,7 @@ class _ItemsTab extends ConsumerWidget {
     }
     final boost = ref.watch(activeBoostProvider);
     if (counts.isEmpty) {
-      return _Empty(icon: Icons.inventory_2_outlined, text: 'Nothing here yet. Level rewards and season chests put XP boosts and streak shields in your inventory.');
+      return const EmptyState(icon: Icons.inventory_2_outlined, title: 'Nothing here yet', message: 'Level rewards and season chests put XP boosts and streak shields in your inventory.');
     }
     final byRarity = <Rarity, List<Consumable>>{};
     for (final id in counts.keys) {
@@ -379,7 +380,7 @@ class _OwnedTab extends ConsumerWidget {
             i,
     ]..sort((a, b) => b.tierRarity.index.compareTo(a.tierRarity.index));
     if (items.isEmpty) {
-      return _Empty(icon: Icons.style_outlined, text: 'None yet. Get them in the store, free at high levels and ranks, or from level rewards and season chests.');
+      return const EmptyState(icon: Icons.style_outlined, title: 'None yet', message: 'Get them in the store, free at high levels and ranks, or from level rewards and season chests.');
     }
     bool equipped(StoreItem i) => switch (i.kind) {
           StoreItemKind.title => look.title == i.id,
@@ -439,22 +440,4 @@ class _OwnedTab extends ConsumerWidget {
       ],
     );
   }
-}
-
-class _Empty extends StatelessWidget {
-  const _Empty({required this.icon, required this.text});
-  final IconData icon;
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Center(
-        child: Padding(
-          padding: const EdgeInsets.all(32),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Icon(icon, size: 56, color: context.tokens.textTertiary),
-            const SizedBox(height: 12),
-            Text(text, textAlign: TextAlign.center, style: AppType.body.copyWith(color: context.tokens.textSecondary)),
-          ]),
-        ),
-      );
 }
