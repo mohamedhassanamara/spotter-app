@@ -46,7 +46,8 @@ class AppearanceCard extends ConsumerWidget {
                   child: Column(children: [
                     AnimatedContainer(
                       duration: motion(context, Motion.quick),
-                      decoration: BoxDecoration(
+                      // (In front: a decoration behind would take its border off the picture's width.)
+                      foregroundDecoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(14),
                         border: Border.all(color: on ? AppColors.primary : t.hairline, width: on ? 2.5 : 1),
                       ),
