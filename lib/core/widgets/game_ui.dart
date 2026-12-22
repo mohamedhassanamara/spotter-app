@@ -170,7 +170,7 @@ class DayDots extends StatelessWidget {
         for (var i = 0; i < 7; i++)
           Expanded(
             child: Column(mainAxisSize: MainAxisSize.min, children: [
-              FittedBox(fit: BoxFit.scaleDown, child: _dot(states[i], 26)),
+              FittedBox(fit: BoxFit.scaleDown, child: Swap(id: states[i], sized: false, alignment: Alignment.center, child: _dot(states[i], 26))),
               const SizedBox(height: 4),
               Text(_labels[i], style: AppType.label.copyWith(fontSize: 10, color: AppColors.textTertiary, letterSpacing: 0)),
             ]),
@@ -306,24 +306,26 @@ class BigButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = color ?? AppColors.primary;
     final enabled = onPressed != null && !busy;
-    return Opacity(
+    return AnimatedOpacity(
       opacity: onPressed == null ? 0.4 : 1,
+      duration: motion(context, Motion.quick),
       child: Pressable(
         onTap: enabled ? onPressed : null,
         haptic: true,
         semanticLabel: label,
         child: ExcludeSemantics(
-          child: Container(
+          child: AnimatedContainer(
+            duration: motion(context, Motion.quick),
             height: 58,
             padding: const EdgeInsets.symmetric(horizontal: 20),
             alignment: Alignment.center,
             decoration: BoxDecoration(color: c, borderRadius: BorderRadius.circular(Radii.button)),
-            child: busy
+            child: Swap(id: busy ? 'busy' : label, sized: false, alignment: Alignment.center, child: Center(child: busy
                 ? SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: AppColors.onPrimary))
                 : Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
                     if (icon != null) ...[Icon(icon, size: 24, color: AppColors.onPrimary), const SizedBox(width: 8)],
                     Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppType.title.copyWith(color: AppColors.onPrimary))),
-                  ]),
+                  ]))),
           ),
         ),
       ),

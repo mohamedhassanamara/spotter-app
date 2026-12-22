@@ -102,7 +102,8 @@ class _MorphTransitionState extends State<MorphTransition> {
                 clipBehavior: a >= 1 ? Clip.none : Clip.antiAlias,
                 borderRadius: BorderRadius.circular(morph ? Radii.card + (math.min(Radii.card, 8) * (1 - k)) : 0),
                 child: ColoredBox(
-                  color: Color.lerp(t.raised, t.background, page)!,
+                  // Close to the bar (or card) the surface itself fades, so what is under it shows through instead of popping in.
+                  color: Color.lerp(t.raised, t.background, page)!.withValues(alpha: morph ? (k / 0.2).clamp(0.0, 1.0) : 1),
                   child: OverflowBox(
                     alignment: Alignment.topCenter,
                     minWidth: full.width,

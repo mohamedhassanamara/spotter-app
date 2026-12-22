@@ -98,8 +98,8 @@ class _HexPainter extends CustomPainter {
   bool shouldRepaint(_HexPainter old) => old.color != color || old.glow != glow || old.track != track;
 }
 
-/// The segmented track: one pip per point, grouped by level, each group with its level's glyph and name under it. Fills from
-/// [from] to [points] when it appears.
+/// The segmented track: one pip per point, grouped by level, each group with its level's glyph and name under it. It moves from the
+/// points it showed to the new ones; with [from] it also moves when it first appears (the workout summary).
 class EgoMeterTrack extends StatelessWidget {
   const EgoMeterTrack({super.key, required this.points, this.from});
   final int points;
@@ -108,12 +108,11 @@ class EgoMeterTrack extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
-    final start = (from ?? 0).toDouble();
-    return TweenAnimationBuilder<double>(
-      tween: Tween(begin: reduceMotion(context) ? points.toDouble() : start, end: points.toDouble()),
-      duration: motion(context, const Duration(milliseconds: 900)),
-      curve: Curves.easeOutCubic,
-      builder: (context, v, _) {
+    return FollowValue(
+      value: points.toDouble(),
+      from: from?.toDouble(),
+      duration: Motion.emphasized,
+      builder: (context, v) {
         final current = PenaltyTier.of(points);
         return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           for (final tier in PenaltyTier.values.skip(1)) ...[
@@ -224,45 +223,49 @@ class EgoMeterCard extends StatelessWidget {
       semanticLabel: 'Ego meter: ${state.points} of ${EgoPenaltyRules.maxPoints}, ${tier.title}. Tap for the rules.',
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
-          EgoEmblem(tier, size: 58),
+          Swap(id: tier, sized: false, child: EgoEmblem(tier, size: 58)),
           const SizedBox(width: 14),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               const SLabel('Ego meter'),
               const SizedBox(height: 2),
-              Text(tier.title, style: AppType.titleL.copyWith(color: clean ? t.text : color)),
-              Text(clean ? 'No debuffs. Lift honest.' : tier.label, style: AppType.bodyS.copyWith(color: t.textSecondary)),
+              Swap(id: tier, child: Text(tier.title, style: AppType.titleL.copyWith(color: clean ? t.text : color))),
+              Swap(id: tier, child: Text(clean ? 'No debuffs. Lift honest.' : tier.label, style: AppType.bodyS.copyWith(color: t.textSecondary))),
             ]),
           ),
           Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-            Text('${state.points}', style: AppType.displayL.copyWith(color: clean ? t.text : color)),
+            RollingText('${state.points}', align: TextAlign.end, style: AppType.displayL.copyWith(color: clean ? t.text : color)),
             Text('/ ${EgoPenaltyRules.maxPoints}', style: AppType.caption.copyWith(color: t.textTertiary, fontFeatures: AppType.tabular)),
           ]),
         ]),
         const SizedBox(height: 16),
         EgoMeterTrack(points: state.points),
         const SizedBox(height: 14),
-        Wrap(spacing: 6, runSpacing: 6, children: [
-          if (clean)
-            EgoChip(icon: Icons.bolt_rounded, label: 'Clean override +${XpRules.perCleanOverride} XP / set', color: t.mint)
-          else
-            for (final d in egoDebuffs(tier)) EgoChip(icon: d.$1, label: d.$2, color: color),
-        ]),
+        Swap(
+          id: tier,
+          child: Wrap(spacing: 6, runSpacing: 6, children: [
+            if (clean)
+              EgoChip(icon: Icons.bolt_rounded, label: 'Clean override +${XpRules.perCleanOverride} XP / set', color: t.mint)
+            else
+              for (final d in egoDebuffs(tier)) EgoChip(icon: d.$1, label: d.$2, color: color),
+          ]),
+        ),
         const SizedBox(height: 12),
         Divider(height: 1, color: t.hairline),
         const SizedBox(height: 10),
         Row(children: [
           Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            child: SmoothColumn(children: [
               if (cleanse > 0)
-                _Line(icon: Icons.auto_fix_high_rounded, color: t.mint, text: 'Cleanse: ~$cleanse clean workout${cleanse == 1 ? '' : 's'}'),
+                _Line(key: const ValueKey('cleanse'), icon: Icons.auto_fix_high_rounded, color: t.mint, text: 'Cleanse: ~$cleanse clean workout${cleanse == 1 ? '' : 's'}'),
               if (next != null)
                 _Line(
+                  key: const ValueKey('next'),
                   icon: Icons.arrow_upward_rounded,
                   color: egoTierColor(next),
                   text: '$toNext ego set${toNext == 1 ? '' : 's'} to ${next.title}',
                 ),
-              if (next == null) _Line(icon: Icons.priority_high_rounded, color: color, text: 'Maxed out. Every ego set costs you.'),
+              if (next == null) _Line(key: const ValueKey('max'), icon: Icons.priority_high_rounded, color: color, text: 'Maxed out. Every ego set costs you.'),
             ]),
           ),
           Text('Rules', style: AppType.bodyS.copyWith(color: t.textSecondary, fontWeight: FontWeight.w600)),
@@ -274,7 +277,7 @@ class EgoMeterCard extends StatelessWidget {
 }
 
 class _Line extends StatelessWidget {
-  const _Line({required this.icon, required this.color, required this.text});
+  const _Line({super.key, required this.icon, required this.color, required this.text});
   final IconData icon;
   final Color color;
   final String text;
@@ -285,7 +288,7 @@ class _Line extends StatelessWidget {
         child: Row(children: [
           Icon(icon, size: 15, color: color),
           const SizedBox(width: 6),
-          Expanded(child: Text(text, style: AppType.bodyS.copyWith(color: context.tokens.text, fontWeight: FontWeight.w600))),
+          Expanded(child: RollingText(text, maxLines: 2, style: AppType.bodyS.copyWith(color: context.tokens.text, fontWeight: FontWeight.w600))),
         ]),
       );
 }

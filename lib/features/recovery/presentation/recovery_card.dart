@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app_providers.dart';
 import '../../../core/domain/muscles.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/ui/smooth.dart';
 import '../../../core/ui/surfaces.dart' show IconChip;
 import '../../../core/widgets/common.dart';
 import '../../../router.dart';
@@ -35,13 +36,17 @@ class RecoveryCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final r = ref.watch(recoveryProvider);
-    if (r == null) return const SizedBox.shrink();
+    return StableSlot(id: 'home-recovery', estimate: 110, child: r == null ? null : _card(context, r));
+  }
+
+  Widget _card(BuildContext context, RecoveryState r) {
     final trained = [for (final m in Muscle.values) if (r.of(m).lastHitAt != null) m];
     final ready = [for (final m in trained) if (r.of(m).band == RecoveryBand.ready) m];
     final recovering = r.inBand(RecoveryBand.recovering);
     final fatigued = r.inBand(RecoveryBand.fatigued);
     // One band per line: a bar in the band's color, its name, then the muscles in a quieter tone.
     Widget line(RecoveryBand b, List<Muscle> ms) => Padding(
+          key: ValueKey(b),
           padding: const EdgeInsets.only(top: 8),
           child: IntrinsicHeight(
             child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -69,14 +74,17 @@ class RecoveryCard extends ConsumerWidget {
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Padding(padding: const EdgeInsets.only(top: 2), child: Text('MUSCLE RECOVERY', style: AppType.label.copyWith(color: AppColors.textSecondary))),
+            SmoothColumn(children: [
             if (trained.isEmpty)
               Padding(
+                key: const ValueKey('fresh'),
                 padding: const EdgeInsets.only(top: 4),
                 child: Text('Everything is fresh: nothing trained in the last two weeks.', style: AppType.bodyS),
               ),
             if (ready.isNotEmpty) line(RecoveryBand.ready, ready),
             if (recovering.isNotEmpty) line(RecoveryBand.recovering, recovering),
             if (fatigued.isNotEmpty) line(RecoveryBand.fatigued, fatigued),
+            ]),
           ]),
         ),
         Icon(Icons.chevron_right_rounded, color: AppColors.textTertiary),

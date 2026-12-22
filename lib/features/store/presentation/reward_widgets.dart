@@ -22,8 +22,9 @@ class RewardChips extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.tokens;
     final style = AppType.bodyS.copyWith(fontWeight: FontWeight.w800, fontSize: size, fontFeatures: AppType.tabular);
-    return Opacity(
+    return AnimatedOpacity(
       opacity: dim ? 0.45 : 1,
+      duration: motion(context, Motion.quick),
       child: Wrap(spacing: 10, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
         if (reward.xp > 0)
           Row(mainAxisSize: MainAxisSize.min, children: [
@@ -81,21 +82,82 @@ class ClaimButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
-    if (claimed) return Pill('Claimed', icon: Icons.check_rounded, color: t.textSecondary);
+    // The button turns into the "Claimed" mark in its own place.
+    return Swap(
+      id: claimed,
+      alignment: Alignment.centerRight,
+      child: claimed ? Pill('Claimed', icon: Icons.check_rounded, color: t.textSecondary) : _button(context, t),
+    );
+  }
+
+  Widget _button(BuildContext context, SpotterTokens t) {
     return Pressable(
       onTap: claimable ? onClaim : null,
       haptic: true,
       semanticLabel: claimable ? 'Claim' : lockedLabel,
       child: AnimatedContainer(
-        duration: Motion.medium,
+        duration: motion(context, Motion.medium),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
         decoration: BoxDecoration(
           color: claimable ? t.mint : t.raised,
           borderRadius: BorderRadius.circular(12),
           boxShadow: claimable ? [BoxShadow(color: t.mint.withValues(alpha: 0.45), blurRadius: 14)] : null,
         ),
-        child: Text(claimable ? 'CLAIM' : lockedLabel,
-            style: AppType.label.copyWith(fontWeight: FontWeight.w900, letterSpacing: 0.8, color: claimable ? t.onMint : t.textTertiary)),
+        child: Swap(
+          id: claimable ? 'CLAIM' : lockedLabel,
+          alignment: Alignment.center,
+          child: AnimatedDefaultTextStyle(
+            duration: motion(context, Motion.medium),
+            style: AppType.label.copyWith(fontWeight: FontWeight.w900, letterSpacing: 0.8, color: claimable ? t.onMint : t.textTertiary),
+            child: Text(claimable ? 'CLAIM' : lockedLabel),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The little tile in front of something to do: its own icon, and a check once it is done.
+class DoneTile extends StatelessWidget {
+  const DoneTile({super.key, required this.done, required this.icon, required this.color, this.size = 32});
+  final bool done;
+  final IconData icon;
+  final Color color;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = done ? context.tokens.mint : color;
+    return AnimatedContainer(
+      duration: motion(context, Motion.medium),
+      width: size,
+      height: size,
+      decoration: BoxDecoration(color: c.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(size * 0.28)),
+      child: Swap(id: done, sized: false, alignment: Alignment.center, child: Center(child: Icon(done ? Icons.check_rounded : icon, size: size * 0.56, color: c))),
+    );
+  }
+}
+
+/// The name of something to claim: struck through (the line is drawn along it) once it is claimed.
+class ClaimTitle extends StatelessWidget {
+  const ClaimTitle(this.text, {super.key, required this.claimed});
+  final String text;
+  final bool claimed;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    return FollowValue(
+      value: claimed ? 1 : 0,
+      duration: Motion.medium,
+      builder: (context, v) => Text(
+        text,
+        style: AppType.bodyS.copyWith(
+          fontWeight: FontWeight.w700,
+          color: Color.lerp(t.text, t.textSecondary, v),
+          decoration: v > 0 ? TextDecoration.lineThrough : null,
+          decorationColor: t.textSecondary.withValues(alpha: v),
+        ),
       ),
     );
   }

@@ -8,6 +8,7 @@ import '../../../app_providers.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/ui/controls.dart';
 import '../../../core/ui/pressable.dart';
+import '../../../core/ui/smooth.dart';
 import '../../../core/ui/surfaces.dart';
 import '../../library/domain/exercise_info.dart';
 import '../../library/presentation/exercise_thumb.dart';
@@ -74,20 +75,25 @@ class _TrainScreenState extends ConsumerState<TrainScreen> {
           children: [
             // The two ways to train without a routine, as one quiet card (the routines below are the main thing).
             ListCard(children: [
-              if (active != null)
-                ListRow(
-                  leading: const IconChip(icon: Icons.play_arrow_rounded, size: 34),
-                  title: Text('Resume ${active.session.name}', style: TextStyle(color: AppColors.primary)),
-                  subtitle: const Text('Your workout is still running'),
-                  onTap: () => context.push(Routes.workout),
-                )
-              else
-                ListRow(
-                  leading: const IconChip(icon: Icons.bolt_rounded, size: 34),
-                  title: const Text('Start empty workout'),
-                  subtitle: const Text('Add exercises as you go'),
-                  onTap: () => startWorkout(context, ref),
+              // Builder: the logger grows out of this row.
+              Builder(
+                builder: (context) => Swap(
+                  id: active != null,
+                  child: active != null
+                      ? ListRow(
+                          leading: const IconChip(icon: Icons.play_arrow_rounded, size: 34),
+                          title: Text('Resume ${active.session.name}', style: TextStyle(color: AppColors.primary)),
+                          subtitle: const Text('Your workout is still running'),
+                          onTap: () => startWorkout(context, ref),
+                        )
+                      : ListRow(
+                          leading: const IconChip(icon: Icons.bolt_rounded, size: 34),
+                          title: const Text('Start empty workout'),
+                          subtitle: const Text('Add exercises as you go'),
+                          onTap: () => startWorkout(context, ref),
+                        ),
                 ),
+              ),
               ListRow(
                 key: const ValueKey('train-log-past'),
                 leading: IconChip(icon: Icons.history_rounded, color: AppColors.textSecondary, size: 34),
@@ -205,8 +211,9 @@ class _RoutineCard extends ConsumerWidget {
           // Start: the full width of the card, in a mint tint (one solid mint button per screen is enough; here there is one per routine).
           Padding(
             padding: const EdgeInsets.only(right: 6),
-            child: Opacity(
+            child: AnimatedOpacity(
               opacity: start == null ? 0.4 : 1,
+              duration: motion(context, Motion.medium),
               child: Pressable(
                 onTap: start,
                 haptic: true,

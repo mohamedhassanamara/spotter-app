@@ -4,8 +4,10 @@ import 'package:intl/intl.dart';
 
 import '../../../app_providers.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/ui/smooth.dart';
 import '../../../core/ui/surfaces.dart' show IconChip;
 import '../../../core/widgets/common.dart';
+import '../domain/deload.dart';
 import '../domain/suggestion_engine.dart';
 
 /// Home: a deload week is *suggested* (never started for you) when 3+ exercises stall or regress in a week, or readiness has been Red
@@ -18,9 +20,16 @@ class DeloadCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final now = ref.watch(clockProvider)();
     final state = ref.watch(deloadStateProvider).value;
-    final repo = ref.read(gymRepositoryProvider);
     final until = state?.until;
-    if (until != null && now.isBefore(until)) {
+    final active = until != null && now.isBefore(until);
+    final advice = active ? null : ref.watch(deloadAdviceProvider);
+    return Reveal(
+      child: !active && advice == null ? null : Swap(id: active, child: active ? _active(ref, until) : _advice(ref, advice!, now)),
+    );
+  }
+
+  Widget _active(WidgetRef ref, DateTime until) {
+    final repo = ref.read(gymRepositoryProvider);
       return Padding(
         padding: const EdgeInsets.only(top: 12),
         child: GameCard(
@@ -42,9 +51,10 @@ class DeloadCard extends ConsumerWidget {
           ),
         ),
       );
-    }
-    final advice = ref.watch(deloadAdviceProvider);
-    if (advice == null) return const SizedBox.shrink();
+  }
+
+  Widget _advice(WidgetRef ref, DeloadAdvice advice, DateTime now) {
+    final repo = ref.read(gymRepositoryProvider);
     return Padding(
       padding: const EdgeInsets.only(top: 12),
       child: GameCard(

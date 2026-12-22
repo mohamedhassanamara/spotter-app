@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../app_providers.dart' show clockProvider;
+import '../../../core/db/database.dart' show StreakShield;
 import '../../../core/ui/ui.dart';
 import '../../../core/widgets/game_ui.dart' show GameCard, SectionLabel;
 import '../../../router.dart';
@@ -90,8 +91,16 @@ class CreditsChip extends ConsumerWidget {
         padding: const EdgeInsets.symmetric(horizontal: 12),
         decoration: BoxDecoration(color: t.raised, borderRadius: BorderRadius.circular(Radii.pill)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          if (boost != null) ...[Icon(Icons.bolt_rounded, size: 18, color: AppColors.xp), const SizedBox(width: 2)],
-          CreditAmount(balance ?? 0, animate: true),
+          Reveal(
+            axis: Axis.horizontal,
+            child: boost == null ? null : Padding(padding: const EdgeInsets.only(right: 2), child: Icon(Icons.bolt_rounded, size: 18, color: AppColors.xp)),
+          ),
+          // Until the balance is known: the coin alone, never a wrong 0.
+          Swap(
+            id: balance != null,
+            alignment: Alignment.centerLeft,
+            child: balance == null ? const SizedBox(width: 44, child: Align(alignment: Alignment.centerLeft, child: CoinIcon(size: 16))) : CreditAmount(balance, animate: true),
+          ),
         ]),
       ),
     );
@@ -357,7 +366,10 @@ class AwayIncomeNotice extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final earned = ref.watch(awayIncomeProvider);
-    if (earned <= 0) return const SizedBox.shrink();
+    return Reveal(child: earned <= 0 ? null : _card(ref, earned));
+  }
+
+  Widget _card(WidgetRef ref, int earned) {
     return Padding(
       padding: const EdgeInsets.only(top: 12),
       child: GameCard(
@@ -386,7 +398,10 @@ class ShieldUsedNotice extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final used = ref.watch(unseenShieldUsesProvider);
-    if (used.isEmpty) return const SizedBox.shrink();
+    return Reveal(child: used.isEmpty ? null : _card(ref, used));
+  }
+
+  Widget _card(WidgetRef ref, List<StreakShield> used) {
     final days = [for (final s in used) DateFormat('EEEE d MMM').format(DateTime.parse(s.usedForDay!))].join(', ');
     return Padding(
       padding: const EdgeInsets.only(top: 12),
@@ -464,7 +479,7 @@ class DailyTasksCard extends ConsumerWidget {
       key: const ValueKey('daily-tasks'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SectionLabel("Today's tasks", trailing: Text('$done/${tasks.length} done', style: AppType.bodyS.copyWith(color: t.textSecondary, fontWeight: FontWeight.w700))),
+        SectionLabel("Today's tasks", trailing: RollingText('$done/${tasks.length} done', style: AppType.bodyS.copyWith(color: t.textSecondary, fontWeight: FontWeight.w700))),
         GameCard(
           padding: const EdgeInsets.fromLTRB(16, 6, 12, 6),
           child: Column(children: [
@@ -473,23 +488,11 @@ class DailyTasksCard extends ConsumerWidget {
                 key: ValueKey('daily-task-${task.kind.name}'),
                 padding: const EdgeInsets.symmetric(vertical: 8),
                 child: Row(children: [
-                  Container(
-                    width: 32,
-                    height: 32,
-                    decoration: BoxDecoration(color: (task.done ? t.mint : AppColors.credit).withValues(alpha: 0.14), borderRadius: BorderRadius.circular(9)),
-                    child: Icon(task.done ? Icons.check_rounded : _icon(task.kind), size: 18, color: task.done ? t.mint : AppColors.credit),
-                  ),
+                  DoneTile(done: task.done, icon: _icon(task.kind), color: AppColors.credit),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(
-                        task.kind.title,
-                        style: AppType.bodyS.copyWith(
-                          fontWeight: FontWeight.w700,
-                          color: task.claimed ? t.textSecondary : t.text,
-                          decoration: task.claimed ? TextDecoration.lineThrough : null,
-                        ),
-                      ),
+                      ClaimTitle(task.kind.title, claimed: task.claimed),
                       const SizedBox(height: 3),
                       RewardChips(task.reward, dim: task.claimed, size: 12),
                     ]),

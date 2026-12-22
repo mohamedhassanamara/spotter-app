@@ -14,6 +14,13 @@ enum BadgeSize {
   final double width;
 }
 
+/// The badge of Home's rank card flies to the top of the ladder and back.
+const rankLadderHero = 'rank-ladder-badge';
+
+/// The flight of a badge between two pages: the same badge, scaled to wherever it is on the way.
+Widget rankBadgeFlight(BuildContext context, Animation<double> animation, HeroFlightDirection direction, BuildContext from, BuildContext to) =>
+    FittedBox(child: (to.widget as Hero).child);
+
 /// Original rank emblem (vector, drawn in code, in a faceted-crystal style; nothing here is traced from anyone's
 /// artwork). Escalates with the tier: Iron and Bronze are plain flat gems; Silver and Gold are fully faceted with side
 /// shards and blades; Platinum glows; Diamond floats shards around the crystal; Champion and Olympian add wings and a

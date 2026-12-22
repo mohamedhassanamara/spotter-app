@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../../../app_providers.dart';
 import '../../../core/domain/dates.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/ui/smooth.dart';
 import '../../../core/ui/surfaces.dart' show IconChip;
 import '../../../core/widgets/common.dart';
 import '../domain/readiness.dart';
@@ -17,6 +18,14 @@ class ReadinessCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final r = ref.watch(todayReadinessProvider);
+    return StableSlot(
+      id: 'home-readiness',
+      estimate: 250,
+      child: r == null ? null : Swap(id: r.missing.length == 3, duration: Motion.medium, child: _card(context, ref, r)),
+    );
+  }
+
+  Widget _card(BuildContext context, WidgetRef ref, ReadinessResult r) {
     final sync = ref.watch(healthSyncProvider);
     final source = ref.watch(healthSourceProvider);
     final overloaded = ref.watch(overloadedGroupsProvider);
@@ -24,9 +33,6 @@ class ReadinessCard extends ConsumerWidget {
     final body = ref.watch(energyProvider).describe();
     final bodyLine = Text(body, key: const ValueKey('nutrition-line'), style: TextStyle(color: AppColors.textSecondary, fontSize: 12));
 
-    if (r == null) {
-      return const Skeleton(height: 210, radius: Radii.card);
-    }
     // No recovery data at all: one compact line so the main action stays above the fold.
     if (r.missing.length == 3) {
       return GameCard(
@@ -43,11 +49,7 @@ class ReadinessCard extends ConsumerWidget {
               if (body.isNotEmpty) ...[const SizedBox(height: 4), bodyLine],
             ]),
           ),
-          IconButton(
-            tooltip: 'Refresh from Health',
-            onPressed: sync.syncing ? null : () => ref.read(healthSyncProvider.notifier).sync(),
-            icon: const Icon(Icons.refresh_rounded),
-          ),
+          _SyncButton(syncing: sync.syncing, onSync: () => ref.read(healthSyncProvider.notifier).sync()),
         ]),
       );
     }
@@ -71,7 +73,7 @@ class ReadinessCard extends ConsumerWidget {
                 color: color,
                 size: 88,
                 stroke: 8,
-                child: Text(scoreText, style: AppType.displayL.copyWith(fontSize: 30)),
+                child: RollingText(scoreText, style: AppType.displayL.copyWith(fontSize: 30)),
               ),
               const SizedBox(width: 16),
               Expanded(
@@ -80,9 +82,9 @@ class ReadinessCard extends ConsumerWidget {
                   children: [
                     Text('READINESS', style: AppType.label.copyWith(color: AppColors.textSecondary)),
                     const SizedBox(height: 2),
-                    Text(label, style: AppType.title.copyWith(color: color, fontSize: 22)),
+                    Swap(id: label, child: Text(label, style: AppType.title.copyWith(color: color, fontSize: 22))),
                     const SizedBox(height: 4),
-                    Text(r.reason, style: const TextStyle(height: 1.3)),
+                    Swap(id: r.reason, child: Text(r.reason, style: const TextStyle(height: 1.3))),
                   ],
                 ),
               ),
@@ -96,14 +98,17 @@ class ReadinessCard extends ConsumerWidget {
               Expanded(child: _Metric(label: 'Sleep', reading: r.sleep, format: formatSleep, higherIsBetter: true)),
             ],
           ),
+          SmoothColumn(children: [
           if (r.calibrating)
             Padding(
+              key: const ValueKey('calibrating'),
               padding: EdgeInsets.only(top: 10),
               child: Text('Suggestions treat today as Green until 14 days of baseline exist.',
                   style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
             ),
           if (r.missing.isNotEmpty)
             Padding(
+              key: const ValueKey('missing'),
               padding: const EdgeInsets.only(top: 10),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -124,6 +129,7 @@ class ReadinessCard extends ConsumerWidget {
             ),
           if (overloaded.isNotEmpty)
             Padding(
+              key: const ValueKey('overloaded'),
               padding: const EdgeInsets.only(top: 10),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -140,28 +146,24 @@ class ReadinessCard extends ConsumerWidget {
                 ],
               ),
             ),
-          if (body.isNotEmpty) ...[const SizedBox(height: 8), bodyLine],
+          if (body.isNotEmpty) Padding(key: const ValueKey('body'), padding: const EdgeInsets.only(top: 8), child: bodyLine),
+          ]),
           const SizedBox(height: 8),
           Row(
             children: [
               Expanded(
-                child: Text(
+                child: RollingText(
                   [
                     source.name,
                     if (sync.lastSync != null) 'synced ${DateFormat('HH:mm').format(sync.lastSync!)}',
                     if (energy != null) 'active energy yesterday ${energy.round()} kcal',
                     if (sync.error != null) 'sync failed',
                   ].join(' · '),
+                  maxLines: 3,
                   style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
                 ),
               ),
-              IconButton(
-                tooltip: 'Refresh from Health',
-                onPressed: sync.syncing ? null : () => ref.read(healthSyncProvider.notifier).sync(),
-                icon: sync.syncing
-                    ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                    : const Icon(Icons.refresh_rounded),
-              ),
+              _SyncButton(syncing: sync.syncing, onSync: () => ref.read(healthSyncProvider.notifier).sync()),
             ],
           ),
         ],
@@ -176,6 +178,28 @@ class ReadinessCard extends ConsumerWidget {
     final key = dayKey(addDays(dateOnly(now), -1));
     return rows.where((r) => r.date == key).firstOrNull?.activeEnergyKcal;
   }
+}
+
+/// Refresh, which turns into a small spinner in its own place while the sync runs.
+class _SyncButton extends StatelessWidget {
+  const _SyncButton({required this.syncing, required this.onSync});
+  final bool syncing;
+  final VoidCallback onSync;
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+        tooltip: 'Refresh from Health',
+        onPressed: syncing ? null : onSync,
+        icon: Swap(
+          id: syncing,
+          sized: false,
+          alignment: Alignment.center,
+          child: SizedBox.square(
+            dimension: 24,
+            child: syncing ? const Padding(padding: EdgeInsets.all(3), child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.refresh_rounded),
+          ),
+        ),
+      );
 }
 
 class _Metric extends StatelessWidget {
@@ -202,7 +226,7 @@ class _Metric extends StatelessWidget {
       children: [
         Text(label, style: TextStyle(color: AppColors.textSecondary, fontSize: 12, fontWeight: FontWeight.w700)),
         const SizedBox(height: 2),
-        Text(v == null ? 'missing' : format(v),
+        RollingText(v == null ? 'missing' : format(v),
             style: AppType.number.copyWith(fontSize: 18, color: v == null ? AppColors.textSecondary : color)),
         Text(
           b == null ? 'no baseline' : 'base ${format(b.mean)}',

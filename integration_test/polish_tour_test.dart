@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:spotter/app_providers.dart';
 import 'package:spotter/features/store/data/credits_repository.dart';
 import 'package:spotter/features/store/data/store_providers.dart';
 import 'package:spotter/router.dart';
@@ -46,6 +47,40 @@ void main() {
         }
         await h.scrollToTop();
       });
+      await clip('home-ladder', () async {
+        await h.wait(400);
+        await h.press(key('home-rank-ladder'), after: 1100);
+        h.router.pop();
+        await h.wait(900);
+      });
+      await clip('home-tabs', () async {
+        await h.goTab(Icons.person_outline_rounded);
+        await h.wait(700);
+        await h.goTab(Icons.home_outlined);
+        await h.wait(900);
+      });
+      await clip('home-start-resume', () async {
+        final start = find.textContaining(RegExp(r'^Start '));
+        for (var i = 0; i < 6 && !has(start.hitTestable()); i++) {
+          await h.swipe(-260, ms: 300);
+          await h.wait(250);
+        }
+        await h.press(start.first, after: 1500);
+        await h.press(find.byTooltip('Minimize workout').evaluate().isEmpty ? find.bySemanticsLabel('Minimize workout') : find.byTooltip('Minimize workout'), after: 1200);
+        await h.press(find.textContaining(RegExp(r'^Resume ')).first, after: 1200);
+      });
+      if (_part == 'home') {
+        await h.quitCapture();
+        await h.dispose();
+        return;
+      }
+      h.router.pop();
+      await tester.runAsync(() async {
+        final box = ProviderScope.containerOf(tester.element(find.byType(Scaffold).first));
+        final sessions = box.read(sessionRepositoryProvider);
+        await sessions.discard((await sessions.activeSession())!.session.id);
+      });
+      await h.wait(600);
     }
 
     await h.goTrain();

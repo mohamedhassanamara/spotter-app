@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app_providers.dart';
 import '../../../core/domain/dates.dart';
+import '../../../core/ui/ui.dart' show Motion, Reveal, Swap;
 import '../../gamification/domain/streaks.dart';
 import '../../workout/presentation/workout_actions.dart' show nextRoutine;
 import '../application/companion_controller.dart';
@@ -42,11 +43,12 @@ class HomeSpotter extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (!ref.watch(currentCompanionSettingsProvider).enabled) return const SizedBox.shrink();
+    if (!ref.watch(currentCompanionSettingsProvider).enabled) return const Reveal(child: null);
     final history = ref.watch(historyProvider).value;
     final streak = ref.watch(dayStreakProvider);
     final lib = ref.watch(messageLibraryProvider).value;
-    if (history == null || lib == null) return const SizedBox(height: 88);
+    // The room Spotter takes (88, and 12 under it), so nothing below moves when it arrives.
+    if (history == null || lib == null) return _slot('loading', const SizedBox(height: 100));
     final now = ref.watch(clockProvider)();
     final last = history.sessions.isEmpty ? null : history.sessions.last.startedAt;
     final event = homeEvent(streak: streak, now: now, lastWorkout: last);
@@ -66,7 +68,9 @@ class HomeSpotter extends ConsumerWidget {
     };
     final situation = CompanionSituation(readiness: band);
     final line = spotterDailyLine(lib, event, now, values, situation: situation) ?? spotterDailyLine(lib, CompanionEvent.homeGreeting, now, values);
-    return Padding(
+    return _slot(
+      event.name,
+      Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: SpotterReaction(
         key: ValueKey('home-spotter-${event.name}'),
@@ -79,6 +83,9 @@ class HomeSpotter extends ConsumerWidget {
         values: values,
         onMascotTap: onTap,
       ),
+      ),
     );
   }
+
+  Widget _slot(String id, Widget child) => Reveal(child: Swap(id: id, duration: Motion.medium, child: child));
 }

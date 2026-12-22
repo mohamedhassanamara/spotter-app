@@ -29,11 +29,18 @@ class LadderScreen extends ConsumerWidget {
         key: const ValueKey('ladder-list'),
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: [
-          Text(
-            'Nine tiers, Iron to Immortal. Iron to Olympian have three divisions each (1 → 3, 3 is the highest), each worth 37.5 strength; '
-            'Immortal has none, only RR. Every lift is scored from its best valid set in the last 90 days against a strength standard.',
-            style: AppType.bodyS.copyWith(color: AppColors.textSecondary),
-          ),
+          Row(children: [
+            // Home's badge lands here.
+            Hero(tag: rankLadderHero, flightShuttleBuilder: rankBadgeFlight, child: RankBadge(score: overall, size: BadgeSize.medium, width: 72)),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Text(
+                'Nine tiers, Iron to Immortal. Iron to Olympian have three divisions each (1 → 3, 3 is the highest), each worth 37.5 strength; '
+                'Immortal has none, only RR. Every lift is scored from its best valid set in the last 90 days against a strength standard.',
+                style: AppType.bodyS.copyWith(color: AppColors.textSecondary),
+              ),
+            ),
+          ]),
           const SizedBox(height: 14),
           for (final t in Tier.values.reversed) ...[
             _TierCard(tier: t, overall: overall, standards: standards, bodyweight: bw, exercises: summary?.exercises ?? const []),

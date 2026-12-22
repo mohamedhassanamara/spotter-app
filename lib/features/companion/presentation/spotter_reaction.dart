@@ -97,7 +97,8 @@ class _SpotterReactionState extends ConsumerState<SpotterReaction> {
           ),
           const SizedBox(width: 2),
           Expanded(
-            child: AnimatedSwitcher(
+            // The bubble's height follows its line instead of jumping.
+            child: SmoothSize(alignment: Alignment.centerLeft, child: AnimatedSwitcher(
               duration: motion(context, Motion.medium),
               switchInCurve: Motion.enter,
               switchOutCurve: Motion.exit,
@@ -114,7 +115,7 @@ class _SpotterReactionState extends ConsumerState<SpotterReaction> {
                         onTap: widget.held != null ? ctrl.repeatLast : ctrl.dismiss,
                       ),
                     ),
-            ),
+            )),
           ),
         ],
       ),
