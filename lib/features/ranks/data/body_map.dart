@@ -46,7 +46,7 @@ class BodyView {
   Set<Muscle> get muscles => {for (final p in parts) ?p.muscle};
 }
 
-/// The front and back figures from `assets/body_map.json`, drawn by tool/body2d/draw_body.py: one slug per ranking muscle, plus the
+/// The front and back figures from `assets/body_map.json`, traced by tool/body2d/trace_body.py: one slug per ranking muscle, plus the
 /// head, neck, hands, knees, shins and feet.
 class BodyMap {
   BodyMap({required this.front, required this.back});

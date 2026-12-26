@@ -466,7 +466,9 @@ class _ExerciseBlockState extends ConsumerState<ExerciseBlock> {
           InkWell(
             key: ValueKey('exercise-name-tap-${ex.row.id}'),
             onTap: _openExercise,
-            child: Swap(id: name, sized: false, child: Text(name, key: ValueKey('exercise-name-${ex.row.id}'), maxLines: 1, overflow: TextOverflow.ellipsis, style: AppType.title.copyWith(fontSize: 17, color: t.text))),
+            child: Swap(id: name, sized: false, child: Text(name, key: ValueKey('exercise-name-${ex.row.id}'), maxLines: 2, overflow: TextOverflow.ellipsis,
+                // A long name takes two lines rather than losing the part that tells it apart.
+                style: AppType.title.copyWith(fontSize: name.length > 20 ? 15 : 17, height: name.length > 20 ? 1.15 : null, color: t.text))),
           ),
           const SizedBox(height: 4),
           Row(children: [

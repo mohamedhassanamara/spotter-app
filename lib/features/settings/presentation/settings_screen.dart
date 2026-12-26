@@ -62,7 +62,7 @@ class SettingsScreen extends ConsumerWidget {
               },
             ),
             row('appearance', Icons.palette_outlined, 'Appearance', 'Theme and colors', (_, _) => const [AppearanceCard()]),
-            row('spotter', Icons.sentiment_satisfied_rounded, 'Spotter', 'Your companion: when and how it talks', (_, _) => const [SpotterSettingsCard()]),
+            row('spotter', Icons.sentiment_satisfied_rounded, 'Spotter', 'When and how it talks', (_, _) => const [SpotterSettingsCard()]),
           ]),
           const SectionHeader('Training'),
           ListCard(children: [
