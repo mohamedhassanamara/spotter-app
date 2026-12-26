@@ -150,7 +150,7 @@ void main() {
     expect(drop.technique, suggestedDropTechnique);
     expect(drop.adjustReason, missedRangeDropReason);
     expect(find.byKey(ValueKey('suggested-drop-${drop.id}')), findsOneWidget);
-    expect(find.text('SUGGESTED DROP'), findsOneWidget);
+    expect(find.text('Suggested drop'), findsOneWidget);
     expect(tester.widget<Text>(find.byKey(ValueKey('reps-hint-${drop.id}'))).data, 'aim ${drop.reps}+');
     expect(find.byKey(ValueKey('adjusted-${drop.id}')), findsOneWidget, reason: 'the "target changed" marker');
     final fade = tester.widget<AnimatedOpacity>(find.ancestor(of: find.byKey(ValueKey('set-label-${drop.id}')), matching: find.byType(AnimatedOpacity)).first);

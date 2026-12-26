@@ -77,6 +77,12 @@ flutter:
           weight: 600
         - asset: assets/fonts/Barlow-Bold.ttf
           weight: 700
+    - family: Barlow Condensed
+      fonts:
+        - asset: assets/fonts/BarlowCondensed-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/BarlowCondensed-Bold.ttf
+          weight: 700
     - family: Oxanium
       fonts:
         - asset: assets/fonts/Oxanium-SemiBold.ttf

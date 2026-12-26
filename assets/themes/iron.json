@@ -1,0 +1,51 @@
+{
+  "id": "iron",
+  "name": "Iron",
+  "tagline": "Cold until you train. The original of this Spotter.",
+  "tier": "simple",
+  "brightness": "dark",
+  "colors": {
+    "background": "#0C0B0A",
+    "surface": "#161412",
+    "surfaceHigh": "#211E1B",
+    "surfaceTop": "#2E2A26",
+    "outline": "#26221F",
+    "outlineBright": "#403A34",
+    "cardLight": "#00F4EFE6",
+    "cardEdge": "#00F4EFE6",
+    "pressHighlight": "#12F4EFE6",
+    "primary": "#FF6A2B",
+    "onPrimary": "#140A05",
+    "action": "#F4EFE6",
+    "onAction": "#14110E",
+    "warning": "#F2B84B",
+    "danger": "#FF5B52",
+    "streak": "#FF6A2B",
+    "textPrimary": "#F4EFE6",
+    "textSecondary": "#A8A096",
+    "textTertiary": "#928A80",
+    "xp": "#F0A878",
+    "hold": "#8FC7C0",
+    "green": "#8CCB8E",
+    "yellow": "#F2B84B",
+    "red": "#FF5B52",
+    "volumeUnder": "#66717F",
+    "volumeLow": "#93A3B5",
+    "bodyStructure": "#2A2622",
+    "unranked": "#4A453F",
+    "bodyBase": "#211E1B",
+    "shadow": "#80000000"
+  },
+  "style": {
+    "card": {
+      "surface": "flat",
+      "radius": 22,
+      "border": "none",
+      "shadow": "none"
+    },
+    "nav": {
+      "look": "pill",
+      "radius": 32
+    }
+  }
+}

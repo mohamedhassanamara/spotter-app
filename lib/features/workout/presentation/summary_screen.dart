@@ -156,7 +156,7 @@ class _Hero extends StatelessWidget {
           child: Icon(Icons.verified_rounded, color: AppColors.primary, size: 56),
         ),
         const SizedBox(height: 8),
-        Text('WORKOUT COMPLETE', textAlign: TextAlign.center, style: AppType.displayL.copyWith(letterSpacing: 1.5, fontSize: 30)),
+        Text('Workout complete', textAlign: TextAlign.center, style: AppType.displayL.copyWith(letterSpacing: 1.5, fontSize: 30)),
         const SizedBox(height: 4),
         Text(s.name, textAlign: TextAlign.center, style: AppType.body.copyWith(color: AppColors.textSecondary)),
         const SizedBox(height: 8),
@@ -281,7 +281,7 @@ class _LevelUpState extends ConsumerState<_LevelUp> with SingleTickerProviderSta
               Swap(
                 id: _broke,
                 sized: false,
-                child: Text(_broke ? 'LEVEL UP' : 'LEVEL ${widget.s.levelBefore}', style: AppType.label.copyWith(fontWeight: FontWeight.w800, letterSpacing: 1.2, color: AppColors.xp)),
+                child: Text(_broke ? 'Level up' : 'LEVEL ${widget.s.levelBefore}', style: AppType.label.copyWith(fontWeight: FontWeight.w800, letterSpacing: 1.2, color: AppColors.xp)),
               ),
               const SizedBox(height: 6),
               AnimatedBuilder(
@@ -313,7 +313,7 @@ class _StatsRow extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(label.toUpperCase(), style: AppType.label.copyWith(fontSize: 10, color: AppColors.textSecondary)),
+              Text(label, style: AppType.label.copyWith(fontSize: 12, color: AppColors.textSecondary)),
               const SizedBox(height: 4),
               FittedBox(
                 fit: BoxFit.scaleDown,

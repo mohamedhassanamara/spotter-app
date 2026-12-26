@@ -199,7 +199,7 @@ class _RepeatTile extends StatelessWidget {
             const CoinIcon(size: 30),
             const SizedBox(height: 6),
             Text('${levelRepeatReward.credits}', style: AppType.title.copyWith(fontSize: 15)),
-            Text('+ ×3 XP, shield', maxLines: 1, style: AppType.caption.copyWith(fontSize: 11, color: t.textSecondary)),
+            Text('+ ×3 XP, shield', maxLines: 1, style: AppType.caption.copyWith(fontSize: 12, color: t.textSecondary)),
           ]),
         ),
         const SizedBox(height: 8),

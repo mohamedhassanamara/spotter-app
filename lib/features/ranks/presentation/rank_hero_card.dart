@@ -40,7 +40,7 @@ class RankHeroCard extends StatelessWidget {
         const SizedBox(width: 16),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-            Text('OVERALL RANK', style: AppType.label.copyWith(color: soft)),
+            Text('Overall rank', style: AppType.label.copyWith(color: soft)),
             const SizedBox(height: 2),
             Text(o?.label ?? 'Unranked', style: AppType.titleL.copyWith(fontSize: 26, color: onTier || tierColor == null ? ink : AppColors.ink(tierColor, on: t.card))),
             const SizedBox(height: 8),

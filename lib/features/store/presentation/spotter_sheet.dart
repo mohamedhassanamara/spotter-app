@@ -55,7 +55,7 @@ class SpotterSheet extends ConsumerWidget {
             ]),
           ),
         ]),
-        label('SPECIAL SPOTTER'),
+        label('Special spotter'),
         SizedBox(
           height: 104,
           child: ListView(scrollDirection: Axis.horizontal, children: [
@@ -116,7 +116,7 @@ class SpotterSheet extends ConsumerWidget {
             context.push(Routes.store);
           },
         ),
-        label('SETTINGS'),
+        label('Settings'),
         const SpotterSettingsCard(),
       ],
     );
@@ -179,7 +179,7 @@ class _Pick extends StatelessWidget {
           child: Column(children: [
             child,
             const SizedBox(height: 4),
-            Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: t.caption.copyWith(fontSize: 11, color: selected ? t.text : t.textSecondary)),
+            Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: t.caption.copyWith(fontSize: 12, color: selected ? t.text : t.textSecondary)),
           ]),
         ),
       ),

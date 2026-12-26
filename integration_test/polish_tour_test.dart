@@ -150,7 +150,7 @@ void main() {
       await tester.runAsync(() => DailyTaskLog(h.db!).markDone(DateTime.now(), DailyTaskKind.values));
       await h.wait(900);
       await h.scrollToTop();
-      final claim = find.text('CLAIM');
+      final claim = find.text('Claim');
       final daily = find.descendant(of: key('daily-tasks'), matching: claim);
       for (var i = 0; i < 8 && !has(daily.hitTestable()); i++) {
         await h.swipe(-240, ms: 300);
@@ -257,7 +257,7 @@ void main() {
         await h.press(key('key-hide'), hold: 70, after: 700);
       });
       await clip('logger-add-delete-undo', () async {
-        final add = find.text('ADD SET');
+        final add = find.text('Add set');
         await h.press(add.first, after: 1100);
         final all = (await activeSets(h)).values.expand((s) => s).toList();
         final added = all.firstWhere((s) => !sets.values.expand((x) => x).any((o) => o.id == s.id), orElse: () => all.last);
@@ -334,7 +334,7 @@ void main() {
       });
       await clip('art-claims', () async {
         await h.scrollToTop();
-        final claim = find.text('CLAIM');
+        final claim = find.text('Claim');
         for (var i = 0; i < 5 && !has(claim); i++) {
           await h.swipe(-320, ms: 350);
           await h.wait(300);

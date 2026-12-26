@@ -233,12 +233,12 @@ void main() {
     Widget button(bool claimed) => _app(ClaimButton(claimable: !claimed, claimed: claimed, onClaim: () async {}));
     await tester.pumpWidget(button(false));
     expect(tester.getSize(find.text('Claimed')).width, lessThan(tester.getSize(find.byType(ClaimButton)).width));
-    final size = tester.getSize(find.byType(ClaimButton)), label = tester.getSize(find.text('CLAIM'));
+    final size = tester.getSize(find.byType(ClaimButton)), label = tester.getSize(find.text('Claim'));
     await tester.pumpWidget(button(true));
     for (var i = 0; i < 20; i++) {
       await tester.pump(const Duration(milliseconds: 16));
       expect(tester.getSize(find.byType(ClaimButton)).width, size.width);
-      final leaving = find.text('CLAIM');
+      final leaving = find.text('Claim');
       if (leaving.evaluate().isNotEmpty) expect(tester.getSize(leaving), label);
     }
     await tester.pumpAndSettle();

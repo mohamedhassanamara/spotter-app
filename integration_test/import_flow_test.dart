@@ -61,7 +61,7 @@ void main() {
     await h.waitFor(find.text('Your bodyweight'), reason: 'bodyweight prompt');
     await tester.enterText(find.descendant(of: find.byType(AlertDialog), matching: find.byType(TextField)), '107');
     await h.tap(find.text('OK'));
-    await h.waitFor(find.text('IMPORT COMPLETE'), timeout: const Duration(seconds: 30));
+    await h.waitFor(find.text('Import complete'), timeout: const Duration(seconds: 30));
     expect(find.text('2 sessions · 9 sets'), findsOneWidget);
     expect(find.text('1 custom exercises created'), findsOneWidget, reason: 'Dragon Flag from the name map');
 

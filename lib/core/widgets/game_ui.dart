@@ -44,9 +44,9 @@ class GameCard extends StatelessWidget {
   }
 }
 
-/// Uppercase section label with an optional trailing widget.
+/// A section's title, with an optional trailing widget.
 class SectionLabel extends StatelessWidget {
-  const SectionLabel(this.text, {super.key, this.trailing, this.padding = const EdgeInsets.fromLTRB(4, 22, 4, 10)});
+  const SectionLabel(this.text, {super.key, this.trailing, this.padding = const EdgeInsets.fromLTRB(2, 28, 2, 10)});
   final String text;
   final Widget? trailing;
   final EdgeInsets padding;
@@ -56,7 +56,7 @@ class SectionLabel extends StatelessWidget {
     return Padding(
       padding: padding,
       child: Row(children: [
-        Expanded(child: Text(text.toUpperCase(), style: AppType.label.copyWith(color: AppColors.textSecondary))),
+        Expanded(child: Text(text, style: AppType.titleL.copyWith(fontSize: 24))),
         ?trailing,
       ]),
     );
@@ -307,7 +307,8 @@ class BigButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = color ?? AppColors.primary;
+    final c = color ?? AppColors.action;
+    final ink = color == null ? AppColors.onAction : AppColors.onPrimary;
     final enabled = onPressed != null && !busy;
     return AnimatedOpacity(
       opacity: onPressed == null ? 0.4 : 1,
@@ -319,15 +320,15 @@ class BigButton extends StatelessWidget {
         child: ExcludeSemantics(
           child: AnimatedContainer(
             duration: motion(context, Motion.quick),
-            height: 58,
+            height: 60,
             padding: const EdgeInsets.symmetric(horizontal: 20),
             alignment: Alignment.center,
             decoration: BoxDecoration(color: c, borderRadius: BorderRadius.circular(Radii.button)),
             child: Swap(id: busy ? 'busy' : label, sized: false, alignment: Alignment.center, child: Center(child: busy
-                ? SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: AppColors.onPrimary))
+                ? SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: ink))
                 : Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
-                    if (icon != null) ...[Icon(icon, size: 24, color: AppColors.onPrimary), const SizedBox(width: 8)],
-                    Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppType.title.copyWith(color: AppColors.onPrimary))),
+                    if (icon != null) ...[Icon(icon, size: 24, color: ink), const SizedBox(width: 8)],
+                    Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppType.title.copyWith(fontSize: 18, color: ink))),
                   ]))),
           ),
         ),

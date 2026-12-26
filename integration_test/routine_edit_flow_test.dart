@@ -121,7 +121,7 @@ void main() {
     expect(edited.repMax, second.repMax + 1);
 
     debugPrint('STEP add a set');
-    await h.tap(find.descendant(of: _block(edited.displayName!), matching: find.text('ADD SET')));
+    await h.tap(find.descendant(of: _block(edited.displayName!), matching: find.text('Add set')));
 
     debugPrint('STEP reorder: move the second exercise up, then the reorder sheet');
     await _menu(h, edited, 'Move up');

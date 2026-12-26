@@ -302,7 +302,7 @@ class _ExerciseBlockState extends ConsumerState<ExerciseBlock> {
                       key: ValueKey('add-set-${ex.row.id}'),
                       onPressed: () => ref.read(sessionRepositoryProvider).addSet(ex),
                       icon: const Icon(Icons.add_rounded, size: 20),
-                      label: const Text('ADD SET'),
+                      label: const Text('Add set'),
                     ),
                   ),
                   Reveal(
@@ -742,7 +742,7 @@ class _ExerciseBlockState extends ConsumerState<ExerciseBlock> {
       builder: (ctx) => SafeArea(
         top: false,
         child: ListView(shrinkWrap: true, padding: const EdgeInsets.only(bottom: 16), children: [
-          ListTile(dense: true, title: Text('SET TYPE', style: TextStyle(fontSize: 12, color: AppColors.textTertiary))),
+          ListTile(dense: true, title: Text('Set type', style: TextStyle(fontSize: 12, color: AppColors.textTertiary))),
           ListTile(key: const ValueKey('kind-working'), title: const Text('Working set'), onTap: () => Navigator.of(ctx).pop('working')),
           ListTile(key: const ValueKey('kind-warmup'), leading: const _KindLetter(SetKind.warmup), title: const Text('Warm-up'), onTap: () => Navigator.of(ctx).pop('warmup')),
           ListTile(
@@ -768,7 +768,7 @@ class _ExerciseBlockState extends ConsumerState<ExerciseBlock> {
           ),
           if (canFollow) ...[
             const Divider(),
-            ListTile(dense: true, title: Text('ADD UNDER THIS SET', style: TextStyle(fontSize: 12, color: AppColors.textTertiary))),
+            ListTile(dense: true, title: Text('Add under this set', style: TextStyle(fontSize: 12, color: AppColors.textTertiary))),
             ListTile(
               key: const ValueKey('follow-drop'),
               leading: Icon(Icons.south_rounded, color: AppColors.xp),
@@ -800,7 +800,7 @@ class _ExerciseBlockState extends ConsumerState<ExerciseBlock> {
             ),
           if (techniques.isNotEmpty && s.isWorkingSet) ...[
             const Divider(),
-            ListTile(dense: true, title: Text('PROGRAM TECHNIQUE ON THIS SET', style: TextStyle(fontSize: 12, color: AppColors.textTertiary))),
+            ListTile(dense: true, title: Text('Program technique on this set', style: TextStyle(fontSize: 12, color: AppColors.textTertiary))),
             for (final t in techniques.values)
               ListTile(
                 key: ValueKey('technique-${t.id}'),
@@ -916,7 +916,7 @@ class _MoreFollowUp extends StatelessWidget {
             style: TextButton.styleFrom(foregroundColor: kindColor(kind), visualDensity: VisualDensity.compact),
             onPressed: onTap,
             icon: const Icon(Icons.add_rounded, size: 16),
-            label: Text(kind == SetKind.drop ? 'ANOTHER DROP' : 'ANOTHER CYCLE', style: const TextStyle(fontSize: 12)),
+            label: Text(kind == SetKind.drop ? 'Another drop' : 'Another cycle', style: const TextStyle(fontSize: 12)),
           ),
         ),
       );
@@ -927,7 +927,7 @@ class _TableHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = AppType.label.copyWith(fontSize: 10, color: AppColors.textTertiary);
+    final style = AppType.label.copyWith(fontSize: 12, color: AppColors.textTertiary);
     return Padding(
       padding: const EdgeInsets.only(top: 2, bottom: 2),
       child: Row(children: [
@@ -935,7 +935,7 @@ class _TableHeader extends StatelessWidget {
         Expanded(flex: 4, child: Text('PREV', style: style)),
         Expanded(flex: 3, child: Center(child: Text('KG', style: style))),
         Expanded(flex: 3, child: Center(child: Text('REPS', style: style))),
-        SizedBox(width: 46, child: Center(child: Text('EFFORT', style: style))),
+        SizedBox(width: 46, child: Center(child: Text('Effort', style: style))),
         const SizedBox(width: 44),
       ]),
     );
@@ -975,7 +975,7 @@ class _RestMarker extends StatelessWidget {
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             Icon(Icons.timer_outlined, size: 13, color: AppColors.textTertiary),
             const SizedBox(width: 3),
-            Text(formatClock(t), style: AppType.bodyS.copyWith(fontSize: 11, color: AppColors.textTertiary, fontFeatures: AppType.tabular)),
+            Text(formatClock(t), style: AppType.bodyS.copyWith(fontSize: 12, color: AppColors.textTertiary, fontFeatures: AppType.tabular)),
           ]),
         ),
         Expanded(child: Divider(height: 1, color: AppColors.outline)),
@@ -1094,7 +1094,7 @@ class _SetRow extends ConsumerWidget {
       Widget tag(String text, String key, Color color) => Container(
             padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
             decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(6)),
-            child: Text(text, key: ValueKey('$key-${s.id}'), style: AppType.label.copyWith(fontSize: 9, color: AppColors.onPrimary, letterSpacing: 0)),
+            child: Text(text, key: ValueKey('$key-${s.id}'), style: AppType.label.copyWith(fontSize: 12, color: AppColors.onPrimary, letterSpacing: 0)),
           );
       return Expanded(
         flex: 3,
@@ -1134,7 +1134,7 @@ class _SetRow extends ConsumerWidget {
                                 key: ValueKey('reps-hint-${s.id}'),
                                 maxLines: 1,
                                 softWrap: false,
-                                style: AppType.label.copyWith(fontSize: 10, height: 1.1, letterSpacing: 0, color: t.textSecondary, fontFeatures: AppType.tabular))
+                                style: AppType.label.copyWith(fontSize: 12, height: 1.1, letterSpacing: 0, color: t.textSecondary, fontFeatures: AppType.tabular))
                             : null,
                       ),
                     ]),
@@ -1168,7 +1168,7 @@ class _SetRow extends ConsumerWidget {
           child: upNext
               ? Padding(
                   padding: const EdgeInsets.fromLTRB(4, 4, 0, 0),
-                  child: Text('UP NEXT', key: ValueKey('up-next-${s.id}'), style: AppType.label.copyWith(fontSize: 10, color: t.mint)),
+                  child: Text('Up next', key: ValueKey('up-next-${s.id}'), style: AppType.label.copyWith(fontSize: 12, color: t.mint)),
                 )
               : null,
         ),
@@ -1176,7 +1176,7 @@ class _SetRow extends ConsumerWidget {
           child: s.technique == suggestedDropTechnique
               ? Padding(
                   padding: const EdgeInsets.fromLTRB(14, 4, 0, 0),
-                  child: Text('SUGGESTED DROP', key: ValueKey('suggested-drop-${s.id}'), style: AppType.label.copyWith(fontSize: 10, color: kindColor(kind))),
+                  child: Text('Suggested drop', key: ValueKey('suggested-drop-${s.id}'), style: AppType.label.copyWith(fontSize: 12, color: kindColor(kind))),
                 )
               : null,
         ),
@@ -1220,7 +1220,7 @@ class _SetRow extends ConsumerWidget {
                         Reveal(
                           child: sub == null
                               ? null
-                              : RollingText(sub, align: TextAlign.center, style: AppType.label.copyWith(fontSize: 9, color: follow ? kindColor(kind) : AppColors.xp, letterSpacing: 0)),
+                              : RollingText(sub, align: TextAlign.center, style: AppType.label.copyWith(fontSize: 12, color: follow ? kindColor(kind) : AppColors.xp, letterSpacing: 0)),
                         ),
                       ]),
                     ),

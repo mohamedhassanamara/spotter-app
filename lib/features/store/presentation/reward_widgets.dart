@@ -75,7 +75,7 @@ class ConsumableBadge extends StatelessWidget {
 
 /// CLAIM / CLAIMED / a lock: the button on anything claimable.
 class ClaimButton extends StatelessWidget {
-  const ClaimButton({super.key, required this.claimable, required this.claimed, required this.onClaim, this.lockedLabel = 'CLAIM'});
+  const ClaimButton({super.key, required this.claimable, required this.claimed, required this.onClaim, this.lockedLabel = 'Claim'});
   final bool claimable, claimed;
   final Future<void> Function() onClaim;
   final String lockedLabel;
@@ -110,12 +110,12 @@ class ClaimButton extends StatelessWidget {
           boxShadow: claimable ? [BoxShadow(color: t.mint.withValues(alpha: 0.45), blurRadius: 14)] : null,
         ),
         child: Swap(
-          id: claimable ? 'CLAIM' : lockedLabel,
+          id: claimable ? 'Claim' : lockedLabel,
           alignment: Alignment.center,
           child: AnimatedDefaultTextStyle(
             duration: motion(context, Motion.medium),
             style: AppType.label.copyWith(fontWeight: FontWeight.w900, letterSpacing: 0.8, color: claimable ? t.onMint : t.textTertiary),
-            child: Text(claimable ? 'CLAIM' : lockedLabel),
+            child: Text(claimable ? 'Claim' : lockedLabel),
           ),
         ),
       ),
@@ -289,7 +289,7 @@ class FreeUnlockTag extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
         decoration: BoxDecoration(borderRadius: BorderRadius.circular(6), color: AppColors.primary),
-        child: Text('FREE UNLOCK', style: AppType.label.copyWith(fontSize: 9.5, fontWeight: FontWeight.w900, letterSpacing: 0.8, color: AppColors.onPrimary)),
+        child: Text('Free unlock', style: AppType.label.copyWith(fontSize: 12, fontWeight: FontWeight.w900, letterSpacing: 0.8, color: AppColors.onPrimary)),
       );
 }
 
@@ -307,8 +307,8 @@ class RarityTag extends StatelessWidget {
         gradient: rarity == Rarity.mythic ? const LinearGradient(colors: RarityPalette.mythicSheen) : null,
         color: rarity == Rarity.mythic ? null : c.withValues(alpha: 0.18),
       ),
-      child: Text(rarity.label.toUpperCase(),
-          style: AppType.label.copyWith(fontSize: 9.5, fontWeight: FontWeight.w900, letterSpacing: 0.8, color: rarity == Rarity.mythic ? AppColors.onPrimary : c)),
+      child: Text(rarity.label,
+          style: AppType.label.copyWith(fontSize: 12, fontWeight: FontWeight.w900, letterSpacing: 0.8, color: rarity == Rarity.mythic ? AppColors.onPrimary : c)),
     );
   }
 }

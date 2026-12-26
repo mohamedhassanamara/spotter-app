@@ -52,7 +52,7 @@ class HomeScreen extends ConsumerWidget {
       appBar: AppBar(
         toolbarHeight: 64,
         title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(DateFormat('EEEE').format(now).toUpperCase(), style: AppType.label.copyWith(color: AppColors.textSecondary)),
+          Text(DateFormat('EEEE').format(now), style: AppType.label.copyWith(color: AppColors.textSecondary)),
           Text(DateFormat('d MMMM').format(now), style: AppType.titleL),
         ]),
         actions: [
@@ -149,7 +149,7 @@ class _HeroCard extends ConsumerWidget {
                   child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('OVERALL RANK', style: AppType.label.copyWith(color: AppColors.textSecondary)),
+                    Text('Overall rank', style: AppType.label.copyWith(color: AppColors.textSecondary)),
                     const SizedBox(height: 2),
                     Swap(
                       id: overall?.label ?? '',
@@ -395,7 +395,7 @@ class _Quests extends ConsumerWidget {
                           key: ValueKey('quest-claim-${q.q.quest.row.id}'),
                           claimable: q.claimable,
                           claimed: q.claimed,
-                          lockedLabel: 'CLAIM',
+                          lockedLabel: 'Claim',
                           onClaim: () => runClaim(context, () => ref.read(rewardActionsProvider).claimQuest(q), title: 'Challenge complete'),
                         ),
                       ],
@@ -416,7 +416,7 @@ class _DifficultyTag extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
       decoration: BoxDecoration(color: color.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(5)),
-      child: Text(d.name.toUpperCase(), style: AppType.label.copyWith(fontSize: 9, fontWeight: FontWeight.w900, color: color)),
+      child: Text(d.name, style: AppType.label.copyWith(fontSize: 12, fontWeight: FontWeight.w900, color: color)),
     );
   }
 }

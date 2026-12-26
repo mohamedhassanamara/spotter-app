@@ -64,7 +64,7 @@ class RankTargetModeToggle extends ConsumerWidget {
             color: on ? AppColors.primary.withValues(alpha: 0.18) : Colors.transparent,
             borderRadius: BorderRadius.circular(8),
           ),
-          child: Text(label, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: on ? AppColors.primary : AppColors.textTertiary)),
+          child: Text(label, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: on ? AppColors.primary : AppColors.textTertiary)),
         ),
       );
     }

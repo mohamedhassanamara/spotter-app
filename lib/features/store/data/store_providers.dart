@@ -32,7 +32,7 @@ final penaltyTierProvider = Provider<PenaltyTier>((ref) => ref.watch(egoPenaltyP
 
 /// The theme the app is drawn in: the equipped one, or the default while the ego penalty locks looks (the choice is kept).
 Future<ThemePack> shownTheme(AppDatabase db) async => EgoPenaltyState.decode(await db.getSetting(EgoPenaltyState.settingKey)).tier.locksLooks
-    ? ThemePack.mintDark
+    ? ThemePack.iron
     : ThemeRegistry.byId(await db.getSetting(StoreKeys.equippedTheme));
 final boostsProvider = StreamProvider<List<BoostState>>((ref) => ref.watch(storeRepositoryProvider).watchBoosts());
 final shieldsProvider = StreamProvider<List<StreakShield>>((ref) => ref.watch(storeRepositoryProvider).watchShields());

@@ -275,7 +275,7 @@ class ProfileCard extends ConsumerWidget {
                 _Stat(icon: RankBadge(score: overall, size: BadgeSize.small, width: 30, animate: false), value: overall?.tier.label ?? '—', label: 'rank'),
               ]),
               const SizedBox(height: 10),
-              Text('SPOTTER', style: AppType.label.copyWith(letterSpacing: 3, color: AppColors.textSecondary)),
+              Text('Spotter', style: AppType.label.copyWith(letterSpacing: 3, color: AppColors.textSecondary)),
             ]),
           ),
         ]),

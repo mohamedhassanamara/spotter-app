@@ -72,7 +72,7 @@ void main() {
     await h.tap(find.byKey(const ValueKey('after-continue')));
     // The overall rank may have moved a division: the full-screen rank-up shows first, a tap moves on.
     await h.waitFor(find.byKey(const ValueKey('rank-sequence')), timeout: const Duration(seconds: 30), scroll: false, reason: 'the Rank screen');
-    if (find.text('RANK UP').evaluate().isNotEmpty) {
+    if (find.text('Rank up').evaluate().isNotEmpty) {
       await h.shot('rank-up-overall');
       await tester.tapAt(const Offset(200, 400));
       await h.settle(6);
@@ -88,7 +88,7 @@ void main() {
       await h.waitFor(find.byKey(const ValueKey('after-continue')), timeout: const Duration(seconds: 10), scroll: false);
       await h.tap(find.byKey(const ValueKey('after-continue')));
     }
-    await h.waitFor(find.text('OVERALL RANK'), timeout: const Duration(seconds: 20), reason: 'back on Home', scroll: false);
+    await h.waitFor(find.text('Overall rank'), timeout: const Duration(seconds: 20), reason: 'back on Home', scroll: false);
     await h.expectNoLoggedErrors();
     await h.dispose();
   });

@@ -14,7 +14,7 @@ import 'rank_badge.dart';
 /// advances by itself: a tap fast-forwards the animation and, once it is done, a Continue button appears. [onDone] is
 /// called once, by that button.
 class RankSequenceScreen extends StatefulWidget {
-  const RankSequenceScreen({super.key, required this.gains, required this.onDone, this.title = 'RANK PROGRESS', this.topInset = 52});
+  const RankSequenceScreen({super.key, required this.gains, required this.onDone, this.title = 'Rank progress', this.topInset = 52});
 
   final String title;
 
@@ -55,10 +55,10 @@ class _RankSequenceScreenState extends State<RankSequenceScreen> with SingleTick
     _rows = [];
     for (final g in widget.gains) {
       final h = switch (g.scope) {
-        RankChangeScope.exercise => 'LIFTS',
-        RankChangeScope.muscle => 'MUSCLES',
-        RankChangeScope.region => 'REGIONS',
-        RankChangeScope.overall => 'OVERALL RANK',
+        RankChangeScope.exercise => 'Lifts',
+        RankChangeScope.muscle => 'Muscles',
+        RankChangeScope.region => 'Regions',
+        RankChangeScope.overall => 'Overall rank',
       };
       if (h != last) {
         _rows.add(_Row(header: h));

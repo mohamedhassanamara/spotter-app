@@ -79,12 +79,12 @@ void main() {
     final keys = await tester.runAsync(() => GamificationRepository(h.db!).unlockedKeys());
     expect(keys, isNot(contains('rank_master')), reason: 'Master badge from the old standards is revoked');
     expect(keys, contains('first_workout'));
-    expect(find.textContaining('RANK UP'), findsNothing, reason: 'no rank-down/up animation');
+    expect(find.textContaining('Rank up'), findsNothing, reason: 'no rank-down/up animation');
 
     debugPrint('STEP Progress → Ranks: regions with X/Y ranked');
     await h.goTab(Icons.insights_outlined);
     await h.tap(tab('Ranks'));
-    await h.waitFor(find.text('OVERALL RANK'), scroll: false);
+    await h.waitFor(find.text('Overall rank'), scroll: false);
     await h.waitFor(find.textContaining('/2 ranked'), reason: 'Chest region shows X/2 ranked');
 
     debugPrint('STEP expand Chest, open Upper Chest');
@@ -92,7 +92,7 @@ void main() {
     await h.waitFor(find.text('Upper Chest'));
     expect(find.text('Lower Chest'), findsWidgets);
     await h.tap(find.text('Upper Chest'));
-    await h.waitFor(find.text('CONTRIBUTING EXERCISES'), reason: 'muscle sheet');
+    await h.waitFor(find.text('Contributing exercises'), reason: 'muscle sheet');
     expect(find.text('Chest Press'), findsWidgets);
     await closeSheet(h);
 
@@ -103,7 +103,7 @@ void main() {
     expect(find.byKey(const ValueKey('body-rank-header')), findsOneWidget);
     expect(find.textContaining('BODY RANK'), findsOneWidget);
     await tapMuscle(h, map!.front, Muscle.upperChest, back: false);
-    await h.waitFor(find.text('CONTRIBUTING EXERCISES'), reason: 'sheet from the body graph');
+    await h.waitFor(find.text('Contributing exercises'), reason: 'sheet from the body graph');
     expect(find.text('Upper Chest'), findsWidgets);
     await closeSheet(h);
     await tapMuscle(h, map.back, Muscle.lats, back: true);

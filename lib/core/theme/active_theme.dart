@@ -8,16 +8,16 @@ import 'theme_pack.dart';
 /// A legendary theme ([ThemePack.gradient]) is shown at the point of its gradient its drive is at: [setDrive] moves it (sets done in the
 /// workout, the hour, the streak). The value is rounded to 1/24 so the app redraws only when the colors visibly change.
 abstract final class ActiveTheme {
-  static final ValueNotifier<ThemePack> notifier = ValueNotifier(ThemePack.mintDark);
+  static final ValueNotifier<ThemePack> notifier = ValueNotifier(ThemePack.iron);
 
   static ThemePack get pack => notifier.value;
 
   /// The theme the lifter equipped (what [endPreview] goes back to), before its gradient is applied.
-  static ThemePack _equipped = ThemePack.mintDark;
+  static ThemePack _equipped = ThemePack.iron;
   static ThemePack get equipped => _equipped;
 
   /// The theme on screen before its gradient is applied (the equipped one, or the one previewed).
-  static ThemePack _shown = ThemePack.mintDark;
+  static ThemePack _shown = ThemePack.iron;
 
   static final Map<DynamicDrive, double> _drives = {};
 
@@ -63,6 +63,6 @@ abstract final class ActiveTheme {
   static void reset() {
     _drives.clear();
     _pinned = null;
-    equip(ThemePack.mintDark);
+    equip(ThemePack.iron);
   }
 }

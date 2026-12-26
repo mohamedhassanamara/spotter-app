@@ -515,7 +515,7 @@ class DailyTasksCard extends ConsumerWidget {
                     key: ValueKey('daily-claim-${task.kind.name}'),
                     claimable: task.claimable,
                     claimed: task.claimed,
-                    lockedLabel: 'TO DO',
+                    lockedLabel: 'To do',
                     onClaim: () => runClaim(context, () => ref.read(rewardActionsProvider).claimDaily(task), title: 'Task reward'),
                   ),
                 ]),

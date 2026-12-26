@@ -110,12 +110,12 @@ class _Tile extends StatelessWidget {
           Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
             RollingText(value!, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 22)),
             const SizedBox(width: 4),
-            Flexible(child: Text(unit, style: TextStyle(fontSize: 11, color: AppColors.textSecondary))),
+            Flexible(child: Text(unit, style: TextStyle(fontSize: 12, color: AppColors.textSecondary))),
             const SizedBox(width: 4),
             arrow,
           ]),
           if (rating != null) Text(rating!.sentence, key: ValueKey('stat-$keyName-rating'), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: rating!.good ? AppColors.primary : AppColors.warning)),
-          if (extra != null) Text(extra!, style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+          if (extra != null) Text(extra!, style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
         ])),
       ]),
     );

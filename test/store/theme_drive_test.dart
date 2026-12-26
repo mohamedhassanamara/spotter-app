@@ -30,7 +30,7 @@ void main() {
     expect(ActiveTheme.pack.colors.primary, inferno.at(1).colors.primary);
     expect(ActiveTheme.previewing, isTrue);
     ActiveTheme.endPreview();
-    expect(ActiveTheme.pack.id, 'mint_dark');
+    expect(ActiveTheme.pack.id, 'iron');
   });
 
   test('the time of day loops: midnight looks like midnight', () {

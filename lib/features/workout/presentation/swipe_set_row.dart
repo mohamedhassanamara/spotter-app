@@ -148,7 +148,7 @@ class _SwipeSetRowState extends State<SwipeSetRow> with SingleTickerProviderStat
                             maxWidth: _reveal,
                             child: const Column(mainAxisSize: MainAxisSize.min, children: [
                               Icon(Icons.delete_outline_rounded, color: Colors.white, size: 20),
-                              Text('Delete', style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700)),
+                              Text('Delete', style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700)),
                             ]),
                           ),
                         ),

@@ -98,7 +98,16 @@ class ThemePack {
 
   static ThemePack parse(String raw) => ThemePack.fromJson(jsonDecode(raw) as Map<String, dynamic>);
 
-  /// The built-in default (the app's original look), used before the theme files are read and as the fallback.
+  /// The default look (docs/beta/DIRECTION.md): warm iron, chalk for what you read and press, heat for the work you did.
+  static const iron = ThemePack(
+    id: 'iron',
+    name: 'Iron',
+    tagline: 'Cold until you train. The original of this Spotter.',
+    colors: ThemeColors.iron,
+    card: CardStyle(surface: CardSurface.flat, radius: 22, border: CardBorder.none),
+  );
+
+  /// The look of the first Spotter; what a theme file leaves out comes from here.
   static const mintDark = ThemePack(id: 'mint_dark', name: 'Mint Dark', tagline: 'The original.', colors: ThemeColors.mintDark);
 }
 
@@ -197,11 +206,49 @@ class ThemeColors {
     required this.unranked,
     required this.bodyBase,
     required this.shadow,
+    this.action,
+    this.onAction,
   });
 
   final Color background, surface, surfaceHigh, surfaceTop, outline, outlineBright, cardLight, cardEdge, pressHighlight;
   final Color primary, onPrimary, warning, danger, streak, textPrimary, textSecondary, textTertiary, xp, hold, green, yellow, red;
   final Color volumeUnder, volumeLow, bodyStructure, unranked, bodyBase, shadow;
+
+  /// What is pressed (buttons, links, the active tab), when it is not the [primary] color.
+  final Color? action, onAction;
+
+  static const iron = ThemeColors(
+    background: Color(0xFF0C0B0A),
+    surface: Color(0xFF161412),
+    surfaceHigh: Color(0xFF211E1B),
+    surfaceTop: Color(0xFF2E2A26),
+    outline: Color(0xFF26221F),
+    outlineBright: Color(0xFF403A34),
+    cardLight: Color(0x00F4EFE6),
+    cardEdge: Color(0x00F4EFE6),
+    pressHighlight: Color(0x12F4EFE6),
+    primary: Color(0xFFFF6A2B),
+    onPrimary: Color(0xFF140A05),
+    action: Color(0xFFF4EFE6),
+    onAction: Color(0xFF14110E),
+    warning: Color(0xFFF2B84B),
+    danger: Color(0xFFFF5B52),
+    streak: Color(0xFFFF6A2B),
+    textPrimary: Color(0xFFF4EFE6),
+    textSecondary: Color(0xFFA8A096),
+    textTertiary: Color(0xFF928A80),
+    xp: Color(0xFFF0A878),
+    hold: Color(0xFF8FC7C0),
+    green: Color(0xFF8CCB8E),
+    yellow: Color(0xFFF2B84B),
+    red: Color(0xFFFF5B52),
+    volumeUnder: Color(0xFF66717F),
+    volumeLow: Color(0xFF93A3B5),
+    bodyStructure: Color(0xFF2A2622),
+    unranked: Color(0xFF4A453F),
+    bodyBase: Color(0xFF211E1B),
+    shadow: Color(0x80000000),
+  );
 
   static const mintDark = ThemeColors(
     background: Color(0xFF0E0F12),
@@ -241,7 +288,7 @@ class ThemeColors {
         'onPrimary': onPrimary, 'warning': warning, 'danger': danger, 'streak': streak, 'textPrimary': textPrimary,
         'textSecondary': textSecondary, 'textTertiary': textTertiary, 'xp': xp, 'hold': hold, 'green': green, 'yellow': yellow, 'red': red,
         'volumeUnder': volumeUnder, 'volumeLow': volumeLow, 'bodyStructure': bodyStructure, 'unranked': unranked, 'bodyBase': bodyBase,
-        'shadow': shadow,
+        'shadow': shadow, 'action': ?action, 'onAction': ?onAction,
       };
 
   /// These colors with some tokens replaced (names as in [byName]).
@@ -277,6 +324,8 @@ class ThemeColors {
       unranked: c('unranked', unranked),
       bodyBase: c('bodyBase', bodyBase),
       shadow: c('shadow', shadow),
+      action: o['action'] ?? action,
+      onAction: o['onAction'] ?? onAction,
     );
   }
 
@@ -311,6 +360,8 @@ class ThemeColors {
       unranked: c('unranked', f.unranked),
       bodyBase: c('bodyBase', f.bodyBase),
       shadow: c('shadow', f.shadow),
+      action: j['action'] == null ? null : parseHexColor(j['action'] as String),
+      onAction: j['onAction'] == null ? null : parseHexColor(j['onAction'] as String),
     );
   }
 }

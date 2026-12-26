@@ -42,7 +42,7 @@ class SButton extends StatelessWidget {
     final t = context.tokens;
     final enabled = onPressed != null && !busy;
     final (bg, fg) = switch (variant) {
-      SButtonVariant.primary => (t.mint, t.onMint),
+      SButtonVariant.primary => (t.action, t.onAction),
       SButtonVariant.secondary => (t.raised, t.text),
       SButtonVariant.text => (Colors.transparent, t.mint),
       SButtonVariant.destructive => (t.raised, t.danger),
@@ -140,8 +140,8 @@ class Pill extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.tokens;
     final tint = color;
-    final bg = selected ? t.mint : (tint != null ? tint.withValues(alpha: 0.16) : t.raised);
-    final fg = selected ? t.onMint : (tint ?? t.text);
+    final bg = selected ? t.action : (tint != null ? tint.withValues(alpha: 0.16) : t.raised);
+    final fg = selected ? t.onAction : (tint ?? t.text);
     final pill = AnimatedContainer(
       duration: motion(context, Motion.fast),
       height: 34,
@@ -199,7 +199,7 @@ class SSegmented<T> extends StatelessWidget {
             width: w,
             top: 0,
             bottom: 0,
-            child: DecoratedBox(decoration: BoxDecoration(color: t.mint, borderRadius: BorderRadius.circular(Radii.control - 3))),
+            child: DecoratedBox(decoration: BoxDecoration(color: t.action, borderRadius: BorderRadius.circular(Radii.control - 3))),
           ),
           Row(children: [
             for (final s in segments)
@@ -215,7 +215,7 @@ class SSegmented<T> extends StatelessWidget {
                   child: Center(
                     child: AnimatedDefaultTextStyle(
                       duration: motion(context, Motion.fast),
-                      style: AppType.bodyS.copyWith(fontWeight: FontWeight.w600, color: s.value == selected ? t.onMint : t.textSecondary),
+                      style: AppType.bodyS.copyWith(fontWeight: FontWeight.w600, color: s.value == selected ? t.onAction : t.textSecondary),
                       // Many segments on a narrow screen: the label shrinks a little before it is ever cut.
                       child: Padding(padding: const EdgeInsets.symmetric(horizontal: 6), child: FittedBox(fit: BoxFit.scaleDown, child: Text(s.label, maxLines: 1))),
                     ),

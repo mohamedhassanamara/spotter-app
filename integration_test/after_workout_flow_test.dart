@@ -60,7 +60,7 @@ void main() {
     await h.tap(find.byKey(const ValueKey('after-continue')));
     await tester.pump(const Duration(seconds: 1)); // the page transition
     await h.settle(4);
-    if (find.text('RANK UP').evaluate().isNotEmpty) {
+    if (find.text('Rank up').evaluate().isNotEmpty) {
       await h.shot('after-2a-rank-up');
       await tester.tapAt(const Offset(200, 400));
       await tester.pump(const Duration(seconds: 1));
@@ -83,14 +83,14 @@ void main() {
     await h.waitFor(find.byKey(const ValueKey('after-continue')), timeout: const Duration(seconds: 10), scroll: false, reason: 'Continue after the flame');
     expect(find.text('2-day streak'), findsOneWidget);
     await h.tap(find.byKey(const ValueKey('after-continue')));
-    await h.waitFor(find.text('OVERALL RANK'), scroll: false, reason: 'Home after the last screen');
+    await h.waitFor(find.text('Overall rank'), scroll: false, reason: 'Home after the last screen');
 
     debugPrint('STEP second workout the same day: no Streak screen; Skip on Congratulations goes straight Home');
     await startUpperAndTick(h, start: 1);
     await tapFinish(h);
     await h.waitForSummary();
     await h.tap(find.byKey(const ValueKey('after-skip')));
-    await h.waitFor(find.text('OVERALL RANK'), scroll: false, reason: 'Skip went straight Home');
+    await h.waitFor(find.text('Overall rank'), scroll: false, reason: 'Skip went straight Home');
 
     debugPrint('STEP Skip from the Rank / Streak screen too');
     await tester.runAsync(() => onlyWorkout(h.db!, 1));
@@ -107,7 +107,7 @@ void main() {
       await h.settle(6);
       if (find.byKey(const ValueKey('after-skip')).evaluate().isNotEmpty) await h.tap(find.byKey(const ValueKey('after-skip')));
     }
-    await h.waitFor(find.text('OVERALL RANK'), scroll: false, reason: 'Skip from a later screen goes Home');
+    await h.waitFor(find.text('Overall rank'), scroll: false, reason: 'Skip from a later screen goes Home');
 
     await h.expectNoLoggedErrors();
     await h.dispose();

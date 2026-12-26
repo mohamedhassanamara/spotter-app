@@ -13,8 +13,8 @@ export 'theme_pack.dart';
 export 'tokens.dart';
 
 /// The color tokens. They read the active theme ([ActiveTheme.pack], a data file in assets/themes/), so every screen that uses them
-/// follows the theme the lifter equipped. "Mint Dark" is the default (docs/redesign): mint only for primary actions, progress and the
-/// active navigation item; orange only for the streak; the tier colors only for rank things.
+/// follows the theme the lifter equipped. "Iron" is the default (docs/beta/DIRECTION.md): chalk for what you read and press, heat for work
+/// that is done, mint only for Spotter, the tier colors only for ranks.
 abstract final class AppColors {
   static ThemeColors get _c => ActiveTheme.pack.colors;
 
@@ -33,6 +33,10 @@ abstract final class AppColors {
   static Color get pressHighlight => _c.pressHighlight;
   static Color get primary => _c.primary; // mint in the default theme
   static Color get onPrimary => _c.onPrimary; // text on primary
+
+  /// What you press: buttons, links, the active tab. ([primary] is the work: done sets, progress.)
+  static Color get action => _c.action ?? _c.primary;
+  static Color get onAction => _c.onAction ?? _c.onPrimary;
   /// The old blue is gone: what used it is the primary color now.
   static Color get accent => primary;
   static Color get warning => _c.warning;
@@ -86,24 +90,24 @@ abstract final class AppColors {
   static Color ink(Color c, {Color? on}) => readableOn(c, on ?? surface);
 }
 
-/// Type scale (SF Pro: the iOS system font; Flutter resolves these names on iOS). One scale for the whole app: [AppType.largeTitle],
+/// Type scale: Barlow Condensed for numbers and titles, Barlow for sentences. One scale for the whole app: [AppType.largeTitle],
 /// [AppType.titleL] (page and section titles), [AppType.title] (row titles), [AppType.body] / [AppType.bodyS], [AppType.caption],
-/// [AppType.label] (small uppercase grey), and the tabular number styles [AppType.displayXL] / [AppType.displayL] / [AppType.number].
+/// [AppType.label] (a normal word next to a thing), and the tabular number styles [AppType.displayXL] / [AppType.displayL] / [AppType.number].
 abstract final class AppType {
-  static const display = '.SF Pro Display';
-  static const ui = '.SF Pro Text';
+  static const display = 'Barlow Condensed';
+  static const ui = 'Barlow';
   static const tabular = [FontFeature.tabularFigures()];
 
-  static const largeTitle = TextStyle(fontFamily: display, fontSize: 34, fontWeight: FontWeight.w700, height: 1.1, letterSpacing: 0.3);
-  static const displayXL = TextStyle(fontFamily: display, fontSize: 44, fontWeight: FontWeight.w700, height: 1.05, fontFeatures: tabular);
-  static const displayL = TextStyle(fontFamily: display, fontSize: 34, fontWeight: FontWeight.w700, height: 1.1, fontFeatures: tabular);
-  static const titleL = TextStyle(fontFamily: display, fontSize: 24, fontWeight: FontWeight.w700, height: 1.15);
+  static const largeTitle = TextStyle(fontFamily: display, fontSize: 42, fontWeight: FontWeight.w700, height: 1.0);
+  static const displayXL = TextStyle(fontFamily: display, fontSize: 56, fontWeight: FontWeight.w700, height: 1.0, fontFeatures: tabular);
+  static const displayL = TextStyle(fontFamily: display, fontSize: 42, fontWeight: FontWeight.w700, height: 1.05, fontFeatures: tabular);
+  static const titleL = TextStyle(fontFamily: display, fontSize: 28, fontWeight: FontWeight.w700, height: 1.1);
   static const title = TextStyle(fontFamily: ui, fontSize: 17, fontWeight: FontWeight.w600, height: 1.2);
-  static const number = TextStyle(fontFamily: display, fontSize: 22, fontWeight: FontWeight.w700, height: 1.1, fontFeatures: tabular);
+  static const number = TextStyle(fontFamily: display, fontSize: 26, fontWeight: FontWeight.w700, height: 1.1, fontFeatures: tabular);
   static const body = TextStyle(fontFamily: ui, fontSize: 16, fontWeight: FontWeight.w400, height: 1.35);
   static const bodyS = TextStyle(fontFamily: ui, fontSize: 14, fontWeight: FontWeight.w400, height: 1.35);
-  static const caption = TextStyle(fontFamily: ui, fontSize: 12, fontWeight: FontWeight.w400, height: 1.3);
-  static const label = TextStyle(fontFamily: ui, fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 0.8, height: 1.2);
+  static const caption = TextStyle(fontFamily: ui, fontSize: 13, fontWeight: FontWeight.w400, height: 1.3);
+  static const label = TextStyle(fontFamily: ui, fontSize: 13, fontWeight: FontWeight.w500, height: 1.25);
 }
 
 abstract final class Space {
@@ -114,34 +118,31 @@ abstract final class Radii {
   static const double chip = 12, control = 14, button = 16, card = 20, sheet = 28, pill = 999;
 }
 
-/// One colour per rank tier, Iron → Immortal: Valorant's own tier colours (the game's competitive-tier data, via
-/// valorant-api.com; docs/DECISIONS.md has the table and the gradients). Only colours: the badge artwork is
-/// original. Every tier keeps ≥ 3:1 contrast with [AppColors.bodyBase] and is lighter than [AppColors.unranked]
-/// (test/widget/tier_palette_test.dart).
+/// One colour per rank tier, Iron → Immortal: the emblems' own metals and stones. Every tier keeps ≥ 3:1 contrast with
+/// [AppColors.bodyBase] and is lighter than [AppColors.unranked] (test/widget/tier_palette_test.dart).
 const List<Color> tierColors = [
-  Color(0xFF868986), // Iron
-  Color(0xFFA5855D), // Bronze
-  Color(0xFFBBC2C2), // Silver
-  Color(0xFFECCF56), // Gold
-  Color(0xFF59A9B6), // Platinum
-  Color(0xFFB489C4), // Diamond
-  Color(0xFF6AE2AF), // Champion (Valorant's Ascendant)
-  Color(0xFF4F7DFF), // Olympian (royal blue and gold)
-  Color(0xFFBB3D65), // Immortal
+  Color(0xFF93979A), // Iron
+  Color(0xFFD08F5B), // Bronze
+  Color(0xFFC3CFDA), // Silver
+  Color(0xFFFFC94F), // Gold
+  Color(0xFF63D2D3), // Platinum
+  Color(0xFFB48BFF), // Diamond
+  Color(0xFF55D892), // Champion
+  Color(0xFF6E98FF), // Olympian
+  Color(0xFFF4506E), // Immortal
 ];
 
-/// Each tier's two-colour gradient: a lighter and a deeper shade of its hue (top-left → bottom-right on badges,
-/// body-map fills, RR bars and legends).
+/// Each tier's two-colour gradient: a lighter and a deeper shade of its hue (rank bars, the hero card).
 const List<(Color, Color)> tierGradients = [
-  (Color(0xFFB4B7B5), Color(0xFF5E6160)), // Iron: pale steel → dark steel
-  (Color(0xFFD1B085), Color(0xFF7C5522)), // Bronze: sand → deep bronze
-  (Color(0xFFE6EBEB), Color(0xFF8E9696)), // Silver: bright → slate
-  (Color(0xFFF7E9A2), Color(0xFFC98F1E)), // Gold: pale gold → deep amber
-  (Color(0xFF8FD8E0), Color(0xFF2B7F8C)), // Platinum: ice → deep teal
-  (Color(0xFFDDBDEB), Color(0xFF763BAF)), // Diamond: lilac → deep violet
-  (Color(0xFFA6F5CF), Color(0xFF1C7245)), // Champion: mint → deep green
-  (Color(0xFFFFD25E), Color(0xFF2F58D0)), // Olympian: bright gold → deep royal blue
-  (Color(0xFFFF6E8E), Color(0xFFA02D55)), // Immortal: rose → deep crimson
+  (Color(0xFFB6BABD), Color(0xFF63676B)), // Iron
+  (Color(0xFFEBB385), Color(0xFF96592B)), // Bronze
+  (Color(0xFFEEF3F7), Color(0xFF8A9AA9)), // Silver
+  (Color(0xFFFFE89A), Color(0xFFD28E17)), // Gold
+  (Color(0xFFA3EEED), Color(0xFF278A95)), // Platinum
+  (Color(0xFFD9BEFF), Color(0xFF7438D6)), // Diamond
+  (Color(0xFFA2F3C6), Color(0xFF1C8C55)), // Champion
+  (Color(0xFFA8C3FF), Color(0xFF2C5BEB)), // Olympian
+  (Color(0xFFFF93A5), Color(0xFFB01338)), // Immortal
 ];
 
 /// The app's ThemeData for [pack] (the active theme by default).
@@ -149,8 +150,8 @@ ThemeData buildAppTheme([ThemePack? pack]) {
   final p = pack ?? ActiveTheme.pack;
   final light = p.isLight;
   final scheme = (light ? const ColorScheme.light() : const ColorScheme.dark()).copyWith(
-    primary: AppColors.primary,
-    onPrimary: AppColors.onPrimary,
+    primary: AppColors.action,
+    onPrimary: AppColors.onAction,
     secondary: AppColors.accent,
     onSecondary: AppColors.onPrimary,
     surface: AppColors.surface,
@@ -172,13 +173,13 @@ ThemeData buildAppTheme([ThemePack? pack]) {
     highlightColor: AppColors.pressHighlight,
     extensions: [SpotterTokens.fromPack(p)],
     textTheme: text.copyWith(
-      displayLarge: disp(text.displayLarge, 44, FontWeight.w700),
-      displayMedium: disp(text.displayMedium, 36, FontWeight.w700),
-      displaySmall: disp(text.displaySmall, 34, FontWeight.w700),
-      headlineLarge: disp(text.headlineLarge, 30, FontWeight.w700),
-      headlineMedium: disp(text.headlineMedium, 26, FontWeight.w700),
-      headlineSmall: disp(text.headlineSmall, 24, FontWeight.w700),
-      titleLarge: disp(text.titleLarge, 20, FontWeight.w600),
+      displayLarge: disp(text.displayLarge, 56, FontWeight.w700),
+      displayMedium: disp(text.displayMedium, 44, FontWeight.w700),
+      displaySmall: disp(text.displaySmall, 40, FontWeight.w700),
+      headlineLarge: disp(text.headlineLarge, 36, FontWeight.w700),
+      headlineMedium: disp(text.headlineMedium, 32, FontWeight.w700),
+      headlineSmall: disp(text.headlineSmall, 28, FontWeight.w700),
+      titleLarge: disp(text.titleLarge, 24, FontWeight.w600),
       titleMedium: text.titleMedium?.copyWith(fontSize: 17, fontWeight: FontWeight.w600),
       bodyLarge: text.bodyLarge?.copyWith(fontSize: 16, fontWeight: FontWeight.w400),
       bodyMedium: text.bodyMedium?.copyWith(fontSize: 15, fontWeight: FontWeight.w400),
@@ -197,7 +198,7 @@ ThemeData buildAppTheme([ThemePack? pack]) {
       shadowColor: AppColors.shadow,
       systemOverlayStyle: light ? SystemUiOverlayStyle.dark : SystemUiOverlayStyle.light,
       centerTitle: false,
-      titleTextStyle: TextStyle(fontFamily: AppType.display, fontSize: 22, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
+      titleTextStyle: TextStyle(fontFamily: AppType.display, fontSize: 26, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
     ),
     cardTheme: CardThemeData(
       color: AppColors.surface,
@@ -226,7 +227,7 @@ ThemeData buildAppTheme([ThemePack? pack]) {
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
         minimumSize: const Size(48, 48),
-        foregroundColor: AppColors.primary,
+        foregroundColor: AppColors.action,
         textStyle: const TextStyle(fontFamily: AppType.ui, fontSize: 15, fontWeight: FontWeight.w600),
       ),
     ),
@@ -234,8 +235,8 @@ ThemeData buildAppTheme([ThemePack? pack]) {
       style: SegmentedButton.styleFrom(
         minimumSize: const Size(48, 44),
         backgroundColor: AppColors.surfaceHigh,
-        selectedBackgroundColor: AppColors.primary,
-        selectedForegroundColor: AppColors.onPrimary,
+        selectedBackgroundColor: AppColors.action,
+        selectedForegroundColor: AppColors.onAction,
         foregroundColor: AppColors.textSecondary,
         side: BorderSide.none,
         textStyle: const TextStyle(fontFamily: AppType.ui, fontWeight: FontWeight.w600, fontSize: 14),
@@ -248,14 +249,14 @@ ThemeData buildAppTheme([ThemePack? pack]) {
       enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(Radii.control), borderSide: BorderSide.none),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(Radii.control),
-        borderSide: BorderSide(color: AppColors.primary, width: 1.5),
+        borderSide: BorderSide(color: AppColors.action, width: 1.5),
       ),
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
     ),
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: AppColors.surfaceHigh,
       surfaceTintColor: Colors.transparent,
-      indicatorColor: AppColors.primary,
+      indicatorColor: AppColors.action,
     ),
     // Tabs inside a page: the selected one sits on a soft raised pill (the same idea as the floating tab bar), no underline.
     tabBarTheme: TabBarThemeData(
@@ -288,12 +289,12 @@ ThemeData buildAppTheme([ThemePack? pack]) {
       backgroundColor: AppColors.surfaceHigh,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.card + 4)),
-      titleTextStyle: TextStyle(fontFamily: AppType.display, fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
+      titleTextStyle: TextStyle(fontFamily: AppType.display, fontSize: 26, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
     ),
     // The floating action button is a pill, like the tab bar it floats above.
     floatingActionButtonTheme: FloatingActionButtonThemeData(
-      backgroundColor: AppColors.primary,
-      foregroundColor: AppColors.onPrimary,
+      backgroundColor: AppColors.action,
+      foregroundColor: AppColors.onAction,
       elevation: 6,
       highlightElevation: 2,
       shape: StadiumBorder(),
@@ -312,7 +313,7 @@ ThemeData buildAppTheme([ThemePack? pack]) {
       behavior: SnackBarBehavior.floating,
       backgroundColor: AppColors.surfaceTop,
       contentTextStyle: TextStyle(fontFamily: AppType.ui, fontSize: 14, fontWeight: FontWeight.w500, color: AppColors.textPrimary),
-      actionTextColor: AppColors.primary,
+      actionTextColor: AppColors.action,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.control)),
     ),
     progressIndicatorTheme: ProgressIndicatorThemeData(color: AppColors.primary),

@@ -80,7 +80,7 @@ class _RankStepScreenState extends ConsumerState<RankStepScreen> {
     final lifts = gains.where((g) => g.scope == RankChangeScope.exercise);
     return Stack(children: [
       RankSequenceScreen(
-        title: 'RANK PROGRESS',
+        title: 'Rank progress',
         // Spotter's line (two lines beside a 52 pt mascot) and Skip sit above the title.
         topInset: 84,
         // The overall rank leads; after its rank-up screen only the lifts follow.
@@ -183,7 +183,7 @@ class _StreakStepScreenState extends ConsumerState<StreakStepScreen> with Single
               const AfterSkipButton(),
             ]),
             const Spacer(),
-            Text('STREAK', textAlign: TextAlign.center, style: AppType.displayL.copyWith(letterSpacing: 4, fontSize: 24)),
+            Text('Streak', textAlign: TextAlign.center, style: AppType.displayL.copyWith(letterSpacing: 4, fontSize: 24)),
             const SizedBox(height: 14),
             FlameLight(fire: _fire, center: const Alignment(0, 2.6), reach: 260, radius: Radii.card, child: StreakWeek(marks: marks, today: today, stamp: _stamp)),
             const SizedBox(height: 8),

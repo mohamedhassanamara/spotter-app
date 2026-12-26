@@ -224,7 +224,7 @@ class _LiftoffImportScreenState extends ConsumerState<LiftoffImportScreen> {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Icon(Icons.check_circle_rounded, color: AppColors.primary, size: 40),
             const SizedBox(height: Space.m),
-            Text('IMPORT COMPLETE', style: AppType.titleL.copyWith(color: AppColors.primary)),
+            Text('Import complete', style: AppType.titleL.copyWith(color: AppColors.primary)),
             const SizedBox(height: Space.s),
             Text('${r.sessions} sessions · ${r.sets} sets', style: AppType.title),
             if (r.customsCreated > 0)
@@ -261,7 +261,7 @@ class _MappingTile extends StatelessWidget {
         style: AppType.bodyS.copyWith(color: AppColors.textSecondary),
       ),
       trailing: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, children: [
-        Text('${m.method.label}$conf'.toUpperCase(), style: AppType.label.copyWith(color: color, fontSize: 10)),
+        Text('${m.method.label}$conf', style: AppType.label.copyWith(color: color, fontSize: 12)),
         Text('${m.sets} sets', style: AppType.bodyS.copyWith(color: AppColors.textTertiary, fontSize: 12)),
       ]),
       onTap: onTap,

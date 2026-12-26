@@ -15,6 +15,8 @@ class SpotterTokens extends ThemeExtension<SpotterTokens> {
     required this.hairline,
     required this.mint,
     required this.onMint,
+    required this.action,
+    required this.onAction,
     required this.text,
     required this.textSecondary,
     required this.textTertiary,
@@ -31,7 +33,11 @@ class SpotterTokens extends ThemeExtension<SpotterTokens> {
 
   // Colors.
   final Color background, card, raised, track, hairline;
+  /// The work color and what is written on it.
   final Color mint, onMint;
+
+  /// Buttons, links, the active tab.
+  final Color action, onAction;
   final Color text, textSecondary, textTertiary;
   final Color streak, danger;
 
@@ -69,6 +75,8 @@ class SpotterTokens extends ThemeExtension<SpotterTokens> {
       hairline: c.outline,
       mint: c.primary,
       onMint: c.onPrimary,
+      action: c.action ?? c.primary,
+      onAction: c.onAction ?? c.onPrimary,
       text: c.textPrimary,
       textSecondary: c.textSecondary,
       textTertiary: c.textTertiary,
@@ -96,6 +104,8 @@ class SpotterTokens extends ThemeExtension<SpotterTokens> {
         hairline: hairline,
         mint: mint ?? this.mint,
         onMint: onMint,
+        action: action,
+        onAction: onAction,
         text: text,
         textSecondary: textSecondary,
         textTertiary: textTertiary,

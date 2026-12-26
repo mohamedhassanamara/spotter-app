@@ -15,18 +15,20 @@ List<ThemePack> packs() {
 void main() {
   final all = packs();
 
-  test('the store has the 5 simple themes and at least 3 premium packs', () {
-    expect(all.where((p) => p.tier == ThemeTier.simple).map((p) => p.id), containsAll(['mint_dark', 'ocean', 'ember', 'volt', 'clean_light']));
+  test('the store has the 6 simple themes and at least 3 premium packs', () {
+    expect(all.where((p) => p.tier == ThemeTier.simple).map((p) => p.id), containsAll(['iron', 'mint_dark', 'ocean', 'ember', 'volt', 'clean_light']));
     expect(all.where((p) => p.tier == ThemeTier.premium), hasLength(greaterThanOrEqualTo(3)));
-    expect(all.first.id, 'mint_dark', reason: 'the default comes first');
+    expect(all.first.id, 'iron', reason: 'the default comes first');
     expect(all.map((p) => p.id).toSet(), hasLength(all.length));
   });
 
-  test('Mint Dark in its data file is the built-in default, token for token', () {
-    final file = all.firstWhere((p) => p.id == 'mint_dark').colors.byName;
-    final builtIn = ThemeColors.mintDark.byName;
-    for (final k in builtIn.keys) {
-      expect(file[k]!.toARGB32(), builtIn[k]!.toARGB32(), reason: k);
+  test('Iron and Mint Dark in their data files are the built-in ones, token for token', () {
+    for (final (id, builtIn) in [('iron', ThemeColors.iron.byName), ('mint_dark', ThemeColors.mintDark.byName)]) {
+      final file = all.firstWhere((p) => p.id == id).colors.byName;
+      expect(file.keys.toSet(), builtIn.keys.toSet());
+      for (final k in builtIn.keys) {
+        expect(file[k]!.toARGB32(), builtIn[k]!.toARGB32(), reason: '$id $k');
+      }
     }
   });
 

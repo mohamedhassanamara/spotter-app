@@ -107,7 +107,7 @@ class IconChip extends StatelessWidget {
   }
 }
 
-/// Small uppercase grey label ("NEXT WORKOUT").
+/// A quiet label next to a thing.
 class SLabel extends StatelessWidget {
   const SLabel(this.text, {super.key, this.color});
   final String text;
@@ -115,7 +115,7 @@ class SLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      Text(text.toUpperCase(), style: AppType.label.copyWith(color: color ?? context.tokens.textSecondary));
+      Text(text, style: AppType.label.copyWith(color: color ?? context.tokens.textSecondary));
 }
 
 /// A section title between cards, with an optional trailing widget.

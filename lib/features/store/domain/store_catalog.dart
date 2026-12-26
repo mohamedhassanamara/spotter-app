@@ -260,7 +260,7 @@ abstract final class StoreCatalog {
     'chroma': (level: 20, tier: 3, free: false),
   };
 
-  static int themePrice(ThemePack t) => t.id == ThemePack.mintDark.id || (themeUnlocks[t.id]?.free ?? false)
+  static int themePrice(ThemePack t) => (t.id == ThemePack.iron.id || t.id == ThemePack.mintDark.id) || (themeUnlocks[t.id]?.free ?? false)
       ? 0
       : switch (t.tier) {
           ThemeTier.simple => simpleThemePrice,
@@ -284,7 +284,7 @@ abstract final class StoreCatalog {
         ThemeTier.mythic => Rarity.mythic,
         ThemeTier.legendary => Rarity.legendary,
         ThemeTier.premium => u == null ? Rarity.epic : Rarity.legendary,
-        ThemeTier.simple => t.id == ThemePack.mintDark.id ? Rarity.common : Rarity.rare,
+        ThemeTier.simple => (t.id == ThemePack.iron.id || t.id == ThemePack.mintDark.id) ? Rarity.common : Rarity.rare,
       },
     );
   }

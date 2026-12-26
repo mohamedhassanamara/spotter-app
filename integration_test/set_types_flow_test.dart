@@ -90,7 +90,7 @@ void main() {
     await _skipRest(h);
     await _tapClear(h, find.byKey(ValueKey('more-drop-${d2.id}')));
     sets = (await tester.runAsync(() => _sets(h, fly.id)))!;
-    expect(sets.where((s) => s.kind == SetKind.drop), hasLength(3), reason: 'ANOTHER DROP');
+    expect(sets.where((s) => s.kind == SetKind.drop), hasLength(3), reason: 'Another drop');
 
     debugPrint('STEP myo-rep cycle: 5 s rest before it');
     final w2 = sets.where((s) => s.isWorkingSet).elementAt(1);
@@ -106,7 +106,7 @@ void main() {
     await _skipRest(h);
     await _tapClear(h, find.byKey(ValueKey('more-myo-${myo.id}')));
     sets = (await tester.runAsync(() => _sets(h, fly.id)))!;
-    expect(sets.where((s) => s.kind == SetKind.myo), hasLength(2), reason: 'ANOTHER CYCLE');
+    expect(sets.where((s) => s.kind == SetKind.myo), hasLength(2), reason: 'Another cycle');
 
     debugPrint('STEP static hold on the next exercise');
     final second = exs[1];

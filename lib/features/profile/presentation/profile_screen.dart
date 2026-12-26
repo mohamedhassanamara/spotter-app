@@ -286,7 +286,7 @@ class ProfileScreen extends ConsumerWidget {
                       Padding(
                         padding: const EdgeInsets.fromLTRB(4, 14, 4, 8),
                         child: Row(children: [
-                          Text(cat.label.toUpperCase(), key: ValueKey('achievements-${cat.name}'), style: AppType.label.copyWith(color: AppColors.textSecondary)),
+                          Text(cat.label, key: ValueKey('achievements-${cat.name}'), style: AppType.label.copyWith(color: AppColors.textSecondary)),
                           const Spacer(),
                           Text('${list.where((a) => a.def.category == cat && a.unlockedAt != null).length}/${list.where((a) => a.def.category == cat).length}',
                               style: AppType.bodyS.copyWith(color: AppColors.textTertiary)),
@@ -349,7 +349,7 @@ class _DisciplineCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('DISCIPLINE', style: AppType.label.copyWith(color: AppColors.textSecondary)),
+                Text('Discipline', style: AppType.label.copyWith(color: AppColors.textSecondary)),
                 const SizedBox(height: 2),
                 RollingText(p == null ? '—' : '${p.round()}%', style: AppType.displayL.copyWith(color: color)),
                 Text('Working sets within ±5% of the suggestion, or heavier and still inside the rep range, last 30 days. Information only: it never earns or blocks anything.',
@@ -463,7 +463,7 @@ class _AchievementTile extends ConsumerWidget {
                     key: ValueKey('achievement-due-${a.def.key}'),
                     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                     decoration: BoxDecoration(color: AppColors.credit, borderRadius: BorderRadius.circular(10)),
-                    child: Text('+$due', style: AppType.label.copyWith(fontSize: 10, fontWeight: FontWeight.w900, color: AppColors.onPrimary)),
+                    child: Text('+$due', style: AppType.label.copyWith(fontSize: 12, fontWeight: FontWeight.w900, color: AppColors.onPrimary)),
                   )),
                 ),
             ]),
@@ -480,10 +480,10 @@ class _AchievementTile extends ConsumerWidget {
               ),
             ),
             if (a.def.level != null)
-              Text(a.def.level!.label.toUpperCase(),
-                  key: ValueKey('level-${a.def.key}'), style: AppType.label.copyWith(fontSize: 9, color: unlocked ? color : AppColors.textTertiary)),
+              Text(a.def.level!.label,
+                  key: ValueKey('level-${a.def.key}'), style: AppType.label.copyWith(fontSize: 12, color: unlocked ? color : AppColors.textTertiary)),
             if (unlocked)
-              Text(DateFormat('d MMM').format(a.unlockedAt!), style: AppType.bodyS.copyWith(fontSize: 11, color: AppColors.textSecondary)),
+              Text(DateFormat('d MMM').format(a.unlockedAt!), style: AppType.bodyS.copyWith(fontSize: 12, color: AppColors.textSecondary)),
           ],
         ),
       ),
@@ -666,14 +666,14 @@ class _RewardsHub extends ConsumerWidget {
                       child: PopBadge(child: badge == 0 ? null : Container(
                         padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                         decoration: BoxDecoration(color: AppColors.danger, borderRadius: BorderRadius.circular(8)),
-                        child: Text('$badge', style: AppType.label.copyWith(fontSize: 10, color: AppColors.textPrimary)),
+                        child: Text('$badge', style: AppType.label.copyWith(fontSize: 12, color: AppColors.textPrimary)),
                       )),
                     ),
                 ]),
                 const SizedBox(height: 6),
                 Text(label, style: AppType.bodyS.copyWith(fontWeight: FontWeight.w700)),
                 // A quiet count under the label (held items are not a to-do, so no red badge).
-                if (note != null) Text(note, key: ValueKey('hub-$key-note'), style: AppType.caption.copyWith(fontSize: 11, color: context.tokens.textSecondary)),
+                if (note != null) Text(note, key: ValueKey('hub-$key-note'), style: AppType.caption.copyWith(fontSize: 12, color: context.tokens.textSecondary)),
               ]),
             ),
           ),

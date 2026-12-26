@@ -49,7 +49,7 @@ void main() {
 
     debugPrint('STEP Profile: the discipline card is information only');
     await h.goTab(Icons.person_outline_rounded);
-    await h.waitFor(find.text('DISCIPLINE'));
+    await h.waitFor(find.text('Discipline'));
     expect(find.textContaining('Information only'), findsOneWidget);
 
     debugPrint('STEP Profile: achievements by category, with levels');

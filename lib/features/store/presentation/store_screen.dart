@@ -82,11 +82,11 @@ class StoreScreen extends ConsumerWidget {
                 equipped: equippedTheme == i.themeId,
                 requirements: isOwned(i, owned) ? null : lockParts(ref, i),
                 badge: i.freeUnlock
-                    ? 'FREE UNLOCK'
+                    ? 'Free unlock'
                     : switch (ThemeRegistry.byId(i.themeId).tier) {
-                        ThemeTier.premium => 'PREMIUM',
-                        ThemeTier.legendary => 'LEGENDARY',
-                        ThemeTier.mythic => 'MYTHIC',
+                        ThemeTier.premium => 'Premium',
+                        ThemeTier.legendary => 'Legendary',
+                        ThemeTier.mythic => 'Mythic',
                         _ => null,
                       },
                 onTap: () => context.push(Routes.storePreview(i.themeId!)),
@@ -200,11 +200,11 @@ class _ItemCard extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 decoration: BoxDecoration(
-                  color: badge == 'MYTHIC' ? null : (badge == 'FREE UNLOCK' ? AppColors.primary : AppColors.credit),
-                  gradient: badge == 'MYTHIC' ? const LinearGradient(colors: RarityPalette.mythicSheen) : null,
+                  color: badge == 'Mythic' ? null : (badge == 'Free unlock' ? AppColors.primary : AppColors.credit),
+                  gradient: badge == 'Mythic' ? const LinearGradient(colors: RarityPalette.mythicSheen) : null,
                   borderRadius: BorderRadius.circular(6),
                 ),
-                child: Text(badge!, style: AppType.label.copyWith(fontSize: 9, color: AppColors.onPrimary)),
+                child: Text(badge!, style: AppType.label.copyWith(fontSize: 12, color: AppColors.onPrimary)),
               ),
             ),
         ]),
@@ -292,7 +292,7 @@ class _SpotterSection extends ConsumerWidget {
             visual: CosmeticPreview(item: c, size: 104),
             owned: owned.contains(c.id),
             equipped: worn[c.slot] == c.id,
-            badge: owned.contains(c.id) ? null : (c.mythic ? 'MYTHIC' : (c.freeUnlock ? 'FREE UNLOCK' : null)),
+            badge: owned.contains(c.id) ? null : (c.mythic ? 'Mythic' : (c.freeUnlock ? 'Free unlock' : null)),
             note: StoreCatalog.gear[c.id]?.label,
             requirements: owned.contains(c.id) ? null : lockParts(ref, c),
             onTap: () => acquireOrEquip(context, ref, c, equipped: worn[c.slot] == c.id),
@@ -507,7 +507,7 @@ class _ProfileSection extends ConsumerWidget {
             owned: owned.contains(i.id),
             equipped: equippedId == i.id,
             requirements: owned.contains(i.id) ? null : lockParts(ref, i),
-            badge: i.mythic ? 'MYTHIC' : (i.freeUnlock ? 'FREE UNLOCK' : null),
+            badge: i.mythic ? 'Mythic' : (i.freeUnlock ? 'Free unlock' : null),
             onTap: () => acquireOrEquip(context, ref, i, equipped: equippedId == i.id),
           ),
       ]),

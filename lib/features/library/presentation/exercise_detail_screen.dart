@@ -231,7 +231,7 @@ class _AboutTab extends ConsumerWidget {
             child: Text(
               'Exercise data: exercises-dataset (MIT). Animation © Gym visual, gymvisual.com',
               key: ValueKey('exercise-credit'),
-              style: TextStyle(color: AppColors.textTertiary, fontSize: 11),
+              style: TextStyle(color: AppColors.textTertiary, fontSize: 12),
             ),
           ),
       ],

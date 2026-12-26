@@ -69,9 +69,9 @@ void main() {
     await _tapMuscle(h, map.front, Muscle.lowerChest, back: false);
     expect(find.byKey(const ValueKey('muscle-callout')), findsOneWidget, reason: 'callout before the sheet');
     expect(find.descendant(of: find.byKey(const ValueKey('muscle-callout')), matching: find.text('Lower Chest')), findsOneWidget);
-    expect(find.text('CONTRIBUTING EXERCISES'), findsNothing);
+    expect(find.text('Contributing exercises'), findsNothing);
     await h.shot('body-map-callout');
-    await h.waitFor(find.text('CONTRIBUTING EXERCISES'), reason: 'sheet after the callout', scroll: false);
+    await h.waitFor(find.text('Contributing exercises'), reason: 'sheet after the callout', scroll: false);
     await tester.tapAt(const Offset(20, 80));
     await h.settle();
 
@@ -80,7 +80,7 @@ void main() {
     await h.tap(find.byKey(const ValueKey('region-chest')));
     await h.waitFor(find.text('Upper Chest'), reason: 'muscle rows');
     await h.tap(find.text('Upper Chest').last);
-    await h.waitFor(find.text('CONTRIBUTING EXERCISES'), reason: 'muscle sheet from the list', scroll: false);
+    await h.waitFor(find.text('Contributing exercises'), reason: 'muscle sheet from the list', scroll: false);
 
     await h.expectNoLoggedErrors();
     await h.dispose();

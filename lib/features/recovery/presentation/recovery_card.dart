@@ -73,7 +73,7 @@ class RecoveryCard extends ConsumerWidget {
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Padding(padding: const EdgeInsets.only(top: 2), child: Text('MUSCLE RECOVERY', style: AppType.label.copyWith(color: AppColors.textSecondary))),
+            Padding(padding: const EdgeInsets.only(top: 2), child: Text('Muscle recovery', style: AppType.label.copyWith(color: AppColors.textSecondary))),
             SmoothColumn(children: [
             if (trained.isEmpty)
               Padding(

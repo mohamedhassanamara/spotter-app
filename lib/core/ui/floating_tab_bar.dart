@@ -35,7 +35,7 @@ class FloatingTabBar extends StatelessWidget {
     final radius = BorderRadius.circular(nav.look == NavLook.pill ? height / 2 : nav.radius);
     final pillRadius = BorderRadius.circular(nav.look == NavLook.pill ? height : (nav.radius - _pad).clamp(4.0, height));
     // The active tab's ink: on the filled indicator it is the color on primary; the neon outline keeps the primary color itself.
-    final activeInk = nav.look == NavLook.neon ? t.mint : t.onMint;
+    final activeInk = nav.look == NavLook.neon ? t.action : t.onAction;
     final BoxDecoration bar = switch (nav.look) {
       NavLook.pill => BoxDecoration(color: t.raised, borderRadius: radius, boxShadow: t.tabBarShadow),
       NavLook.glass => BoxDecoration(
@@ -47,8 +47,8 @@ class FloatingTabBar extends StatelessWidget {
       NavLook.neon => BoxDecoration(
           color: t.background,
           borderRadius: radius,
-          border: Border.all(color: t.mint.withValues(alpha: 0.7), width: 1.2),
-          boxShadow: [BoxShadow(color: t.mint.withValues(alpha: 0.28), blurRadius: 22, spreadRadius: -4), ...t.tabBarShadow],
+          border: Border.all(color: t.action.withValues(alpha: 0.7), width: 1.2),
+          boxShadow: [BoxShadow(color: t.action.withValues(alpha: 0.28), blurRadius: 22, spreadRadius: -4), ...t.tabBarShadow],
         ),
       NavLook.metal => BoxDecoration(
           gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [AppColors.surfaceTop, t.raised]),
@@ -65,16 +65,16 @@ class FloatingTabBar extends StatelessWidget {
     };
     final BoxDecoration pill = switch (nav.look) {
       NavLook.neon => BoxDecoration(
-          color: t.mint.withValues(alpha: 0.12),
+          color: t.action.withValues(alpha: 0.12),
           borderRadius: pillRadius,
-          border: Border.all(color: t.mint, width: 1.5),
-          boxShadow: [BoxShadow(color: t.mint.withValues(alpha: 0.45), blurRadius: 14, spreadRadius: -2)],
+          border: Border.all(color: t.action, width: 1.5),
+          boxShadow: [BoxShadow(color: t.action.withValues(alpha: 0.45), blurRadius: 14, spreadRadius: -2)],
         ),
       NavLook.metal => BoxDecoration(
-          gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color.lerp(t.mint, AppColors.textPrimary, 0.35)!, t.mint, Color.lerp(t.mint, t.onMint, 0.12)!]),
+          gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color.lerp(t.action, AppColors.textPrimary, 0.35)!, t.action, Color.lerp(t.action, t.onAction, 0.12)!]),
           borderRadius: pillRadius,
         ),
-      _ => BoxDecoration(color: t.mint, borderRadius: pillRadius),
+      _ => BoxDecoration(color: t.action, borderRadius: pillRadius),
     };
     final Widget content = LayoutBuilder(builder: (context, c) {
         final n = tabs.length;

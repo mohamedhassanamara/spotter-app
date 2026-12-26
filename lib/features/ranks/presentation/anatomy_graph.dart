@@ -169,7 +169,7 @@ class _AnatomyGraphState extends ConsumerState<AnatomyGraph> with TickerProvider
             _reveal.forward();
           }
         }
-        final label = AppType.label.copyWith(fontSize: 11, color: AppColors.textTertiary, letterSpacing: 2);
+        final label = AppType.label.copyWith(fontSize: 12, color: AppColors.textTertiary, letterSpacing: 2);
         final repaint = Listenable.merge([_reveal, _blend, _pulse]);
         Widget side(BodyView v, String key, String title) => Expanded(
               child: Column(children: [
@@ -189,7 +189,7 @@ class _AnatomyGraphState extends ConsumerState<AnatomyGraph> with TickerProvider
               ]),
             );
         return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          side(m.front, 'body-front', 'FRONT'),
+          side(m.front, 'body-front', 'Front'),
           const SizedBox(width: 12),
           side(m.back, 'body-back', 'BACK'),
         ]);
@@ -556,7 +556,7 @@ class ExerciseBodyFigures extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final map = ref.watch(bodyMapProvider);
-    final label = AppType.label.copyWith(fontSize: 11, color: AppColors.textTertiary, letterSpacing: 2);
+    final label = AppType.label.copyWith(fontSize: 12, color: AppColors.textTertiary, letterSpacing: 2);
     return map.when(
       loading: () => const AspectRatio(aspectRatio: 1.4, child: SizedBox()),
       error: (e, _) => Text('Body map failed to load: $e'),
@@ -575,7 +575,7 @@ class ExerciseBodyFigures extends ConsumerWidget {
             ]);
         return Column(children: [
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            side(m.front, 'exercise-body-front', 'FRONT'),
+            side(m.front, 'exercise-body-front', 'Front'),
             const SizedBox(width: 12),
             side(m.back, 'exercise-body-back', 'BACK'),
           ]),

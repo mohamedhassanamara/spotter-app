@@ -148,7 +148,7 @@ class _RankUpScreenState extends State<RankUpScreen> with SingleTickerProviderSt
                       Opacity(
                         opacity: title,
                         child: Text(
-                          'RANK UP',
+                          'Rank up',
                           style: TextStyle(
                             fontFamily: 'Oxanium',
                             fontSize: 20,
@@ -195,7 +195,7 @@ class _RankUpScreenState extends State<RankUpScreen> with SingleTickerProviderSt
                           child: Column(
                             children: [
                               Text(
-                                hero.toScore.label.toUpperCase(),
+                                hero.toScore.label,
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
                                   fontFamily: 'Oxanium',

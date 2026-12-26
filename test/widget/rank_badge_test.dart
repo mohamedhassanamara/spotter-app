@@ -45,7 +45,7 @@ void main() {
     var done = 0;
     await tester.pumpWidget(MaterialApp(home: RankUpScreen(changes: demoRankUps(), onDone: () => done++)));
     await tester.pump(const Duration(milliseconds: 1200));
-    expect(find.text('PLATINUM 1'), findsOneWidget, reason: 'overall is the hero');
+    expect(find.text('Platinum 1'), findsOneWidget, reason: 'overall is the hero');
     await tester.tap(find.byType(RankUpScreen));
     expect(done, 1);
     await tester.pump(const Duration(seconds: 3));

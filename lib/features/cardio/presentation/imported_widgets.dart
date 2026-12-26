@@ -65,7 +65,7 @@ class ZoneHrGraphPainter extends CustomPainter {
       final band = Rect.fromLTRB(0, top, size.width, bottom);
       canvas.drawRect(band, Paint()..shader = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [c.withValues(alpha: 0.05), c.withValues(alpha: 0.16)]).createShader(band));
       if (z > 1) canvas.drawLine(Offset(0, bottom), Offset(size.width, bottom), Paint()..color = c.withValues(alpha: 0.3)..strokeWidth = 1);
-      final tp = TextPainter(text: TextSpan(text: 'Z$z', style: TextStyle(color: c, fontSize: 10, fontWeight: FontWeight.w700)), textDirection: TextDirection.ltr)..layout();
+      final tp = TextPainter(text: TextSpan(text: 'Z$z', style: TextStyle(color: c, fontSize: 12, fontWeight: FontWeight.w700)), textDirection: TextDirection.ltr)..layout();
       if (bottom - top >= 13) tp.paint(canvas, Offset(size.width - tp.width - 6, top + 2));
       // The line's color follows the zone it is in.
       colors

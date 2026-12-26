@@ -140,7 +140,7 @@ class _EngineRankUpScreenState extends ConsumerState<EngineRankUpScreen> with Ti
                   child: Transform.translate(
                     offset: Offset(0, 18 * (1 - name)),
                     child: Column(children: [
-                      Text('ENGINE', style: AppType.label.copyWith(color: AppColors.textSecondary)),
+                      Text('Engine', style: AppType.label.copyWith(color: AppColors.textSecondary)),
                       Text(to.name, key: const ValueKey('rankup-name'), style: AppType.titleL.copyWith(fontSize: 40, color: color)),
                       if (tier) Text('A new form', style: TextStyle(color: AppColors.textSecondary)),
                     ]),

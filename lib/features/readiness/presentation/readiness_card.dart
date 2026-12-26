@@ -80,7 +80,7 @@ class ReadinessCard extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('READINESS', style: AppType.label.copyWith(color: AppColors.textSecondary)),
+                    Text('Readiness', style: AppType.label.copyWith(color: AppColors.textSecondary)),
                     const SizedBox(height: 2),
                     Swap(id: label, child: Text(label, style: AppType.title.copyWith(color: color, fontSize: 22))),
                     const SizedBox(height: 4),

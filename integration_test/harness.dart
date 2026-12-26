@@ -66,7 +66,7 @@ class AppHarness {
 
   /// After Finish: waits for the first after-workout screen (Congratulations).
   Future<void> waitForSummary({String? reason}) =>
-      waitFor(find.text('WORKOUT COMPLETE'), timeout: const Duration(seconds: 45), reason: reason ?? 'summary', scroll: false);
+      waitFor(find.text('Workout complete'), timeout: const Duration(seconds: 45), reason: reason ?? 'summary', scroll: false);
 
   /// After Continue on Congratulations: gets through the Rank screen the way a person would (a tap skips the full-screen rank-up,
   /// a tap fast-forwards the sequence, then Continue). Returns once the Streak screen or Home is showing.
@@ -76,7 +76,7 @@ class AppHarness {
       await settle(3);
       if (find.byKey(const ValueKey('streak-celebration')).evaluate().isNotEmpty) return;
       if (find.byKey(const ValueKey('floating-tab-bar')).evaluate().isNotEmpty) return; // Home
-      if (find.text('RANK UP').evaluate().isNotEmpty) {
+      if (find.text('Rank up').evaluate().isNotEmpty) {
         await tester.tapAt(const Offset(200, 400));
       } else if (find.byKey(const ValueKey('rank-sequence')).evaluate().isNotEmpty) {
         if (find.byKey(const ValueKey('after-continue')).evaluate().isNotEmpty) {

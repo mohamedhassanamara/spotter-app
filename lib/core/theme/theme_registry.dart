@@ -7,7 +7,7 @@ import 'theme_pack.dart';
 /// Every theme the app ships, read once from assets/themes/ (index.json lists the files in store order).
 abstract final class ThemeRegistry {
   static const indexAsset = 'assets/themes/index.json';
-  static List<ThemePack> _all = const [ThemePack.mintDark];
+  static List<ThemePack> _all = const [ThemePack.iron];
   static bool _loaded = false;
 
   static List<ThemePack> get all => _all;

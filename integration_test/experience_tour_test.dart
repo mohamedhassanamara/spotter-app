@@ -160,7 +160,7 @@ void main() {
     while (DateTime.now().isBefore(end)) {
       await h.wait(300);
       if (await has(const ValueKey('floating-tab-bar'))) break;
-      if (find.text('RANK UP').evaluate().isNotEmpty) {
+      if (find.text('Rank up').evaluate().isNotEmpty) {
         await h.wait(1700);
         await h.snap('33-rank-up-overall');
         await h.wait(1500);

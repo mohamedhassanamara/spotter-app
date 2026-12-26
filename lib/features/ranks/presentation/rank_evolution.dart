@@ -86,7 +86,7 @@ class _RankEvolutionCardState extends ConsumerState<RankEvolutionCard> {
           final line = window.samples;
           return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
-              Expanded(child: Text('RANK EVOLUTION', style: AppType.label.copyWith(color: AppColors.textSecondary))),
+              Expanded(child: Text('Rank evolution', style: AppType.label.copyWith(color: AppColors.textSecondary))),
               if (full.isNotEmpty)
                 RollingText(full.last.$2.label, align: TextAlign.end, textKey: const ValueKey('evolution-now'), style: AppType.bodyS.copyWith(color: tierColor(full.last.$2.tier), fontWeight: FontWeight.w800)),
             ]),

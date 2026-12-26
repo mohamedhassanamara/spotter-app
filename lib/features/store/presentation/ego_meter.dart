@@ -135,11 +135,11 @@ class EgoMeterTrack extends StatelessWidget {
               const SizedBox(width: 3),
               Flexible(
                 child: Text(
-                  tier.title.toUpperCase(),
+                  tier.title,
                   maxLines: 1,
                   overflow: TextOverflow.fade,
                   softWrap: false,
-                  style: AppType.label.copyWith(fontSize: 9, letterSpacing: 0.6, color: current.index >= tier.index ? egoTierColor(tier) : t.textTertiary),
+                  style: AppType.label.copyWith(fontSize: 12, letterSpacing: 0.6, color: current.index >= tier.index ? egoTierColor(tier) : t.textTertiary),
                 ),
               ),
             ]),
@@ -395,7 +395,7 @@ class _TierChange extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(worse ? 'PENALTY UP · ${to.title.toUpperCase()}' : (to == PenaltyTier.none ? 'ALL DEBUFFS LIFTED' : 'DEBUFF LIFTED · ${to.title.toUpperCase()}'),
+              Text(worse ? 'PENALTY UP · ${to.title}' : (to == PenaltyTier.none ? 'All debuffs lifted' : 'DEBUFF LIFTED · ${to.title}'),
                   style: AppType.label.copyWith(color: c, fontSize: 12)),
               const SizedBox(height: 2),
               Text(

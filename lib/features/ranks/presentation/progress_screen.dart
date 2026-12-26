@@ -440,7 +440,7 @@ class _OverallCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('OVERALL RANK', style: AppType.label.copyWith(color: AppColors.textSecondary)),
+                Text('Overall rank', style: AppType.label.copyWith(color: AppColors.textSecondary)),
                 const SizedBox(height: 2),
                 RollingText(s?.label ?? 'Unranked', style: AppType.titleL.copyWith(color: s == null ? AppColors.textSecondary : color)),
                 const SizedBox(height: 10),
@@ -789,7 +789,7 @@ class _LiftsTab extends ConsumerWidget {
                   // The number the line is about, next to the line.
                   Column(crossAxisAlignment: CrossAxisAlignment.end, mainAxisSize: MainAxisSize.min, children: [
                     Text(best.toStringAsFixed(1), style: AppType.number.copyWith(fontSize: 18)),
-                    Text('kg e1RM', style: AppType.caption.copyWith(fontSize: 11, color: AppColors.textTertiary)),
+                    Text('kg e1RM', style: AppType.caption.copyWith(fontSize: 12, color: AppColors.textTertiary)),
                   ]),
                   const SizedBox(width: 12),
                   // The trend draws itself when the card first appears.

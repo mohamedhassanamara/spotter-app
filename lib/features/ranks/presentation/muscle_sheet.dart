@@ -83,7 +83,7 @@ List<Widget> _hiddenRows(RankSummary summary, Muscle muscle) => [
 List<Widget> _rankContent(BuildContext context, Muscle muscle, RankSummary summary) {
   final g = summary.muscles[muscle];
   final title = Text(muscle.label, style: Theme.of(context).textTheme.headlineSmall);
-  final region = Text(muscle.region.label.toUpperCase(), style: AppType.label.copyWith(color: AppColors.textSecondary));
+  final region = Text(muscle.region.label, style: AppType.label.copyWith(color: AppColors.textSecondary));
   if (g == null) {
     final hints = summary.unrankedHints[muscle] ?? const [];
     return [
@@ -104,7 +104,7 @@ List<Widget> _rankContent(BuildContext context, Muscle muscle, RankSummary summa
         ListTile(contentPadding: EdgeInsets.zero, leading: const Icon(Icons.add_circle_outline_rounded), title: Text(h.name)),
       if (_hiddenRows(summary, muscle).isNotEmpty) ...[
         const SizedBox(height: 12),
-        Text('NOT COUNTED', style: TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.w800, letterSpacing: 1.2, fontSize: 12)),
+        Text('Not counted', style: TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.w800, letterSpacing: 1.2, fontSize: 12)),
         SmoothColumn(children: _hiddenRows(summary, muscle)),
       ],
     ];
@@ -185,7 +185,7 @@ List<Widget> _rankContent(BuildContext context, Muscle muscle, RankSummary summa
       ),
     ],
     const SizedBox(height: 16),
-    Text('CONTRIBUTING EXERCISES', style: TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.w800, letterSpacing: 1.2, fontSize: 12)),
+    Text('Contributing exercises', style: TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.w800, letterSpacing: 1.2, fontSize: 12)),
     // One list: an exercise switched off slides to its new place instead of vanishing and coming back.
     SmoothColumn(children: [
       for (final c in g.contributions) _exerciseRow(c.rank, c.weight, counted: true),
@@ -260,7 +260,7 @@ List<Widget> recoveryContent(BuildContext context, Muscle muscle, MuscleRecovery
       const SizedBox(width: 16),
       Expanded(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(muscle.region.label.toUpperCase(), style: AppType.label.copyWith(color: AppColors.textSecondary)),
+          Text(muscle.region.label, style: AppType.label.copyWith(color: AppColors.textSecondary)),
           Text(muscle.label, style: Theme.of(context).textTheme.headlineSmall),
           Text(band?.label ?? 'Ready', key: const ValueKey('recovery-band'), style: TextStyle(color: color, fontWeight: FontWeight.w900, fontSize: 20)),
         ]),

@@ -66,7 +66,7 @@ class _CreditsStepScreenState extends ConsumerState<CreditsStepScreen> with Sing
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             const AfterSkipButton(),
             const Spacer(),
-            Text('CREDITS', textAlign: TextAlign.center, style: AppType.displayL.copyWith(letterSpacing: 4, fontSize: 24)),
+            Text('Credits', textAlign: TextAlign.center, style: AppType.displayL.copyWith(letterSpacing: 4, fontSize: 24)),
             const SizedBox(height: 18),
             Center(
               child: AnimatedBuilder(

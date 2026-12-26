@@ -98,7 +98,7 @@ void main() {
     await h.waitFor(find.textContaining('BODY RANK'), scroll: false);
     await h.shot('body-map-rank');
     await _tapMuscle(h, map.front, Muscle.lowerChest, back: false);
-    await h.waitFor(find.text('CONTRIBUTING EXERCISES'), reason: 'rank sheet', scroll: false);
+    await h.waitFor(find.text('Contributing exercises'), reason: 'rank sheet', scroll: false);
     await h.shot('rank-sheet');
     await _closeSheet(h);
     await h.tap(find.byKey(const ValueKey('mode-volume')));

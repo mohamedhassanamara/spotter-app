@@ -26,7 +26,7 @@ void main() {
     final ids = (jsonDecode(File('assets/themes/index.json').readAsStringSync()) as List<dynamic>).cast<String>();
     ThemeRegistry.debugSet([for (final id in ids) ThemePack.parse(File('assets/themes/$id.json').readAsStringSync())]);
   });
-  tearDown(() => ActiveTheme.equip(ThemePack.mintDark));
+  tearDown(() => ActiveTheme.equip(ThemePack.iron));
 
   Future<void> settle(WidgetTester tester, [int n = 12]) async {
     for (var i = 0; i < n; i++) {
@@ -107,7 +107,7 @@ void main() {
     await tester.pumpWidget(app(db, const ThemePreviewScreen(themeId: 'neon_arena')));
     await settle(tester);
     expect(ActiveTheme.pack.id, 'neon_arena', reason: 'the app is drawn in the previewed theme');
-    expect(ActiveTheme.equipped.id, 'mint_dark', reason: 'previewing does not equip');
+    expect(ActiveTheme.equipped.id, 'iron', reason: 'previewing does not equip');
     expect(find.byKey(const ValueKey('preview-buy')), findsOneWidget);
     expect(find.text('Buy for ${formatCredits(StoreCatalog.premiumThemePrice)}'), findsOneWidget);
 
@@ -119,7 +119,7 @@ void main() {
 
     await tester.pumpWidget(const SizedBox());
     await settle(tester, 4);
-    expect(ActiveTheme.pack.id, 'mint_dark');
+    expect(ActiveTheme.pack.id, 'iron');
     await tester.runAsync(db.close);
   });
 

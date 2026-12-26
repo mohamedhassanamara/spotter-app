@@ -74,7 +74,7 @@ class _ThemePreviewScreenState extends ConsumerState<ThemePreviewScreen> {
       key: const ValueKey('theme-preview'),
       appBar: AppBar(
         title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('PREVIEW', style: AppType.label.copyWith(color: t.textSecondary)),
+          Text('Preview', style: AppType.label.copyWith(color: t.textSecondary)),
           Text(_pack.name, style: AppType.titleL.copyWith(fontSize: 22)),
         ]),
         toolbarHeight: 64,
@@ -318,7 +318,7 @@ class _MythicNote extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('MYTHIC EFFECT · ALWAYS ON', style: AppType.label.copyWith(fontSize: 10, color: t.textSecondary)),
+              Text('MYTHIC EFFECT · ALWAYS ON', style: AppType.label.copyWith(fontSize: 12, color: t.textSecondary)),
               const SizedBox(height: 2),
               Text(effect.blurb, style: AppType.caption.copyWith(color: t.text)),
             ]),

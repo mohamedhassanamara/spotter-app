@@ -88,7 +88,7 @@ class _TierCard extends StatelessWidget {
       glow: here,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          Text(tier.label.toUpperCase(), style: AppType.title.copyWith(color: color)),
+          Text(tier.label, style: AppType.title.copyWith(color: color)),
           const Spacer(),
           if (here)
             Container(
@@ -96,7 +96,7 @@ class _TierCard extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(Radii.chip)),
               child: Text('YOU ARE HERE · ${overall!.label} · ${overall!.rr} RR',
-                  style: AppType.label.copyWith(fontSize: 11, color: AppColors.onPrimary)),
+                  style: AppType.label.copyWith(fontSize: 12, color: AppColors.onPrimary)),
             ),
         ]),
         const SizedBox(height: 10),
@@ -115,7 +115,7 @@ class _TierCard extends StatelessWidget {
                 for (final p in starts)
                   Column(children: [
                     RankBadge(score: RankScore(p), size: BadgeSize.small, width: 34, animate: false),
-                    Text(tier.isApex ? '' : RankScore(p).divisionLabel, style: AppType.label.copyWith(fontSize: 11, color: AppColors.textSecondary)),
+                    Text(tier.isApex ? '' : RankScore(p).divisionLabel, style: AppType.label.copyWith(fontSize: 12, color: AppColors.textSecondary)),
                   ]),
               ]),
               for (final s in lifts)

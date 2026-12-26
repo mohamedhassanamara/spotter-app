@@ -152,11 +152,11 @@ class _StreakWeekState extends State<StreakWeek> {
       face = Container(width: size, height: size, decoration: BoxDecoration(color: AppColors.surfaceTop, shape: BoxShape.circle));
     }
     return Column(mainAxisSize: MainAxisSize.min, children: [
-      Text(letters[d.weekday - 1], style: AppType.label.copyWith(fontSize: 10, color: AppColors.textTertiary, letterSpacing: 0)),
+      Text(letters[d.weekday - 1], style: AppType.label.copyWith(fontSize: 12, color: AppColors.textTertiary, letterSpacing: 0)),
       const SizedBox(height: 4),
       face,
       const SizedBox(height: 4),
-      Text('${d.day}', style: AppType.bodyS.copyWith(fontSize: 11, color: isToday ? AppColors.textPrimary : AppColors.textTertiary, fontFeatures: AppType.tabular)),
+      Text('${d.day}', style: AppType.bodyS.copyWith(fontSize: 12, color: isToday ? AppColors.textPrimary : AppColors.textTertiary, fontFeatures: AppType.tabular)),
     ]);
   }
 }

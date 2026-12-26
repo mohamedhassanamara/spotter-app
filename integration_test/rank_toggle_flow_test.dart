@@ -71,7 +71,7 @@ void main() {
     await h.waitFor(find.byKey(const ValueKey('body-front')), scroll: false);
     final map = (await tester.runAsync(BodyMap.load))!;
     await _tapMuscle(h, map.front, Muscle.lowerChest);
-    await h.waitFor(find.text('CONTRIBUTING EXERCISES'), scroll: false);
+    await h.waitFor(find.text('Contributing exercises'), scroll: false);
     final flySwitch = _switchOn('Machine Chest Fly', 'muscle-exercise-');
     expect(_switchValue(flySwitch), isTrue);
     await h.tap(flySwitch);

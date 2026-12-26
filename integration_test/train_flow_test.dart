@@ -151,7 +151,7 @@ void main() {
 
     debugPrint('STEP drop set: ADD SET → set type D');
     const lateral = 'Standing Machine Lateral Raise';
-    await h.tap(_inBlock(lateral, find.text('ADD SET')));
+    await h.tap(_inBlock(lateral, find.text('Add set')));
     sets = (await tester.runAsync(() => _activeSets(h)))!;
     final added = sets.where((x) => x.$1.displayName == lateral).last.$2;
     await h.tap(find.byKey(ValueKey('set-label-${added.id}')));
@@ -238,7 +238,7 @@ void main() {
     debugPrint('STEP ADD SET then delete it from the SET menu');
     const pulldown = 'Straight Arm Pulldown';
     final before = _inBlock(pulldown, find.byTooltip('Complete set')).evaluate().length;
-    await h.tap(_inBlock(pulldown, find.text('ADD SET')));
+    await h.tap(_inBlock(pulldown, find.text('Add set')));
     expect(_inBlock(pulldown, find.byTooltip('Complete set')).evaluate().length, before + 1);
     final added = (await tester.runAsync(() => _activeSets(h)))!.where((x) => x.$1.displayName == pulldown).last.$2;
     await h.tap(find.byKey(ValueKey('set-label-${added.id}')));

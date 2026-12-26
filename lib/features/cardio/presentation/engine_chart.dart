@@ -44,7 +44,7 @@ class _EngineHistoryCardState extends ConsumerState<EngineHistoryCard> {
           final w = windowSamples(all, _range, now);
           final line = w.samples;
           return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('ENGINE OVER TIME', style: AppType.label.copyWith(color: AppColors.textSecondary)),
+            Text('Engine over time', style: AppType.label.copyWith(color: AppColors.textSecondary)),
             const SizedBox(height: 8),
             SSegmented<EvolutionRange>(
               segments: [for (final r in EvolutionRange.values) SSegment(r, r.label, key: ValueKey('engine-range-${r.name}'))],

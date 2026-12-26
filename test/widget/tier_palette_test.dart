@@ -12,12 +12,11 @@ double contrast(Color a, Color b) {
 }
 
 void main() {
-  test('one color per tier: Valorant\'s tier colors (docs/DECISIONS.md)', () {
+  test('one color per tier: the emblems\' own metals and stones', () {
     expect(tierColors.length, Tier.values.length);
     expect(tierGradients.length, Tier.values.length);
     const hex = {
-      Tier.iron: 0xFF868986, Tier.bronze: 0xFFA5855D, Tier.silver: 0xFFBBC2C2, Tier.gold: 0xFFECCF56, Tier.platinum: 0xFF59A9B6,
-      Tier.diamond: 0xFFB489C4, Tier.champion: 0xFF6AE2AF, Tier.olympian: 0xFF4F7DFF, Tier.immortal: 0xFFBB3D65,
+      Tier.iron: 0xFF93979A, Tier.bronze: 0xFFD08F5B, Tier.silver: 0xFFC3CFDA, Tier.gold: 0xFFFFC94F, Tier.platinum: 0xFF63D2D3, Tier.diamond: 0xFFB48BFF, Tier.champion: 0xFF55D892, Tier.olympian: 0xFF6E98FF, Tier.immortal: 0xFFF4506E,
     };
     for (final t in Tier.values) {
       expect(tierColors[t.index], Color(hex[t]!), reason: t.name);

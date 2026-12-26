@@ -39,7 +39,7 @@ class SpotterSettingsCard extends ConsumerWidget {
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-                child: Text('CHARACTER', style: t.label),
+                child: Text('Character', style: t.label),
               ),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -52,7 +52,7 @@ class SpotterSettingsCard extends ConsumerWidget {
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
-                child: Text('HOW CHATTY', style: t.label),
+                child: Text('How chatty', style: t.label),
               ),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),

@@ -202,7 +202,7 @@ class _Side extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(mainAxisSize: MainAxisSize.min, children: [
-        Text(label.toUpperCase(), style: AppType.label.copyWith(color: AppColors.textTertiary)),
+        Text(label, style: AppType.label.copyWith(color: AppColors.textTertiary)),
         const SizedBox(height: 8),
         RankBadge(score: score, size: BadgeSize.medium),
         const SizedBox(height: 8),
