@@ -52,6 +52,7 @@ flutter:
     - assets/companion/
     - assets/themes/
     - assets/library/
+    - assets/three/
     - assets/library/thumbs/
     - assets/library/gifs/
   shaders:
