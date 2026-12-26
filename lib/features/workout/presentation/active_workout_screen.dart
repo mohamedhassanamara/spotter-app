@@ -29,6 +29,7 @@ import '../data/session_repository.dart';
 import '../domain/drop_suggestions.dart' show failureAllowed;
 import '../domain/set_kinds.dart';
 import '../domain/superset_rounds.dart';
+import 'calculating_results.dart';
 import 'exercise_block.dart';
 import 'exercise_navigator.dart';
 import 'keypad.dart';
@@ -57,12 +58,9 @@ class ActiveWorkoutScreen extends ConsumerStatefulWidget {
 }
 
 class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with WidgetsBindingObserver, TickerProviderStateMixin {
-  /// Being saved: the workout stays on screen as it was, without taking input, until the results replace it.
+  /// Being saved: [CalculatingResults] stands in for the workout until the summary replaces it.
   bool _finishing = false;
-
-  /// Saving takes long enough to be noticed: only then the Finish button shows it is busy (a loader that flashes is worse than none).
-  bool _savingSlowly = false;
-  Timer? _patience;
+  Future<void>? _saving;
   bool _headsUpDismissed = false;
 
   bool _hideWarmups = false;
@@ -123,7 +121,6 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _reveal?.cancel();
-    _patience?.cancel();
     _notes.dispose();
     _notesFocus.dispose();
     _scroll.dispose();
@@ -164,12 +161,23 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
             _notes.text = session.session.notes;
             _notesLoaded = true;
           }
+          final saving = _saving;
+          if (_finishing && saving != null) {
+            return (
+              'finishing',
+              CalculatingResults(
+                sets: session.completedWorkingSets,
+                work: saving,
+                onDone: () => context.pushReplacement(Routes.summary),
+              ),
+            );
+          }
           return ('active', _buildActive(context, session, catalog));
         },
       );
     return PopScope(
       canPop: !_finishing,
-      child: AbsorbPointer(absorbing: _finishing, child: Swap(id: id, fill: true, duration: Motion.medium, child: page)),
+      child: Swap(id: id, fill: true, duration: Motion.medium, child: page),
     );
   }
 
@@ -241,7 +249,6 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
                 label: 'Finish',
                 compact: true,
                 expand: false,
-                busy: _savingSlowly,
                 onPressed: () => _finish(session, catalog),
               ),
             ),
@@ -1355,31 +1362,36 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
     if (!await _confirmFinish(current, catalog)) return;
     if (!mounted) return;
     if (!await _offerRoutineUpdate(current, catalog) || !mounted) return;
+    final saving = _save(current, catalog);
     setState(() {
       _finishing = true;
       _last = current;
+      _saving = saving;
     });
-    _patience = Timer(const Duration(milliseconds: 400), () => setState(() => _savingSlowly = true));
     try {
-      await ref.read(restTimerProvider).stop();
-      final summary = await ref.read(finishServiceProvider).finish(
-            sessionId: current.session.id,
-            now: ref.read(clockProvider)(),
-            catalog: catalog,
-            settings: ref.read(currentSettingsProvider),
-            health: ref.read(healthSourceProvider),
-          );
-      ref.read(lastSummaryProvider.notifier).set(summary);
-      if (mounted) context.pushReplacement(Routes.summary);
+      await saving;
     } catch (e, st) {
       ErrorLog.instance.recordCaught(e, st);
       if (mounted) {
-        setState(() => _finishing = _savingSlowly = false);
+        setState(() {
+          _finishing = false;
+          _saving = null;
+        });
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not finish: $e')));
       }
-    } finally {
-      _patience?.cancel();
     }
+  }
+
+  Future<void> _save(ActiveSession current, Map<String, ExerciseInfo> catalog) async {
+    await ref.read(restTimerProvider).stop();
+    final summary = await ref.read(finishServiceProvider).finish(
+          sessionId: current.session.id,
+          now: ref.read(clockProvider)(),
+          catalog: catalog,
+          settings: ref.read(currentSettingsProvider),
+          health: ref.read(healthSourceProvider),
+        );
+    ref.read(lastSummaryProvider.notifier).set(summary);
   }
 }
 
