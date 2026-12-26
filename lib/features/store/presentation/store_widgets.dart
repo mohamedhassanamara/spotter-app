@@ -454,15 +454,15 @@ class DailyTasksCard extends ConsumerWidget {
             for (final task in tasks)
               Padding(
                 key: ValueKey('daily-task-${task.kind.name}'),
-                padding: const EdgeInsets.symmetric(vertical: 8),
+                padding: const EdgeInsets.symmetric(vertical: 14),
                 child: Row(children: [
-                  DoneTile(done: task.done, icon: _icon(task.kind), color: AppColors.credit),
+                  DoneTile(done: task.done, icon: _icon(task.kind), color: t.textSecondary, size: 36),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       ClaimTitle(task.kind.title, claimed: task.claimed),
                       const SizedBox(height: 3),
-                      RewardChips(task.reward, dim: task.claimed, size: 12),
+                      RewardChips(task.reward, dim: task.claimed, size: 14),
                     ]),
                   ),
                   const SizedBox(width: 8),

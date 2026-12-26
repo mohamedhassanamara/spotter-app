@@ -8,6 +8,7 @@ import '../../gamification/domain/streaks.dart';
 import '../../workout/presentation/workout_actions.dart' show nextRoutine;
 import '../application/companion_controller.dart';
 import '../domain/companion.dart';
+import '../domain/message_library.dart' show CompanionLine;
 import '../rig/mascot_pose.dart';
 import '../application/spotter_notifications.dart' show spotterDailyLine;
 import 'spotter_reaction.dart';
@@ -67,7 +68,7 @@ class HomeSpotter extends ConsumerWidget {
       if (last != null) 'days': '${dateOnly(now).difference(dateOnly(last)).inDays}',
     };
     final situation = CompanionSituation(readiness: band);
-    final line = spotterDailyLine(lib, event, now, values, situation: situation) ?? spotterDailyLine(lib, CompanionEvent.homeGreeting, now, values);
+    final line = spotterDailyLine(lib, event, now, values, situation: situation) ?? spotterDailyLine(lib, CompanionEvent.homeGreeting, now, values) ?? (next == null ? const CompanionLine(id: 'home-no-plan', text: 'Pick a plan and I tell you what to lift, set by set.', event: CompanionEvent.homeGreeting, tone: CompanionTone.hype) : null);
     return _slot(
       event.name,
       Padding(

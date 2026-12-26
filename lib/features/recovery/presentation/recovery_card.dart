@@ -6,8 +6,8 @@ import '../../../app_providers.dart';
 import '../../../core/domain/muscles.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/ui/smooth.dart';
-import '../../../core/ui/surfaces.dart' show IconChip;
-import '../../../core/widgets/common.dart';
+import '../../../core/ui/pressable.dart';
+import '../../../core/ui/surfaces.dart' show PlainRow, Rows;
 import '../../../router.dart';
 import '../../ranks/presentation/anatomy_graph.dart' show recoveryColor;
 import '../domain/recovery.dart';
@@ -44,51 +44,40 @@ class RecoveryCard extends ConsumerWidget {
     final ready = [for (final m in trained) if (r.of(m).band == RecoveryBand.ready) m];
     final recovering = r.inBand(RecoveryBand.recovering);
     final fatigued = r.inBand(RecoveryBand.fatigued);
-    // One band per line: a bar in the band's color, its name, then the muscles in a quieter tone.
-    Widget line(RecoveryBand b, List<Muscle> ms) => Padding(
-          key: ValueKey(b),
-          padding: const EdgeInsets.only(top: 8),
-          child: IntrinsicHeight(
-            child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Container(width: 3, decoration: BoxDecoration(color: recoveryColor(b), borderRadius: BorderRadius.circular(2))),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text.rich(
-                  TextSpan(children: [
-                    TextSpan(text: '${b.label}: ', style: TextStyle(color: recoveryColor(b), fontWeight: FontWeight.w700)),
-                    TextSpan(text: muscleNames(ms), style: TextStyle(color: AppColors.textSecondary)),
-                  ]),
-                  key: ValueKey('recovery-${b.name}'),
-                  style: AppType.bodyS.copyWith(height: 1.4),
-                ),
-              ),
-            ]),
-          ),
+    Widget line(RecoveryBand b, List<Muscle> ms, String title) => PlainRow(
+          key: ValueKey('recovery-${b.name}'),
+          leading: Container(width: 12, height: 12, decoration: BoxDecoration(color: recoveryColor(b), shape: BoxShape.circle)),
+          leadingWidth: 28,
+          title: title,
+          detail: _sentence(muscleNames(ms)),
         );
-    return GameCard(
+    return Pressable(
       key: const ValueKey('recovery-card'),
-      onTap: () => context.go('${Routes.progress}?tab=body&mode=recovery'),
-      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        IconChip(icon: Icons.healing_rounded, size: 34, color: fatigued.isNotEmpty ? AppColors.red : (recovering.isNotEmpty ? AppColors.yellow : AppColors.green)),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Padding(padding: const EdgeInsets.only(top: 2), child: Text('Muscle recovery', style: AppType.label.copyWith(color: AppColors.textSecondary))),
-            SmoothColumn(children: [
-            if (trained.isEmpty)
-              Padding(
-                key: const ValueKey('fresh'),
-                padding: const EdgeInsets.only(top: 4),
-                child: Text('Everything is fresh: nothing trained in the last two weeks.', style: AppType.bodyS),
-              ),
-            if (ready.isNotEmpty) line(RecoveryBand.ready, ready),
-            if (recovering.isNotEmpty) line(RecoveryBand.recovering, recovering),
-            if (fatigued.isNotEmpty) line(RecoveryBand.fatigued, fatigued),
-            ]),
-          ]),
-        ),
-        Icon(Icons.chevron_right_rounded, color: AppColors.textTertiary),
+      onTap: () {
+        // From a sheet: the sheet goes, the map comes.
+        final router = GoRouter.of(context);
+        final route = ModalRoute.of(context);
+        if (route is PopupRoute) Navigator.of(context).pop();
+        router.go('${Routes.progress}?tab=body&mode=recovery');
+      },
+      scale: 0.99,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          Expanded(child: Text('Your muscles', style: AppType.titleL.copyWith(fontSize: 22))),
+          Text('See the map', style: AppType.bodyS.copyWith(color: AppColors.textSecondary)),
+          Icon(Icons.chevron_right_rounded, color: AppColors.textTertiary),
+        ]),
+        const SizedBox(height: 4),
+        if (trained.isEmpty)
+          Padding(padding: const EdgeInsets.symmetric(vertical: 12), child: Text('All fresh. Nothing trained in the last two weeks.', style: AppType.body.copyWith(color: AppColors.textSecondary))),
+        Rows(children: [
+          if (fatigued.isNotEmpty) line(RecoveryBand.fatigued, fatigued, 'Give these a rest'),
+          if (recovering.isNotEmpty) line(RecoveryBand.recovering, recovering, 'Nearly there'),
+          if (ready.isNotEmpty) line(RecoveryBand.ready, ready, 'Ready again'),
+        ]),
       ]),
     );
   }
+
+  static String _sentence(String s) => s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
 }

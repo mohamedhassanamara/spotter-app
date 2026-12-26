@@ -68,7 +68,8 @@ class _StreakWeekState extends State<StreakWeek> {
           child: Transform.translate(
             // The card gives a little under the stamp.
             offset: Offset(0, 12 * (1 - appear) + 2.5 * math.sin(math.pi * Curves.easeOut.transform(settle))),
-            child: AppCard(
+            child: Padding(
+              padding: EdgeInsets.zero,
               key: const ValueKey('streak-week'),
               child: Column(mainAxisSize: MainAxisSize.min, children: [
                 Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [

@@ -148,7 +148,7 @@ class CreditsRepository {
               kind: 'grant',
               reason: CreditReason.startingGrant.name,
               sourceEventId: const Value(grantSource),
-              note: Value('$pastWorkouts past workouts × ${CreditRules.grantPerWorkout} (max ${CreditRules.grantCap})'),
+              note: Value('For the $pastWorkouts workouts you had already done'),
             ));
         return amount;
       });

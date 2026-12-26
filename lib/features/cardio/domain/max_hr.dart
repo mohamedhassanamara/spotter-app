@@ -13,7 +13,7 @@ class MaxHrEstimate {
   String get sourceLabel => switch (source) {
         MaxHrSource.manual => 'Set by you',
         MaxHrSource.workouts => 'Your workouts',
-        MaxHrSource.tanaka => 'Age estimate (208 − 0.7 × age)',
+        MaxHrSource.tanaka => 'Estimated from your age',
       };
 }
 

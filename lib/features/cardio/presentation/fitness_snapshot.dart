@@ -23,7 +23,7 @@ class FitnessSnapshot extends ConsumerWidget {
     final z2 = ref.watch(zone2HoursMonthProvider);
 
     final vo2Pct = snap?.vo2Percentile;
-    final tiles = <Widget>[
+    final tiles = <_Tile>[
       _Tile(
         keyName: 'vo2',
         label: 'VO2 max',
@@ -33,7 +33,6 @@ class FitnessSnapshot extends ConsumerWidget {
         upIsGood: true,
         rating: vo2Pct == null ? null : vo2Rating(vo2Pct),
         extra: vo2Pct == null ? null : '${vo2Pct.round()}th percentile',
-        empty: 'No data yet',
       ),
       _Tile(
         keyName: 'rhr',
@@ -43,7 +42,6 @@ class FitnessSnapshot extends ConsumerWidget {
         trend: rhr,
         upIsGood: false,
         rating: rhr?.latest == null ? null : restingHrRating(rhr!.latest!, age: snap?.age, sex: snap?.sex),
-        empty: 'No data yet',
       ),
       _Tile(
         keyName: 'hrv',
@@ -53,38 +51,53 @@ class FitnessSnapshot extends ConsumerWidget {
         trend: hrv,
         upIsGood: true,
         rating: hrv?.latest == null ? null : hrvRating(hrv!.latest!, rmssd: ref.watch(healthSourceProvider).hrvIsRmssd),
-        empty: 'No data yet',
       ),
       _Tile(
         keyName: 'hrr',
-        label: 'Heart-rate recovery',
+        label: 'Heart rate recovery',
         value: hrr?.latest == null ? null : '${hrr!.latest!.round()}',
         unit: 'bpm in 1 min',
         trend: hrr,
         upIsGood: true,
         rating: hrr?.latest == null ? null : hrRecoveryRating(hrr!.latest!),
-        empty: 'No data yet',
       ),
     ];
-    return Column(children: [
-      Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(child: tiles[0]), const SizedBox(width: 20), Expanded(child: tiles[1])]),
-      Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(child: tiles[2]), const SizedBox(width: 20), Expanded(child: tiles[3])]),
-      const SizedBox(height: 8),
-      Padding(
-        key: const ValueKey('stat-z2'),
-        padding: const EdgeInsets.symmetric(vertical: 14),
-        child: Row(children: [
-          Expanded(child: Text('Easy cardio this month (zone 2)', style: TextStyle(fontSize: 13, color: AppColors.textSecondary))),
-          RollingText('${z2.toStringAsFixed(1)} h', align: TextAlign.end, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18)),
-        ]),
-      ),
+    final known = [for (final x in tiles) if (x.value != null) x];
+    final missing = [for (final x in tiles) if (x.value == null) x.keyName];
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Rows(children: [
+        ...known,
+        if (z2 > 0)
+          PlainRow(
+            key: const ValueKey('stat-z2'),
+            title: 'Easy cardio this month',
+            detail: 'Zone 2: you could still hold a conversation',
+            trailing: RollingText('${z2.toStringAsFixed(1)} h', align: TextAlign.end, style: AppType.number),
+          ),
+      ]),
+      if (missing.isNotEmpty)
+        Padding(
+          key: const ValueKey('heart-missing'),
+          padding: const EdgeInsets.only(top: 12),
+          child: Text(_how(missing), style: AppType.bodyS.copyWith(color: AppColors.textSecondary, height: 1.4)),
+        ),
     ]);
+  }
+
+  /// Where the numbers that are not there yet come from.
+  static String _how(List<String> missing) {
+    if (missing.length == 4) return 'Your watch measures your heart as you wear it. The numbers show up here by themselves.';
+    return [
+      if (missing.contains('vo2')) 'VO2 max comes from an outdoor walk or run with your watch.',
+      if (missing.contains('hrr')) 'Heart rate recovery comes from the minute after a workout.',
+      if (missing.contains('rhr') || missing.contains('hrv')) 'Resting numbers come from wearing your watch at night.',
+    ].join(' ');
   }
 }
 
 class _Tile extends StatelessWidget {
-  const _Tile({required this.keyName, required this.label, required this.value, required this.unit, required this.trend, required this.upIsGood, required this.rating, required this.empty, this.extra});
-  final String keyName, label, unit, empty;
+  const _Tile({required this.keyName, required this.label, required this.value, required this.unit, required this.trend, required this.upIsGood, required this.rating, this.extra});
+  final String keyName, label, unit;
   final String? value, extra;
   final BodyTrend? trend;
   final bool upIsGood;
@@ -95,27 +108,29 @@ class _Tile extends StatelessWidget {
     final arrow = trend == null || trend!.arrow == 0
         ? Icon(Icons.trending_flat_rounded, size: 18, color: AppColors.textSecondary)
         : Icon(trend!.arrow > 0 ? Icons.trending_up_rounded : Icons.trending_down_rounded, size: 18, color: (trend!.arrow > 0) == upIsGood ? AppColors.green : AppColors.warning);
-    return Container(
+    return PlainRow(
       key: ValueKey('stat-$keyName'),
-      constraints: const BoxConstraints(minHeight: 92),
-      decoration: BoxDecoration(border: Border(top: BorderSide(color: context.tokens.hairline, width: 0.5))),
-      padding: const EdgeInsets.symmetric(vertical: 12),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(label, style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-        const SizedBox(height: 2),
-        Swap(id: value == null, child: value == null
-          ? Text(empty, style: TextStyle(fontSize: 13, color: AppColors.textTertiary))
-          : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-            RollingText(value!, style: AppType.number),
-            const SizedBox(width: 4),
-            Flexible(child: Text(unit, style: TextStyle(fontSize: 12, color: AppColors.textSecondary))),
-            const SizedBox(width: 4),
-            arrow,
-          ]),
-          if (rating != null) Text(rating!.sentence, key: ValueKey('stat-$keyName-rating'), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: rating!.good ? AppColors.green : AppColors.warning)),
-          if (extra != null) Text(extra!, style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-        ])),
+      title: label,
+      below: rating == null && extra == null
+          ? null
+          : Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Text.rich(
+                TextSpan(children: [
+                  if (rating != null) TextSpan(text: rating!.sentence, style: TextStyle(color: rating!.good ? AppColors.green : AppColors.warning)),
+                  if (extra != null) TextSpan(text: rating == null ? extra : ', $extra'),
+                ]),
+                key: ValueKey('stat-$keyName-rating'),
+                style: AppType.bodyS.copyWith(color: AppColors.textSecondary),
+              ),
+            ),
+      trailing: Row(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.center, children: [
+        arrow,
+        const SizedBox(width: 8),
+        Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+          RollingText(value ?? '', align: TextAlign.end, style: AppType.number),
+          Text(unit, style: AppType.caption.copyWith(color: AppColors.textSecondary)),
+        ]),
       ]),
     );
   }

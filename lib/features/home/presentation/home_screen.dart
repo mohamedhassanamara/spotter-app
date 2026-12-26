@@ -161,10 +161,10 @@ class _Workout extends ConsumerWidget {
       return (
         'create',
         Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          _title(context, 'No plan yet', 'Pick one of mine, build your own, or just start and add exercises as you go.'),
+          _title(context, 'No plan yet', 'Pick one of mine or build your own. Or just start, and add exercises as you go.'),
           const SizedBox(height: 20),
           BigButton(key: const ValueKey('home-primary-action'), label: 'Choose a plan', onPressed: () => context.go(Routes.train)),
-          SizedBox(height: 48, child: TextButton(onPressed: () => startWorkout(context, ref), child: const Text('Start empty'))),
+          SizedBox(height: 48, child: TextButton(onPressed: () => startWorkout(context, ref), child: const Text('Just start'))),
         ]),
       );
     }
@@ -403,7 +403,7 @@ class _Body extends ConsumerWidget {
         text: tired.isNotEmpty ? 'Still working on ${tired.join(', ')}.' : (calibrating ? 'Day ${r.baselineDays} of ${ReadinessCalculator.calibrationDays} of learning what is normal for you.' : 'Everything you trained is ready again.'),
         onTap: () => showAppSheet<void>(
           context: context,
-          builder: (_) => const AppSheet(title: 'How rested you are', children: [ReadinessCard(), SizedBox(height: 12), RecoveryCard(), SizedBox(height: 12)]),
+          builder: (_) => const AppSheet(title: 'How rested you are', children: [ReadinessCard(), SizedBox(height: 28), RecoveryCard(), SizedBox(height: 12)]),
         ),
       ),
     );

@@ -631,7 +631,7 @@ class _ExerciseBlockState extends ConsumerState<ExerciseBlock> {
           child: Row(children: [
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                Swap(id: line, child: Text(line, style: AppType.bodyS.copyWith(color: calibration ? AppColors.accent : AppColors.textSecondary))),
+                Swap(id: line, child: Text(line, style: AppType.bodyS.copyWith(color: AppColors.textSecondary))),
                 Reveal(
                   child: ready == null
                       ? null
@@ -914,7 +914,7 @@ class _TableHeader extends StatelessWidget {
         Expanded(flex: 4, child: Text('Last time', style: style)),
         Expanded(flex: 3, child: Center(child: Text(unitLabel, style: style))),
         Expanded(flex: 3, child: Center(child: Text('Reps', style: style))),
-        SizedBox(width: 46, child: Center(child: Text('Effort', style: style))),
+        SizedBox(width: 46, child: Center(child: Text('Left', style: style))),
         const SizedBox(width: 44),
       ]),
     );

@@ -122,7 +122,7 @@ class _StreakStepScreenState extends ConsumerState<StreakStepScreen> with Single
   /// The calendar's part of the show: fade-in, the stamp falling, its landing. The flame ignites right after.
   static const _calendarShow = Duration(milliseconds: 750);
 
-  /// Out until the flame's turn; it also lights the calendar above it.
+  /// Out until the flame's turn; it also lights the week under it.
   final _fire = FlameController(lit: false);
   bool _skipped = false;
 
@@ -180,18 +180,18 @@ class _StreakStepScreenState extends ConsumerState<StreakStepScreen> with Single
               const AfterSkipButton(),
             ]),
             const Spacer(),
-            FlameLight(fire: _fire, center: const Alignment(0, 2.6), reach: 260, radius: Radii.card, child: StreakWeek(marks: marks, today: today, stamp: _stamp)),
-            const SizedBox(height: 8),
             if (s != null)
               FireStreak(
                 from: s.streakBefore,
                 to: s.streakAfter,
-                height: 220,
+                height: (MediaQuery.sizeOf(context).height * 0.36).clamp(170.0, 330.0),
                 fire: _fire,
                 skip: _skipped,
                 startDelay: still ? Duration.zero : const Duration(milliseconds: 650),
                 onDone: () => setState(() => _over = true),
               ),
+            const SizedBox(height: 36),
+            FlameLight(fire: _fire, center: const Alignment(0, -2.6), reach: 260, radius: Radii.card, child: StreakWeek(marks: marks, today: today, stamp: _stamp)),
             const Spacer(),
             // The button's place is kept from the start: it fades in when the show is over, nothing jumps.
             SizedBox(

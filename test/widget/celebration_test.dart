@@ -73,7 +73,8 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 32));
     expect(done, 1);
-    expect(find.text('7-day streak'), findsOneWidget);
+    expect(find.text('7'), findsOneWidget);
+    expect(find.text('day streak'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
 

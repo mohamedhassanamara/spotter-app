@@ -57,10 +57,10 @@ class _Quests extends ConsumerWidget {
                 for (final q in quests)
                   Padding(
                     key: ValueKey('quest-${q.q.quest.row.id}'),
-                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    padding: const EdgeInsets.symmetric(vertical: 14),
                     child: Row(
                       children: [
-                        DoneTile(done: q.q.done, icon: Icons.flag_rounded, color: AppColors.accent, size: 36),
+                        DoneTile(done: q.q.done, icon: Icons.flag_rounded, color: context.tokens.textSecondary, size: 36),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Column(
@@ -80,7 +80,7 @@ class _Quests extends ConsumerWidget {
                               ),
                               const SizedBox(height: 6),
                               Row(children: [
-                                Flexible(child: RewardChips(q.reward, dim: q.claimed, size: 12)),
+                                Flexible(child: RewardChips(q.reward, dim: q.claimed, size: 14)),
                               ]),
                             ],
                           ),

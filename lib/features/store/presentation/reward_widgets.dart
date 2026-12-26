@@ -29,9 +29,7 @@ class RewardChips extends StatelessWidget {
       child: Wrap(spacing: 10, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
         if (reward.xp > 0)
           Row(mainAxisSize: MainAxisSize.min, children: [
-            Icon(Icons.diamond_outlined, size: size + 2, color: AppColors.xp),
-            const SizedBox(width: 3),
-            Text('${reward.xp}', style: style.copyWith(color: AppColors.xp)),
+            Text('${reward.xp} XP', style: style.copyWith(color: t.textSecondary)),
           ]),
         if (reward.credits > 0) CreditAmount(reward.credits, coin: size, style: style.copyWith(color: t.text)),
         for (final i in reward.items) ConsumableBadge(i, size: size + 8),
@@ -107,16 +105,15 @@ class ClaimButton extends StatelessWidget {
         duration: motion(context, Motion.medium),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
         decoration: BoxDecoration(
-          color: claimable ? t.mint : t.raised,
+          color: claimable ? t.action : t.raised,
           borderRadius: BorderRadius.circular(12),
-          boxShadow: claimable ? [BoxShadow(color: t.mint.withValues(alpha: 0.45), blurRadius: 14)] : null,
         ),
         child: Swap(
           id: claimable ? 'Claim' : lockedLabel,
           alignment: Alignment.center,
           child: AnimatedDefaultTextStyle(
             duration: motion(context, Motion.medium),
-            style: AppType.label.copyWith(fontWeight: FontWeight.w900, letterSpacing: 0.8, color: claimable ? t.onMint : t.textTertiary),
+            style: AppType.label.copyWith(fontWeight: FontWeight.w900, letterSpacing: 0.8, color: claimable ? t.onAction : t.textTertiary),
             child: Text(claimable ? 'Claim' : lockedLabel),
           ),
         ),
@@ -160,8 +157,7 @@ class ClaimTitle extends StatelessWidget {
       duration: Motion.medium,
       builder: (context, v) => Text(
         text,
-        style: AppType.bodyS.copyWith(
-          fontWeight: FontWeight.w700,
+        style: AppType.title.copyWith(
           color: Color.lerp(t.text, t.textSecondary, v),
           decoration: v > 0 ? TextDecoration.lineThrough : null,
           decorationColor: t.textSecondary.withValues(alpha: v),

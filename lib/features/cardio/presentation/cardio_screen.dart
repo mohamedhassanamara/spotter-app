@@ -33,12 +33,33 @@ class CardioBody extends StatelessWidget {
     // Until first opened: subscribe to nothing. (Behind another tab Riverpod pauses it, and it keeps its last picture.)
     return OnceShown(builder: (context) => ListView(padding: EdgeInsets.fromLTRB(16, 12, 16, 24 + MediaQuery.paddingOf(context).bottom), children: const [
       _EngineCard(),
+      _Sessions(),
       SectionHeader('Your heart'),
       FitnessSnapshot(),
-      SectionHeader('Sessions'),
-      _SessionList(),
-      _ImportCard(),
     ]));
+  }
+}
+
+/// What was brought in, and the way to bring in more. With nothing yet the button under the first card does it all.
+class _Sessions extends ConsumerWidget {
+  const _Sessions();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final none = ref.watch(importedSessionsProvider).value?.isEmpty ?? false;
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      if (none)
+        Padding(
+          key: const ValueKey('cardio-empty'),
+          padding: const EdgeInsets.only(top: 20),
+          child: SButton(key: const ValueKey('cardio-import'), label: 'Add a run, ride or walk', onPressed: () => context.push(Routes.cardioImport)),
+        )
+      else ...[
+        const SectionHeader('Sessions'),
+        const _SessionList(),
+      ],
+      _ImportCard(row: !none),
+    ]);
   }
 }
 
@@ -52,6 +73,25 @@ class _EngineCard extends ConsumerWidget {
     final loading = snapshot.isLoading && !snapshot.hasValue;
     final pct = snapshot.value?.vo2Percentile;
     final rank = pct == null ? null : engineRankFromPercentile(pct);
+    if (!loading && rank == null) {
+      return Pressable(
+        key: const ValueKey('cardio-engine'),
+        onTap: () => context.push(Routes.cardioEngine),
+        scale: 0.985,
+        child: Column(children: [
+          const SizedBox(height: 12),
+          // The first rank, unlit: what there is to light.
+          Opacity(opacity: 0.55, child: EngineOrb(rank: engineRankFromPercentile(1), size: 148, gauge: false)),
+          const SizedBox(height: 16),
+          Text('Light your engine', key: const ValueKey('cardio-engine-name'), textAlign: TextAlign.center, style: AppType.displayL),
+          const SizedBox(height: 8),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Text('Lifting ranks your muscles. This one ranks your heart. An outdoor walk or run with a watch gives it its first number.', textAlign: TextAlign.center, style: AppType.body.copyWith(color: AppColors.textSecondary)),
+          ),
+        ]),
+      );
+    }
     return Pressable(
       key: const ValueKey('cardio-engine'),
       onTap: () => context.push(Routes.cardioEngine),
@@ -67,14 +107,14 @@ class _EngineCard extends ConsumerWidget {
                 ? const SkeletonBox(height: 84, width: 84, radius: 42)
                 : rank != null
                     ? EngineOrbPlaceholder(rank: rank)
-                    : Center(child: Icon(Icons.local_fire_department_outlined, size: 40, color: AppColors.textTertiary)),
+                    : const SizedBox.shrink(),
           ),
         ),
         const SizedBox(width: 16),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            RollingText(loading ? ' ' : rank?.name ?? 'No Engine yet', textKey: const ValueKey('cardio-engine-name'), style: rank == null ? AppType.titleL : AppType.displayL),
-            Text(loading ? ' ' : rank == null ? 'Your cardio rank. It needs a VO2 max from ${PlatformWords.health}, which an outdoor walk or run with a watch gives.' : '${rank.heat.round()} of 100 to the next level', style: TextStyle(color: AppColors.textSecondary)),
+            RollingText(loading ? ' ' : rank?.name ?? ' ', textKey: const ValueKey('cardio-engine-name'), style: rank == null ? AppType.titleL : AppType.displayL),
+            Text(loading ? ' ' : rank == null ? ' ' : '${rank.heat.round()} of 100 to the next level', style: TextStyle(color: AppColors.textSecondary)),
           ]),
         ),
         const Icon(Icons.chevron_right_rounded),
@@ -85,7 +125,10 @@ class _EngineCard extends ConsumerWidget {
 
 /// The entry to the import list, and the gentle card when new workouts wait.
 class _ImportCard extends ConsumerWidget {
-  const _ImportCard();
+  const _ImportCard({required this.row});
+
+  /// The way in at the end of the list.
+  final bool row;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -122,7 +165,7 @@ class _ImportCard extends ConsumerWidget {
         ),
       ),
       ),
-      PlainRow(
+      if (row) PlainRow(
         key: const ValueKey('cardio-import'),
         onTap: () => context.push(Routes.cardioImport),
         leading: Icon(Icons.add_rounded, size: 28, color: context.tokens.action),
@@ -153,13 +196,6 @@ class _SessionListState extends ConsumerState<_SessionList> {
 
   Widget _list(List<ImportedRecord> records) {
     final all = records.reversed.toList();
-    if (all.isEmpty) {
-      return Padding(
-        key: const ValueKey('cardio-empty'),
-        padding: const EdgeInsets.only(bottom: 8),
-        child: Text('Bring in a run or a ride to see its zones and how it went.', style: AppType.body.copyWith(color: AppColors.textSecondary)),
-      );
-    }
     final types = <String, String>{for (final r in all) r.type: r.title};
     final shown = [for (final r in all) if (_type == null || r.type == _type) r];
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -192,7 +228,7 @@ class _SessionRow extends ConsumerWidget {
       key: ValueKey('session-${rec.id}'),
       leading: score == null ? const SizedBox(width: 32, height: 32) : ScoreOrb(label: score.label),
       title: Text(rec.title),
-      subtitle: Text('${DateFormat('EEE d MMM').format(rec.start)} · ${durationText(rec.row.durationSec)}${rec.row.avgHr == null ? '' : ' · avg ${rec.row.avgHr!.round()} bpm'}'),
+      subtitle: Text('${DateFormat('EEE d MMM').format(rec.start)}, ${durationText(rec.row.durationSec)}${rec.row.avgHr == null ? '' : ', average ${rec.row.avgHr!.round()} bpm'}'),
       trailing: Row(mainAxisSize: MainAxisSize.min, children: [
         if (rec.rating != null) Text(rec.rating!.emoji, style: const TextStyle(fontSize: 20)),
         if (score != null) Padding(padding: const EdgeInsets.only(left: 6), child: Text(score.label.label, key: ValueKey('session-label-${rec.id}'), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13))),

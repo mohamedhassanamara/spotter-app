@@ -6,7 +6,7 @@ import '../../../app_providers.dart';
 import '../../../core/domain/dates.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/ui/smooth.dart';
-import '../../../core/ui/surfaces.dart' show IconChip;
+import '../../../core/ui/surfaces.dart' show PlainRow, Rows;
 import '../../../core/widgets/common.dart';
 import '../domain/readiness.dart';
 import '../../../core/platform/platform_words.dart';
@@ -34,143 +34,78 @@ class ReadinessCard extends ConsumerWidget {
     final overloaded = ref.watch(overloadedGroupsProvider);
     final energy = _energyYesterday(ref);
     final body = ref.watch(energyProvider).describe().split('\n').where((l) => !l.startsWith('No nutrition')).join('\n');
-    final bodyLine = Text(body, key: const ValueKey('nutrition-line'), style: TextStyle(color: AppColors.textSecondary, fontSize: 12));
 
-    // No recovery data at all: one compact line so the main action stays above the fold.
+    final sync1 = _SyncButton(syncing: sync.syncing, onSync: () => ref.read(healthSyncProvider.notifier).sync());
+    final quiet = AppType.bodyS.copyWith(color: AppColors.textSecondary, height: 1.4);
+
+    // Nothing from last night: say how to change that, nothing else.
     if (r.missing.length == 3) {
-      return GameCard(
-        padding: const EdgeInsets.fromLTRB(16, 10, 8, 10),
-        child: Row(children: [
-          IconChip(icon: Icons.favorite_border_rounded, color: AppColors.textSecondary, size: 34),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(
-                'Nothing from last night. Wear ${PlatformWords.yourWatch} to bed and I can tell how rested you are.',
-                style: AppType.bodyS.copyWith(fontSize: 13, color: AppColors.textSecondary),
-              ),
-              if (body.isNotEmpty) ...[const SizedBox(height: 4), bodyLine],
-            ]),
-          ),
-          _SyncButton(syncing: sync.syncing, onSync: () => ref.read(healthSyncProvider.notifier).sync()),
-        ]),
+      return PlainRow(
+        title: 'Nothing from last night',
+        detail: ['Wear ${PlatformWords.yourWatch} to bed and I can tell how rested you are.', if (body.isNotEmpty) body].join('\n'),
+        trailing: sync1,
       );
     }
-    final color = r.calibrating ? AppColors.accent : bandColor(r.band);
-    final scoreText = r.score?.toString() ?? '—';
+    final color = r.calibrating ? AppColors.textSecondary : bandColor(r.band);
     final label = r.calibrating
-        ? 'Day ${r.baselineDays} of ${ReadinessCalculator.calibrationDays}'
+        ? 'Getting to know you'
         : r.score == null
             ? 'Not known'
             : readinessWords(r.band);
+    final notes = [
+      if (r.calibrating) 'Day ${r.baselineDays} of ${ReadinessCalculator.calibrationDays}. Until I know what is normal for you, I treat every day as a good one.',
+      if (r.missing.isNotEmpty) 'No ${r.missing.map(_plainMetric).join(' or ')} from last night, so this counts a little less.',
+      if (overloaded.isNotEmpty) 'Much more ${overloaded.map((g) => g.label.toLowerCase()).join(', ')} than usual this week.',
+      if (body.isNotEmpty) body,
+    ];
 
-    return GameCard(
-      accent: color,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              ProgressRing(
-                value: (r.score ?? ReadinessCalculator.neutralScore) / 100,
-                color: color,
-                size: 88,
-                stroke: 8,
-                child: RollingText(scoreText, style: AppType.displayL.copyWith(fontSize: 30)),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Last night', style: AppType.label.copyWith(color: AppColors.textSecondary)),
-                    const SizedBox(height: 2),
-                    Swap(id: label, child: Text(label, style: AppType.title.copyWith(color: color, fontSize: 22))),
-                    const SizedBox(height: 4),
-                    Swap(id: r.reason, child: Text(r.reason, style: const TextStyle(height: 1.3))),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          Row(
-            children: [
-              Expanded(child: _Metric(label: 'HRV', reading: r.hrv, format: (v) => '${v.round()} ms', higherIsBetter: true)),
-              Expanded(child: _Metric(label: 'Resting HR', reading: r.restingHr, format: (v) => '${v.round()} bpm', higherIsBetter: false)),
-              Expanded(child: _Metric(label: 'Sleep', reading: r.sleep, format: formatSleep, higherIsBetter: true)),
-            ],
-          ),
-          SmoothColumn(children: [
-          if (r.calibrating)
-            Padding(
-              key: const ValueKey('calibrating'),
-              padding: EdgeInsets.only(top: 10),
-              child: Text('I am learning what is normal for you. Until then I treat every day as a good one.',
-                  style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
-            ),
-          if (r.missing.isNotEmpty)
-            Padding(
-              key: const ValueKey('missing'),
-              padding: const EdgeInsets.only(top: 10),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(Icons.info_outline_rounded, size: 16, color: AppColors.warning),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: Text(
-                      r.missing.length == 3
-                          ? 'Nothing from last night. Wear ${PlatformWords.yourWatch} to bed, or check access in Settings.'
-                          : 'No ${r.missing.join(' or ')} from last night, so this counts a little less.',
-                      style: TextStyle(color: AppColors.warning, fontSize: 13),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          if (overloaded.isNotEmpty)
-            Padding(
-              key: const ValueKey('overloaded'),
-              padding: const EdgeInsets.only(top: 10),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(Icons.trending_up_rounded, size: 16, color: AppColors.warning),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: Text(
-                      'Much more ${overloaded.map((g) => g.label.toLowerCase()).join(', ')} than usual this week.',
-                      style: TextStyle(color: AppColors.warning, fontSize: 13),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          if (body.isNotEmpty) Padding(key: const ValueKey('body'), padding: const EdgeInsets.only(top: 8), child: bodyLine),
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Row(children: [
+        ProgressRing(
+          value: (r.score ?? ReadinessCalculator.neutralScore) / 100,
+          color: color,
+          size: 104,
+          stroke: 8,
+          child: RollingText(r.score?.toString() ?? '?', style: AppType.displayL.copyWith(fontSize: 40)),
+        ),
+        const SizedBox(width: 20),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Swap(id: label, child: Text(label, style: AppType.titleL.copyWith(color: AppColors.textPrimary))),
+            const SizedBox(height: 4),
+            Swap(id: r.reason, child: Text(_plainReason(r.reason), style: quiet)),
           ]),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              Expanded(
-                child: RollingText(
-                  [
-                    source.name,
-                    if (sync.lastSync != null) 'synced ${DateFormat('HH:mm').format(sync.lastSync!)}',
-                    if (energy != null) 'active energy yesterday ${energy.round()} kcal',
-                    if (sync.error != null) 'sync failed',
-                  ].join(' · '),
-                  maxLines: 3,
-                  style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
-                ),
-              ),
-              _SyncButton(syncing: sync.syncing, onSync: () => ref.read(healthSyncProvider.notifier).sync()),
-            ],
+        ),
+      ]),
+      SmoothColumn(children: [
+        for (final n in notes) Padding(key: ValueKey(n), padding: const EdgeInsets.only(top: 12), child: Text(n, style: quiet)),
+      ]),
+      const SizedBox(height: 16),
+      Rows(children: [
+        _Metric(key: const ValueKey('metric-sleep'), label: 'Sleep', reading: r.sleep, format: formatSleep, higherIsBetter: true),
+        _Metric(key: const ValueKey('metric-rhr'), label: 'Resting heart rate', reading: r.restingHr, format: (v) => '${v.round()} bpm', higherIsBetter: false),
+        _Metric(key: const ValueKey('metric-hrv'), label: 'Heart rate variability', reading: r.hrv, format: (v) => '${v.round()} ms', higherIsBetter: true),
+      ]),
+      Row(children: [
+        Expanded(
+          child: RollingText(
+            [
+              'From ${source.name}',
+              if (sync.lastSync != null) 'read at ${DateFormat('HH:mm').format(sync.lastSync!)}',
+              if (energy != null) '${energy.round()} kcal burned yesterday',
+              if (sync.error != null) 'the last try did not work',
+            ].join(', '),
+            maxLines: 3,
+            style: AppType.caption.copyWith(color: AppColors.textTertiary),
           ),
-        ],
-      ),
-    );
+        ),
+        sync1,
+      ]),
+    ]);
   }
+
+  static String _plainMetric(String m) => plainReadiness(m);
+  static String _plainReason(String r) => plainReadiness(r);
 
   double? _energyYesterday(WidgetRef ref) {
     final rows = ref.watch(dailyMetricsProvider).value;
@@ -203,8 +138,15 @@ class _SyncButton extends StatelessWidget {
       );
 }
 
+/// Health's short names, in words.
+String plainReadiness(String s) => s
+    .replaceAll(RegExp(r'\bHRV\b'), 'heart rate variability')
+    .replaceAll(RegExp(r'\b[Rr]esting HR\b'), 'resting heart rate')
+    .replaceFirstMapped(RegExp(r'^[a-z]'), (m) => s.length > 24 ? m[0]!.toUpperCase() : m[0]!);
+
+/// One number of last night next to what is usual.
 class _Metric extends StatelessWidget {
-  const _Metric({required this.label, required this.reading, required this.format, required this.higherIsBetter});
+  const _Metric({super.key, required this.label, required this.reading, required this.format, required this.higherIsBetter});
   final String label;
   final MetricReading reading;
   final String Function(double) format;
@@ -215,25 +157,17 @@ class _Metric extends StatelessWidget {
     final v = reading.value;
     final b = reading.baseline;
     final z = reading.z;
-    final color = z == null
-        ? AppColors.textPrimary
-        : z <= -0.5
-            ? AppColors.red
-            : z >= 0.5
-                ? AppColors.green
-                : AppColors.textPrimary;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: TextStyle(color: AppColors.textSecondary, fontSize: 12, fontWeight: FontWeight.w700)),
-        const SizedBox(height: 2),
-        RollingText(v == null ? '–' : format(v),
-            style: AppType.number.copyWith(fontSize: 18, color: v == null ? AppColors.textSecondary : color)),
-        Text(
-          b == null ? 'no baseline' : 'base ${format(b.mean)}',
-          style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
-        ),
-      ],
+    final color = v == null
+        ? AppColors.textTertiary
+        : z == null || z.abs() < 0.5
+            ? AppColors.textPrimary
+            : z < 0
+                ? AppColors.red
+                : AppColors.green;
+    return PlainRow(
+      title: label,
+      detail: b == null ? 'Still learning what is usual' : 'Usually ${format(b.mean)}',
+      trailing: RollingText(v == null ? 'None' : format(v), align: TextAlign.end, style: v == null ? AppType.bodyS.copyWith(color: color) : AppType.number.copyWith(color: color)),
     );
   }
 }

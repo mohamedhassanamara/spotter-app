@@ -105,6 +105,7 @@ class _TrainScreenState extends ConsumerState<TrainScreen> {
                           routine: list[i],
                           index: i,
                           first: i == 0,
+                          next: list.length > 1 && active == null && list[i].routine.id == nextRoutine(list, history?.sessions.reversed.where((s) => s.routineId != null).firstOrNull?.routineId)?.routine.id,
                           names: [for (final e in list[i].exercises) e.displayName ?? catalog[e.exerciseId]?.name ?? e.exerciseId],
                           last: history?.sessions.reversed.where((s) => s.routineId == list[i].routine.id).firstOrNull?.startedAt,
                           canStart: active == null,
@@ -114,34 +115,38 @@ class _TrainScreenState extends ConsumerState<TrainScreen> {
                 ],
               )),
             const SizedBox(height: 28),
-            ListCard(children: [
-              ListRow(
+            Rows(children: [
+              PlainRow(
                 key: const ValueKey('train-new-routine'),
-                leading: const Icon(Icons.add_rounded),
-                title: const Text('New workout'),
+                leadingWidth: 44,
+leading: Icon(Icons.add_rounded),
+                title: 'New workout',
                 onTap: () => _newRoutine(context, ref),
               ),
               if (list.isNotEmpty)
-                ListRow(
+                PlainRow(
                   key: const ValueKey('train-plans'),
-                  leading: const Icon(Icons.auto_stories_outlined),
-                  title: const Text('Add a ready-made plan'),
+                  leadingWidth: 44,
+leading: Icon(Icons.auto_stories_outlined),
+                  title: 'Add a ready-made plan',
                   onTap: () => showPlanSheet(context, ref),
                 ),
               if (active == null)
                 // Builder: the logger grows out of this row.
                 Builder(
-                  builder: (context) => ListRow(
+                  builder: (context) => PlainRow(
                     key: const ValueKey('train-empty'),
-                    leading: const Icon(Icons.play_arrow_rounded),
-                    title: const Text('Start an empty workout'),
+                    leadingWidth: 44,
+leading: Icon(Icons.play_arrow_rounded),
+                    title: 'Start an empty workout',
                     onTap: () => startWorkout(context, ref),
                   ),
                 ),
-              ListRow(
+              PlainRow(
                 key: const ValueKey('train-log-past'),
-                leading: const Icon(Icons.history_rounded),
-                title: const Text('Log a past workout'),
+                leadingWidth: 44,
+leading: Icon(Icons.history_rounded),
+                title: 'Log a past workout',
                 onTap: () => context.push(Routes.logPast(ref.read(clockProvider)())),
               ),
             ]),
@@ -183,10 +188,13 @@ Future<void> showPlanSheet(BuildContext context, WidgetRef ref) async {
 
 /// One workout of the plan: its name, what is in it, when it was last done, and Start. On the ground, a hairline between.
 class _RoutineRow extends ConsumerWidget {
-  const _RoutineRow({required this.routine, required this.index, required this.first, required this.names, required this.last, required this.canStart});
+  const _RoutineRow({required this.routine, required this.index, required this.first, required this.next, required this.names, required this.last, required this.canStart});
   final RoutineWithExercises routine;
   final int index;
   final bool first;
+
+  /// The one whose turn it is: its button is the filled one.
+  final bool next;
   final List<String> names;
   final DateTime? last;
   final bool canStart;
@@ -208,7 +216,11 @@ class _RoutineRow extends ConsumerWidget {
               Text(routine.routine.name, style: AppType.titleL.copyWith(color: t.text)),
               const SizedBox(height: 4),
               Text(names.isEmpty ? 'Empty. Tap to add exercises.' : names.join(', '), maxLines: 2, overflow: TextOverflow.ellipsis, style: AppType.bodyS.copyWith(height: 1.4, color: t.textSecondary)),
-              if (when != null) Padding(padding: const EdgeInsets.only(top: 4), child: Text(when, style: AppType.bodyS.copyWith(color: t.textTertiary))),
+              if (when != null || next)
+                Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Text([if (next) 'Up next', ?when].join(', ').replaceFirst(', Done', ', done'), style: AppType.bodyS.copyWith(color: next ? t.text : t.textTertiary)),
+                ),
             ]),
           ),
           const SizedBox(width: 12),
@@ -219,7 +231,7 @@ class _RoutineRow extends ConsumerWidget {
               label: 'Start',
               compact: true,
               expand: false,
-              variant: SButtonVariant.secondary,
+              variant: next ? SButtonVariant.primary : SButtonVariant.secondary,
               onPressed: canStart && names.isNotEmpty ? () => startWorkout(context, ref, routine: routine) : null,
             ),
           ),

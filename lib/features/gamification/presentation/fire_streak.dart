@@ -183,7 +183,7 @@ class _FireStreakState extends State<FireStreak> with SingleTickerProviderStateM
             ),
           ),
       ),
-      const SizedBox(height: 6),
+      const SizedBox(height: 10),
       Bump(
         trigger: _ticked,
         scale: grew ? 1.3 : 1.18,
@@ -193,15 +193,14 @@ class _FireStreakState extends State<FireStreak> with SingleTickerProviderStateM
           center: const Alignment(0, -2.4),
           reach: 200,
           child: RollingText(
-            '$days-day streak',
+            '$days',
             align: TextAlign.center,
             textKey: const ValueKey('streak-celebration-count'),
-            style: AppType.displayL.copyWith(color: AppColors.warning, fontSize: 34),
+            style: AppType.displayXL.copyWith(color: AppColors.textPrimary, fontSize: 96, height: 0.95),
           ),
         ),
       ),
-      const SizedBox(height: 4),
-      Text('Today counts: workout finished', style: AppType.bodyS.copyWith(color: AppColors.textSecondary)),
+      Text(days == 1 ? 'day streak. It starts here' : 'day streak', style: AppType.title.copyWith(color: AppColors.textSecondary)),
     ]);
   }
 }
