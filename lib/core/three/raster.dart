@@ -80,6 +80,17 @@ class Raster {
     }
   }
 
+  /// Puts one point somewhere by hand, after [pose] (a cable between two moving things).
+  void place(int i, double x, double y, double z, double nx, double ny, double nz) {
+    final p = _posed!, n = _posedN!;
+    p[i * 3] = x;
+    p[i * 3 + 1] = y;
+    p[i * 3 + 2] = z;
+    n[i * 3] = nx;
+    n[i * 3 + 1] = ny;
+    n[i * 3 + 2] = nz;
+  }
+
   /// Turns the model by [yaw], then [pitch], and projects it. [scale] is pixels per model unit, [center] where the model's origin
   /// lands. [colors] is the colour of every tag; [surfaces] how every tag takes light. With [edge],
   /// a tag's colour fades into it towards its border: a muscle glows from its middle. [lightYaw]/[lightPitch] move the lamp instead of the model.

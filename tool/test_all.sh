@@ -3,7 +3,7 @@
 # The files are dealt out, each to one part: --total-shards would make every part load every file.
 cd "$(dirname "$0")/.." || exit 1
 parts=${PARTS:-4}; logs=$(mktemp -d)
-if [ "$1" = golden ]; then list=$(ls test/golden/*_test.dart); parts=2; else list=$(find test -name '*_test.dart' | grep -vE 'golden|/three/' | xargs ls -S); fi
+if [ "$1" = golden ]; then list=$(ls test/golden/*_test.dart); parts=2; else list=$(find test -name '*_test.dart' | grep -vE 'golden|_sheet_test' | xargs ls -S); fi
 # One quick run first: it builds the native library once, so the parts don't race to sign it.
 flutter test test/domain/body_map_test.dart > "$logs/warm" 2>&1
 for ((i = 0; i < parts; i++)); do

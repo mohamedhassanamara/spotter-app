@@ -67,6 +67,39 @@ for b, rows in RAW.items():
 W[W.sum(1) == 0, BI['pelvis']] = 1
 W /= W.sum(1, keepdims=True)
 
+# ---- the hands close round a bar ----
+def turn(axis, deg):
+    a = np.asarray(axis, float); a = a / np.linalg.norm(a); t = math.radians(deg)
+    K = np.array([[0, -a[2], a[1]], [a[2], 0, -a[0]], [-a[1], a[0], 0]])
+    return np.eye(3) + math.sin(t) * K + (1 - math.cos(t)) * K @ K
+unit = lambda a: a / np.linalg.norm(a)
+GRIP = {}   # per side: the middle of the bar in the hand, the way it runs (to the thumb), the way the palm looks
+V0 = V.copy()
+for s, sg in (('L', 1), ('R', -1)):
+    k = lambda f, j: head(f'finger{f}-{j}.{s}')
+    fdir = unit(np.mean([tail(f'finger{f}-3.{s}') - k(f, 1) for f in (2, 3, 4, 5)], 0))
+    across = unit(k(2, 1) - k(5, 1)); across = unit(across - fdir * (across @ fdir))
+    palm = unit(np.cross(across, fdir)); palm = palm if palm[0] * sg < 0 else -palm
+    hinge = unit(np.cross(fdir, palm))
+    chains = []
+    for f in (2, 3, 4, 5): chains.append((f, [turn(hinge, a) for a in (62, 88, 55)]))
+    # The thumb comes round from the other side and lies on the fingers.
+    d1, d2, d3 = (unit(tail(f'finger1-{j}.{s}') - k(1, j)) for j in (1, 2, 3))
+    def to(a, b):
+        c = np.cross(a, b); n = np.linalg.norm(c); return turn(c, math.degrees(math.atan2(n, a @ b)))
+    t1, t2, t3 = unit(palm * .52 + fdir * .80 + across * .12), unit(palm * .34 + fdir * .92 - across * .22), unit(-palm * .10 + fdir * .92 - across * .38)
+    r1 = to(d1, t1); r2 = to(r1 @ d2, t2) @ r1; r3 = to(r2 @ d3, t3) @ r2
+    chains.append((1, None))
+    for f, rs in chains:
+        if rs is None: G = [r1, r2, r3]
+        else: G = [rs[0], rs[1] @ rs[0], rs[2] @ rs[1] @ rs[0]]
+        at = k(f, 1)
+        for j in (1, 2, 3):
+            b = f'finger{f}-{j}.{s}'; o = k(f, j)
+            for i, w in RAW[b]: V[i] += w * (G[j - 1] @ (V0[i] - o) + at - V0[i])
+            at = at + G[j - 1] @ (tail(b) - o)
+    GRIP[s] = (np.mean([k(f, 1) for f in (2, 3, 4, 5)], 0) + palm * .24 + fdir * .10, across, palm)
+
 # ---- used vertices, triangles ----
 T = np.array([t for f in F for t in ([f[:3], [f[0], f[2], f[3]]] if len(f) == 4 else [f])])
 def compact(V, W, T):
@@ -165,6 +198,7 @@ for j in range(NV):
     for i in range(NU):
         a, b = j * NU + i, j * NU + (i + 1) % NU; ht += [[a, a + NU, b], [b, a + NU, b + NU]]
 hv = smooth(np.array(hv), np.array(ht), np.arange(len(hv)), 6, 0.5); hv = c + (hv - c) * 1.03
+hv[:NU] = hv[:NU].mean(0); hv[-NU:] = hv[-NU:].mean(0)   # the crown and the chin are one point each, or they leave a hole
 HV, HT = hv, np.array(ht)
 # The neck ends in a clean tilted cut under the jaw; its rim is then drawn up into the head, so no scrap of face or jaw is left.
 print('neck', JOINT['neck'], 'head', JOINT['head'], 'egg', HV.min(0), HV.max(0))
@@ -202,7 +236,7 @@ def thin(V, W, T, ids, reduction):
         V[i] = q[np.linalg.norm(q - V[i], axis=1).argmin()]
     return np.vstack([V, nv]), np.vstack([W, W[near]]), np.vstack([keepT, nt + len(V)])
 for s in 'LR':
-    V, W, T = thin(V, W, T, np.where(W[:, BI[f'hand.{s}']] > 0.9)[0], 0.72)
+    V, W, T = thin(V, W, T, np.where(W[:, BI[f'hand.{s}']] > 0.9)[0], 0.50)
     V, W, T = thin(V, W, T, np.where(W[:, BI[f'foot.{s}']] > 0.9)[0], 0.72)
 V, W, T = compact(V, W, T)
 
@@ -267,7 +301,11 @@ def pose(V, W, R):
         M[b] = loc if PARENT[b] is None else M[PARENT[b]] @ loc
     A = np.stack([M[b] for b in BONES]); H = np.hstack([V, np.ones((len(V), 1))])
     P = np.einsum('vb,bij,vj->vi', W, A, H)[:, :3]
-    return P, {b: (M[b] @ np.append(JOINT[b], 1))[:3] for b in BONES}
+    J2 = {b: (M[b] @ np.append(JOINT[b], 1))[:3] for b in BONES}
+    for s in 'LR':
+        g, a, n = GRIP[s]; m = M[f'hand.{s}']
+        J2[f'grip.{s}'], J2[f'axis.{s}'], J2[f'palm.{s}'] = ((m @ np.append(p, 1))[:3] for p in (g, g + a, g + n))
+    return P, J2
 R = {}
 for s, sg in (('L', 1), ('R', -1)):
     u = JOINT[f'forearm.{s}'] - JOINT[f'upperarm.{s}']; q = between(u, np.array([sg * 0.40, -1, 0.02])); R[f'upperarm.{s}'] = q
@@ -295,11 +333,14 @@ NRM = normals(V, T)
 key, inv = np.unique(np.stack([T.ravel(), np.repeat(L, 3)], 1), axis=0, return_inverse=True)
 src, L = key[:, 0], key[:, 1]; V, Q, NRM, shade, W4, WV = V[src], Q[src], NRM[src], shade[src], W4[src], WV[src]; core = core[src]; T = inv.reshape(-1, 3)
 with open(OUT, 'wb') as f:
-    f.write(struct.pack('<4sIII', b'S3D2', len(V), len(T), len(BONES)))
+    f.write(struct.pack('<4sIII', b'S3D2', len(V), len(T), len(BONES) + 6))
     f.write((Q * 16000).round().astype('<i2').tobytes()); f.write((NRM * 127).round().astype('i1').tobytes())
     f.write((shade * 255).round().astype('u1').tobytes()); f.write(L.astype('u1').tobytes()); f.write((core * 255).round().astype('u1').tobytes()); f.write(W4.astype('u1').tobytes()); f.write((WV * 255).round().astype('u1').tobytes())
     f.write(b'\0' * ((-f.tell()) % 2)); f.write(T.astype('<u2').tobytes())
     for b in BONES: f.write(struct.pack('<b3f', -1 if PARENT[b] is None else BI[PARENT[b]], *((JP[b] - mid) * scale)))
+    # No skin hangs on these: where a bar lies in each hand, a point further along it, and one further out of the palm.
+    for s in 'LR':
+        for k in ('grip', 'axis', 'palm'): f.write(struct.pack('<b3f', BI[f'hand.{s}'], *((JP[f'{k}.{s}'] - mid) * scale)))
 print('verts', len(V), 'tris', len(T), 'missing', [m for m in MUSCLES if ID[m] not in L])
 
 if len(sys.argv) > 3:

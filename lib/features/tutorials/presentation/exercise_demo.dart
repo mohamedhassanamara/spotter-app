@@ -15,6 +15,8 @@ import '../../../core/theme/app_theme.dart';
 import '../../library/data/library_media.dart';
 import '../../library/domain/v2/library_meta.dart';
 import '../data/media_repository.dart';
+import '../three/lifts.dart';
+import 'lift_demo.dart';
 
 final mediaRepositoryProvider = Provider((ref) => MediaRepository(ref.watch(databaseProvider)));
 
@@ -89,6 +91,8 @@ class ExerciseDemo extends ConsumerWidget {
     ref.watch(libraryRevisionProvider);
     final src = demoSourceFor(exerciseId);
     final item = src.item;
+    final lift = item == null ? Lift.of(exerciseId) : null;
+    if (lift != null) return LiftDemo(key: ValueKey('demo-lift-$exerciseId'), lift: lift, targets: targets);
     final frame = AspectRatio(
       aspectRatio: 1,
       child: Container(

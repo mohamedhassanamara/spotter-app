@@ -19,6 +19,7 @@ import '../../ranks/presentation/muscle_sheet.dart';
 import '../../ranks/presentation/rank_badge.dart';
 import '../../ranks/presentation/rank_target_line.dart';
 import '../../tutorials/presentation/exercise_demo.dart';
+import '../../tutorials/three/lifts.dart';
 import '../domain/exercise_info.dart';
 import '../domain/v2/library_meta.dart';
 import '../domain/load_kinds.dart';
@@ -316,17 +317,19 @@ class _Steps extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Our own words where we have our own demo: the two then say the same thing.
+    final steps = Lift.of(info.id)?.steps ?? info.instructions;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (info.instructions.isEmpty)
+        if (steps.isEmpty)
           Text('No steps for this exercise.', style: TextStyle(color: AppColors.textSecondary)),
-        for (var i = 0; i < info.instructions.length; i++)
+        for (var i = 0; i < steps.length; i++)
           Padding(
             padding: const EdgeInsets.only(bottom: 16),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               SizedBox(width: 32, child: Text('${i + 1}', style: AppType.number.copyWith(fontSize: 24, height: 1.0, color: AppColors.textTertiary))),
-              Expanded(child: Text(info.instructions[i], style: AppType.body.copyWith(height: 1.4))),
+              Expanded(child: Text(steps[i], style: AppType.body.copyWith(height: 1.4))),
             ]),
           ),
         if (info.notes != null && info.notes!.isNotEmpty) ...[

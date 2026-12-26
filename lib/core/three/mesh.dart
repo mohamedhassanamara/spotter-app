@@ -13,6 +13,9 @@ enum Surface { skin, metal, gem, ember }
 class Mesh {
   Mesh._(this.positions, this.normals, this.shade, this.tags, this.core, this.boneIndex, this.boneWeight, this.triangles, this.boneParents, this.joints);
 
+  /// A model put together in code (tutorials/three/kit.dart).
+  Mesh({required this.positions, required this.normals, required this.shade, required this.tags, required this.core, required this.boneIndex, required this.boneWeight, required this.triangles, required this.boneParents, required this.joints});
+
   factory Mesh.parse(ByteData d) {
     if (d.getUint32(0, Endian.big) != 0x53334432) throw const FormatException('Not an S3D2 mesh');
     final nv = d.getUint32(4, Endian.little), nt = d.getUint32(8, Endian.little), nb = d.getUint32(12, Endian.little);

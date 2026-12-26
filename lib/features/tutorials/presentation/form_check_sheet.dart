@@ -7,6 +7,7 @@ import '../../../app_providers.dart';
 import '../../../core/domain/muscles.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../router.dart';
+import '../three/lifts.dart';
 import 'exercise_demo.dart';
 
 /// In-workout (i): the GIF or photos, plus the first cues.
@@ -18,6 +19,7 @@ Future<void> showFormCheckSheet(BuildContext context, String exerciseId) {
     builder: (ctx) => Consumer(
       builder: (ctx, ref, _) {
         final info = ref.watch(catalogProvider).value?[exerciseId];
+        final steps = Lift.of(exerciseId)?.steps ?? info?.instructions.take(3).toList() ?? const <String>[];
         return SafeArea(top: false, child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
           child: Column(
@@ -31,9 +33,9 @@ Future<void> showFormCheckSheet(BuildContext context, String exerciseId) {
                   child: ExerciseDemo(exerciseId: exerciseId, targets: info?.targets ?? MuscleTargets.empty, compact: true),
                 ),
               ),
-              if (info != null && info.instructions.isNotEmpty) ...[
+              if (steps.isNotEmpty) ...[
                 const SizedBox(height: 14),
-                for (final step in info.instructions.take(3))
+                for (final step in steps)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 6),
                     child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
