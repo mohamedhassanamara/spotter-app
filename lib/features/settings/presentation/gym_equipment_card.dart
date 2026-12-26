@@ -19,9 +19,9 @@ class GymEquipmentCard extends ConsumerWidget {
     final g = ref.watch(gymEquipmentProvider).value ?? GymEquipment.defaults;
     final repo = ref.read(gymRepositoryProvider);
     final catalog = ref.watch(catalogProvider).value ?? const {};
-    final value = TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.w700);
-    return AppCard(
-      padding: const EdgeInsets.symmetric(vertical: 4),
+    const value = TextStyle(fontWeight: FontWeight.w800, fontSize: 16);
+    return Material(
+      type: MaterialType.transparency,
       child: Column(children: [
         ListTile(
           key: const ValueKey('gym-dumbbells'),
@@ -30,11 +30,11 @@ class GymEquipmentCard extends ConsumerWidget {
           trailing: const Icon(Icons.chevron_right_rounded),
           onTap: () async {
             final text = await promptText(context,
-                title: 'Dumbbells (kg)', initial: _dumbbellText(g.dumbbells), hint: '2.5-50/2.5  or  2.5, 5, 7.5, 10');
+                title: 'Dumbbells ($unitLabel)', initial: _dumbbellText(g.dumbbells), hint: Units.lb ? '5-100/5  or  5, 10, 15' : '2.5-50/2.5  or  2.5, 5, 7.5');
             if (text == null) return;
             final parsed = GymEquipment.parseDumbbells(text);
             if (parsed == null) {
-              if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Use "from-to/step" or a list of weights')));
+              if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Write a range like 5-50/5, or a list like 5, 10, 15')));
               return;
             }
             await repo.save(g.copyWith(dumbbells: parsed));
@@ -43,8 +43,7 @@ class GymEquipmentCard extends ConsumerWidget {
         ListTile(
           key: const ValueKey('gym-plate'),
           title: const Text('Smallest plate'),
-          subtitle: Text('One-sided plate machines (T-bar, pendulum) move in ${formatKg(g.smallestPlate)} $unitLabel steps; '
-              'two-sided machines and barbells in ${formatKg(g.barbellStep)} $unitLabel (a pair)'),
+          subtitle: Text('A bar goes up in steps of ${formatKg(g.barbellStep)} $unitLabel, one on each side'),
           trailing: RollingText('${formatKg(g.smallestPlate)} $unitLabel', align: TextAlign.end, style: value),
           onTap: () async {
             final v = await promptWeight(context, title: 'Smallest plate', initial: g.smallestPlate);
@@ -64,7 +63,7 @@ class GymEquipmentCard extends ConsumerWidget {
         ListTile(
           key: const ValueKey('gym-smith'),
           title: const Text('Smith machine bar'),
-          subtitle: const Text('Counted only when you log it as part of the weight (Weight steps → bar counts)'),
+          subtitle: const Text('Used where you count the bar in the weight'),
           trailing: RollingText('${formatKg(g.smithBar)} $unitLabel', align: TextAlign.end, style: value),
           onTap: () async {
             final v = await promptWeight(context, title: 'Smith machine bar', initial: g.smithBar);
@@ -74,7 +73,7 @@ class GymEquipmentCard extends ConsumerWidget {
         ListTile(
           key: const ValueKey('gym-stack'),
           title: const Text('Machines and cables'),
-          subtitle: Text('Default stack: first plate, step and add-on weights${g.stack.addOns.isEmpty ? '' : ' (+${g.stack.addOns.map(formatKg).join(', ')})'}. Override per exercise from its menu.'),
+          subtitle: Text('The lightest setting, and how much each step adds${g.stack.addOns.isEmpty ? '' : ' (+${g.stack.addOns.map(formatKg).join(', ')})'}'),
           trailing: RollingText('${formatKg(g.stack.start)} + ${formatKg(g.stack.step)} $unitLabel', align: TextAlign.end, style: value),
           onTap: () async {
             final spec = await editStack(context, title: 'Default machine / cable stack', initial: g.stack);

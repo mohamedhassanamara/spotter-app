@@ -73,12 +73,12 @@ class _RankEvolutionCardState extends ConsumerState<RankEvolutionCard> {
   @override
   Widget build(BuildContext context) {
     final async = ref.watch(rankEvolutionProvider);
-    return GameCard(
+    return Padding(
       key: const ValueKey('rank-evolution'),
-      padding: const EdgeInsets.fromLTRB(14, 14, 14, 10),
+      padding: EdgeInsets.zero,
       child: Swap(id: async.hasValue, child: async.when(
         loading: () => const SkeletonBox(height: 358, radius: 14),
-        error: (e, _) => Text('Could not build the rank history: $e'),
+        error: (e, _) => Text('The chart could not be drawn. Your data is safe.'),
         data: (points) {
           final full = [for (final p in points) if (_series.at(p) != null) (p, _series.at(p)!)];
           final now = ref.watch(clockProvider)();
@@ -86,7 +86,7 @@ class _RankEvolutionCardState extends ConsumerState<RankEvolutionCard> {
           final line = window.samples;
           return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
-              Expanded(child: Text('Rank evolution', style: AppType.label.copyWith(color: AppColors.textSecondary))),
+              Expanded(child: Text('Rank', style: AppType.label.copyWith(color: AppColors.textSecondary))),
               if (full.isNotEmpty)
                 RollingText(full.last.$2.label, align: TextAlign.end, textKey: const ValueKey('evolution-now'), style: AppType.bodyS.copyWith(color: tierColor(full.last.$2.tier), fontWeight: FontWeight.w800)),
             ]),
@@ -233,7 +233,6 @@ class _Chart extends StatelessWidget {
         return Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
           Text(fmt.format(line[i].date), style: AppType.bodyS.copyWith(fontSize: 12, color: AppColors.textSecondary)),
           Text(score.labelWithPoints, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppType.bodyS.copyWith(color: tierColor(score.tier), fontWeight: FontWeight.w800, fontSize: 13)),
-          Text('Score ${score.value.toStringAsFixed(2)}', style: AppType.bodyS.copyWith(fontSize: 12, color: AppColors.textSecondary)),
         ]);
       },
     );

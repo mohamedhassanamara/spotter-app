@@ -16,26 +16,29 @@ import 'fitness_snapshot.dart';
 import 'imported_widgets.dart';
 import '../../../core/platform/platform_words.dart';
 
-/// The Cardio tab: Fitness snapshot, Engine, Import from Health, Imported sessions.
-class CardioScreen extends ConsumerWidget {
+/// Cardio as a page of its own (deep links); its place in the app is the last tab of Progress.
+class CardioScreen extends StatelessWidget {
   const CardioScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    // Until the tab is first opened: subscribe to nothing. (Behind another tab Riverpod pauses it, and it keeps its last picture.)
-    return OnceShown(builder: (context) => Scaffold(
-      appBar: AppBar(title: const Text('Cardio')),
-      body: ListView(padding: EdgeInsets.fromLTRB(16, 4, 16, 24 + MediaQuery.paddingOf(context).bottom), children: const [
-        SectionHeader('Fitness snapshot'),
-        FitnessSnapshot(),
-        SectionHeader('Engine'),
-        _EngineCard(),
-        SectionHeader('Import from Health'),
-        _ImportCard(),
-        SectionHeader('Imported sessions'),
-        _SessionList(),
-      ]),
-    ));
+  Widget build(BuildContext context) => Scaffold(appBar: AppBar(title: const Text('Cardio')), body: const CardioBody());
+}
+
+/// The Engine, the heart's numbers, and the sessions brought in from Health.
+class CardioBody extends StatelessWidget {
+  const CardioBody({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    // Until first opened: subscribe to nothing. (Behind another tab Riverpod pauses it, and it keeps its last picture.)
+    return OnceShown(builder: (context) => ListView(padding: EdgeInsets.fromLTRB(16, 12, 16, 24 + MediaQuery.paddingOf(context).bottom), children: const [
+      _EngineCard(),
+      SectionHeader('Your heart'),
+      FitnessSnapshot(),
+      SectionHeader('Sessions'),
+      _SessionList(),
+      _ImportCard(),
+    ]));
   }
 }
 
@@ -49,18 +52,19 @@ class _EngineCard extends ConsumerWidget {
     final loading = snapshot.isLoading && !snapshot.hasValue;
     final pct = snapshot.value?.vo2Percentile;
     final rank = pct == null ? null : engineRankFromPercentile(pct);
-    return GameCard(
+    return Pressable(
       key: const ValueKey('cardio-engine'),
       onTap: () => context.push(Routes.cardioEngine),
+      scale: 0.985,
       child: Row(children: [
         SizedBox.square(
-          dimension: 72,
+          dimension: 84,
           child: Swap(
             id: loading ? 'loading' : rank?.tier ?? 'none',
             sized: false,
             alignment: Alignment.center,
             child: loading
-                ? const SkeletonBox(height: 72, width: 72, radius: 36)
+                ? const SkeletonBox(height: 84, width: 84, radius: 42)
                 : rank != null
                     ? EngineOrbPlaceholder(rank: rank)
                     : Center(child: Icon(Icons.local_fire_department_outlined, size: 40, color: AppColors.textTertiary)),
@@ -69,8 +73,8 @@ class _EngineCard extends ConsumerWidget {
         const SizedBox(width: 16),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            RollingText(loading ? ' ' : rank?.name ?? 'No Engine yet', textKey: const ValueKey('cardio-engine-name'), style: AppType.titleL),
-            RollingText(loading ? ' ' : rank == null ? 'Needs a VO2 max in ${PlatformWords.health}' : '${rank.heat.round()}° / 100° to the next level', style: TextStyle(color: AppColors.textSecondary)),
+            RollingText(loading ? ' ' : rank?.name ?? 'No Engine yet', textKey: const ValueKey('cardio-engine-name'), style: rank == null ? AppType.titleL : AppType.displayL),
+            Text(loading ? ' ' : rank == null ? 'Your cardio rank. It needs a VO2 max from ${PlatformWords.health}, which an outdoor walk or run with a watch gives.' : '${rank.heat.round()} of 100 to the next level', style: TextStyle(color: AppColors.textSecondary)),
           ]),
         ),
         const Icon(Icons.chevron_right_rounded),
@@ -118,15 +122,13 @@ class _ImportCard extends ConsumerWidget {
         ),
       ),
       ),
-      AppCard(
+      PlainRow(
         key: const ValueKey('cardio-import'),
         onTap: () => context.push(Routes.cardioImport),
-        child: Row(children: [
-          Icon(Icons.download_rounded, color: AppColors.primary),
-          SizedBox(width: 12),
-          Expanded(child: Text('Import workouts of the last 30 days from ${PlatformWords.health}', style: TextStyle(fontWeight: FontWeight.w700))),
-          Icon(Icons.chevron_right_rounded),
-        ]),
+        leading: Icon(Icons.add_rounded, size: 28, color: context.tokens.action),
+        leadingWidth: 44,
+        title: 'Add from ${PlatformWords.health}',
+        detail: 'Runs, rides and walks of the last 30 days',
       ),
     ]);
   }
@@ -152,7 +154,11 @@ class _SessionListState extends ConsumerState<_SessionList> {
   Widget _list(List<ImportedRecord> records) {
     final all = records.reversed.toList();
     if (all.isEmpty) {
-      return AppCard(key: ValueKey('cardio-empty'), child: Text('No sessions yet. Import a workout from ${PlatformWords.health} to see its zones, score and feedback.', style: TextStyle(color: AppColors.textSecondary)));
+      return Padding(
+        key: const ValueKey('cardio-empty'),
+        padding: const EdgeInsets.only(bottom: 8),
+        child: Text('Bring in a run or a ride to see its zones and how it went.', style: AppType.body.copyWith(color: AppColors.textSecondary)),
+      );
     }
     final types = <String, String>{for (final r in all) r.type: r.title};
     final shown = [for (final r in all) if (_type == null || r.type == _type) r];
@@ -166,10 +172,9 @@ class _SessionListState extends ConsumerState<_SessionList> {
               Padding(padding: const EdgeInsets.only(right: 8), child: ChoiceChip(key: ValueKey('filter-${e.key}'), label: Text(e.value), selected: _type == e.key, onSelected: (_) => setState(() => _type = e.key))),
           ]),
         ),
-      AppCard(
+      SizedBox(
         key: const ValueKey('cardio-sessions'),
-        padding: const EdgeInsets.symmetric(vertical: 4),
-        child: SmoothColumn(children: [for (final r in shown) _SessionRow(key: ValueKey('row-${r.id}'), rec: r)]),
+        child: Rows(children: [for (final r in shown) _SessionRow(key: ValueKey('row-${r.id}'), rec: r)]),
       ),
     ]);
   }
@@ -183,6 +188,7 @@ class _SessionRow extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final score = ref.watch(sessionScoreProvider(rec.id));
     return ListTile(
+      contentPadding: EdgeInsets.zero,
       key: ValueKey('session-${rec.id}'),
       leading: score == null ? const SizedBox(width: 32, height: 32) : ScoreOrb(label: score.label),
       title: Text(rec.title),

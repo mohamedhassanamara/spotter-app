@@ -16,7 +16,7 @@ final bodyMapProvider = FutureProvider<BodyMap>((ref) => BodyMap.load());
 enum BodyGraphMode {
   ranks('Rank'),
   recovery('Recovery'),
-  volume('Volume');
+  volume('Sets');
 
   const BodyGraphMode(this.label);
   final String label;

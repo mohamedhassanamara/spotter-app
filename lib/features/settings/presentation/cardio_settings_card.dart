@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/ui/ui.dart';
-import '../../../core/widgets/common.dart';
 import '../../cardio/data/cardio_providers.dart';
 import '../../cardio/data/health_access.dart';
 import '../../cardio/domain/max_hr.dart';
@@ -18,11 +17,11 @@ class CardioSettingsCard extends ConsumerWidget {
     final s = ref.watch(currentCardioSettingsProvider);
     final snap = ref.watch(cardioSnapshotProvider).value;
     final ctrl = ref.read(cardioSettingsControllerProvider);
-    if (snap == null) return AppCard(child: Text('Reading ${PlatformWords.health}…'));
+    if (snap == null) return Padding(padding: const EdgeInsets.all(16), child: Text('Reading ${PlatformWords.health}…'));
     final run = snap.zones();
 
-    return AppCard(
-      padding: const EdgeInsets.symmetric(vertical: 4),
+    return Material(
+      type: MaterialType.transparency,
       child: Column(children: [
         ListTile(
           key: const ValueKey('cardio-max-hr'),
@@ -37,7 +36,7 @@ class CardioSettingsCard extends ConsumerWidget {
         ),
         ListTile(
           title: const Text('Resting heart rate'),
-          subtitle: Text(snap.restingHrKnown ? '7-day average from ${PlatformWords.health}, refreshed weekly' : 'No recent reading in Health: using a default'),
+          subtitle: Text(snap.restingHrKnown ? 'Your average of the last 7 days' : 'Not measured yet, so an average is used'),
           trailing: Text('${snap.restingHr.round()} bpm', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
         ),
         Padding(
@@ -56,22 +55,22 @@ class CardioSettingsCard extends ConsumerWidget {
                 ]),
               ),
             const SizedBox(height: 6),
-            Text('Karvonen: resting HR + % × (max − resting). Zones are used for time in zone only.', style: TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+            Text('Worked out from your resting and max heart rate. They never change your weights.', style: TextStyle(color: AppColors.textSecondary, fontSize: 12)),
           ]),
         ),
         ListTile(
           key: const ValueKey('cardio-health-help'),
           leading: const Icon(Icons.help_outline_rounded),
-          title: const Text('Health permissions'),
-          subtitle: const Text('How to let Spotter read VO2 max, heart rate and workouts'),
+          title: Text('Access to ${PlatformWords.health}'),
+          subtitle: const Text('How to turn it on'),
           trailing: const Icon(Icons.chevron_right_rounded),
           onTap: () => showHealthHelp(context, ref),
         ),
         ListTile(
           key: const ValueKey('cardio-vo2-diagnostics'),
           leading: const Icon(Icons.monitor_heart_outlined),
-          title: const Text('VO2 max diagnostics'),
-          subtitle: const Text('What Spotter can read from Health'),
+          title: const Text('What Spotter can read'),
+          subtitle: const Text('If a number is missing'),
           trailing: const Icon(Icons.chevron_right_rounded),
           onTap: () => showVo2Diagnostics(context, ref),
         ),

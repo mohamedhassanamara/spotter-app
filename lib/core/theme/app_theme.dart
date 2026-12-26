@@ -248,6 +248,7 @@ ThemeData buildAppTheme([ThemePack? pack]) {
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: AppColors.surfaceHigh,
+      hintStyle: AppType.body.copyWith(color: AppColors.textTertiary),
       border: OutlineInputBorder(borderRadius: BorderRadius.circular(Radii.control), borderSide: BorderSide.none),
       enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(Radii.control), borderSide: BorderSide.none),
       focusedBorder: OutlineInputBorder(

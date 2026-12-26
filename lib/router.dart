@@ -34,6 +34,7 @@ import 'features/ranks/presentation/rank_up_screen.dart';
 import 'features/ranks/presentation/ladder_screen.dart';
 import 'features/ranks/presentation/progress_screen.dart';
 import 'features/settings/presentation/error_log_screen.dart';
+import 'features/settings/presentation/feedback_screen.dart';
 import 'features/settings/presentation/settings_screen.dart';
 import 'core/diagnostics/error_log.dart';
 import 'features/health_import/presentation/health_import_screen.dart';
@@ -78,6 +79,8 @@ abstract final class Routes {
   static const ladder = '/ladder';
   static const newExercise = '/exercise-new';
   static const settings = '/settings';
+  static String settingsPage(SettingsPlace p) => '/settings/page/${p.name}';
+  static const feedback = '/settings/feedback';
   static const store = '/store';
   static const wallet = '/store/wallet';
   static const inventory = '/inventory';
@@ -90,6 +93,7 @@ abstract final class Routes {
   /// Outside /settings: the first launch opens it too.
   static const importSpotter = '/import';
   static const challenges = '/challenges';
+  static const achievements = '/achievements';
   static const importLiftoff = '/settings/import-liftoff';
   static const duplicates = '/settings/duplicates';
   static const cardio = '/cardio';
@@ -162,6 +166,7 @@ GoRouter buildRouter(ValueListenable<bool> onboarded) {
       GoRoute(path: Routes.onboarding, pageBuilder: _screen((_, _) => const OnboardingScreen())),
       GoRoute(path: Routes.importSpotter, parentNavigatorKey: rootNavigatorKey, pageBuilder: _screen((_, _) => const SpotterImportScreen())),
       GoRoute(path: Routes.challenges, parentNavigatorKey: rootNavigatorKey, pageBuilder: _screen((_, _) => const ChallengesScreen())),
+      GoRoute(path: Routes.achievements, parentNavigatorKey: rootNavigatorKey, pageBuilder: _screen((_, _) => const AchievementsScreen())),
       GoRoute(path: Routes.library, redirect: (_, _) => Routes.train),
       StatefulShellRoute(
         pageBuilder: (_, state, shell) => screenPage(state, AppShell(shell: shell)),
@@ -272,6 +277,8 @@ GoRouter buildRouter(ValueListenable<bool> onboarded) {
         pageBuilder: _screen((_, _) => const SettingsScreen()),
         routes: [
           // Available in release builds too: that's how bugs get reported from the phone.
+          GoRoute(path: 'page/:place', parentNavigatorKey: rootNavigatorKey, pageBuilder: _screen((_, s) => SettingsPage(place: SettingsPlace.values.asNameMap()[s.pathParameters['place']] ?? SettingsPlace.about))),
+          GoRoute(path: 'feedback', parentNavigatorKey: rootNavigatorKey, pageBuilder: _screen((_, _) => const FeedbackScreen())),
           GoRoute(path: 'errors', parentNavigatorKey: rootNavigatorKey, pageBuilder: _screen((_, _) => const ErrorLogScreen())),
           GoRoute(path: 'import-liftoff', parentNavigatorKey: rootNavigatorKey, pageBuilder: _screen((_, _) => const LiftoffImportScreen())),
           GoRoute(path: 'duplicates', parentNavigatorKey: rootNavigatorKey, pageBuilder: _screen((_, _) => const DuplicateAuditScreen())),

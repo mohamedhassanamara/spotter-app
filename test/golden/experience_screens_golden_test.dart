@@ -101,7 +101,7 @@ void main() {
   }
 
   testWidgets('exercise stats: the e1RM chart, drawn, then with a point selected', (tester) async {
-    final db = await open(tester, const ProgressScreen(initialTab: 2));
+    final db = await open(tester, const ProgressScreen(initialTab: 1));
     // The lift with the most sessions in the seed.
     final rows = await tester.runAsync(() => db.customSelect('SELECT exercise_id AS id, COUNT(DISTINCT session_id) AS n FROM session_exercises GROUP BY exercise_id ORDER BY n DESC LIMIT 1').get());
     final id = rows!.first.read<String>('id');
@@ -126,11 +126,11 @@ void main() {
   for (final (name, screen) in <(String, Widget)>[
     ('home', const HomeScreen()),
     ('train', const TrainScreen()),
-    ('progress_ranks', const ProgressScreen(initialTab: 1)),
+    ('progress_cardio', const ProgressScreen(initialTab: 3)),
     ('profile', const ProfileScreen()),
     ('progress_body', const ProgressScreen()),
-    ('progress_lifts', const ProgressScreen(initialTab: 2)),
-    ('progress_history', const ProgressScreen(initialTab: 3)),
+    ('progress_lifts', const ProgressScreen(initialTab: 1)),
+    ('progress_history', const ProgressScreen(initialTab: 2)),
     ('exercise', ExerciseDetailScreen(exerciseId: v2('Barbell_Curl'))),
     ('exercise_rank', ExerciseDetailScreen(exerciseId: v2('Barbell_Curl'), initialTab: ExerciseTab.rank)),
     ('settings', const SettingsScreen()),

@@ -97,7 +97,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
           heroTag: widget.pickMode ? 'pick-custom' : 'library-custom',
           onPressed: () => context.push(Routes.newExercise),
           icon: const Icon(Icons.add_rounded),
-          label: const Text('Custom'),
+          label: const Text('Your own'),
         ),
       ),
       body: AsyncBody<Map<String, ExerciseInfo>>(
@@ -150,7 +150,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                     const SizedBox(width: 8),
                     SChip(
                       key: const ValueKey('filter-in-routines'),
-                      label: const Text('In my routines'),
+                      label: const Text('In my plan'),
                       avatar: const Icon(Icons.event_repeat_rounded, size: 18),
                       selected: _filter.inRoutinesOnly,
                       onSelected: (v) => setState(() => _filter = _filter.copyWith(inRoutinesOnly: v)),
@@ -211,7 +211,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                     ? const EmptyState(
                         icon: Icons.search_off_rounded,
                         title: 'No matches',
-                        message: 'Try another search or clear the filters. You can also create a custom exercise.',
+                        message: 'Try other words, or add it as your own.',
                       )
                     : ListView.builder(
                         padding: EdgeInsets.only(bottom: 16 + MediaQuery.paddingOf(context).bottom),
@@ -274,7 +274,7 @@ class ExerciseListTile extends StatelessWidget {
                   if (alsoKnownAs != null) Text('also known as $alsoKnownAs', key: ValueKey('aka-${e.id}'), style: TextStyle(color: AppColors.primary, fontSize: 12, fontWeight: FontWeight.w700)),
                   const SizedBox(height: 3),
                   Text(
-                    [_cap(e.muscleSummary), equipmentLabelOf(e), if (e.isCustom) 'Custom'].join(' · '),
+                    [_cap(e.muscleSummary), equipmentLabelOf(e), if (e.isCustom) 'Yours'].join(' · '),
                     style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,

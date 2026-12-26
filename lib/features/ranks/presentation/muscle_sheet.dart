@@ -67,8 +67,8 @@ Widget _exerciseRow(ExerciseRank r, double weight, {required bool counted}) => B
         leading: RankBadge(score: r.score, size: BadgeSize.small, width: 36, animate: false),
         title: Text(r.name, style: const TextStyle(fontWeight: FontWeight.w700)),
         subtitle: Text(counted
-            ? '${r.score.labelWithPoints} · ${r.strength} · ×${weight.toStringAsFixed(weight == weight.roundToDouble() ? 0 : 1)} · ${liftLine(r)}'
-            : 'Not counted · ${r.score.label} · ${liftLine(r)}'),
+            ? '${r.score.label}${weight < 1 ? ', helps' : ''}\n${liftLine(r)}'
+            : 'Not counted\n${liftLine(r)}'),
         trailing: RankToggle(exerciseId: r.exerciseId),
       )),
     ));
@@ -88,13 +88,13 @@ List<Widget> _rankContent(BuildContext context, Muscle muscle, RankSummary summa
       Row(children: [
         MuscleThumbnail(muscle: muscle, color: AppColors.unranked, size: 64),
         const SizedBox(width: 16),
-        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [region, title, const Text('Unranked')])),
+        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [region, title, const Text('Not ranked yet')])),
       ]),
       const SizedBox(height: 16),
       Text(
         hints.isEmpty
-            ? 'None of your exercises trains ${muscle.label.toLowerCase()} as a main muscle yet. Add one that does to rank it.'
-            : 'Unranked. Log any of these (from your routines and history) to place it on the ladder:',
+            ? 'None of your exercises trains your ${muscle.label.toLowerCase()} directly yet. Add one that does to rank it.'
+            : 'Log one of these to rank it:',
         style: TextStyle(color: AppColors.textSecondary),
       ),
       const SizedBox(height: 8),
@@ -102,7 +102,7 @@ List<Widget> _rankContent(BuildContext context, Muscle muscle, RankSummary summa
         ListTile(contentPadding: EdgeInsets.zero, leading: const Icon(Icons.add_circle_outline_rounded), title: Text(h.name)),
       if (_hiddenRows(summary, muscle).isNotEmpty) ...[
         const SizedBox(height: 12),
-        Text('Not counted', style: TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.w800, letterSpacing: 1.2, fontSize: 12)),
+        Text('Not counted', style: TextStyle(color: AppColors.textSecondary)),
         SmoothColumn(children: _hiddenRows(summary, muscle)),
       ],
     ];
@@ -125,8 +125,7 @@ List<Widget> _rankContent(BuildContext context, Muscle muscle, RankSummary summa
               ProgressBar(value: g.score.divisionProgress, color: color),
               const SizedBox(height: 4),
               Text(
-                '${g.score.nextLabel == null ? '${g.score.rr} points, top of the ladder' : '${g.score.rr} of 100 to ${g.score.nextLabel}'}'
-                ' · strength ${g.score.strength}',
+                g.score.nextLabel == null ? '${g.score.rr} points, top of the ladder' : '${g.score.rr} of 100 to ${g.score.nextLabel}',
                 style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
               ),
             ],
@@ -183,7 +182,7 @@ List<Widget> _rankContent(BuildContext context, Muscle muscle, RankSummary summa
       ),
     ],
     const SizedBox(height: 16),
-    Text('Contributing exercises', style: TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.w800, letterSpacing: 1.2, fontSize: 12)),
+    Text('What it is made of', style: TextStyle(color: AppColors.textSecondary)),
     // One list: an exercise switched off slides to its new place instead of vanishing and coming back.
     SmoothColumn(children: [
       for (final c in g.contributions) _exerciseRow(c.rank, c.weight, counted: true),
@@ -191,17 +190,16 @@ List<Widget> _rankContent(BuildContext context, Muscle muscle, RankSummary summa
     ]),
     const SizedBox(height: 8),
     Text(
-      'A muscle\'s rank is the weighted average of its exercises\' best strength scores in the last 90 days '
-      '(×1 = prime mover, lower = helper). Each set is scored against your bodyweight on that day.',
+      'The rank is the average of these exercises\' best sets of the last 90 days. The ones that only help count less.',
       style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
     ),
   ];
 }
 
-/// "65 kg × 6 on 6 Oct · 106.5 kg BW".
+/// "65 kg × 6, 6 Oct".
 String liftLine(ExerciseRank r) {
-  final load = r.weight < 0 ? '${formatKg(-r.weight)} $unitLabel assist' : (r.weight == 0 ? 'BW' : '${formatKg(r.weight)} $unitLabel');
-  return '$load × ${r.reps} on ${DateFormat('d MMM').format(r.date)} · ${formatKg(r.bodyweight)} $unitLabel BW';
+  final load = r.weight < 0 ? '${formatKg(-r.weight)} $unitLabel assist' : (r.weight == 0 ? 'Bodyweight' : '${formatKg(r.weight)} $unitLabel');
+  return '$load × ${r.reps}, ${DateFormat('d MMM').format(r.date)}';
 }
 
 List<Widget> _volumeContent(BuildContext context, Muscle group, GroupVolume? v) {
@@ -219,23 +217,23 @@ List<Widget> _volumeContent(BuildContext context, Muscle group, GroupVolume? v) 
     const SizedBox(height: 16),
     Row(children: [
       Expanded(child: StatTile(label: 'Last 7 days', value: '${v?.recentSets ?? 0} sets')),
-      Expanded(child: StatTile(label: '4-week avg / week', value: (v?.weeklyAverage ?? 0).toStringAsFixed(1))),
-      Expanded(child: StatTile(label: 'Ratio', value: ratio == null ? '—' : '${(ratio * 100).round()}%', color: color)),
+      Expanded(child: StatTile(label: 'Usual week', value: (v?.weeklyAverage ?? 0).toStringAsFixed(1))),
+      Expanded(child: StatTile(label: 'Compared', value: ratio == null ? '—' : '${(ratio * 100).round()}%', color: color)),
     ]),
     const SizedBox(height: 16),
     Text(
       switch (level) {
-        VolumeLevel.none => 'No working sets for this group in the last 5 weeks.',
+        VolumeLevel.none => 'No sets for it in the last 5 weeks.',
         VolumeLevel.under => 'Well below your usual week. A good target for your next session.',
         VolumeLevel.low => 'A little under your usual weekly volume.',
         VolumeLevel.onTrack => 'In line with your usual weekly volume.',
-        VolumeLevel.high => 'Above 1.5× your usual week: the coach lowers readiness by 10 for exercises that train it.',
-        VolumeLevel.new_ => 'Trained this week with no 4-week history yet.',
+        VolumeLevel.high => 'Well above your usual week. The coach goes a little easier on it.',
+        VolumeLevel.new_ => 'New this month, so there is no usual week yet.',
       },
       style: TextStyle(color: AppColors.textSecondary, height: 1.35),
     ),
     const SizedBox(height: 8),
-    Text('Counts working sets where this muscle does at least half the work (contribution ≥ 0.5).', style: TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+    Text('Counts the sets where this muscle does at least half the work.', style: TextStyle(color: AppColors.textSecondary, fontSize: 12)),
   ];
 }
 
@@ -290,9 +288,7 @@ List<Widget> recoveryContent(BuildContext context, Muscle muscle, MuscleRecovery
     ],
     const SizedBox(height: 16),
     Text(
-      'A heuristic: each working set adds fatigue (contribution × effort; drops count half) that fades with a '
-      '${RecoveryConfig.halfLifeH(muscle).round()} h half-life for this muscle, slower on Yellow and Red readiness days. '
-      'It never changes your suggestions.',
+      'An estimate: every set tires the muscle, and it wears off by half in about ${RecoveryConfig.halfLifeH(muscle).round()} hours, slower when you slept badly. It never changes your suggestions.',
       style: TextStyle(color: AppColors.textSecondary, fontSize: 12, height: 1.35),
     ),
   ];

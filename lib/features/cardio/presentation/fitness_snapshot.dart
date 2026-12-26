@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app_providers.dart';
 import '../../../core/ui/ui.dart';
-import '../../../core/widgets/game_ui.dart';
 import '../data/cardio_engine_providers.dart';
 import '../data/cardio_providers.dart';
 import '../data/imported_providers.dart';
@@ -34,7 +33,7 @@ class FitnessSnapshot extends ConsumerWidget {
         upIsGood: true,
         rating: vo2Pct == null ? null : vo2Rating(vo2Pct),
         extra: vo2Pct == null ? null : '${vo2Pct.round()}th percentile',
-        empty: 'Not in Health yet',
+        empty: 'No data yet',
       ),
       _Tile(
         keyName: 'rhr',
@@ -44,17 +43,17 @@ class FitnessSnapshot extends ConsumerWidget {
         trend: rhr,
         upIsGood: false,
         rating: rhr?.latest == null ? null : restingHrRating(rhr!.latest!, age: snap?.age, sex: snap?.sex),
-        empty: 'Not in Health yet',
+        empty: 'No data yet',
       ),
       _Tile(
         keyName: 'hrv',
-        label: 'HRV',
+        label: 'Heart rate variability',
         value: hrv?.latest == null ? null : '${hrv!.latest!.round()}',
         unit: 'ms',
         trend: hrv,
         upIsGood: true,
         rating: hrv?.latest == null ? null : hrvRating(hrv!.latest!, rmssd: ref.watch(healthSourceProvider).hrvIsRmssd),
-        empty: 'Not in Health yet',
+        empty: 'No data yet',
       ),
       _Tile(
         keyName: 'hrr',
@@ -64,19 +63,18 @@ class FitnessSnapshot extends ConsumerWidget {
         trend: hrr,
         upIsGood: true,
         rating: hrr?.latest == null ? null : hrRecoveryRating(hrr!.latest!),
-        empty: 'Not in Health yet',
+        empty: 'No data yet',
       ),
     ];
     return Column(children: [
-      Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(child: tiles[0]), const SizedBox(width: 8), Expanded(child: tiles[1])]),
+      Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(child: tiles[0]), const SizedBox(width: 20), Expanded(child: tiles[1])]),
+      Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(child: tiles[2]), const SizedBox(width: 20), Expanded(child: tiles[3])]),
       const SizedBox(height: 8),
-      Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(child: tiles[2]), const SizedBox(width: 8), Expanded(child: tiles[3])]),
-      const SizedBox(height: 8),
-      GameCard(
+      Padding(
         key: const ValueKey('stat-z2'),
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.symmetric(vertical: 14),
         child: Row(children: [
-          Expanded(child: Text('Zone 2 hours this month', style: TextStyle(fontSize: 13, color: AppColors.textSecondary))),
+          Expanded(child: Text('Easy cardio this month (zone 2)', style: TextStyle(fontSize: 13, color: AppColors.textSecondary))),
           RollingText('${z2.toStringAsFixed(1)} h', align: TextAlign.end, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18)),
         ]),
       ),
@@ -96,10 +94,12 @@ class _Tile extends StatelessWidget {
   Widget build(BuildContext context) {
     final arrow = trend == null || trend!.arrow == 0
         ? Icon(Icons.trending_flat_rounded, size: 18, color: AppColors.textSecondary)
-        : Icon(trend!.arrow > 0 ? Icons.trending_up_rounded : Icons.trending_down_rounded, size: 18, color: (trend!.arrow > 0) == upIsGood ? AppColors.primary : AppColors.warning);
-    return GameCard(
+        : Icon(trend!.arrow > 0 ? Icons.trending_up_rounded : Icons.trending_down_rounded, size: 18, color: (trend!.arrow > 0) == upIsGood ? AppColors.green : AppColors.warning);
+    return Container(
       key: ValueKey('stat-$keyName'),
-      padding: const EdgeInsets.all(12),
+      constraints: const BoxConstraints(minHeight: 92),
+      decoration: BoxDecoration(border: Border(top: BorderSide(color: context.tokens.hairline, width: 0.5))),
+      padding: const EdgeInsets.symmetric(vertical: 12),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(label, style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
         const SizedBox(height: 2),
@@ -107,13 +107,13 @@ class _Tile extends StatelessWidget {
           ? Text(empty, style: TextStyle(fontSize: 13, color: AppColors.textTertiary))
           : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-            RollingText(value!, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 22)),
+            RollingText(value!, style: AppType.number),
             const SizedBox(width: 4),
             Flexible(child: Text(unit, style: TextStyle(fontSize: 12, color: AppColors.textSecondary))),
             const SizedBox(width: 4),
             arrow,
           ]),
-          if (rating != null) Text(rating!.sentence, key: ValueKey('stat-$keyName-rating'), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: rating!.good ? AppColors.primary : AppColors.warning)),
+          if (rating != null) Text(rating!.sentence, key: ValueKey('stat-$keyName-rating'), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: rating!.good ? AppColors.green : AppColors.warning)),
           if (extra != null) Text(extra!, style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
         ])),
       ]),

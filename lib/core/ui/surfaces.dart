@@ -287,3 +287,56 @@ class ListRow extends StatelessWidget {
     );
   }
 }
+
+/// Rows on the page itself, a hairline between them, no box around them: the app's plain list.
+class Rows extends StatelessWidget {
+  const Rows({super.key, required this.children});
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final line = Divider(height: 0.5, thickness: 0.5, color: context.tokens.hairline);
+    Widget at(int i) => Column(key: ValueKey(children[i].key ?? i), crossAxisAlignment: CrossAxisAlignment.stretch, children: [if (i > 0) line, children[i]]);
+    final rows = [for (var i = 0; i < children.length; i++) at(i)];
+    // A row that is added, removed or filtered opens and closes in place. (Not in a very long list: it would cost more than it shows.)
+    return rows.length > 60 ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: rows) : SmoothColumn(children: rows);
+  }
+}
+
+/// One line of [Rows]: what it is, a few words about it, and a value or a chevron at the end.
+class PlainRow extends StatelessWidget {
+  const PlainRow({super.key, this.leading, this.leadingWidth = 56, required this.title, this.detail, this.below, this.trailing, this.onTap, this.chevron});
+  final Widget? leading;
+  final double leadingWidth;
+  final String title;
+  final String? detail;
+  final Widget? below, trailing;
+  final VoidCallback? onTap;
+
+  /// Null: shown when the row opens something and has nothing else at its end.
+  final bool? chevron;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    final row = ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 60),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        child: Row(children: [
+          if (leading != null) SizedBox(width: leadingWidth, child: Align(alignment: Alignment.centerLeft, child: leading)),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+              Text(title, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppType.title.copyWith(color: t.text)),
+              if (detail != null) Padding(padding: const EdgeInsets.only(top: 2), child: Text(detail!, style: AppType.bodyS.copyWith(color: t.textSecondary))),
+              ?below,
+            ]),
+          ),
+          if (trailing != null) Padding(padding: const EdgeInsets.only(left: 12), child: trailing),
+          if (chevron ?? (onTap != null && trailing == null)) Padding(padding: const EdgeInsets.only(left: 6), child: Icon(Icons.chevron_right_rounded, size: 22, color: t.textTertiary)),
+        ]),
+      ),
+    );
+    return onTap == null ? row : Pressable(onTap: onTap, scale: 0.985, child: row);
+  }
+}

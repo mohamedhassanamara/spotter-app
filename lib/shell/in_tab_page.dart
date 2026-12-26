@@ -11,7 +11,9 @@ class InTabPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final mq = MediaQuery.of(context);
-    return Padding(
+    // Painted down to the edge: the page behind the tab bar is the app's, not the window's.
+    return Container(
+      color: Theme.of(context).scaffoldBackgroundColor,
       padding: EdgeInsets.only(bottom: mq.padding.bottom),
       child: MediaQuery(
         data: mq.copyWith(padding: mq.padding.copyWith(bottom: 0), viewPadding: mq.viewPadding.copyWith(bottom: 0)),

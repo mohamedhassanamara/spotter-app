@@ -4,51 +4,78 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app_providers.dart';
 import '../../../core/domain/muscles.dart';
-import '../../../core/theme/app_theme.dart';
+import '../../../core/ui/ui.dart';
 import '../../../core/widgets/common.dart';
 import '../domain/ranks.dart';
 import 'rank_badge.dart';
 
 /// Every tier of the ladder with its badges (all divisions), what each one asks for at your bodyweight, where you
 /// sit now, and where each muscle sits.
-class LadderScreen extends ConsumerWidget {
+class LadderScreen extends ConsumerStatefulWidget {
   const LadderScreen({super.key});
 
   /// The reference lifts the requirements are quoted for.
   static const referenceStandards = ['bench_press', 'back_squat', 'deadlift'];
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<LadderScreen> createState() => _LadderScreenState();
+}
+
+class _LadderScreenState extends ConsumerState<LadderScreen> {
+  String? _lift;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
     final summary = ref.watch(ranksProvider).value;
     final standards = ref.watch(standardsProvider).value ?? const <StrengthStandard>[];
     final bw = ref.watch(latestBodyWeightProvider).value?.kg ?? 0;
     final overall = summary?.overall;
+    final lifts = [
+      for (final id in LadderScreen.referenceStandards)
+        if (standards.any((s) => s.id == id)) standards.firstWhere((s) => s.id == id),
+    ];
+    final lift = lifts.where((s) => s.id == _lift).firstOrNull ?? lifts.firstOrNull;
+    final mine = lift == null ? null : _best(lift, summary?.exercises ?? const []);
+    final here = lift == null || mine == null || bw <= 0 ? null : lift.scoreForRatio(mine / lift.normalizer(bw));
     return Scaffold(
       appBar: AppBar(title: const Text('The ladder')),
       body: ListView(
         key: const ValueKey('ladder-list'),
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+        padding: EdgeInsets.fromLTRB(16, 8, 16, 32 + MediaQuery.paddingOf(context).bottom),
         children: [
           Row(children: [
-            // Home's badge lands here.
-            Hero(tag: rankLadderHero, flightShuttleBuilder: rankBadgeFlight, child: RankBadge(score: overall, size: BadgeSize.medium, width: 72)),
-            const SizedBox(width: 14),
+            // Progress's badge lands here.
+            Hero(tag: rankLadderHero, flightShuttleBuilder: rankBadgeFlight, child: RankBadge(score: overall, size: BadgeSize.medium, width: 84)),
+            const SizedBox(width: 16),
             Expanded(
-              child: Text(
-                'Nine tiers, Iron to Immortal. Iron to Olympian have three divisions each (1 → 3, 3 is the highest), each worth 37.5 strength; '
-                'Immortal has none, only points. Every lift is scored from its best valid set in the last 90 days against a strength standard.',
-                style: AppType.bodyS.copyWith(color: AppColors.textSecondary),
-              ),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(overall?.label ?? 'Unranked', key: const ValueKey('ladder-you-are-here'), style: AppType.displayL.copyWith(color: overall == null ? t.textSecondary : t.text)),
+                const SizedBox(height: 4),
+                Text('Your best lifts of the last 90 days, next to your bodyweight.', style: AppType.bodyS.copyWith(color: t.textSecondary)),
+              ]),
             ),
           ]),
-          const SizedBox(height: 14),
-          for (final t in Tier.values.reversed) ...[
-            _TierCard(tier: t, overall: overall, standards: standards, bodyweight: bw, exercises: summary?.exercises ?? const []),
-            const SizedBox(height: 10),
+          const SizedBox(height: 20),
+          if (bw <= 0)
+            Text('Add your bodyweight to see what each rank takes.', style: AppType.body.copyWith(color: t.textSecondary))
+          else if (lift != null) ...[
+            SSegmented<String>(
+              segments: [for (final s in lifts) SSegment(s.id, s.name, key: ValueKey('ladder-lift-${s.id}'))],
+              selected: lift.id,
+              onChanged: (id) => setState(() => _lift = id),
+            ),
+            const SizedBox(height: 14),
+            Text(
+              'What each rank takes at ${formatKg(bw)} $unitLabel, lifted once.${mine == null ? '' : ' Yours: ${formatKg(mine.roundToDouble())} $unitLabel.'}',
+              style: AppType.bodyS.copyWith(color: t.textSecondary),
+            ),
+            const SizedBox(height: 4),
           ],
-          const SectionLabel('Where each muscle sits'),
+          for (final tier in Tier.values.reversed) _Rung(tier: tier, standard: bw <= 0 ? null : lift, bodyweight: bw, here: here),
+          const SectionLabel('Your muscles'),
           if (summary == null || summary.muscles.isEmpty)
-            Text('No muscle is ranked yet.', style: AppType.bodyS.copyWith(color: AppColors.textSecondary))
+            Text('No muscle is ranked yet.', style: AppType.body.copyWith(color: t.textSecondary))
           else
             for (final m in ([...summary.muscles.values]..sort((a, b) => b.score.value.compareTo(a.score.value))))
               _MuscleOnLadder(key: ValueKey('ladder-muscle-${m.muscle.name}'), muscle: m.muscle, score: m.score),
@@ -56,117 +83,78 @@ class LadderScreen extends ConsumerWidget {
       ),
     );
   }
-}
 
-class _TierCard extends StatelessWidget {
-  const _TierCard({required this.tier, required this.overall, required this.standards, required this.bodyweight, required this.exercises});
-  final Tier tier;
-  final List<ExerciseRank> exercises;
-  final RankScore? overall;
-  final List<StrengthStandard> standards;
-  final double bodyweight;
-
-  /// Points at which each division of the tier starts (1 → 3), or the single Immortal entry.
-  List<double> get starts {
-    if (tier.isApex) return [tierStart];
-    return [for (var d = 0; d < 3; d++) tier.index * 3.0 + d];
-  }
-
-  double get tierStart => tier.isApex ? RankScore.apexPoints : tier.index * 3.0;
-
-  @override
-  Widget build(BuildContext context) {
-    final here = overall?.tier == tier;
-    final color = tierColor(tier);
-    final lifts = [
-      for (final id in LadderScreen.referenceStandards)
-        if (standards.any((s) => s.id == id)) standards.firstWhere((s) => s.id == id),
-    ];
-    return GameCard(
-      key: ValueKey('ladder-tier-${tier.name}'),
-      accent: here ? color : null,
-      glow: here,
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          Text(tier.label, style: AppType.title.copyWith(color: color)),
-          const Spacer(),
-          if (here)
-            Container(
-              key: const ValueKey('ladder-you-are-here'),
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(Radii.chip)),
-              child: Text('You are here: ${overall!.label}, ${overall!.rr} points',
-                  style: AppType.label.copyWith(fontSize: 12, color: AppColors.onPrimary)),
-            ),
-        ]),
-        const SizedBox(height: 10),
-        if (bodyweight <= 0)
-          Text('Add your bodyweight to see what it takes.', style: AppType.bodyS.copyWith(color: AppColors.textSecondary))
-        else ...[
-          Text('At ${formatKg(bodyweight)} $unitLabel bodyweight (best set, e1RM)', style: AppType.bodyS.copyWith(color: AppColors.textSecondary)),
-          const SizedBox(height: 8),
-          Table(
-            key: ValueKey('ladder-table-${tier.name}'),
-            columnWidths: {0: const FlexColumnWidth(1.6), for (var c = 1; c <= starts.length; c++) c: const FlexColumnWidth(1)},
-            defaultVerticalAlignment: TableCellVerticalAlignment.middle,
-            children: [
-              TableRow(children: [
-                const SizedBox.shrink(),
-                for (final p in starts)
-                  Column(children: [
-                    RankBadge(score: RankScore(p), size: BadgeSize.small, width: 34, animate: false),
-                    Text(tier.isApex ? '' : RankScore(p).divisionLabel, style: AppType.label.copyWith(fontSize: 12, color: AppColors.textSecondary)),
-                  ]),
-              ]),
-              for (final s in lifts)
-                TableRow(children: [
-                  Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: Text(s.name, style: AppType.bodyS)),
-                  for (final p in starts) _cell(s, p, color),
-                ]),
-            ],
-          ),
-          const SizedBox(height: 6),
-          for (final s in lifts)
-            Text('${s.name}: ${_mine(s)}', style: AppType.bodyS.copyWith(color: AppColors.textSecondary, fontFeatures: AppType.tabular)),
-        ],
-      ]),
-    );
-  }
-
-  /// My best e1RM on a standard's lifts, null when there is none.
-  double? _e1rm(StrengthStandard s) {
+  /// My best one-rep max on a standard's lifts, null when there is none.
+  double? _best(StrengthStandard s, List<ExerciseRank> exercises) {
     final mine = [for (final e in exercises) if (e.standard.id == s.id) e.bestE1rm];
     return mine.isEmpty ? null : mine.reduce((a, b) => a > b ? a : b);
   }
+}
 
-  /// "You: 78 kg" (kg from the same e1RM the thresholds are quoted in).
-  String _mine(StrengthStandard s) {
-    final e = _e1rm(s);
-    return e == null ? 'You: –' : 'You: ${formatKg(e)} $unitLabel';
-  }
+/// One tier of the ladder: its emblem, and what each of its three steps takes on the chosen lift. The step you stand on is lit.
+class _Rung extends StatelessWidget {
+  const _Rung({required this.tier, required this.standard, required this.bodyweight, required this.here});
+  final Tier tier;
+  final StrengthStandard? standard;
+  final double bodyweight;
+  final RankScore? here;
 
-  /// The division cell I am in on this lift is lit.
-  Widget _cell(StrengthStandard s, double points, Color color) {
-    final e = _e1rm(s);
-    final next = tier.isApex ? double.infinity : points + 1;
-    final mine = e != null && bodyweight > 0 && (() {
-      final v = s.scoreForRatio(e / s.normalizer(bodyweight)).value;
-      return v + 1e-9 >= points && v < next;
-    })();
-    return Container(
-      key: mine ? ValueKey('ladder-me-${tier.name}-${s.id}') : null,
-      margin: const EdgeInsets.all(2),
-      padding: const EdgeInsets.symmetric(vertical: 6),
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    final color = tierColor(tier);
+    final mine = here?.tier == tier;
+    final starts = tier.isApex ? [RankScore.apexPoints] : [for (var d = 0; d < 3; d++) tier.index * 3.0 + d];
+    final s = standard;
+    return AnimatedDecoration(
+      key: ValueKey('ladder-tier-${tier.name}'),
+      duration: motion(context, Motion.medium),
       decoration: BoxDecoration(
-        color: mine ? color.withValues(alpha: 0.25) : null,
-        border: mine ? Border.all(color: color, width: 1.5) : null,
-        borderRadius: BorderRadius.circular(6),
+        color: color.withValues(alpha: mine ? 0.10 : 0),
+        borderRadius: BorderRadius.circular(mine ? 16 : 0),
+        border: Border(bottom: BorderSide(color: t.hairline.withValues(alpha: mine ? 0 : t.hairline.a), width: 0.5)),
       ),
-      child: Text(_kg(s, points), textAlign: TextAlign.center, style: AppType.bodyS.copyWith(fontFeatures: AppType.tabular, fontWeight: mine ? FontWeight.w800 : null)),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        child: Row(children: [
+          SizedBox(width: 60, child: Center(child: RankBadge(score: RankScore(starts.last), size: BadgeSize.small, width: 46, animate: false))),
+          const SizedBox(width: 8),
+          SizedBox(width: 86, child: Text(tier.label, style: AppType.title.copyWith(color: t.text))),
+          if (s != null)
+            for (final p in starts)
+              Expanded(
+                child: _Step(
+                  key: ValueKey('ladder-step-${tier.name}-${p.round()}'),
+                  value: '${(s.ratioForPoints(p) * s.normalizer(bodyweight) / (Units.lb ? Units.kgPerLb : 1)).round()}',
+                  color: color,
+                  mine: mine && (tier.isApex || (here!.value + 1e-9 >= p && here!.value < p + 1)),
+                ),
+              ),
+          const SizedBox(width: 8),
+        ]),
+      ),
     );
   }
+}
 
-  String _kg(StrengthStandard s, double points) => '${(s.ratioForPoints(points) * s.normalizer(bodyweight) / (Units.lb ? Units.kgPerLb : 1)).round()} $unitLabel';
+class _Step extends StatelessWidget {
+  const _Step({super.key, required this.value, required this.color, required this.mine});
+  final String value;
+  final Color color;
+  final bool mine;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        label: mine ? 'You are here' : null,
+        child: Center(
+          child: Container(
+            constraints: const BoxConstraints(minWidth: 48),
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
+            decoration: BoxDecoration(color: mine ? color : null, borderRadius: BorderRadius.circular(8)),
+            child: RollingText(value, align: TextAlign.center, style: AppType.number.copyWith(fontSize: 20, color: mine ? AppColors.black : context.tokens.textSecondary)),
+          ),
+        ),
+      );
 }
 
 class _MuscleOnLadder extends StatelessWidget {
@@ -200,7 +188,7 @@ class _MuscleOnLadder extends StatelessWidget {
                   child: Container(
                     width: 12,
                     height: 16,
-                    decoration: BoxDecoration(color: tierColor(score.tier), borderRadius: BorderRadius.circular(4), border: Border.all(color: Colors.white, width: 2)),
+                    decoration: BoxDecoration(color: tierColor(score.tier), borderRadius: BorderRadius.circular(4), border: Border.all(color: AppColors.textPrimary, width: 2)),
                   ),
                 ),
               ]),

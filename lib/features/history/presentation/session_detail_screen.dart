@@ -13,7 +13,6 @@ import '../../../router.dart';
 import '../../coach/domain/guardrail.dart';
 import '../../coach/domain/suggestion_engine.dart';
 import '../../library/presentation/exercise_thumb.dart';
-import '../../readiness/domain/readiness.dart';
 
 /// One finished session, reloaded whenever history changes.
 final sessionDetailProvider = FutureProvider.family<HistSession?, int>((ref, id) async {
@@ -34,14 +33,14 @@ final suspectSetsProvider = FutureProvider.family<Set<int>, int>((ref, id) async
 });
 
 String suggestionKindLabel(SuggestionKind k) => switch (k) {
-      SuggestionKind.calibration => 'Calibration',
-      SuggestionKind.seeded => 'Seeded from calibration',
-      SuggestionKind.increase => 'Weight increase',
-      SuggestionKind.addReps => 'Hold weight, add reps',
-      SuggestionKind.reduce => 'Reduced (−5%)',
-      SuggestionKind.plateauDeload => 'Plateau deload (−10%)',
-      SuggestionKind.egoFreeze => 'Ego freeze (−5%)',
-      SuggestionKind.none => 'No suggestion',
+      SuggestionKind.calibration => 'First time',
+      SuggestionKind.seeded => 'From your first time',
+      SuggestionKind.increase => 'More weight',
+      SuggestionKind.addReps => 'Same weight, more reps',
+      SuggestionKind.reduce => 'A little lighter',
+      SuggestionKind.plateauDeload => 'Lighter, to get unstuck',
+      SuggestionKind.egoFreeze => 'Lighter, after too heavy',
+      SuggestionKind.none => '',
     };
 
 class SessionDetailScreen extends ConsumerWidget {
@@ -52,8 +51,8 @@ class SessionDetailScreen extends ConsumerWidget {
   Future<void> _delete(BuildContext context, WidgetRef ref) async {
     final ok = await confirm(
       context,
-      title: 'Delete session?',
-      message: 'Its sets, volume and session XP will be removed. Achievements already unlocked stay.',
+      title: 'Delete this workout?',
+      message: 'Its sets and its XP go with it. Achievements stay. This cannot be undone.',
       action: 'Delete',
       destructive: true,
     );
@@ -68,10 +67,10 @@ class SessionDetailScreen extends ConsumerWidget {
     final suspects = ref.watch(suspectSetsProvider(sessionId)).value ?? const <int>{};
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Session'),
+        title: const Text(''),
         actions: [
           IconButton(
-            tooltip: 'Delete session',
+            tooltip: 'Delete workout',
             icon: const Icon(Icons.delete_outline_rounded),
             onPressed: () => _delete(context, ref),
           ),
@@ -81,39 +80,25 @@ class SessionDetailScreen extends ConsumerWidget {
         value: session,
         builder: (s) {
           if (s == null) {
-            return const EmptyState(icon: Icons.event_busy_rounded, title: 'Session not found', message: 'It may have been deleted.');
+            return const EmptyState(icon: Icons.event_busy_rounded, title: 'This workout is gone', message: 'It may have been deleted.');
           }
-          final band = ReadinessBand.fromName(s.readinessBand);
           return ListView(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 40),
             children: [
-              Text(s.name, style: Theme.of(context).textTheme.headlineSmall),
+              Text(s.name, style: AppType.displayL),
               const SizedBox(height: 4),
               Text(
-                DateFormat('EEEE d MMMM y · HH:mm').format(s.startedAt),
+                DateFormat('EEEE d MMMM y, HH:mm').format(s.startedAt),
                 style: TextStyle(color: AppColors.textSecondary),
               ),
               const SizedBox(height: 16),
-              AppCard(
-                child: Column(children: [
-                  Row(children: [
-                    Expanded(child: StatTile(label: 'Duration', value: formatDuration(s.duration), icon: Icons.timer_outlined)),
-                    Expanded(child: StatTile(label: 'Volume', value: formatVolume(s.volume), icon: Icons.stacked_bar_chart_rounded)),
-                  ]),
-                  const SizedBox(height: 16),
-                  Row(children: [
-                    Expanded(child: StatTile(label: 'XP', value: '+${s.xpEarned}', icon: Icons.bolt_rounded, color: AppColors.xp)),
-                    Expanded(
-                      child: StatTile(
-                        label: 'Readiness',
-                        value: s.readinessScore == null ? '—' : '${s.readinessScore}',
-                        icon: Icons.favorite_rounded,
-                        color: band == null ? null : bandColor(band),
-                      ),
-                    ),
-                  ]),
-                ]),
-              ),
+              Wrap(spacing: 28, runSpacing: 14, children: [
+                _Number(formatDuration(s.duration), 'time'),
+                _Number('${s.workingSets.length}', 'sets'),
+                _Number(formatVolume(s.volume), 'lifted'),
+                if (s.xpEarned > 0) _Number('+${s.xpEarned}', 'XP'),
+                if (s.readinessScore != null) _Number('${s.readinessScore}', 'readiness'),
+              ]),
               Reveal(child: suspects.isEmpty ? null : Padding(
                 padding: const EdgeInsets.only(top: 12),
                 child: AppCard(
@@ -124,9 +109,7 @@ class SessionDetailScreen extends ConsumerWidget {
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
-                        '${suspects.length} set${suspects.length == 1 ? '' : 's'} below ${suspects.length == 1 ? 'is' : 'are'} exactly the suggestion. '
-                        'Until a fix in this version, numbers typed on the keypad were sometimes replaced by the suggestion when you '
-                        'tapped ✓. If you typed something else for ${suspects.length == 1 ? 'it' : 'any of them'}, tap the set to correct it.',
+                        '${suspects.length} set${suspects.length == 1 ? '' : 's'} here may show the suggestion instead of what you typed, because of an old mistake in the app. Tap a set to correct it.',
                         style: const TextStyle(height: 1.35),
                       ),
                     ),
@@ -137,7 +120,7 @@ class SessionDetailScreen extends ConsumerWidget {
                 const SectionHeader('Notes'),
                 Text(s.notes, style: const TextStyle(fontSize: 15, height: 1.4)),
               ],
-              const SectionHeader('Exercises'),
+              const SizedBox(height: 12),
               if (s.exercises.isEmpty)
                 Text('No sets were logged.', style: TextStyle(color: AppColors.textSecondary)),
               for (final e in s.exercises) ...[
@@ -152,6 +135,18 @@ class SessionDetailScreen extends ConsumerWidget {
   }
 }
 
+/// One figure of the workout and what it is.
+class _Number extends StatelessWidget {
+  const _Number(this.value, this.label);
+  final String value, label;
+
+  @override
+  Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+        Text(value, style: AppType.number.copyWith(fontSize: 30, color: context.tokens.text)),
+        Text(label, style: AppType.bodyS.copyWith(color: context.tokens.textSecondary)),
+      ]);
+}
+
 class _ExerciseBlock extends ConsumerWidget {
   const _ExerciseBlock({required this.exercise, this.suspects = const {}});
   final HistExercise exercise;
@@ -162,8 +157,13 @@ class _ExerciseBlock extends ConsumerWidget {
     final e = exercise;
     final info = ref.watch(catalogProvider).value?[e.exerciseId];
     var workingIndex = 0;
-    return AppCard(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 14),
+    final plan = [
+      if (suggestionKindLabel(e.suggestionKind).isNotEmpty) suggestionKindLabel(e.suggestionKind),
+      if (e.suggestedWeight != null) 'planned ${formatKg(e.suggestedWeight!)} $unitLabel × ${e.range}',
+    ].join(', ');
+    return Container(
+      decoration: BoxDecoration(border: Border(top: BorderSide(color: context.tokens.hairline, width: 0.5))),
+      padding: const EdgeInsets.fromLTRB(0, 8, 0, 14),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         InkWell(
           onTap: () => context.push(Routes.exerciseHistory(e.exerciseId)),
@@ -171,16 +171,12 @@ class _ExerciseBlock extends ConsumerWidget {
             padding: const EdgeInsets.symmetric(vertical: 8),
             child: Row(children: [
               if (info != null) ...[ExerciseThumb(exercise: info, size: 40, radius: 10), const SizedBox(width: 12)],
-              Expanded(child: Text(e.name, style: Theme.of(context).textTheme.titleMedium)),
-              Icon(Icons.show_chart_rounded, color: AppColors.textSecondary),
+              Expanded(child: Text(e.name, style: AppType.titleL.copyWith(fontSize: 24))),
+              Icon(Icons.chevron_right_rounded, color: AppColors.textTertiary),
             ]),
           ),
         ),
-        Text(
-          '${suggestionKindLabel(e.suggestionKind)} · ${e.range} reps'
-          '${e.suggestedWeight != null ? ' · suggested ${formatKg(e.suggestedWeight!)} $unitLabel' : ''}',
-          style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
-        ),
+        if (plan.isNotEmpty) Text(plan, style: AppType.bodyS.copyWith(color: AppColors.textSecondary)),
         const SizedBox(height: 10),
         for (final hs in e.sets)
           _SetRow(set: hs, index: hs.set.isWarmup ? null : ++workingIndex, suspect: suspects.contains(hs.id)),
@@ -222,30 +218,18 @@ class _SetRow extends ConsumerWidget {
       child: Padding(
       padding: const EdgeInsets.symmetric(vertical: 5),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Container(
-          width: 32,
-          height: 28,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: s.isWarmup ? AppColors.surfaceHigh : AppColors.primary.withValues(alpha: 0.15),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Text(
-            s.isWarmup ? 'W' : '$index',
-            style: TextStyle(fontWeight: FontWeight.w800, color: s.isWarmup ? AppColors.textSecondary : AppColors.primary),
-          ),
-        ),
+        SizedBox(width: 24, child: Text(s.isWarmup ? 'W' : '$index', style: AppType.number.copyWith(fontSize: 20, color: AppColors.textTertiary))),
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Swap(id: (s.weight, s.reps), child: Text(
-              '${formatKg(s.weight)} $unitLabel × ${s.reps}${s.partials ? ' + partials' : ''}${s.rpe == null ? '' : ' @ RPE ${formatRpe(s.rpe!)}'}',
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+              '${formatKg(s.weight)} $unitLabel × ${s.reps}${s.partials ? ' and partials' : ''}',
+              style: AppType.number.copyWith(fontSize: 22, color: s.isWarmup ? AppColors.textSecondary : AppColors.textPrimary),
             )),
             Reveal(child: !suspect ? null :
               Padding(
                 padding: EdgeInsets.only(top: 2),
-                child: Text('= the suggestion · tap to correct', style: TextStyle(color: AppColors.warning, fontSize: 13, fontWeight: FontWeight.w600)),
+                child: Text('Same as the suggestion. Tap to correct.', style: TextStyle(color: AppColors.warning, fontSize: 13, fontWeight: FontWeight.w600)),
               )),
             if (s.isGoodOverride)
               Padding(
@@ -254,7 +238,7 @@ class _SetRow extends ConsumerWidget {
                   Icon(Icons.trending_up_rounded, size: 16, color: AppColors.green),
                   const SizedBox(width: 4),
                   Flexible(
-                    child: Text('Good override: heavier than suggested, inside the range',
+                    child: Text('Heavier than planned, and you made the reps',
                         key: ValueKey('good-override-${set.id}'), style: TextStyle(color: AppColors.green, fontSize: 13, fontWeight: FontWeight.w600)),
                   ),
                 ]),
@@ -267,8 +251,7 @@ class _SetRow extends ConsumerWidget {
                   const SizedBox(width: 4),
                   Flexible(
                     child: Text(
-                      'Override${reason == null ? '' : ': ${reason.label}'}'
-                      '${s.isEgoSet ? ' · excluded from ranks' : ''}',
+                      '${s.isEgoSet ? 'Too heavy to count for your rank' : 'Not the planned weight'}${reason == null ? '' : ' (${reason.label.toLowerCase()})'}',
                       style: TextStyle(color: s.isEgoSet ? AppColors.danger : AppColors.warning, fontSize: 13, fontWeight: FontWeight.w600),
                     ),
                   ),
@@ -278,8 +261,8 @@ class _SetRow extends ConsumerWidget {
         ),
         if (!s.isWarmup)
           Text(
-            'e1RM ${s.e1rm().toStringAsFixed(1)}',
-            style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
+            [if (s.rpe != null) 'effort ${formatRpe(s.rpe!)}', '${formatKg(s.e1rm().roundToDouble())} $unitLabel max'].join(', '),
+            style: AppType.bodyS.copyWith(color: AppColors.textTertiary),
           ),
       ]),
     ));

@@ -18,16 +18,15 @@ import '../../readiness/domain/readiness.dart';
 import '../domain/ranks.dart';
 import '../domain/body_regions.dart';
 import '../domain/bodyweight_what_if.dart';
+import '../../cardio/presentation/cardio_screen.dart' show CardioBody;
 import 'anatomy_graph.dart';
 import '../../recovery/domain/recovery.dart';
 import 'muscle_sheet.dart';
 import 'rank_badge.dart';
 import 'rank_evolution.dart';
-import 'rank_toggle.dart';
-import '../../../core/platform/platform_words.dart';
 
 /// Progress tab. Deep-linkable: `/progress?tab=ranks`, `/progress?back=1&mode=volume&group=chest`.
-class ProgressScreen extends StatelessWidget {
+class ProgressScreen extends StatefulWidget {
   const ProgressScreen({super.key, this.initialTab = 0, this.back = false, this.mode = BodyGraphMode.ranks, this.openGroup});
 
   final int initialTab;
@@ -37,37 +36,54 @@ class ProgressScreen extends StatelessWidget {
   /// Opens this muscle's sheet on arrival.
   final Muscle? openGroup;
 
-  static const tabs = ['body', 'ranks', 'lifts', 'history'];
+  static const tabs = ['body', 'lifts', 'history', 'cardio'];
 
   factory ProgressScreen.fromQuery(Map<String, String> q) => ProgressScreen(
-        initialTab: tabs.indexOf(q['tab'] ?? 'body').clamp(0, 3),
+        initialTab: tabs.indexOf(q['tab'] ?? 'body').clamp(0, 3), // (Ranks are on the body now: an old link to them lands there.)
         back: q['back'] == '1',
         mode: BodyGraphMode.fromName(q['mode']),
         openGroup: q['group'] == null ? null : Muscle.fromKey(q['group']!),
       );
 
   @override
+  State<ProgressScreen> createState() => _ProgressScreenState();
+}
+
+class _ProgressScreenState extends State<ProgressScreen> with SingleTickerProviderStateMixin {
+  late final TabController _tabs = TabController(length: ProgressScreen.tabs.length, vsync: this, initialIndex: widget.initialTab);
+
+  @override
+  void didUpdateWidget(covariant ProgressScreen old) {
+    super.didUpdateWidget(old);
+    // A link into a Progress that is already open turns to its page.
+    if (old.initialTab != widget.initialTab) _tabs.animateTo(widget.initialTab);
+  }
+
+  @override
+  void dispose() {
+    _tabs.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return DefaultTabController(
-      initialIndex: initialTab,
-      length: 4,
-      child: Scaffold(
+    return Scaffold(
         appBar: AppBar(
           title: const Text('Progress'),
-          bottom: const TabBar(
-            padding: EdgeInsets.symmetric(horizontal: 12),
-            indicatorPadding: EdgeInsets.symmetric(horizontal: 2, vertical: 6),
-            labelStyle: TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
-            tabs: [Tab(text: 'Body'), Tab(text: 'Ranks'), Tab(text: 'Lifts'), Tab(text: 'History')],
+          bottom: TabBar(
+            controller: _tabs,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            indicatorPadding: const EdgeInsets.symmetric(horizontal: 2, vertical: 6),
+            labelStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+            tabs: const [Tab(text: 'Body'), Tab(text: 'Lifts'), Tab(text: 'History'), Tab(text: 'Cardio')],
           ),
         ),
-        body: TabBarView(children: [
-          KeptPage(child: _BodyTab(mode: mode, openGroup: openGroup)),
-          const KeptPage(child: _RanksTab()),
+        body: TabBarView(controller: _tabs, children: [
+          KeptPage(child: _BodyTab(mode: widget.mode, openGroup: widget.openGroup)),
           const KeptPage(child: _LiftsTab()),
           const KeptPage(child: _HistoryTab()),
+          const KeptPage(child: CardioBody()),
         ]),
-      ),
     );
   }
 }
@@ -79,29 +95,17 @@ class _BodyweightCard extends ConsumerWidget {
   const _BodyweightCard();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return AppCard(
-      borderColor: AppColors.warning,
-      onTap: () => enterBodyweight(context, ref),
-      child: Row(
-        children: [
-          Icon(Icons.monitor_weight_outlined, color: AppColors.warning, size: 32),
-          SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Bodyweight needed', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
-                SizedBox(height: 4),
-                Text('Ranks compare your e1RM to your bodyweight. No body mass found in ${PlatformWords.health} — tap to enter it.',
-                    style: TextStyle(color: AppColors.textSecondary)),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context, WidgetRef ref) => AppCard(
+        onTap: () => enterBodyweight(context, ref),
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: PlainRow(
+          leading: Icon(Icons.monitor_weight_outlined, color: AppColors.warning, size: 28),
+          leadingWidth: 44,
+          title: 'Add your bodyweight',
+          detail: 'Ranks compare what you lift to what you weigh.',
+          onTap: () => enterBodyweight(context, ref),
+        ),
+      );
 }
 
 Future<void> enterBodyweight(BuildContext context, WidgetRef ref) async {
@@ -193,7 +197,7 @@ class _BodyTabState extends ConsumerState<_BodyTab> {
           children: [
             Reveal(child: bw.hasValue && bw.value == null ? const Padding(padding: EdgeInsets.only(bottom: 12), child: _BodyweightCard()) : null),
             _BodyRankHeader(score: summary.overall),
-            const SizedBox(height: 12),
+            const SizedBox(height: 20),
             SSegmented<BodyGraphMode>(
               segments: [for (final m in BodyGraphMode.values) SSegment(m, m.label, key: ValueKey('mode-${m.name}'))],
               selected: _mode,
@@ -201,23 +205,6 @@ class _BodyTabState extends ConsumerState<_BodyTab> {
                 _mode = v;
                 _selected = null;
               }),
-            ),
-            // The "What if" control belongs to the Rank mode: it opens and closes with it, and grows into its panel.
-            SExpand(
-              open: _mode == BodyGraphMode.ranks && currentBw > 0 && real.exercises.isNotEmpty,
-              child: Padding(
-                padding: const EdgeInsets.only(top: 10),
-                child: AnimatedSize(
-                  duration: motion(context, Motion.medium),
-                  curve: Motion.standard,
-                  alignment: Alignment.topCenter,
-                  child: _WhatIfPanel(
-                    current: currentBw,
-                    value: whatIf,
-                    onChanged: (kg) => setState(() => _whatIf = kg),
-                  ),
-                ),
-              ),
             ),
             const SizedBox(height: 14),
             AnatomyGraph(
@@ -239,7 +226,7 @@ class _BodyTabState extends ConsumerState<_BodyTab> {
                 duration: Motion.medium,
                 alignment: Alignment.topCenter,
                 child: switch (_mode) {
-                  BodyGraphMode.ranks => const _TierLegend(),
+                  BodyGraphMode.ranks => _TierLegend(tiers: {for (final s in scores.values) ?s?.tier}),
                   BodyGraphMode.volume => const _VolumeLegend(),
                   BodyGraphMode.recovery => const _RecoveryLegend(),
                 },
@@ -249,29 +236,49 @@ class _BodyTabState extends ConsumerState<_BodyTab> {
             Center(
               child: Swap(id: _mode, alignment: Alignment.topCenter, child: Text(
                 switch (_mode) {
-                  BodyGraphMode.ranks => 'Tap a muscle for its rank · grey = unranked',
-                  BodyGraphMode.volume => 'Working sets, last 7 days vs. your 4-week weekly average',
-                  BodyGraphMode.recovery => 'Estimated from your recent sets and effort · tap a muscle',
+                  BodyGraphMode.ranks => 'Tap a muscle to see what moves it up',
+                  BodyGraphMode.volume => 'Your last 7 days next to your usual week',
+                  BodyGraphMode.recovery => 'An estimate from your recent sets. Tap a muscle.',
                 },
                 textAlign: TextAlign.center,
                 style: AppType.bodyS.copyWith(fontSize: 12, color: AppColors.textTertiary),
               )),
             ),
-            // Liftoff's list under the map: regions with "X/Y ranked", each muscle with its thumbnail.
+            // The "What if" control belongs to the Rank mode: it opens and closes with it, and grows into its panel.
+            SExpand(
+              open: _mode == BodyGraphMode.ranks && currentBw > 0 && real.exercises.isNotEmpty,
+              child: Padding(
+                padding: const EdgeInsets.only(top: 10),
+                child: AnimatedSize(
+                  duration: motion(context, Motion.medium),
+                  curve: Motion.standard,
+                  alignment: Alignment.topCenter,
+                  child: _WhatIfPanel(
+                    current: currentBw,
+                    value: whatIf,
+                    onChanged: (kg) => setState(() => _whatIf = kg),
+                  ),
+                ),
+              ),
+            ),
+            // The regions under the map; each opens to its muscles.
             Reveal(
               duration: Motion.medium,
               child: _mode != BodyGraphMode.ranks
                   ? null
                   : Column(children: [
-                      const SizedBox(height: 16),
-                      for (final region in BodyRegion.values) ...[
-                        _RegionCard(
-                          region: summary.regions[region]!,
-                          summary: summary,
-                          onMuscle: (m) => _open(m, summary, volume, back: muscleOnBack(m), callout: false),
-                        ),
-                        const SizedBox(height: 8),
-                      ],
+                      const SizedBox(height: 12),
+                      Rows(children: [
+                        for (final region in BodyRegion.values)
+                          _RegionRow(
+                            key: ValueKey('row-${region.name}'),
+                            region: summary.regions[region]!,
+                            summary: summary,
+                            onMuscle: (m) => _open(m, summary, volume, back: muscleOnBack(m), callout: false),
+                          ),
+                      ]),
+                      const SectionLabel('Over time'),
+                      const RankEvolutionCard(),
                     ]),
             ),
           ],
@@ -293,10 +300,10 @@ class _WhatIfPanel extends StatelessWidget {
     final v = value;
     if (v == null) {
       return Center(
-        child: OutlinedButton.icon(
+        child: TextButton.icon(
           key: const ValueKey('what-if-button'),
           icon: const Icon(Icons.tune_rounded, size: 18),
-          label: const Text('What if'),
+          label: const Text('What if I weighed something else?'),
           onPressed: () {
             final r = whatIfSliderRange(current);
             onChanged(((current * 2).round() / 2).clamp(r.min, r.max));
@@ -311,7 +318,7 @@ class _WhatIfPanel extends StatelessWidget {
         Row(children: [
           Expanded(
             child: RollingText(
-              'Projection at ${formatKg(v)} $unitLabel',
+              'If you weighed ${formatKg(v)} $unitLabel',
               textKey: const ValueKey('what-if-banner'),
               style: AppType.title.copyWith(fontSize: 15, color: AppColors.primary),
             ),
@@ -328,7 +335,7 @@ class _WhatIfPanel extends StatelessWidget {
           onChanged: (x) => onChanged((x * 2).round() / 2),
         ),
         Text(
-          'What if you weighed this much with your current best lifts. A projection only: nothing is saved and your real ranks don\'t change.',
+          'With your best lifts of today. Nothing is saved.',
           style: AppType.bodyS.copyWith(fontSize: 12, color: AppColors.textTertiary),
         ),
       ]),
@@ -351,7 +358,7 @@ class _LiveBadge extends StatelessWidget {
       );
 }
 
-/// "BODY RANK · Silver II" with the overall badge.
+/// The rank of the whole body: the emblem, its name in large type, and how far it is to the next one. Opens the ladder.
 class _BodyRankHeader extends StatelessWidget {
   const _BodyRankHeader({required this.score});
   final RankScore? score;
@@ -359,16 +366,36 @@ class _BodyRankHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = score;
-    final color = s == null ? AppColors.textSecondary : tierColor(s.tier);
-    return Row(
-      key: const ValueKey('body-rank-header'),
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        _LiveBadge(score: s, width: 40),
-        const SizedBox(width: 10),
-        Text('BODY RANK · ', style: AppType.label.copyWith(fontSize: 14, color: AppColors.textSecondary)),
-        RollingText(s?.label ?? 'Unranked', style: AppType.title.copyWith(color: color)),
-      ],
+    final t = context.tokens;
+    final next = s?.nextLabel;
+    return Pressable(
+      key: const ValueKey('open-ladder'),
+      onTap: () => context.push(Routes.ladder),
+      scale: 0.985,
+      child: Row(
+        key: const ValueKey('body-rank-header'),
+        children: [
+          Tilt(child: Swap(id: s?.label ?? 'unranked', sized: false, alignment: Alignment.center, child: RankBadge(score: s, size: BadgeSize.medium, width: 84))),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              RollingText(s?.label ?? 'Unranked', style: AppType.displayL.copyWith(color: s == null ? t.textSecondary : t.text)),
+              const SizedBox(height: 8),
+              if (s != null) RrBar(progress: s.divisionProgress, color: tierColor(s.tier), tier: s.tier),
+              const SizedBox(height: 6),
+              Text(
+                s == null
+                    ? 'Log a few lifts to place your body on the ladder.'
+                    : next == null
+                        ? '${s.rr} points, top of the ladder'
+                        : '${s.rr} of 100 to $next',
+                style: AppType.bodyS.copyWith(color: t.textSecondary, fontFeatures: AppType.tabular),
+              ),
+            ]),
+          ),
+          Icon(Icons.chevron_right_rounded, size: 22, color: t.textTertiary),
+        ],
+      ),
     );
   }
 }
@@ -382,7 +409,7 @@ class _RecoveryLegend extends StatelessWidget {
         runSpacing: 8,
         alignment: WrapAlignment.center,
         children: [
-          for (final (b, range) in [(RecoveryBand.ready, '≥ 90%'), (RecoveryBand.recovering, '60–89%'), (RecoveryBand.fatigued, '< 60%')])
+          for (final (b, range) in [(RecoveryBand.ready, '90% and up'), (RecoveryBand.recovering, '60 to 89%'), (RecoveryBand.fatigued, 'under 60%')])
             Row(mainAxisSize: MainAxisSize.min, children: [
               Container(width: 14, height: 14, decoration: BoxDecoration(color: recoveryColor(b), borderRadius: BorderRadius.circular(4))),
               const SizedBox(width: 6),
@@ -413,52 +440,11 @@ class _VolumeLegend extends StatelessWidget {
   }
 }
 
-class _OverallCard extends StatelessWidget {
-  const _OverallCard({required this.score, required this.rankedRegions});
-  final RankScore? score;
-  final int rankedRegions;
-
-  @override
-  Widget build(BuildContext context) {
-    final s = score;
-    final color = s == null ? AppColors.unranked : tierColor(s.tier);
-    final next = s == null ? null : nextDivisionLabel(s);
-    return GameCard(
-      accent: s == null ? null : color,
-      glow: s != null,
-      child: Row(
-        children: [
-          Tilt(child: Swap(id: s?.label ?? 'unranked', sized: false, alignment: Alignment.center, child: RankBadge(score: s, size: BadgeSize.medium, width: 76))),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Overall rank', style: AppType.label.copyWith(color: AppColors.textSecondary)),
-                const SizedBox(height: 2),
-                RollingText(s?.label ?? 'Unranked', style: AppType.titleL.copyWith(color: s == null ? AppColors.textSecondary : color)),
-                const SizedBox(height: 10),
-                if (s == null)
-                  Text('Log ranked lifts to place on the ladder.', style: AppType.bodyS.copyWith(color: AppColors.textSecondary))
-                else ...[
-                  RrBar(progress: s.divisionProgress, color: color, tier: s.tier, rr: s.rr),
-                  const SizedBox(height: 6),
-                  Text(
-                    '${next == null ? 'Top of the ladder' : 'Next: $next'} · strength ${s.strength} · $rankedRegions/6 regions',
-                    style: AppType.bodyS.copyWith(color: AppColors.textSecondary),
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 class _TierLegend extends StatelessWidget {
-  const _TierLegend();
+  const _TierLegend({required this.tiers});
+
+  /// The tiers on this body: the others have nothing to explain.
+  final Set<Tier> tiers;
 
   @override
   Widget build(BuildContext context) {
@@ -476,7 +462,7 @@ class _TierLegend extends StatelessWidget {
       runSpacing: 10,
       alignment: WrapAlignment.center,
       children: [
-        for (final t in Tier.values) chip(t.label, tierColor(t), gradient: LinearGradient(colors: [tierMuscles[t.index].$1, tierMuscles[t.index].$2])),
+        for (final t in Tier.values) if (tiers.contains(t)) chip(t.label, tierColor(t), gradient: LinearGradient(colors: [tierMuscles[t.index].$1, tierMuscles[t.index].$2])),
         chip('Unranked', AppColors.unranked),
       ],
     );
@@ -486,126 +472,52 @@ class _TierLegend extends StatelessWidget {
 
 // ---------------------------------------------------------------------------
 
-class _RanksTab extends ConsumerWidget {
-  const _RanksTab();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final bw = ref.watch(latestBodyWeightProvider);
-    // Off exercises you have logged (everything not in a routine is off by default, so the whole library isn't listed).
-    final logged = ref.watch(historyProvider).value?.exerciseIds ?? const <String>{};
-    final hidden = {
-      for (final id in ref.watch(rankExclusionsProvider).value ?? const <String>{})
-        if (logged.contains(id)) id,
-    };
-    final catalog = ref.watch(catalogProvider).value ?? const {};
-    return AsyncBody(
-      value: ref.watch(ranksProvider),
-      builder: (summary) {
-        final lifts = [...summary.exercises]..sort((a, b) => b.score.value.compareTo(a.score.value));
-        void open(Muscle m) => showMuscleSheet(context, group: m, mode: BodyGraphMode.ranks, summary: summary, volume: null);
-        return PresenceBuilder<ExerciseRank>(items: lifts, idOf: (r) => r.exerciseId, builder: (context, counted) => PresenceBuilder<ExerciseRank>(items: summary.hidden, idOf: (r) => r.exerciseId, builder: (context, off) => ListView(
-          padding: EdgeInsets.fromLTRB(16, 16, 16, 24 + MediaQuery.paddingOf(context).bottom),
-          children: [
-            Reveal(child: bw.hasValue && bw.value == null ? const Padding(padding: EdgeInsets.only(bottom: 12), child: _BodyweightCard()) : null),
-            _OverallCard(score: summary.overall, rankedRegions: summary.rankedRegions),
-            const SizedBox(height: 10),
-            const RankEvolutionCard(),
-            Align(
-              alignment: Alignment.centerRight,
-              child: TextButton.icon(
-                key: const ValueKey('open-ladder'),
-                onPressed: () => context.push(Routes.ladder),
-                icon: const Icon(Icons.stacked_bar_chart_rounded),
-                label: const Text('The ladder: every tier and what it takes'),
-              ),
-            ),
-            const SectionLabel('Regions'),
-            for (final r in BodyRegion.values) ...[
-              _RegionCard(region: summary.regions[r]!, summary: summary, onMuscle: open),
-              const SizedBox(height: 10),
-            ],
-            const SectionLabel('Exercises · best set, last 90 days'),
-            if (lifts.isEmpty)
-              GameCard(
-                child: Text('No ranked exercises yet. Every exercise in your routines and Liftoff history has a standard.',
-                    style: AppType.bodyS.copyWith(color: AppColors.textSecondary)),
-              ),
-            for (final p in counted) PresenceItem(key: ValueKey('lift-${p.item.exerciseId}'), presence: p, child: Padding(padding: const EdgeInsets.only(bottom: 10), child: _LiftRankCard(rank: p.item))),
-            Reveal(child: hidden.isEmpty ? null : SectionLabel('Hidden from ranks (${hidden.length})')),
-            for (final p in off) PresenceItem(key: ValueKey('off-${p.item.exerciseId}'), presence: p, child: Padding(padding: const EdgeInsets.only(bottom: 10), child: _LiftRankCard(rank: p.item, counted: false))),
-            if (hidden.isNotEmpty) ...[
-              // Hidden exercises with nothing logged in the last 90 days.
-              for (final id in hidden)
-                if (!summary.hidden.any((r) => r.exerciseId == id))
-                  AppCard(
-                    padding: const EdgeInsets.symmetric(vertical: 4),
-                    child: ListTile(
-                      title: Text(catalog[id]?.name ?? id),
-                      subtitle: const Text('Records kept · not counted'),
-                      trailing: RankToggle(exerciseId: id),
-                    ),
-                  ),
-            ],
-          ],
-        )));
-      },
-    );
-  }
-}
-
-/// A body region: its badge and "X/Y ranked"; expands to its muscles.
-class _RegionCard extends StatefulWidget {
-  const _RegionCard({required this.region, required this.summary, required this.onMuscle});
+/// A body region: its badge, rank and how far to the next one; opens to its muscles.
+class _RegionRow extends StatefulWidget {
+  const _RegionRow({super.key, required this.region, required this.summary, required this.onMuscle});
   final RegionRank region;
   final RankSummary summary;
   final ValueChanged<Muscle> onMuscle;
 
   @override
-  State<_RegionCard> createState() => _RegionCardState();
+  State<_RegionRow> createState() => _RegionRowState();
 }
 
-class _RegionCardState extends State<_RegionCard> {
+class _RegionRowState extends State<_RegionRow> {
   bool _open = false;
 
   @override
   Widget build(BuildContext context) {
     final r = widget.region;
     final s = r.score;
-    final color = s == null ? AppColors.unranked : tierColor(s.tier);
-    return GameCard(
-      padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
-      child: Column(
-        children: [
-          InkWell(
-            key: ValueKey('region-${r.region.name}'),
-            onTap: () => setState(() => _open = !_open),
-            child: Row(children: [
-              _LiveBadge(score: s, width: 44),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('${r.region.label} · ${r.ranked}/${r.total} ranked', style: AppType.title),
-                  const SizedBox(height: 2),
-                  RollingText(
-                    s?.label ?? 'Unranked',
-                    style: AppType.bodyS.copyWith(fontFamily: AppType.display, fontWeight: FontWeight.w700, color: color),
-                  ),
-                  if (s != null) ...[const SizedBox(height: 6), RrBar(progress: s.divisionProgress, color: color, tier: s.tier, rr: s.rr, height: 8)],
-                ]),
-              ),
-              TurnChevron(open: _open, color: AppColors.textSecondary),
+    final t = context.tokens;
+    return Column(
+      children: [
+        PlainRow(
+          key: ValueKey('region-${r.region.name}'),
+          onTap: () => setState(() => _open = !_open),
+          leading: _LiveBadge(score: s, width: 44),
+          leadingWidth: 60,
+          title: r.region.label,
+          below: Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              RollingText(s?.label ?? 'Not ranked yet', style: AppType.bodyS.copyWith(color: t.textSecondary)),
+              if (s != null) ...[const SizedBox(height: 8), RrBar(progress: s.divisionProgress, color: tierColor(s.tier), tier: s.tier, height: 6)],
             ]),
           ),
-          SExpand(
-            open: _open,
+          trailing: TurnChevron(open: _open, color: t.textTertiary),
+        ),
+        SExpand(
+          open: _open,
+          child: Padding(
+            padding: const EdgeInsets.only(left: 12, bottom: 12),
             child: Column(children: [
-              const SizedBox(height: 8),
               for (final m in r.region.muscles) _MuscleRow(muscle: m, summary: widget.summary, onTap: () => widget.onMuscle(m)),
             ]),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
@@ -634,7 +546,7 @@ class _MuscleRow extends StatelessWidget {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
                 Expanded(child: Text(muscle.label, style: AppType.body.copyWith(fontWeight: FontWeight.w700))),
-                RollingText(s == null ? 'Unranked' : s.labelWithPoints, align: TextAlign.end,
+                RollingText(s?.labelWithPoints ?? 'Not ranked yet', align: TextAlign.end,
                     style: AppType.bodyS.copyWith(fontFamily: AppType.display, fontWeight: FontWeight.w700, color: color)),
               ]),
               const SizedBox(height: 4),
@@ -642,7 +554,7 @@ class _MuscleRow extends StatelessWidget {
                 RrBar(progress: s.divisionProgress, color: color, tier: s.tier, height: 6)
               else
                 Text(
-                  hints.isEmpty ? 'None of your exercises trains it as a main muscle' : 'Try ${hints.take(2).map((h) => h.name).join(' or ')}',
+                  hints.isEmpty ? 'None of your exercises trains it directly' : 'Try ${hints.take(2).map((h) => h.name).join(' or ')}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppType.bodyS.copyWith(fontSize: 12, color: AppColors.textSecondary),
@@ -653,61 +565,6 @@ class _MuscleRow extends StatelessWidget {
           _LiveBadge(score: s, width: 34),
         ]),
       ),
-    );
-  }
-}
-
-class _LiftRankCard extends StatelessWidget {
-  const _LiftRankCard({required this.rank, this.counted = true});
-  final ExerciseRank rank;
-  final bool counted;
-
-  @override
-  Widget build(BuildContext context) {
-    final next = rank.nextThresholdKg;
-    final nextLabel = nextDivisionLabel(rank.score);
-    final color = tierColor(rank.score.tier);
-    return AnimatedOpacity(
-      duration: motion(context, Motion.quick),
-      key: ValueKey('lift-rank-${rank.exerciseId}'),
-      opacity: counted ? 1 : 0.55,
-      child: GameCard(
-      padding: const EdgeInsets.fromLTRB(12, 14, 8, 14),
-      onTap: () => context.push(Routes.exercise(rank.exerciseId)),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          RankBadge(score: rank.score, size: BadgeSize.small, width: 44, animate: false),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(children: [
-                  Expanded(child: Text(rank.name, style: AppType.title)),
-                  Text('${rank.strength}', style: AppType.number.copyWith(fontSize: 18, color: color)),
-                ]),
-                const SizedBox(height: 2),
-                Text(rank.score.labelWithPoints,
-                    style: AppType.bodyS.copyWith(fontFamily: AppType.display, fontWeight: FontWeight.w700, color: color)),
-                const SizedBox(height: 8),
-                RrBar(progress: rank.score.divisionProgress, color: color, tier: rank.score.tier, height: 8),
-                const SizedBox(height: 8),
-                Text(
-                  '${liftLine(rank)} · e1RM ${formatKg1(rank.bestE1rm)} $unitLabel · ×${rank.ratio.toStringAsFixed(2)} BW'
-                  '${rank.standard.perHand ? ' (per side)' : ''}',
-                  style: AppType.bodyS.copyWith(color: AppColors.textSecondary, fontFeatures: AppType.tabular),
-                ),
-                if (next != null && nextLabel != null)
-                  Text('${formatKg1(next)} $unitLabel e1RM for $nextLabel',
-                      style: AppType.bodyS.copyWith(fontSize: 13, color: AppColors.textTertiary, fontFeatures: AppType.tabular)),
-              ],
-            ),
-          ),
-          RankToggle(exerciseId: rank.exerciseId),
-        ],
-      ),
-    ),
     );
   }
 }
@@ -724,6 +581,8 @@ class _LiftsTab extends ConsumerWidget {
     final catalog = ref.watch(catalogProvider).value ?? const {};
     final bwIds = ref.watch(bodyweightLoadedIdsProvider).value ?? const <String>{};
     final bw = ref.watch(latestBodyWeightProvider).value?.kg ?? 0;
+    final ranks = {for (final r in ref.watch(ranksProvider).value?.exercises ?? const <ExerciseRank>[]) r.exerciseId: r};
+    final t = context.tokens;
     return AsyncBody(
       value: ref.watch(historyProvider),
       builder: (history) {
@@ -746,58 +605,46 @@ class _LiftsTab extends ConsumerWidget {
           return const EmptyState(
             icon: Icons.show_chart_rounded,
             title: 'No lifts yet',
-            message: 'Finish a workout and each exercise gets its own e1RM chart here.',
+            message: 'Finish a workout and every exercise gets its rank and its curve here.',
           );
         }
-        final fmt = DateFormat('d MMM');
+        final today = dateOnly(ref.watch(clockProvider)());
         return ListView.separated(
-          padding: EdgeInsets.fromLTRB(16, 16, 16, 24 + MediaQuery.paddingOf(context).bottom),
+          padding: EdgeInsets.fromLTRB(16, 4, 16, 24 + MediaQuery.paddingOf(context).bottom),
           itemCount: items.length,
-          separatorBuilder: (_, _) => const SizedBox(height: 10),
+          separatorBuilder: (_, _) => Divider(height: 0.5, thickness: 0.5, color: t.hairline),
           itemBuilder: (context, i) {
             final it = items[i];
             final best = it.points.fold<double>(0, math.max);
+            final rank = ranks[it.id];
             return Entrance(
               index: i,
-              child: AppCard(
-              padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
-              onTap: () => context.push(Routes.exerciseHistory(it.id)),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(it.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppType.title.copyWith(fontSize: 16)),
-                        const SizedBox(height: 4),
-                        Text(
-                          'Last ${fmt.format(it.last)} · ${it.sessions} session${it.sessions == 1 ? '' : 's'}',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppType.caption.copyWith(fontSize: 13, color: AppColors.textSecondary),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  // The number the line is about, next to the line.
-                  Column(crossAxisAlignment: CrossAxisAlignment.end, mainAxisSize: MainAxisSize.min, children: [
-                    Text(best.toStringAsFixed(1), style: AppType.number.copyWith(fontSize: 18)),
-                    Text('$unitLabel e1RM', style: AppType.caption.copyWith(fontSize: 12, color: AppColors.textTertiary)),
-                  ]),
-                  const SizedBox(width: 12),
-                  // The trend draws itself when the card first appears.
+              child: PlainRow(
+                key: ValueKey('lift-rank-${it.id}'),
+                onTap: () => context.push(Routes.exerciseHistory(it.id)),
+                leading: RankBadge(score: rank?.score, size: BadgeSize.small, width: 42, animate: false),
+                title: it.name,
+                detail: '${rank?.score.label ?? 'Not ranked'}, ${_ago(it.last, today)}',
+                trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                  // The trend draws itself when the row first appears.
                   SizedBox(
-                    width: 64,
-                    height: 34,
+                    width: 52,
+                    height: 30,
                     child: DrawIn(
                       delay: Duration(milliseconds: 30 * i.clamp(0, 8)),
-                      builder: (_, t) => CustomPaint(painter: SparklinePainter(it.points.length > 12 ? it.points.sublist(it.points.length - 12) : it.points, progress: t)),
+                      builder: (_, v) => CustomPaint(painter: SparklinePainter(it.points.length > 12 ? it.points.sublist(it.points.length - 12) : it.points, progress: v)),
                     ),
                   ),
-                  Icon(Icons.chevron_right_rounded, color: AppColors.textSecondary),
-                ],
-              ),
+                  const SizedBox(width: 12),
+                  // The most you could lift once, next to the line it belongs to.
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(minWidth: 52),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.end, mainAxisSize: MainAxisSize.min, children: [
+                      Text(best <= 0 ? '–' : formatKg(best.roundToDouble()), style: AppType.number.copyWith(fontSize: 24, color: t.text)),
+                      Text('$unitLabel max', style: AppType.caption.copyWith(color: t.textTertiary)),
+                    ]),
+                  ),
+                ]),
               ),
             );
           },
@@ -805,6 +652,12 @@ class _LiftsTab extends ConsumerWidget {
       },
     );
   }
+}
+
+/// "today", "yesterday", "5 days ago", "12 Aug".
+String _ago(DateTime day, DateTime today) {
+  final n = dateOnly(today).difference(dateOnly(day)).inHours ~/ 24;
+  return switch (n) { <= 0 => 'today', 1 => 'yesterday', < 14 => '$n days ago', _ => DateFormat(day.year == today.year ? 'd MMM' : 'd MMM yyyy').format(day) };
 }
 
 class _LiftItem {
@@ -821,7 +674,7 @@ class SparklinePainter extends CustomPainter {
   SparklinePainter(this.values, {this._color, this.progress = 1});
   final List<double> values;
   final Color? _color;
-  Color get color => _color ?? AppColors.primary;
+  Color get color => _color ?? AppColors.action;
 
   /// 0 → 1: how much of the line is drawn (left to right); the end dot appears with the last stretch.
   final double progress;
@@ -902,7 +755,7 @@ class _HistoryTabState extends ConsumerState<_HistoryTab> {
   @override
   void initState() {
     super.initState();
-    final now = DateTime.now();
+    final now = ref.read(clockProvider)();
     _month = DateTime(now.year, now.month);
   }
 
@@ -945,8 +798,8 @@ class _HistoryTabState extends ConsumerState<_HistoryTab> {
         return ListView(
           padding: EdgeInsets.fromLTRB(16, 12, 16, 24 + MediaQuery.paddingOf(context).bottom),
           children: [
-            AppCard(
-              padding: const EdgeInsets.fromLTRB(8, 8, 8, 14),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
               child: Column(
                 children: [
                   Row(
@@ -956,8 +809,8 @@ class _HistoryTabState extends ConsumerState<_HistoryTab> {
                         child: Column(
                           children: [
                             RollingText(DateFormat('MMMM yyyy').format(_month), align: TextAlign.center,
-                                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
-                            RollingText(align: TextAlign.center, '$monthCount session${monthCount == 1 ? '' : 's'}',
+                                style: AppType.titleL),
+                            RollingText(align: TextAlign.center, '$monthCount workout${monthCount == 1 ? '' : 's'}',
                                 style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
                           ],
                         ),
@@ -974,7 +827,7 @@ class _HistoryTabState extends ConsumerState<_HistoryTab> {
                             child: Text(d, style: TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.w700)),
                           ),
                         ),
-                      SizedBox(width: 28, child: Icon(Icons.flag_rounded, size: 14, color: AppColors.textSecondary)),
+                      const SizedBox(width: 28),
                     ],
                   ),
                   const SizedBox(height: 4),
@@ -1016,7 +869,7 @@ class _HistoryTabState extends ConsumerState<_HistoryTab> {
                           // Sessions that week (display only; there's no weekly goal).
                           child: Center(
                             child: Text(
-                              '${[for (var i = 0; i < 7; i++) ...?byDay[addDays(w, i)]].length}',
+                              switch ([for (var i = 0; i < 7; i++) ...?byDay[addDays(w, i)]].length) { 0 => '', final n => '$n' },
                               style: AppType.bodyS.copyWith(fontSize: 12, color: AppColors.textTertiary),
                             ),
                           ),
@@ -1049,8 +902,8 @@ class _HistoryTabState extends ConsumerState<_HistoryTab> {
               id: _month,
               alignment: Alignment.topCenter,
               child: SmoothColumn(children: [
-                if (listed.isEmpty) Padding(key: const ValueKey('no-sessions'), padding: const EdgeInsets.only(bottom: 10), child: SizedBox(width: double.infinity, child: AppCard(child: Text('No sessions.', style: TextStyle(color: AppColors.textSecondary))))),
-                for (final s in listed) Padding(key: ValueKey('session-${s.id}'), padding: const EdgeInsets.only(bottom: 10), child: _SessionTile(session: s)),
+                if (listed.isEmpty) Padding(key: const ValueKey('no-sessions'), padding: const EdgeInsets.only(bottom: 10), child: SizedBox(width: double.infinity, child: Text(selected == null ? 'Nothing logged this month.' : 'Nothing logged on this day.', style: AppType.body.copyWith(color: AppColors.textSecondary)))),
+                for (final s in listed) Padding(key: ValueKey('session-${s.id}'), padding: EdgeInsets.zero, child: _SessionTile(session: s)),
               ]),
             ),
           ],
@@ -1098,7 +951,7 @@ class _DayCell extends StatelessWidget {
         decoration: BoxDecoration(
           color: isSelected ? AppColors.surfaceTop : AppColors.surfaceTop.withValues(alpha: 0),
           borderRadius: BorderRadius.circular(12),
-          border: isToday ? Border.all(color: AppColors.primary, width: 1.6) : null,
+          border: isToday ? Border.all(color: AppColors.action, width: 1.6) : null,
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -1136,34 +989,20 @@ class _SessionTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = session;
-    return AppCard(
-      padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
-      onTap: () => context.push(Routes.session(s.id)),
-      child: Row(
-        children: [
-          Container(
-            width: 6,
-            height: 44,
-            decoration: BoxDecoration(color: _sessionColor(s), borderRadius: BorderRadius.circular(3)),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(s.name, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
-                const SizedBox(height: 4),
-                Text(
-                  '${DateFormat('EEE d MMM, HH:mm').format(s.startedAt)} · ${formatDuration(s.duration)} · '
-                  '${s.workingSets.length} sets · ${formatVolume(s.volume)}${s.sourceLabel == null ? '' : ' · ${s.sourceLabel}'}',
-                  style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
-                ),
-              ],
-            ),
-          ),
-          if (s.hasBadOverrides) Icon(Icons.warning_amber_rounded, color: AppColors.warning, size: 20),
-          Icon(Icons.chevron_right_rounded, color: AppColors.textSecondary),
-        ],
+    final t = context.tokens;
+    return DecoratedBox(
+      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: t.hairline, width: 0.5))),
+      child: PlainRow(
+        onTap: () => context.push(Routes.session(s.id)),
+        // The day, as in the calendar above.
+        leading: Column(mainAxisSize: MainAxisSize.min, children: [
+          Text('${s.startedAt.day}', style: AppType.number.copyWith(color: _sessionColor(s))),
+          Text(DateFormat('EEE').format(s.startedAt), style: AppType.caption.copyWith(color: t.textTertiary)),
+        ]),
+        title: s.name,
+        detail: '${formatDuration(s.duration)}, ${s.workingSets.length} set${s.workingSets.length == 1 ? '' : 's'}, ${formatVolume(s.volume)}',
+        trailing: s.hasBadOverrides ? Icon(Icons.warning_amber_rounded, color: AppColors.warning, size: 20) : null,
+        chevron: true,
       ),
     );
   }

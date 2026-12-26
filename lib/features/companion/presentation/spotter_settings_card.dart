@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app_providers.dart';
 import '../../../core/ui/ui.dart';
-import '../../../core/widgets/common.dart';
 import '../application/companion_controller.dart';
 import '../domain/companion.dart';
 import '../rig/mascot_pose.dart';
@@ -21,13 +20,13 @@ class SpotterSettingsCard extends ConsumerWidget {
     final session = ref.watch(activeSessionProvider).value;
     final dim = !s.enabled;
 
-    return AppCard(
-      padding: const EdgeInsets.symmetric(vertical: 4),
+    return Material(
+      type: MaterialType.transparency,
       child: Column(children: [
         SwitchListTile(
           key: const ValueKey('spotter-enabled'),
           title: const Text('Spotter'),
-          subtitle: const Text('Your coach: reacts to your sets, cheers your PRs, keeps the ego in check'),
+          subtitle: const Text('Cheers your records and keeps your ego in check'),
           value: s.enabled,
           onChanged: ctrl.setEnabled,
         ),
@@ -69,8 +68,8 @@ class SpotterSettingsCard extends ConsumerWidget {
               ),
               SwitchListTile(
                 key: const ValueKey('spotter-mute-workout'),
-                title: const Text('Mute during this workout'),
-                subtitle: Text(session == null ? 'Start a workout first. Tip: long-press Spotter in the logger.' : 'Back on its own next workout'),
+                title: const Text('Quiet for this workout'),
+                subtitle: Text(session == null ? 'Hold Spotter during a workout to do the same' : 'Back on its own next workout'),
                 value: s.mutedFor(session?.session.id),
                 onChanged: session == null ? null : (v) => ctrl.setMutedSession(v ? session.session.id : null),
               ),

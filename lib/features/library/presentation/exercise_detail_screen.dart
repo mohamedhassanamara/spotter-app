@@ -129,7 +129,7 @@ class _DetailViewState extends ConsumerState<_DetailView> {
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text(
-                        'Progression frozen · ${FreezeState(until: freeze.until, baseWeight: freeze.baseWeight).daysLeft(now)} day(s) left',
+                        'Weight on hold, ${FreezeState(until: freeze.until, baseWeight: freeze.baseWeight).daysLeft(now)} more days',
                         style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.danger),
                       ),
                       const SizedBox(height: 4),
@@ -185,53 +185,38 @@ class _AboutTab extends ConsumerWidget {
           child: KeyedSubtree(key: const ValueKey('exercise-hero'), child: ExerciseDemo(exerciseId: info.id, targets: info.targets)),
         ),
         const SizedBox(height: 12),
-        // 2 · How to log
-        OutlinedButton.icon(
-          key: const ValueKey('how-to-log'),
-          onPressed: () => _openLogGuide(context, ref),
-          icon: const Icon(Icons.edit_note_rounded),
-          label: const Text('How to log?'),
-        ),
-        // 3 · Muscles worked
-        const SectionHeader('Muscles worked'),
-        AppCard(child: ExerciseBodyFigures(targets: info.targets)),
-        // 4 · Primary and secondary muscles
-        if (primary.isNotEmpty) ...[
-          const SectionHeader('Primary muscle'),
-          _MuscleTiles(muscles: primary, color: ExerciseBodyFigures.primaryColor),
-        ],
-        if (secondary.isNotEmpty) ...[
-          const SectionHeader('Secondary muscles'),
-          _MuscleTiles(muscles: secondary, color: ExerciseBodyFigures.secondaryColor),
-        ],
-        // 5 · Equipment
-        const SectionHeader('Equipment'),
-        Wrap(spacing: 10, runSpacing: 10, children: [
-          for (final t in equipment)
-            Container(
-              key: ValueKey('equipment-${t.label}'),
-              width: 104,
-              padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
-              decoration: BoxDecoration(color: AppColors.surfaceHigh, borderRadius: BorderRadius.circular(Radii.card), border: Border.all(color: AppColors.outline)),
-              child: Column(children: [
-                Icon(t.icon, size: 30, color: AppColors.textPrimary),
-                const SizedBox(height: 8),
-                Text(t.label, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
-              ]),
-            ),
-        ]),
-        // 6 · Instructions
-        const SectionHeader('Instructions'),
-        _Steps(info: info),
-        if (!info.isCustom && LibraryMeta.of(info.id) != null)
-          Padding(
-            padding: EdgeInsets.only(top: 8),
-            child: Text(
-              'Exercise data: exercises-dataset (MIT). Animation © Gym visual, gymvisual.com',
-              key: ValueKey('exercise-credit'),
-              style: TextStyle(color: AppColors.textTertiary, fontSize: 12),
-            ),
+        // 2 · What it trains and what you need, in three lines. A muscle opens its own sheet.
+        Rows(children: [
+          if (primary.isNotEmpty) _Line(label: 'Works', child: _MuscleChips(muscles: primary, color: ExerciseBodyFigures.primaryColor)),
+          if (secondary.isNotEmpty) _Line(label: 'Helps', child: _MuscleChips(muscles: secondary, color: ExerciseBodyFigures.secondaryColor)),
+          _Line(
+            label: 'You need',
+            child: Wrap(spacing: 16, runSpacing: 8, children: [
+              for (final t in equipment)
+                Row(key: ValueKey('equipment-${t.label}'), mainAxisSize: MainAxisSize.min, children: [
+                  Icon(t.icon, size: 20, color: AppColors.textSecondary),
+                  const SizedBox(width: 8),
+                  Text(t.label, style: AppType.body.copyWith(color: AppColors.textPrimary)),
+                ]),
+            ]),
           ),
+        ]),
+        // 3 · How to do it
+        const SectionHeader('How to do it'),
+        _Steps(info: info),
+        PlainRow(
+          key: const ValueKey('how-to-log'),
+          onTap: () => _openLogGuide(context, ref),
+          leading: Icon(Icons.edit_note_rounded, color: AppColors.textSecondary),
+          leadingWidth: 44,
+          title: 'Which weight to write down',
+          detail: 'With the bar or without, one side or both',
+        ),
+        // The whole body, where the demo is an animation (without one, the demo is that body already).
+        if (demoSourceFor(info.id).item != null) ...[
+          const SectionHeader('Muscles worked'),
+          ExerciseBodyFigures(targets: info.targets),
+        ],
       ],
     );
   }
@@ -254,7 +239,7 @@ class _AboutTab extends ConsumerWidget {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('How to log ${info.name}', style: Theme.of(ctx).textTheme.titleLarge),
+            Text(info.name, style: Theme.of(ctx).textTheme.titleLarge),
             const SizedBox(height: 14),
             Text(guide.headline, key: const ValueKey('log-guide-headline'), style: AppType.title.copyWith(color: AppColors.primary)),
             const SizedBox(height: 8),
@@ -266,7 +251,7 @@ class _AboutTab extends ConsumerWidget {
               Expanded(child: Text(guide.includes, key: const ValueKey('log-guide-includes'), style: TextStyle(color: AppColors.textSecondary, fontSize: 14))),
             ]),
             const SizedBox(height: 10),
-            Text('Load type: ${guide.type.label}${guide.unilateral ? ' · one side at a time' : ''}', style: TextStyle(color: AppColors.textTertiary, fontSize: 12)),
+            if (guide.unilateral) Text('One side at a time.', style: AppType.bodyS.copyWith(color: AppColors.textSecondary)),
           ]),
         ),
       ),
@@ -274,36 +259,55 @@ class _AboutTab extends ConsumerWidget {
   }
 }
 
-class _MuscleTiles extends ConsumerWidget {
-  const _MuscleTiles({required this.muscles, required this.color});
+/// A label and what it stands for, side by side.
+class _Line extends StatelessWidget {
+  const _Line({required this.label, required this.child});
+  final String label;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+          SizedBox(width: 84, child: Text(label, style: AppType.body.copyWith(color: AppColors.textSecondary))),
+          Expanded(child: child),
+        ]),
+      );
+}
+
+class _MuscleChips extends ConsumerWidget {
+  const _MuscleChips({required this.muscles, required this.color});
   final List<Muscle> muscles;
   final Color color;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return Wrap(spacing: 10, runSpacing: 10, children: [
-      for (final m in muscles)
-        InkWell(
-          key: ValueKey('muscle-tile-${m.key}'),
-          borderRadius: BorderRadius.circular(Radii.card),
-          onTap: () async {
-            final summary = await ref.read(ranksProvider.future);
-            if (!context.mounted) return;
-            await showMuscleSheet(context, group: m, mode: BodyGraphMode.ranks, summary: summary, volume: null);
-          },
-          child: Container(
-            width: 104,
-            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
-            decoration: BoxDecoration(color: AppColors.surfaceHigh, borderRadius: BorderRadius.circular(Radii.card), border: Border.all(color: color.withValues(alpha: 0.7))),
-            child: Column(children: [
-              MuscleThumbnail(muscle: m, color: color, size: 64),
-              const SizedBox(height: 6),
-              Text(m.label, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
-            ]),
+  Widget build(BuildContext context, WidgetRef ref) => Wrap(spacing: 8, children: [
+        for (final m in muscles)
+          Pressable(
+            key: ValueKey('muscle-tile-${m.key}'),
+            semanticLabel: m.label,
+            onTap: () async {
+              final summary = await ref.read(ranksProvider.future);
+              if (!context.mounted) return;
+              await showMuscleSheet(context, group: m, mode: BodyGraphMode.ranks, summary: summary, volume: null);
+            },
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 44),
+              child: Center(
+                widthFactor: 1,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                  decoration: BoxDecoration(color: AppColors.surfaceHigh, borderRadius: BorderRadius.circular(Radii.pill)),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    Container(width: 8, height: 8, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+                    const SizedBox(width: 8),
+                    Text(m.label, style: AppType.bodyS.copyWith(fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
+                  ]),
+                ),
+              ),
+            ),
           ),
-        ),
-    ]);
-  }
+      ]);
 }
 
 class _Steps extends StatelessWidget {
@@ -319,15 +323,10 @@ class _Steps extends StatelessWidget {
           Text('No steps for this exercise.', style: TextStyle(color: AppColors.textSecondary)),
         for (var i = 0; i < info.instructions.length; i++)
           Padding(
-            padding: const EdgeInsets.only(bottom: 12),
+            padding: const EdgeInsets.only(bottom: 16),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              CircleAvatar(
-                radius: 14,
-                backgroundColor: AppColors.surfaceHigh,
-                child: Text('${i + 1}', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
-              ),
-              const SizedBox(width: 12),
-              Expanded(child: Text(info.instructions[i], style: const TextStyle(fontSize: 15, height: 1.4))),
+              SizedBox(width: 32, child: Text('${i + 1}', style: AppType.number.copyWith(fontSize: 24, height: 1.0, color: AppColors.textTertiary))),
+              Expanded(child: Text(info.instructions[i], style: AppType.body.copyWith(height: 1.4))),
             ]),
           ),
         if (info.notes != null && info.notes!.isNotEmpty) ...[
@@ -365,19 +364,20 @@ class _RankTab extends ConsumerWidget {
         Swap(id: loading ? 0 : rank == null ? 1 : 2, child: loading
           ? const SkeletonBox(height: 140, radius: Radii.card)
           : rank == null
-          ? AppCard(
+          ? Padding(
             key: const ValueKey('rank-empty'),
+            padding: const EdgeInsets.symmetric(vertical: 8),
             child: Row(children: [
               const RankBadge(score: null, size: BadgeSize.small, width: 52, animate: false),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('Unranked', style: AppType.title),
+                  Text('Not ranked yet', style: AppType.titleL),
                   const SizedBox(height: 4),
                   Text(
                     standard == null
-                        ? 'This exercise has no strength standard, so it does not get a rank. Its sets still count in your history and PRs.'
-                        : 'Ranked as "${standard.name}". Log a working set to place it.',
+                        ? 'There is nothing to compare this exercise with, so it has no rank. Its sets still count in your history and records.'
+                        : 'Log one set to get its rank.',
                     style: TextStyle(color: AppColors.textSecondary),
                   ),
                 ]),
@@ -386,25 +386,21 @@ class _RankTab extends ConsumerWidget {
           )
           : _RankCard(rank: rank)),
         Reveal(child: rank == null ? null : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          const SectionHeader('Ladder'),
-          AppCard(child: _LadderPosition(score: rank.score)),
+          const SizedBox(height: 20),
+          _LadderPosition(score: rank.score),
         ])),
-        const SizedBox(height: 12),
-        AppCard(
-          padding: const EdgeInsets.symmetric(vertical: 4),
+        const SizedBox(height: 20),
+        Material(
+          type: MaterialType.transparency,
           child: SwitchListTile(
+            contentPadding: EdgeInsets.zero,
             key: const ValueKey('count-toward-ranks'),
-            title: const Text('Count toward ranks'),
-            subtitle: const Text('Off: the sets stay in your history and PRs, but this exercise never affects a rank.'),
+            title: const Text('Counts for your rank'),
+            subtitle: const Text('When off, its sets only stay in your history and records.'),
             value: counts,
             onChanged: (on) => RankExclusions(ref.read(databaseProvider)).set(info.id, excluded: !on),
           ),
         ),
-        if (standard != null && rank != null)
-          Padding(
-            padding: const EdgeInsets.only(top: 12, left: 4),
-            child: Text('Standard: ${standard.name}${standard.perHand ? ' (per side)' : ''}', style: TextStyle(color: AppColors.textTertiary, fontSize: 12)),
-          ),
       ],
     );
   }
@@ -419,18 +415,19 @@ class _RankCard extends ConsumerWidget {
     final color = tierColor(rank.score.tier);
     final nextLabel = rank.score.nextLabel;
     final next = rank.nextThresholdKg;
-    return AppCard(
+    return Padding(
       key: const ValueKey('rank-card'),
+      padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(children: [
-        RankBadge(score: rank.score, size: BadgeSize.small, width: 64, animate: false),
-        const SizedBox(width: 14),
+        RankBadge(score: rank.score, size: BadgeSize.small, width: 88, animate: false),
+        const SizedBox(width: 16),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(rank.score.labelWithPoints, style: AppType.title.copyWith(color: color)),
+            Text(rank.score.label, style: AppType.displayL.copyWith(color: AppColors.textPrimary)),
             const SizedBox(height: 8),
             RrBar(progress: rank.score.divisionProgress, color: color, tier: rank.score.tier, height: 8),
             const SizedBox(height: 8),
-            Text('Best e1RM ${formatKg1(rank.bestE1rm)} $unitLabel · ${formatKg(rank.weight)} $unitLabel × ${rank.reps}',
+            Text('From ${formatKg(rank.weight)} $unitLabel × ${rank.reps}, about ${formatKg(rank.bestE1rm.roundToDouble())} $unitLabel for one rep',
                 style: AppType.bodyS.copyWith(color: AppColors.textSecondary, fontFeatures: AppType.tabular)),
             if (next != null && nextLabel != null) ...[
               Swap(id: ref.watch(rankTargetModeProvider), child: ref.watch(rankTargetModeProvider) == RankTargetMode.bodyweight
@@ -480,7 +477,7 @@ class _LadderPosition extends StatelessWidget {
           ),
       ]),
       const SizedBox(height: 10),
-      Text('You are ${score.label}${score.tier == Tier.immortal ? '' : ' of ${Tier.values.length} tiers, ${Tier.values.length - 1 - score.tier.index} to go'}',
+      Text(score.tier == Tier.immortal ? 'The top of the ladder.' : '${Tier.values.length - 1 - score.tier.index} ranks above you',
           style: TextStyle(color: AppColors.textSecondary)),
     ]);
   }

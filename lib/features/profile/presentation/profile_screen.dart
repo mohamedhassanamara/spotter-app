@@ -11,6 +11,7 @@ import '../../../app_providers.dart';
 import '../../../core/widgets/common.dart';
 import '../../../router.dart';
 import '../../store/data/reward_providers.dart';
+import '../../store/data/store_providers.dart';
 import '../../store/domain/rewards.dart';
 import '../../store/presentation/my_card_screen.dart';
 import '../../store/presentation/profile_cosmetics.dart';
@@ -18,17 +19,13 @@ import '../../store/presentation/progression_screens.dart';
 import '../../store/presentation/season_screens.dart';
 import '../../store/presentation/reward_widgets.dart';
 import '../../store/presentation/cosmetic_art.dart';
-import '../../store/presentation/store_widgets.dart' show CoinIcon, CreditAmount, StoreEntryCard;
-import '../../cardio/data/cardio_engine_providers.dart';
-import '../../cardio/data/cardio_rewards.dart';
-import '../../cardio/presentation/engine_orb.dart';
+import '../../store/presentation/store_widgets.dart' show CoinIcon, CreditAmount;
 import '../../gamification/domain/achievements.dart';
 import '../../gamification/domain/streaks.dart';
 import '../../gamification/presentation/level_borders_sheet.dart';
 import '../../gamification/presentation/level_frame.dart';
 import '../../ranks/domain/ranks.dart';
 import '../../ranks/presentation/progress_screen.dart' show enterBodyweight;
-import '../../ranks/presentation/rank_badge.dart';
 import '../../../core/platform/platform_words.dart';
 
 IconData achievementIcon(String name) => switch (name) {
@@ -53,316 +50,249 @@ IconData achievementIcon(String name) => switch (name) {
       _ => Icons.star_rounded,
     };
 
-/// The Strength badge and the Engine orb side by side; "Hybrid Athlete" when strength is Platinum+ and the Engine Blaze+.
-class _StrengthAndEngine extends StatelessWidget {
-  const _StrengthAndEngine({required this.overall});
-  final RankScore? overall;
-
-  @override
-  Widget build(BuildContext context) => OnceShown(height: 150, builder: (_) => _StrengthAndEngineCard(overall: overall));
-}
-
-class _StrengthAndEngineCard extends ConsumerWidget {
-  const _StrengthAndEngineCard({required this.overall});
-  final RankScore? overall;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final engine = ref.watch(engineRankProvider);
-    final hybrid = ref.watch(hybridAthleteProvider);
-    return AppCard(
-      key: const ValueKey('profile-strength-engine'),
-      onTap: () => context.push(Routes.cardioEngine),
-      child: Column(children: [
-        Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
-          Column(children: [
-            RankBadge(score: overall, size: BadgeSize.small, width: 70, animate: false),
-            const SizedBox(height: 6),
-            Text('Strength', style: AppType.label.copyWith(color: AppColors.textSecondary)),
-            RollingText(overall?.label ?? 'Unranked', textKey: const ValueKey('profile-strength-name'), style: const TextStyle(fontWeight: FontWeight.w800)),
-          ]),
-          Container(width: 1, height: 90, color: AppColors.outline),
-          Column(children: [
-            SizedBox.square(
-              dimension: 84,
-              child: Swap(
-                id: engine?.tier ?? 'none',
-                sized: false,
-                alignment: Alignment.center,
-                child: engine == null ? Center(child: Icon(Icons.local_fire_department_outlined, size: 40, color: AppColors.textTertiary)) : EngineOrb(rank: engine, size: 84, gauge: false),
-              ),
-            ),
-            const SizedBox(height: 6),
-            Text('Engine', style: AppType.label.copyWith(color: AppColors.textSecondary)),
-            RollingText(engine?.name ?? 'No Engine yet', textKey: const ValueKey('profile-engine-name'), style: const TextStyle(fontWeight: FontWeight.w800)),
-          ]),
-        ]),
-        Reveal(
-          child: !hybrid
-              ? null
-              : Padding(
-                  padding: const EdgeInsets.only(top: 10),
-                  child: Chip(key: const ValueKey('hybrid-title'), avatar: Icon(Icons.workspace_premium_rounded, size: 18, color: AppColors.warning), label: const Text('Hybrid Athlete')),
-                ),
-        ),
-      ]),
-    );
-  }
-}
-
+/// You: your card, your level, the season, what you own and what you have earned.
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final t = context.tokens;
     final level = ref.watch(levelProvider);
     final days = ref.watch(dayStreakProvider);
     final history = ref.watch(historyProvider).value;
     final thisWeek = history == null ? 0 : sessionsThisWeek(history, ref.watch(clockProvider)());
     final discipline = ref.watch(disciplineProvider);
     final bw = ref.watch(latestBodyWeightProvider).value;
-    final overall = ref.watch(ranksProvider).value?.overall;
-    final achievements = ref.watch(achievementsProvider);
+    final number = NumberFormat.decimalPattern();
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Profile'),
+        title: const Text('You'),
         actions: [
           IconButton(
-            iconSize: 28,
+            iconSize: 26,
             tooltip: 'Settings',
             onPressed: () => context.push(Routes.settings),
-            icon: const Icon(Icons.settings_rounded),
+            icon: const Icon(Icons.settings_outlined),
           ),
           const SizedBox(width: 4),
         ],
       ),
       body: ListView(
-        padding: EdgeInsets.fromLTRB(16, 8, 16, 24 + MediaQuery.paddingOf(context).bottom),
+        padding: EdgeInsets.fromLTRB(16, 4, 16, 24 + MediaQuery.paddingOf(context).bottom),
         children: [
           const _ProfileHeader(),
-          const SizedBox(height: 12),
-          const _RewardsHub(),
-          const SizedBox(height: 12),
-          // Level
-          GameCard(
-            accent: AppColors.xp,
-            glow: true,
-            child: Row(
-              children: [
-                // The level border around the badge changes as the level grows; tap it to see them all.
-                GestureDetector(
-                  key: const ValueKey('profile-level-border'),
-                  onTap: () => showLevelBordersSheet(context, level: level.level),
-                  child: LevelFrame(
-                    level: level.level,
-                    size: 128,
-                    childSize: 92,
-                    child: LevelBadge(level: level.level, size: 92, label: true),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      RollingText('Level ${level.level}', style: AppType.titleL),
-                      const SizedBox(height: 10),
-                      RrBar(progress: level.progress, color: AppColors.xp, trailing: '${(level.progress * 100).round()}%'),
-                      const SizedBox(height: 6),
-                      RollingText('${level.xpIntoLevel} / ${level.xpForNext} XP to level ${level.level + 1}',
-                          style: AppType.bodyS.copyWith(color: AppColors.textSecondary, fontFeatures: AppType.tabular)),
-                      RollingText('${NumberFormat.decimalPattern().format(level.totalXp)} XP total',
-                          style: AppType.bodyS.copyWith(fontFamily: AppType.display, fontWeight: FontWeight.w800, color: AppColors.xp)),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 12),
-          const LevelRewardsCard(),
-          const SizedBox(height: 12),
-          SeasonCard(onTap: () => context.push(Routes.season)),
-          const SizedBox(height: 12),
-          const StoreEntryCard(),
-          const SizedBox(height: 12),
-          // Streak + this week: two cards of the same height.
-          IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(
-                child: AppCard(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      StatTile(
-                        label: 'Streak',
-                        value: '${days?.days ?? 0} days',
-                        icon: Icons.local_fire_department_rounded,
-                        color: AppColors.warning,
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        'Longest: ${days?.longestDays ?? 0} days',
-                        style: TextStyle(color: AppColors.textSecondary),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
+          const SizedBox(height: 20),
+          // The level border around the badge changes as the level grows; tap it to see them all.
+          Pressable(
+            key: const ValueKey('profile-level-border'),
+            onTap: () => showLevelBordersSheet(context, level: level.level),
+            scale: 0.985,
+            child: Row(children: [
+              LevelFrame(level: level.level, size: 84, childSize: 60, child: LevelBadge(level: level.level, size: 60)),
               const SizedBox(width: 12),
               Expanded(
-                child: AppCard(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      StatTile(
-                        label: 'This week',
-                        value: '$thisWeek',
-                        icon: Icons.event_available_rounded,
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        'session${thisWeek == 1 ? '' : 's'} since Monday',
-                        key: const ValueKey('profile-sessions-this-week'),
-                        style: TextStyle(color: AppColors.textSecondary),
-                      ),
-                    ],
-                  ),
-                ),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  RollingText('Level ${level.level}', style: AppType.titleL.copyWith(color: t.text)),
+                  const SizedBox(height: 8),
+                  RrBar(progress: level.progress, color: AppColors.xp),
+                  const SizedBox(height: 6),
+                  RollingText('${number.format(level.xpForNext - level.xpIntoLevel)} XP to level ${level.level + 1}',
+                      style: AppType.bodyS.copyWith(color: t.textSecondary, fontFeatures: AppType.tabular)),
+                ]),
               ),
-            ],
+            ]),
           ),
+          const SizedBox(height: 20),
+          IntrinsicHeight(
+            child: Row(children: [
+              _Figure(value: '${days?.days ?? 0}', label: 'day streak'),
+              VerticalDivider(width: 1, thickness: 0.5, color: t.hairline),
+              _Figure(key: const ValueKey('profile-sessions-this-week'), value: '$thisWeek', label: 'this week'),
+              VerticalDivider(width: 1, thickness: 0.5, color: t.hairline),
+              _Figure(value: number.format(history?.sessions.length ?? 0), label: 'workouts'),
+            ]),
           ),
+          const SizedBox(height: 24),
+          SeasonCard(onTap: () => context.push(Routes.season)),
           const SizedBox(height: 12),
-          _DisciplineCard(pct: discipline),
-          const SizedBox(height: 12),
-          // Bodyweight + overall rank
-          AppCard(
-            padding: const EdgeInsets.fromLTRB(18, 14, 12, 14),
-            onTap: () => enterBodyweight(context, ref),
-            child: Row(
-              children: [
-                Icon(Icons.monitor_weight_outlined, size: 28, color: AppColors.textSecondary),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      RollingText(
-                        bw == null ? 'Bodyweight not set' : '${formatKg1(bw.kg)} $unitLabel',
-                        style: AppType.number.copyWith(fontSize: 20),
-                      ),
-                      Text(
-                        bw == null
-                            ? 'Tap to enter — needed for ranks'
-                            : '${bw.source == 'health' ? PlatformWords.health : 'Manual'} · ${DateFormat('d MMM').format(bw.measuredAt)} · tap to update',
-                        style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
-                      ),
-                    ],
-                  ),
-                ),
-                RankBadge(score: overall, size: BadgeSize.small, width: 44, animate: false),
-              ],
+          const _Ways(),
+          const SectionLabel('About you'),
+          Rows(children: [
+            PlainRow(
+              key: const ValueKey('profile-bodyweight'),
+              onTap: () => enterBodyweight(context, ref),
+              title: 'Bodyweight',
+              detail: bw == null
+                  ? 'Ranks need it'
+                  : '${bw.source == 'health' ? 'From ${PlatformWords.health}' : 'Entered by you'}, ${DateFormat('d MMM').format(bw.measuredAt)}',
+              trailing: RollingText(bw == null ? 'Add' : '${formatKg1(bw.kg)} $unitLabel', align: TextAlign.end, style: AppType.number.copyWith(fontSize: 22, color: t.text)),
+              chevron: true,
             ),
-          ),
-          const SizedBox(height: 12),
-          _StrengthAndEngine(overall: overall),
-          AsyncBody(
-            value: achievements,
-            loading: const Padding(padding: EdgeInsets.only(top: 22), child: Skeleton(height: 320, radius: Radii.card)),
-            builder: (list) {
-              final unlocked = list.where((a) => a.unlockedAt != null).length;
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  SectionLabel('Achievements', trailing: Text('$unlocked/${list.length}',
-                      key: const ValueKey('achievements-count'),
-                      style: AppType.bodyS.copyWith(fontFamily: AppType.display, fontWeight: FontWeight.w800, color: AppColors.textSecondary))),
-                  for (final cat in AchievementCategory.values)
-                    if (list.any((a) => a.def.category == cat)) ...[
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(4, 14, 4, 8),
-                        child: Row(children: [
-                          Text(cat.label, key: ValueKey('achievements-${cat.name}'), style: AppType.label.copyWith(color: AppColors.textSecondary)),
-                          const Spacer(),
-                          Text('${list.where((a) => a.def.category == cat && a.unlockedAt != null).length}/${list.where((a) => a.def.category == cat).length}',
-                              style: AppType.bodyS.copyWith(color: AppColors.textTertiary)),
-                        ]),
-                      ),
-                      GridView.count(
-                        crossAxisCount: 3,
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        mainAxisSpacing: 10,
-                        crossAxisSpacing: 10,
-                        childAspectRatio: 0.7,
-                        children: [for (final a in list.where((a) => a.def.category == cat)) _AchievementTile(a)],
-                      ),
-                    ],
-                ],
-              );
-            },
-          ),
+            PlainRow(
+              title: 'Sticking to the plan',
+              detail: discipline == null
+                  ? 'How often you lift what Spotter suggests. Log a few sets to see it.'
+                  : discipline >= 85
+                      ? 'You mostly lift what Spotter suggests.'
+                      : discipline >= 70
+                          ? 'You often pick a different weight.'
+                          : 'You mostly pick your own weights.',
+              trailing: RollingText(discipline == null ? '–' : '${discipline.round()}%', align: TextAlign.end, style: AppType.number.copyWith(fontSize: 22, color: t.text)),
+            ),
+          ]),
+          const _AchievementsPreview(),
         ],
       ),
     );
   }
 }
 
-class _DisciplineCard extends StatelessWidget {
-  const _DisciplineCard({required this.pct});
-  final double? pct;
+/// A number and what it counts, one of a strip.
+class _Figure extends StatelessWidget {
+  const _Figure({super.key, required this.value, required this.label});
+  final String value, label;
 
   @override
-  Widget build(BuildContext context) {
-    final p = pct;
-    final color = p == null
-        ? AppColors.textSecondary
-        : p >= 85
-            ? AppColors.green
-            : p >= 70
-                ? AppColors.yellow
-                : AppColors.red;
-    final verdict = p == null
-        ? 'Log sets with a suggestion to measure it.'
-        : p >= 85
-            ? 'Mostly on the suggestion.'
-            : p >= 70
-                ? 'Often a different weight than suggested.'
-                : 'Mostly your own weights.';
-    return GameCard(
-      accent: p == null ? null : color,
-      child: Row(
-        children: [
-          ProgressRing(
-            value: (p ?? 0) / 100,
-            color: color,
-            size: 64,
-            stroke: 6,
-            child: Icon(Icons.gps_fixed_rounded, size: 26, color: color),
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Discipline', style: AppType.label.copyWith(color: AppColors.textSecondary)),
-                const SizedBox(height: 2),
-                RollingText(p == null ? '—' : '${p.round()}%', style: AppType.displayL.copyWith(color: color)),
-                Text('Working sets within ±5% of the suggestion, or heavier and still inside the rep range, last 30 days. Information only: it never earns or blocks anything.',
-                    style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
-                const SizedBox(height: 4),
-                Text(verdict, style: const TextStyle(fontWeight: FontWeight.w700)),
-              ],
-            ),
-          ),
-        ],
+  Widget build(BuildContext context) => Expanded(
+        child: Column(children: [
+          FittedBox(fit: BoxFit.scaleDown, child: RollingText(value, align: TextAlign.center, style: AppType.displayL.copyWith(color: context.tokens.text))),
+          Text(label, textAlign: TextAlign.center, style: AppType.bodyS.copyWith(color: context.tokens.textSecondary)),
+        ]),
+      );
+}
+
+/// What training earned: the store, the things you own, the level rewards.
+class _Ways extends ConsumerWidget {
+  const _Ways();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = context.tokens;
+    final claimable = ref.watch(claimableCountProvider);
+    final held = (ref.watch(inventoryProvider).value ?? const []).length;
+    final next = ref.watch(levelCheckpointsProvider).where((c) => !c.reached).firstOrNull;
+    return Rows(children: [
+      PlainRow(
+        key: const ValueKey('hub-store'),
+        onTap: () => context.push(Routes.store),
+        leading: Icon(Icons.storefront_outlined, color: t.textSecondary),
+        leadingWidth: 40,
+        title: 'Store',
+        detail: 'Looks for the app, for Spotter and for your card',
+        trailing: CreditAmount(ref.watch(creditsBalanceProvider).value ?? 0),
+        chevron: true,
       ),
-    );
+      PlainRow(
+        key: const ValueKey('hub-rewards'),
+        onTap: () => showLevelRewards(context),
+        leading: Icon(Icons.redeem_rounded, color: t.textSecondary),
+        leadingWidth: 40,
+        title: 'Rewards',
+        detail: claimable > 0 ? '$claimable waiting for you' : next == null ? 'A reward every few levels' : 'The next one is at level ${next.level}',
+        trailing: PopBadge(
+          child: claimable == 0
+              ? null
+              : Container(
+                  constraints: const BoxConstraints(minWidth: 26),
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(color: t.mint, borderRadius: BorderRadius.circular(13)),
+                  child: Text('$claimable', textAlign: TextAlign.center, style: AppType.label.copyWith(fontWeight: FontWeight.w800, color: AppColors.onPrimary)),
+                ),
+        ),
+        chevron: true,
+      ),
+      PlainRow(
+        key: const ValueKey('hub-inventory'),
+        onTap: () => context.push(Routes.inventory),
+        leading: Icon(Icons.backpack_outlined, color: t.textSecondary),
+        leadingWidth: 40,
+        title: 'Your things',
+        detail: held == 0 ? 'Boosts, shields, titles and looks you own' : '$held item${held == 1 ? '' : 's'} ready to use',
+      ),
+    ]);
   }
+}
+
+/// The last achievements and the ones closest to being earned; the rest a tap away.
+class _AchievementsPreview extends ConsumerWidget {
+  const _AchievementsPreview();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => AsyncBody(
+        value: ref.watch(achievementsProvider),
+        loading: const Padding(padding: EdgeInsets.only(top: 22), child: Skeleton(height: 320, radius: Radii.card)),
+        builder: (list) {
+          final claims = ref.watch(achievementClaimsProvider);
+          final done = [...list.where((a) => a.unlockedAt != null)]..sort((a, b) {
+              final due = ((claims[b.def.key]?.due ?? 0) > 0 ? 1 : 0) - ((claims[a.def.key]?.due ?? 0) > 0 ? 1 : 0);
+              return due != 0 ? due : b.unlockedAt!.compareTo(a.unlockedAt!);
+            });
+          final close = [...list.where((a) => a.unlockedAt == null)]..sort((a, b) => b.progress.compareTo(a.progress));
+          final last = done.take(3).toList();
+          final shown = [...last, ...close.take(6 - last.length)];
+          return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            SectionLabel('Achievements',
+                trailing: Text('${done.length} of ${list.length}',
+                    key: const ValueKey('achievements-count'), style: AppType.bodyS.copyWith(color: context.tokens.textSecondary))),
+            _AchievementGrid(shown),
+            const SizedBox(height: 4),
+            SButton(
+              key: const ValueKey('achievements-all'),
+              label: 'See all ${list.length}',
+              variant: SButtonVariant.secondary,
+              onPressed: () => context.push(Routes.achievements),
+            ),
+          ]);
+        },
+      );
+}
+
+class _AchievementGrid extends StatelessWidget {
+  const _AchievementGrid(this.list);
+  final List<AchievementState> list;
+
+  @override
+  Widget build(BuildContext context) => GridView.builder(
+        shrinkWrap: true,
+        padding: EdgeInsets.zero,
+        physics: const NeverScrollableScrollPhysics(),
+        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 3,
+          crossAxisSpacing: 10,
+          mainAxisSpacing: 8,
+          // The medal, two lines of name and one below: as tall as the text asks for.
+          mainAxisExtent: 108 + MediaQuery.textScalerOf(context).scale(54),
+        ),
+        itemCount: list.length,
+        itemBuilder: (_, i) => _AchievementTile(list[i]),
+      );
+}
+
+/// Every achievement, by kind.
+class AchievementsScreen extends ConsumerWidget {
+  const AchievementsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => Scaffold(
+        appBar: AppBar(title: const Text('Achievements')),
+        body: AsyncBody(
+          value: ref.watch(achievementsProvider),
+          builder: (list) => ListView(
+            padding: EdgeInsets.fromLTRB(16, 0, 16, 32 + MediaQuery.paddingOf(context).bottom),
+            children: [
+              for (final cat in AchievementCategory.values)
+                if (list.any((a) => a.def.category == cat)) ...[
+                  SectionLabel(cat.label,
+                      key: ValueKey('achievements-${cat.name}'),
+                      trailing: Text('${list.where((a) => a.def.category == cat && a.unlockedAt != null).length} of ${list.where((a) => a.def.category == cat).length}',
+                          style: AppType.bodyS.copyWith(color: context.tokens.textSecondary))),
+                  _AchievementGrid([for (final a in list) if (a.def.category == cat) a]),
+                ],
+            ],
+          ),
+        ),
+      );
 }
 
 Color achievementColor(AchievementDef d) => switch (d.level) {
@@ -605,7 +535,7 @@ class _ProfileHeader extends ConsumerWidget {
       child: ClipRRect(
         borderRadius: BorderRadius.circular(Radii.card),
         child: SizedBox(
-          height: 170,
+          height: 148,
           child: Stack(children: [
             Positioned.fill(child: Swap(id: look.cover ?? '', fill: true, duration: Motion.medium, child: look.cover == null ? ColoredBox(color: AppColors.surfaceHigh) : CoverArt(id: look.cover!))),
             Positioned.fill(
@@ -624,13 +554,7 @@ class _ProfileHeader extends ConsumerWidget {
                 const SizedBox(width: 10),
                 Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(look.name ?? 'Add your name', style: AppType.displayL.copyWith(fontSize: 26, color: AppColors.textPrimary)),
-                  Swap(id: look.title ?? '', child: look.title != null ? TitleText(look.title!, size: 16) : Text('No title yet', style: AppType.bodyS.copyWith(color: AppColors.textSecondary))),
-                  const SizedBox(height: 8),
-                  Row(children: [
-                    Icon(Icons.badge_outlined, size: 16, color: AppColors.textSecondary),
-                    const SizedBox(width: 4),
-                    Text('My Card', style: AppType.bodyS.copyWith(color: AppColors.textSecondary, fontWeight: FontWeight.w700)),
-                  ]),
+                  Swap(id: look.title ?? '', child: look.title != null ? TitleText(look.title!, size: 16) : Text('Tap to make it yours', style: AppType.bodyS.copyWith(color: AppColors.textSecondary))),
                 ]),
               ]),
             ),
@@ -638,52 +562,5 @@ class _ProfileHeader extends ConsumerWidget {
         ),
       ),
     );
-  }
-}
-
-/// Quick ways in: the store, the inventory, the season, My Card. A dot when something waits to be claimed.
-class _RewardsHub extends ConsumerWidget {
-  const _RewardsHub();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final claimable = ref.watch(claimableCountProvider);
-    final held = (ref.watch(inventoryProvider).value ?? const []).length;
-    Widget tile(String key, IconData icon, Color color, String label, VoidCallback onTap, {int? badge, String? note}) => Expanded(
-          child: InkWell(
-            key: ValueKey('hub-$key'),
-            borderRadius: BorderRadius.circular(14),
-            onTap: onTap,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              child: Column(children: [
-                Stack(clipBehavior: Clip.none, children: [
-                  Icon(icon, size: 40, color: color),
-                  if (badge != null)
-                    Positioned(
-                      right: -8,
-                      top: -4,
-                      child: PopBadge(child: badge == 0 ? null : Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-                        decoration: BoxDecoration(color: AppColors.danger, borderRadius: BorderRadius.circular(8)),
-                        child: Text('$badge', style: AppType.label.copyWith(fontSize: 12, color: AppColors.textPrimary)),
-                      )),
-                    ),
-                ]),
-                const SizedBox(height: 6),
-                Text(label, style: AppType.bodyS.copyWith(fontWeight: FontWeight.w700)),
-                // A quiet count under the label (held items are not a to-do, so no red badge).
-                if (note != null) Text(note, key: ValueKey('hub-$key-note'), style: AppType.caption.copyWith(fontSize: 12, color: context.tokens.textSecondary)),
-              ]),
-            ),
-          ),
-        );
-    return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      tile('store', Icons.storefront_rounded, AppColors.xp, 'Store', () => context.push(Routes.store)),
-      tile('inventory', Icons.backpack_rounded, AppColors.streak, 'Inventory', () => context.push(Routes.inventory), note: held == 0 ? null : '$held item${held == 1 ? '' : 's'}'),
-      tile('season', Icons.inventory_2_rounded, AppColors.credit, 'Season', () => context.push(Routes.season)),
-      tile('card', Icons.badge_rounded, AppColors.primary, 'My Card', () => context.push(Routes.myCard)),
-      tile('rewards', Icons.redeem_rounded, AppColors.danger, 'Rewards', () => showLevelRewards(context), badge: claimable),
-    ]);
   }
 }
