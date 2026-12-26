@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spotter/app.dart';
+import 'package:spotter/app_providers.dart' show healthSourceProvider;
 import 'package:spotter/bootstrap.dart';
 import 'package:spotter/core/db/database.dart';
 import 'package:spotter/core/diagnostics/error_log.dart';
@@ -15,6 +16,8 @@ import 'package:spotter/core/domain/equipment.dart';
 import 'package:spotter/core/health/fake_health_data_source.dart';
 import 'package:spotter/core/providers.dart';
 import 'package:spotter/core/settings/app_settings.dart';
+import 'package:spotter/features/cardio/data/cardio_health_source.dart';
+import 'package:spotter/features/cardio/data/cardio_providers.dart';
 import 'package:spotter/features/coach/data/coach_context.dart';
 import 'package:spotter/features/gamification/data/gamification_repository.dart';
 import 'package:spotter/features/gamification/domain/quests.dart';
@@ -115,5 +118,10 @@ Future<void> main() async {
   final w = Stopwatch()..start();
   await _fill(db);
   debugPrint('DEMO ready in ${w.elapsed}');
-  runApp(ProviderScope(overrides: [databaseProvider.overrideWithValue(db)], child: const SpotterApp()));
+  // Apple Health is never asked for or read here: both sources are made up.
+  runApp(ProviderScope(overrides: [
+    databaseProvider.overrideWithValue(db),
+    healthSourceProvider.overrideWithValue(FakeHealthDataSource(baseBodyMass: 80)),
+    cardioHealthSourceProvider.overrideWithValue(FakeCardioHealthSource(vo2: 44, rhr: 57)),
+  ], child: const SpotterApp()));
 }
