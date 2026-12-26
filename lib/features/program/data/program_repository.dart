@@ -1,8 +1,8 @@
 import 'dart:convert';
 
 import 'package:drift/drift.dart';
-import 'package:flutter/services.dart' show rootBundle;
 
+import '../../../core/content.dart';
 import '../../../core/db/database.dart';
 import '../../../core/domain/training.dart';
 import '../../../core/settings/app_settings.dart';
@@ -21,10 +21,13 @@ class ProgramRepository {
   static Program? _cache;
 
   static Future<Program> load() async =>
-      _cache ??= Program.fromJson(jsonDecode(await rootBundle.loadString('assets/programs/min_max_canonical.json')) as Map<String, dynamic>);
+      _cache ??= switch (await Content.ownerText('assets/programs/min_max_canonical.json')) {
+        final String text => Program.fromJson(jsonDecode(text) as Map<String, dynamic>),
+        null => Program.none,
+      };
 
   static Future<Map<String, dynamic>> loadMyRoutines() async =>
-      jsonDecode(await rootBundle.loadString('assets/programs/my_routines.json')) as Map<String, dynamic>;
+      jsonDecode(await Content.ownerText('assets/programs/my_routines.json') ?? '{"routines":[]}') as Map<String, dynamic>;
 
   /// Settings key recording that the canonical-week conversion ran (value: the canonical week).
   static const canonicalWeekKey = 'program_canonical_week';
@@ -178,10 +181,12 @@ class ProgramRepository {
     return true;
   }
 
-  /// Startup step (before the UI exists, so Train never shows stale routines): installs the owner's
+  /// Startup step (before the UI exists, so Train never shows stale routines): installs a programme's
   /// routines on first launch, and reinstalls them when `my_routines.json` gets a newer version.
   static Future<bool> ensureMyRoutinesInstalled(AppDatabase db, {DateTime? now, Map<String, dynamic>? definition, Program? program}) async {
     final def = definition ?? await loadMyRoutines();
+    // Nothing to install (every build people get): their own routines are never touched.
+    if ((def['routines'] as List<dynamic>).isEmpty) return false;
     final version = (def['schema_version'] as num?)?.toInt() ?? 1;
     final installed = int.tryParse(await db.getSetting(routinesInstalledKey) ?? '');
     if (installed != null && installed >= version) return false;

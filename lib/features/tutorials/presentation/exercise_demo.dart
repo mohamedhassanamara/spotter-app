@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/content.dart';
 import '../../../core/domain/muscles.dart';
 import '../../ranks/presentation/anatomy_graph.dart' show ExerciseMuscleThumb;
 
@@ -64,6 +65,7 @@ class LibraryRevision extends Notifier<int> {
 /// What an exercise's demo shows: its own library media, a borrowed one ("Similar movement", customs only), or nothing
 /// (the silhouette: customs without a borrowed demo, GIFs rejected in review).
 ({LibraryItem? item, bool borrowed}) demoSourceFor(String exerciseId) {
+  if (!Content.gymVisualLicensed) return (item: null, borrowed: false);
   final own = LibraryMeta.of(exerciseId);
   if (own != null) return (item: own.hasThumb ? own : null, borrowed: false);
   final b = LibraryMeta.borrowedFor(exerciseId);

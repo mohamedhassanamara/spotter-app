@@ -41,6 +41,7 @@ Start an export from **Settings → Export**. The files go to the iOS share shee
 | `cardio_sessions` | array | finished cardio sessions (additive field, schema stays `1`); see below |
 | `xp_events` | array | XP ledger |
 | `achievements` | array | unlocked achievements |
+| `settings` | object | the settings that move with a person (`movableSettings` in `export_schema.dart`), as stored strings |
 
 ### `bodyweights[]`
 | Field | Type | Null | Notes |
@@ -57,7 +58,7 @@ Start an export from **Settings → Export**. The files go to the iOS share shee
 | `name` | string | no | |
 | `position` | int | no | display order |
 | `created_at` | timestamp | no | |
-| `exercises[]` | array | no | each item has `exercise_id`, `exercise_name`, `position`, `rep_min`, `rep_max`, `target_sets`, `target_rir`, `rest_s` |
+| `exercises[]` | array | no | each item has `exercise_id`, `exercise_name`, `position`, `rep_min`, `rep_max`, `target_sets`, `target_rir`, `rest_s`, `override_rep_min`, `override_rep_max`, `display_name`, `superset_group` |
 
 ### `sessions[]`
 | Field | Type | Null | Notes |
@@ -73,6 +74,8 @@ Start an export from **Settings → Export**. The files go to the iOS share shee
 | `readiness_band` | string | yes | `green`, `yellow` or `red` |
 | `xp_earned` | int | no | session XP plus bonuses (weekly goal, quests) |
 | `health_synced` | bool | no | the workout was written to Apple Health |
+| `source` | string | no | `app`, or where the workout was imported from |
+| `external_id` | string | yes | its id there |
 | `exercises[]` | array | no | see below |
 
 ### `sessions[].exercises[]`
@@ -112,6 +115,8 @@ Start an export from **Settings → Export**. The files go to the iOS share shee
 | `e1rm_kg` | number | yes | Epley on effective reps, `weight × (1 + (reps + RIR)/30)`, with RPE 9 assumed when it's missing. Working sets only. External load only, so bodyweight is not added. |
 | `set_type` | string | no | `warmup`, `working` or `drop` (drop sets count for volume, never for e1RM, ranks or PRs). |
 | `rest_seconds` | int | yes | rest actually taken before this set: previous set's ✓ to this ✓, or to the moment the rest timer was skipped. Null for a first set or a set not done. |
+| `target_rep_min` | int | yes | the set's own rep target, when it had one |
+| `target_rep_max` | int | yes | |
 | `is_ego_set` | bool | no | override (load > 5 % above the suggestion) whose reps fell below the set's target range. Excluded from ranks and PRs. |
 
 ### `readiness_days[]`

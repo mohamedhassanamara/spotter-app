@@ -73,7 +73,7 @@ class ProgramSlot {
   final String day;
   final String exercise;
 
-  /// Jeff Nippard's demo per name (the slot's exercise and each substitution), from the PDF's links.
+  /// A demo per name (the slot's exercise and each substitution), when the programme links one.
   final Map<String, YouTubeRef> videos;
 
   /// "S1", "S2"… or null.
@@ -119,6 +119,23 @@ class Program {
     required this.progressionRule,
     required this.progressionFallback,
   }) : _slots = {for (final d in days) for (final s in d.slots) s.id: s};
+
+  /// No programme: routines are plain rows. Only the warm-up ladder remains, for warm-up sets added by hand.
+  static final none = Program(
+    id: 'none',
+    name: '',
+    canonicalWeek: 0,
+    weekLayout: const [],
+    days: const [],
+    techniques: const {},
+    warmupByCount: const {
+      1: [WarmupStep(60, IntRange(5, 8))],
+      2: [WarmupStep(50, IntRange(8, 10)), WarmupStep(75, IntRange(3, 5))],
+      3: [WarmupStep(40, IntRange(8, 10)), WarmupStep(60, IntRange(5, 6)), WarmupStep(80, IntRange(2, 3))],
+    },
+    progressionRule: '',
+    progressionFallback: '',
+  );
 
   final String id;
   final String name;

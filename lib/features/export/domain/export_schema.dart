@@ -117,3 +117,21 @@ const cardioCsvColumns = [
   'origin',
   'zone_seconds',
 ];
+
+/// The settings that move with a person to another phone. Everything else (what was asked, migrations done, caches, a running timer)
+/// belongs to one install. An import takes these keys and no others.
+const movableSettings = {
+  'streak_reminder',
+  'increments',
+  'exercise_steps',
+  'exercise_patterns',
+  'compound_range',
+  'isolation_range',
+  'default_rir',
+  'rest_compound',
+  'rest_isolation',
+  'gym_equipment',
+  'rank_excluded_exercises',
+  'rank_manual',
+  'streak_offset',
+};
