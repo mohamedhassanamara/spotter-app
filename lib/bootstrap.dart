@@ -3,6 +3,9 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'core/content.dart';
 import 'core/db/data_fixes.dart';
 import 'core/db/database.dart';
+import 'core/domain/units.dart';
+import 'core/domain/weight_step.dart';
+import 'core/settings/app_settings.dart';
 import 'core/theme/active_theme.dart';
 import 'core/theme/theme_registry.dart';
 import 'features/store/data/store_providers.dart' show shownTheme;
@@ -30,6 +33,8 @@ Future<void> bootstrapDatabase(AppDatabase db) async {
   await GymRepository.ensureSmallestPlate(db);
   await RankExclusions.ensureMigrated(db);
   if (await Content.ownerText(EdbMappingRepository.assetPath) case final edb?) await EdbMappingRepository(db).seedFromAsset(edb, now: DateTime.now());
+  // The unit weights are written in, before anything is written.
+  Units.weight = await db.getSetting(SettingsModel.kWeightUnit) == 'lb' ? WeightUnit.lb : WeightUnit.kg;
   // The equipped theme, before the first frame (themes are data files: assets/themes/).
   await ThemeRegistry.load();
   ActiveTheme.equip(await shownTheme(db));

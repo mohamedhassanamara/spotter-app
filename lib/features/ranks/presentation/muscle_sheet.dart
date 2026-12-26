@@ -1,6 +1,6 @@
+import '../../../core/domain/units.dart';
 import 'package:flutter/material.dart';
 import '../../../core/ui/ui.dart';
-import '../../../core/ui/overlays.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -8,10 +8,8 @@ import 'package:intl/intl.dart';
 import '../../../app_providers.dart';
 
 import '../../../core/domain/muscles.dart';
-import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/common.dart';
 import '../../../router.dart';
-import '../../coach/domain/suggestion_engine.dart';
 import '../domain/body_regions.dart';
 import '../domain/bodyweight_what_if.dart';
 import '../domain/rank_target.dart';
@@ -69,7 +67,7 @@ Widget _exerciseRow(ExerciseRank r, double weight, {required bool counted}) => B
         leading: RankBadge(score: r.score, size: BadgeSize.small, width: 36, animate: false),
         title: Text(r.name, style: const TextStyle(fontWeight: FontWeight.w700)),
         subtitle: Text(counted
-            ? '${r.score.labelWithRr} · ${r.strength} · ×${weight.toStringAsFixed(weight == weight.roundToDouble() ? 0 : 1)} · ${liftLine(r)}'
+            ? '${r.score.labelWithPoints} · ${r.strength} · ×${weight.toStringAsFixed(weight == weight.roundToDouble() ? 0 : 1)} · ${liftLine(r)}'
             : 'Not counted · ${r.score.label} · ${liftLine(r)}'),
         trailing: RankToggle(exerciseId: r.exerciseId),
       )),
@@ -127,7 +125,7 @@ List<Widget> _rankContent(BuildContext context, Muscle muscle, RankSummary summa
               ProgressBar(value: g.score.divisionProgress, color: color),
               const SizedBox(height: 4),
               Text(
-                '${g.score.nextLabel == null ? '${g.score.rr} RR · top of the ladder' : '${g.score.rr} RR · next: ${g.score.nextLabel}'}'
+                '${g.score.nextLabel == null ? '${g.score.rr} points, top of the ladder' : '${g.score.rr} of 100 to ${g.score.nextLabel}'}'
                 ' · strength ${g.score.strength}',
                 style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
               ),
@@ -202,8 +200,8 @@ List<Widget> _rankContent(BuildContext context, Muscle muscle, RankSummary summa
 
 /// "65 kg × 6 on 6 Oct · 106.5 kg BW".
 String liftLine(ExerciseRank r) {
-  final load = r.weight < 0 ? '${formatKg(-r.weight)} kg assist' : (r.weight == 0 ? 'BW' : '${formatKg(r.weight)} kg');
-  return '$load × ${r.reps} on ${DateFormat('d MMM').format(r.date)} · ${formatKg(r.bodyweight)} kg BW';
+  final load = r.weight < 0 ? '${formatKg(-r.weight)} $unitLabel assist' : (r.weight == 0 ? 'BW' : '${formatKg(r.weight)} $unitLabel');
+  return '$load × ${r.reps} on ${DateFormat('d MMM').format(r.date)} · ${formatKg(r.bodyweight)} $unitLabel BW';
 }
 
 List<Widget> _volumeContent(BuildContext context, Muscle group, GroupVolume? v) {

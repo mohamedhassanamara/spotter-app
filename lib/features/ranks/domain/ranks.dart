@@ -87,6 +87,9 @@ class RankScore {
   /// "Gold 2 · 42 RR", "Immortal · 135 RR".
   String get labelWithRr => '$label · $rr RR';
 
+  /// The same for people: "Gold 2, 50 points".
+  String get labelWithPoints => '$label, $rr points';
+
   @override
   String toString() => label;
 }

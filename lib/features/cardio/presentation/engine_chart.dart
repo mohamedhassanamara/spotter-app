@@ -6,10 +6,6 @@ import 'package:intl/intl.dart';
 
 import '../../../core/ui/ui.dart';
 import '../../../core/providers.dart';
-import '../../../core/theme/app_theme.dart';
-import '../../../core/ui/controls.dart';
-import '../../../core/ui/skeleton.dart';
-import '../../../core/ui/trend_chart.dart';
 import '../../../core/widgets/common.dart';
 import '../../ranks/domain/rank_history.dart';
 import '../data/cardio_engine_providers.dart';

@@ -7,6 +7,8 @@ import 'domain/equipment.dart';
 import 'domain/weight_step.dart';
 import 'domain/training.dart';
 import 'settings/app_settings.dart';
+import 'domain/gym.dart';
+import 'domain/units.dart';
 
 /// The single database instance; overridden in `main()` (and in tests with an in-memory DB).
 final databaseProvider = Provider<AppDatabase>((ref) => throw UnimplementedError('databaseProvider must be overridden'));
@@ -31,6 +33,19 @@ class SettingsController {
   final AppDatabase _db;
 
   Future<void> setOnboarded(bool v) => _db.putSetting(SettingsModel.kOnboarded, '$v');
+  /// Shows and takes weights in [unit]. A gym that was never changed becomes the usual gym of that unit (45 lb bar, 5 lb dumbbells);
+  /// one that was set up by hand stays as it is. Nothing logged changes: it is all stored in kg.
+  Future<void> setWeightUnit(WeightUnit unit) => _db.transaction(() async {
+        final lb = unit == WeightUnit.lb;
+        final gym = GymEquipment.decode(await _db.getSetting(GymEquipment.key));
+        final (old, now) = lb ? (GymEquipment.defaults, GymEquipment.poundDefaults) : (GymEquipment.poundDefaults, GymEquipment.defaults);
+        if (gym.sameGymAs(old)) await _db.putSetting(GymEquipment.key, gym.withGymOf(now).encode());
+        final inc = SettingsModel.encodeIncrements(lb ? Increments.defaults : Increments.pounds);
+        final has = await _db.getSetting(SettingsModel.kIncrements);
+        if (has == inc || (lb && has == null)) await _db.putSetting(SettingsModel.kIncrements, SettingsModel.encodeIncrements(lb ? Increments.pounds : Increments.defaults));
+        Units.weight = unit;
+        await _db.putSetting(SettingsModel.kWeightUnit, unit.name);
+      });
   Future<void> setStreakReminder(bool v) => _db.putSetting(SettingsModel.kStreakReminder, '$v');
   Future<void> setIncrement(Increments current, EquipmentKind kind, double v) =>
       _db.putSetting(SettingsModel.kIncrements, SettingsModel.encodeIncrements(current.copyWith(kind, v)));

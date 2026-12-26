@@ -1,3 +1,4 @@
+import '../../../core/domain/units.dart';
 import 'dart:math' as math;
 
 import '../../../core/domain/muscles.dart';
@@ -49,7 +50,7 @@ class QuestDef {
       case QuestKey.workingSets:
         return 'Complete $target working sets';
       case QuestKey.volume:
-        return 'Lift ${_thousands(target)} kg of total volume';
+        return 'Lift ${_thousands(Units.lb ? (target / Units.kgPerLb / 500).round() * 500 : target)} $unitLabel of total volume';
       case QuestKey.warmups:
         return 'Warm up before your lifts in $target workouts';
       case QuestKey.greenDay:

@@ -8,7 +8,6 @@ import '../../../app_providers.dart';
 import '../../../core/live_activity/live_activity_service.dart';
 import '../data/workout_activity_sync.dart';
 import '../../../core/widgets/common.dart';
-import 'rest_flight.dart';
 
 /// Which exercise and set follow the rest (the Live Activity's text).
 class RestPreview {
@@ -122,11 +121,11 @@ class RestTimerController {
 /// The workout header's clock: elapsed time, or "REST 1:26" while resting (tap for the rest sheet).
 /// Buzzes once when the rest ends; the local notification covers a locked phone.
 class WorkoutClock extends ConsumerStatefulWidget {
-  const WorkoutClock({super.key, required this.startedAt, this.ringKey});
+  const WorkoutClock({super.key, required this.startedAt, this.showRest = true});
   final DateTime startedAt;
 
-  /// The rest ring's place: where the ring of the ticked set lands.
-  final GlobalKey? ringKey;
+  /// False while something bigger on the same screen shows the rest: the clock then keeps showing the workout.
+  final bool showRest;
 
   @override
   ConsumerState<WorkoutClock> createState() => _WorkoutClockState();
@@ -183,10 +182,11 @@ class _WorkoutClockState extends ConsumerState<WorkoutClock> {
         WidgetsBinding.instance.addPostFrameCallback((_) => ref.read(restTimerProvider).stop());
       }
     }
-    final resting = remaining != null && remaining.inMilliseconds > 0;
-    if (resting) _countdown(endsAt!, remaining);
+    final running = remaining != null && remaining.inMilliseconds > 0;
+    if (running) _countdown(endsAt!, remaining);
+    final resting = running && widget.showRest;
     final t = context.tokens;
-    final text = resting ? 'REST ${formatClock(remaining)}' : formatClock(now.difference(widget.startedAt));
+    final text = resting ? 'Rest ${formatClock(remaining)}' : formatClock(now.difference(widget.startedAt));
     // Resting: a mint pill with a circular ring that drains with the rest; otherwise the workout clock.
     final total = (s.restTotalSeconds ?? 1).clamp(1, 3600);
     final left = resting ? (remaining.inMilliseconds / (total * 1000)).clamp(0.0, 1.0) : 0.0;
@@ -215,11 +215,7 @@ class _WorkoutClockState extends ConsumerState<WorkoutClock> {
                       ? null
                       : Padding(
                           padding: const EdgeInsets.only(right: 8),
-                          child: ValueListenableBuilder<bool>(
-                            valueListenable: RestFlight.flying,
-                            builder: (_, flying, child) => Opacity(opacity: flying && widget.ringKey != null ? 0 : 1, child: child),
-                            child: SRing(key: widget.ringKey, value: left, size: 22, stroke: 3, color: t.mint, track: t.mint.withValues(alpha: 0.25), animate: false),
-                          ),
+                          child: SRing(value: left, size: 22, stroke: 3, color: t.mint, track: t.mint.withValues(alpha: 0.25), animate: false),
                         ),
                 ),
                 Swap(
@@ -229,7 +225,7 @@ class _WorkoutClockState extends ConsumerState<WorkoutClock> {
                     text,
                     maxLines: 1,
                     softWrap: false,
-                    style: AppType.title.copyWith(fontSize: resting ? 16 : 18, color: resting ? t.mint : t.text, fontFeatures: AppType.tabular),
+                    style: AppType.title.copyWith(fontSize: resting ? 16 : 17, color: resting ? t.mint : t.textSecondary, fontFeatures: AppType.tabular),
                   ),
                 ),
               ]),

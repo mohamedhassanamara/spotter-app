@@ -77,7 +77,7 @@ class _ExerciseNavigatorState extends State<ExerciseNavigator> {
             SlidingMark(
               target: widget.currentIndex < widget.exercises.length ? _placeOf(widget.exercises[widget.currentIndex]) : null,
               over: true,
-              decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: t.mint, width: 2)),
+              decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: t.action, width: 2)),
             ),
           ],
           child: SizedBox(

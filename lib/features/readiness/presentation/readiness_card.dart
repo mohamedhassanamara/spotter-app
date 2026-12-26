@@ -11,7 +11,10 @@ import '../../../core/widgets/common.dart';
 import '../domain/readiness.dart';
 import '../../../core/platform/platform_words.dart';
 
-/// Home card: today's score and band, the three metrics vs. baseline, and a plain-English reason.
+/// The band in words a person would use.
+String readinessWords(ReadinessBand b) => switch (b) { ReadinessBand.green => 'Well rested', ReadinessBand.yellow => 'A bit tired', ReadinessBand.red => 'Tired' };
+
+/// Today's score and band, the three metrics vs. baseline, and a plain-English reason.
 class ReadinessCard extends ConsumerWidget {
   const ReadinessCard({super.key});
 
@@ -30,7 +33,7 @@ class ReadinessCard extends ConsumerWidget {
     final source = ref.watch(healthSourceProvider);
     final overloaded = ref.watch(overloadedGroupsProvider);
     final energy = _energyYesterday(ref);
-    final body = ref.watch(energyProvider).describe();
+    final body = ref.watch(energyProvider).describe().split('\n').where((l) => !l.startsWith('No nutrition')).join('\n');
     final bodyLine = Text(body, key: const ValueKey('nutrition-line'), style: TextStyle(color: AppColors.textSecondary, fontSize: 12));
 
     // No recovery data at all: one compact line so the main action stays above the fold.
@@ -43,7 +46,7 @@ class ReadinessCard extends ConsumerWidget {
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(
-                'Readiness: no recovery data from ${source.name}. Suggestions use a neutral readiness.',
+                'Nothing from last night. Wear ${PlatformWords.yourWatch} to bed and I can tell how rested you are.',
                 style: AppType.bodyS.copyWith(fontSize: 13, color: AppColors.textSecondary),
               ),
               if (body.isNotEmpty) ...[const SizedBox(height: 4), bodyLine],
@@ -56,10 +59,10 @@ class ReadinessCard extends ConsumerWidget {
     final color = r.calibrating ? AppColors.accent : bandColor(r.band);
     final scoreText = r.score?.toString() ?? '—';
     final label = r.calibrating
-        ? 'Calibrating (${r.baselineDays}/${ReadinessCalculator.calibrationDays} days)'
+        ? 'Day ${r.baselineDays} of ${ReadinessCalculator.calibrationDays}'
         : r.score == null
-            ? 'No data · neutral'
-            : r.band.label;
+            ? 'Not known'
+            : readinessWords(r.band);
 
     return GameCard(
       accent: color,
@@ -80,7 +83,7 @@ class ReadinessCard extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Readiness', style: AppType.label.copyWith(color: AppColors.textSecondary)),
+                    Text('Last night', style: AppType.label.copyWith(color: AppColors.textSecondary)),
                     const SizedBox(height: 2),
                     Swap(id: label, child: Text(label, style: AppType.title.copyWith(color: color, fontSize: 22))),
                     const SizedBox(height: 4),
@@ -103,7 +106,7 @@ class ReadinessCard extends ConsumerWidget {
             Padding(
               key: const ValueKey('calibrating'),
               padding: EdgeInsets.only(top: 10),
-              child: Text('Suggestions treat today as Green until 14 days of baseline exist.',
+              child: Text('I am learning what is normal for you. Until then I treat every day as a good one.',
                   style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
             ),
           if (r.missing.isNotEmpty)
@@ -118,9 +121,8 @@ class ReadinessCard extends ConsumerWidget {
                   Expanded(
                     child: Text(
                       r.missing.length == 3
-                          ? 'No HRV, resting HR or sleep from ${source.name} for last night. '
-                              'Wear ${PlatformWords.yourWatch} to sleep, or check Health permissions in Settings.'
-                          : 'Missing ${r.missing.join(' and ')} — readiness re-weighted over the other metrics.',
+                          ? 'Nothing from last night. Wear ${PlatformWords.yourWatch} to bed, or check access in Settings.'
+                          : 'No ${r.missing.join(' or ')} from last night, so this counts a little less.',
                       style: TextStyle(color: AppColors.warning, fontSize: 13),
                     ),
                   ),
@@ -138,8 +140,7 @@ class ReadinessCard extends ConsumerWidget {
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
-                      'High load: ${overloaded.map((g) => g.label).join(', ')} volume is above 1.5× your 4-week average. '
-                      'Readiness −10 for exercises training ${overloaded.length == 1 ? 'it' : 'them'}.',
+                      'Much more ${overloaded.map((g) => g.label.toLowerCase()).join(', ')} than usual this week.',
                       style: TextStyle(color: AppColors.warning, fontSize: 13),
                     ),
                   ),
@@ -226,7 +227,7 @@ class _Metric extends StatelessWidget {
       children: [
         Text(label, style: TextStyle(color: AppColors.textSecondary, fontSize: 12, fontWeight: FontWeight.w700)),
         const SizedBox(height: 2),
-        RollingText(v == null ? 'missing' : format(v),
+        RollingText(v == null ? '–' : format(v),
             style: AppType.number.copyWith(fontSize: 18, color: v == null ? AppColors.textSecondary : color)),
         Text(
           b == null ? 'no baseline' : 'base ${format(b.mean)}',

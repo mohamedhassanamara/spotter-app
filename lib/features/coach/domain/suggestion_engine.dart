@@ -1,3 +1,4 @@
+import '../../../core/domain/units.dart';
 import 'dart:math' as math;
 
 import '../../../core/domain/equipment.dart';
@@ -8,6 +9,8 @@ import '../../readiness/domain/readiness.dart';
 import '../../workout/domain/drop_suggestions.dart';
 import 'energy.dart';
 import '../../../core/platform/platform_words.dart';
+
+export '../../../core/domain/units.dart' show formatKg;
 
 /// An active progression freeze caused by an ego flag.
 class FreezeState {
@@ -221,7 +224,7 @@ class JumpReadiness {
   bool get ready => effective >= required - 1e-9;
 
   /// "Ready for 40 kg: 22 / 25 effective reps".
-  String get line => 'Ready for ${formatKg(next)} kg: ${formatReps(effective)} / $required effective reps';
+  String get line => 'Ready for ${formatKg(next)} $unitLabel: ${formatReps(effective)} / $required effective reps';
 }
 
 /// Effective reps as shown: whole numbers plain, otherwise one decimal (22.9).
@@ -334,17 +337,6 @@ class Suggestion {
 
 /// Shown at max load, in the logger and in the suggestion's explanation.
 const String maxReachedMessage = 'Machine max reached: progress with reps or switch variation';
-
-/// Loads as the lifter reads them. Multiples of 0.25 kg (plates, micro-plates) show exactly;
-/// anything else (pound conversions from the Liftoff import, stored at full precision) is
-/// rounded to the nearest 0.5 kg for display.
-String formatKg(double kg) {
-  final quarters = kg * 4;
-  if ((quarters - quarters.roundToDouble()).abs() > 1e-6) kg = (kg * 2).roundToDouble() / 2;
-  if (kg == kg.roundToDouble()) return kg.toStringAsFixed(0);
-  final s = kg.toStringAsFixed(2);
-  return s.replaceFirst(RegExp(r'0+$'), '').replaceFirst(RegExp(r'\.$'), '');
-}
 
 String formatRpe(double rpe) => rpe == rpe.roundToDouble() ? rpe.toStringAsFixed(0) : rpe.toStringAsFixed(1);
 
@@ -526,20 +518,20 @@ class SuggestionEngine {
         reanchored = true;
         why.add(last.suggestionKind == SuggestionKind.calibration
             ? 'Rule: calibration best set ${_loadText(best.weight)} × ${best.reps} @ RPE ${formatRpe(best.effectiveRpe)} '
-                '→ e1RM ${e1rm.toStringAsFixed(1)} kg → ${formatKg(w)} kg for $aim reps at ${efforts[0]} RIR.'
+                '→ e1RM ${formatKg1(e1rm)} $unitLabel → ${formatKg(w)} $unitLabel for $aim reps at ${efforts[0]} RIR.'
             : 'Rule: no recent sets at $slot. Best of the last ${recent.length} session(s): ${_loadText(best.weight)} × ${best.reps} '
-                '@ RPE ${formatRpe(best.effectiveRpe)} → e1RM ${e1rm.toStringAsFixed(1)} kg → ${formatKg(w)} kg for $aim reps at ${efforts[0]} RIR.');
+                '@ RPE ${formatRpe(best.effectiveRpe)} → e1RM ${formatKg1(e1rm)} $unitLabel → ${formatKg(w)} $unitLabel for $aim reps at ${efforts[0]} RIR.');
         // High-rep slots: Epley overstates the max, and a second set of the same exercise in one workout starts fatigued.
         if (last.suggestionKind != SuggestionKind.calibration && slot.min >= highRepFrom) {
           final before = w;
           w = (w + bw) * highRepFactor - bw;
           why.add('Rule: $slot is a high-rep slot, so the e1RM weight is cut ${((1 - highRepFactor) * 100).round()} % '
-              '(${formatKg(before)} → ${formatKg(w)} kg).');
+              '(${formatKg(before)} → ${formatKg(w)} $unitLabel).');
           if (input.earlierToday > 0) {
             final b2 = w;
             w = (w + bw) * sameWorkoutFactor - bw;
             why.add('Rule: this exercise was already done earlier in the workout, so another ${((1 - sameWorkoutFactor) * 100).round()} % off '
-                '(${formatKg(b2)} → ${formatKg(w)} kg).');
+                '(${formatKg(b2)} → ${formatKg(w)} $unitLabel).');
           }
         }
         decreaseWhy = last.suggestionKind == SuggestionKind.calibration
@@ -631,7 +623,7 @@ class SuggestionEngine {
                 ftWhy = s1.reps >= range.max + overshootReps
                     ? 'you beat the range by ${s1.reps - range.max} reps'
                     : 'you hit the top with ${(maxRpe0 - s1.effectiveRpe).round()} more in reserve than prescribed';
-                why.add('Overshoot: $ftWhy → the e1RM (${e1rm1.toStringAsFixed(1)} kg) supports ${formatKg(wNeed)} kg for $aim reps; '
+                why.add('Overshoot: $ftWhy → the e1RM (${formatKg1(e1rm1)} $unitLabel) supports ${formatKg(wNeed)} $unitLabel for $aim reps; '
                     'capped at ${(fastTrackMaxRise * 100).round()} % or $fastTrackMaxSteps steps → ${_loadText(target)}.');
               }
             }
@@ -782,7 +774,7 @@ class SuggestionEngine {
           }
         }
         if (n > 1) {
-          why.add('Sets: ${[for (var k = 0; k < n; k++) 'set ${k + 1} ${formatKg(weights[k])} kg × ${reps[k].$1 == reps[k].$2 ? reps[k].$1 : '${reps[k].$1}–${reps[k].$2}'}${notes[k] == null ? '' : ' (${notes[k]})'}'].join(', ')}.');
+          why.add('Sets: ${[for (var k = 0; k < n; k++) 'set ${k + 1} ${formatKg(weights[k])} $unitLabel × ${reps[k].$1 == reps[k].$2 ? reps[k].$1 : '${reps[k].$1}–${reps[k].$2}'}${notes[k] == null ? '' : ' (${notes[k]})'}'].join(', ')}.');
         }
 
         // A deliberate step down at the top of the range looks like a form reset.
@@ -804,13 +796,13 @@ class SuggestionEngine {
     final freeze = input.freeze;
     if (freeze != null && freeze.isActive(input.now)) {
       final frozen = grid.snapDown((freeze.baseWeight + bw) * (1 - freezeReduction) - bw);
-      if (frozen < weights.first - 0.01) decreaseWhy = 'ego flag: progression is frozen ${freeze.daysLeft(input.now)} more day(s) at 5 % below ${formatKg(freeze.baseWeight)} kg';
+      if (frozen < weights.first - 0.01) decreaseWhy = 'ego flag: progression is frozen ${freeze.daysLeft(input.now)} more day(s) at 5 % below ${formatKg(freeze.baseWeight)} $unitLabel';
       weights = [for (final w in weights) math.min(w, frozen)];
       kind = SuggestionKind.egoFreeze;
       reps = List.filled(n, (aim, aim));
       fastTrack = false;
       why.add('Rule: ego flag, progression frozen for ${freeze.daysLeft(input.now)} more day(s) '
-          '→ 5 % below ${formatKg(freeze.baseWeight)} kg.');
+          '→ 5 % below ${formatKg(freeze.baseWeight)} $unitLabel.');
     }
 
     // Readiness + recovery adjust the target, never the weight downwards and never the volume: a day that isn't
@@ -921,7 +913,7 @@ class SuggestionEngine {
     final exact = exactFirst;
     why.add(grid.contains(exact)
         ? 'Weight: ${_loadText(weight)} exists in your gym.'
-        : 'Weight: ${formatKg(exact)} kg isn\'t available → ${_loadText(weight)} (the next lighter one you have).');
+        : 'Weight: ${formatKg(exact)} $unitLabel isn\'t available → ${_loadText(weight)} (the next lighter one you have).');
 
     // The visible reason whenever the target is below last time's weight *for this slot*. Nothing else may lower it.
     // A slot with no sets at its rep range yet (a back-off set after top sets) has no "last time" to be below.
@@ -929,7 +921,7 @@ class SuggestionEngine {
     // A later set is judged against what that set did last time (a lighter later set you chose is not a regression to undo).
     bool down(int k) => weights[k] < (k == 0 || lastSets.isEmpty ? lastTop : math.min(lastTop, lastSets[math.min(k, lastSets.length - 1)].weight)) - 0.01;
     if (logs.isNotEmpty && input.rangeMatched && List.generate(n, down).any((d) => d)) {
-      if (decreaseWhy == null && grid.maxLoad != null && lastTop > grid.maxLoad! + 0.01) decreaseWhy = 'your max load for this exercise is ${formatKg(grid.maxLoad!)} kg';
+      if (decreaseWhy == null && grid.maxLoad != null && lastTop > grid.maxLoad! + 0.01) decreaseWhy = 'your max load for this exercise is ${formatKg(grid.maxLoad!)} $unitLabel';
       if (decreaseWhy == null && !grid.contains(exact) && exact >= lastTop - 0.01) decreaseWhy = 'that weight isn\'t available in your gym';
       assert(decreaseWhy != null,
           'Unexplained decrease: ${_loadText(lastTop)} → ${weights.map(_loadText).join(', ')} (${kind.name}). Every decrease needs a stated rule.');
@@ -1067,7 +1059,7 @@ class SuggestionEngine {
 
   /// "Today: …", or "Repeat: …" / "Deload: …" when readiness, recovery or a deload week adjusted the target.
   static String _headline(List<SetTarget> t, String adjustment, EquipmentKind eq, RepRange? single) {
-    String load(double w) => (w == 0 && eq == EquipmentKind.bodyweight) ? 'Bodyweight' : (w < 0 ? '${formatKg(-w)} kg assistance' : '${formatKg(w)} kg');
+    String load(double w) => (w == 0 && eq == EquipmentKind.bodyweight) ? 'Bodyweight' : (w < 0 ? '${formatKg(-w)} $unitLabel assistance' : '${formatKg(w)} $unitLabel');
     final first = t.first;
     final sets = t.length;
     String reps(SetTarget x) => single != null && adjustment.isEmpty ? '${x.reps} (${bandOf(single).min}–${bandOf(single).max})' : '${x.reps}';
@@ -1110,7 +1102,7 @@ class SuggestionEngine {
   /// Plain lifts can't go below 0 kg; assisted lifts can add assistance down to full bodyweight.
   static double _minLoad(SuggestionInput input) => input.assisted ? -input.bodyweight : 0;
 
-  static String _loadText(double w) => w == 0 ? 'bodyweight' : (w < 0 ? '${formatKg(-w)} kg assistance' : '${formatKg(w)} kg');
+  static String _loadText(double w) => w == 0 ? 'bodyweight' : (w < 0 ? '${formatKg(-w)} $unitLabel assistance' : '${formatKg(w)} $unitLabel');
 
   static String _d(DateTime d) => '${d.day}/${d.month}';
 
@@ -1128,7 +1120,7 @@ class SuggestionEngine {
     final reps = w.map((s) => s.reps).join(', ');
     final rpes = w.map((s) => s.rpe == null ? (s.slotRir != null ? '${formatRpe(s.effectiveRpe)}*' : '–') : formatRpe(s.rpe!)).join(', ');
     final load = weights.length == 1
-        ? '${formatKg(weights.first)} kg × $reps'
+        ? '${formatKg(weights.first)} $unitLabel × $reps'
         : w.map((s) => '${formatKg(s.weight)}×${s.reps}').join(', ');
     final d = log.date;
     return '$label (${d.day}/${d.month}): $load @ RPE $rpes.';

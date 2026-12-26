@@ -114,14 +114,14 @@ class WorkoutKeypad extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // Large rounded keys on the raised surface; every press scales down and gives a light haptic.
-    // [style]: normal (raised), pill (± increments), secondary (Copy, +/−), accent (NEXT, mint). [changes]: the key is different for
+    // [style]: normal (raised), pill (± increments), secondary (Copy, +/−), accent (Next, chalk). [changes]: the key is different for
     // KG and REPS, and cross-fades between the two.
     Widget key(String label, VoidCallback? onTap, {Key? k, bool accent = false, IconData? icon, bool dim = false, bool pill = false, bool changes = false, VoidCallback? onLong}) {
       final t = context.tokens;
-      final fg = onTap == null ? t.textTertiary : (accent ? t.onMint : (dim ? t.textSecondary : t.text));
+      final fg = onTap == null ? t.textTertiary : (accent ? t.onAction : (dim ? t.textSecondary : t.text));
       final face = icon != null
           ? Icon(icon, color: fg)
-          : Text(label, style: AppType.number.copyWith(fontWeight: FontWeight.w700, fontSize: label.length > 2 ? 15 : 24, color: fg));
+          : Text(label, style: AppType.number.copyWith(fontWeight: FontWeight.w700, fontSize: label.length > 2 ? 18 : 28, color: fg));
       return Expanded(
         child: Padding(
           padding: const EdgeInsets.all(3),
@@ -136,7 +136,7 @@ class WorkoutKeypad extends StatelessWidget {
               height: 54,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: accent ? t.mint : (dim ? t.track : t.raised),
+                color: accent ? t.action : (dim ? t.track : t.raised),
                 borderRadius: BorderRadius.circular(pill ? 27 : 16),
               ),
               child: changes ? Swap(id: (label, onTap == null), sized: false, alignment: Alignment.center, duration: Motion.fast, child: face) : face,
@@ -152,8 +152,8 @@ class WorkoutKeypad extends StatelessWidget {
       groupId: keypadTapGroup,
       child: Container(
       key: const ValueKey('workout-keypad'),
-      color: AppColors.surface,
-      padding: const EdgeInsets.fromLTRB(8, 8, 8, 4),
+      decoration: BoxDecoration(color: AppColors.surface, borderRadius: const BorderRadius.vertical(top: Radius.circular(24))),
+      padding: const EdgeInsets.fromLTRB(10, 12, 10, 4),
       child: SafeArea(
         top: false,
         child: Row(
@@ -185,7 +185,7 @@ class WorkoutKeypad extends StatelessWidget {
                   key('Copy', onCopy, k: const ValueKey('key-copy'), dim: true),
                   key('+/−', signToggle && field == KeypadField.kg ? onSign : null, k: const ValueKey('key-sign'), dim: true, changes: true),
                 ]),
-                Row(children: [key('NEXT', onNext, k: const ValueKey('key-next'), accent: true)]),
+                Row(children: [key('Next', onNext, k: const ValueKey('key-next'), accent: true)]),
                 Row(children: [key('', onHide, icon: Icons.keyboard_hide_rounded, k: const ValueKey('key-hide'))]),
               ]),
             ),

@@ -1,3 +1,4 @@
+import '../../../core/domain/units.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/domain/load_types.dart';
@@ -25,14 +26,15 @@ LogGuide logGuideFor({required String name, required String? equipment, bool ass
   var type = override ?? classifyLoad(name: name, equipment: equipment, assisted: assisted);
   if (override == null && type == LoadType.other && bodyweightLoaded) type = LoadType.bodyweight;
   final one = isUnilateralName(name);
-  final bar = barWeight == barWeight.roundToDouble() ? barWeight.round().toString() : barWeight.toString();
+  final bar = formatKg(barWeight);
+  final (plate, both, total) = Units.lb ? (45, 90, 135) : (20, 40, 60);
   switch (type) {
     case LoadType.assisted:
       return LogGuide(
         type: type,
         unilateral: one,
         headline: 'Log the assistance as negative',
-        detail: 'Enter −30 when the machine takes 30 kg off your bodyweight; 0 means unassisted. Less assistance is a heavier lift.',
+        detail: 'Enter −30 when the machine takes 30 $unitLabel off your bodyweight; 0 means unassisted. Less assistance is a heavier lift.',
         includes: 'Your bodyweight is added automatically for ranks; you only log the assistance.',
       );
     case LoadType.dumbbell:
@@ -40,7 +42,7 @@ LogGuide logGuideFor({required String name, required String? equipment, bool ass
         type: type,
         unilateral: one,
         headline: 'Log the weight of ONE dumbbell',
-        detail: one ? 'One side at a time: the dumbbell in your working hand.' : 'Two dumbbells of 20 kg is logged as 20, not 40.',
+        detail: one ? 'One side at a time: the dumbbell in your working hand.' : 'Two dumbbells of 20 $unitLabel is logged as 20, not 40.',
         includes: 'Just the dumbbell: nothing else is added.',
       );
     case LoadType.plateBothSides:
@@ -48,7 +50,7 @@ LogGuide logGuideFor({required String name, required String? equipment, bool ass
         type: type,
         unilateral: one,
         headline: one ? 'Log the weight for one side' : 'Log total plates on both sides',
-        detail: one ? 'The plates on the machine while you train one side.' : 'Add up the plates on the left and the right: 2 × 20 kg plates is logged as 40.',
+        detail: one ? 'The plates on the machine while you train one side.' : 'Add up the plates on the left and the right: 2 × $plate $unitLabel plates is logged as $both.',
         includes: 'Plates only: the sled or carriage’s own weight is not counted.',
       );
     case LoadType.plateOneSide:
@@ -72,8 +74,8 @@ LogGuide logGuideFor({required String name, required String? equipment, bool ass
         type: type,
         unilateral: one,
         headline: 'Log the total weight on the bar',
-        detail: 'Both sides’ plates plus the bar: a 20 kg bar with 2 × 20 kg plates is logged as 60.',
-        includes: 'The bar ($bar kg) is included.',
+        detail: 'Both sides’ plates plus the bar: a $bar $unitLabel bar with 2 × $plate $unitLabel plates is logged as $total.',
+        includes: 'The bar ($bar $unitLabel) is included.',
       );
     case LoadType.kettlebell:
       return LogGuide(

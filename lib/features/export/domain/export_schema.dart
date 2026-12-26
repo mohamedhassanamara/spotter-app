@@ -122,6 +122,7 @@ const cardioCsvColumns = [
 /// belongs to one install. An import takes these keys and no others.
 const movableSettings = {
   'streak_reminder',
+  'weight_unit',
   'increments',
   'exercise_steps',
   'exercise_patterns',

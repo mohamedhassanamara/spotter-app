@@ -1,3 +1,4 @@
+import '../../../core/domain/units.dart';
 import 'package:flutter/material.dart';
 import '../../companion/application/workout_spotter.dart';
 import '../../../core/ui/ui.dart';
@@ -21,6 +22,7 @@ import '../data/history_repository.dart' show loggedSetFromRow;
 import '../data/session_repository.dart';
 import '../domain/drop_suggestions.dart';
 import '../domain/set_kinds.dart';
+import '../../../core/domain/gym.dart';
 import 'keypad.dart';
 import 'plate_sheet.dart';
 import 'swipe_set_row.dart';
@@ -128,6 +130,27 @@ class PrevSets {
 
 String loadText(double kg) => kg == 0 ? 'BW' : formatKg(kg);
 
+/// Plate change per set id for plate-loaded equipment ("Load 15 / side", "+5 / side", "−2.5 / side"). None for stacks, cables,
+/// dumbbells and assisted machines.
+Map<int, PlatePlan> platePlansOf(ActiveExercise ex, ExerciseInfo? info, GymEquipment? gym) {
+  if (info == null || gym == null) return const {};
+  final model = gym.modelFor(info.id, gym.resolveType(info.id, kind: info.equipmentKind, type: loadTypeOf(info), assisted: isAssisted(info.id)));
+  if (!model.plateBased) return const {};
+  final sets = [for (final s in ex.sets) if (!s.kind.isFollowUp && s.weight > 0) s];
+  final chain = model.chain([for (final s in sets) s.weight]);
+  final spec = model.plate!;
+  return {
+    for (var i = 0; i < sets.length; i++)
+      if (chain[i] != null)
+        sets[i].id: PlatePlan(
+          move: chain[i]!,
+          weight: sets[i].weight,
+          previousWeight: i > 0 ? sets[i - 1].weight : null,
+          base: spec.baseIncluded ? spec.base : 0,
+        ),
+  };
+}
+
 /// Short tags for the program's techniques.
 String techniqueTag(String id) => switch (id) {
       'drop_sets_2x25' => 'DS',
@@ -157,7 +180,6 @@ class ExerciseBlock extends ConsumerStatefulWidget {
 }
 
 class _ExerciseBlockState extends ConsumerState<ExerciseBlock> {
-  bool _collapsed = false;
   bool _infoOpen = false;
 
   /// Where the highlight sits on each set row: the row itself and its accent on the left edge.
@@ -190,10 +212,6 @@ class _ExerciseBlockState extends ConsumerState<ExerciseBlock> {
     final t = context.tokens;
     final working = [for (final x in ex.sets) if (!x.isWarmup) x];
     final doneCount = working.where((x) => x.completed).length;
-    // Plate-loaded equipment: what to load for each set, or the change from the set before (follow-ups hang under their set and
-    // never move the plates). It follows the weights as logged, so a set you did at another weight changes what comes next.
-    // Shown as a chip on the active set only (warm-ups included).
-    final plates = _plateMoves();
     // The range or band of each set, shown small inside its REPS cell when it differs from the rep target.
     final hints = <int, String>{};
     var wi = 0;
@@ -208,18 +226,9 @@ class _ExerciseBlockState extends ConsumerState<ExerciseBlock> {
     final typing = visible.any((s) => s.id == ctx.focused?.setId) ? ctx.focused : null;
 
     final body = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      SExpand(
-        open: !_collapsed,
-        child: Column(
+      Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-          _restRow(),
-          RankRow(
-            key: ValueKey('rank-row-${ex.row.id}'),
-            exerciseId: ex.row.exerciseId,
-            repMin: ex.sets.where((s) => s.isWorkingSet).map((s) => s.targetRepMin).whereType<int>().firstOrNull ?? ex.row.repMin,
-            rir: ex.sets.where((s) => s.isWorkingSet).map((s) => s.targetRir).whereType<int>().firstOrNull ?? ex.row.targetRir,
-          ),
           _prescription(),
           // The coach's notes open and close: most of them leave with the first set ticked.
           _note(sug?.maxReached == true ? maxReachedMessage : null, 'max-reached', color: t.mint, icon: Icons.vertical_align_top_rounded),
@@ -229,18 +238,31 @@ class _ExerciseBlockState extends ConsumerState<ExerciseBlock> {
           _note(fresh ? sug?.redOption : null, 'red-option', color: AppColors.warning),
           _note(fresh && sug?.recoveryInfo != null ? 'Fatigued: ${sug!.recoveryInfo!} (information only)' : null, 'recovery-info', color: AppColors.textSecondary),
           _offer(
-            fresh && sug?.lighterOption != null ? 'Lighter option: ${formatKg(sug!.lighterOption!)} kg' : null,
+            fresh && sug?.lighterOption != null ? 'Lighter option: ${formatKg(sug!.lighterOption!)} $unitLabel' : null,
             'lighter-option',
             icon: Icons.remove_circle_outline_rounded,
             onPressed: () => ref.read(sessionRepositoryProvider).applyLighterOption(ex, sug!.lighterOption!),
           ),
           _offer(
-            fresh && sug?.formResetHint != null ? 'Form reset at ${formatKg(sug!.formResetHint!)} kg?' : null,
+            fresh && sug?.formResetHint != null ? 'Form reset at ${formatKg(sug!.formResetHint!)} $unitLabel?' : null,
             'form-reset-hint',
             icon: Icons.restart_alt_rounded,
             onPressed: () => ctx.onMenu('form-reset'),
           ),
-          SExpand(open: _infoOpen, alignment: Alignment.topLeft, child: _details()),
+          SExpand(
+            open: _infoOpen,
+            alignment: Alignment.topLeft,
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          _restRow(),
+          RankRow(
+            key: ValueKey('rank-row-${ex.row.id}'),
+            exerciseId: ex.row.exerciseId,
+            repMin: ex.sets.where((s) => s.isWorkingSet).map((s) => s.targetRepMin).whereType<int>().firstOrNull ?? ex.row.repMin,
+            rir: ex.sets.where((s) => s.isWorkingSet).map((s) => s.targetRir).whereType<int>().firstOrNull ?? ex.row.targetRir,
+          ),
+              _details(),
+            ]),
+          ),
           const SizedBox(height: 4),
           TapRegion(
             groupId: keypadTapGroup,
@@ -263,13 +285,13 @@ class _ExerciseBlockState extends ConsumerState<ExerciseBlock> {
                 SlidingMark(
                   target: typing == null ? null : ctx.cellKey(typing),
                   over: true,
-                  decoration: BoxDecoration(border: Border.all(color: t.mint, width: 1.5), borderRadius: BorderRadius.circular(10)),
+                  decoration: BoxDecoration(border: Border.all(color: t.action, width: 2), borderRadius: BorderRadius.circular(10)),
                 ),
               ],
               child: SmoothColumn(children: [
                 const _TableHeader(key: ValueKey('table-header')),
                 if (ctx.hideWarmups && warmups > 0)
-                  _MutedLine(key: const ValueKey('warmups-hidden'), text: '$warmups warm-up${warmups == 1 ? '' : 's'} hidden', onTap: ctx.onToggleWarmups),
+                  _MutedLine(key: const ValueKey('warmups-hidden'), text: 'Show $warmups warm-up${warmups == 1 ? '' : 's'}', onTap: ctx.onToggleWarmups),
                 for (final (i, s) in visible.indexed) ...[
                   if (s.completed && s.restSeconds != null && i > 0) _RestMarker(key: ValueKey('rest-above-${s.id}'), set: s),
                   _SetRow(
@@ -285,7 +307,6 @@ class _ExerciseBlockState extends ConsumerState<ExerciseBlock> {
                     mark: _markOf(s.id),
                     onSetMenu: () => _setMenu(s),
                     repsHint: hints[s.id],
-                    plate: ctx.activeSetId == s.id && !s.completed ? plates[s.id] : null,
                   ),
                   // End of a drop / myo chain: one tap for another drop or cycle.
                   if ((s.kind == SetKind.drop || s.kind == SetKind.myo) && s.completed && (i + 1 == visible.length || visible[i + 1].kind != s.kind))
@@ -319,10 +340,7 @@ class _ExerciseBlockState extends ConsumerState<ExerciseBlock> {
             ),
           ),
       ],
-        ),
       ),
-      // Collapsed: a little air under the header.
-      AnimatedContainer(duration: motion(context, Motion.medium), curve: Motion.standard, height: _collapsed ? 8 : 0),
     ]);
 
     // One exercise = one pinned header (stays visible while its sets scroll) and the card body under it. Joining a superset, its
@@ -341,14 +359,13 @@ class _ExerciseBlockState extends ConsumerState<ExerciseBlock> {
           child: child,
         );
     final header = Stack(children: [
-      inset(plain: 12, withBar: 14, right: 4, child: _header(name, doneCount, working.length)),
+      inset(plain: 0, withBar: 14, right: 0, child: _header(name, doneCount, working.length)),
       bar(),
     ]);
     final card = Container(
-      decoration: BoxDecoration(color: t.card, borderRadius: const BorderRadius.vertical(bottom: Radius.circular(Radii.card))),
-      clipBehavior: Clip.antiAlias,
+      color: t.background,
       child: Stack(children: [
-        inset(plain: 12, withBar: 16, right: 8, bottom: 4, child: body),
+        inset(plain: 0, withBar: 16, right: 0, bottom: 4, child: body),
         bar(key: ValueKey('superset-bar-${ex.row.id}')),
       ]),
     );
@@ -357,7 +374,7 @@ class _ExerciseBlockState extends ConsumerState<ExerciseBlock> {
       builder: (context, _) {
         final there = Motion.even.transform(widget.presence.value);
         return SliverPadding(
-          padding: EdgeInsets.fromLTRB(t.screenMargin, 0, t.screenMargin, 12 * there),
+          padding: EdgeInsets.fromLTRB(t.screenMargin, 0, t.screenMargin, 28 * there),
           sliver: SliverMainAxisGroup(slivers: [
             SliverPersistentHeader(
               pinned: true,
@@ -395,29 +412,6 @@ class _ExerciseBlockState extends ConsumerState<ExerciseBlock> {
                 child: SChip(key: ValueKey('$key-${ex.row.id}'), avatar: Icon(icon, size: 18), label: Text(text), onPressed: onPressed),
               ),
       );
-
-  /// Plate change per set id for plate-loaded equipment ("Load 15 / side", "+5 / side", "−2.5 / side"). None for stacks, cables,
-  /// dumbbells and assisted machines.
-  Map<int, PlatePlan> _plateMoves() {
-    final info = widget.info;
-    final gym = ref.read(gymEquipmentProvider).value;
-    if (info == null || gym == null) return const {};
-    final model = gym.modelFor(info.id, gym.resolveType(info.id, kind: info.equipmentKind, type: loadTypeOf(info), assisted: isAssisted(info.id)));
-    if (!model.plateBased) return const {};
-    final sets = [for (final s in ex.sets) if (!s.kind.isFollowUp && s.weight > 0) s];
-    final chain = model.chain([for (final s in sets) s.weight]);
-    final spec = model.plate!;
-    return {
-      for (var i = 0; i < sets.length; i++)
-        if (chain[i] != null)
-          sets[i].id: PlatePlan(
-            move: chain[i]!,
-            weight: sets[i].weight,
-            previousWeight: i > 0 ? sets[i - 1].weight : null,
-            base: spec.baseIncluded ? spec.base : 0,
-          ),
-    };
-  }
 
   /// "18–22" for a band slot, "8–12" for a range: shown inside the REPS cell, only when it differs from the rep target.
   String? _repsHint(WorkoutSet s, SetTarget? t) {
@@ -465,30 +459,16 @@ class _ExerciseBlockState extends ConsumerState<ExerciseBlock> {
           InkWell(
             key: ValueKey('exercise-name-tap-${ex.row.id}'),
             onTap: _openExercise,
-            child: Swap(id: name, sized: false, child: Text(name, key: ValueKey('exercise-name-${ex.row.id}'), maxLines: 1, overflow: TextOverflow.ellipsis, style: AppType.title.copyWith(fontSize: 17, color: t.text))),
+            child: Swap(id: name, sized: false, child: Text(name, key: ValueKey('exercise-name-${ex.row.id}'), maxLines: 1, overflow: TextOverflow.ellipsis, style: AppType.titleL.copyWith(fontSize: 24, color: t.text))),
           ),
-          const SizedBox(height: 4),
-          Row(children: [
-            // The count rolls as it changes; mint once every set is done.
-            AnimatedDefaultTextStyle(
-              duration: motion(context, Motion.quick),
-              style: AppType.caption.copyWith(color: done == total && total > 0 ? t.mint : t.textSecondary, fontFeatures: AppType.tabular),
-              child: RollingText('$done / $total sets', textKey: ValueKey('exercise-progress-${ex.row.id}'), duration: Motion.quick),
-            ),
-            const SizedBox(width: 8),
-            Expanded(child: SProgressBar(value: total == 0 ? 0 : done / total, height: 4, semanticLabel: 'Sets done')),
-            const SizedBox(width: 6),
-          ]),
+          const SizedBox(height: 1),
+          // The count rolls as it changes; heat once every set is done.
+          AnimatedDefaultTextStyle(
+            duration: motion(context, Motion.quick),
+            style: AppType.bodyS.copyWith(color: done == total && total > 0 ? t.mint : t.textSecondary, fontFeatures: AppType.tabular),
+            child: RollingText('$done / $total sets', textKey: ValueKey('exercise-progress-${ex.row.id}'), duration: Motion.quick),
+          ),
         ]),
-      ),
-      IconButton(
-        tooltip: _collapsed ? 'Expand' : 'Collapse',
-        onPressed: () async {
-          // A typed value must never go down with a hidden cell.
-          await ctx.onCommit();
-          if (mounted) setState(() => _collapsed = !_collapsed);
-        },
-        icon: TurnChevron(open: !_collapsed, color: t.textSecondary),
       ),
       PopupMenuButton<String>(
         key: ValueKey('menu-${ex.row.id}'),
@@ -629,14 +609,14 @@ class _ExerciseBlockState extends ConsumerState<ExerciseBlock> {
     } else if (rirs.last == 0) {
       effort = 'last set to failure';
     } else {
-      effort = '${rirs.first} left in the tank';
+      effort = 'keep ${rirs.first} in the tank';
     }
     final technique = working.map((s) => s.technique).whereType<String>().firstOrNull;
     final program = ref.watch(programProvider).value;
     final techName = technique == null ? null : (program?.techniques[technique]?.name ?? technique);
     final calibration = sug?.rampUp == true;
     final line = calibration
-        ? 'Calibration: ramp up each set, stop 2 reps short'
+        ? 'First time: go up a little each set, stop with 2 reps left'
         : [...parts, if (effort.isNotEmpty) effort, if (techName != null) 'last set: $techName'].join(' · ');
     // Holding before a big jump: the progress toward it, inside the prescription area (its ⓘ explains it in the why).
     final ready = sug?.readyLine;
@@ -857,12 +837,10 @@ class _PinnedHeader extends SliverPersistentHeaderDelegate {
     return AnimatedDecoration(
       duration: motion(context, Motion.fast),
       decoration: BoxDecoration(
-        color: t.card,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(Radii.card)),
+        color: t.background,
         border: Border(bottom: BorderSide(color: overlapsContent ? t.hairline : Colors.transparent, width: 0.5)),
       ),
-      child: ClipRRect(
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(Radii.card)),
+      child: ClipRect(
         child: OverflowBox(
           alignment: Alignment.topCenter,
           minHeight: height,
@@ -931,10 +909,10 @@ class _TableHeader extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(top: 2, bottom: 2),
       child: Row(children: [
-        SizedBox(width: 40, child: Text('SET', style: style)),
-        Expanded(flex: 4, child: Text('PREV', style: style)),
-        Expanded(flex: 3, child: Center(child: Text('KG', style: style))),
-        Expanded(flex: 3, child: Center(child: Text('REPS', style: style))),
+        SizedBox(width: 40, child: Text(' Set', style: style)),
+        Expanded(flex: 4, child: Text('Last time', style: style)),
+        Expanded(flex: 3, child: Center(child: Text(unitLabel, style: style))),
+        Expanded(flex: 3, child: Center(child: Text('Reps', style: style))),
         SizedBox(width: 46, child: Center(child: Text('Effort', style: style))),
         const SizedBox(width: 44),
       ]),
@@ -1016,14 +994,10 @@ class _SetRow extends ConsumerWidget {
     required this.mark,
     required this.onSetMenu,
     this.repsHint,
-    this.plate,
   });
 
   /// The range or band ("18–22"), small inside the REPS cell; "aim 8+" on a suggested drop.
   final String? repsHint;
-
-  /// The plates for this set (active set of plate-loaded equipment only): a chip that opens the plate sheet.
-  final PlatePlan? plate;
 
   final WorkoutSet set;
 
@@ -1064,8 +1038,8 @@ class _SetRow extends ConsumerWidget {
     final active = ctx.activeSetId == s.id && !done;
     final upNext = ctx.upNextSetId == s.id && !done;
     // Sizes: the active set gets larger inputs, warm-ups are compact.
-    final cellH = active ? 48.0 : (warm ? 32.0 : 38.0);
-    final fontSize = active ? 21.0 : (warm ? 14.0 : 17.0);
+    final cellH = active ? 54.0 : (warm ? 38.0 : 44.0);
+    final fontSize = active ? 30.0 : (warm ? 18.0 : 24.0);
     // (The active row's own background is the table's sliding highlight.)
     final bg = t.mint.withValues(alpha: done ? 0.10 : 0);
     // Everything about a row changes at one pace, so the highlight, the inputs and the plates move as one.
@@ -1113,7 +1087,7 @@ class _SetRow extends ConsumerWidget {
                 height: cellH,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: done ? t.track.withValues(alpha: 0) : (focused || active ? t.track : t.raised),
+                  color: done ? t.track.withValues(alpha: 0) : (focused || active ? t.track : t.raised.withValues(alpha: 0)),
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(color: amber && !focused ? AppColors.warning : AppColors.warning.withValues(alpha: 0)),
                 ),
@@ -1214,7 +1188,7 @@ class _SetRow extends ConsumerWidget {
                       child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                         AnimatedDefaultTextStyle(
                           duration: pace,
-                          style: AppType.number.copyWith(fontSize: warm ? 14 : 17, fontWeight: FontWeight.w700, color: labelColor),
+                          style: AppType.number.copyWith(fontSize: warm ? 16 : 20, fontWeight: FontWeight.w700, color: labelColor),
                           child: RollingText(label, align: TextAlign.center),
                         ),
                         Reveal(
@@ -1253,10 +1227,10 @@ class _SetRow extends ConsumerWidget {
                     child: Padding(
                       padding: const EdgeInsets.symmetric(vertical: 8),
                       child: Text(
-                        prev == null ? '—' : '${prev!.weight < 0 ? formatKg(prev!.weight) : loadText(prev!.weight)} × ${prev!.reps}',
+                        prev == null ? '' : '${prev!.weight < 0 ? formatKg(prev!.weight) : loadText(prev!.weight)} × ${prev!.reps}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: AppType.bodyS.copyWith(fontSize: warm ? 12 : 13, color: t.textSecondary, fontFeatures: AppType.tabular),
+                        style: AppType.bodyS.copyWith(fontSize: 14, color: t.textSecondary, fontFeatures: AppType.tabular),
                       ),
                     ),
                   ),
@@ -1267,7 +1241,7 @@ class _SetRow extends ConsumerWidget {
                   width: 46,
                   child: Center(
                     child: effort == null
-                        ? Text('—', style: TextStyle(color: t.textTertiary))
+                        ? const SizedBox.shrink()
                         : _EffortBadge(
                             key: ValueKey('effort-${s.id}'),
                             setId: s.id,
@@ -1281,23 +1255,6 @@ class _SetRow extends ConsumerWidget {
                 ),
                 _CheckButton(setId: s.id, done: done, warm: warm, circleKey: ctx.checkKey?.call(s.id), onTap: () => ctx.onComplete(s)),
               ]),
-              // The active set of plate-loaded equipment: the plates to move, under its KG cell. It closes here as it opens on the next set.
-              Reveal(
-                child: plate == null
-                    ? null
-                    : Padding(
-                        padding: EdgeInsets.only(top: 2, left: follow ? 30 : 44, bottom: 6),
-                        child: Align(
-                          alignment: Alignment.centerLeft,
-                          heightFactor: 1,
-                          child: PlateChip(
-                            key: ValueKey('plate-chip-${s.id}'),
-                            plan: plate!,
-                            onTap: () => showPlateSheet(context, plate!, setLabel: s.isWarmup ? 'warm-up' : (number == null ? null : 'set $number')),
-                          ),
-                        ),
-                      ),
-              ),
                   ]),
                 ]),
               ),
@@ -1344,13 +1301,13 @@ class _EffortBadge extends StatelessWidget {
             width: 40,
             height: 30,
             alignment: Alignment.center,
-            decoration: BoxDecoration(color: c.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(9)),
+            decoration: BoxDecoration(color: c.withValues(alpha: onTap == null ? 0 : 0.12), borderRadius: BorderRadius.circular(9)),
             child: Bump(
               trigger: '${effort.label}$partials',
               scale: 1.2,
               child: AnimatedDefaultTextStyle(
                 duration: motion(context, Motion.fast),
-                style: AppType.number.copyWith(fontSize: partials ? 11 : 15, fontWeight: FontWeight.w700, color: c),
+                style: AppType.number.copyWith(fontSize: partials ? 12 : 18, fontWeight: FontWeight.w700, color: c),
                 child: Text(partials ? '${effort.label}+P' : effort.label, key: ValueKey('effort-label-$setId'), maxLines: 1),
               ),
             ),
@@ -1373,7 +1330,7 @@ class _CheckButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
-    final d = warm ? 26.0 : 32.0;
+    final d = warm ? 28.0 : 34.0;
     return Tooltip(
       message: done ? 'Mark not done' : 'Complete set',
       child: Pressable(

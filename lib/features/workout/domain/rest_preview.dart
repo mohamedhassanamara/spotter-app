@@ -1,5 +1,5 @@
+import '../../../core/domain/units.dart';
 import '../../../core/db/database.dart';
-import '../../coach/domain/suggestion_engine.dart' show formatKg;
 import '../data/session_repository.dart';
 import 'set_kinds.dart';
 
@@ -40,7 +40,7 @@ import 'set_kinds.dart';
 
 /// "80 kg × 8", "25 kg assist × 8", "30 s" for a hold, "8" for plain bodyweight reps.
 String loadReps(WorkoutSet s) {
-  final load = s.weight == 0 ? '' : (s.weight < 0 ? '${formatKg(-s.weight)} kg assist' : '${formatKg(s.weight)} kg');
+  final load = s.weight == 0 ? '' : (s.weight < 0 ? '${formatKg(-s.weight)} $unitLabel assist' : '${formatKg(s.weight)} $unitLabel');
   final reps = s.kind == SetKind.hold ? '${s.reps} s' : '${s.reps}';
   final parts = [if (load.isNotEmpty) load, if (s.reps > 0) reps];
   return parts.join(' × ');

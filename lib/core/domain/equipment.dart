@@ -53,6 +53,16 @@ class Increments {
     EquipmentKind.other: 2.5,
   });
 
+  /// The usual jumps in a pounds gym (stored in kg).
+  static const pounds = Increments({
+    EquipmentKind.barbell: 5 * 0.45359237,
+    EquipmentKind.dumbbell: 5 * 0.45359237,
+    EquipmentKind.machineCable: 5 * 0.45359237,
+    EquipmentKind.kettlebell: 10 * 0.45359237,
+    EquipmentKind.bodyweight: 5 * 0.45359237,
+    EquipmentKind.other: 5 * 0.45359237,
+  });
+
   double of(EquipmentKind kind) => values[kind] ?? defaults.values[kind]!;
 
   Increments copyWith(EquipmentKind kind, double value) => Increments({...values, kind: value});

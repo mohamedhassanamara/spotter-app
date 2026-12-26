@@ -1,4 +1,4 @@
-import '../../coach/domain/suggestion_engine.dart' show formatKg;
+import '../../../core/domain/units.dart';
 import 'rank_target.dart';
 import 'ranks.dart';
 
@@ -100,7 +100,7 @@ String? bodyweightTargetLine(ExerciseRank rank, BodyweightTarget t, String? next
     BodyweightOutcome.unreachable => bodyweightUnreachable,
     BodyweightOutcome.worse => bodyweightWorse,
     BodyweightOutcome.reachable =>
-      'Your ${RankTargetSet(reps: rank.reps, weight: rank.weight, atMax: false).text} at ${formatKg(t.bodyweight!)} kg bodyweight → $nextLabel',
+      'Your ${RankTargetSet(reps: rank.reps, weight: rank.weight, atMax: false).text} at ${formatKg(t.bodyweight!)} $unitLabel bodyweight → $nextLabel',
   };
 }
 
@@ -111,6 +111,6 @@ String? muscleBodyweightTargetLine(BodyweightTarget t, String? nextLabel, String
     BodyweightOutcome.none => null,
     BodyweightOutcome.unreachable => bodyweightUnreachable,
     BodyweightOutcome.worse => bodyweightWorse,
-    BodyweightOutcome.reachable => 'Your current lifts at ${formatKg(t.bodyweight!)} kg bodyweight → $nextLabel for $muscleLabel',
+    BodyweightOutcome.reachable => 'Your current lifts at ${formatKg(t.bodyweight!)} $unitLabel bodyweight → $nextLabel for $muscleLabel',
   };
 }

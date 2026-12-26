@@ -1,3 +1,4 @@
+import '../../../core/domain/units.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -6,9 +7,7 @@ import '../../../app_providers.dart';
 import '../../../core/domain/gym.dart';
 import '../../../core/domain/load_types.dart';
 import '../../../core/domain/plates.dart';
-import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/common.dart';
-import '../../coach/domain/suggestion_engine.dart' show formatKg;
 
 /// Settings → My gym equipment: the weights that exist. Every suggestion, warm-up and drop set
 /// snaps to these (plus any weight you've logged on an exercise).
@@ -44,11 +43,11 @@ class GymEquipmentCard extends ConsumerWidget {
         ListTile(
           key: const ValueKey('gym-plate'),
           title: const Text('Smallest plate'),
-          subtitle: Text('One-sided plate machines (T-bar, pendulum) move in ${formatKg(g.smallestPlate)} kg steps; '
-              'two-sided machines and barbells in ${formatKg(g.barbellStep)} kg (a pair)'),
-          trailing: RollingText('${formatKg(g.smallestPlate)} kg', align: TextAlign.end, style: value),
+          subtitle: Text('One-sided plate machines (T-bar, pendulum) move in ${formatKg(g.smallestPlate)} $unitLabel steps; '
+              'two-sided machines and barbells in ${formatKg(g.barbellStep)} $unitLabel (a pair)'),
+          trailing: RollingText('${formatKg(g.smallestPlate)} $unitLabel', align: TextAlign.end, style: value),
           onTap: () async {
-            final v = await promptNumber(context, title: 'Smallest plate', initial: g.smallestPlate, suffix: 'kg');
+            final v = await promptWeight(context, title: 'Smallest plate', initial: g.smallestPlate);
             if (v != null && v > 0 && v <= 25) await repo.save(g.copyWith(smallestPlate: v));
           },
         ),
@@ -66,9 +65,9 @@ class GymEquipmentCard extends ConsumerWidget {
           key: const ValueKey('gym-smith'),
           title: const Text('Smith machine bar'),
           subtitle: const Text('Counted only when you log it as part of the weight (Weight steps → bar counts)'),
-          trailing: RollingText('${formatKg(g.smithBar)} kg', align: TextAlign.end, style: value),
+          trailing: RollingText('${formatKg(g.smithBar)} $unitLabel', align: TextAlign.end, style: value),
           onTap: () async {
-            final v = await promptNumber(context, title: 'Smith machine bar', initial: g.smithBar, suffix: 'kg');
+            final v = await promptWeight(context, title: 'Smith machine bar', initial: g.smithBar);
             if (v != null && v >= 0 && v <= 40) await repo.save(g.copyWith(smithBar: v));
           },
         ),
@@ -76,7 +75,7 @@ class GymEquipmentCard extends ConsumerWidget {
           key: const ValueKey('gym-stack'),
           title: const Text('Machines and cables'),
           subtitle: Text('Default stack: first plate, step and add-on weights${g.stack.addOns.isEmpty ? '' : ' (+${g.stack.addOns.map(formatKg).join(', ')})'}. Override per exercise from its menu.'),
-          trailing: RollingText('${formatKg(g.stack.start)} + ${formatKg(g.stack.step)} kg', align: TextAlign.end, style: value),
+          trailing: RollingText('${formatKg(g.stack.start)} + ${formatKg(g.stack.step)} $unitLabel', align: TextAlign.end, style: value),
           onTap: () async {
             final spec = await editStack(context, title: 'Default machine / cable stack', initial: g.stack);
             if (spec != null) await repo.save(g.copyWith(stack: spec));
@@ -106,15 +105,15 @@ class GymEquipmentCard extends ConsumerWidget {
     final type = g.typeOverrides[id];
     final stack = g.perExercise[id];
     return [
-      if (type != null) '${type.label}${g.stepFor(id, type) == null ? '' : ', ${formatKg(g.stepFor(id, type)!)} kg steps'}',
-      if (stack != null && (type == null || type == LoadType.stack)) 'Stack ${formatKg(stack.start)} kg, then +${formatKg(stack.step)} kg',
+      if (type != null) '${type.label}${g.stepFor(id, type) == null ? '' : ', ${formatKg(g.stepFor(id, type)!)} $unitLabel steps'}',
+      if (stack != null && (type == null || type == LoadType.stack)) 'Stack ${formatKg(stack.start)} $unitLabel, then +${formatKg(stack.step)} $unitLabel',
     ].join(' · ');
   }
 
   static String _platesText(PlateInventory inv) {
     final have = inv.plates;
     if (have.isEmpty) return 'none';
-    return '${have.map((p) => '${formatKg(p)}×${inv.countOf(p)}').join(', ')} · smallest ${formatKg(inv.smallest)} kg';
+    return '${have.map((p) => '${formatKg(p)}×${inv.countOf(p)}').join(', ')} · smallest ${formatKg(inv.smallest)} $unitLabel';
   }
 
   static String _dumbbellText(List<double> d) {
@@ -198,18 +197,18 @@ class _LoadDialogState extends State<_LoadDialog> {
       if (a == null || b == null || a < 0 || b <= 0) return;
       final addOns = parseAddOns(_addOns.text);
       if (addOns == null) return;
-      spec = StackSpec(start: a, step: b, addOns: addOns);
+      spec = StackSpec(start: Units.stored(a), step: Units.stored(b), addOns: addOns);
     }
     PlateSpec? plate;
     if (_type == LoadType.plateOneSide || _type == LoadType.plateBothSides) {
       final base = _base.text.trim().isEmpty ? 0.0 : double.tryParse(_base.text.replaceAll(',', '.'));
       if (base == null || base < 0) return;
-      plate = PlateSpec(twoSided: _type == LoadType.plateBothSides, base: base, baseIncluded: _baseCounts);
+      plate = PlateSpec(twoSided: _type == LoadType.plateBothSides, base: Units.stored(base), baseIncluded: _baseCounts);
     }
     final maxText = _max.text.replaceAll(',', '.').trim();
     final maxLoad = maxText.isEmpty ? null : double.tryParse(maxText);
     if (maxText.isNotEmpty && (maxLoad == null || maxLoad <= 0)) return;
-    Navigator.of(context).pop(LoadChoice(type: _type, stack: spec, maxLoad: maxLoad, plate: plate));
+    Navigator.of(context).pop(LoadChoice(type: _type, stack: spec, maxLoad: maxLoad == null ? null : Units.stored(maxLoad), plate: plate));
   }
 
   @override
@@ -229,8 +228,8 @@ class _LoadDialogState extends State<_LoadDialog> {
                     value: t,
                     title: Text(t.label),
                     subtitle: Text(switch (t) {
-                      LoadType.plateOneSide => 'One loading horn: ${formatKg(widget.plate)} kg steps (one plate)',
-                      LoadType.plateBothSides => 'Plates on both sides: ${formatKg(widget.plate * 2)} kg steps (a pair)',
+                      LoadType.plateOneSide => 'One loading horn: ${formatKg(widget.plate)} $unitLabel steps (one plate)',
+                      LoadType.plateBothSides => 'Plates on both sides: ${formatKg(widget.plate * 2)} $unitLabel steps (a pair)',
                       _ => 'Pin machine or cable: you set the first plate and the step',
                     }),
                   ),
@@ -241,19 +240,19 @@ class _LoadDialogState extends State<_LoadDialog> {
                 key: const ValueKey('stack-start'),
                 controller: _start,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: const InputDecoration(labelText: 'First plate (kg)'),
+                decoration: InputDecoration(labelText: 'First plate ($unitLabel)'),
               ),
               TextField(
                 key: const ValueKey('stack-step'),
                 controller: _step,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: const InputDecoration(labelText: 'Step (kg)'),
+                decoration: InputDecoration(labelText: 'Step ($unitLabel)'),
               ),
               TextField(
                 key: const ValueKey('stack-addons'),
                 controller: _addOns,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: const InputDecoration(labelText: 'Add-on weights (kg, optional)', helperText: 'A magnetic 1.25 or 2.5 kg plate on top of the stack, e.g. 1.25, 2.5'),
+                decoration: InputDecoration(labelText: 'Add-on weights ($unitLabel, optional)', helperText: 'A small plate on top of the stack, e.g. 1.25, 2.5'),
               ),
             ])),
             Reveal(child: _type != LoadType.plateOneSide && _type != LoadType.plateBothSides ? null : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -261,7 +260,7 @@ class _LoadDialogState extends State<_LoadDialog> {
                 key: const ValueKey('plate-base'),
                 controller: _base,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: const InputDecoration(labelText: 'Sled / base weight (kg, optional)'),
+                decoration: InputDecoration(labelText: 'Sled / base weight ($unitLabel, optional)'),
               ),
               SwitchListTile(
                 key: const ValueKey('plate-base-counts'),
@@ -277,7 +276,7 @@ class _LoadDialogState extends State<_LoadDialog> {
               key: const ValueKey('max-load'),
               controller: _max,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              decoration: const InputDecoration(labelText: 'Max load (kg, optional)', helperText: 'Empty = unlimited. Suggestions never go above it.'),
+              decoration: InputDecoration(labelText: 'Max load ($unitLabel, optional)', helperText: 'Empty = unlimited. Suggestions never go above it.'),
             ),
           ]),
         ),
@@ -306,18 +305,18 @@ Future<StackSpec?> editStack(BuildContext context, {required String title, requi
         TextField(
           controller: start,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          decoration: const InputDecoration(labelText: 'First plate (kg)'),
+          decoration: InputDecoration(labelText: 'First plate ($unitLabel)'),
         ),
         TextField(
           controller: step,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          decoration: const InputDecoration(labelText: 'Step (kg)'),
+          decoration: InputDecoration(labelText: 'Step ($unitLabel)'),
         ),
         TextField(
           key: const ValueKey('stack-addons-default'),
           controller: addOns,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          decoration: const InputDecoration(labelText: 'Add-on weights (kg, optional)', helperText: 'e.g. 1.25, 2.5'),
+          decoration: InputDecoration(labelText: 'Add-on weights ($unitLabel, optional)', helperText: 'e.g. 1.25, 2.5'),
         ),
       ]),
       actions: [
@@ -329,7 +328,7 @@ Future<StackSpec?> editStack(BuildContext context, {required String title, requi
   final a = double.tryParse(start.text.replaceAll(',', '.')), b = double.tryParse(step.text.replaceAll(',', '.'));
   final extra = parseAddOns(addOns.text);
   if (ok != true || a == null || b == null || a < 0 || b <= 0 || extra == null) return null;
-  return StackSpec(start: a, step: b, addOns: extra);
+  return StackSpec(start: Units.stored(a), step: Units.stored(b), addOns: extra);
 }
 
 /// "1.25, 2.5" → [1.25, 2.5]; empty → []; anything else → null.
@@ -338,8 +337,8 @@ List<double>? parseAddOns(String text) {
   final out = <double>[];
   for (final p in parts) {
     final v = double.tryParse(p.replaceAll(',', '.'));
-    if (v == null || v <= 0 || v > 10) return null;
-    out.add(v);
+    if (v == null || v <= 0 || v > (Units.lb ? 25 : 10)) return null;
+    out.add(Units.stored(v));
   }
   return out.toSet().toList()..sort();
 }
@@ -375,7 +374,7 @@ class _PlatesDialogState extends State<_PlatesDialog> {
               style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
           for (final p in plates)
             Row(children: [
-              Expanded(child: Text('${formatKg(p)} kg')),
+              Expanded(child: Text('${formatKg(p)} $unitLabel')),
               IconButton(
                 key: ValueKey('plate-minus-${formatKg(p)}'),
                 icon: const Icon(Icons.remove_circle_outline_rounded),

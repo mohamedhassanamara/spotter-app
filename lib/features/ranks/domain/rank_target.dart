@@ -1,5 +1,5 @@
+import '../../../core/domain/units.dart';
 import '../../../core/domain/gym.dart';
-import '../../coach/domain/suggestion_engine.dart' show formatKg;
 import 'ranks.dart';
 
 /// A concrete set that would reach the next rank: [reps] × [weight] kg on the exercise's own weight grid.
@@ -14,7 +14,7 @@ class RankTargetSet {
   final bool atMax;
 
   /// "6 × 72.5 kg", "12 × 80 kg (max)", "8 × BW", "8 × −30 kg".
-  String get text => '$reps × ${weight == 0 ? 'BW' : '${formatKg(weight).replaceFirst('-', '−')} kg'}${atMax ? ' (max)' : ''}';
+  String get text => '$reps × ${weight == 0 ? 'BW' : '${formatKg(weight).replaceFirst('-', '−')} $unitLabel'}${atMax ? ' (max)' : ''}';
 
   @override
   bool operator ==(Object other) => other is RankTargetSet && other.reps == reps && other.weight == weight && other.atMax == atMax;

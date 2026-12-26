@@ -207,7 +207,7 @@ class SpotterBubble extends StatelessWidget {
   final AxisDirection tail;
   final int maxLines;
 
-  static const double _font = 13.5, _minFont = 10, _lineHeight = 1.25;
+  static const double _font = 15, _minFont = 11, _lineHeight = 1.25;
 
   @override
   Widget build(BuildContext context) {
@@ -222,7 +222,7 @@ class SpotterBubble extends StatelessWidget {
         key: const ValueKey('spotter-bubble'),
         onTap: onTap,
         child: CustomPaint(
-          painter: _BubblePainter(fill: t.raised, edge: t.mint.withValues(alpha: 0.55), tail: tail),
+          painter: _BubblePainter(fill: t.raised, edge: AppColors.spotter.withValues(alpha: 0.55), tail: tail),
           child: Container(
             alignment: Alignment.centerLeft,
             padding: padding,

@@ -20,7 +20,9 @@ import 'features/debug/presentation/badge_sheet_screen.dart';
 import 'features/debug/presentation/debug_menu_screen.dart';
 import 'features/debug/presentation/library_review_screen.dart';
 import 'features/debug/presentation/summary_preview.dart';
+import 'features/home/presentation/challenges_screen.dart';
 import 'features/import/presentation/liftoff_import_screen.dart';
+import 'features/import/presentation/spotter_import_screen.dart';
 import 'features/history/presentation/session_detail_screen.dart';
 import 'features/home/presentation/home_screen.dart';
 import 'features/library/presentation/custom_exercise_screen.dart';
@@ -41,7 +43,6 @@ import 'features/workout/presentation/active_workout_screen.dart';
 import 'features/workout/presentation/routine_editor_screen.dart';
 import 'features/workout/presentation/after_workout_screens.dart';
 import 'features/workout/presentation/summary_screen.dart';
-import 'features/store/presentation/credits_step_screen.dart';
 import 'features/store/presentation/my_card_screen.dart';
 import 'features/store/presentation/progression_screens.dart';
 import 'features/store/presentation/season_screens.dart';
@@ -84,9 +85,11 @@ abstract final class Routes {
   static const myCard = '/my-card';
   static const rewardHistory = '/store/rewards';
   static String storePreview(String themeId) => '/store/preview/$themeId';
-  static const creditsEarned = '/credits-earned';
   static const debug = '/settings/debug';
   static const errorLog = '/settings/errors';
+  /// Outside /settings: the first launch opens it too.
+  static const importSpotter = '/import';
+  static const challenges = '/challenges';
   static const importLiftoff = '/settings/import-liftoff';
   static const duplicates = '/settings/duplicates';
   static const cardio = '/cardio';
@@ -151,12 +154,14 @@ GoRouter buildRouter(ValueListenable<bool> onboarded) {
     refreshListenable: onboarded,
     redirect: (context, state) {
       final atOnboarding = state.matchedLocation == Routes.onboarding;
-      if (!onboarded.value && !atOnboarding) return Routes.onboarding;
+      if (!onboarded.value && !atOnboarding && state.matchedLocation != Routes.importSpotter) return Routes.onboarding;
       if (onboarded.value && atOnboarding) return Routes.home;
       return null;
     },
     routes: [
       GoRoute(path: Routes.onboarding, pageBuilder: _screen((_, _) => const OnboardingScreen())),
+      GoRoute(path: Routes.importSpotter, parentNavigatorKey: rootNavigatorKey, pageBuilder: _screen((_, _) => const SpotterImportScreen())),
+      GoRoute(path: Routes.challenges, parentNavigatorKey: rootNavigatorKey, pageBuilder: _screen((_, _) => const ChallengesScreen())),
       GoRoute(path: Routes.library, redirect: (_, _) => Routes.train),
       StatefulShellRoute(
         pageBuilder: (_, state, shell) => screenPage(state, AppShell(shell: shell)),
@@ -165,7 +170,9 @@ GoRouter buildRouter(ValueListenable<bool> onboarded) {
           StatefulShellBranch(routes: [GoRoute(path: Routes.home, pageBuilder: _screen((_, _) => const HomeScreen()))]),
           StatefulShellBranch(routes: [GoRoute(path: Routes.train, pageBuilder: _screen((_, _) => const TrainScreen()))]),
           StatefulShellBranch(routes: [
-            GoRoute(path: Routes.cardio, pageBuilder: _screen((_, _) => const CardioScreen()), routes: [
+            GoRoute(path: Routes.progress, pageBuilder: _screen((_, s) => ProgressScreen.fromQuery(s.uri.queryParameters))),
+            // Cardio belongs to Progress: opened from there, the tab stays lit.
+            GoRoute(path: Routes.cardio, pageBuilder: _screen((_, _) => const InTabPage(child: CardioScreen())), routes: [
               GoRoute(path: 'engine', pageBuilder: _screen((_, _) => const InTabPage(child: EngineScreen()))),
               GoRoute(path: 'details/:id', pageBuilder: _screen((_, s) => InTabPage(child: CardioDetailsScreen(id: int.parse(s.pathParameters['id']!))))),
               GoRoute(path: 'import', parentNavigatorKey: rootNavigatorKey, pageBuilder: _screen((_, _) => const HealthImportScreen())),
@@ -176,7 +183,6 @@ GoRouter buildRouter(ValueListenable<bool> onboarded) {
               ),
             ]),
           ]),
-          StatefulShellBranch(routes: [GoRoute(path: Routes.progress, pageBuilder: _screen((_, s) => ProgressScreen.fromQuery(s.uri.queryParameters)))]),
           StatefulShellBranch(routes: [GoRoute(path: Routes.profile, pageBuilder: _screen((_, _) => const ProfileScreen()))]),
         ],
       ),
@@ -199,11 +205,6 @@ GoRouter buildRouter(ValueListenable<bool> onboarded) {
         path: Routes.streak,
         parentNavigatorKey: rootNavigatorKey,
         pageBuilder: (_, state) => _fadePage(state, const StreakStepScreen()),
-      ),
-      GoRoute(
-        path: Routes.creditsEarned,
-        parentNavigatorKey: rootNavigatorKey,
-        pageBuilder: (_, state) => _fadePage(state, const CreditsStepScreen()),
       ),
       GoRoute(
         path: Routes.store,

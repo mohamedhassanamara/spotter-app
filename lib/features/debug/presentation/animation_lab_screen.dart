@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/haptics.dart';
 import '../../../core/ui/ui.dart';
 import '../../../core/widgets/common.dart';
 import '../../../core/widgets/game_ui.dart' show BigButton, DayDotState, DayDots, GameCard, SectionLabel;

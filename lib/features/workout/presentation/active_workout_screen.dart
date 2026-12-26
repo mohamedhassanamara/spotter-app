@@ -1,3 +1,4 @@
+import '../../../core/domain/units.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -16,7 +17,6 @@ import '../../../core/widgets/common.dart';
 import '../../../router.dart';
 import '../../coach/data/coach_context.dart' show loadTypeOf;
 import '../../coach/domain/guardrail.dart';
-import '../../coach/domain/suggestion_engine.dart';
 import '../../library/domain/exercise_info.dart';
 import '../../library/domain/load_kinds.dart';
 import '../../program/data/program_repository.dart';
@@ -32,6 +32,7 @@ import '../domain/superset_rounds.dart';
 import 'exercise_block.dart';
 import 'exercise_navigator.dart';
 import 'keypad.dart';
+import 'logger_dock.dart';
 import 'step_picker.dart';
 import '../../../core/domain/weight_step.dart';
 import '../../coach/domain/praise.dart';
@@ -191,11 +192,14 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
     final t = context.tokens;
 
     // Which exercise and which set the person is on: the one being typed into, else the first with sets left.
-    final current = _currentIndex(session, targetEx);
+    final current = _currentIndex(session, targetEx ?? _following(session)?.exercise);
     final settings = ref.watch(currentSettingsProvider);
     final now = ref.watch(clockProvider)();
     final resting = settings.restEndsAt != null && settings.restEndsAt!.isAfter(now);
-    final activeSetId = target?.setId ?? (current < 0 ? null : _activeSet(session.exercises[current]));
+    // Doing now: what follows the last set logged, wherever that was; before the first one, the first set of the workout.
+    final following = _following(session);
+    final doing = target != null ? null : following ?? (current < 0 ? null : _open(session.exercises[current]));
+    final activeSetId = target?.setId ?? doing?.set.id;
     final upNextSetId = resting ? _upNext(session) : null;
     final bottomInset = target == null ? MediaQuery.viewPaddingOf(context).bottom : 0.0;
     // Fable idea "The workout's thread": every working set of the session on one thin line under the header.
@@ -229,7 +233,7 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
             ),
           ),
           const SizedBox(width: 10),
-          WorkoutClock(startedAt: session.session.startedAt, ringKey: _restRing),
+          WorkoutClock(startedAt: session.session.startedAt, showRest: target != null),
         ]),
         actions: [
           Padding(
@@ -239,6 +243,7 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
               ready: allDone,
               child: SButton(
                 label: 'Finish',
+                variant: SButtonVariant.secondary,
                 compact: true,
                 expand: false,
                 busy: _savingSlowly,
@@ -291,7 +296,6 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
                         catalog: catalog,
                         onDismiss: () => setState(() => _headsUpDismissed = true),
                       ),
-                      _notesField(),
                     ]),
                   ),
                 ),
@@ -335,7 +339,7 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
                 ],
                 SliverPadding(
                   // Clear of the home indicator at the end of the list (the keypad's own SafeArea covers it while open).
-                  padding: EdgeInsets.fromLTRB(t.screenMargin, 0, t.screenMargin, 32 + bottomInset),
+                  padding: EdgeInsets.fromLTRB(t.screenMargin, 0, t.screenMargin, 32 + (allSets.isEmpty ? bottomInset : 0)),
                   sliver: SliverList(
                     delegate: SliverChildListDelegate([
                       Reveal(
@@ -347,7 +351,8 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
                               ),
                       ),
                       OutlinedButton.icon(onPressed: () => _addExercise(session), icon: const Icon(Icons.add_rounded), label: const Text('Add exercise')),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 12),
+                      _notesField(),
                       TextButton.icon(
                         style: TextButton.styleFrom(foregroundColor: AppColors.danger),
                         onPressed: () => _discard(session),
@@ -360,6 +365,27 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
               ],
             ),
           ),
+        ),
+        Reveal(
+          fade: false,
+          child: target != null || allSets.isEmpty
+              ? null
+              : LoggerDock(
+                  exercise: doing?.exercise,
+                  name: doing == null ? '' : doing.exercise.row.displayName ?? catalog[doing.exercise.row.exerciseId]?.name ?? doing.exercise.row.exerciseId,
+                  set: doing?.set,
+                  prev: doing == null ? null : _prevOf(doing.exercise, doing.set),
+                  plate: doing == null ? null : platePlansOf(doing.exercise, catalog[doing.exercise.row.exerciseId], ref.watch(gymEquipmentProvider).value)[doing.set.id],
+                  endsAt: resting ? settings.restEndsAt : null,
+                  restTotal: settings.restTotalSeconds,
+                  allDone: allDone,
+                  ringKey: _restRing,
+                  onLog: (s) => _logFromDock(session, doing!.exercise, s),
+                  onEdit: _focus,
+                  onCopyPrev: _copyPrev,
+                  onFinish: () => _finish(session, catalog),
+                  finishing: _savingSlowly,
+                ),
         ),
         // The keypad rises from the bottom edge and sinks back; a tap in between turns it around where it is.
         Reveal(
@@ -379,9 +405,9 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
             onDot: () => setState(() => _buffer?.dot()),
             onBackspace: () => setState(() => _buffer?.backspace()),
             onStep: (dir) => setState(() => _buffer?.step(dir,
-                increment: ref.read(exerciseStepProvider(targetEx!.row.exerciseId)),
-                fallback: _cellValue(session, target),
-                maxLoad: ref.read(exerciseGridProvider(targetEx.row.exerciseId))?.maxLoad,
+                increment: Units.shown(ref.read(exerciseStepProvider(targetEx!.row.exerciseId))),
+                fallback: target.field == KeypadField.kg ? Units.shown(_cellValue(session, target)) : _cellValue(session, target),
+                maxLoad: switch (ref.read(exerciseGridProvider(targetEx.row.exerciseId))?.maxLoad) { final m? => Units.shown(m), _ => null },
                 allowNegative: isAssisted(targetEx.row.exerciseId))),
             onCopy: () => _copy(session, targetEx!),
             onSign: () => setState(() => _buffer?.toggleSign()),
@@ -444,6 +470,20 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
     return (after ?? e.sets.where((s) => !s.completed).firstOrNull)?.id;
   }
 
+  ({ActiveExercise exercise, WorkoutSet set})? _open(ActiveExercise e) {
+    final id = _activeSet(e);
+    return id == null ? null : (exercise: e, set: e.sets.firstWhere((s) => s.id == id));
+  }
+
+  /// The set after the one logged last. Warm-ups that were passed over do not come back.
+  ({ActiveExercise exercise, WorkoutSet set})? _following(ActiveSession session) {
+    final id = _upNext(session);
+    if (id == null) return null;
+    final e = session.exercises.firstWhere((e) => e.sets.any((s) => s.id == id));
+    final s = e.sets.firstWhere((s) => s.id == id);
+    return s.isWarmup && e.sets.any((x) => !x.isWarmup && x.completed) ? null : (exercise: e, set: s);
+  }
+
   /// While resting: the set that comes after the one ticked last.
   int? _upNext(ActiveSession session) {
     WorkoutSet? last;
@@ -458,6 +498,15 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
     }
     if (last == null || lastEx == null) return null;
     return nextSetAfter(session, lastEx, last)?.set.id;
+  }
+
+  /// The dock logs without anyone touching the list: when the next set is in another exercise, the list goes there.
+  Future<void> _logFromDock(ActiveSession session, ActiveExercise ex, WorkoutSet s) async {
+    await _complete(session, ex, s);
+    final now = await ref.read(sessionRepositoryProvider).loadActive();
+    if (now == null || !mounted) return;
+    final next = _following(now)?.exercise.row.id;
+    if (next != null && next != ex.row.id) await _jumpTo(next);
   }
 
   /// Navigator tap: the typed value is saved, then the list scrolls so that exercise's header is at the top.
@@ -489,7 +538,7 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
           contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           prefixIcon: Icon(Icons.sticky_note_2_outlined, size: 18),
           prefixIconConstraints: BoxConstraints(minWidth: 40, minHeight: 36),
-          hintText: 'Workout notes',
+          hintText: 'Note for this workout',
         ),
       ),
       ),
@@ -513,6 +562,11 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
     return 'Rest ${formatClock(Duration(seconds: longest))} after the round';
   }
 
+  LoggedSet? _prevOf(ActiveExercise ex, WorkoutSet s) {
+    final log = ref.read(historyProvider).value?.sessions.reversed.expand((s) => s.exercises).where((e) => e.exerciseId == ex.row.exerciseId).firstOrNull;
+    return log == null ? null : PrevSets(log.loggedSets).forSet(s, ex.sets);
+  }
+
   double _increment(ExerciseInfo? info) => ref.read(currentSettingsProvider).increments.of(info?.equipmentKind ?? EquipmentKind.other);
 
   // ---------------------------------------------------------------------------
@@ -527,7 +581,7 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
       context,
       exerciseName: info?.name ?? 'this exercise',
       currentKg: ref.read(exerciseStepProvider(id)),
-      defaultKg: info == null ? fallbackStep : defaultStepFor(equipment: info.equipment, name: info.name, isCustom: info.isCustom),
+      defaultKg: switch (info == null ? fallbackStep : defaultStepFor(equipment: info.equipment, name: info.name, isCustom: info.isCustom)) { final kg => Units.lb ? poundStepFor(kg) : kg },
       unit: ref.read(weightUnitProvider),
     );
     if (picked == null) return;
@@ -590,8 +644,9 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
   Future<int?> _commit() async {
     final t = _target, b = _buffer;
     if (t == null || b == null || b.isEmpty) return null;
-    final v = b.value;
-    if (v == null) return null;
+    final typed = b.value;
+    if (typed == null) return null;
+    final v = t.field == KeypadField.kg ? Units.stored(typed) : typed;
     final repo = ref.read(sessionRepositoryProvider);
     final before = ref.read(activeSessionProvider).value;
     if (!identical(before, _writtenOn)) _written.clear();
@@ -861,7 +916,7 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
       duration: const Duration(seconds: 3),
       persist: false,
       dismissDirection: DismissDirection.horizontal,
-      content: Text('${formatKg(s.weight)} kg × ${s.reps}, lighter than your recent ${formatKg(recentBest)} kg. Fixing form?'),
+      content: Text('${formatKg(s.weight)} $unitLabel × ${s.reps}, lighter than your recent ${formatKg(recentBest)} $unitLabel. Fixing form?'),
       action: SnackBarAction(label: 'Form reset', onPressed: () => _exerciseMenuById(ex.row.id, 'form-reset')),
     ));
   }
@@ -924,7 +979,7 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
             Text('Heavier than suggested and short of the range', style: AppType.title),
             const SizedBox(height: 6),
             Text(
-              '${formatKg(s.weight)} kg vs ${formatKg(s.suggestedWeight ?? 0)} kg suggested, ${s.reps} reps. '
+              '${formatKg(s.weight)} $unitLabel vs ${formatKg(s.suggestedWeight ?? 0)} $unitLabel suggested, ${s.reps} reps. '
               'This set won\'t count for ranks or PRs. Why the extra weight?',
               style: AppType.bodyS.copyWith(color: AppColors.textSecondary),
             ),
@@ -1075,8 +1130,8 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
     final history = ref.read(historyProvider).value;
     final logs = history?.logsFor(ex.row.exerciseId).where((l) => l.hasWorkingSets).toList() ?? const [];
     final initial = ex.suggestion?.formResetHint ?? (logs.isEmpty ? ex.sets.firstOrNull?.weight : logs.last.topWeight) ?? 0;
-    final w = await promptNumber(context,
-        title: 'Form reset', initial: initial, suffix: 'kg', message: 'Progression restarts from this weight; heavier sessions before it stop counting.');
+    final w = await promptWeight(context,
+        title: 'Form reset', initial: initial, message: 'Progression restarts from this weight; heavier sessions before it stop counting.');
     if (w == null || info == null || !mounted) return;
     // Date it from the last session at (or under) this weight, so that session is the new base.
     final base = logs.lastWhere((l) => l.topWeight <= w + 0.01, orElse: () => ExerciseSessionLog(sessionId: -1, date: ref.read(clockProvider)(), sets: const []));
@@ -1089,7 +1144,7 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
             program: await ref.read(programProvider.future),
           );
     }
-    if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Form reset: progression restarts from ${formatKg(w)} kg')));
+    if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Form reset: progression restarts from ${formatKg(w)} $unitLabel')));
   }
 
   /// Drag to reorder every exercise of the workout at once.
@@ -1141,7 +1196,7 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
     final ok = await showAppSheet<bool>(
       context: context,
       builder: (ctx) => AppSheet(
-        title: 'Finish workout?',
+        title: 'Finish now?',
         children: [
           Row(children: [
             Expanded(child: _FinishStat(key: const ValueKey('finish-sets'), value: '$done', label: 'sets done')),
@@ -1160,7 +1215,7 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
                 Row(children: [
                   Icon(Icons.info_outline_rounded, size: 18, color: AppColors.warning),
                   const SizedBox(width: 8),
-                  Expanded(child: Text('$pending set${pending == 1 ? '' : 's'} not completed will be dropped', style: AppType.body.copyWith(fontWeight: FontWeight.w600))),
+                  Expanded(child: Text('$pending set${pending == 1 ? '' : 's'} not done. They will not be saved.', style: AppType.body.copyWith(fontWeight: FontWeight.w600))),
                 ]),
                 const SizedBox(height: 6),
                 for (final x in open.take(6)) Text('${x.name}: ${x.count}', style: AppType.bodyS.copyWith(color: AppColors.textSecondary)),
@@ -1350,8 +1405,8 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
       if (discard) await _discard(current);
       return;
     }
-    // A confirmation sheet with a quick summary: sets done, and any sets that were not completed (they are dropped).
-    if (!await _confirmFinish(current, catalog)) return;
+    // Everything ticked: no question. Otherwise a sheet says which sets would be dropped.
+    if (current.exercises.any((e) => e.sets.any((s) => !s.isWarmup && !s.completed)) && !await _confirmFinish(current, catalog)) return;
     if (!mounted) return;
     if (!await _offerRoutineUpdate(current, catalog) || !mounted) return;
     setState(() {

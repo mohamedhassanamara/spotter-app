@@ -48,7 +48,7 @@ class RankHeroCard extends StatelessWidget {
               SProgressBar(value: o.divisionProgress, color: barInk, track: darkTrack, height: 8, semanticLabel: 'Progress to ${o.nextLabel ?? 'the next rank'}'),
               const SizedBox(height: 6),
               Row(children: [
-                CountUpText(o.rr, suffix: ' / 100 RR', style: AppType.bodyS.copyWith(color: ink, fontWeight: FontWeight.w700)),
+                CountUpText(o.rr, suffix: ' / 100', style: AppType.bodyS.copyWith(color: ink, fontWeight: FontWeight.w700)),
                 const Spacer(),
                 if (o.nextLabel != null) Text('Next: ${o.nextLabel}', style: AppType.caption.copyWith(color: soft)),
               ]),

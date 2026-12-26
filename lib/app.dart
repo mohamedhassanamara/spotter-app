@@ -1,3 +1,4 @@
+import 'core/domain/units.dart';
 import 'features/companion/application/spotter_notifications.dart';
 import 'dart:async';
 
@@ -48,6 +49,12 @@ class _SpotterAppState extends ConsumerState<SpotterApp> {
     super.initState();
     // Equipping a theme (or the store's preview) redraws everything: colors are read from the active theme at build and paint time.
     ActiveTheme.notifier.addListener(_onTheme);
+    // Weights are written in one unit everywhere: changing it redraws everything, like a theme.
+    ref.listenManual(weightUnitProvider, (_, unit) {
+      if (Units.weight == unit) return _onTheme();
+      Units.weight = unit;
+      _onTheme();
+    });
     ref.listenManual(settingsProvider, (_, next) {
       final v = next.value?.onboarded;
       if (v != null) _onboarded.value = v;
@@ -193,7 +200,7 @@ class _SpotterAppState extends ConsumerState<SpotterApp> {
           darkTheme: buildAppTheme(),
           themeMode: ActiveTheme.pack.isLight ? ThemeMode.light : ThemeMode.dark,
           routerConfig: _router,
-          builder: (context, child) => ThemeFade(themeId: ActiveTheme.pack.id, child: MythicAmbience(child: KeyboardDismisser(child: child ?? const SizedBox.shrink()))),
+          builder: (context, child) => ThemeFade(themeId: '${ActiveTheme.pack.id} ${s.weightUnit.name}', child: MythicAmbience(child: KeyboardDismisser(child: child ?? const SizedBox.shrink()))),
         );
       },
     );

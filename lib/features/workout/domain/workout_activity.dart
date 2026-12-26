@@ -1,6 +1,6 @@
+import '../../../core/domain/units.dart';
 import '../../../core/live_activity/live_activity_service.dart';
 import '../../../core/db/database.dart';
-import '../../coach/domain/suggestion_engine.dart' show formatKg;
 import '../data/session_repository.dart';
 import 'rest_preview.dart' show nextLabel;
 import 'set_kinds.dart';

@@ -1,13 +1,9 @@
+import '../../../core/domain/units.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
 
 import '../../../core/ui/ui.dart';
-import '../../../core/haptics.dart';
-import '../../../core/motion.dart';
-import '../../../core/theme/app_theme.dart';
-import '../../../core/ui/overlays.dart';
-import '../../coach/domain/suggestion_engine.dart' show formatKg;
 import '../domain/ranks.dart';
 import '../domain/weight_rank_change.dart';
 import 'rank_badge.dart';
@@ -59,7 +55,7 @@ void _remove() {
   _banner = null;
 }
 
-String _signedKg(double d) => '${d >= 0 ? '+' : '−'}${formatKg(d.abs())} kg';
+String _signedKg(double d) => '${d >= 0 ? '+' : '−'}${formatKg(d.abs())} $unitLabel';
 
 class _Banner extends StatefulWidget {
   const _Banner({super.key, required this.change, required this.onTap, required this.onGone});
@@ -133,7 +129,7 @@ class _BannerState extends State<_Banner> with SingleTickerProviderStateMixin {
                         Text('Weight change detected', style: AppType.title.copyWith(color: AppColors.textPrimary)),
                         const SizedBox(height: 2),
                         Text(
-                          '${formatKg(c.fromKg)} → ${formatKg(c.toKg)} kg (${_signedKg(c.deltaKg)}) · Tap to see your rank',
+                          '${formatKg(c.fromKg)} → ${formatKg(c.toKg)} $unitLabel (${_signedKg(c.deltaKg)}) · Tap to see your rank',
                           style: AppType.bodyS.copyWith(color: AppColors.textSecondary),
                         ),
                       ]),
@@ -162,7 +158,7 @@ class WeightRankSheet extends StatelessWidget {
     final color = rr > 0 ? AppColors.primary : (rr < 0 ? AppColors.danger : AppColors.textSecondary);
     return AppSheet(
       title: 'Global rank',
-      subtitle: 'Bodyweight ${formatKg(c.fromKg)} → ${formatKg(c.toKg)} kg (${_signedKg(c.deltaKg)}). Your lifts are scored at your latest weight.',
+      subtitle: 'Bodyweight ${formatKg(c.fromKg)} → ${formatKg(c.toKg)} $unitLabel (${_signedKg(c.deltaKg)}). Your lifts are scored at your latest weight.',
       children: [
         if (c.after == null)
           Text('No global rank yet: log a few lifts to get one.', style: AppType.body.copyWith(color: AppColors.textSecondary))
@@ -175,7 +171,7 @@ class WeightRankSheet extends StatelessWidget {
           const SizedBox(height: 16),
           Center(
             child: Text(
-              rr == 0 ? 'No change' : '${rr > 0 ? '+' : '−'}${rr.abs()} RR',
+              rr == 0 ? 'No change' : '${rr > 0 ? '+' : '−'}${rr.abs()} points',
               style: AppType.number.copyWith(color: color),
             ),
           ),
@@ -206,6 +202,6 @@ class _Side extends StatelessWidget {
         const SizedBox(height: 8),
         RankBadge(score: score, size: BadgeSize.medium),
         const SizedBox(height: 8),
-        Text(score?.labelWithRr ?? 'Unranked', style: AppType.bodyS.copyWith(color: AppColors.textPrimary)),
+        Text(score?.labelWithPoints ?? 'Unranked', style: AppType.bodyS.copyWith(color: AppColors.textPrimary)),
       ]);
 }

@@ -13,11 +13,10 @@ class AppShell extends StatelessWidget {
   final StatefulNavigationShell shell;
 
   static const tabs = [
-    TabSpec(TabGlyph.house, 'Home', ValueKey('tab-home')),
+    TabSpec(TabGlyph.house, 'Today', ValueKey('tab-home')),
     TabSpec(TabGlyph.dumbbell, 'Train', ValueKey('tab-train')),
-    TabSpec(TabGlyph.heartPulse, 'Cardio', ValueKey('tab-cardio')),
     TabSpec(TabGlyph.risingChart, 'Progress', ValueKey('tab-progress')),
-    TabSpec(TabGlyph.person, 'Profile', ValueKey('tab-profile')),
+    TabSpec(TabGlyph.person, 'You', ValueKey('tab-profile')),
   ];
 
   @override

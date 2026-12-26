@@ -1,3 +1,4 @@
+import '../../../core/domain/units.dart';
 import 'package:flutter/material.dart';
 import '../../../core/ui/ui.dart';
 
@@ -65,9 +66,9 @@ class _StepPickerBodyState extends State<_StepPickerBody> {
         Text('What − and + move ${widget.exerciseName} by (${u.label}).', style: AppType.bodyS.copyWith(color: AppColors.textSecondary)),
         const SizedBox(height: 12),
         Wrap(spacing: 8, runSpacing: 8, children: [
-          for (final p in stepPresets)
+          for (final p in Units.steps)
             SChip(
-              key: ValueKey('step-preset-${formatNumber(p)}'),
+              key: ValueKey('step-preset-${formatNumber(toUnit(p, u))}'),
               label: Text(formatNumber(toUnit(p, u))),
               selected: (p - widget.currentKg).abs() < 1e-6,
               onSelected: (_) => Navigator.of(context).pop(StepChoice.set(p)),

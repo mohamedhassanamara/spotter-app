@@ -1,13 +1,11 @@
 import 'package:flutter/material.dart';
 import '../../../core/ui/ui.dart';
-import '../../../core/ui/overlays.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app_providers.dart';
 import '../../../core/db/database.dart';
 import '../../../core/domain/training.dart';
-import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/common.dart';
 import '../../../router.dart';
 import '../../library/domain/exercise_info.dart';

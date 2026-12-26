@@ -1,6 +1,6 @@
+import '../../../core/domain/units.dart';
 import '../../../core/db/database.dart';
 import '../../../core/domain/gym.dart';
-import '../../coach/domain/suggestion_engine.dart' show formatKg;
 
 /// What a Weight steps change does to one set that is not done yet.
 class SetResnap {
@@ -40,8 +40,8 @@ List<SetResnap> planResnap({
       suggested: sugg,
       from: s.adjustedFrom ?? s.weight,
       reason: changed
-          ? 'Weight steps updated: ${formatKg(s.weight)} kg is now ${formatKg(w)} kg'
-              '${capped ? ' (the max load is ${formatKg(max)} kg)' : ' (the nearest weight on the new steps)'}.'
+          ? 'Weight steps updated: ${formatKg(s.weight)} $unitLabel is now ${formatKg(w)} $unitLabel'
+              '${capped ? ' (the max load is ${formatKg(max)} $unitLabel)' : ' (the nearest weight on the new steps)'}.'
           : 'Weight steps updated.',
     ));
   }

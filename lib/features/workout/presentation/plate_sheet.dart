@@ -1,7 +1,7 @@
+import '../../../core/domain/units.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/domain/plates.dart';
-import '../../coach/domain/suggestion_engine.dart' show formatKg;
 import '../../../core/ui/ui.dart';
 import '../../../core/widgets/common.dart';
 
@@ -34,33 +34,59 @@ class PlatePlan {
   }
 }
 
-/// A plate icon and [PlatePlan.chip]; tapping opens [showPlateSheet].
-class PlateChip extends StatelessWidget {
-  const PlateChip({super.key, required this.plan, required this.onTap});
+/// One side of the bar as it should look for this set, what to change written under it. Plates that are new slide on in heat; tapping opens
+/// [showPlateSheet].
+class PlateDock extends StatelessWidget {
+  const PlateDock({super.key, required this.plan, required this.onTap});
   final PlatePlan plan;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
-    return Material(
-      color: t.track,
-      borderRadius: BorderRadius.circular(8),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(8),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Icon(Icons.album_outlined, size: 14, color: t.mint),
-            const SizedBox(width: 5),
-            Flexible(
-              child: Swap(
-                id: plan.chip,
-                child: Text(plan.chip, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppType.bodyS.copyWith(fontSize: 12, color: t.text, fontFeatures: AppType.tabular)),
-              ),
-            ),
-          ]),
+    return Pressable(
+      onTap: onTap,
+      semanticLabel: 'Plates: ${plan.chip}',
+      child: SizedBox(
+        width: 124,
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.end, children: [
+          SizedBox(height: 50, width: 124, child: PlatesDrawing(plan: plan, oneSide: true)),
+          const SizedBox(height: 4),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Swap(id: plan.chip, child: Text(plan.chip, maxLines: 1, style: AppType.bodyS.copyWith(color: t.textSecondary, fontFeatures: AppType.tabular))),
+          ),
+        ]),
+      ),
+    );
+  }
+}
+
+/// The plates to scale. When the set changes, plates that come off leave over the end of the bar and new ones slide on.
+class PlatesDrawing extends StatelessWidget {
+  const PlatesDrawing({super.key, required this.plan, this.oneSide = false});
+  final PlatePlan plan;
+  final bool oneSide;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    final m = plan.move;
+    return TweenAnimationBuilder<double>(
+      key: ValueKey('${m.to.text}|${m.add.text}|${m.remove.text}'),
+      tween: Tween(begin: 0, end: 1),
+      duration: motion(context, const Duration(milliseconds: 620)),
+      builder: (_, v, _) => CustomPaint(
+        painter: _PlatesPainter(
+          v: v,
+          on: m.to.list,
+          removed: m.remove.list,
+          added: m.add.list,
+          twoSided: plan.twoSided && !oneSide,
+          plate: AppColors.outlineBright,
+          addedColor: t.mint,
+          bar: AppColors.outline,
+          light: t.text,
         ),
       ),
     );
@@ -93,35 +119,23 @@ class PlateSheetContent extends StatelessWidget {
         ? 'Nothing to load'
         : m.fromEmpty
         ? 'Load from an empty ${plan.twoSided ? 'bar' : 'peg'}'
-        : (m.none ? 'Same plates as the set before' : '${plan.chip} from the set before${prev == null ? '' : ' (${formatKg(prev)} kg)'}');
+        : (m.none ? 'Same plates as the set before' : '${plan.chip} from the set before${prev == null ? '' : ' (${formatKg(prev)} $unitLabel)'}');
     return Column(key: const ValueKey('plate-sheet'), crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Text(setLabel == null ? 'Plates' : 'Plates · $setLabel', style: AppType.title),
       const SizedBox(height: 16),
       SizedBox(
         height: 150,
-        child: CustomPaint(
-          key: const ValueKey('plate-visual'),
-          painter: _PlatesPainter(
-            on: m.to.list,
-            removed: m.remove.list,
-            added: m.add.list,
-            twoSided: plan.twoSided,
-            plate: t.textSecondary,
-            addedColor: t.mint,
-            removedColor: AppColors.warning,
-            bar: t.track,
-          ),
-        ),
+        child: PlatesDrawing(key: const ValueKey('plate-visual'), plan: plan),
       ),
       const SizedBox(height: 16),
       Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
-        Text('${formatKg(plan.weight)} kg', key: const ValueKey('plate-total'), style: AppType.number.copyWith(color: t.text)),
+        Text('${formatKg(plan.weight)} $unitLabel', key: const ValueKey('plate-total'), style: AppType.number.copyWith(color: t.text)),
         const SizedBox(width: 8),
         Expanded(child: Text('total', style: AppType.bodyS.copyWith(color: t.textSecondary))),
       ]),
       const SizedBox(height: 4),
       Text(
-        [if (plan.base > 0) 'Bar ${formatKg(plan.base)} kg', perSide].join(' + '),
+        [if (plan.base > 0) 'Bar ${formatKg(plan.base)} $unitLabel', perSide].join(' + '),
         key: const ValueKey('plate-per-side'),
         style: AppType.body.copyWith(color: t.text),
       ),
@@ -152,86 +166,92 @@ final Map<double, (double, double)> _plateMm = {
 }
 
 class _PlatesPainter extends CustomPainter {
-  _PlatesPainter({
-    required this.on,
-    required this.removed,
-    required this.added,
-    required this.twoSided,
-    required this.plate,
-    required this.addedColor,
-    required this.removedColor,
-    required this.bar,
-  });
+  _PlatesPainter({required this.v, required this.on, required this.removed, required this.added, required this.twoSided, required this.plate, required this.addedColor, required this.bar, required this.light});
+
+  /// 0 → 1: the change from the set before, happening.
+  final double v;
 
   /// The plates on one side after the change (heaviest first, nearest the collar), the ones coming off, the ones going on.
   final List<double> on, removed, added;
   final bool twoSided;
-  final Color plate, addedColor, removedColor, bar;
+  final Color plate, addedColor, bar, light;
+
+  Paint _metal(Rect r, Color c, [double alpha = 1]) => Paint()
+    ..shader = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, stops: const [0, 0.3, 1], colors: [
+      Color.lerp(c, light, 0.5)!.withValues(alpha: alpha),
+      c.withValues(alpha: alpha),
+      Color.lerp(c, AppColors.black, 0.5)!.withValues(alpha: alpha),
+    ]).createShader(r);
 
   @override
   void paint(Canvas canvas, Size size) {
     final cy = size.height / 2;
-    const gapMm = 3.0, collarMm = 30.0;
+    const gapMm = 4.0;
     // One scale for both axes: the largest plate fills the height; a side never overflows its half.
-    final stack = [...on, ...removed];
-    final sideMm = collarMm + stack.fold<double>(0, (t, p) => t + _size(p).$2 + gapMm) + 40;
-    final half = twoSided ? size.width / 2 : size.width;
-    final scale = [size.height / 460, (half - 24) / sideMm].reduce((a, b) => a < b ? a : b);
-    final barPaint = Paint()..color = bar;
-    final sleeveH = 50 * scale;
-    canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(0, cy - sleeveH / 2, size.width, sleeveH), Radius.circular(sleeveH / 2)), barPaint);
+    final sideMm = 70 + on.fold<double>(0, (t, p) => t + _size(p).$2 + gapMm) + 60;
+    final half = twoSided ? size.width / 2 - 10 : size.width - 26;
+    final scale = [size.height / 450, half / sideMm].reduce((a, b) => a < b ? a : b);
+    // Thin plates need some body to be told apart at this size.
+    final fat = (half / (sideMm * scale)).clamp(1.0, 2.8);
+    final sleeve = (50 * scale).clamp(6.0, 20.0);
 
-    // Which plates of [on] are new: the last [added] ones of each size.
-    final newLeft = <double, int>{};
-    for (final p in added) {
-      newLeft[p] = (newLeft[p] ?? 0) + 1;
-    }
-    final onCount = <double, int>{};
-    for (final p in on) {
-      onCount[p] = (onCount[p] ?? 0) + 1;
-    }
-
-    void drawSide(double collarX, int dir) {
-      final collarW = 14 * scale, collarH = 120 * scale;
-      canvas.drawRRect(
-          RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(collarX, cy), width: collarW, height: collarH), Radius.circular(3 * scale)),
-          Paint()..color = plate.withValues(alpha: 0.6));
-      var x = collarX + dir * (collarW / 2 + 2 * scale);
-      final seenSide = <double, int>{};
+    void drawSide(double collarX, int dir, double end) {
+      final sleeveR = Rect.fromLTRB(dir > 0 ? collarX : end, cy - sleeve / 2, dir > 0 ? end : collarX, cy + sleeve / 2);
+      canvas.drawRRect(RRect.fromRectAndRadius(sleeveR, Radius.circular(sleeve / 4)), _metal(sleeveR, bar));
+      final cw = (16 * scale).clamp(4.0, 10.0), ch = (120 * scale).clamp(12.0, 60.0);
+      final collar = Rect.fromCenter(center: Offset(collarX, cy), width: cw, height: ch);
+      canvas.drawRRect(RRect.fromRectAndRadius(collar, const Radius.circular(2)), _metal(collar, plate));
+      var x = collarX + dir * (cw / 2 + 1.5);
+      final counts = <double, int>{}, total = <double, int>{};
       for (final p in on) {
-        final (d, th) = _size(p);
-        final w = th * scale, h = d * scale;
-        final r = Rect.fromLTWH(dir > 0 ? x : x - w, cy - h / 2, w, h);
-        final n = (seenSide[p] = (seenSide[p] ?? 0) + 1);
-        final isNew = n > (onCount[p]! - (newLeft[p] ?? 0));
-        canvas.drawRRect(RRect.fromRectAndRadius(r, Radius.circular(3 * scale)), Paint()..color = isNew ? addedColor : plate);
-        x += dir * (w + gapMm * scale);
+        total[p] = (total[p] ?? 0) + 1;
       }
-      for (final p in removed) {
+      void one(double p, double at, Color c, double alpha) {
         final (d, th) = _size(p);
-        final w = th * scale, h = d * scale;
-        final r = Rect.fromLTWH(dir > 0 ? x : x - w, cy - h / 2, w, h);
-        canvas.drawRRect(
-            RRect.fromRectAndRadius(r, Radius.circular(3 * scale)),
-            Paint()
-              ..color = removedColor
-              ..style = PaintingStyle.stroke
-              ..strokeWidth = 1.5);
-        x += dir * (w + gapMm * scale);
+        final w = th * scale * fat, h = d * scale;
+        final r = Rect.fromLTWH(dir > 0 ? at : at - w, cy - h / 2, w, h);
+        final rr = RRect.fromRectAndRadius(r, Radius.circular((w / 3).clamp(1.0, 5.0)));
+        canvas.drawRRect(rr, _metal(r, c, alpha));
+        if (w > 5) canvas.drawRect(Rect.fromLTWH(r.left + w * 0.24, r.top + 4, 1, h - 8), Paint()..color = light.withValues(alpha: 0.3 * alpha));
+      }
+
+      // Off first, over the end of the bar.
+      final off = Curves.easeInCubic.transform((v / 0.45).clamp(0.0, 1.0));
+      if (off < 1) {
+        var at = x;
+        for (final p in on.where((p) => !added.contains(p))) {
+          at += dir * (_size(p).$2 * fat + gapMm) * scale;
+        }
+        for (final p in removed) {
+          one(p, at + dir * off * (end - at).abs(), plate, 1 - off);
+          at += dir * (_size(p).$2 * fat + gapMm) * scale;
+        }
+      }
+      var n = 0;
+      for (final p in on) {
+        final seen = counts[p] = (counts[p] ?? 0) + 1;
+        final isNew = seen > total[p]! - added.where((a) => a == p).length;
+        // One after the other, as hands do it.
+        final from = 0.35 + 0.1 * (isNew ? n++ : 0);
+        final k = isNew ? Curves.easeOutCubic.transform(((v - from) / 0.45).clamp(0.0, 1.0)) : 1.0;
+        if (k > 0) one(p, x + dir * (1 - k) * (end - x).abs(), isNew ? addedColor : plate, k);
+        x += dir * (_size(p).$2 * fat + gapMm) * scale;
       }
     }
 
     if (twoSided) {
       final mid = size.width / 2;
-      final inner = collarMm * scale;
-      drawSide(mid + inner, 1);
-      drawSide(mid - inner, -1);
+      final shaft = Rect.fromLTRB(mid - 24, cy - sleeve / 3.4, mid + 24, cy + sleeve / 3.4);
+      canvas.drawRect(shaft, _metal(shaft, bar));
+      drawSide(mid + 20, 1, size.width);
+      drawSide(mid - 20, -1, 0);
     } else {
-      drawSide(24, 1);
+      final shaft = Rect.fromLTRB(0, cy - sleeve / 3.4, 16, cy + sleeve / 3.4);
+      canvas.drawRect(shaft, _metal(shaft, bar));
+      drawSide(16, 1, size.width);
     }
   }
 
   @override
-  bool shouldRepaint(_PlatesPainter old) =>
-      old.on != on || old.removed != removed || old.added != added || old.twoSided != twoSided || old.plate != plate;
+  bool shouldRepaint(_PlatesPainter o) => o.v != v || o.on != on || o.removed != removed || o.added != added || o.plate != plate || o.addedColor != addedColor;
 }

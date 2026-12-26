@@ -1,18 +1,15 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/ui/ui.dart';
-import '../../../core/motion.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 
 import '../../../app_providers.dart';
-import '../../../core/theme/app_theme.dart';
-import '../../../core/ui/controls.dart';
-import '../../../core/ui/pressable.dart';
-import '../../../core/ui/smooth.dart';
-import '../../../core/ui/surfaces.dart';
-import '../../library/domain/exercise_info.dart';
-import '../../library/presentation/exercise_thumb.dart';
+import '../../../core/domain/dates.dart';
+import '../../program/data/starter_plan_installer.dart';
+import '../../program/domain/starter_plans.dart';
+import '../../program/presentation/plan_picker.dart';
 import '../../../core/widgets/common.dart';
 import '../../../router.dart';
 import '../data/routine_repository.dart';
@@ -35,6 +32,7 @@ class _TrainScreenState extends ConsumerState<TrainScreen> {
     final ref = this.ref;
     final routines = ref.watch(routinesProvider);
     final active = ref.watch(activeSessionProvider).value;
+    final history = ref.watch(historyProvider).value;
     final catalog = ref.watch(catalogProvider).value ?? const {};
     return Scaffold(
       appBar: AppBar(
@@ -46,8 +44,8 @@ class _TrainScreenState extends ConsumerState<TrainScreen> {
             // The app's own segmented control: the mint thumb slides to the chosen segment on the spring.
             child: SSegmented<int>(
               segments: const [
-                SSegment(0, 'Routines', key: ValueKey('train-seg-routines')),
-                SSegment(1, 'Library', key: ValueKey('train-seg-library')),
+                SSegment(0, 'My plan', key: ValueKey('train-seg-routines')),
+                SSegment(1, 'Exercises', key: ValueKey('train-seg-library')),
               ],
               selected: _segment,
               onChanged: (v) => setState(() => _segment = v),
@@ -55,61 +53,38 @@ class _TrainScreenState extends ConsumerState<TrainScreen> {
           ),
         ),
       ),
-      floatingActionButton: _segment == 1
-          ? null
-          // Lifted clear of the floating tab bar (the scaffold only knows about the home indicator).
-          : Padding(
-              padding: EdgeInsets.only(bottom: (MediaQuery.paddingOf(context).bottom - MediaQuery.viewPaddingOf(context).bottom).clamp(0.0, double.infinity)),
-              child: FloatingActionButton.extended(
-                onPressed: () => _newRoutine(context, ref),
-                icon: const Icon(Icons.add_rounded),
-                label: const Text('Routine'),
-              ),
-            ),
       // Both segments stay alive: the Library keeps its search and filters while you look at routines. Switching is the same
       // fade-through as between tabs.
       body: FadeBranches(currentIndex: _segment, children: [
       AsyncBody(
         value: routines,
         builder: (list) => ListView(
-          padding: EdgeInsets.fromLTRB(16, 4, 16, 16 + MediaQuery.paddingOf(context).bottom),
+          padding: EdgeInsets.fromLTRB(20, 8, 20, 24 + MediaQuery.paddingOf(context).bottom),
           children: [
-            // The two ways to train without a routine, as one quiet card (the routines below are the main thing).
-            ListCard(children: [
-              // Builder: the logger grows out of this row.
-              Builder(
-                builder: (context) => Swap(
-                  id: active != null,
-                  child: active != null
-                      ? ListRow(
-                          leading: const IconChip(icon: Icons.play_arrow_rounded, size: 34),
-                          title: Text('Resume ${active.session.name}', style: TextStyle(color: AppColors.primary)),
-                          subtitle: const Text('Your workout is still running'),
-                          onTap: () => startWorkout(context, ref),
-                        )
-                      : ListRow(
-                          leading: const IconChip(icon: Icons.bolt_rounded, size: 34),
-                          title: const Text('Start empty workout'),
-                          subtitle: const Text('Add exercises as you go'),
-                          onTap: () => startWorkout(context, ref),
-                        ),
-                ),
-              ),
-              ListRow(
-                key: const ValueKey('train-log-past'),
-                leading: IconChip(icon: Icons.history_rounded, color: AppColors.textSecondary, size: 34),
-                title: const Text('Log a past workout'),
-                subtitle: const Text('For a session you did not track'),
-                onTap: () => context.push(Routes.logPast(ref.read(clockProvider)())),
-              ),
-            ]),
-            const SectionHeader('Routines'),
-            Reveal(child: list.isNotEmpty ? null :
-              const EmptyState(
-                icon: Icons.view_list_rounded,
-                title: 'No routines yet',
-                message: 'Create a template like "Push A" with ordered exercises, rep ranges, sets and rest.',
-              )),
+            Reveal(
+              child: active == null
+                  ? null
+                  : Builder(
+                      builder: (context) => Padding(
+                        padding: const EdgeInsets.only(bottom: 20),
+                        child: BigButton(key: const ValueKey('train-resume'), label: 'Back to ${active.session.name}', onPressed: () => startWorkout(context, ref)),
+                      ),
+                    ),
+            ),
+            Reveal(
+              child: list.isNotEmpty
+                  ? null
+                  : Padding(
+                      padding: const EdgeInsets.only(bottom: 20),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                        Text('No plan yet', style: AppType.displayXL.copyWith(height: 0.98)),
+                        const SizedBox(height: 8),
+                        Text('A plan is a few workouts I take you through in turn.', style: AppType.body.copyWith(color: context.tokens.textSecondary)),
+                        const SizedBox(height: 20),
+                        BigButton(key: const ValueKey('train-choose-plan'), label: 'Choose a plan', onPressed: () => showPlanSheet(context, ref)),
+                      ]),
+                    ),
+            ),
             if (list.isNotEmpty)
               HeldOrder<RoutineWithExercises>(items: list, idOf: (r) => r.routine.id, onReorder: (next) => ref.read(routineRepositoryProvider).reorderRoutines([for (final r in next) r.routine.id]), builder: (context, list, reorder) => ReorderableListView(
                 shrinkWrap: true,
@@ -122,22 +97,54 @@ class _TrainScreenState extends ConsumerState<TrainScreen> {
                 },
                 children: [
                   for (var i = 0; i < list.length; i++)
-                    Padding(
+                    KeyedSubtree(
                       key: ValueKey(list[i].routine.id),
-                      padding: const EdgeInsets.only(bottom: 12),
                       child: FadeSlideIn(
                         index: i,
-                        child: _RoutineCard(
+                        child: _RoutineRow(
                           routine: list[i],
                           index: i,
-                          names: [for (final e in list[i].exercises) (id: e.exerciseId, name: e.displayName ?? catalog[e.exerciseId]?.name ?? e.exerciseId)],
-                          thumbs: [for (final e in list[i].exercises) ?catalog[e.exerciseId]],
+                          first: i == 0,
+                          names: [for (final e in list[i].exercises) e.displayName ?? catalog[e.exerciseId]?.name ?? e.exerciseId],
+                          last: history?.sessions.reversed.where((s) => s.routineId == list[i].routine.id).firstOrNull?.startedAt,
                           canStart: active == null,
                         ),
                       ),
                     ),
                 ],
               )),
+            const SizedBox(height: 28),
+            ListCard(children: [
+              ListRow(
+                key: const ValueKey('train-new-routine'),
+                leading: const Icon(Icons.add_rounded),
+                title: const Text('New workout'),
+                onTap: () => _newRoutine(context, ref),
+              ),
+              if (list.isNotEmpty)
+                ListRow(
+                  key: const ValueKey('train-plans'),
+                  leading: const Icon(Icons.auto_stories_outlined),
+                  title: const Text('Add a ready-made plan'),
+                  onTap: () => showPlanSheet(context, ref),
+                ),
+              if (active == null)
+                // Builder: the logger grows out of this row.
+                Builder(
+                  builder: (context) => ListRow(
+                    key: const ValueKey('train-empty'),
+                    leading: const Icon(Icons.play_arrow_rounded),
+                    title: const Text('Start an empty workout'),
+                    onTap: () => startWorkout(context, ref),
+                  ),
+                ),
+              ListRow(
+                key: const ValueKey('train-log-past'),
+                leading: const Icon(Icons.history_rounded),
+                title: const Text('Log a past workout'),
+                onTap: () => context.push(Routes.logPast(ref.read(clockProvider)())),
+              ),
+            ]),
           ],
         ),
       ),
@@ -147,94 +154,80 @@ class _TrainScreenState extends ConsumerState<TrainScreen> {
   }
 
   Future<void> _newRoutine(BuildContext context, WidgetRef ref) async {
-    final name = await promptText(context, title: 'New routine', hint: 'e.g. Push A');
+    final name = await promptText(context, title: 'Name of the workout', hint: 'Push, Legs, Monday…');
     if (name == null || name.trim().isEmpty) return;
     final id = await ref.read(routineRepositoryProvider).create(name);
     if (context.mounted) context.push(Routes.routine(id));
   }
 }
 
-class _RoutineCard extends ConsumerWidget {
-  const _RoutineCard({required this.routine, required this.index, required this.names, required this.thumbs, required this.canStart});
+/// Spotter's own plans: read one, add it. Nothing you have is replaced.
+Future<void> showPlanSheet(BuildContext context, WidgetRef ref) async {
+  final plan = await showAppSheet<StarterPlan>(
+    context: context,
+    builder: (context) => AppSheet(title: 'Plans', subtitle: 'They become your own: change anything.', maxHeightFactor: 0.9, children: [
+      for (final p in StarterPlan.all)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 28),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            PlanOutline(plan: p),
+            SButton(key: ValueKey('add-${p.id}'), label: 'Add, ${p.daysText}', variant: SButtonVariant.secondary, onPressed: () => Navigator.of(context).pop(p)),
+          ]),
+        ),
+    ]),
+  );
+  if (plan == null) return;
+  await StarterPlanInstaller(ref.read(databaseProvider)).install(plan, now: ref.read(clockProvider)());
+  Haptics.success();
+}
+
+/// One workout of the plan: its name, what is in it, when it was last done, and Start. On the ground, a hairline between.
+class _RoutineRow extends ConsumerWidget {
+  const _RoutineRow({required this.routine, required this.index, required this.first, required this.names, required this.last, required this.canStart});
   final RoutineWithExercises routine;
   final int index;
-  final List<({String id, String name})> names;
-
-  /// The exercises the library knows (for the thumbnail strip).
-  final List<ExerciseInfo> thumbs;
+  final bool first;
+  final List<String> names;
+  final DateTime? last;
   final bool canStart;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.tokens;
-    final start = canStart && names.isNotEmpty ? () => startWorkout(context, ref, routine: routine) : null;
-    return AppCard(
-      padding: const EdgeInsets.fromLTRB(18, 16, 12, 16),
+    final now = ref.watch(clockProvider)();
+    final days = last == null ? null : dateOnly(now).difference(dateOnly(last!)).inDays;
+    final when = switch (days) { null => null, 0 => 'Done today', 1 => 'Done yesterday', < 7 => 'Done $days days ago', _ => 'Done ${DateFormat('d MMM').format(last!)}' };
+    return Pressable(
       onTap: () => context.push(Routes.routine(routine.routine.id)),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(routine.routine.name, style: AppType.titleL.copyWith(fontSize: 22)),
-                  const SizedBox(height: 2),
-                  Text('${names.length} exercises', style: AppType.caption.copyWith(fontSize: 13, color: t.textSecondary)),
-                ]),
-              ),
-              if (thumbs.isNotEmpty) ExerciseThumbStrip(exercises: thumbs, size: 38, max: 4),
-              // The handle to reorder routines: at the trailing edge, where a thumb rests.
-              ReorderableDragStartListener(
-                index: index,
-                child: SizedBox(width: 40, height: 44, child: Icon(Icons.drag_indicator_rounded, color: t.textTertiary, size: 22)),
-              ),
-            ],
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 18),
+        decoration: BoxDecoration(border: first ? null : Border(top: BorderSide(color: AppColors.outline))),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(routine.routine.name, style: AppType.titleL.copyWith(color: t.text)),
+              const SizedBox(height: 4),
+              Text(names.isEmpty ? 'Empty. Tap to add exercises.' : names.join(', '), maxLines: 2, overflow: TextOverflow.ellipsis, style: AppType.bodyS.copyWith(height: 1.4, color: t.textSecondary)),
+              if (when != null) Padding(padding: const EdgeInsets.only(top: 4), child: Text(when, style: AppType.bodyS.copyWith(color: t.textTertiary))),
+            ]),
           ),
-          const SizedBox(height: 10),
-          Padding(
-            padding: const EdgeInsets.only(right: 6),
-            child: names.isEmpty
-                ? Text('No exercises yet — tap to edit.', style: AppType.bodyS.copyWith(color: t.textSecondary))
-                // The preview is plain text: the whole card opens the routine, whose details page opens each exercise.
-                : Wrap(
-                    children: [
-                      for (final (i, n) in names.indexed)
-                        Padding(
-                          key: ValueKey('preview-${routine.routine.id}-${n.id}'),
-                          padding: const EdgeInsets.symmetric(vertical: 1),
-                          child: Text(i + 1 < names.length ? '${n.name} · ' : n.name, style: AppType.bodyS.copyWith(color: t.textSecondary)),
-                        ),
-                    ],
-                  ),
-          ),
-          const SizedBox(height: 14),
-          // Start: the full width of the card, in a mint tint (one solid mint button per screen is enough; here there is one per routine).
-          Padding(
-            padding: const EdgeInsets.only(right: 6),
-            child: AnimatedOpacity(
-              opacity: start == null ? 0.4 : 1,
-              duration: motion(context, Motion.medium),
-              child: Pressable(
-                onTap: start,
-                haptic: true,
-                semanticLabel: 'Start ${routine.routine.name}',
-                child: ExcludeSemantics(
-                  child: Container(
-                    height: 46,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(color: t.mint.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(Radii.control)),
-                    child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      Icon(Icons.play_arrow_rounded, color: t.mint, size: 22),
-                      const SizedBox(width: 6),
-                      Text('Start', style: AppType.title.copyWith(fontSize: 16, color: t.mint)),
-                    ]),
-                  ),
-                ),
-              ),
+          const SizedBox(width: 12),
+          // Builder: the logger grows out of this button.
+          Builder(
+            builder: (context) => SButton(
+              key: ValueKey('start-${routine.routine.id}'),
+              label: 'Start',
+              compact: true,
+              expand: false,
+              variant: SButtonVariant.secondary,
+              onPressed: canStart && names.isNotEmpty ? () => startWorkout(context, ref, routine: routine) : null,
             ),
           ),
-        ],
+          ReorderableDragStartListener(
+            index: index,
+            child: Semantics(label: 'Move ${routine.routine.name}', child: SizedBox(width: 36, height: 44, child: Icon(Icons.drag_handle_rounded, color: t.textTertiary, size: 22))),
+          ),
+        ]),
       ),
     );
   }

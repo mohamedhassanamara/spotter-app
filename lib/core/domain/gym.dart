@@ -1,3 +1,4 @@
+import 'units.dart';
 import 'dart:convert';
 import 'dart:math' as math;
 
@@ -103,6 +104,37 @@ class GymEquipment {
 
   static const defaults = GymEquipment();
 
+  /// A usual gym in the pounds world: 45 lb bar, plates down to 2.5 lb, dumbbells and stacks in fives and tens. Stored in kg like everything.
+  static final GymEquipment poundDefaults = GymEquipment(
+    dumbbells: [for (var p = 5; p <= 120; p += 5) p * Units.kgPerLb],
+    smallestPlate: 2.5 * Units.kgPerLb,
+    plateInventory: PlateInventory({for (final e in {45.0: 10, 35.0: 4, 25.0: 6, 10.0: 8, 5.0: 6, 2.5: 4}.entries) e.key * Units.kgPerLb: e.value}),
+    smithBar: 25 * Units.kgPerLb,
+    barWeight: 45 * Units.kgPerLb,
+    stack: const StackSpec(start: 10 * Units.kgPerLb, step: 10 * Units.kgPerLb),
+  );
+
+  /// Added load and odd equipment move by this.
+  static double get _smallStep => Units.lb ? 5 * Units.kgPerLb : 2.5;
+
+  /// The same bar, plates, dumbbells and stack (what is set per exercise is not compared).
+  bool sameGymAs(GymEquipment o) =>
+      barWeight == o.barWeight && smithBar == o.smithBar && stack == o.stack && plates == o.plates && StackSpec._listEq(dumbbells, o.dumbbells);
+
+  /// This gym with [o]'s bar, plates, dumbbells and stack; what was set per exercise stays.
+  GymEquipment withGymOf(GymEquipment o) => GymEquipment(
+        dumbbells: o.dumbbells,
+        smallestPlate: o._smallest,
+        plateInventory: o.plateInventory,
+        smithBar: o.smithBar,
+        barWeight: o.barWeight,
+        stack: o.stack,
+        plateSpecs: plateSpecs,
+        perExercise: perExercise,
+        typeOverrides: typeOverrides,
+        maxLoads: maxLoads,
+      );
+
   /// A pair of the smallest plates: the step of a barbell and of two-sided plate machines.
   double get barbellStep => smallestPlate * 2;
 
@@ -139,7 +171,7 @@ class GymEquipment {
         LoadType.plateOneSide => smallestPlate,
         LoadType.plateBothSides || LoadType.barbell => barbellStep,
         LoadType.stack || LoadType.assisted => stackFor(exerciseId).step,
-        LoadType.bodyweight || LoadType.other => 2.5,
+        LoadType.bodyweight || LoadType.other => _smallStep,
         LoadType.dumbbell || LoadType.kettlebell => null,
       };
 
@@ -238,13 +270,13 @@ class GymEquipment {
           }
         }
       case LoadType.kettlebell:
-        values.addAll(const [4, 6, 8, 10, 12, 14, 16, 20, 24, 28, 32, 36, 40, 48]);
+        values.addAll(Units.lb ? [for (final p in const [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 53, 60, 62, 70, 80, 88, 97, 106]) _q(p * Units.kgPerLb)] : const [4, 6, 8, 10, 12, 14, 16, 20, 24, 28, 32, 36, 40, 48]);
       case LoadType.bodyweight:
         values.add(0);
-        stepped(2.5, 2.5, 100); // added load: plates / a dumbbell between the legs
+        stepped(_smallStep, _smallStep, 100); // added load: plates / a dumbbell between the legs
       case LoadType.other:
         values.add(0);
-        stepped(2.5, 2.5, 300);
+        stepped(_smallStep, _smallStep, 300);
     }
     // A weight you have logged exists by definition, unless you told the app how this exercise is loaded (Weight steps…): then your
     // starting weight, step and type are the truth, and weights logged under an earlier setting must not keep the old grid alive.
@@ -316,12 +348,11 @@ class GymEquipment {
   /// "2.5–50 kg (20)" for the settings row.
   static String describeDumbbells(List<double> d) {
     if (d.isEmpty) return 'none';
-    final steps = {for (var i = 1; i < d.length; i++) _q(d[i] - d[i - 1])};
-    final range = '${_fmt(d.first)}–${_fmt(d.last)} kg';
-    return steps.length == 1 ? '$range, ${_fmt(steps.first)} kg steps' : '$range (${d.length} pairs)';
+    final steps = {for (var i = 1; i < d.length; i++) formatKg(d[i] - d[i - 1])};
+    final range = '${formatKg(d.first)}–${formatKg(d.last)} $unitLabel';
+    return steps.length == 1 ? '$range, ${steps.first} $unitLabel steps' : '$range (${d.length} pairs)';
   }
 
-  static String _fmt(double v) => v == v.roundToDouble() ? v.toStringAsFixed(0) : '$v';
 
   /// Parses "2.5-50/2.5" (range with step) or "2.5, 5, 7.5, 10" (list) into dumbbell weights.
   static List<double>? parseDumbbells(String text) {
@@ -330,14 +361,14 @@ class GymEquipment {
     if (range != null) {
       final a = double.parse(range.group(1)!), b = double.parse(range.group(2)!), s = double.parse(range.group(3)!);
       if (s <= 0 || b < a) return null;
-      return [for (var w = a; w <= b + 1e-9; w += s) _q(w)];
+      return [for (var w = a; w <= b + 1e-9; w += s) _q(Units.stored(w))];
     }
     final parts = t.split(RegExp(r'[,\s]+')).where((p) => p.isNotEmpty).toList();
     final out = <double>[];
     for (final p in parts) {
       final v = double.tryParse(p);
       if (v == null || v <= 0) return null;
-      out.add(_q(v));
+      out.add(_q(Units.stored(v)));
     }
     return out.isEmpty ? null : (out.toSet().toList()..sort());
   }

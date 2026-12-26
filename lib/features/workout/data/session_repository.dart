@@ -1,3 +1,4 @@
+import '../../../core/domain/units.dart';
 import 'dart:convert';
 import 'dart:math' as math;
 
@@ -466,7 +467,7 @@ class SessionRepository {
     final why = [...main.why];
     for (var i = 1; i < groups.length; i++) {
       final s = suggestions[i];
-      headline.write(' · then ${formatKg(s.weight)} kg × ${groups[i].first.repRange}');
+      headline.write(' · then ${formatKg(s.weight)} $unitLabel × ${groups[i].first.repRange}');
       why.add('${groups[i].first.repRange} set(s): ${s.headline}');
       // The slot's own rule, big-jump readiness and drop set, so the why sheet explains every slot (e.g. the ×20 hold).
       for (final w in s.why) {
@@ -682,7 +683,7 @@ class SessionRepository {
         weight: Value(weight),
         suggestedWeight: Value(weight),
         adjustedFrom: Value(set.adjustedFrom ?? set.weight),
-        adjustReason: Value('You chose the lighter option (${formatKg(weight)} kg) after three sessions below the rep range at ${formatKg(set.adjustedFrom ?? set.weight)} kg.'),
+        adjustReason: Value('You chose the lighter option (${formatKg(weight)} $unitLabel) after three sessions below the rep range at ${formatKg(set.adjustedFrom ?? set.weight)} $unitLabel.'),
       ));
     }
   }
@@ -885,8 +886,8 @@ class SessionRepository {
         weight: Value(lighter),
         suggestedWeight: Value(lighter),
         adjustedFrom: Value(s.adjustedFrom ?? s.weight),
-        adjustReason: Value('Set $number: ${done.reps} reps at ${formatKg(done.weight)} kg, below the $range rep range. '
-            'This set moves one step lighter (${formatKg(s.adjustedFrom ?? s.weight)} → ${formatKg(lighter)} kg) so it can stay in range.'),
+        adjustReason: Value('Set $number: ${done.reps} reps at ${formatKg(done.weight)} $unitLabel, below the $range rep range. '
+            'This set moves one step lighter (${formatKg(s.adjustedFrom ?? s.weight)} → ${formatKg(lighter)} $unitLabel) so it can stay in range.'),
       ));
       changed.add(s.id);
     }

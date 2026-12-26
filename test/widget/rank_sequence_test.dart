@@ -42,16 +42,16 @@ void main() {
     expect(done, 1, reason: 'Continue calls it once');
   });
 
-  testWidgets('a rank-up reads "from → to" when it lands; an RR-only gain shows +RR; a placement says NEW', (tester) async {
+  testWidgets('a rank-up reads "from to" when it lands; an RR-only gain shows +RR; a placement says NEW', (tester) async {
     await tester.pumpWidget(app(() {}, g: [gains[0], gains[1], gains[3]]));
     await tester.pump(const Duration(milliseconds: 1100));
-    expect(find.textContaining('Silver 3 → Gold 1'), findsOneWidget);
+    expect(find.textContaining('Silver 3 to Gold 1'), findsOneWidget);
     expect(find.byKey(const ValueKey('gain-lp-Bench')), findsOneWidget);
     await tester.pump(const Duration(milliseconds: 2400));
     expect(find.byKey(const ValueKey('gain-lp-Squat')), findsOneWidget);
-    expect(find.text('+25 RR'), findsOneWidget);
+    expect(find.text('+25 points'), findsOneWidget);
     await tester.pump(const Duration(milliseconds: 1500));
-    expect(find.text('NEW'), findsOneWidget);
+    expect(find.text('New'), findsOneWidget);
     await tester.pump(const Duration(seconds: 5));
   });
 

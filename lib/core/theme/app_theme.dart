@@ -36,6 +36,9 @@ abstract final class AppColors {
 
   /// What you press: buttons, links, the active tab. ([primary] is the work: done sets, progress.)
   static Color get action => _c.action ?? _c.primary;
+  /// Spotter's own green: his body and the edge of what he says. In no theme anything else.
+  static const Color spotter = Color(0xFF7DF59B);
+  static const Color black = Color(0xFF000000);
   static Color get onAction => _c.onAction ?? _c.onPrimary;
   /// The old blue is gone: what used it is the primary color now.
   static Color get accent => primary;

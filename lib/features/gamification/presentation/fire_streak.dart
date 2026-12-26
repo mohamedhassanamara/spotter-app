@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../../../core/haptics.dart';
 import '../../../core/theme/flame_palette.dart';
 import '../../../core/ui/ui.dart';
 import 'flames/flame.dart';

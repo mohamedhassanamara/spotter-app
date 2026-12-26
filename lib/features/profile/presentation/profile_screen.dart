@@ -1,3 +1,4 @@
+import '../../../core/domain/units.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -7,7 +8,6 @@ import 'package:intl/intl.dart';
 
 import '../../../core/ui/ui.dart';
 import '../../../app_providers.dart';
-import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/common.dart';
 import '../../../router.dart';
 import '../../store/data/reward_providers.dart';
@@ -72,7 +72,7 @@ class _StrengthAndEngineCard extends ConsumerWidget {
     final hybrid = ref.watch(hybridAthleteProvider);
     return AppCard(
       key: const ValueKey('profile-strength-engine'),
-      onTap: () => context.go(Routes.cardioEngine),
+      onTap: () => context.push(Routes.cardioEngine),
       child: Column(children: [
         Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
           Column(children: [
@@ -252,7 +252,7 @@ class ProfileScreen extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       RollingText(
-                        bw == null ? 'Bodyweight not set' : '${bw.kg.toStringAsFixed(1)} kg',
+                        bw == null ? 'Bodyweight not set' : '${formatKg1(bw.kg)} $unitLabel',
                         style: AppType.number.copyWith(fontSize: 20),
                       ),
                       Text(

@@ -94,9 +94,10 @@ void main() {
     }
   }
 
-  testWidgets('✓ on an untouched row logs the suggestion; rest shows in the header, not full screen', (tester) async {
+  testWidgets('✓ on an untouched row logs the suggestion; rest shows in the dock, not full screen', (tester) async {
     final (db, notifications) = await setUpSession(tester);
-    expect(find.text('Barbell Curl'), findsOneWidget);
+    // (Once over its sets, once in the dock as the set to do now.)
+    expect(find.descendant(of: find.byType(CustomScrollView), matching: find.text('Barbell Curl')), findsOneWidget);
     expect(find.byTooltip('Complete set'), findsNWidgets(2));
     final before = await tester.runAsync(() => db.select(db.workoutSets).get());
 
@@ -109,7 +110,7 @@ void main() {
     expect(done.reps, before.first.reps);
     expect(done.rpe, 8, reason: 'effort pre-filled from the prescription (2 left → RPE 8)');
     expect(notifications.scheduled.single, now.add(const Duration(seconds: 90)));
-    expect(find.text('REST 1:30'), findsOneWidget);
+    expect(tester.widget<Text>(find.byKey(const ValueKey('dock-rest'))).data, '1:30');
     // Unmount first so no provider has a query in flight in the fake-async zone.
     await tester.pumpWidget(const SizedBox());
     await settle(tester);

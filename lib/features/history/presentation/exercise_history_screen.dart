@@ -1,3 +1,4 @@
+import '../../../core/domain/units.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -73,7 +74,7 @@ class ExerciseStatsTab extends ConsumerWidget {
                   Expanded(
                     child: StatTile(
                       label: 'Best e1RM',
-                      value: top.isEmpty ? '—' : '${top.first.e1rm.toStringAsFixed(1)} kg',
+                      value: top.isEmpty ? '—' : '${formatKg1(top.first.e1rm)} $unitLabel',
                       icon: Icons.emoji_events_rounded,
                       color: AppColors.warning,
                     ),
@@ -94,7 +95,7 @@ class ExerciseStatsTab extends ConsumerWidget {
                 if (bw > 0)
                   Padding(
                     padding: const EdgeInsets.only(top: 12),
-                    child: Text('e1RM includes your bodyweight (${formatKg(bw)} kg).', style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
+                    child: Text('e1RM includes your bodyweight (${formatKg(bw)} $unitLabel).', style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
                   ),
               ]),
             ),
@@ -123,11 +124,11 @@ class ExerciseStatsTab extends ConsumerWidget {
                       child: Text('${i + 1}', style: TextStyle(fontWeight: FontWeight.w800, color: i == 0 ? AppColors.warning : AppColors.textSecondary)),
                     ),
                     title: Text(
-                      '${formatKg(top[i].set.weight)} kg × ${top[i].set.reps}${top[i].set.rpe == null ? '' : ' @ ${formatRpe(top[i].set.rpe!)}'}',
+                      '${formatKg(top[i].set.weight)} $unitLabel × ${top[i].set.reps}${top[i].set.rpe == null ? '' : ' @ ${formatRpe(top[i].set.rpe!)}'}',
                       style: const TextStyle(fontWeight: FontWeight.w700),
                     ),
                     subtitle: Text(DateFormat('EEE d MMM y').format(top[i].date)),
-                    trailing: Text('${top[i].e1rm.toStringAsFixed(1)} kg', style: const TextStyle(fontWeight: FontWeight.w800)),
+                    trailing: Text('${formatKg1(top[i].e1rm)} $unitLabel', style: const TextStyle(fontWeight: FontWeight.w800)),
                     onTap: () => context.push(Routes.session(top[i].sessionId)),
                   ),
               ]),
@@ -220,7 +221,7 @@ class _E1rmChart extends StatelessWidget {
         child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
           Text(ys.last.toStringAsFixed(1), style: AppType.displayL.copyWith(fontSize: 30)),
           const SizedBox(width: 4),
-          Padding(padding: const EdgeInsets.only(bottom: 4), child: Text('kg', style: AppType.bodyS.copyWith(color: AppColors.textSecondary))),
+          Padding(padding: const EdgeInsets.only(bottom: 4), child: Text(unitLabel, style: AppType.bodyS.copyWith(color: AppColors.textSecondary))),
           const Spacer(),
           if (points.length > 1)
             Container(
@@ -230,7 +231,7 @@ class _E1rmChart extends StatelessWidget {
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 Icon(up ? Icons.north_east_rounded : Icons.south_east_rounded, size: 14, color: up ? AppColors.primary : AppColors.warning),
                 const SizedBox(width: 4),
-                Text('${up ? '+' : '−'}${change.abs().toStringAsFixed(1)} kg since ${fmt.format(points.first.$1)}',
+                Text('${up ? '+' : '−'}${formatKg1(change.abs())} $unitLabel since ${fmt.format(points.first.$1)}',
                     style: AppType.caption.copyWith(fontWeight: FontWeight.w700, color: up ? AppColors.primary : AppColors.warning, fontFeatures: AppType.tabular)),
               ]),
             ),
@@ -253,7 +254,7 @@ class _E1rmChart extends StatelessWidget {
             for (final f in points.length > 2 ? const [0.0, 0.5, 1.0] : const [0.0, 1.0]) TrendTick(spanX * f, fmt.format(origin.add(Duration(hours: (spanX * f * 24).round())))),
           ],
           tooltipBuilder: (context, i) => Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
-            Text('${ys[i].toStringAsFixed(1)} kg', style: AppType.number.copyWith(fontSize: 16)),
+            Text('${formatKg1(ys[i])} $unitLabel', style: AppType.number.copyWith(fontSize: 16)),
             Text(long.format(points[i].$1), style: AppType.caption.copyWith(color: AppColors.textSecondary)),
           ]),
         ),

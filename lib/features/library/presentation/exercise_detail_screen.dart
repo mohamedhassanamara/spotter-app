@@ -1,14 +1,12 @@
+import '../../../core/domain/units.dart';
 import 'package:flutter/material.dart';
 import '../../../core/ui/ui.dart';
-import '../../../core/ui/delight.dart';
-import '../../../core/ui/overlays.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app_providers.dart';
 import '../../../core/domain/gym.dart';
 import '../../../core/domain/muscles.dart';
-import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/common.dart';
 import '../../../router.dart';
 import '../../coach/domain/suggestion_engine.dart';
@@ -428,11 +426,11 @@ class _RankCard extends ConsumerWidget {
         const SizedBox(width: 14),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(rank.score.labelWithRr, style: AppType.title.copyWith(color: color)),
+            Text(rank.score.labelWithPoints, style: AppType.title.copyWith(color: color)),
             const SizedBox(height: 8),
             RrBar(progress: rank.score.divisionProgress, color: color, tier: rank.score.tier, height: 8),
             const SizedBox(height: 8),
-            Text('Best e1RM ${rank.bestE1rm.toStringAsFixed(1)} kg · ${formatKg(rank.weight)} kg × ${rank.reps}',
+            Text('Best e1RM ${formatKg1(rank.bestE1rm)} $unitLabel · ${formatKg(rank.weight)} $unitLabel × ${rank.reps}',
                 style: AppType.bodyS.copyWith(color: AppColors.textSecondary, fontFeatures: AppType.tabular)),
             if (next != null && nextLabel != null) ...[
               Swap(id: ref.watch(rankTargetModeProvider), child: ref.watch(rankTargetModeProvider) == RankTargetMode.bodyweight

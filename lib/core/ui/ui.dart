@@ -8,6 +8,7 @@ export 'choices.dart';
 export 'controls.dart';
 export 'delight.dart';
 export 'morph.dart';
+export 'loading_bar.dart';
 export 'mythic_effects.dart';
 export 'entrance.dart';
 export 'floating_tab_bar.dart';

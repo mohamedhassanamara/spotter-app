@@ -89,7 +89,7 @@ class RrBar extends StatelessWidget {
       Expanded(child: bar),
       const SizedBox(width: 10),
       RollingText(
-        trailing ?? '$rr RR',
+        trailing ?? '$rr',
         style: AppType.bodyS.copyWith(fontFamily: AppType.display, fontWeight: FontWeight.w700, color: color),
       ),
     ]);

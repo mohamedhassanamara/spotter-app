@@ -9,6 +9,7 @@ class SettingsModel {
   const SettingsModel({
     this.onboarded = false,
     this.streakReminder = true,
+    this.weightUnit = WeightUnit.kg,
     this.increments = Increments.defaults,
     this.exerciseSteps = const {},
     this.exercisePatterns = const {},
@@ -26,6 +27,7 @@ class SettingsModel {
   final bool onboarded;
   /// 18:00 reminder on the streak's last-chance day (Settings → Streak).
   final bool streakReminder;
+  final WeightUnit weightUnit;
   final Increments increments;
 
   /// Per-exercise − / + keypad step in kg (long-press on the keypad's − / +). Absent = the equipment default.
@@ -50,6 +52,7 @@ class SettingsModel {
   static const kOnboarded = 'onboarded';
   static const kStreakReminder = 'streak_reminder';
   static const kIncrements = 'increments';
+  static const kWeightUnit = 'weight_unit';
   static const kExerciseSteps = 'exercise_steps';
   static const kExercisePatterns = 'exercise_patterns';
   static const kCompoundRange = 'compound_range';
@@ -87,6 +90,7 @@ class SettingsModel {
     return SettingsModel(
       onboarded: m[kOnboarded] == 'true',
       streakReminder: m[kStreakReminder] != 'false',
+      weightUnit: m[kWeightUnit] == 'lb' ? WeightUnit.lb : WeightUnit.kg,
       increments: increments,
       exerciseSteps: decodeExerciseSteps(m[kExerciseSteps]),
       exercisePatterns: decodePatterns(m[kExercisePatterns]),

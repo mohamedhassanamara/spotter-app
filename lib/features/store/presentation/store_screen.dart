@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../../app_providers.dart';
 import '../../../core/db/database.dart';
-import '../../../core/theme/theme_pack.dart';
 import '../../../core/theme/theme_registry.dart';
 import '../../../core/ui/ui.dart';
 import '../../../router.dart';

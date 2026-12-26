@@ -1,9 +1,7 @@
 import 'dart:math' as math;
-import '../../../core/haptics.dart';
 
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/app_theme.dart';
 import '../../../core/ui/ui.dart';
 import '../../../core/widgets/common.dart';
 import '../../workout/data/finish_service.dart';
@@ -149,10 +147,8 @@ class _RankSequenceScreenState extends State<RankSequenceScreen> with SingleTick
             // The first line is the Skip button's (top right, laid over this screen by its parent).
             padding: EdgeInsets.fromLTRB(16, widget.topInset, 16, 12),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Text(widget.title, textAlign: TextAlign.center, style: AppType.displayL.copyWith(letterSpacing: 4, fontSize: 24)),
-              const SizedBox(height: 4),
-              Text(_complete ? ' ' : 'Tap to skip the animation', textAlign: TextAlign.center, style: AppType.bodyS.copyWith(color: AppColors.textTertiary)),
-              const SizedBox(height: 14),
+              Text(widget.title, style: AppType.displayXL),
+              const SizedBox(height: 10),
               Expanded(
                 child: AnimatedBuilder(
                   animation: _c,
@@ -182,7 +178,7 @@ class _RankSequenceScreenState extends State<RankSequenceScreen> with SingleTick
               const SizedBox(height: 8),
               SizedBox(
                 height: 58,
-                child: _complete ? FadeUp(child: BigButton(key: const ValueKey('after-continue'), label: 'Continue', icon: Icons.arrow_forward_rounded, onPressed: _continue)) : null,
+                child: _complete ? FadeUp(child: BigButton(key: const ValueKey('after-continue'), label: 'Continue', onPressed: _continue)) : null,
               ),
             ]),
           ),
@@ -259,10 +255,9 @@ class _GainRow extends StatelessWidget {
       // A new division or tier: light sweeps over the card as the badge lands.
       playOnBuild: false,
       trigger: labelChanged && progress > 0.9 ? true : null,
-      child: GameCard(
-        accent: labelChanged && progress > 0.9 ? color : null,
-        glow: labelChanged && progress > 0.9,
-        padding: const EdgeInsets.fromLTRB(12, 10, 14, 10),
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        decoration: BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.outline))),
         child: Row(children: [
           Burst(
             trigger: labelChanged && progress >= popsAt && progress < 1 ? true : null,
@@ -270,21 +265,21 @@ class _GainRow extends StatelessWidget {
             power: from != null && from.tier != to.tier ? BurstPower.medium : BurstPower.subtle,
             color: color,
             radius: from != null && from.tier != to.tier ? 58 : 40,
-            child: Transform.scale(scale: pop, child: RankBadge(score: shown, size: BadgeSize.small, width: 44, animate: false)),
+            child: Transform.scale(scale: pop, child: RankBadge(score: shown, size: BadgeSize.small, width: 56, animate: false)),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 14),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
                 Expanded(child: Text(change.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppType.title.copyWith(fontSize: 16))),
-                Text(from == null ? 'NEW' : '+$gainLp RR',
+                Text(from == null ? 'New' : '+$gainLp points',
                     key: ValueKey('gain-lp-${change.name}'), style: AppType.bodyS.copyWith(fontWeight: FontWeight.w800, color: AppColors.primary)),
               ]),
               const SizedBox(height: 2),
               Text(
                 from == null
-                    ? 'Placed: ${to.labelWithRr}'
-                    : (labelChanged && progress >= 0.99 ? '${from.label} → ${to.label}' : shown.labelWithRr),
+                    ? 'Placed: ${to.labelWithPoints}'
+                    : (labelChanged && progress >= 0.99 ? '${from.label} to ${to.label}' : shown.labelWithPoints),
                 style: AppType.bodyS.copyWith(color: color, fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: 6),

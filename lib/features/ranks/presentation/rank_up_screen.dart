@@ -149,13 +149,7 @@ class _RankUpScreenState extends State<RankUpScreen> with SingleTickerProviderSt
                         opacity: title,
                         child: Text(
                           'Rank up',
-                          style: TextStyle(
-                            fontFamily: 'Oxanium',
-                            fontSize: 20,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: 6,
-                            color: color,
-                          ),
+                          style: AppType.titleL.copyWith(color: color),
                         ),
                       ),
                       const SizedBox(height: 16),
@@ -197,17 +191,11 @@ class _RankUpScreenState extends State<RankUpScreen> with SingleTickerProviderSt
                               Text(
                                 hero.toScore.label,
                                 textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  fontFamily: 'Oxanium',
-                                  fontSize: 36,
-                                  fontWeight: FontWeight.w800,
-                                  letterSpacing: 1.5,
-                                  color: AppColors.textPrimary,
-                                ),
+                                style: AppType.displayXL.copyWith(color: AppColors.textPrimary),
                               ),
                               const SizedBox(height: 6),
                               Text(
-                                '${hero.name}${hero.from == null ? '' : ' · from ${hero.from}'}',
+                                '${hero.name}${hero.from == null ? '' : ', up from ${hero.from}'}',
                                 style: TextStyle(color: AppColors.textSecondary, fontSize: 16),
                               ),
                             ],

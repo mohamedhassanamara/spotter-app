@@ -1,11 +1,9 @@
 import 'dart:math' as math;
-import '../../../core/haptics.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/domain/muscles.dart';
-import '../../../core/theme/app_theme.dart';
 import '../../../core/ui/ui.dart';
 import '../data/body_map.dart';
 import '../domain/body_regions.dart';
@@ -169,7 +167,7 @@ class _AnatomyGraphState extends ConsumerState<AnatomyGraph> with TickerProvider
             _reveal.forward();
           }
         }
-        final label = AppType.label.copyWith(fontSize: 12, color: AppColors.textTertiary, letterSpacing: 2);
+        final label = AppType.label.copyWith(fontSize: 12, color: AppColors.textTertiary);
         final repaint = Listenable.merge([_reveal, _blend, _pulse]);
         Widget side(BodyView v, String key, String title) => Expanded(
               child: Column(children: [
@@ -191,7 +189,7 @@ class _AnatomyGraphState extends ConsumerState<AnatomyGraph> with TickerProvider
         return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           side(m.front, 'body-front', 'Front'),
           const SizedBox(width: 12),
-          side(m.back, 'body-back', 'BACK'),
+          side(m.back, 'body-back', 'Back'),
         ]);
       },
     );
@@ -556,7 +554,7 @@ class ExerciseBodyFigures extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final map = ref.watch(bodyMapProvider);
-    final label = AppType.label.copyWith(fontSize: 12, color: AppColors.textTertiary, letterSpacing: 2);
+    final label = AppType.label.copyWith(fontSize: 12, color: AppColors.textTertiary);
     return map.when(
       loading: () => const AspectRatio(aspectRatio: 1.4, child: SizedBox()),
       error: (e, _) => Text('Body map failed to load: $e'),
@@ -577,7 +575,7 @@ class ExerciseBodyFigures extends ConsumerWidget {
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             side(m.front, 'exercise-body-front', 'Front'),
             const SizedBox(width: 12),
-            side(m.back, 'exercise-body-back', 'BACK'),
+            side(m.back, 'exercise-body-back', 'Back'),
           ]),
           const SizedBox(height: 10),
           Row(mainAxisAlignment: MainAxisAlignment.center, children: [
@@ -587,6 +585,63 @@ class ExerciseBodyFigures extends ConsumerWidget {
           ]),
         ]);
       },
+    );
+  }
+}
+
+/// Front and back with every muscle as hot as it was worked ([heat] 0–1): cold at first, then the heat comes up from the most worked
+/// muscles to the least, once. The end of a workout.
+class HeatFigures extends ConsumerStatefulWidget {
+  const HeatFigures({super.key, required this.heat, required this.height});
+  final Map<Muscle, double> heat;
+  final double height;
+
+  @override
+  ConsumerState<HeatFigures> createState() => _HeatFiguresState();
+}
+
+class _HeatFiguresState extends ConsumerState<HeatFigures> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1700));
+  bool _started = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_started) return;
+    _started = true;
+    reduceMotion(context) ? _c.value = 1 : _c.forward();
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  (Color, Color) _fill(Muscle m) {
+    final h = widget.heat[m] ?? 0;
+    if (h < 0.12) return (AppColors.unranked, AppColors.unranked);
+    // The hottest first; each takes 0.45 of the time, overshooting a little like metal that glows and settles.
+    final v = ((_c.value - 0.15 - (1 - h) * 0.4) / 0.45).clamp(0.0, 1.0);
+    final on = Curves.easeOutCubic.transform(v) * (0.35 + 0.65 * h);
+    final flash = v > 0 && v < 1 ? (1 - (2 * v - 1).abs()) * 0.35 * h : 0.0;
+    final c = Color.lerp(Color.lerp(AppColors.unranked, AppColors.primary, on)!, AppColors.textPrimary, flash)!;
+    return (c, c);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final map = ref.watch(bodyMapProvider).value;
+    return Semantics(
+      label: 'Muscles worked',
+      child: SizedBox(
+        height: widget.height,
+        child: map == null
+            ? null
+            : Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                for (final v in [map.front, map.back]) Flexible(child: IgnorePointer(child: _ViewCanvas(view: v, fill: _fill, selected: null, onTap: (_) {}, repaint: _c))),
+              ]),
+      ),
     );
   }
 }

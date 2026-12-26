@@ -1,3 +1,4 @@
+import '../../../core/domain/units.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -5,7 +6,6 @@ import '../../../app_providers.dart';
 import '../../../core/domain/muscles.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/common.dart';
-import '../../coach/domain/suggestion_engine.dart' show formatKg;
 import '../domain/ranks.dart';
 import 'rank_badge.dart';
 
@@ -36,7 +36,7 @@ class LadderScreen extends ConsumerWidget {
             Expanded(
               child: Text(
                 'Nine tiers, Iron to Immortal. Iron to Olympian have three divisions each (1 → 3, 3 is the highest), each worth 37.5 strength; '
-                'Immortal has none, only RR. Every lift is scored from its best valid set in the last 90 days against a strength standard.',
+                'Immortal has none, only points. Every lift is scored from its best valid set in the last 90 days against a strength standard.',
                 style: AppType.bodyS.copyWith(color: AppColors.textSecondary),
               ),
             ),
@@ -95,7 +95,7 @@ class _TierCard extends StatelessWidget {
               key: const ValueKey('ladder-you-are-here'),
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(Radii.chip)),
-              child: Text('YOU ARE HERE · ${overall!.label} · ${overall!.rr} RR',
+              child: Text('You are here: ${overall!.label}, ${overall!.rr} points',
                   style: AppType.label.copyWith(fontSize: 12, color: AppColors.onPrimary)),
             ),
         ]),
@@ -103,7 +103,7 @@ class _TierCard extends StatelessWidget {
         if (bodyweight <= 0)
           Text('Add your bodyweight to see what it takes.', style: AppType.bodyS.copyWith(color: AppColors.textSecondary))
         else ...[
-          Text('At ${formatKg(bodyweight)} kg bodyweight (best set, e1RM)', style: AppType.bodyS.copyWith(color: AppColors.textSecondary)),
+          Text('At ${formatKg(bodyweight)} $unitLabel bodyweight (best set, e1RM)', style: AppType.bodyS.copyWith(color: AppColors.textSecondary)),
           const SizedBox(height: 8),
           Table(
             key: ValueKey('ladder-table-${tier.name}'),
@@ -142,7 +142,7 @@ class _TierCard extends StatelessWidget {
   /// "You: 78 kg" (kg from the same e1RM the thresholds are quoted in).
   String _mine(StrengthStandard s) {
     final e = _e1rm(s);
-    return e == null ? 'You: –' : 'You: ${formatKg(e)} kg';
+    return e == null ? 'You: –' : 'You: ${formatKg(e)} $unitLabel';
   }
 
   /// The division cell I am in on this lift is lit.
@@ -166,7 +166,7 @@ class _TierCard extends StatelessWidget {
     );
   }
 
-  String _kg(StrengthStandard s, double points) => '${(s.ratioForPoints(points) * s.normalizer(bodyweight)).round()} kg';
+  String _kg(StrengthStandard s, double points) => '${(s.ratioForPoints(points) * s.normalizer(bodyweight) / (Units.lb ? Units.kgPerLb : 1)).round()} $unitLabel';
 }
 
 class _MuscleOnLadder extends StatelessWidget {

@@ -7,7 +7,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 
 import '../../../core/ui/ui.dart';
-import '../../../core/motion.dart';
 import 'mascot_painter.dart';
 import 'mascot_pose.dart';
 

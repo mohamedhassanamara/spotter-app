@@ -28,7 +28,7 @@ class TechniqueChip extends ConsumerWidget {
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           Icon(Icons.bolt_rounded, size: 16, color: AppColors.xp),
           const SizedBox(width: 4),
-          Text('LAST SET: ${label}', style: AppType.label.copyWith(fontSize: 12, color: AppColors.xp, letterSpacing: 0.6)),
+          Text('LAST SET: $label', style: AppType.label.copyWith(fontSize: 12, color: AppColors.xp, letterSpacing: 0.6)),
           const SizedBox(width: 4),
           Icon(Icons.help_outline_rounded, size: 14, color: AppColors.xp),
         ]),

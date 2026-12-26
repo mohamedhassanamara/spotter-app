@@ -1,4 +1,6 @@
+import 'units.dart';
 import 'dart:math' as math;
+
 
 /// The plates the gym has and how many of each (gym-wide). Editable in Settings → My gym equipment.
 ///
@@ -123,7 +125,7 @@ class Loadout {
   @override
   int get hashCode => list.join().hashCode;
 
-  static String _f(double p) => p == p.roundToDouble() ? p.toStringAsFixed(0) : '$p';
+  static String _f(double p) => Units.lb ? formatKg(p) : (p == p.roundToDouble() ? p.toStringAsFixed(0) : '$p');
 }
 
 /// One move from the plates on the machine to the plates for the next set.
@@ -159,8 +161,9 @@ abstract final class PlateMath {
   /// An "easy" change adds (or removes) at most this many plates per side.
   static const int easyMaxPlates = 2;
 
-  static int _units(double kg) => (kg * 100).round();
-  static double _kg(int units) => units / 100;
+  // Whole numbers to count with: hundredths of a kilo, or half pounds (so 2 × 45 + 45 is exactly 135).
+  static int _units(double kg) => Units.lb ? (kg / Units.kgPerLb * 2).round() : (kg * 100).round();
+  static double _kg(int units) => Units.lb ? units / 2 * Units.kgPerLb : units / 100;
 
   /// The fewest plates (heaviest first on ties) that make [target] kg with at most [limit] of each plate; null when impossible.
   static Loadout? decompose(double target, PlateInventory inv, {required bool twoSided, Loadout? onTop}) {

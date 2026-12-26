@@ -1,3 +1,4 @@
+import '../../../core/domain/units.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -10,12 +11,6 @@ import '../../../app_providers.dart';
 import '../../../core/domain/dates.dart';
 import '../../../core/domain/history.dart';
 import '../../../core/domain/muscles.dart';
-import '../../../core/motion.dart';
-import '../../../core/theme/app_theme.dart';
-import '../../../core/ui/controls.dart';
-import '../../../core/ui/delight.dart';
-import '../../../core/ui/entrance.dart';
-import '../../../core/ui/tilt.dart';
 import '../../gamification/domain/streaks.dart' show StreakDayMark;
 import '../../../core/widgets/common.dart';
 import '../../../router.dart';
@@ -23,7 +18,6 @@ import '../../readiness/domain/readiness.dart';
 import '../domain/ranks.dart';
 import '../domain/body_regions.dart';
 import '../domain/bodyweight_what_if.dart';
-import '../../coach/domain/suggestion_engine.dart' show formatKg;
 import 'anatomy_graph.dart';
 import '../../recovery/domain/recovery.dart';
 import 'muscle_sheet.dart';
@@ -112,7 +106,7 @@ class _BodyweightCard extends ConsumerWidget {
 
 Future<void> enterBodyweight(BuildContext context, WidgetRef ref) async {
   final current = ref.read(latestBodyWeightProvider).value?.kg;
-  final kg = await promptNumber(context, title: 'Bodyweight', initial: current, suffix: 'kg');
+  final kg = await promptWeight(context, title: 'Bodyweight', initial: current);
   if (kg == null || kg < 30 || kg > 300) return;
   await ref.read(bodyWeightRepositoryProvider).addManual(kg);
 }
@@ -317,7 +311,7 @@ class _WhatIfPanel extends StatelessWidget {
         Row(children: [
           Expanded(
             child: RollingText(
-              'Projection at ${formatKg(v)} kg',
+              'Projection at ${formatKg(v)} $unitLabel',
               textKey: const ValueKey('what-if-banner'),
               style: AppType.title.copyWith(fontSize: 15, color: AppColors.primary),
             ),
@@ -330,7 +324,7 @@ class _WhatIfPanel extends StatelessWidget {
           max: r.max,
           divisions: ((r.max - r.min) * 2).round(),
           value: v.clamp(r.min, r.max),
-          label: '${formatKg(v)} kg',
+          label: '${formatKg(v)} $unitLabel',
           onChanged: (x) => onChanged((x * 2).round() / 2),
         ),
         Text(
@@ -640,7 +634,7 @@ class _MuscleRow extends StatelessWidget {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
                 Expanded(child: Text(muscle.label, style: AppType.body.copyWith(fontWeight: FontWeight.w700))),
-                RollingText(s == null ? 'Unranked' : '${s.label} · ${s.rr} RR', align: TextAlign.end,
+                RollingText(s == null ? 'Unranked' : s.labelWithPoints, align: TextAlign.end,
                     style: AppType.bodyS.copyWith(fontFamily: AppType.display, fontWeight: FontWeight.w700, color: color)),
               ]),
               const SizedBox(height: 4),
@@ -694,18 +688,18 @@ class _LiftRankCard extends StatelessWidget {
                   Text('${rank.strength}', style: AppType.number.copyWith(fontSize: 18, color: color)),
                 ]),
                 const SizedBox(height: 2),
-                Text(rank.score.labelWithRr,
+                Text(rank.score.labelWithPoints,
                     style: AppType.bodyS.copyWith(fontFamily: AppType.display, fontWeight: FontWeight.w700, color: color)),
                 const SizedBox(height: 8),
                 RrBar(progress: rank.score.divisionProgress, color: color, tier: rank.score.tier, height: 8),
                 const SizedBox(height: 8),
                 Text(
-                  '${liftLine(rank)} · e1RM ${rank.bestE1rm.toStringAsFixed(1)} kg · ×${rank.ratio.toStringAsFixed(2)} BW'
+                  '${liftLine(rank)} · e1RM ${formatKg1(rank.bestE1rm)} $unitLabel · ×${rank.ratio.toStringAsFixed(2)} BW'
                   '${rank.standard.perHand ? ' (per side)' : ''}',
                   style: AppType.bodyS.copyWith(color: AppColors.textSecondary, fontFeatures: AppType.tabular),
                 ),
                 if (next != null && nextLabel != null)
-                  Text('${next.toStringAsFixed(1)} kg e1RM for $nextLabel',
+                  Text('${formatKg1(next)} $unitLabel e1RM for $nextLabel',
                       style: AppType.bodyS.copyWith(fontSize: 13, color: AppColors.textTertiary, fontFeatures: AppType.tabular)),
               ],
             ),
@@ -789,7 +783,7 @@ class _LiftsTab extends ConsumerWidget {
                   // The number the line is about, next to the line.
                   Column(crossAxisAlignment: CrossAxisAlignment.end, mainAxisSize: MainAxisSize.min, children: [
                     Text(best.toStringAsFixed(1), style: AppType.number.copyWith(fontSize: 18)),
-                    Text('kg e1RM', style: AppType.caption.copyWith(fontSize: 12, color: AppColors.textTertiary)),
+                    Text('$unitLabel e1RM', style: AppType.caption.copyWith(fontSize: 12, color: AppColors.textTertiary)),
                   ]),
                   const SizedBox(width: 12),
                   // The trend draws itself when the card first appears.

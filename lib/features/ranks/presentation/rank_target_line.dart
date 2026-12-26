@@ -76,7 +76,7 @@ class RankTargetModeToggle extends ConsumerWidget {
 /// A bodyweight projection line: "What if · your 6 × 70 kg at **101 kg** bodyweight → Gold 2". The tag marks it as a
 /// projection; the bodyweight is bold.
 Widget whatIfText(String line, {TextStyle? style, int? maxLines, TextAlign? textAlign, Key? key}) {
-  final m = RegExp(r'(\d+(?:\.\d+)? kg) (bodyweight)').firstMatch(line);
+  final m = RegExp(r'(\d+(?:\.\d+)? (?:kg|lb)) (bodyweight)').firstMatch(line);
   final base = style ?? const TextStyle();
   return Text.rich(
     TextSpan(children: [

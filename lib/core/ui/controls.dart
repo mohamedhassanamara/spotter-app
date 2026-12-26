@@ -44,7 +44,7 @@ class SButton extends StatelessWidget {
     final (bg, fg) = switch (variant) {
       SButtonVariant.primary => (t.action, t.onAction),
       SButtonVariant.secondary => (t.raised, t.text),
-      SButtonVariant.text => (Colors.transparent, t.mint),
+      SButtonVariant.text => (Colors.transparent, t.action),
       SButtonVariant.destructive => (t.raised, t.danger),
     };
     final height = compact ? 44.0 : 54.0;

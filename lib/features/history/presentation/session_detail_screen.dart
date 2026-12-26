@@ -1,3 +1,4 @@
+import '../../../core/domain/units.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -7,7 +8,6 @@ import '../../../core/ui/ui.dart';
 import '../../../app_providers.dart';
 import '../../../core/domain/history.dart';
 import '../../../core/domain/training.dart';
-import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/common.dart';
 import '../../../router.dart';
 import '../../coach/domain/guardrail.dart';
@@ -178,7 +178,7 @@ class _ExerciseBlock extends ConsumerWidget {
         ),
         Text(
           '${suggestionKindLabel(e.suggestionKind)} · ${e.range} reps'
-          '${e.suggestedWeight != null ? ' · suggested ${formatKg(e.suggestedWeight!)} kg' : ''}',
+          '${e.suggestedWeight != null ? ' · suggested ${formatKg(e.suggestedWeight!)} $unitLabel' : ''}',
           style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
         ),
         const SizedBox(height: 10),
@@ -239,7 +239,7 @@ class _SetRow extends ConsumerWidget {
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Swap(id: (s.weight, s.reps), child: Text(
-              '${formatKg(s.weight)} kg × ${s.reps}${s.partials ? ' + partials' : ''}${s.rpe == null ? '' : ' @ RPE ${formatRpe(s.rpe!)}'}',
+              '${formatKg(s.weight)} $unitLabel × ${s.reps}${s.partials ? ' + partials' : ''}${s.rpe == null ? '' : ' @ RPE ${formatRpe(s.rpe!)}'}',
               style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
             )),
             Reveal(child: !suspect ? null :
@@ -310,7 +310,7 @@ class _CorrectSetDialogState extends State<_CorrectSetDialog> {
   void _save() {
     final w = double.tryParse(_kg.text.replaceAll(',', '.')), r = int.tryParse(_reps.text);
     if (w == null || r == null || r < 0) return;
-    Navigator.of(context).pop((w, r));
+    Navigator.of(context).pop((_kg.text == formatKg(widget.weight) ? widget.weight : Units.stored(w), r));
   }
 
   @override
@@ -321,13 +321,13 @@ class _CorrectSetDialogState extends State<_CorrectSetDialog> {
             key: const ValueKey('correct-kg'),
             controller: _kg,
             keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
-            decoration: const InputDecoration(labelText: 'KG'),
+            decoration: InputDecoration(labelText: 'Weight ($unitLabel)'),
           ),
           TextField(
             key: const ValueKey('correct-reps'),
             controller: _reps,
             keyboardType: TextInputType.number,
-            decoration: const InputDecoration(labelText: 'REPS'),
+            decoration: const InputDecoration(labelText: 'Reps'),
           ),
         ]),
         actions: [

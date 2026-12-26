@@ -1,3 +1,4 @@
+import '../../../core/domain/units.dart';
 import '../../../core/domain/dates.dart';
 import '../../../core/platform/platform_words.dart';
 
@@ -76,7 +77,7 @@ class EnergyContext {
   /// "losing 0.4 kg/week" / "eating 18 % under your 4-week average"; null when not in a clear deficit.
   String? get deficitReason {
     final reasons = <String>[
-      if (slopePerWeek != null && slopePerWeek! <= EnergyConfig.deficitSlope) 'bodyweight ${slopePerWeek!.toStringAsFixed(1)} kg/week',
+      if (slopePerWeek != null && slopePerWeek! <= EnergyConfig.deficitSlope) 'bodyweight ${formatKg1(slopePerWeek!)} $unitLabel/week',
       if (kcal7 != null && kcal28 != null && kcal28! > 0 && kcal7! <= kcal28! * EnergyConfig.deficitIntakeRatio)
         'eating ${((1 - kcal7! / kcal28!) * 100).round()} % under your 4-week average',
     ];
@@ -88,7 +89,7 @@ class EnergyContext {
   /// One line for the readiness card.
   String describe() {
     final parts = <String>[
-      if (avg7 != null) 'Bodyweight ${avg7!.toStringAsFixed(1)} kg (7-day)${trend == null ? '' : ', ${trend!.label}${slopePerWeek == null ? '' : ' ${slopePerWeek! >= 0 ? '+' : ''}${slopePerWeek!.toStringAsFixed(1)} kg/week'}'}',
+      if (avg7 != null) 'Bodyweight ${formatKg1(avg7!)} $unitLabel (7-day)${trend == null ? '' : ', ${trend!.label}${slopePerWeek == null ? '' : ' ${slopePerWeek! >= 0 ? '+' : ''}${formatKg1(slopePerWeek!)} $unitLabel/week'}'}',
       if (kcal7 != null) '${kcal7!.round()} kcal/day',
       if (proteinPerKg != null) 'protein ${proteinPerKg!.toStringAsFixed(1)} g/kg${lowProtein ? ' (low)' : ''}',
     ];

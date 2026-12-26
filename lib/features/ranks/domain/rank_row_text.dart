@@ -1,4 +1,4 @@
-import '../../coach/domain/suggestion_engine.dart' show formatKg;
+import '../../../core/domain/units.dart';
 import 'rank_target.dart';
 import 'ranks.dart';
 
@@ -53,6 +53,6 @@ RankRowText buildRankRowText({
   if (!bodyweightMode) return RankRowText(rankTargetLine(set, nextLabel)!);
   final load = set.weight + (standard?.bodyweightLoaded == true ? bodyweight : 0);
   final now = relativeStrength(score: score, standard: standard, bodyweight: bodyweight);
-  final target = '$nextLabel: ${set.reps} × ${ratioText(load / bodyweight)} (about ${formatKg(load)} kg at ${formatKg(bodyweight)} kg)';
+  final target = '$nextLabel: ${set.reps} × ${ratioText(load / bodyweight)} (about ${formatKg(load)} $unitLabel at ${formatKg(bodyweight)} $unitLabel)';
   return RankRowText(now == null ? '→ $target' : '${ratioText(now)} → $target');
 }

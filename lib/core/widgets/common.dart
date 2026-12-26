@@ -1,3 +1,4 @@
+import '../domain/units.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -302,6 +303,13 @@ Future<double?> promptNumber(BuildContext context, {required String title, doubl
         parse: (v) => double.tryParse(v.replaceAll(',', '.')),
       ),
     );
+
+/// [promptNumber] for a weight: shown and typed in the lifter's unit, given and returned in kg. Unchanged text returns [initial] itself.
+Future<double?> promptWeight(BuildContext context, {required String title, double? initial, String? message}) async {
+  final shown = initial == null ? null : double.parse(formatKg(initial));
+  final v = await promptNumber(context, title: title, initial: shown, suffix: unitLabel, message: message);
+  return v == null ? null : (v == shown ? initial : Units.stored(v));
+}
 
 Future<String?> promptText(BuildContext context, {required String title, String initial = '', String? hint, int maxLines = 1}) =>
     showAppDialog<String>(

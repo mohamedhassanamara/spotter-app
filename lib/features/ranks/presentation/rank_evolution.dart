@@ -106,7 +106,7 @@ class _RankEvolutionCardState extends ConsumerState<RankEvolutionCard> {
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
                       Icon(rr == 0 ? Icons.east_rounded : (up ? Icons.north_east_rounded : Icons.south_east_rounded), size: 13, color: c),
                       const SizedBox(width: 4),
-                      RollingText('${up ? '+' : '−'}${rr.abs()} RR', style: AppType.caption.copyWith(fontWeight: FontWeight.w700, color: c, fontFeatures: AppType.tabular)),
+                      RollingText('${up ? '+' : '−'}${rr.abs()} points', style: AppType.caption.copyWith(fontWeight: FontWeight.w700, color: c, fontFeatures: AppType.tabular)),
                     ]),
                   );
                 })),
@@ -232,7 +232,7 @@ class _Chart extends StatelessWidget {
         final score = RankScore(line[i].value);
         return Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
           Text(fmt.format(line[i].date), style: AppType.bodyS.copyWith(fontSize: 12, color: AppColors.textSecondary)),
-          Text(score.labelWithRr, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppType.bodyS.copyWith(color: tierColor(score.tier), fontWeight: FontWeight.w800, fontSize: 13)),
+          Text(score.labelWithPoints, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppType.bodyS.copyWith(color: tierColor(score.tier), fontWeight: FontWeight.w800, fontSize: 13)),
           Text('Score ${score.value.toStringAsFixed(2)}', style: AppType.bodyS.copyWith(fontSize: 12, color: AppColors.textSecondary)),
         ]);
       },

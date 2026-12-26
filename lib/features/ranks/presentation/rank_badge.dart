@@ -5,8 +5,6 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 
 import '../../../core/ui/ui.dart';
-import '../../../core/motion.dart';
-import '../../../core/theme/app_theme.dart';
 import '../domain/ranks.dart';
 
 enum BadgeSize {

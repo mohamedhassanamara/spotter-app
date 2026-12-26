@@ -24,7 +24,7 @@ void main() {
 
   testWidgets('a short line keeps the normal size', (tester) async {
     final p = await pumpBubble(tester, width: 300, height: 56, text: "Let's go.");
-    expect((p.text as TextSpan).style?.fontSize, 13.5);
+    expect((p.text as TextSpan).style?.fontSize, 15);
   });
 
   test('fitBubbleText shrinks until it fits and uses the room for more lines', () {

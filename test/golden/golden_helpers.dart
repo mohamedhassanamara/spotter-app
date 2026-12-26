@@ -5,18 +5,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spotter/core/theme/app_theme.dart';
 
-/// Golden tests render the iOS system font names as the bundled Barlow, so screenshots are readable text, the same on every machine
-/// (the host has no SF Pro). Call once per test file, before the first pump.
+/// Pictures need the icon font too (the app's own fonts are loaded for every test, see flutter_test_config.dart). Call once per test
+/// file, before the first pump.
 Future<void> loadGoldenFonts() async {
   TestWidgetsFlutterBinding.ensureInitialized();
-  for (final family in [AppType.ui, AppType.display]) {
-    final loader = FontLoader(family);
-    for (final w in ['Regular', 'Medium', 'SemiBold', 'Bold']) {
-      final bytes = File('assets/fonts/Barlow-$w.ttf').readAsBytesSync();
-      loader.addFont(Future.value(ByteData.sublistView(bytes)));
-    }
-    await loader.load();
-  }
   // The Material icon font from the Flutter SDK, so icons are drawn and not boxes.
   final root = Platform.environment['FLUTTER_ROOT'] ?? File(Platform.resolvedExecutable).parent.parent.parent.parent.path;
   final icons = File('$root/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');

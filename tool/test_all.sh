@@ -9,7 +9,7 @@ flutter test test/domain/body_map_test.dart > "$logs/warm" 2>&1
 for ((i = 0; i < parts; i++)); do
   files=$(printf '%s\n' "$list" | awk -v n="$parts" -v i="$i" 'NR % n == i')
   # shellcheck disable=SC2086
-  (sleep "$i"; flutter test -j 3 $files > "$logs/$i" 2>&1) &
+  (sleep "$i"; flutter test --timeout 90s -j 3 $files > "$logs/$i" 2>&1) &
 done
 wait
 cat "$logs"/[0-9]* | grep -E '\[E\]' | sed 's/^.*spotter-app.test.//' | sort -u

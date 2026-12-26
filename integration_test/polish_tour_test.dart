@@ -135,12 +135,6 @@ void main() {
       });
       h.router.go(Routes.home);
       await h.wait(700);
-      await clip('art-credits', () async {
-        h.router.go(Routes.creditsEarned);
-        await h.wait(2800);
-      });
-      h.router.go(Routes.home);
-      await h.wait(700);
       box.read(pendingEngineRankUpProvider.notifier).set((engineRankFromPercentile(58), engineRankFromPercentile(62)));
       await clip('art-engine-rank-up', () async {
         h.router.go(Routes.cardioRankUp);

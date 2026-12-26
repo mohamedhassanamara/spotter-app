@@ -1,3 +1,4 @@
+import '../../../core/domain/units.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,10 +9,8 @@ import '../../../core/ui/ui.dart';
 import '../../../app_providers.dart';
 import '../../gamification/domain/streaks.dart';
 import '../../../core/domain/training.dart';
-import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/common.dart';
 import '../../../router.dart';
-import '../../coach/domain/suggestion_engine.dart' show formatKg;
 import '../../export/data/export_service.dart';
 import '../../program/data/program_repository.dart';
 import '../../cardio/data/health_access.dart';
@@ -97,12 +96,12 @@ class SettingsScreen extends ConsumerWidget {
               subtitle: Text(bw == null
                   ? 'Not set: needed for ranks'
                   : '${bw.source == 'health' ? 'From ${PlatformWords.health}' : 'Entered manually'} · ${DateFormat.yMMMd().format(bw.measuredAt)}'),
-              trailing: RollingText(bw == null ? 'Set' : '${formatKg(bw.kg)} kg', align: TextAlign.end, style: _valueStyle),
+              trailing: RollingText(bw == null ? 'Set' : '${formatKg(bw.kg)} $unitLabel', align: TextAlign.end, style: _valueStyle),
               onTap: () async {
-                final v = await promptNumber(context, title: 'Bodyweight', initial: bw?.kg, suffix: 'kg');
+                final v = await promptWeight(context, title: 'Bodyweight', initial: bw?.kg);
                 if (v == null) return;
                 if (v < 30 || v > 300) {
-                  if (context.mounted) _snack(context, 'Enter a bodyweight between 30 and 300 kg');
+                  if (context.mounted) _snack(context, 'Enter a bodyweight between ${formatKg(30)} and ${formatKg(300)} $unitLabel');
                   return;
                 }
                 await ref.read(bodyWeightRepositoryProvider).addManual(v);
@@ -284,7 +283,7 @@ class SettingsScreen extends ConsumerWidget {
     if (r == null || s.lastSync == null) return 'Not synced yet this session';
     final when = DateFormat.Hm().format(s.lastSync!);
     return 'Synced at $when · ${r.daysWithData}/${r.days} days with data'
-        '${r.bodyMass == null ? ' · no body mass' : ' · body mass ${formatKg(r.bodyMass!.kg)} kg'}';
+        '${r.bodyMass == null ? ' · no body mass' : ' · body mass ${formatKg(r.bodyMass!.kg)} $unitLabel'}';
   }
 
   static void _snack(BuildContext context, String text) =>

@@ -2,7 +2,6 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import '../../../core/motion.dart';
 import '../../../core/theme/level_border_palette.dart';
 import '../../../core/ui/ui.dart';
 import '../domain/level_borders.dart';

@@ -1,3 +1,4 @@
+import '../../../core/domain/units.dart';
 import 'package:flutter/material.dart';
 import '../../../core/haptics.dart';
 import '../../../core/ui/overlays.dart';
@@ -8,7 +9,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app_providers.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/common.dart';
-import '../../coach/domain/suggestion_engine.dart' show formatKg;
 import '../domain/exercise_rank_state.dart';
 import '../domain/rank_row_text.dart';
 import '../domain/rank_target.dart';
@@ -214,13 +214,13 @@ class _RankDetailSheet extends ConsumerWidget {
       key: const ValueKey('rank-detail-sheet'),
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
       children: [
-        Text(score?.labelWithRr ?? 'Unranked', style: AppType.title),
+        Text(score?.labelWithPoints ?? 'Unranked', style: AppType.title),
         const SizedBox(height: 4),
         Text(bodyweightMode ? 'Bodyweight mode' : 'Lift mode', style: body),
         const SizedBox(height: 12),
         Text(text.line.isEmpty ? '—' : text.line, key: const ValueKey('rank-detail-text'), style: AppType.bodyS.copyWith(fontSize: 16, color: AppColors.textPrimary)),
         const SizedBox(height: 12),
-        if (ratio != null) Text('Relative strength now: ${ratioText(ratio)} (best set e1RM ÷ bodyweight${state.bodyweight > 0 ? ', ${formatKg(state.bodyweight)} kg' : ''}).', style: body),
+        if (ratio != null) Text('Relative strength now: ${ratioText(ratio)} (best set e1RM ÷ bodyweight${state.bodyweight > 0 ? ', ${formatKg(state.bodyweight)} $unitLabel' : ''}).', style: body),
         if (state.estimated) ...[
           const SizedBox(height: 8),
           Text('Estimated standard: this exercise has no hand-made strength table, so its levels come from its movement pattern and equipment.',

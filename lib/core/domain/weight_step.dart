@@ -42,6 +42,9 @@ double defaultStepFor({String? equipment, String name = '', bool isCustom = fals
   return defaultStepByEquipment[eq] ?? fallbackStep;
 }
 
+/// [defaultStepFor] in pounds: the usual jumps there (stored in kg).
+double poundStepFor(double kgStep) => switch (kgStep) { >= 4 => 10, _ => 5 } * 0.45359237;
+
 /// The step in effect: the exercise's own [override] (when positive) else [fallback].
 double resolveStep(double? override, double fallback) => override != null && override > 0 ? override : fallback;
 

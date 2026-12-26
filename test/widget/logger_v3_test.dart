@@ -99,6 +99,11 @@ void main() {
       .evaluate()
       .map((e) => (e.widget.key! as ValueKey<String>).value);
 
+  Future<void> openDetails(WidgetTester tester) async {
+    await tester.tap(find.byKey(ValueKey(keysStarting('prescription-').firstWhere((k) => !k.startsWith('prescription-info')))));
+    await settle(tester);
+  }
+
   testWidgets('range inside the REPS cell (only when it differs), no caption lines, plate chip on the active set only', (tester) async {
     final db = await open(tester);
     final sets = await rows(tester, db);
@@ -155,7 +160,7 @@ void main() {
     expect(find.byKey(ValueKey('adjusted-${drop.id}')), findsOneWidget, reason: 'the "target changed" marker');
     final fade = tester.widget<AnimatedOpacity>(find.ancestor(of: find.byKey(ValueKey('set-label-${drop.id}')), matching: find.byType(AnimatedOpacity)).first);
     expect(fade.opacity, 0.5, reason: 'dimmed until accepted');
-    expect(find.textContaining('REST'), findsNothing, reason: 'no rest between a set and its drop');
+    expect(find.byKey(const ValueKey('dock-rest')), findsNothing, reason: 'no rest between a set and its drop');
     await close(tester, db);
   });
 
@@ -168,7 +173,9 @@ void main() {
         expect(keysStarting('plate-chip-'), hasLength(1));
         final w1 = sets.firstWhere((s) => s.isWorkingSet);
         expect(find.byKey(ValueKey('reps-hint-${w1.id}')), findsOneWidget);
-        // The rest label is never cut: its text fits the box it is laid out in.
+        // The rest label is never cut: its text fits the box it is laid out in. (It is one tap away, behind the line under the name.)
+        await openDetails(tester);
+        expect(tester.takeException(), isNull);
         final id = keysStarting('rest-text-').single;
         final text = tester.widget<Text>(find.byKey(ValueKey(id)));
         expect(text.data, 'Rest 1:30');
@@ -189,6 +196,7 @@ void main() {
     await settle(tester);
     expect(find.byIcon(Icons.info_outline_rounded), findsOneWidget, reason: 'the rank line has no ⓘ of its own');
     expect(keysStarting('rank-info-'), isEmpty);
+    await openDetails(tester);
     final strip = find.byKey(ValueKey(keysStarting('rank-strip-').firstWhere((k) => !k.startsWith('rank-strip-badge') && !k.startsWith('rank-strip-label') && !k.startsWith('rank-strip-lp'))));
     final pres = find.byKey(ValueKey(keysStarting('prescription-').firstWhere((k) => !k.startsWith('prescription-info'))));
     // Tap targets: at least 44 pt tall, and they don't overlap.

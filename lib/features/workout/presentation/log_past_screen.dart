@@ -1,3 +1,4 @@
+import '../../../core/domain/units.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -324,11 +325,12 @@ class _SetRowState extends State<_SetRow> {
           child: TextField(
             key: ValueKey('past-w-$key'),
             controller: _w,
-            decoration: field.copyWith(suffixText: 'kg'),
+            decoration: field.copyWith(suffixText: unitLabel),
             keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
             inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[-0-9.,]'))],
             onChanged: (v) {
-              s.weight = double.tryParse(v.replaceAll(',', '.')) ?? s.weight;
+              final typed = double.tryParse(v.replaceAll(',', '.'));
+              if (typed != null) s.weight = Units.stored(typed);
               widget.onChanged();
             },
           ),

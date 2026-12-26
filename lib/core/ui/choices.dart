@@ -47,9 +47,9 @@ class _SChipState extends State<SChip> {
       height: 40,
       padding: const EdgeInsets.symmetric(horizontal: 16),
       decoration: BoxDecoration(
-        color: sel ? t.mint.withValues(alpha: 0.15) : t.raised,
+        color: sel ? t.action.withValues(alpha: 0.15) : t.raised,
         borderRadius: BorderRadius.circular(Radii.pill),
-        border: Border.all(color: sel ? t.mint : Colors.transparent, width: 1.5),
+        border: Border.all(color: sel ? t.action : Colors.transparent, width: 1.5),
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         if (widget.avatar != null) ...[IconTheme(data: IconThemeData(size: 18, color: sel ? t.text : t.textSecondary), child: widget.avatar!), const SizedBox(width: 6)],
@@ -60,7 +60,7 @@ class _SChipState extends State<SChip> {
         AnimatedSize(
           duration: motion(context, Motion.fast),
           curve: Motion.enter,
-          child: sel ? Padding(padding: const EdgeInsets.only(left: 6), child: Icon(Icons.check_rounded, size: 18, color: t.mint)) : const SizedBox.shrink(),
+          child: sel ? Padding(padding: const EdgeInsets.only(left: 6), child: Icon(Icons.check_rounded, size: 18, color: t.action)) : const SizedBox.shrink(),
         ),
       ]),
     );
@@ -109,9 +109,9 @@ class SOptionRow extends StatelessWidget {
           constraints: const BoxConstraints(minHeight: 56),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
           decoration: BoxDecoration(
-            color: selected ? t.mint.withValues(alpha: 0.15) : t.raised,
+            color: selected ? t.action.withValues(alpha: 0.15) : t.raised,
             borderRadius: BorderRadius.circular(Radii.control),
-            border: Border.all(color: selected ? t.mint : Colors.transparent, width: 1.5),
+            border: Border.all(color: selected ? t.action : Colors.transparent, width: 1.5),
           ),
           child: Row(children: [
             Expanded(
@@ -143,14 +143,14 @@ class _Mark extends StatelessWidget {
       decoration: BoxDecoration(
         shape: multi ? BoxShape.rectangle : BoxShape.circle,
         borderRadius: multi ? BorderRadius.circular(7) : null,
-        color: selected ? t.mint : Colors.transparent,
-        border: Border.all(color: selected ? t.mint : t.textTertiary, width: 1.5),
+        color: selected ? t.action : Colors.transparent,
+        border: Border.all(color: selected ? t.action : t.textTertiary, width: 1.5),
       ),
       child: AnimatedScale(
         scale: selected ? 1 : 0,
         duration: motion(context, Motion.fast),
         curve: selected ? Motion.spring : Motion.exit,
-        child: Icon(multi ? Icons.check_rounded : Icons.circle, size: multi ? 18 : 8, color: t.onMint),
+        child: Icon(multi ? Icons.check_rounded : Icons.circle, size: multi ? 18 : 8, color: t.onAction),
       ),
     );
   }
@@ -179,7 +179,7 @@ class SStepIndicator extends StatelessWidget {
                 duration: motion(context, Motion.medium),
                 curve: Motion.enter,
                 height: 5,
-                decoration: BoxDecoration(color: i <= current ? t.mint : t.raised, borderRadius: BorderRadius.circular(3)),
+                decoration: BoxDecoration(color: i <= current ? t.action : t.raised, borderRadius: BorderRadius.circular(3)),
               ),
             ),
           ],

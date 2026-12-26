@@ -1,3 +1,4 @@
+import '../../../core/domain/units.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -115,7 +116,7 @@ class CompanionController extends Notifier<SpotterState> {
     director.frequency = s.frequency;
     if (!director.allows(e, now, slot: slot)) return null;
     final tone = toneFor(e, situation);
-    final line = library.pick(e, tone, values: {'unit': 'kg', ...values}, used: director.used, random: _random);
+    final line = library.pick(e, tone, values: {'unit': unitLabel, ...values}, used: director.used, random: _random);
     if (line == null) {
       // Out of fresh lines: still react, silently.
       if (e.level == Chattiness.key) _react(stateFor(e, tone), const Duration(seconds: 2));

@@ -1,3 +1,4 @@
+import '../../../core/domain/units.dart';
 import 'dart:convert';
 
 import 'package:file_picker/file_picker.dart';
@@ -9,7 +10,6 @@ import 'package:intl/intl.dart';
 import '../../../core/ui/ui.dart';
 import '../../../app_providers.dart';
 import '../../../core/diagnostics/error_log.dart';
-import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/common.dart';
 import '../../../router.dart';
 import '../data/liftoff_import_service.dart';
@@ -83,15 +83,14 @@ class _LiftoffImportScreenState extends ConsumerState<LiftoffImportScreen> {
   Future<bool> _ensureBodyweight() async {
     if (await ref.read(bodyWeightRepositoryProvider).latest() != null) return true;
     if (!mounted) return false;
-    final kg = await promptNumber(
+    final kg = await promptWeight(
       context,
       title: 'Your bodyweight',
-      suffix: 'kg',
       message: '${PlatformWords.health} has no weight for you. Ranks compare your lifts to your bodyweight, '
           'so enter it once (you can change it in Settings).',
     );
     if (kg == null || kg < 30 || kg > 300) {
-      if (mounted) setState(() => _error = 'Import needs a bodyweight between 30 and 300 kg.');
+      if (mounted) setState(() => _error = 'Import needs a bodyweight between ${formatKg(30)} and ${formatKg(300)} $unitLabel.');
       return false;
     }
     await ref.read(bodyWeightRepositoryProvider).addManual(kg);

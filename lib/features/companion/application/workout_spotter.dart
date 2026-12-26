@@ -1,3 +1,4 @@
+import '../../../core/domain/units.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show ValueNotifier;
@@ -6,7 +7,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app_providers.dart';
 import '../../../core/db/database.dart';
 import '../../../core/domain/training.dart';
-import '../../coach/domain/suggestion_engine.dart' show formatKg;
 import '../../library/domain/exercise_info.dart';
 import '../../readiness/domain/readiness.dart';
 import '../../recovery/domain/recovery.dart';
@@ -151,7 +151,7 @@ class WorkoutSpotter {
         'reps': '${logged.reps}',
         if (prev != null) 'lastWeight': formatKg(prev.weight),
         if (prev != null) 'lastReps': '${prev.reps}',
-        if (e == CompanionEvent.pr) 'prLabel': 'e1RM ${formatKg(logged.e1rm(bodyweight: bw))} kg',
+        if (e == CompanionEvent.pr) 'prLabel': '${formatKg(logged.e1rm(bodyweight: bw).roundToDouble())} $unitLabel one-rep max',
         if (logged.targetMin != null) 'minReps': '${logged.targetMin}',
         if (e == CompanionEvent.missedMinimum) ...await _dropValues(row),
       };

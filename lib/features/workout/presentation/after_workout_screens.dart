@@ -4,8 +4,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../../app_providers.dart';
 import '../../../core/domain/dates.dart';
-import '../../../core/motion.dart';
-import '../../../core/theme/app_theme.dart';
 import '../../../core/ui/ui.dart';
 import '../../../core/widgets/common.dart';
 import '../../../router.dart';
@@ -24,7 +22,6 @@ String routeForStep(AfterStep s) => switch (s) {
       AfterStep.congrats => Routes.summary,
       AfterStep.rank => Routes.rankSequence,
       AfterStep.streak => Routes.streak,
-      AfterStep.credits => Routes.creditsEarned,
     };
 
 /// Goes to the step after [from], or Home after the last one.
@@ -80,7 +77,7 @@ class _RankStepScreenState extends ConsumerState<RankStepScreen> {
     final lifts = gains.where((g) => g.scope == RankChangeScope.exercise);
     return Stack(children: [
       RankSequenceScreen(
-        title: 'Rank progress',
+        title: 'Your ranks',
         // Spotter's line (two lines beside a 52 pt mascot) and Skip sit above the title.
         topInset: 84,
         // The overall rank leads; after its rank-up screen only the lifts follow.
@@ -183,8 +180,6 @@ class _StreakStepScreenState extends ConsumerState<StreakStepScreen> with Single
               const AfterSkipButton(),
             ]),
             const Spacer(),
-            Text('Streak', textAlign: TextAlign.center, style: AppType.displayL.copyWith(letterSpacing: 4, fontSize: 24)),
-            const SizedBox(height: 14),
             FlameLight(fire: _fire, center: const Alignment(0, 2.6), reach: 260, radius: Radii.card, child: StreakWeek(marks: marks, today: today, stamp: _stamp)),
             const SizedBox(height: 8),
             if (s != null)
@@ -202,7 +197,7 @@ class _StreakStepScreenState extends ConsumerState<StreakStepScreen> with Single
             SizedBox(
               height: 58,
               child: _over
-                  ? FadeUp(child: BigButton(key: const ValueKey('after-continue'), label: 'Continue', icon: Icons.arrow_forward_rounded, onPressed: () => advanceAfterWorkout(context, s, AfterStep.streak)))
+                  ? FadeUp(child: BigButton(key: const ValueKey('after-continue'), label: 'Done', onPressed: () => advanceAfterWorkout(context, s, AfterStep.streak)))
                   : null,
             ),
           ]),

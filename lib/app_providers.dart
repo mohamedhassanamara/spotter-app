@@ -172,16 +172,16 @@ final exerciseGridProvider = Provider.family<WeightGrid?, String>((ref, exercise
   return gridForExercise(ref.watch(gymEquipmentProvider).value ?? GymEquipment.defaults, ref.watch(historyProvider).value ?? TrainingHistory.empty, info);
 });
 
-/// The unit weights are shown in. The app stores kg; this is the one place a pounds setting would plug in.
-final weightUnitProvider = Provider<WeightUnit>((ref) => WeightUnit.kg);
+/// The unit weights are shown in (the app stores kg, see core/domain/units.dart).
+final weightUnitProvider = Provider<WeightUnit>((ref) => ref.watch(currentSettingsProvider.select((s) => s.weightUnit)));
 
 /// THE keypad step of one exercise (kg): its own override from settings, else the equipment default
 /// (`defaultStepFor`, one table in core/domain/weight_step.dart). Labels and increments both read this.
 final exerciseStepProvider = Provider.family<double, String>((ref, exerciseId) {
   final override = ref.watch(currentSettingsProvider.select((s) => s.exerciseSteps[exerciseId]));
   final info = ref.watch(catalogProvider).value?[exerciseId];
-  final fallback = info == null ? fallbackStep : defaultStepFor(equipment: info.equipment, name: info.name, isCustom: info.isCustom);
-  return resolveStep(override, fallback);
+  final kg = info == null ? fallbackStep : defaultStepFor(equipment: info.equipment, name: info.name, isCustom: info.isCustom);
+  return resolveStep(override, ref.watch(weightUnitProvider) == WeightUnit.lb ? poundStepFor(kg) : kg);
 });
 
 final formResetsProvider = StreamProvider<Map<String, FormReset>>((ref) => ref.watch(gymRepositoryProvider).watchResets());
