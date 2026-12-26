@@ -5,6 +5,7 @@ import 'daily_tasks.dart';
 /// Every number of the credits economy in one place (docs/store/STORE.md has the table and the simulation behind it).
 /// Credits reward showing up and real progress. Never per set, per minute or per kg (no junk-volume incentive), never for following the
 /// coach's suggestions, never for ego sets: an ego-flagged workout still earns its finish reward, nothing more.
+/// There is no daily limit: everything achieved in a day pays in full.
 abstract final class CreditRules {
   /// A lifting workout pays once it has at least this many working sets.
   static const int minWorkingSets = 6;
@@ -63,10 +64,6 @@ abstract final class CreditRules {
   static const int cardioWeek = 30;
   static const int cardioWeekMinutes = 150;
 
-  /// Credits a day can earn from the everyday rules. Tier rank-ups, achievements and streak milestones are one-off big events and
-  /// are not counted (see [CreditReason.capped]).
-  static const int dailyCap = 60;
-
   /// The one-time starting grant: per past workout, capped.
   static const int grantPerWorkout = 5;
   static const int grantCap = 300;
@@ -75,34 +72,31 @@ abstract final class CreditRules {
 
 /// Why credits moved. The name is stored in the ledger's `reason`.
 enum CreditReason {
-  workout('Workout finished', capped: true),
-  cardio('Cardio session', capped: true),
-  weeklyTarget('Weekly target reached', capped: true),
-  pr('Personal record', capped: true),
-  rankDivision('Rank up', capped: true),
-  rankTier('New tier', capped: false),
-  streak('Streak milestone', capped: false),
-  challenge('Weekly challenge', capped: false),
-  achievement('Achievement', capped: false),
-  comeback('Comeback bonus', capped: true),
-  levelUp('Level up', capped: false),
-  dailyTask('Daily task', capped: false),
-  dailyAll('Daily tasks: all three', capped: true),
-  targetRun('Target streak', capped: true),
-  monthly('Monthly goal', capped: false),
-  cardioWeek('Cardio week', capped: true),
-  mascotIncome("Spotter's earnings", capped: false),
-  perk('Spotter perk', capped: false),
-  levelReward('Level reward', capped: false),
-  seasonChest('Season chest', capped: false),
-  refund('Refund', capped: false),
-  startingGrant('Starting balance', capped: false);
+  workout('Workout finished'),
+  cardio('Cardio session'),
+  weeklyTarget('Weekly target reached'),
+  pr('Personal record'),
+  rankDivision('Rank up'),
+  rankTier('New tier'),
+  streak('Streak milestone'),
+  challenge('Weekly challenge'),
+  achievement('Achievement'),
+  comeback('Comeback bonus'),
+  levelUp('Level up'),
+  dailyTask('Daily task'),
+  dailyAll('Daily tasks: all three'),
+  targetRun('Target streak'),
+  monthly('Monthly goal'),
+  cardioWeek('Cardio week'),
+  mascotIncome("Spotter's earnings"),
+  perk('Spotter perk'),
+  levelReward('Level reward'),
+  seasonChest('Season chest'),
+  refund('Refund'),
+  startingGrant('Starting balance');
 
-  const CreditReason(this.label, {required this.capped});
+  const CreditReason(this.label);
   final String label;
-
-  /// Counts toward the daily cap (the everyday rules); one-off big events do not.
-  final bool capped;
 
   static CreditReason? tryParse(String s) => CreditReason.values.where((r) => r.name == s).firstOrNull;
 }
@@ -232,7 +226,7 @@ int targetWeeksInARow(List<DateTime> starts, {required DateTime week, required i
   return n;
 }
 
-/// The earn rules as a pure function: what a finished workout pays, before the daily cap and the once-per-event check.
+/// The earn rules as a pure function: what a finished workout pays, before the once-per-event check.
 class CreditCalculator {
   const CreditCalculator();
 
@@ -329,20 +323,3 @@ String readableExerciseId(String id) {
 /// What a ledger note shows: record notes written as exercise ids (older rows) read as names.
 String creditNoteText(String reason, String note) =>
     reason == CreditReason.pr.name && note.isNotEmpty && !note.contains(' ') && note.contains('_') ? readableExerciseId(note) : note;
-
-/// The daily cap: [earns] in order, each capped rule trimmed so the day's capped total stays at [CreditRules.dailyCap].
-/// [alreadyToday] is what capped rules have paid today so far. Returns (earn, amount paid) pairs.
-List<(CreditEarn, int)> applyDailyCap(List<CreditEarn> earns, {required int alreadyToday, int cap = CreditRules.dailyCap}) {
-  var used = alreadyToday;
-  return [
-    for (final e in earns)
-      if (!e.reason.capped)
-        (e, e.amount)
-      else
-        () {
-          final pay = math.max(0, math.min(e.amount, cap - used));
-          used += pay;
-          return (e, pay);
-        }(),
-  ];
-}

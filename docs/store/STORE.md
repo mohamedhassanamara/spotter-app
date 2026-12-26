@@ -6,29 +6,29 @@ Credits are earned by training and spent in the store. No real money, no in-app 
 
 Every number lives in `lib/features/store/domain/credit_rules.dart` (`CreditRules`).
 
-| Rule | Credits | Notes | Daily cap |
-|---|---:|---|---|
-| Finish a workout | 20 | At least 6 working sets. The only reward a past-logged or ego-flagged workout gets | counts |
-| Cardio from Apple Health | 10 | 20 minutes or more | counts |
-| Weekly target | 25 | 3 workouts Monday–Sunday by default (lifting and cardio); target set in How to earn, 1–7 | counts |
-| Personal record | 5 each | At most 2 per workout | counts |
-| Lift rank up | 2 division / 6 tier | Scaled by tier reached: Iron ×1.0 … Immortal ×3.0 | division counts, tier does not |
-| Muscle rank up | 3 / 8 | Same scaling | division counts, tier does not |
-| Overall rank up | 10 / 30 | Same scaling | division counts, tier does not |
-| Streak milestone | 20 (7 d), 30 (14), 60 (30), 90 (60), 150 (100), 200 (180), 365 (365) | Once per streak run | does not count |
-| Weekly challenge | 10 / 15 / 25 + 200 / 350 / 600 XP | By difficulty (easy / medium / hard); claimed by hand on Home | does not count |
-| Achievement | 15–200 | By how hard it is; claimed by hand from the achievement's details on Profile, any time later. Old 25-credit payments top up | does not count |
-| Comeback | 25 | First workout after 7+ days off | counts |
-| Starting grant | 5 per past workout, max 300 | Once, from history, one ledger row | — |
-| Daily task | 2 / 3 / 5 + 25 / 40 / 60 XP | Easy / medium / stretch; done inside a workout, claimed by hand on Home the same day. No all-three bonus | does not count |
-| Level checkpoint | every 5 levels: credits, boosts, shields, titles | Claimed by hand on Profile ([REWARDS.md](REWARDS.md)) | does not count |
-| Season chest | 50 / 100 / 175 / 300 + items | By days trained in the season; claimed after it ends ([REWARDS.md](REWARDS.md)) | does not count |
-| Target streak | 5 × weeks in a row | Weekly target hit 2+ weeks running, on top of the target itself; counts at most 10 weeks (50) | counts |
-| Monthly goal | 75 | 12 workouts (lifting and cardio) in a calendar month | does not count |
-| Cardio week | 30 | 150 minutes of imported cardio Monday–Sunday | counts |
-| Spotter's earnings | 1 an hour away | Only with the Tycoon Spotter worn: up to 8 a day, collected when the app opens (a long absence pays up to 7 days) | does not count |
+| Rule | Credits | Notes |
+|---|---:|---|
+| Finish a workout | 20 | At least 6 working sets. The only reward a past-logged or ego-flagged workout gets |
+| Cardio from Apple Health | 10 | 20 minutes or more |
+| Weekly target | 25 | 3 workouts Monday–Sunday by default (lifting and cardio); target set in How to earn, 1–7 |
+| Personal record | 5 each | At most 2 per workout |
+| Lift rank up | 2 division / 6 tier | Scaled by tier reached: Iron ×1.0 … Immortal ×3.0 |
+| Muscle rank up | 3 / 8 | Same scaling |
+| Overall rank up | 10 / 30 | Same scaling |
+| Streak milestone | 20 (7 d), 30 (14), 60 (30), 90 (60), 150 (100), 200 (180), 365 (365) | Once per streak run |
+| Weekly challenge | 10 / 15 / 25 + 200 / 350 / 600 XP | By difficulty (easy / medium / hard); claimed by hand on Home |
+| Achievement | 15–200 | By how hard it is; claimed by hand from the achievement's details on Profile, any time later. Old 25-credit payments top up |
+| Comeback | 25 | First workout after 7+ days off |
+| Starting grant | 5 per past workout, max 300 | Once, from history, one ledger row |
+| Daily task | 2 / 3 / 5 + 25 / 40 / 60 XP | Easy / medium / stretch; done inside a workout, claimed by hand on Home the same day. No all-three bonus |
+| Level checkpoint | every 5 levels: credits, boosts, shields, titles | Claimed by hand on Profile ([REWARDS.md](REWARDS.md)) |
+| Season chest | 50 / 100 / 175 / 300 + items | By days trained in the season; claimed after it ends ([REWARDS.md](REWARDS.md)) |
+| Target streak | 5 × weeks in a row | Weekly target hit 2+ weeks running, on top of the target itself; counts at most 10 weeks (50) |
+| Monthly goal | 75 | 12 workouts (lifting and cardio) in a calendar month |
+| Cardio week | 30 | 150 minutes of imported cardio Monday–Sunday |
+| Spotter's earnings | 1 an hour away | Only with the Tycoon Spotter worn: up to 8 a day, collected when the app opens (a long absence pays up to 7 days) |
 
-- Daily cap: 60 credits a day from the everyday rules. Tier rank-ups, streak milestones and everything claimed by hand go through.
+- No daily limit: everything achieved in a day pays in full. (A 60-a-day cap was removed in December 2026: it discouraged achieving more on a good day.)
 - XP: a workout also earns streak bonus XP, `min(300, 20 + 3 × streak days)` from a 2-day streak, once a day (`xp_events` reason `streak:<day>`), doubled by the Celestial Spotter.
 - A workout that moves many ranks pays its best 3 lift/muscle rank-ups (plus the overall rank).
 - Never paid: sets, minutes, kilos or volume (no junk-volume incentive), following the coach's suggestions, ego sets (an ego-flagged workout earns the finish reward only).
@@ -40,30 +40,30 @@ Every number lives in `lib/features/store/domain/credit_rules.dart` (`CreditRule
 
 - **Idempotent per source event.** Each award has a source id (`workout:<id>`, `pr:<session>:<exercise>`, `rank:<scope>:<id>:<tier>:<division|tier>`, `streak:<run start>:<days>`, `week:<monday>`, `cardio:<health id>`, `achievement:<key>`, `challenge:<id>`, `comeback:<id>`, `grant:starting`, `level:<n>`, `weekrun:<monday>`, `month:<yyyy-mm>`, `cardioweek:<monday>`, `tycoon:<away since>`). A partial unique index on (source event, generation) makes a second live payment impossible, even outside the repository. Re-imports, edits, backfills and restarts can evaluate the same event as often as they like.
 - **Delete or edit.** Deleting a workout adds one reversal row per paid row. Editing (backfill replace) reverses, then the re-evaluated workout pays once more under the next generation. Net: a workout pays once.
-- **Capped to 0.** An award trimmed to 0 by the daily cap is still recorded, so the same event never pays later.
+- **Old daily cap.** Rows written before the cap was removed keep their trimmed amount, with the full one in `uncapped` (the wallet shows it). New rows never set it.
 - **Debug.** Settings → Credits balance (debug builds only) writes one visible `adjust` row. There is no other way to change the balance.
 
 ## Prices
 
 | Item | Price | Weeks (mean) | Weeks (steady state) |
 |---|---:|---:|---:|
-| Simple theme (Ocean, Ember, Volt, Clean Light) | 300 | 1.1 | 1.7 |
-| Premium pack (Neon Arena, Gold Standard, Midnight Iron) | 1,200 | 4.4 | 6.7 |
-| Legendary theme (Aurora, Solar Cycle, Inferno, Chroma Shift) | 2,500 | 9.2 | 14.0 |
-| Gilded Spotter (Lucky) | 2,000 | 7.3 | 11.2 |
-| Cosmic Spotter (Stargazer) | 2,200 | 8.1 | 12.3 |
-| Phoenix Spotter (Rebirth) | 2,800 | 10.3 | 15.7 |
-| Tycoon Spotter (Tycoon) | 3,500 | 12.9 | 19.6 |
-| Classic headband | 150 | 0.7 | 1.1 |
+| Simple theme (Ocean, Ember, Volt, Clean Light) | 300 | 1.0 | 1.2 |
+| Premium pack (Neon Arena, Gold Standard, Midnight Iron) | 1,200 | 3.9 | 5.0 |
+| Legendary theme (Aurora, Solar Cycle, Inferno, Chroma Shift) | 2,500 | 8.2 | 10.4 |
+| Gilded Spotter (Lucky) | 2,000 | 6.5 | 8.3 |
+| Cosmic Spotter (Stargazer) | 2,200 | 7.2 | 9.2 |
+| Phoenix Spotter (Rebirth) | 2,800 | 9.2 | 11.7 |
+| Tycoon Spotter (Tycoon) | 3,500 | 11.4 | 14.6 |
+| Classic headband | 150 | 0.5 | 0.6 |
 | Gym cap | 200 | 1.0 | 1.4 |
-| Sweatbands | 120 | 0.6 | 0.8 |
+| Sweatbands | 120 | 0.4 | 0.5 |
 | Gold chain | 350 | 1.7 | 2.5 |
 | Champion cape (overall Diamond+) | 750 | 3.6 | 5.3 |
 | Santa hat (December) | 180 | 0.9 | 1.3 |
 | Winter beanie (November–February) | 160 | 0.8 | 1.1 |
-| ×1.5 XP, next 3 workouts | 100 | 0.5 | 0.7 |
-| ×2 XP, 24 hours | 140 | 0.7 | 1.0 |
-| Streak shield (hold up to 2) | 175 | 0.8 | 1.2 |
+| ×1.5 XP, next 3 workouts | 100 | 0.3 | 0.4 |
+| ×2 XP, 24 hours | 140 | 0.5 | 0.6 |
+| Streak shield (hold up to 2) | 175 | 0.6 | 0.7 |
 | Starter rewards: Cheat meal (7-day cooldown) / Movie night / New gym shirt (30-day cooldown) | 300 / 250 / 1,000 | | |
 
 Mint Dark is free. Week figures come from the simulation with the new earn rules ([SIMULATION.md](SIMULATION.md)); Tycoon's own income is left out. A premium pack includes its Spotter tank top. Real-life rewards are created and priced by the user; the starters are suggestions (editable, deletable).
@@ -72,10 +72,10 @@ Mint Dark is free. Week figures come from the simulation with the new earn rules
 
 `test/store/economy_simulation_test.dart` replays the real history (127 workouts, April–November 2026) through the same PR, rank, streak and weekly logic the finish screen uses, and adds what is claimed by hand (every done daily task, level checkpoint and finished season's chests). Full report: [SIMULATION.md](SIMULATION.md).
 
-- Mean: 280 credits a week over all 33 weeks; 219 a week over the last 12 (steady state).
-- Where they come from: finishing workouts 26%, new tiers 18%, records 11%, season chests 10%, daily tasks 9%, weekly target 6%, challenges 5%, divisions 5%, monthly goal 4%, streaks 3%, comebacks, target streaks and level checkpoints 1% each. Finishing workouts stays the biggest source (the test checks it).
+- Mean: 306 credits a week over all 33 weeks; 240 a week over the last 12 (steady state).
+- Where they come from: finishing workouts 24%, new tiers 17%, records 11%, season chests 9%, target streaks 9%, daily tasks 8%, weekly target 6%, challenges 4%, divisions 4%, monthly goal 4%, streaks 2%, comebacks and level checkpoints 1% each. Finishing workouts stays the biggest source (the test checks it).
 - Season chests started at 100 / 200 / 350 / 600 (19% of all credits): halved.
-- Targets: a simple theme in 1–2 weeks, a premium pack in 4–9, a legendary theme in 8–26, a legendary Spotter in 7–30, a mythic Spotter in 20–60, a mythic theme in 20–50 (6,000: raised from 5,000 to stay the top). The test fails if a price drifts out of those ranges.
+- Targets: a simple theme in 0.75–2 weeks, a premium pack in 3.5–9, a legendary theme in 8–26, a legendary Spotter in 6–30, a mythic Spotter in 18–60, a mythic theme in 18–50 (6,000: raised from 5,000 to stay the top). The test fails if a price drifts out of those ranges.
 - Before claiming: daily tasks were 3/5/8 with a 5 all-three bonus, level-ups paid 15 (50 every 5th) and achievements a flat 25, all at the finish.
 - Assumptions: one weekly challenge completed each training week, achievements left out, level from set and record XP only, 80 kg bodyweight for the ranks, weekly target 3, no ego flags.
 
@@ -146,7 +146,7 @@ The level ring on Home and Profile sits in a border that changes with the level,
 - Store: balance (counts up), How to earn, Wallet; Deal of the day; Featured (legendary items first); Themes (tap opens the live preview); Legendary Spotters (perk on each card); Spotter (tap to buy, or to put on/take off owned pieces; the cape is locked below overall Diamond); Boosts and shields; My rewards.
 - Purchase: confirm sheet (price, balance, after) → coins fly into the item, the theme's celebration plays → Equip now / Wear it now / Later (or "Enjoy it!" for a reward).
 - Theme preview: for a legendary theme, a slider walks its gradient (first set → last set, midnight → midnight, day 1 → 60 days). The real Home (with the theme's tab bar) and the real logger on a demo workout in an in-memory database, drawn in the theme. Leaving gives the equipped theme back.
-- After a workout that earned credits: a credits step last, the total counting up, then each line (struck-through amounts where the daily cap trimmed).
+- After a workout that earned credits: a credits step last, the total counting up, then each line.
 - Wallet: every ledger row, filter All / Earned / Spent / Reversed.
 - Settings → Appearance: owned themes, tap to switch.
 - Locked items show what they need ("Lv 40 · Platinum"); a free unlock shows FREE UNLOCK and a Claim button once met. Mythic items wear a mythic badge and sheen.

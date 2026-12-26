@@ -112,18 +112,6 @@ void main() {
     });
   });
 
-  group('daily cap', () {
-    test('everyday rules stop at the cap; one-off big events go through', () {
-      final earns = [
-        const CreditEarn(reason: CreditReason.workout, amount: 20, sourceEventId: 'a'),
-        const CreditEarn(reason: CreditReason.pr, amount: 30, sourceEventId: 'b'),
-        const CreditEarn(reason: CreditReason.rankTier, amount: 75, sourceEventId: 'c'),
-      ];
-      final paid = applyDailyCap(earns, alreadyToday: 80, cap: 100);
-      expect(paid.map((p) => p.$2), [20, 0, 75]);
-    });
-  });
-
   group('ledger', () {
     late AppDatabase db;
     late CreditsRepository repo;
@@ -165,17 +153,13 @@ void main() {
       expect(await repo.balance(), CreditRules.workout);
     });
 
-    test('the daily cap holds across workouts of one day, not across days', () async {
+    test('no daily limit: everything achieved in one day pays in full', () async {
       for (var i = 1; i <= 6; i++) {
-        await repo.award(calc.forWorkout(facts(id: i, prs: ['a', 'b', 'c'])), at: day, sessionId: i);
+        final paid = await repo.award(calc.forWorkout(facts(id: i, prs: ['a', 'b'], week: i == 3 ? 3 : 0)), at: day, sessionId: i);
+        expect(paid.every((p) => p.amount > 0), isTrue);
       }
-      expect(await repo.balance(), CreditRules.dailyCap);
-      await repo.award(calc.forWorkout(facts(id: 9)), at: day.add(const Duration(days: 1)), sessionId: 9);
-      expect(await repo.balance(), CreditRules.dailyCap + CreditRules.workout);
-      // A capped event was recorded at 0 and never pays later.
-      final zero = (await repo.ledger()).firstWhere((r) => r.amount == 0);
-      expect(zero.uncapped, isNotNull);
-      expect(await repo.award([CreditEarn(reason: CreditReason.pr, amount: 8, sourceEventId: zero.sourceEventId!)], at: day.add(const Duration(days: 2))), isEmpty);
+      expect(await repo.balance(), 6 * (CreditRules.workout + 2 * CreditRules.pr) + CreditRules.weeklyTarget);
+      expect((await repo.ledger()).every((r) => r.uncapped == null), isTrue);
     });
 
     test('the starting grant is one row, capped, and never twice', () async {

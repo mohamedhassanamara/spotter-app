@@ -29,7 +29,6 @@ import '../data/session_repository.dart';
 import '../domain/drop_suggestions.dart' show failureAllowed;
 import '../domain/set_kinds.dart';
 import '../domain/superset_rounds.dart';
-import 'calculating_results.dart';
 import 'exercise_block.dart';
 import 'exercise_navigator.dart';
 import 'keypad.dart';
@@ -58,7 +57,12 @@ class ActiveWorkoutScreen extends ConsumerStatefulWidget {
 }
 
 class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with WidgetsBindingObserver, TickerProviderStateMixin {
+  /// Being saved: the workout stays on screen as it was, without taking input, until the results replace it.
   bool _finishing = false;
+
+  /// Saving takes long enough to be noticed: only then the Finish button shows it is busy (a loader that flashes is worse than none).
+  bool _savingSlowly = false;
+  Timer? _patience;
   bool _headsUpDismissed = false;
 
   bool _hideWarmups = false;
@@ -119,6 +123,7 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _reveal?.cancel();
+    _patience?.cancel();
     _notes.dispose();
     _notesFocus.dispose();
     _scroll.dispose();
@@ -134,37 +139,38 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
     ref.watch(historyProvider);
     final active = ref.watch(activeSessionProvider);
     final catalog = ref.watch(catalogProvider).value ?? const <String, ExerciseInfo>{};
-    final (String id, Widget page) = _finishing
-        ? ('finishing', const CalculatingResults())
-        : active.when(
-            skipLoadingOnReload: true,
-            loading: () => ('loading', Scaffold(appBar: AppBar(), body: const SkeletonList(items: 3, itemHeight: 220))),
-            error: (e, _) => ('error', Scaffold(appBar: AppBar(), body: Center(child: Text('$e')))),
-            data: (now) {
-              final session = now ?? (_leaving ? _last : null);
-              if (session == null) {
-                return (
-                  'none',
-                  Scaffold(
-                    appBar: AppBar(title: const Text('Workout')),
-                    body: EmptyState(
-                      icon: Icons.fitness_center,
-                      title: 'No workout in progress',
-                      message: 'Start one from Home or the Train tab.',
-                      action: FilledButton(onPressed: () => context.go(Routes.train), child: const Text('Go to Train')),
-                    ),
-                  ),
-                );
-              }
-              _last = session;
-              if (!_notesLoaded) {
-                _notes.text = session.session.notes;
-                _notesLoaded = true;
-              }
-              return ('active', _buildActive(context, session, catalog));
-            },
-          );
-    return Swap(id: id, fill: true, duration: Motion.medium, child: page);
+    final (String id, Widget page) = active.when(
+        skipLoadingOnReload: true,
+        loading: () => ('loading', Scaffold(appBar: AppBar(), body: const SkeletonList(items: 3, itemHeight: 220))),
+        error: (e, _) => ('error', Scaffold(appBar: AppBar(), body: Center(child: Text('$e')))),
+        data: (now) {
+          final session = _finishing ? _last : now ?? (_leaving ? _last : null);
+          if (session == null) {
+            return (
+              'none',
+              Scaffold(
+                appBar: AppBar(title: const Text('Workout')),
+                body: EmptyState(
+                  icon: Icons.fitness_center,
+                  title: 'No workout in progress',
+                  message: 'Start one from Home or the Train tab.',
+                  action: FilledButton(onPressed: () => context.go(Routes.train), child: const Text('Go to Train')),
+                ),
+              ),
+            );
+          }
+          _last = session;
+          if (!_notesLoaded) {
+            _notes.text = session.session.notes;
+            _notesLoaded = true;
+          }
+          return ('active', _buildActive(context, session, catalog));
+        },
+      );
+    return PopScope(
+      canPop: !_finishing,
+      child: AbsorbPointer(absorbing: _finishing, child: Swap(id: id, fill: true, duration: Motion.medium, child: page)),
+    );
   }
 
   // ---------------------------------------------------------------------------
@@ -235,8 +241,8 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
                 label: 'Finish',
                 compact: true,
                 expand: false,
-                busy: _finishing,
-                onPressed: _finishing ? null : () => _finish(session, catalog),
+                busy: _savingSlowly,
+                onPressed: () => _finish(session, catalog),
               ),
             ),
           ),
@@ -389,6 +395,7 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
 
   /// Spotter follows the workout: greets it once, announces each exercise before its first set, and watches or rests.
   void _syncSpotter(ActiveSession session, Map<String, ExerciseInfo> catalog, int current, {required bool resting, required bool allDone}) {
+    if (_finishing) return;
     final ex = current < 0 ? null : session.exercises[current];
     final changed = ex != null && ex.row.id != _spotterExercise;
     if (changed) _spotterExercise = ex.row.id;
@@ -402,6 +409,7 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
   }
 
   void _spotterRest(RestPhase phase, int total, Map<String, ExerciseInfo> catalog) {
+    if (_finishing) return;
     final session = ref.read(activeSessionProvider).value;
     if (session == null) return;
     WorkoutSet? last;
@@ -1346,7 +1354,11 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
     if (!await _confirmFinish(current, catalog)) return;
     if (!mounted) return;
     if (!await _offerRoutineUpdate(current, catalog) || !mounted) return;
-    setState(() => _finishing = true);
+    setState(() {
+      _finishing = true;
+      _last = current;
+    });
+    _patience = Timer(const Duration(milliseconds: 400), () => setState(() => _savingSlowly = true));
     try {
       await ref.read(restTimerProvider).stop();
       final summary = await ref.read(finishServiceProvider).finish(
@@ -1361,9 +1373,11 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
     } catch (e, st) {
       ErrorLog.instance.recordCaught(e, st);
       if (mounted) {
-        setState(() => _finishing = false);
+        setState(() => _finishing = _savingSlowly = false);
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not finish: $e')));
       }
+    } finally {
+      _patience?.cancel();
     }
   }
 }

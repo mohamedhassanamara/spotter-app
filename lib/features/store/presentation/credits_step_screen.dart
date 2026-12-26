@@ -54,7 +54,6 @@ class _CreditsStepScreenState extends ConsumerState<CreditsStepScreen> with Sing
     final lines = s?.credits ?? const <PaidCredit>[];
     final total = s?.creditsTotal ?? 0;
     final balance = ref.watch(creditsBalanceProvider).value;
-    final capped = lines.any((l) => l.uncapped != null);
     final still = reduceMotion(context);
     return Scaffold(
       key: const ValueKey('credits-step'),
@@ -116,22 +115,12 @@ class _CreditsStepScreenState extends ConsumerState<CreditsStepScreen> with Sing
                             if (l.note.isNotEmpty) Text(creditNoteText(l.reason.name, l.note), maxLines: 2, overflow: TextOverflow.ellipsis, style: AppType.caption.copyWith(color: t.textSecondary)),
                           ]),
                         ),
-                        if (l.uncapped != null && l.uncapped! > l.amount)
-                          Padding(
-                            padding: const EdgeInsets.only(right: 8),
-                            child: Text('${l.uncapped}', style: AppType.caption.copyWith(color: t.textTertiary, decoration: TextDecoration.lineThrough)),
-                          ),
                         CreditAmount(l.amount, coin: 14),
                       ]),
                     ),
                   ),
               ]),
             ),
-            if (capped) ...[
-              const SizedBox(height: 10),
-              Text('Daily cap reached: the rest of today\'s workouts still count for XP and ranks.',
-                  textAlign: TextAlign.center, style: AppType.caption.copyWith(color: t.textSecondary)),
-            ],
             const Spacer(),
             BigButton(
               key: const ValueKey('after-continue'),

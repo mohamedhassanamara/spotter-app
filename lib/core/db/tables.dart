@@ -377,7 +377,7 @@ class CreditLedger extends Table {
   /// The line shown in the wallet history ("Push A", "Bench Press: Gold I").
   TextColumn get note => text().withDefault(const Constant(''))();
 
-  /// What the rule would have paid before the daily cap (null when the cap did not apply).
+  /// History only: what a row trimmed by the old daily cap (removed December 2026) would have paid. Never written any more.
   IntColumn get uncapped => integer().nullable()();
 }
 

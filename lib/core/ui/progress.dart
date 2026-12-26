@@ -11,6 +11,7 @@ class SProgressBar extends StatelessWidget {
   const SProgressBar({
     super.key,
     required this.value,
+    this.ghost,
     this._color,
     this.gradient,
     this.height = 6,
@@ -20,6 +21,12 @@ class SProgressBar extends StatelessWidget {
   });
 
   final double value;
+
+  /// Drawn faintly from [value] up to here: progress just won that the fill has yet to take. The caller animates it.
+  final double? ghost;
+
+  /// How faint the ghost is.
+  static const ghostOpacity = 0.35;
   final Color? _color;
   Color get color => _color ?? AppColors.primary;
 
@@ -55,6 +62,14 @@ class SProgressBar extends StatelessWidget {
         animate: animate,
         builder: (_, v) => Stack(children: [
           Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(color: track, borderRadius: r))),
+          if (ghost case final g?)
+            Positioned.fill(
+              child: FractionallySizedBox(
+                alignment: Alignment.centerLeft,
+                widthFactor: math.max(v, g.clamp(0.0, 1.0)),
+                child: DecoratedBox(decoration: BoxDecoration(color: (gradient?.$2 ?? color).withValues(alpha: ghostOpacity), borderRadius: r)),
+              ),
+            ),
           Positioned.fill(child: FractionallySizedBox(alignment: Alignment.centerLeft, widthFactor: v, child: fill)),
           if (style == BarStyle.segmented) Positioned.fill(child: CustomPaint(painter: _NotchPainter(AppColors.surface))),
         ]),

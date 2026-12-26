@@ -7,7 +7,7 @@ Rules: `lib/features/store/domain/rewards.dart` and `seasons.dart`. Storage: `li
 ## Claiming
 
 - `reward_claims` (schema v16): one row per claimed key, written in the same transaction as what it pays. A second claim is refused.
-- A claim pays XP (an `xp_events` row, reason `claim:<key>`), credits (a ledger row, source the key: never capped), items into the inventory and unlocks into owned items.
+- A claim pays XP (an `xp_events` row, reason `claim:<key>`), credits (a ledger row, source the key), items into the inventory and unlocks into owned items.
 - Keys: `daily:<day>:<task>`, `quest:<id>`, `achievement:<key>`, `level:<n>`, `season:<yyyy-q>:<chest>`.
 - Paid the old way: a daily task, challenge (`challenge:<id>`) or achievement already in the ledger reads as claimed. An achievement paid the old flat 25 and a level paid by the old level-up rule top up to the new amount under `<key>:topup`.
 - Profile's Rewards tile shows a badge with how many rewards wait; the Inventory tile only notes how many items are held (no badge: they are not a to-do).

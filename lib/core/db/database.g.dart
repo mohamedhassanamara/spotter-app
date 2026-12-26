@@ -10969,7 +10969,7 @@ class CreditLedgerData extends DataClass
   /// The line shown in the wallet history ("Push A", "Bench Press: Gold I").
   final String note;
 
-  /// What the rule would have paid before the daily cap (null when the cap did not apply).
+  /// History only: what a row trimmed by the old daily cap (removed December 2026) would have paid. Never written any more.
   final int? uncapped;
   const CreditLedgerData({
     required this.id,

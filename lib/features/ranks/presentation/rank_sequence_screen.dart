@@ -26,9 +26,9 @@ class RankSequenceScreen extends StatefulWidget {
   final VoidCallback onDone;
 
   /// Total time budget for the whole sequence; each row gets an equal share within [minRow]..[maxRow].
-  static const budget = Duration(milliseconds: 2600);
-  static const minRow = Duration(milliseconds: 200);
-  static const maxRow = Duration(milliseconds: 800);
+  static const budget = Duration(milliseconds: 3600);
+  static const minRow = Duration(milliseconds: 300);
+  static const maxRow = Duration(milliseconds: 1100);
 
   @override
   State<RankSequenceScreen> createState() => _RankSequenceScreenState();
@@ -104,8 +104,8 @@ class _RankSequenceScreenState extends State<RankSequenceScreen> with SingleTick
       if (ch == null) continue;
       final i = _changeIndex(r);
       final labelChanged = ch.fromScore == null || ch.fromScore!.label != ch.toScore.label;
-      // A new division is felt as its badge pops, the rest as the bar stops.
-      final at = labelChanged ? _start(i) + (_end(i) - _start(i)) * _GainRow.popsAt : _end(i) - 0.002;
+      // Felt as the bar stops, which is also when the badge of a new division pops.
+      final at = _start(i) + (_end(i) - _start(i)) * _GainRow.popsAt;
       if (_c.value >= at && _buzzedRows.add(i)) {
         if (labelChanged) {
           Haptics.milestone();
@@ -220,14 +220,15 @@ class _RankSequenceScreenState extends State<RankSequenceScreen> with SingleTick
       );
 }
 
-/// One rank climbing from its old score to its new one: the badge follows the number, the RR bar fills (and wraps at a
-/// division), and the badge pops when the division or tier changed.
+/// One rank climbing from its old score to its new one: the bar stands at the old RR, what was won shows faintly ahead of
+/// it, then the bar fills that in (and wraps at a division) with the number and the badge following; the badge pops when the division or tier changed.
 class _GainRow extends StatelessWidget {
   const _GainRow({super.key, required this.change, required this.progress});
   final RankChange change;
 
-  /// Where in the row's time the badge of a new division pops.
-  static const popsAt = 0.72;
+  /// Where in the row's time the bar starts to move (the row has faded in, the old value was seen), and where it has landed and the
+  /// badge of a new division pops.
+  static const movesAt = 0.16, popsAt = 0.78;
 
   /// 0..1 through this row's animation.
   final double progress;
@@ -235,14 +236,18 @@ class _GainRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final from = change.fromScore, to = change.toScore;
-    final eased = Curves.easeOutCubic.transform(progress);
+    final gain = gainPhases(((progress - movesAt) / (popsAt - movesAt)).clamp(0.0, 1.0));
     // A first placement has no "from": the badge shows the new rank and only the bar fills.
-    final shown = from == null ? to : RankScore(from.value + (to.value - from.value) * eased);
+    final shown = from == null ? to : RankScore(from.value + (to.value - from.value) * gain.fill);
     final labelChanged = from == null || from.label != to.label;
     final pop = labelChanged && progress > popsAt ? 1 + 0.28 * Curves.elasticOut.transform(((progress - popsAt) / (1 - popsAt)).clamp(0.0, 1.0)).clamp(0.0, 1.0) * (1 - (progress - popsAt) / (1 - popsAt)) : 1.0;
     final color = tierColor(shown.tier);
     final gainLp = ((to.value - (from?.value ?? 0)) * 100).round();
-    final barProgress = from == null ? to.divisionProgress * eased : shown.divisionProgress;
+    final barProgress = from == null ? to.divisionProgress * gain.fill : shown.divisionProgress;
+    // Within the division on screen: up to its end while the gain reaches into the next one.
+    final ghost = from == null
+        ? to.divisionProgress * gain.ahead
+        : (from.value + (to.value - from.value) * gain.ahead - (shown.value - shown.divisionProgress)).clamp(0.0, 1.0);
     final appear = Curves.easeOutCubic.transform((progress * 4).clamp(0.0, 1.0));
     final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     return Opacity(
@@ -283,7 +288,7 @@ class _GainRow extends StatelessWidget {
                 style: AppType.bodyS.copyWith(color: color, fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: 6),
-              RrBar(progress: barProgress, color: color, tier: shown.tier, height: 7, animate: false),
+              RrBar(progress: barProgress, ghost: ghost, color: color, tier: shown.tier, height: 7, animate: false),
             ]),
           ),
         ]),

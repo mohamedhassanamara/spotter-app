@@ -99,7 +99,8 @@ class _HexPainter extends CustomPainter {
 }
 
 /// The segmented track: one pip per point, grouped by level, each group with its level's glyph and name under it. It moves from the
-/// points it showed to the new ones; with [from] it also moves when it first appears (the workout summary).
+/// points it showed to the new ones; with [from] it reveals the change when it first appears (the workout summary): the points added show
+/// faintly before they fill in, the points cleansed drain.
 class EgoMeterTrack extends StatelessWidget {
   const EgoMeterTrack({super.key, required this.points, this.from});
   final int points;
@@ -107,51 +108,51 @@ class EgoMeterTrack extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final before = from;
+    if (before == null) return FollowValue(value: points.toDouble(), duration: Motion.emphasized, builder: (context, v) => _track(context, v, v));
+    // The old points stand until the summary's cards have come in.
+    return GainReveal(from: before.toDouble(), to: points.toDouble(), delay: const Duration(milliseconds: 800), builder: _track);
+  }
+
+  Widget _track(BuildContext context, double v, double ghost) {
     final t = context.tokens;
-    return FollowValue(
-      value: points.toDouble(),
-      from: from?.toDouble(),
-      duration: Motion.emphasized,
-      builder: (context, v) {
-        final current = PenaltyTier.of(points);
-        return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          for (final tier in PenaltyTier.values.skip(1)) ...[
-            if (tier != PenaltyTier.xpCut) const SizedBox(width: 6),
-            Expanded(
-              flex: tier.toPoints - tier.fromPoints + 1,
-              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                Row(children: [
-                  for (var p = tier.fromPoints; p <= tier.toPoints; p++) ...[
-                    if (p != tier.fromPoints) const SizedBox(width: 3),
-                    Expanded(child: _Pip(fill: (v - (p - 1)).clamp(0.0, 1.0), color: egoTierColor(tier), track: t.track)),
-                  ],
-                ]),
-                const SizedBox(height: 6),
-                Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                  Icon(egoTierIcon(tier), size: 12, color: current.index >= tier.index ? egoTierColor(tier) : t.textTertiary),
-                  const SizedBox(width: 3),
-                  Flexible(
-                    child: Text(
-                      tier.title.toUpperCase(),
-                      maxLines: 1,
-                      overflow: TextOverflow.fade,
-                      softWrap: false,
-                      style: AppType.label.copyWith(fontSize: 9, letterSpacing: 0.6, color: current.index >= tier.index ? egoTierColor(tier) : t.textTertiary),
-                    ),
-                  ),
-                ]),
-              ]),
-            ),
-          ],
-        ]);
-      },
-    );
+    final current = PenaltyTier.of(points);
+    return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      for (final tier in PenaltyTier.values.skip(1)) ...[
+        if (tier != PenaltyTier.xpCut) const SizedBox(width: 6),
+        Expanded(
+          flex: tier.toPoints - tier.fromPoints + 1,
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Row(children: [
+              for (var p = tier.fromPoints; p <= tier.toPoints; p++) ...[
+                if (p != tier.fromPoints) const SizedBox(width: 3),
+                Expanded(child: _Pip(fill: (v - (p - 1)).clamp(0.0, 1.0), ghost: (ghost - (p - 1)).clamp(0.0, 1.0), color: egoTierColor(tier), track: t.track)),
+              ],
+            ]),
+            const SizedBox(height: 6),
+            Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+              Icon(egoTierIcon(tier), size: 12, color: current.index >= tier.index ? egoTierColor(tier) : t.textTertiary),
+              const SizedBox(width: 3),
+              Flexible(
+                child: Text(
+                  tier.title.toUpperCase(),
+                  maxLines: 1,
+                  overflow: TextOverflow.fade,
+                  softWrap: false,
+                  style: AppType.label.copyWith(fontSize: 9, letterSpacing: 0.6, color: current.index >= tier.index ? egoTierColor(tier) : t.textTertiary),
+                ),
+              ),
+            ]),
+          ]),
+        ),
+      ],
+    ]);
   }
 }
 
 class _Pip extends StatelessWidget {
-  const _Pip({required this.fill, required this.color, required this.track});
-  final double fill;
+  const _Pip({required this.fill, required this.ghost, required this.color, required this.track});
+  final double fill, ghost;
   final Color color, track;
 
   @override
@@ -160,17 +161,23 @@ class _Pip extends StatelessWidget {
       height: 12,
       decoration: BoxDecoration(color: track, borderRadius: BorderRadius.circular(3)),
       clipBehavior: Clip.antiAlias,
-      alignment: Alignment.centerLeft,
-      child: FractionallySizedBox(
-        widthFactor: fill,
-        heightFactor: 1,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color.lerp(color, Colors.white, 0.3)!, color]),
-            boxShadow: [BoxShadow(color: color.withValues(alpha: 0.5), blurRadius: 6)],
+      child: Stack(fit: StackFit.expand, children: [
+        FractionallySizedBox(
+          alignment: Alignment.centerLeft,
+          widthFactor: ghost,
+          child: ColoredBox(color: color.withValues(alpha: SProgressBar.ghostOpacity)),
+        ),
+        FractionallySizedBox(
+          alignment: Alignment.centerLeft,
+          widthFactor: fill,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color.lerp(color, Colors.white, 0.3)!, color]),
+              boxShadow: [BoxShadow(color: color.withValues(alpha: 0.5), blurRadius: 6)],
+            ),
           ),
         ),
-      ),
+      ]),
     );
   }
 }

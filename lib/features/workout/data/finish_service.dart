@@ -77,6 +77,7 @@ class SessionSummary {
     required this.questsCompleted,
     required this.healthSaved,
     this.rankGains = const [],
+    this.xpBefore,
     this.disciplinePct,
     this.avgEffort,
     this.streakBefore = 0,
@@ -158,6 +159,9 @@ class SessionSummary {
   final int penaltyBefore;
   final int penaltyAfter;
   PenaltyTier get penaltyTier => PenaltyTier.of(penaltyAfter);
+
+  /// Lifetime XP before this workout: where the level bar starts from.
+  final int? xpBefore;
 
   int get xpTotal => xpSession + xpBonus;
 
@@ -407,7 +411,8 @@ class FinishService {
 
     // Rank changes.
     final ranksAfter = await _ranks(after, standards, catalog, now, excludedNow);
-    final rankChanges = rankChangesBetween(await _ranks(before, standards, catalog, now, excluded), ranksAfter);
+    final ranksBefore = await _ranks(before, standards, catalog, now, excluded);
+    final rankChanges = rankChangesBetween(ranksBefore, ranksAfter);
 
     // Achievements.
     final stats = await _achievementStats(history: after, ranks: ranksAfter, totalXp: xpBefore + xpSession + bonus, prCount: allPrs.length, now: now);
@@ -445,7 +450,7 @@ class FinishService {
     // Today's tasks this workout did: ready to claim on Home (a past-logged or duplicate workout does none). Overrides never block them.
     if (counts && dailyDone.isNotEmpty) await DailyTaskLog(_db).markDone(today, dailyDone);
 
-    // Credits (the store): what this workout paid, each source event once, the everyday rules within the daily cap.
+    // Credits (the store): what this workout paid, each source event once.
     final credits = await CreditsRepository(_db).award(
       applyGearCredits(gear, applyPerkCredits(perk, const CreditCalculator().forWorkout(await _workoutFacts(
         session: session,
@@ -496,7 +501,8 @@ class FinishService {
       levelBefore: levelFor(xpBefore).level,
       levelAfter: levelFor(xpBefore + xpSession + bonus).level,
       rankChanges: rankChanges,
-      rankGains: rankGains(await _ranks(before, standards, catalog, now, excluded), ranksAfter),
+      rankGains: rankGains(ranksBefore, ranksAfter),
+      xpBefore: xpBefore,
       overrideSets: overrideSets,
       flags: flags,
       achievements: newAchievements,

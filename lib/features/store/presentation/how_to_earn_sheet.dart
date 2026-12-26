@@ -10,7 +10,7 @@ import 'store_widgets.dart';
 
 Future<void> showHowToEarn(BuildContext context) => showAppSheet<void>(context: context, builder: (_) => const HowToEarnSheet());
 
-/// "How to earn": every rule with its credits, the daily cap, what never pays, and the weekly target (a setting).
+/// "How to earn": every rule with its credits, what never pays, and the weekly target (a setting).
 class HowToEarnSheet extends ConsumerWidget {
   const HowToEarnSheet({super.key});
 
@@ -87,10 +87,6 @@ class HowToEarnSheet extends ConsumerWidget {
           ]),
         ),
         const SizedBox(height: 14),
-        _Note(
-          icon: Icons.speed_rounded,
-          text: 'Daily cap: ${CreditRules.dailyCap} credits a day from the everyday rules. New tiers, achievements and streak milestones are never capped.',
-        ),
         const _Note(
           icon: Icons.block_rounded,
           text: 'Never paid: sets, minutes or kilos (more junk volume earns nothing), following suggestions, or ego sets. A workout with an ego flag still earns its finish reward, nothing more.',

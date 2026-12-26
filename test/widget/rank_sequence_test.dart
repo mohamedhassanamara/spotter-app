@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:spotter/core/theme/app_theme.dart';
+import 'package:spotter/core/ui/ui.dart';
 import 'package:spotter/features/ranks/domain/ranks.dart';
 import 'package:spotter/features/ranks/presentation/rank_sequence_screen.dart';
 import 'package:spotter/features/workout/data/finish_service.dart';
@@ -53,6 +53,52 @@ void main() {
     await tester.pump(const Duration(milliseconds: 1500));
     expect(find.text('NEW'), findsOneWidget);
     await tester.pump(const Duration(seconds: 5));
+  });
+
+  testWidgets('the bar stands at the old RR, the gain shows faintly ahead of it, then the bar fills it in', (tester) async {
+    await tester.pumpWidget(app(() {}, g: [gains[1]])); // Gold 2, 10 → 35 RR
+    SProgressBar bar() => tester.widget<SProgressBar>(find.byType(SProgressBar));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 150));
+    expect(bar().value, closeTo(0.10, 0.001));
+    expect(bar().ghost, closeTo(0.10, 0.001));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(bar().ghost, greaterThan(0.33));
+    expect(bar().value, lessThan(0.12));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(bar().value, closeTo(0.35, 0.001));
+    await tester.pump(const Duration(seconds: 2));
+  });
+
+  testWidgets('into a new division: the gain reaches the end of the old one first, then the new one fills', (tester) async {
+    await tester.pumpWidget(app(() {}, g: [gains[0]])); // Silver 3 80 → Gold 1 10
+    SProgressBar bar() => tester.widget<SProgressBar>(find.byType(SProgressBar));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 150));
+    expect(bar().value, closeTo(0.80, 0.001));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(bar().ghost, 1);
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(bar().value, closeTo(0.10, 0.001));
+    expect(bar().ghost, closeTo(0.10, 0.001));
+    await tester.pump(const Duration(seconds: 2));
+  });
+
+  testWidgets('a loss runs backwards: the fill drops first, what was lost drains after it', (tester) async {
+    double fill = -1, ghost = -1;
+    await tester.pumpWidget(MaterialApp(
+      home: GainReveal(from: 3, to: 1, builder: (_, f, g) {
+        fill = f;
+        ghost = g;
+        return const SizedBox();
+      }),
+    ));
+    expect((fill, ghost), (3, 3));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(fill, lessThan(1.1));
+    expect(ghost, greaterThan(2.9));
+    await tester.pump(const Duration(milliseconds: 600));
+    expect((fill, ghost), (1, 1));
   });
 
   testWidgets('a tap fast-forwards the animation (Continue shows) but does not leave', (tester) async {

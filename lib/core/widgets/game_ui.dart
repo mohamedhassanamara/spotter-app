@@ -65,8 +65,11 @@ class SectionLabel extends StatelessWidget {
 
 /// Tier-coloured progress bar with an optional RR readout.
 class RrBar extends StatelessWidget {
-  const RrBar({super.key, required this.progress, required this.color, this.tier, this.rr, this.height = 8, this.trailing, this.animate = true});
+  const RrBar({super.key, required this.progress, required this.color, this.tier, this.rr, this.height = 8, this.trailing, this.animate = true, this.ghost});
   final double progress;
+
+  /// See [SProgressBar.ghost].
+  final double? ghost;
   final Color color;
 
   /// When set, the fill is this tier's two-colour gradient (deeper → lighter).
@@ -80,7 +83,7 @@ class RrBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bar = SProgressBar(value: progress, color: color, height: height.clamp(6.0, 8.0), animate: animate);
+    final bar = SProgressBar(value: progress, ghost: ghost, color: color, height: height.clamp(6.0, 8.0), animate: animate);
     if (rr == null && trailing == null) return bar;
     return Row(children: [
       Expanded(child: bar),

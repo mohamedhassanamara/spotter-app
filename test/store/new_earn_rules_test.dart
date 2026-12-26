@@ -44,7 +44,6 @@ void main() {
 
   test('a level-up pays nothing at the finish: its checkpoint reward is claimed by hand', () {
     expect(of(calc.forWorkout(facts(levelBefore: 8, levelAfter: 11)), CreditReason.levelUp), isEmpty);
-    expect(CreditReason.levelReward.capped, isFalse);
   });
 
   test('target streak: from the 2nd week in a row, on the workout that hits the target', () {

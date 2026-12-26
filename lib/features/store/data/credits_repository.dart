@@ -1,18 +1,14 @@
 import 'package:drift/drift.dart';
 
 import '../../../core/db/database.dart';
-import '../../../core/domain/dates.dart';
 import '../domain/credit_rules.dart';
 
 /// A credit row that was written (what the after-workout step and the wallet show).
 class PaidCredit {
-  const PaidCredit({required this.reason, required this.amount, required this.note, this.uncapped});
+  const PaidCredit({required this.reason, required this.amount, required this.note});
   final CreditReason reason;
   final int amount;
   final String note;
-
-  /// What it would have paid without the daily cap (null: not capped).
-  final int? uncapped;
 }
 
 class InsufficientCredits implements Exception {
@@ -47,16 +43,6 @@ class CreditsRepository {
 
   Future<List<CreditLedgerData>> ledger() => (_db.select(_db.creditLedger)..orderBy([(t) => OrderingTerm.asc(t.id)])).get();
 
-  /// What the everyday (capped) rules have paid on [day] so far: earns minus their reversals.
-  Future<int> cappedPaidOn(DateTime day) async {
-    final start = dateOnly(day), end = addDays(dateOnly(day), 1);
-    final capped = [for (final r in CreditReason.values) if (r.capped) r.name];
-    final rows = await (_db.select(_db.creditLedger)
-          ..where((t) => t.at.isBiggerOrEqualValue(start) & t.at.isSmallerThanValue(end) & t.reason.isIn(capped) & t.kind.isIn(['earn', 'reversal'])))
-        .get();
-    return rows.fold<int>(0, (a, r) => a + r.amount);
-  }
-
   /// The earn rows of [sourceEventId] and whether each was reversed.
   Future<({int earns, bool live})> _sourceState(String sourceEventId) async {
     final rows = await (_db.select(_db.creditLedger)..where((t) => t.sourceEventId.equals(sourceEventId) & t.kind.isIn(['earn', 'grant']))).get();
@@ -67,34 +53,30 @@ class CreditsRepository {
     return (earns: rows.length, live: rows.any((r) => !reversed.contains(r.id)));
   }
 
-  /// Pays [earns] at [at] for [sessionId]: each source event once, the everyday rules within the daily cap. One transaction.
-  /// Returns what was written (an event already paid is skipped; one capped to 0 is still recorded, so it never pays later).
+  /// Pays [earns] at [at] for [sessionId]: each source event once, in full. One transaction.
+  /// Returns what was written (an event already paid is skipped).
   Future<List<PaidCredit>> award(List<CreditEarn> earns, {required DateTime at, int? sessionId}) {
     if (earns.isEmpty) return Future.value(const []);
     return _db.transaction(() async {
+      final out = <PaidCredit>[];
       final fresh = <(CreditEarn, int)>[];
       for (final e in earns) {
         final s = await _sourceState(e.sourceEventId);
         if (s.live) continue;
         fresh.add((e, s.earns));
       }
-      final paid = applyDailyCap([for (final f in fresh) f.$1], alreadyToday: await cappedPaidOn(at));
-      final out = <PaidCredit>[];
-      for (var i = 0; i < paid.length; i++) {
-        final (e, amount) = paid[i];
-        final capped = amount < e.amount;
+      for (final (e, generation) in fresh) {
         await _db.into(_db.creditLedger).insert(CreditLedgerCompanion.insert(
               at: at,
-              amount: amount,
+              amount: e.amount,
               kind: 'earn',
               reason: e.reason.name,
               sourceEventId: Value(e.sourceEventId),
               sessionId: Value(sessionId),
-              generation: Value(fresh[i].$2),
+              generation: Value(generation),
               note: Value(e.note),
-              uncapped: Value(capped ? e.amount : null),
             ));
-        out.add(PaidCredit(reason: e.reason, amount: amount, note: e.note, uncapped: capped ? e.amount : null));
+        out.add(PaidCredit(reason: e.reason, amount: e.amount, note: e.note));
       }
       return out;
     });

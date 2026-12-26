@@ -88,6 +88,65 @@ class _FollowValueState extends State<FollowValue> with SingleTickerProviderStat
   Widget build(BuildContext context) => AnimatedBuilder(animation: _c, builder: (context, _) => widget.builder(context, _shown));
 }
 
+/// A gain in two steps, for [t] 0..1: first `ahead` runs to the end (drawn faintly: what was won), then `fill` catches up with it.
+({double ahead, double fill}) gainPhases(double t) => (
+      ahead: Curves.easeOutCubic.transform((t / 0.45).clamp(0.0, 1.0)),
+      fill: Curves.easeInOutCubic.transform(((t - 0.4) / 0.6).clamp(0.0, 1.0)),
+    );
+
+/// Reveals once how a value moved [from] → [to]: it stands at the old value, the difference shows faintly (`ghost`), then `fill` takes it.
+/// A loss is the same backwards: `fill` drops first and the ghost of what was lost drains after it. Under Reduce Motion: the new value.
+class GainReveal extends StatefulWidget {
+  const GainReveal({super.key, required this.from, required this.to, required this.builder, this.delay = Duration.zero, this.duration = const Duration(milliseconds: 900)});
+  final double from, to;
+
+  /// How long the old value stands (at least until the card it is on has faded in).
+  final Duration delay, duration;
+  final Widget Function(BuildContext context, double fill, double ghost) builder;
+
+  @override
+  State<GainReveal> createState() => _GainRevealState();
+}
+
+class _GainRevealState extends State<GainReveal> with SingleTickerProviderStateMixin {
+  late final AnimationController _c;
+  bool _started = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _c = AnimationController(vsync: this, duration: widget.delay + widget.duration);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (reduceMotion(context)) {
+      _c.value = 1;
+    } else if (!_started) {
+      _c.forward();
+    }
+    _started = true;
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+        animation: _c,
+        builder: (context, _) {
+          final wait = widget.delay.inMilliseconds / _c.duration!.inMilliseconds;
+          final p = gainPhases(((_c.value - wait) / (1 - wait)).clamp(0.0, 1.0));
+          final a = widget.from + (widget.to - widget.from) * p.ahead, b = widget.from + (widget.to - widget.from) * p.fill;
+          return widget.builder(context, math.min(a, b), math.max(a, b));
+        },
+      );
+}
+
 /// A number that counts from its old value to the new one. With [from] it also counts when it first appears (a result being revealed).
 /// Tabular digits, so the width does not jitter. Under Reduce Motion it just shows the value.
 class CountUpText extends StatelessWidget {

@@ -79,7 +79,6 @@ void main() {
 
     const calc = CreditCalculator();
     final paidEvents = <String>{};
-    final cappedByDay = <String, int>{};
     final byReason = <CreditReason, int>{};
     final byWeek = <String, int>{};
     var prevRanks = RankSummary.empty;
@@ -151,10 +150,8 @@ void main() {
       ];
       prevDay = day;
       final fresh = [for (final e in earns) if (paidEvents.add(e.sourceEventId)) e];
-      final k = dayKey(day);
-      final paid = applyDailyCap(fresh, alreadyToday: cappedByDay[k] ?? 0);
-      for (final (e, amount) in paid) {
-        if (e.reason.capped) cappedByDay[k] = (cappedByDay[k] ?? 0) + amount;
+      for (final e in fresh) {
+        final amount = e.amount;
         byReason[e.reason] = (byReason[e.reason] ?? 0) + amount;
         byWeek[dayKey(week)] = (byWeek[dayKey(week)] ?? 0) + amount;
       }
@@ -251,21 +248,21 @@ void main() {
 
     // The pricing targets.
     for (final rate in [mean, recentMean]) {
-      expect(StoreCatalog.simpleThemePrice / rate, inInclusiveRange(1.0, 2.0), reason: 'a simple theme in about 1–2 weeks');
-      expect(StoreCatalog.premiumThemePrice / rate, inInclusiveRange(4.0, 9.0), reason: 'a premium pack in about 1–2 months');
+      expect(StoreCatalog.simpleThemePrice / rate, inInclusiveRange(0.75, 2.0), reason: 'a simple theme in about 1–2 weeks (a little faster since the daily cap is gone)');
+      expect(StoreCatalog.premiumThemePrice / rate, inInclusiveRange(3.5, 9.0), reason: 'a premium pack in about 1–2 months');
       expect(StoreCatalog.legendaryThemePrice / rate, inInclusiveRange(8.0, 26.0), reason: 'a legendary theme in about 2–6 months');
       for (final m in StoreCatalog.mascots.where((m) => !m.freeUnlock && !m.mythic)) {
-        expect(m.price / rate, inInclusiveRange(7.0, 30.0), reason: '${m.name}: a special Spotter in about 2–7 months');
+        expect(m.price / rate, inInclusiveRange(6.0, 30.0), reason: '${m.name}: a special Spotter in about 2–7 months');
       }
       // Mythic: the most expensive things in the store, on top of a level and rank gate.
       for (final m in StoreCatalog.mascots.where((m) => m.mythic)) {
-        expect(m.price / rate, inInclusiveRange(20.0, 60.0), reason: '${m.name}: a mythic Spotter in about 5–14 months');
+        expect(m.price / rate, inInclusiveRange(18.0, 60.0), reason: '${m.name}: a mythic Spotter in about 5–14 months');
       }
-      expect(StoreCatalog.mythicThemePrice / rate, inInclusiveRange(20.0, 50.0), reason: 'a mythic theme in about 5–12 months');
+      expect(StoreCatalog.mythicThemePrice / rate, inInclusiveRange(18.0, 50.0), reason: 'a mythic theme in about 5–12 months');
     }
     // The rules that should carry the economy do: the workout itself is the biggest source, not records, ranks or daily tasks.
     final top = byReason.entries.reduce((a, b) => a.value >= b.value ? a : b).key;
     expect(top, CreditReason.workout);
-    expect(byReason[CreditReason.workout]! / total, greaterThan(0.25));
+    expect(byReason[CreditReason.workout]! / total, greaterThan(0.2));
   }, timeout: const Timeout(Duration(minutes: 10)));
 }

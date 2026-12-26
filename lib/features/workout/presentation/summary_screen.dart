@@ -207,8 +207,8 @@ class _XpCard extends StatelessWidget {
   }
 }
 
-/// A new level: the bar runs to its end, breaks into sparks there, and on that frame the number turns over and the haptic lands; then the
-/// bar starts again on the new level.
+/// A new level: the bar stands where it was, the XP won shows faintly up to its end, then the bar runs there and breaks into sparks; on
+/// that frame the number turns over and the haptic lands, and the bar starts again on the new level.
 class _LevelUp extends ConsumerStatefulWidget {
   const _LevelUp({required this.s});
   final SessionSummary s;
@@ -218,7 +218,7 @@ class _LevelUp extends ConsumerStatefulWidget {
 }
 
 class _LevelUpState extends ConsumerState<_LevelUp> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1500));
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 2000));
   static const _starts = 0.2, _breaks = 0.62;
   bool _started = false, _broke = false;
 
@@ -246,9 +246,10 @@ class _LevelUpState extends ConsumerState<_LevelUp> with SingleTickerProviderSta
 
   @override
   Widget build(BuildContext context) {
-    final now = ref.watch(levelProvider);
-    // Where the bar stood before this workout (from the start of the level when the total isn't known).
-    final before = levelFor(now.totalXp - widget.s.xpTotal);
+    // Where the bar stood before this workout and where it stands now. (The live total can still be the old one on the first frames.)
+    final known = widget.s.xpBefore;
+    final now = known == null ? ref.watch(levelProvider) : levelFor(known + widget.s.xpTotal);
+    final before = levelFor(known ?? now.totalXp - widget.s.xpTotal);
     final from = before.level == widget.s.levelBefore ? before.progress : 0.0;
     final to = now.level == widget.s.levelAfter ? now.progress : 0.0;
     return Semantics(
@@ -287,10 +288,10 @@ class _LevelUpState extends ConsumerState<_LevelUp> with SingleTickerProviderSta
                 animation: _c,
                 builder: (_, _) {
                   final v = _c.value;
-                  final fill = v < _breaks
-                      ? from + (1 - from) * Curves.easeInOut.transform(((v - _starts) / (_breaks - _starts)).clamp(0.0, 1.0))
-                      : to * Curves.easeOutCubic.transform((v - _breaks) / (1 - _breaks));
-                  return SProgressBar(value: fill, color: AppColors.xp, height: 8, animate: false);
+                  final old = v < _breaks;
+                  final p = gainPhases((old ? (v - _starts) / (_breaks - _starts) : (v - _breaks) / (1 - _breaks)).clamp(0.0, 1.0));
+                  double at(double t) => old ? from + (1 - from) * t : to * t;
+                  return SProgressBar(value: at(p.fill), ghost: at(p.ahead), color: AppColors.xp, height: 8, animate: false);
                 },
               ),
             ]),
