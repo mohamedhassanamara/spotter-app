@@ -7,7 +7,6 @@ import 'package:go_router/go_router.dart';
 import '../../../app_providers.dart' show clockProvider;
 import '../../../core/theme/theme_registry.dart';
 import '../../../core/ui/ui.dart';
-import '../../../core/widgets/common.dart' show AppCard;
 import '../../../router.dart';
 import '../data/store_providers.dart';
 import '../domain/store_catalog.dart';
@@ -23,52 +22,43 @@ class AppearanceCard extends ConsumerWidget {
     final themes = [for (final p in ThemeRegistry.all) if (StoreCatalog.themeItem(p).price == 0 || owned.contains(StoreCatalog.themeItem(p).id)) p];
     final equipped = ActiveTheme.equipped.id;
     final t = context.tokens;
-    return AppCard(
-      key: const ValueKey('appearance-card'),
-      padding: const EdgeInsets.all(12),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        SizedBox(
-          height: 128,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            itemCount: themes.length,
-            separatorBuilder: (_, _) => const SizedBox(width: 10),
-            itemBuilder: (context, i) {
-              final p = themes[i];
-              final on = p.id == equipped;
-              return Pressable(
-                key: ValueKey('appearance-${p.id}'),
-                haptic: true,
-                semanticLabel: '${p.name}${on ? ', equipped' : ''}',
-                onTap: on ? null : () => ref.read(storeActionsProvider).equipTheme(p.id),
-                child: SizedBox(
-                  width: 92,
-                  child: Column(children: [
-                    AnimatedDecoration(
-                      duration: motion(context, Motion.quick),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: on ? AppColors.primary : t.hairline, width: on ? 2.5 : 1),
-                      ),
-                      child: Padding(padding: const EdgeInsets.all(2), child: ThemeSwatch(pack: p, height: 90)),
+    return Column(key: const ValueKey('appearance-card'), crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      LayoutBuilder(builder: (context, c) {
+        final w = (c.maxWidth - 12) / 2;
+        return Wrap(spacing: 12, runSpacing: 18, children: [
+          for (final p in themes)
+            Pressable(
+              key: ValueKey('appearance-${p.id}'),
+              haptic: true,
+              semanticLabel: '${p.name}${p.id == equipped ? ', on' : ''}',
+              onTap: p.id == equipped ? null : () => ref.read(storeActionsProvider).equipTheme(p.id),
+              child: SizedBox(
+                width: w,
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  AnimatedDecoration(
+                    duration: motion(context, Motion.quick),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(21),
+                      border: Border.all(color: p.id == equipped ? t.text : t.hairline.withValues(alpha: 0), width: 2),
                     ),
-                    const SizedBox(height: 6),
-                    Text(p.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppType.caption.copyWith(fontWeight: on ? FontWeight.w700 : FontWeight.w500)),
-                  ]),
-                ),
-              );
-            },
-          ),
-        ),
-        const SizedBox(height: 4),
-        TextButton.icon(
-          key: const ValueKey('appearance-store'),
-          onPressed: () => context.push(Routes.store),
-          icon: const Icon(Icons.storefront_rounded),
-          label: const Text('More themes in the Store'),
-        ),
-      ]),
-    );
+                    child: Padding(padding: const EdgeInsets.all(3), child: ThemeSwatch(pack: p, height: 116)),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(p.name, style: AppType.title.copyWith(fontSize: 16)),
+                ]),
+              ),
+            ),
+        ]);
+      }),
+      const SizedBox(height: 16),
+      PlainRow(
+        key: const ValueKey('appearance-store'),
+        onTap: () => context.push(Routes.storeShelf('themes')),
+        leading: Icon(Icons.storefront_outlined, color: t.textSecondary),
+        leadingWidth: 42,
+        title: 'More themes in the store',
+      ),
+    ]);
   }
 }
 

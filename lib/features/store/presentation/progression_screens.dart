@@ -221,7 +221,7 @@ class InventoryScreen extends ConsumerStatefulWidget {
 
 class _InventoryScreenState extends ConsumerState<InventoryScreen> {
   int _tab = 0;
-  static const _tabs = ['Items', 'Titles', 'Covers', 'Borders', 'Looks'];
+  static const _tabs = ['Items', 'Titles', 'Covers', 'Frames', 'Looks'];
 
   @override
   Widget build(BuildContext context) {
@@ -239,11 +239,11 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
               for (var i = 0; i < _tabs.length; i++)
                 Padding(
                   padding: const EdgeInsets.only(right: 8),
-                  child: ChoiceChip(
+                  child: Pill(
+                    _tabs[i],
                     key: ValueKey('inventory-tab-${_tabs[i]}'),
-                    label: Text(_tabs[i]),
                     selected: _tab == i,
-                    onSelected: (_) => setState(() => _tab = i),
+                    onTap: () => setState(() => _tab = i),
                   ),
                 ),
             ],
@@ -417,7 +417,7 @@ class _OwnedTab extends ConsumerWidget {
             padding: const EdgeInsets.only(bottom: 10),
             child: SCard(
               key: ValueKey('owned-${i.id}'),
-              accent: equipped(i) ? t.mint : rarityColor(i.tierRarity),
+              accent: equipped(i) ? t.text : null,
               padding: const EdgeInsets.all(12),
               onTap: () async {
                 Haptics.select();

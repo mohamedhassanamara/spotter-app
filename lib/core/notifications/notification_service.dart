@@ -109,6 +109,7 @@ class NotificationService {
         iOS: DarwinNotificationDetails(
           presentAlert: true,
           presentSound: true,
+          sound: 'ready.wav', // copied to Library/Sounds by the app (ios/Runner/AppDelegate.swift)
           presentBanner: true,
           interruptionLevel: InterruptionLevel.active,
         ),

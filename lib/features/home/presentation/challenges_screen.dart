@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 
 import '../../../app_providers.dart';
 import '../../../core/ui/ui.dart';
 import '../../../core/widgets/common.dart';
 import '../../store/data/reward_providers.dart';
-import '../../store/domain/rewards.dart';
 import '../../store/presentation/reward_widgets.dart';
 import '../../store/presentation/store_widgets.dart' show CreditsChip, DailyTasksCard;
 
@@ -50,9 +50,9 @@ class _Quests extends ConsumerWidget {
     );
   }
 
-  Widget _card(BuildContext context, WidgetRef ref, List<QuestClaimState> quests) => GameCard(
-            padding: const EdgeInsets.fromLTRB(16, 10, 12, 10),
-            child: SmoothColumn(
+  Widget _card(BuildContext context, WidgetRef ref, List<QuestClaimState> quests) => Padding(
+            padding: EdgeInsets.zero,
+            child: Rows(
               children: [
                 for (final q in quests)
                   Padding(
@@ -76,12 +76,10 @@ class _Quests extends ConsumerWidget {
                                 progress: q.q.progress / q.q.quest.def.target,
                                 color: q.q.done ? AppColors.primary : AppColors.accent,
                                 height: 7,
-                                trailing: '${q.q.progress.clamp(0, q.q.quest.def.target)}/${q.q.quest.def.target}',
+                                trailing: '${_nf.format(q.q.progress.clamp(0, q.q.quest.def.target))} of ${_nf.format(q.q.quest.def.target)}',
                               ),
                               const SizedBox(height: 6),
                               Row(children: [
-                                _DifficultyTag(q.difficulty),
-                                const SizedBox(width: 8),
                                 Flexible(child: RewardChips(q.reward, dim: q.claimed, size: 12)),
                               ]),
                             ],
@@ -103,18 +101,4 @@ class _Quests extends ConsumerWidget {
           );
 }
 
-class _DifficultyTag extends StatelessWidget {
-  const _DifficultyTag(this.d);
-  final QuestDifficulty d;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = switch (d) { QuestDifficulty.easy => AppColors.green, QuestDifficulty.medium => AppColors.warning, QuestDifficulty.hard => AppColors.danger };
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-      decoration: BoxDecoration(color: color.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(5)),
-      child: Text(d.name, style: AppType.label.copyWith(fontSize: 12, fontWeight: FontWeight.w900, color: color)),
-    );
-  }
-}
-
+final _nf = NumberFormat.decimalPattern();

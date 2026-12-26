@@ -82,6 +82,7 @@ abstract final class Routes {
   static String settingsPage(SettingsPlace p) => '/settings/page/${p.name}';
   static const feedback = '/settings/feedback';
   static const store = '/store';
+  static String storeShelf(String shelf) => '$store?shelf=$shelf';
   static const wallet = '/store/wallet';
   static const inventory = '/inventory';
   static const season = '/season';
@@ -214,7 +215,7 @@ GoRouter buildRouter(ValueListenable<bool> onboarded) {
       GoRoute(
         path: Routes.store,
         parentNavigatorKey: rootNavigatorKey,
-        pageBuilder: _screen((_, _) => const StoreScreen()),
+        pageBuilder: _screen((_, s) => StoreScreen(shelf: StoreShelf.values.asNameMap()[s.uri.queryParameters['shelf']] ?? StoreShelf.spotter)),
         routes: [
           GoRoute(path: 'wallet', parentNavigatorKey: rootNavigatorKey, pageBuilder: _screen((_, _) => const WalletScreen())),
           GoRoute(path: 'rewards', parentNavigatorKey: rootNavigatorKey, pageBuilder: _screen((_, _) => const RewardHistoryScreen())),

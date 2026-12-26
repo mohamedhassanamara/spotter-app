@@ -46,6 +46,7 @@ class SettingsController {
         Units.weight = unit;
         await _db.putSetting(SettingsModel.kWeightUnit, unit.name);
       });
+  Future<void> setSounds(bool v) => _db.putSetting(SettingsModel.kSounds, '$v');
   Future<void> setStreakReminder(bool v) => _db.putSetting(SettingsModel.kStreakReminder, '$v');
   Future<void> setIncrement(Increments current, EquipmentKind kind, double v) =>
       _db.putSetting(SettingsModel.kIncrements, SettingsModel.encodeIncrements(current.copyWith(kind, v)));

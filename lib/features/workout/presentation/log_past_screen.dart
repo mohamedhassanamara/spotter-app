@@ -106,8 +106,8 @@ class _LogPastWorkoutScreenState extends ConsumerState<LogPastWorkoutScreen> {
           title: 'Saved for ${DateFormat('EEE d MMM').format(d.start)}',
           message: [
             '${s.workingSets} working sets · +${s.xpSession + s.xpBonus} XP',
-            if (s.rankGains.isNotEmpty) 'Ranks up: ${s.rankGains.take(3).map((r) => '${r.name} → ${r.to}').join(', ')}' else 'No rank changes',
-            if (s.streakAfter != s.streakBefore) 'Streak: ${s.streakBefore} → ${s.streakAfter} days' else 'Streak: ${s.streakAfter} days',
+            if (s.rankGains.isNotEmpty) 'Ranks up: ${s.rankGains.take(3).map((r) => '${r.name} to ${r.to}').join(', ')}' else 'No rank changes',
+            if (s.streakAfter != s.streakBefore) 'Streak: ${s.streakBefore} to ${s.streakAfter} days' else 'Streak: ${s.streakAfter} days',
           ].join('\n'),
           actions: [SButton(key: const ValueKey('past-saved-ok'), label: 'Done', compact: true, onPressed: () => Navigator.pop(ctx))],
         ),
@@ -132,13 +132,14 @@ class _LogPastWorkoutScreenState extends ConsumerState<LogPastWorkoutScreen> {
       Expanded(
         child: ListView(padding: const EdgeInsets.all(16), children: [
           const SectionHeader('When'),
-          AppCard(
+          Material(
+            type: MaterialType.transparency,
             child: Column(children: [
               ListTile(
                 key: const ValueKey('past-date'),
                 leading: const Icon(Icons.event_rounded),
                 title: const Text('Date'),
-                trailing: RollingText(DateFormat('EEE d MMM yyyy').format(_date), align: TextAlign.end, style: const TextStyle(fontWeight: FontWeight.w700)),
+                trailing: RollingText(DateFormat('EEE d MMM yyyy').format(_date), align: TextAlign.end, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
                 onTap: () async {
                   final d = await showDatePicker(context: context, initialDate: _date, firstDate: DateTime(today.year - 5), lastDate: today);
                   if (d != null) setState(() => _date = dateOnly(d));
@@ -148,7 +149,7 @@ class _LogPastWorkoutScreenState extends ConsumerState<LogPastWorkoutScreen> {
                 key: const ValueKey('past-time'),
                 leading: const Icon(Icons.schedule_rounded),
                 title: const Text('Start time (optional)'),
-                trailing: RollingText(_time.format(context), align: TextAlign.end, style: const TextStyle(fontWeight: FontWeight.w700)),
+                trailing: RollingText(_time.format(context), align: TextAlign.end, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
                 onTap: () async {
                   final t = await showTimePicker(context: context, initialTime: _time);
                   if (t != null) setState(() => _time = t);
@@ -159,7 +160,7 @@ class _LogPastWorkoutScreenState extends ConsumerState<LogPastWorkoutScreen> {
                 title: const Text('Duration'),
                 trailing: Row(mainAxisSize: MainAxisSize.min, children: [
                   IconButton(key: const ValueKey('past-dur-minus'), icon: const Icon(Icons.remove_circle_outline), onPressed: () => setState(() => _duration = (_duration - 5).clamp(5, 600))),
-                  RollingText('$_duration min', textKey: const ValueKey('past-dur'), style: const TextStyle(fontWeight: FontWeight.w700)),
+                  RollingText('$_duration min', textKey: const ValueKey('past-dur'), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
                   IconButton(key: const ValueKey('past-dur-plus'), icon: const Icon(Icons.add_circle_outline), onPressed: () => setState(() => _duration = (_duration + 5).clamp(5, 600))),
                 ]),
               ),

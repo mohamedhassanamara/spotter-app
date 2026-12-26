@@ -94,7 +94,7 @@ void main() {
     expect(find.byKey(const ValueKey('rank-detail-sheet')), findsOneWidget);
     expect(find.byKey(const ValueKey('rank-detail-estimated')), findsOneWidget);
     expect(find.textContaining('gaining bodyweight without lifting more can lower it'), findsOneWidget);
-    expect(find.textContaining('x BW'), findsWidgets);
+    expect(find.textContaining(' times your bodyweight, once.'), findsOneWidget);
   });
 }
 

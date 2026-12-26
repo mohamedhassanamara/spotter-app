@@ -391,7 +391,7 @@ class SeasonCard extends ConsumerWidget {
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text('${s.season.name} Season', style: AppType.title),
-                Text('${s.season.year} · ${_range(s.season)}', style: AppType.caption.copyWith(color: t.textSecondary)),
+                Text(_range(s.season), style: AppType.caption.copyWith(color: t.textSecondary)),
               ]),
             ),
             _DaysLeft(days: s.season.daysLeft(now), look: look),
@@ -409,7 +409,7 @@ class SeasonCard extends ConsumerWidget {
                 past > 0
                     ? '$past chest${past == 1 ? '' : 's'} to open'
                     : next == null
-                        ? 'All chests · open ${_opens(s.season)}'
+                        ? 'All chests open ${_opens(s.season)}'
                         : '${next.days - s.count} to ${next.name.split(' ').first}',
                 textAlign: TextAlign.end,
                 maxLines: 1,
@@ -476,7 +476,7 @@ class SeasonScreen extends ConsumerWidget {
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text('${s.season.name} Season', style: AppType.titleL),
-                    Text('${s.season.year} · ${_range(s.season)}', style: AppType.bodyS.copyWith(color: t.textSecondary)),
+                    Text(_range(s.season), style: AppType.bodyS.copyWith(color: t.textSecondary)),
                   ]),
                 ),
               ]),
@@ -508,15 +508,10 @@ class SeasonScreen extends ConsumerWidget {
             if (!s.ended) Text('Open ${_opens(s.season)}', style: AppType.bodyS.copyWith(color: t.textSecondary, fontWeight: FontWeight.w700)),
           ]),
           const SizedBox(height: 10),
-          SCard(padding: const EdgeInsets.fromLTRB(12, 16, 12, 8), child: SeasonTrack(state: s, chestSize: 46)),
-          const SizedBox(height: 12),
-          for (final ch in s.chests) _ChestCard(state: s, chest: ch),
+          Rows(children: [for (final ch in s.chests) _ChestCard(state: s, chest: ch)]),
           const SizedBox(height: 14),
           Row(children: [
             Expanded(child: Text('Days trained', style: AppType.titleL)),
-            Container(width: 12, height: 12, decoration: BoxDecoration(color: look.main, borderRadius: BorderRadius.circular(4))),
-            const SizedBox(width: 6),
-            Text('a day you trained', style: AppType.caption.copyWith(color: t.textSecondary)),
           ]),
           const SizedBox(height: 10),
           for (final m in s.season.months)
@@ -652,13 +647,10 @@ class _ChestCard extends ConsumerWidget {
       const SizedBox(width: 12),
       Expanded(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
-            Text(chest.name, style: AppType.title.copyWith(fontSize: 16)),
-            RarityTag(chest.rarity),
-          ]),
+          Text(chest.name, style: AppType.title),
           const SizedBox(height: 6),
           if (reached)
-            Text('${chest.days} days · reached', style: AppType.caption.copyWith(color: t.mint, fontWeight: FontWeight.w700))
+            Text('${chest.days} days reached', style: AppType.caption.copyWith(color: t.mint, fontWeight: FontWeight.w700))
           else
             Row(children: [
               Expanded(
@@ -668,7 +660,7 @@ class _ChestCard extends ConsumerWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              Text('${state.count}/${chest.days}', style: AppType.caption.copyWith(color: t.textSecondary, fontFeatures: AppType.tabular)),
+              Text('${state.count} of ${chest.days}', style: AppType.caption.copyWith(color: t.textSecondary, fontFeatures: AppType.tabular)),
             ]),
           const SizedBox(height: 8),
           RewardChips(chest.reward, size: 13, dim: claimed),
@@ -677,19 +669,7 @@ class _ChestCard extends ConsumerWidget {
       const SizedBox(width: 10),
       SizedBox(width: 78, child: Center(child: Swap(id: (claimed, state.claimable(chest), reached), alignment: Alignment.center, child: status))),
     ]);
-    if (flat) return Padding(key: ValueKey('chest-${state.season.key}-${chest.index}'), padding: const EdgeInsets.only(top: 12), child: content);
-    return Padding(
-      key: ValueKey('chest-${state.season.key}-${chest.index}'),
-      padding: const EdgeInsets.only(bottom: 10),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(t.cardRadius),
-          gradient: LinearGradient(colors: [metal.withValues(alpha: reached ? 0.16 : 0.06), t.card], stops: const [0, 0.6]),
-          border: Border.all(color: metal.withValues(alpha: reached ? 0.45 : 0.14)),
-        ),
-        child: Padding(padding: const EdgeInsets.all(12), child: content),
-      ),
-    );
+    return Padding(key: ValueKey('chest-${state.season.key}-${chest.index}'), padding: EdgeInsets.symmetric(vertical: flat ? 8 : 14), child: content);
   }
 }
 
@@ -725,8 +705,8 @@ class _MonthGrid extends StatelessWidget {
     final todayKey = DateTime(today.year, today.month, today.day);
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
-      child: SCard(
-        padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+      child: Padding(
+        padding: EdgeInsets.zero,
         child: Column(children: [
           Row(children: [
             Expanded(child: Text(DateFormat('MMMM').format(month), style: AppType.title)),

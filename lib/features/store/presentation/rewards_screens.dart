@@ -28,36 +28,38 @@ class MyRewardsSection extends ConsumerWidget {
     DateTime? last(int id) => redemptions.where((r) => r.rewardId == id).map((r) => r.at).fold<DateTime?>(null, (a, b) => a == null || b.isAfter(a) ? b : a);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       SectionTitle(
-        'My rewards',
+        'Treats for yourself',
+        padding: const EdgeInsets.fromLTRB(0, 24, 0, 0),
         trailing: TextButton(key: const ValueKey('reward-history'), onPressed: () => context.push(Routes.rewardHistory), child: const Text('History')),
       ),
       Padding(
-        padding: const EdgeInsets.fromLTRB(4, 0, 4, 10),
-        child: Text('Treats you set and price yourself. Buying one is a promise to enjoy it.', style: AppType.caption.copyWith(color: t.textSecondary)),
+        padding: const EdgeInsets.only(bottom: 6),
+        child: Text('Real ones. You decide what they are and what they cost.', style: AppType.bodyS.copyWith(color: t.textSecondary)),
       ),
-      ListCard(children: [
+      Rows(children: [
         for (final r in rewards)
           () {
             final cooldown = rewardAvailableAt(cooldownDays: r.cooldownDays, lastRedeemed: last(r.id));
             final waiting = cooldown != null && now.isBefore(cooldown);
-            return ListRow(
+            return PlainRow(
               key: ValueKey('reward-${r.id}'),
-              leading: Text(r.emoji, style: const TextStyle(fontSize: 26)),
-              title: Text(r.name),
-              subtitle: Text(waiting ? cooldownLabel(cooldown, now) : (r.cooldownDays == null ? 'No cooldown' : 'At most once every ${r.cooldownDays} days')),
+              leading: Text(r.emoji, style: const TextStyle(fontSize: 24)),
+              leadingWidth: 42,
+              title: r.name,
+              detail: waiting ? cooldownLabel(cooldown, now) : (r.cooldownDays == null ? null : (r.cooldownDays == 1 ? 'Once a day' : 'Once every ${r.cooldownDays} days')),
               chevron: false,
               trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-                ItemStateTag(price: r.price, locked: waiting ? 'Cooldown' : null),
+                ItemStateTag(price: r.price, locked: waiting ? 'Later' : null),
                 IconButton(tooltip: 'Edit ${r.name}', icon: Icon(Icons.edit_outlined, size: 20, color: t.textSecondary), onPressed: () => showRewardEditor(context, ref, r)),
               ]),
               onTap: waiting ? null : () => runPurchase(context, ref, PurchaseSubject.reward(r)),
             );
           }(),
-        ListRow(
+        PlainRow(
           key: const ValueKey('reward-add'),
-          icon: Icons.add_circle_outline_rounded,
-          iconColor: t.mint,
-          title: const Text('Add a reward'),
+          leading: Icon(Icons.add_rounded, color: t.text),
+          leadingWidth: 42,
+          title: 'Add a treat',
           chevron: false,
           onTap: () => showRewardEditor(context, ref, null),
         ),
@@ -113,7 +115,7 @@ class _RewardEditorState extends ConsumerState<_RewardEditor> {
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
-    return AppSheet(title: widget.reward == null ? 'New reward' : 'Edit reward', children: [
+    return AppSheet(title: widget.reward == null ? 'New treat' : 'Edit treat', children: [
       Row(children: [
         SizedBox(
           width: 72,
@@ -145,11 +147,11 @@ class _RewardEditorState extends ConsumerState<_RewardEditor> {
         decoration: const InputDecoration(labelText: 'Price in credits', prefixIcon: Padding(padding: EdgeInsets.all(14), child: CoinIcon(size: 18))),
       ),
       const SizedBox(height: 16),
-      SLabel('Cooldown'),
+      SLabel('How often'),
       const SizedBox(height: 8),
       Wrap(spacing: 8, runSpacing: 4, children: [
         for (final c in _cooldowns)
-          Pill(c == null ? 'None' : (c == 1 ? 'Daily' : (c == 7 ? 'Weekly' : (c == 30 ? 'Monthly' : '$c days'))), selected: _cooldown == c, onTap: () => setState(() => _cooldown = c)),
+          Pill(c == null ? 'Any time' : (c == 1 ? 'Daily' : (c == 7 ? 'Weekly' : (c == 30 ? 'Monthly' : '$c days'))), selected: _cooldown == c, onTap: () => setState(() => _cooldown = c)),
       ]),
       Reveal(child: _error == null ? null : Padding(padding: const EdgeInsets.only(top: 10), child: Text(_error!, style: AppType.bodyS.copyWith(color: t.danger)))),
       const SizedBox(height: 18),
@@ -180,11 +182,11 @@ class RewardHistoryScreen extends ConsumerWidget {
     final rows = loaded.value ?? const <RewardRedemption>[];
     final df = DateFormat('EEE d MMM y');
     return Scaffold(
-      appBar: AppBar(title: const Text('Reward history')),
+      appBar: AppBar(title: const Text('Treats you bought')),
       body: Swap(id: (loaded.hasValue, rows.isEmpty), fill: true, child: !loaded.hasValue && !loaded.hasError
           ? const SkeletonList()
           : rows.isEmpty
-          ? const EmptyState(icon: Icons.card_giftcard_rounded, title: 'Nothing yet', message: 'Rewards you buy show up here with their date.')
+          ? const EmptyState(icon: Icons.card_giftcard_rounded, title: 'Nothing yet', message: 'Treats you buy show up here with their date.')
           : ListView(padding: EdgeInsets.all(t.screenMargin), children: [
               ListCard(children: [
                 for (final r in rows)

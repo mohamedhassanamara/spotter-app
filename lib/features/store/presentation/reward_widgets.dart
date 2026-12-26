@@ -97,6 +97,8 @@ class ClaimButton extends StatelessWidget {
   }
 
   Widget _button(BuildContext context, SpotterTokens t) {
+    // Not done yet: nothing to press, so nothing that looks like a button.
+    if (!claimable) return const SizedBox(height: 36);
     return Pressable(
       onTap: claimable ? onClaim : null,
       haptic: true,

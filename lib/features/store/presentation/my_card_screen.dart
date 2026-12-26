@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
@@ -14,6 +15,7 @@ import '../../../core/theme/theme_registry.dart';
 import '../../../core/ui/ui.dart';
 import '../../gamification/presentation/level_frame.dart';
 import '../../ranks/presentation/rank_badge.dart';
+import '../../../router.dart';
 import '../data/reward_providers.dart';
 import '../data/store_keys.dart';
 import '../data/store_providers.dart';
@@ -130,7 +132,7 @@ class _MyCardScreenState extends ConsumerState<MyCardScreen> {
             visual: (i) => TitleText(i.id, size: 14),
           ),
           _Picker(
-            label: 'Border',
+            label: 'Frame',
             items: ownedOf(StoreItemKind.border),
             selected: look.border,
             onSelect: (id) => actions.equipProfile(StoreItemKind.border, id),
@@ -144,7 +146,14 @@ class _MyCardScreenState extends ConsumerState<MyCardScreen> {
             visual: (i) => ClipRRect(borderRadius: BorderRadius.circular(6), child: SizedBox(width: 56, height: 32, child: CoverArt(id: i.id, animate: false))),
           ),
           const SizedBox(height: 6),
-          Text('Get more titles, borders and covers in the store, from level rewards and from season chests.', style: AppType.caption.copyWith(color: t.textSecondary)),
+          PlainRow(
+            key: const ValueKey('my-card-store'),
+            onTap: () => context.push(Routes.storeShelf('card')),
+            leading: Icon(Icons.storefront_outlined, color: t.textSecondary),
+            leadingWidth: 42,
+            title: 'Covers, frames and titles',
+            detail: 'In the store, and from levels and seasons',
+          ),
         ],
       ),
     );
@@ -162,14 +171,13 @@ class _Picker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
+    // Nothing of this kind yet: no empty heading.
+    if (items.isEmpty) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(label, style: AppType.title),
         const SizedBox(height: 8),
-        if (items.isEmpty)
-          Text('None owned yet', style: AppType.bodyS.copyWith(color: t.textTertiary))
-        else
           Wrap(spacing: 8, runSpacing: 8, children: [
             _PickChip(
               selected: selected == null,
@@ -241,7 +249,7 @@ class ProfileCard extends ConsumerWidget {
         width: width,
         height: h,
         child: Stack(children: [
-          Positioned.fill(child: Swap(id: look.cover ?? '', fill: true, duration: Motion.medium, child: look.cover == null ? ColoredBox(color: t.raised) : CoverArt(id: look.cover!))),
+          Positioned.fill(child: Swap(id: look.cover ?? '', fill: true, duration: Motion.medium, child: look.cover == null ? DecoratedBox(decoration: BoxDecoration(gradient: RadialGradient(center: const Alignment(0, -0.45), radius: 0.9, colors: [Color.alphaBlend(t.mint.withValues(alpha: 0.55), t.raised), Color.alphaBlend(t.mint.withValues(alpha: 0.14), t.raised), t.card]))) : CoverArt(id: look.cover!))),
           // Shade the lower half so the text reads on any cover.
           Positioned.fill(
             child: DecoratedBox(

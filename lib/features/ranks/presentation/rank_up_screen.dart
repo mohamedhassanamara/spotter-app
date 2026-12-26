@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import '../../../core/sounds.dart';
 import '../../../core/haptics.dart';
 
 import 'package:flutter/material.dart';
@@ -162,7 +163,10 @@ class _RankUpScreenState extends State<RankUpScreen> with SingleTickerProviderSt
                           radius: width * (tier ? 0.62 : 0.44),
                           sparks: tier ? 64 : 26,
                           color: color,
-                          onImpact: Haptics.milestone,
+                          onImpact: () {
+                            Haptics.milestone();
+                            Sounds.done();
+                          },
                           child: !landed
                               ? Transform.translate(
                                   offset: Offset(tremble, 0),

@@ -1,4 +1,3 @@
-import '../../../core/domain/units.dart';
 import 'package:flutter/material.dart';
 import '../../../core/haptics.dart';
 import '../../../core/ui/overlays.dart';
@@ -149,7 +148,7 @@ class _RankRowState extends ConsumerState<RankRow> with SingleTickerProviderStat
           final r = _text(st, s, bodyweightMode);
           final muted = AppType.bodyS.copyWith(fontSize: 12, color: AppColors.textTertiary);
           final id = widget.exerciseId;
-          final label = st.hidden ? 'Off' : (s?.label ?? 'Unranked');
+          final label = st.hidden ? 'Off' : (s?.label ?? 'Not ranked yet');
           // The whole strip (badge, bar, target line) opens the rank details: one tap target, no ⓘ of its own (the prescription
           // line below keeps the card's only ⓘ).
           return InkWell(
@@ -215,15 +214,13 @@ class _RankDetailSheet extends ConsumerWidget {
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
       children: [
         Text(score?.labelWithPoints ?? 'Unranked', style: AppType.title),
-        const SizedBox(height: 4),
-        Text(bodyweightMode ? 'Bodyweight mode' : 'Lift mode', style: body),
         const SizedBox(height: 12),
         Text(text.line.isEmpty ? '—' : text.line, key: const ValueKey('rank-detail-text'), style: AppType.bodyS.copyWith(fontSize: 16, color: AppColors.textPrimary)),
         const SizedBox(height: 12),
-        if (ratio != null) Text('Relative strength now: ${ratioText(ratio)} (best set e1RM ÷ bodyweight${state.bodyweight > 0 ? ', ${formatKg(state.bodyweight)} $unitLabel' : ''}).', style: body),
+        if (ratio != null) Text('Now you can lift ${ratio.toStringAsFixed(2)} times your bodyweight, once.', style: body),
         if (state.estimated) ...[
           const SizedBox(height: 8),
-          Text('Estimated standard: this exercise has no hand-made strength table, so its levels come from its movement pattern and equipment.',
+          Text('There is no strength table for this exercise, so its levels are an estimate from similar ones.',
               key: const ValueKey('rank-detail-estimated'), style: body),
         ],
         const SizedBox(height: 8),

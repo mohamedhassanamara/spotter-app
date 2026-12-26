@@ -13,3 +13,10 @@ abstract final class RarityPalette {
   /// The mythic sheen: a gradient run along mythic frames.
   static const mythicSheen = [Color(0xFFFF4F8B), Color(0xFFB57BFF), Color(0xFF5AE1FF), Color(0xFFFFD25C), Color(0xFFFF4F8B)];
 }
+
+/// The metal of a drawn weight plate, whatever its rubber's color.
+abstract final class PlatePalette {
+  static const steel = [Color(0xFFE4E0DA), Color(0xFF9B9690), Color(0xFFD6D1CB), Color(0xFF85807A), Color(0xFFE4E0DA), Color(0xFF9B9690), Color(0xFFD6D1CB), Color(0xFF85807A), Color(0xFFE4E0DA)];
+  static const bolt = Color(0xFF4A4744), bore = Color(0xFF5B5753);
+  static const shade = Color(0xFF000000), light = Color(0xFFFFFFFF);
+}

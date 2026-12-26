@@ -1,3 +1,4 @@
+import '../../../core/sounds.dart';
 import '../../../core/domain/weight_step.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -97,7 +98,7 @@ enum SettingsPlace {
   training('Your sets', 'Reps, effort and rest for new exercises', Icons.fitness_center_rounded),
   gym('Your gym', 'Dumbbells, plates and machines', Icons.warehouse_outlined),
   heart('Your heart', 'Max heart rate and zones', Icons.monitor_heart_outlined),
-  look('Look', 'Colours of the app', Icons.palette_outlined),
+  look('Look and sound', 'Colors, and the clank of a plate', Icons.palette_outlined),
   spotter('Spotter', 'Who it is and how much it says', Icons.sentiment_satisfied_alt_rounded),
   reminders('Reminders', 'Rest over, streak about to end', Icons.notifications_none_rounded),
   health('Health', 'Sleep, heart and bodyweight', Icons.favorite_border_rounded),
@@ -126,7 +127,7 @@ class SettingsPage extends ConsumerWidget {
             SettingsPlace.training => const [_TrainingRows()],
             SettingsPlace.gym => const [_Note('Spotter only suggests weights you can actually load.'), GymEquipmentCard()],
             SettingsPlace.heart => const [CardioSettingsCard()],
-            SettingsPlace.look => const [Padding(padding: EdgeInsets.symmetric(horizontal: 16), child: AppearanceCard())],
+            SettingsPlace.look => const [Padding(padding: EdgeInsets.symmetric(horizontal: 16), child: AppearanceCard()), _SoundRow()],
             SettingsPlace.spotter => const [SpotterSettingsCard()],
             SettingsPlace.reminders => const [_ReminderRows()],
             SettingsPlace.health => const [_HealthRows()],
@@ -260,6 +261,23 @@ class _HealthRows extends ConsumerWidget {
     if (r == null || s.lastSync == null) return 'Not read yet since you opened the app';
     return 'Read at ${DateFormat.Hm().format(s.lastSync!)}. ${r.daysWithData} of the last ${r.days} days have data.';
   }
+}
+
+class _SoundRow extends ConsumerWidget {
+  const _SoundRow();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => SwitchListTile(
+        key: const ValueKey('sounds'),
+        title: const Text('Sounds'),
+        subtitle: const Text('A plate for every set. Never when the phone is on silent.'),
+        value: ref.watch(currentSettingsProvider.select((s) => s.sounds)),
+        onChanged: (on) async {
+          await ref.read(settingsControllerProvider).setSounds(on);
+          Sounds.on = on;
+          Sounds.plate();
+        },
+      );
 }
 
 class _ReminderRows extends ConsumerWidget {

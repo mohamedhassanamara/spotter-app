@@ -325,7 +325,6 @@ class EgoMeterResult extends StatelessWidget {
     ];
     return SCard(
       accent: color,
-      glow: true,
       onTap: () => showEgoMeterRules(context, EgoPenaltyState(points: after)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
@@ -338,7 +337,6 @@ class EgoMeterResult extends StatelessWidget {
                 color: color.withValues(alpha: 0.16),
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(color: color, width: 2),
-                boxShadow: [BoxShadow(color: color.withValues(alpha: 0.35), blurRadius: 14)],
               ),
               child: Text(delta == 0 ? '±0' : (delta > 0 ? '+$delta' : '−${-delta}'), style: AppType.number.copyWith(color: color)),
             ),
@@ -346,13 +344,13 @@ class EgoMeterResult extends StatelessWidget {
           const SizedBox(width: 14),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              SLabel(up ? 'Ego meter' : 'Cleansed', color: color),
+              SLabel(up ? 'Ego meter' : 'Cooling down', color: color),
               const SizedBox(height: 2),
               Text(
                 egoSets > 0 ? '$egoSets ego set${egoSets == 1 ? '' : 's'}' : 'Clean workout',
                 style: AppType.title.copyWith(fontSize: 20, fontWeight: FontWeight.w700),
               ),
-              Text('Meter $before → $after / ${EgoPenaltyRules.maxPoints}', style: AppType.bodyS.copyWith(color: t.textSecondary, fontFeatures: AppType.tabular)),
+              Text(before == after ? 'Meter at $after of ${EgoPenaltyRules.maxPoints}' : 'Meter from $before to $after', style: AppType.bodyS.copyWith(color: t.textSecondary, fontFeatures: AppType.tabular)),
             ]),
           ),
           EgoEmblem(now, size: 44),
@@ -395,7 +393,7 @@ class _TierChange extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(worse ? 'PENALTY UP · ${to.title}' : (to == PenaltyTier.none ? 'All debuffs lifted' : 'DEBUFF LIFTED · ${to.title}'),
+              Text(worse ? 'Now ${to.title}' : (to == PenaltyTier.none ? 'All clear' : 'Back down to ${to.title}'),
                   style: AppType.label.copyWith(color: c, fontSize: 12)),
               const SizedBox(height: 2),
               Text(
@@ -457,11 +455,11 @@ class _EgoRulesSheet extends StatelessWidget {
                       ),
                       if (tier == current) ...[
                         const Spacer(),
-                        Text('YOU', style: AppType.label.copyWith(color: egoTierColor(tier))),
+                        Text('You', style: AppType.label.copyWith(color: egoTierColor(tier))),
                       ],
                     ]),
                     const SizedBox(height: 2),
-                    Text(tier == PenaltyTier.none ? 'Full XP, deals and looks.' : '${tier.effects.join(' · ')}.',
+                    Text(tier == PenaltyTier.none ? 'Full XP, deals and looks.' : '${tier.effects.join(', ')}.',
                         style: AppType.bodyS.copyWith(color: t.textSecondary)),
                   ]),
                 ),

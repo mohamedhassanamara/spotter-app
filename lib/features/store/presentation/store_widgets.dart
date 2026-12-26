@@ -5,8 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
-import '../../../app_providers.dart' show clockProvider;
 import '../../../core/db/database.dart' show StreakShield;
+import '../../../core/theme/rarity_palette.dart';
 import '../../../core/ui/ui.dart';
 import '../../../core/widgets/game_ui.dart' show GameCard, SectionLabel;
 import '../../../router.dart';
@@ -118,8 +118,11 @@ class CreditsChip extends ConsumerWidget {
 
 /// The state line of an item card: its price, "Owned", or "Equipped".
 class ItemStateTag extends StatelessWidget {
-  const ItemStateTag({super.key, required this.price, this.owned = false, this.equipped = false, this.locked, this.listPrice, this.requirements});
+  const ItemStateTag({super.key, required this.price, this.owned = false, this.equipped = false, this.locked, this.listPrice, this.requirements, this.fill = false});
   final int price;
+
+  /// Takes the whole width, so a price fading into a shorter word is never squeezed.
+  final bool fill;
 
   /// On deal: the full price, struck through before [price].
   final int? listPrice;
@@ -132,15 +135,15 @@ class ItemStateTag extends StatelessWidget {
   final List<(String, bool)>? requirements;
 
   @override
-  Widget build(BuildContext context) => Swap(id: (equipped, owned, locked, price, listPrice, requirements?.length), child: _tag(context));
+  Widget build(BuildContext context) => Swap(id: (equipped, owned, locked, price, listPrice, requirements?.length), child: fill ? Align(alignment: Alignment.centerLeft, child: _tag(context)) : _tag(context));
 
   Widget _tag(BuildContext context) {
     final t = context.tokens;
-    if (equipped) return Pill('Equipped', icon: Icons.check_rounded, color: t.mint);
-    if (owned) return Pill('Owned', color: t.textSecondary);
+    if (equipped) return Text('On', style: AppType.bodyS.copyWith(fontWeight: FontWeight.w700, color: t.text));
+    if (owned) return Text('Yours', style: AppType.bodyS.copyWith(color: t.textSecondary));
     if (requirements != null && requirements!.isNotEmpty) return RequirementLines(requirements!);
     if (locked != null) return Pill(locked!, icon: Icons.lock_outline_rounded, color: t.textSecondary);
-    if (price == 0) return Pill('Free', color: t.mint);
+    if (price == 0) return Text('Free', style: AppType.bodyS.copyWith(fontWeight: FontWeight.w700, color: t.text));
     if (listPrice != null) return DealPrice(price: price, listPrice: listPrice!);
     return CreditAmount(price);
   }
@@ -180,8 +183,33 @@ class DealBadge extends StatelessWidget {
       );
 }
 
-/// A theme in miniature, drawn from its own tokens and style flags (not the active theme): background, a card in its card style, a
-/// primary button, a progress bar and the tab bar's active pill.
+/// The lit tile things of the store stand on: a soft light from above, and a floor.
+class ItemStage extends StatelessWidget {
+  const ItemStage({super.key, required this.height, required this.child, this.color});
+  final double height;
+  final Widget child;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    final light = color ?? t.text;
+    return Container(
+      height: height,
+      width: double.infinity,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(18),
+        gradient: RadialGradient(center: const Alignment(0, -0.5), radius: 0.95, colors: [Color.alphaBlend(light.withValues(alpha: color == null ? 0.10 : 0.20), t.raised), t.raised, t.card]),
+      ),
+      alignment: Alignment.center,
+      child: child,
+    );
+  }
+}
+
+/// A theme as a pair of weight plates in its colors, on its own background: the front one is the color of work, the one behind is its
+/// surface. A theme that moves moves here too.
 class ThemeSwatch extends StatelessWidget {
   const ThemeSwatch({super.key, required this.pack, this.height = 120, this.cycle = true});
   final ThemePack pack;
@@ -197,88 +225,64 @@ class ThemeSwatch extends StatelessWidget {
       return Stack(children: [
         _CyclingSwatch(pack: pack, height: height),
         Positioned.fill(
-          child: IgnorePointer(child: ClipRRect(borderRadius: BorderRadius.circular(14), child: MythicEffectLayer(effect: pack.effect, colors: pack.colors, contained: true))),
+          child: IgnorePointer(child: ClipRRect(borderRadius: BorderRadius.circular(18), child: MythicEffectLayer(effect: pack.effect, colors: pack.colors, contained: true))),
         ),
       ]);
     }
     if (cycle && pack.gradient != null) return _CyclingSwatch(pack: pack, height: height);
-    final c = pack.colors;
-    final card = pack.card;
-    final r = (card.radius / 2.4).clamp(3.0, 10.0);
-    final cardDeco = BoxDecoration(
-      color: card.surface == CardSurface.glass ? c.surface.withValues(alpha: 0.85) : c.surface,
-      gradient: card.surface == CardSurface.sheen
-          ? LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color.alphaBlend(c.cardLight, c.surfaceHigh), c.surface])
-          : null,
-      borderRadius: BorderRadius.circular(r),
-      border: Border.all(
-        color: switch (card.border) { CardBorder.bold => c.outlineBright, CardBorder.none => c.surface, _ => c.cardEdge },
-        width: card.border == CardBorder.bold ? 1.2 : 0.8,
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(18),
+      child: SizedBox(
+        height: height,
+        width: double.infinity,
+        child: CustomPaint(painter: _PlatesPainter(pack.colors, pack.gradient?.primaries ?? const [])),
       ),
-      boxShadow: card.shadow == CardShadow.glow ? [BoxShadow(color: c.primary.withValues(alpha: 0.25), blurRadius: 8)] : null,
-    );
-    final navR = pack.nav.look == NavLook.pill ? 99.0 : (pack.nav.radius / 3).clamp(3.0, 12.0);
-    return Container(
-      height: height,
-      decoration: BoxDecoration(color: c.background, borderRadius: BorderRadius.circular(14)),
-      padding: const EdgeInsets.all(10),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Expanded(
-          child: Container(
-            decoration: cardDeco,
-            padding: const EdgeInsets.all(8),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-              Row(children: [
-                Container(width: 26, height: 6, decoration: BoxDecoration(color: c.textPrimary, borderRadius: BorderRadius.circular(3))),
-                const SizedBox(width: 6),
-                Container(width: 16, height: 6, decoration: BoxDecoration(color: c.textSecondary, borderRadius: BorderRadius.circular(3))),
-              ]),
-              Container(
-                height: 5,
-                decoration: BoxDecoration(color: c.surfaceTop, borderRadius: BorderRadius.circular(pack.bar == BarStyle.square ? 1 : 3)),
-                alignment: Alignment.centerLeft,
-                child: FractionallySizedBox(
-                  widthFactor: 0.62,
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: c.primary,
-                      borderRadius: BorderRadius.circular(pack.bar == BarStyle.square ? 1 : 3),
-                      boxShadow: pack.bar == BarStyle.glow ? [BoxShadow(color: c.primary.withValues(alpha: 0.7), blurRadius: 6)] : null,
-                    ),
-                  ),
-                ),
-              ),
-            ]),
-          ),
-        ),
-        const SizedBox(height: 8),
-        Container(
-          height: 16,
-          decoration: BoxDecoration(
-            color: pack.nav.look == NavLook.neon ? c.background : c.surfaceHigh,
-            borderRadius: BorderRadius.circular(navR),
-            border: pack.nav.look == NavLook.neon ? Border.all(color: c.primary, width: 0.8) : null,
-          ),
-          padding: const EdgeInsets.all(3),
-          // The active pill shrinks first when the swatch is small (Settings → Appearance).
-          child: Row(children: [
-            Flexible(
-              child: Container(
-                constraints: const BoxConstraints(maxWidth: 34),
-                decoration: BoxDecoration(
-                  color: pack.nav.look == NavLook.neon ? null : c.primary,
-                  border: pack.nav.look == NavLook.neon ? Border.all(color: c.primary, width: 0.8) : null,
-                  borderRadius: BorderRadius.circular(navR),
-                ),
-              ),
-            ),
-            const Spacer(),
-            for (var i = 0; i < 3; i++) Container(width: 6, height: 6, margin: const EdgeInsets.only(left: 6), decoration: BoxDecoration(color: c.textSecondary, shape: BoxShape.circle)),
-          ]),
-        ),
-      ]),
     );
   }
+}
+
+class _PlatesPainter extends CustomPainter {
+  _PlatesPainter(this.c, this.stops);
+  final ThemeColors c;
+  final List<Color> stops;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    final r = math.min(size.height * 0.40, size.width * 0.34);
+    final front = Offset(size.width / 2 + r * 0.22, size.height / 2), back = front.translate(-r * 0.62, 0);
+    canvas.drawRect(rect, Paint()..color = c.background);
+    canvas.drawRect(rect, Paint()..shader = RadialGradient(colors: [c.primary.withValues(alpha: 0.22), c.primary.withValues(alpha: 0)]).createShader(Rect.fromCircle(center: front, radius: r * 2.1)));
+    _plate(canvas, back, r * 0.92, c.surfaceTop, const []);
+    canvas.drawCircle(front.translate(-r * 0.05, r * 0.06), r * 1.02, Paint()..color = c.background.withValues(alpha: 0.55)..maskFilter = MaskFilter.blur(BlurStyle.normal, r * 0.1));
+    _plate(canvas, front, r, c.primary, stops);
+  }
+
+  void _plate(Canvas canvas, Offset o, double r, Color color, List<Color> sweep) {
+    final box = Rect.fromCircle(center: o, radius: r);
+    Color shade(double by) => Color.lerp(color, by < 0 ? PlatePalette.shade : PlatePalette.light, by.abs())!;
+    // The rubber, lit from the top left.
+    canvas.drawCircle(o, r, Paint()..shader = LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [shade(0.16), color, shade(-0.28)]).createShader(box));
+    if (sweep.length > 1) canvas.drawCircle(o, r, Paint()..shader = SweepGradient(colors: [...sweep, sweep.first]).createShader(box));
+    Paint line(Color k, double w) => Paint()..style = PaintingStyle.stroke..strokeWidth = r * w..color = k;
+    canvas.drawCircle(o, r * 0.965, line(shade(0.35).withValues(alpha: 0.55), 0.025));
+    // The groove between the rim and the face, and the raised ring around the middle.
+    canvas.drawCircle(o, r * 0.80, line(shade(-0.45).withValues(alpha: 0.7), 0.035));
+    canvas.drawCircle(o, r * 0.775, line(shade(0.3).withValues(alpha: 0.35), 0.015));
+    // The steel disc, its bolts and the hole for the bar.
+    final steel = Rect.fromCircle(center: o, radius: r * 0.42);
+    canvas.drawCircle(o, r * 0.45, Paint()..color = shade(-0.5).withValues(alpha: 0.6));
+    canvas.drawCircle(o, r * 0.42, Paint()..shader = const SweepGradient(colors: PlatePalette.steel).createShader(steel));
+    for (var i = 0; i < 6; i++) {
+      final a = math.pi / 3 * i + math.pi / 6;
+      canvas.drawCircle(o + Offset(math.cos(a), math.sin(a)) * r * 0.31, r * 0.032, Paint()..color = PlatePalette.bolt);
+    }
+    canvas.drawCircle(o, r * 0.18, Paint()..color = PlatePalette.bore);
+    canvas.drawCircle(o, r * 0.145, Paint()..color = c.background);
+  }
+
+  @override
+  bool shouldRepaint(_PlatesPainter old) => old.c != c || old.stops != stops;
 }
 
 /// A legendary theme's swatch: its colors loop through the gradient (still under Reduce Motion), with the gradient as a strip below.
@@ -312,18 +316,9 @@ class _CyclingSwatchState extends State<_CyclingSwatch> with SingleTickerProvide
 
   @override
   Widget build(BuildContext context) {
-    final stops = widget.pack.gradient!.primaries;
     return AnimatedBuilder(
       animation: _c,
-      builder: (context, _) => Stack(children: [
-        ThemeSwatch(pack: widget.pack.at(_c.value), height: widget.height, cycle: false),
-        Positioned(
-          left: 10,
-          right: 10,
-          bottom: 3,
-          child: Container(height: 3, decoration: BoxDecoration(borderRadius: BorderRadius.circular(2), gradient: LinearGradient(colors: stops.length < 2 ? [...stops, ...stops] : stops))),
-        ),
-      ]),
+      builder: (context, _) => ThemeSwatch(pack: widget.pack.at(_c.value), height: widget.height, cycle: false),
     );
   }
 }
@@ -439,46 +434,6 @@ class ShieldUsedNotice extends ConsumerWidget {
   }
 }
 
-/// Profile's way into the Store: the balance, and what is running (a boost, held shields).
-class StoreEntryCard extends ConsumerWidget {
-  const StoreEntryCard({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final balance = ref.watch(creditsBalanceProvider).value;
-    final boost = ref.watch(activeBoostProvider);
-    final shields = ref.watch(heldShieldsProvider);
-    final now = ref.watch(clockProvider)();
-    final t = context.tokens;
-    final extras = [
-      if (boost != null) 'Boost ${boost.remainingLabel(now)}',
-      if (shields > 0) '$shields shield${shields == 1 ? '' : 's'} held',
-    ];
-    return GameCard(
-      key: const ValueKey('profile-store'),
-      accent: AppColors.credit,
-      onTap: () => context.push(Routes.store),
-      child: Row(children: [
-        const CoinIcon(size: 36),
-        const SizedBox(width: 14),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Store', style: AppType.title),
-            const SizedBox(height: 2),
-            Swap(
-              id: extras.join(' · '),
-              child: Text(extras.isEmpty ? 'Themes, Spotter gear, boosts and your own rewards' : extras.join(' · '), style: AppType.bodyS.copyWith(color: t.textSecondary)),
-            ),
-          ]),
-        ),
-        RollingText(balance == null ? ' ' : formatCredits(balance), align: TextAlign.end, style: AppType.number.copyWith(color: t.text)),
-        Icon(Icons.chevron_right_rounded, color: t.textTertiary),
-      ]),
-    );
-  }
-}
-
-
 /// Home: today's three tasks, done inside a workout. Each pays a little XP and a few credits, claimed here.
 class DailyTasksCard extends ConsumerWidget {
   const DailyTasksCard({super.key});
@@ -492,10 +447,10 @@ class DailyTasksCard extends ConsumerWidget {
       key: const ValueKey('daily-tasks'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SectionLabel("Today's tasks", trailing: RollingText('$done/${tasks.length} done', style: AppType.bodyS.copyWith(color: t.textSecondary, fontWeight: FontWeight.w700))),
-        GameCard(
-          padding: const EdgeInsets.fromLTRB(16, 6, 12, 6),
-          child: Column(children: [
+        SectionLabel("Today's tasks", trailing: RollingText('$done of ${tasks.length}', style: AppType.bodyS.copyWith(color: t.textSecondary, fontWeight: FontWeight.w700))),
+        Padding(
+          padding: EdgeInsets.zero,
+          child: Rows(children: [
             for (final task in tasks)
               Padding(
                 key: ValueKey('daily-task-${task.kind.name}'),
@@ -515,7 +470,7 @@ class DailyTasksCard extends ConsumerWidget {
                     key: ValueKey('daily-claim-${task.kind.name}'),
                     claimable: task.claimable,
                     claimed: task.claimed,
-                    lockedLabel: 'To do',
+                    lockedLabel: '',
                     onClaim: () => runClaim(context, () => ref.read(rewardActionsProvider).claimDaily(task), title: 'Task reward'),
                   ),
                 ]),

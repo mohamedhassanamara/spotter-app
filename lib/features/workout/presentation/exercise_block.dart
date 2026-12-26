@@ -13,6 +13,7 @@ import '../../../core/widgets/common.dart';
 import '../../../router.dart';
 import '../../coach/data/coach_context.dart' show loadTypeOf;
 import '../../coach/domain/suggestion_engine.dart';
+import '../../coach/presentation/plain_words.dart';
 import '../../library/domain/exercise_info.dart';
 import '../../library/domain/load_kinds.dart';
 import '../../program/data/program_repository.dart';
@@ -677,7 +678,7 @@ class _ExerciseBlockState extends ConsumerState<ExerciseBlock> {
       key: ValueKey('why-${ex.row.id}'),
       padding: const EdgeInsets.only(bottom: 6),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        for (final l in lines)
+        for (final l in lines.map(plainWords))
           Padding(
             padding: const EdgeInsets.only(top: 3),
             child: switch (RegExp(r'^(Base|Rule|Band|Sets|Equipment|Overshoot|Option|Ready|Target|Drop set|Readiness|Recovery|Nutrition|Weight|Form reset\?)(?::\s?|\s)').firstMatch(l)) {
@@ -729,7 +730,7 @@ class _ExerciseBlockState extends ConsumerState<ExerciseBlock> {
             key: const ValueKey('kind-drop'),
             leading: const _KindLetter(SetKind.drop),
             title: const Text('Drop set'),
-            subtitle: const Text('Lighter, to failure, no rest. Volume only, not e1RM or ranks'),
+            subtitle: const Text('Lighter, to failure, no rest. Counts as work done, not for your rank'),
             onTap: () => Navigator.of(ctx).pop('drop'),
           ),
           ListTile(

@@ -1,3 +1,4 @@
+import '../../../core/sounds.dart';
 import '../../../core/domain/units.dart';
 import 'dart:async';
 import 'dart:math' as math;
@@ -557,7 +558,7 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
     if (g == null || labels[e.row.id] == null) return null;
     final members = session.exercises.where((x) => x.row.supersetGroup == g).toList();
     final i = members.indexWhere((x) => x.row.id == e.row.id);
-    if (i < members.length - 1) return 'No rest → ${labels[members[i + 1].row.id]?.label ?? 'next'}';
+    if (i < members.length - 1) return 'No rest, on to ${labels[members[i + 1].row.id]?.label ?? 'next'}';
     final longest = members.map((x) => x.row.restSeconds).reduce(math.max);
     return 'Rest ${formatClock(Duration(seconds: longest))} after the round';
   }
@@ -789,6 +790,7 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
     // A set logged is a success; the last set of an exercise gets the firmer two-beat pattern.
     final lastOfExercise = !s.isWarmup && ex.sets.every((x) => x.isWarmup || x.completed || x.id == s.id);
     lastOfExercise ? Haptics.exerciseDone() : Haptics.success();
+    Sounds.plate();
     await repo.completeSet(
       s,
       weight: s.weight,

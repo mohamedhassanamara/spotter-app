@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../app_providers.dart';
+import '../../../core/sounds.dart';
 import '../../../core/domain/muscles.dart';
 import '../../../core/domain/units.dart';
 import '../../../core/platform/platform_words.dart';
@@ -138,7 +139,7 @@ class SummaryScreen extends ConsumerWidget {
             _Up(index: 1, child: _Numbers(s: s)),
             const SizedBox(height: 24),
             if (heat.isNotEmpty) ...[
-              HeatFigures(heat: heat, height: 280),
+              _Ring(child: HeatFigures(heat: heat, height: 280)),
               const SizedBox(height: 10),
               Text(_sentence(muscleNames(worked)), textAlign: TextAlign.center, style: AppType.bodyS.copyWith(color: t.textSecondary)),
               const SizedBox(height: 20),
@@ -152,6 +153,26 @@ class SummaryScreen extends ConsumerWidget {
   }
 
   static String _sentence(String s) => s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
+}
+
+/// The bar comes down: the finish is heard once, as the muscles light up.
+class _Ring extends StatefulWidget {
+  const _Ring({required this.child});
+  final Widget child;
+
+  @override
+  State<_Ring> createState() => _RingState();
+}
+
+class _RingState extends State<_Ring> {
+  @override
+  void initState() {
+    super.initState();
+    Sounds.done();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
 
 /// Rises into place, one after the other (the whole cascade stays under a second).

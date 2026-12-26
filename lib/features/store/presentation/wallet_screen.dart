@@ -13,7 +13,7 @@ enum WalletFilter {
   all('All'),
   earned('Earned'),
   spent('Spent'),
-  reversed('Reversed');
+  reversed('Taken back');
 
   const WalletFilter(this.label);
   final String label;
@@ -45,25 +45,16 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
     final rows = ledger.value ?? const <CreditLedgerData>[];
     final balance = ref.watch(creditsBalanceProvider).value ?? 0;
     final shown = rows.where(_filter.matches).toList();
-    final df = DateFormat('EEE d MMM · HH:mm');
+    final df = DateFormat('EEE d MMM, HH:mm');
     return Scaffold(
       key: const ValueKey('wallet-screen'),
       appBar: AppBar(title: const Text('Wallet')),
       body: ListView(
         padding: EdgeInsets.fromLTRB(t.screenMargin, 4, t.screenMargin, 32 + MediaQuery.paddingOf(context).bottom),
         children: [
-          SCard(
-            child: Row(children: [
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  SLabel('Balance'),
-                  const SizedBox(height: 4),
-                  CreditAmount(balance, animate: true, coin: 24, style: AppType.displayL.copyWith(color: t.text)),
-                ]),
-              ),
-              RollingText(loading ? ' ' : '${rows.length} transactions', align: TextAlign.end, style: AppType.caption.copyWith(color: t.textSecondary)),
-            ]),
-          ),
+          CreditAmount(balance, animate: true, coin: 40, style: AppType.displayXL.copyWith(color: t.text)),
+          Text('credits to spend', style: AppType.body.copyWith(color: t.textSecondary)),
+          const SizedBox(height: 8),
           const SizedBox(height: 12),
           Wrap(spacing: 8, children: [
             for (final f in WalletFilter.values) Pill(f.label, key: ValueKey('wallet-filter-${f.name}'), selected: _filter == f, onTap: () => setState(() => _filter = f)),
@@ -75,24 +66,23 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
             child: loading
                 ? const SkeletonBox(height: 320, radius: Radii.card)
                 : shown.isEmpty
-                ? const EmptyState(icon: Icons.receipt_long_rounded, title: 'Nothing here yet')
-                : ListCard(children: [
+                ? const EmptyState(icon: Icons.receipt_long_rounded, title: 'Nothing here yet', message: 'Every credit you earn or spend is listed here.')
+                : Rows(children: [
               for (final r in shown)
-                ListRow(
+                PlainRow(
                   key: ValueKey('ledger-${r.id}'),
-                  icon: _icon(r),
-                  iconColor: r.amount >= 0 ? t.mint : t.textSecondary,
-                  title: Text(_title(r)),
-                  subtitle: Text([
+                  leading: Icon(_icon(r), color: t.textSecondary),
+                  leadingWidth: 42,
+                  title: _title(r),
+                  detail: [
                     df.format(r.at),
                     if (r.note.isNotEmpty) creditNoteText(r.reason, r.note),
-                    if (r.uncapped != null) 'daily cap (${r.uncapped})',
-                  ].join(' · ')),
-                  maxSubtitleLines: 2,
+                    if (r.uncapped != null) 'daily limit reached',
+                  ].join(', '),
                   chevron: false,
                   trailing: Text(
                     '${r.amount > 0 ? '+' : ''}${formatCredits(r.amount)}',
-                    style: AppType.bodyS.copyWith(fontWeight: FontWeight.w700, fontFeatures: AppType.tabular, color: r.amount > 0 ? t.mint : (r.amount < 0 ? t.text : t.textSecondary)),
+                    style: AppType.number.copyWith(fontSize: 22, color: r.amount > 0 ? t.text : t.textSecondary),
                   ),
                 ),
             ]),
@@ -104,9 +94,9 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
 
   static String _title(CreditLedgerData r) => switch (r.kind) {
         'spend' => r.reason.startsWith('reward:') ? 'Real-life reward' : 'Store purchase',
-        'reversal' => 'Reversed: ${CreditReason.tryParse(r.reason)?.label ?? r.reason}',
-        'adjust' => 'Debug adjustment',
-        'penalty' => 'Ego lifting penalty',
+        'reversal' => 'Taken back: ${CreditReason.tryParse(r.reason)?.label ?? r.reason}',
+        'adjust' => 'Correction',
+        'penalty' => 'Too heavy, too few reps',
         _ => CreditReason.tryParse(r.reason)?.label ?? r.reason,
       };
 

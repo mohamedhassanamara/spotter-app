@@ -59,6 +59,7 @@ flutter:
     - assets/strength_standards.json
     - assets/companion/
     - assets/themes/
+    - assets/sounds/
     - assets/library/library.json
     - assets/library/id_map.json
     - assets/three/
@@ -83,11 +84,3 @@ flutter:
           weight: 600
         - asset: assets/fonts/BarlowCondensed-Bold.ttf
           weight: 700
-    - family: Oxanium
-      fonts:
-        - asset: assets/fonts/Oxanium-SemiBold.ttf
-          weight: 600
-        - asset: assets/fonts/Oxanium-Bold.ttf
-          weight: 700
-        - asset: assets/fonts/Oxanium-ExtraBold.ttf
-          weight: 800

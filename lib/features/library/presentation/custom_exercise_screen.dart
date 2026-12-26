@@ -128,7 +128,7 @@ class _CustomExerciseScreenState extends ConsumerState<CustomExerciseScreen> {
   Widget build(BuildContext context) {
     final editing = widget.editId != null;
     return Scaffold(
-      appBar: AppBar(title: Text(editing ? 'Edit exercise' : 'Custom exercise')),
+      appBar: AppBar(title: Text(editing ? 'Edit exercise' : 'Your own exercise')),
       body: Swap(id: _loaded, fill: true, child: !_loaded
           ? const SkeletonList()
           : ListView(
@@ -140,14 +140,14 @@ class _CustomExerciseScreenState extends ConsumerState<CustomExerciseScreen> {
                   decoration: const InputDecoration(labelText: 'Name'),
                   onChanged: (_) => setState(() {}),
                 ),
-                const SectionHeader('Primary muscles'),
+                const SectionHeader('What it works'),
                 _muscleChips(_primary, const {}),
                 Reveal(child: _primary.isNotEmpty ? null :
                   Padding(
                     padding: EdgeInsets.only(top: 8),
                     child: Text('Pick at least one.', style: TextStyle(color: AppColors.warning)),
                   )),
-                const SectionHeader('Secondary muscles'),
+                const SectionHeader('What helps'),
                 _muscleChips(_secondary, _primary),
                 const SectionHeader('Equipment'),
                 DropdownButtonFormField<String?>(

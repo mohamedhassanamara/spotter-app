@@ -1,3 +1,4 @@
+import 'core/sounds.dart';
 import 'core/domain/units.dart';
 import 'features/companion/application/spotter_notifications.dart';
 import 'dart:async';
@@ -56,6 +57,7 @@ class _SpotterAppState extends ConsumerState<SpotterApp> {
       _onTheme();
     });
     ref.listenManual(settingsProvider, (_, next) {
+      Sounds.on = next.value?.sounds ?? Sounds.on;
       final v = next.value?.onboarded;
       if (v != null) _onboarded.value = v;
     }, fireImmediately: true);
