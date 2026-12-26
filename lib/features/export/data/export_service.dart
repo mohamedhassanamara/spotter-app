@@ -44,6 +44,8 @@ class ExportService {
       'set_type': s.setType ?? (s.isWarmup ? 'warmup' : 'working'),
       'partials': s.partials,
       'rest_seconds': s.restSeconds,
+      'target_rep_min': s.targetRepMin,
+      'target_rep_max': s.targetRepMax,
       'is_ego_set': s.isOverride && s.targetRepMin != null && s.reps < s.targetRepMin!,
     };
   }
@@ -60,6 +62,8 @@ class ExportService {
         'readiness_band': s.readinessBand,
         'xp_earned': s.xpEarned,
         'health_synced': s.healthSynced,
+        'source': s.source,
+        'external_id': s.externalId,
       };
 
   Map<String, Object?> _readinessMap(DailyMetric d) => {
@@ -141,6 +145,10 @@ class ExportService {
                   'target_sets': e.targetSets,
                   'target_rir': e.targetRir,
                   'rest_s': e.restSeconds,
+                  'override_rep_min': e.overrideRepMin,
+                  'override_rep_max': e.overrideRepMax,
+                  'display_name': e.displayName,
+                  'superset_group': e.supersetGroup,
                 },
             ],
           },
@@ -166,6 +174,7 @@ class ExportService {
                   'suggested_reps': e.suggestedReps,
                   'suggested_sets': e.suggestedSets,
                   'notes': e.notes,
+                  'display_name': e.displayName,
                   'sets': [for (final w in setsByEx[e.id] ?? const <WorkoutSet>[]) _setMap(w)],
                 },
             ],
@@ -204,6 +213,10 @@ class ExportService {
         for (final a in achievements) {'key': a.key, 'unlocked_at': isoLocal(a.unlockedAt)},
       ],
       'store': store,
+      'settings': {
+        for (final s in await _db.select(_db.appSettings).get())
+          if (movableSettings.contains(s.key)) s.key: s.value,
+      },
     };
   }
 

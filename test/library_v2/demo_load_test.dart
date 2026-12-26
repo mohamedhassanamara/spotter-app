@@ -12,6 +12,8 @@ import 'package:spotter/features/library/data/library_media.dart';
 import 'package:spotter/features/library/domain/v2/library_meta.dart';
 import 'package:spotter/features/tutorials/presentation/exercise_demo.dart';
 
+import '../owner_assets.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   final libraryJson = File(LibraryMeta.assetPath).readAsStringSync();
@@ -95,6 +97,7 @@ void main() {
     });
 
     test('bundled GIFs never touch the network', () async {
+      serveOwnerAssets();
       LibraryMedia.client = () => MockClient((r) async => fail('no request for a bundled GIF'));
       final item = LibraryMeta.byMedia(bundledMedia)!;
       expect(item.gifBundled, isTrue);

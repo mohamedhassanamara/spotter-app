@@ -15,6 +15,8 @@ import 'package:spotter/features/debug/presentation/library_review_screen.dart';
 import 'package:spotter/features/library/domain/exercise_info.dart';
 import 'package:spotter/features/library/domain/v2/library_meta.dart';
 
+import '../owner_assets.dart';
+
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   final libraryJson = File(LibraryMeta.assetPath).readAsStringSync();
@@ -37,6 +39,7 @@ void main() {
       );
 
   testWidgets('approve a candidate, export it, then go back to the silhouette', (tester) async {
+    serveOwnerAssets();
     LibraryMeta.load(libraryJson);
     final candidates = LibraryMeta.candidatesFor(customId);
     expect(candidates, isNotEmpty);

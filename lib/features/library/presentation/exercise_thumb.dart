@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../ranks/presentation/anatomy_graph.dart' show ExerciseMuscleThumb;
+import '../../../core/content.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/ui/smooth.dart';
 import '../domain/exercise_info.dart';
@@ -28,7 +29,7 @@ class ExerciseThumb extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final generated = ExerciseMuscleThumb(key: ValueKey('thumb-generated-${exercise.id}'), targets: exercise.targets, size: size);
-    final item = exercise.isCustom ? null : LibraryMeta.of(exercise.id);
+    final item = exercise.isCustom || !Content.gymVisualLicensed ? null : LibraryMeta.of(exercise.id);
     final Widget body = item == null || !item.hasThumb
         ? generated
         : Container(
