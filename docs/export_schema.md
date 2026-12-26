@@ -41,7 +41,7 @@ Start an export from **Settings → Export**. The files go to the iOS share shee
 | `cardio_sessions` | array | finished cardio sessions (additive field, schema stays `1`); see below |
 | `xp_events` | array | XP ledger |
 | `achievements` | array | unlocked achievements |
-| `settings` | object | the settings that move with a person (`movableSettings` in `export_schema.dart`), as stored strings |
+| `settings` | object | the settings that move with a person (`movableSettings` in `export_schema.dart`), as stored strings; among them `weight_unit` (`kg` or `lb`: how weights are shown, the file itself is always in kg) and `sounds` |
 
 ### `bodyweights[]`
 | Field | Type | Null | Notes |
