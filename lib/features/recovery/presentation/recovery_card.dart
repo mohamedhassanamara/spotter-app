@@ -45,7 +45,7 @@ class RecoveryCard extends ConsumerWidget {
     final recovering = r.inBand(RecoveryBand.recovering);
     final fatigued = r.inBand(RecoveryBand.fatigued);
     // One band per line: a bar in the band's color, its name, then the muscles in a quieter tone.
-    Widget line(RecoveryBand b, List<Muscle> ms) => Padding(
+    Widget line(RecoveryBand b, String names) => Padding(
           key: ValueKey(b),
           padding: const EdgeInsets.only(top: 8),
           child: IntrinsicHeight(
@@ -56,7 +56,7 @@ class RecoveryCard extends ConsumerWidget {
                 child: Text.rich(
                   TextSpan(children: [
                     TextSpan(text: '${b.label}: ', style: TextStyle(color: recoveryColor(b), fontWeight: FontWeight.w700)),
-                    TextSpan(text: muscleNames(ms), style: TextStyle(color: AppColors.textSecondary)),
+                    TextSpan(text: names, style: TextStyle(color: AppColors.textSecondary)),
                   ]),
                   key: ValueKey('recovery-${b.name}'),
                   style: AppType.bodyS.copyWith(height: 1.4),
@@ -81,9 +81,18 @@ class RecoveryCard extends ConsumerWidget {
                 padding: const EdgeInsets.only(top: 4),
                 child: Text('Everything is fresh: nothing trained in the last two weeks.', style: AppType.bodyS),
               ),
-            if (ready.isNotEmpty) line(RecoveryBand.ready, ready),
-            if (recovering.isNotEmpty) line(RecoveryBand.recovering, recovering),
-            if (fatigued.isNotEmpty) line(RecoveryBand.fatigued, fatigued),
+            // What needs care is named; the rest is ready and does not need a list.
+            if (fatigued.isNotEmpty) line(RecoveryBand.fatigued, muscleNames(fatigued)),
+            if (recovering.isNotEmpty) line(RecoveryBand.recovering, muscleNames(recovering)),
+            if (ready.isNotEmpty)
+              line(
+                RecoveryBand.ready,
+                ready.length <= 3
+                    ? muscleNames(ready)
+                    : recovering.isEmpty && fatigued.isEmpty
+                        ? 'everything you trained'
+                        : 'everything else',
+              ),
             ]),
           ]),
         ),

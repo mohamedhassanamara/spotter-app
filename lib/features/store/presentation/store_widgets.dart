@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
-import '../../../app_providers.dart' show clockProvider;
 import '../../../core/db/database.dart' show StreakShield;
 import '../../../core/ui/ui.dart';
 import '../../../core/widgets/game_ui.dart' show GameCard, SectionLabel;
@@ -438,46 +437,6 @@ class ShieldUsedNotice extends ConsumerWidget {
     );
   }
 }
-
-/// Profile's way into the Store: the balance, and what is running (a boost, held shields).
-class StoreEntryCard extends ConsumerWidget {
-  const StoreEntryCard({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final balance = ref.watch(creditsBalanceProvider).value;
-    final boost = ref.watch(activeBoostProvider);
-    final shields = ref.watch(heldShieldsProvider);
-    final now = ref.watch(clockProvider)();
-    final t = context.tokens;
-    final extras = [
-      if (boost != null) 'Boost ${boost.remainingLabel(now)}',
-      if (shields > 0) '$shields shield${shields == 1 ? '' : 's'} held',
-    ];
-    return GameCard(
-      key: const ValueKey('profile-store'),
-      accent: AppColors.credit,
-      onTap: () => context.push(Routes.store),
-      child: Row(children: [
-        const CoinIcon(size: 36),
-        const SizedBox(width: 14),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Store', style: AppType.title),
-            const SizedBox(height: 2),
-            Swap(
-              id: extras.join(' · '),
-              child: Text(extras.isEmpty ? 'Themes, Spotter gear, boosts and your own rewards' : extras.join(' · '), style: AppType.bodyS.copyWith(color: t.textSecondary)),
-            ),
-          ]),
-        ),
-        RollingText(balance == null ? ' ' : formatCredits(balance), align: TextAlign.end, style: AppType.number.copyWith(color: t.text)),
-        Icon(Icons.chevron_right_rounded, color: t.textTertiary),
-      ]),
-    );
-  }
-}
-
 
 /// Home: today's three tasks, done inside a workout. Each pays a little XP and a few credits, claimed here.
 class DailyTasksCard extends ConsumerWidget {

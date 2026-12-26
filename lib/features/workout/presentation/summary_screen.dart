@@ -58,8 +58,8 @@ class SummaryScreen extends ConsumerWidget {
         },
       ),
       _XpCard(s: s),
-      _StatsRow(s: s),
       if (s.prs.isNotEmpty) _PrSection(prs: s.prs),
+      _StatsRow(s: s),
       if (s.rankDowns.isNotEmpty) _RankSection(s: s),
       if (s.flags.isNotEmpty || s.overrideSets > 0 || s.egoSets > 0 || s.penaltyAfter != s.penaltyBefore) _GuardrailSection(s: s),
       if (s.achievements.isNotEmpty || s.questsCompleted.isNotEmpty) _UnlocksSection(s: s),
@@ -460,7 +460,7 @@ class _GuardrailSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SectionLabel('Guardrail', padding: EdgeInsets.fromLTRB(4, 8, 4, 10)),
+        const SectionLabel('Honest lifting', padding: EdgeInsets.fromLTRB(4, 8, 4, 10)),
         if (s.overrideSets > 0)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),

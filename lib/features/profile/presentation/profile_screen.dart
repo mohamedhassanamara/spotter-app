@@ -18,7 +18,7 @@ import '../../store/presentation/progression_screens.dart';
 import '../../store/presentation/season_screens.dart';
 import '../../store/presentation/reward_widgets.dart';
 import '../../store/presentation/cosmetic_art.dart';
-import '../../store/presentation/store_widgets.dart' show CoinIcon, CreditAmount, StoreEntryCard;
+import '../../store/presentation/store_widgets.dart' show CoinIcon, CreditAmount;
 import '../../cardio/data/cardio_engine_providers.dart';
 import '../../cardio/data/cardio_rewards.dart';
 import '../../cardio/presentation/engine_orb.dart';
@@ -156,9 +156,9 @@ class ProfileScreen extends ConsumerWidget {
                   onTap: () => showLevelBordersSheet(context, level: level.level),
                   child: LevelFrame(
                     level: level.level,
-                    size: 128,
-                    childSize: 92,
-                    child: LevelBadge(level: level.level, size: 92, label: true),
+                    size: 104,
+                    childSize: 75,
+                    child: LevelBadge(level: level.level, size: 75, label: true),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -184,8 +184,6 @@ class ProfileScreen extends ConsumerWidget {
           const LevelRewardsCard(),
           const SizedBox(height: 12),
           SeasonCard(onTap: () => context.push(Routes.season)),
-          const SizedBox(height: 12),
-          const StoreEntryCard(),
           const SizedBox(height: 12),
           // Streak + this week: two cards of the same height.
           IntrinsicHeight(
@@ -237,8 +235,6 @@ class ProfileScreen extends ConsumerWidget {
           ),
           ),
           const SizedBox(height: 12),
-          _DisciplineCard(pct: discipline),
-          const SizedBox(height: 12),
           // Bodyweight + overall rank
           AppCard(
             padding: const EdgeInsets.fromLTRB(18, 14, 12, 14),
@@ -270,6 +266,8 @@ class ProfileScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 12),
           _StrengthAndEngine(overall: overall),
+          const SizedBox(height: 12),
+          _DisciplineCard(pct: discipline),
           AsyncBody(
             value: achievements,
             loading: const Padding(padding: EdgeInsets.only(top: 22), child: Skeleton(height: 320, radius: Radii.card)),
@@ -352,7 +350,7 @@ class _DisciplineCard extends StatelessWidget {
                 Text('DISCIPLINE', style: AppType.label.copyWith(color: AppColors.textSecondary)),
                 const SizedBox(height: 2),
                 RollingText(p == null ? '—' : '${p.round()}%', style: AppType.displayL.copyWith(color: color)),
-                Text('Working sets within ±5% of the suggestion, or heavier and still inside the rep range, last 30 days. Information only: it never earns or blocks anything.',
+                Text('How often your sets follow the plan, last 30 days. For your information only.',
                     style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
                 const SizedBox(height: 4),
                 Text(verdict, style: const TextStyle(fontWeight: FontWeight.w700)),
@@ -682,7 +680,6 @@ class _RewardsHub extends ConsumerWidget {
       tile('store', Icons.storefront_rounded, AppColors.xp, 'Store', () => context.push(Routes.store)),
       tile('inventory', Icons.backpack_rounded, AppColors.streak, 'Inventory', () => context.push(Routes.inventory), note: held == 0 ? null : '$held item${held == 1 ? '' : 's'}'),
       tile('season', Icons.inventory_2_rounded, AppColors.credit, 'Season', () => context.push(Routes.season)),
-      tile('card', Icons.badge_rounded, AppColors.primary, 'My Card', () => context.push(Routes.myCard)),
       tile('rewards', Icons.redeem_rounded, AppColors.danger, 'Rewards', () => showLevelRewards(context), badge: claimable),
     ]);
   }

@@ -50,12 +50,19 @@ class LevelRewardsCard extends ConsumerWidget {
           next == null ? 'Level ${level.level}' : 'Next reward at level ${next.level}: ${next.reward.describe((id) => StoreCatalog.nameOf(id, ThemeRegistry.all))}',
           style: AppType.bodyS.copyWith(color: t.textSecondary),
         ),
-        const SizedBox(height: 12),
-        SButton(
-          key: const ValueKey('level-claim'),
-          label: ready == 0 ? 'Nothing to claim' : 'Claim $ready reward${ready == 1 ? '' : 's'}',
-          icon: ready == 0 ? null : Icons.redeem_rounded,
-          onPressed: ready == 0 ? null : () => runClaim(context, () => ref.read(rewardActionsProvider).claimAllLevels(), title: 'Level rewards'),
+        // The button is there when there is something to claim.
+        Reveal(
+          child: ready == 0
+              ? null
+              : Padding(
+                  padding: const EdgeInsets.only(top: 12),
+                  child: SButton(
+                    key: const ValueKey('level-claim'),
+                    label: 'Claim $ready reward${ready == 1 ? '' : 's'}',
+                    icon: Icons.redeem_rounded,
+                    onPressed: () => runClaim(context, () => ref.read(rewardActionsProvider).claimAllLevels(), title: 'Level rewards'),
+                  ),
+                ),
         ),
       ]),
     );

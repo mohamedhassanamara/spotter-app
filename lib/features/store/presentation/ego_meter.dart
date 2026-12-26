@@ -223,6 +223,29 @@ class EgoMeterCard extends StatelessWidget {
     final next = PenaltyTier.values.where((x) => x.index > tier.index).firstOrNull;
     final toNext = next == null ? 0 : next.fromPoints - state.points;
     final cleanse = EgoPenaltyRules.cleanWorkoutsBelow(state.points, PenaltyTier.xpCut);
+    // Nothing wrong: one quiet row. The whole meter comes out only when there is something to work off.
+    if (clean) {
+      return SCard(
+        padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
+        onTap: () => showEgoMeterRules(context, state),
+        semanticLabel: 'Ego meter: ${state.points} of ${EgoPenaltyRules.maxPoints}, ${tier.title}. Tap for the rules.',
+        child: Row(children: [
+          EgoEmblem(tier, size: 40),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('Ego meter: ${tier.title}', style: AppType.title.copyWith(fontSize: 16, color: t.text)),
+              Text(
+                state.points == 0 || next == null ? 'No debuffs. Lift honest.' : '$toNext ego set${toNext == 1 ? '' : 's'} to ${next.title}',
+                style: AppType.bodyS.copyWith(fontSize: 13, color: t.textSecondary),
+              ),
+            ]),
+          ),
+          Text('${state.points} / ${EgoPenaltyRules.maxPoints}', style: AppType.bodyS.copyWith(color: t.textSecondary, fontFeatures: AppType.tabular)),
+          Icon(Icons.chevron_right_rounded, size: 22, color: t.textSecondary),
+        ]),
+      );
+    }
     return SCard(
       accent: color,
       glow: !clean,

@@ -5,22 +5,31 @@ import 'package:intl/intl.dart';
 import '../../../app_providers.dart';
 import '../../../core/domain/dates.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/ui/delight.dart';
 import '../../../core/ui/smooth.dart';
 import '../../../core/ui/surfaces.dart' show IconChip;
 import '../../../core/widgets/common.dart';
 import '../domain/readiness.dart';
 import '../../../core/platform/platform_words.dart';
 
-/// Home card: today's score and band, the three metrics vs. baseline, and a plain-English reason.
-class ReadinessCard extends ConsumerWidget {
+/// Home card: today's score, band and a plain-English reason. A tap opens the three metrics vs. baseline and where they come from.
+class ReadinessCard extends ConsumerStatefulWidget {
   const ReadinessCard({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ReadinessCard> createState() => _ReadinessCardState();
+}
+
+class _ReadinessCardState extends ConsumerState<ReadinessCard> {
+  /// The numbers behind the score: a tap away.
+  bool _open = false;
+
+  @override
+  Widget build(BuildContext context) {
     final r = ref.watch(todayReadinessProvider);
     return StableSlot(
       id: 'home-readiness',
-      estimate: 250,
+      estimate: 104,
       child: r == null ? null : Swap(id: r.missing.length == 3, duration: Motion.medium, child: _card(context, ref, r)),
     );
   }
@@ -62,7 +71,10 @@ class ReadinessCard extends ConsumerWidget {
             : r.band.label;
 
     return GameCard(
+      key: const ValueKey('readiness-card'),
       accent: color,
+      padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
+      onTap: () => setState(() => _open = !_open),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -71,25 +83,26 @@ class ReadinessCard extends ConsumerWidget {
               ProgressRing(
                 value: (r.score ?? ReadinessCalculator.neutralScore) / 100,
                 color: color,
-                size: 88,
-                stroke: 8,
-                child: RollingText(scoreText, style: AppType.displayL.copyWith(fontSize: 30)),
+                size: 60,
+                stroke: 6,
+                child: RollingText(scoreText, style: AppType.displayL.copyWith(fontSize: 22)),
               ),
-              const SizedBox(width: 16),
+              const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('READINESS', style: AppType.label.copyWith(color: AppColors.textSecondary)),
+                    Swap(id: label, child: Text('Readiness: $label', style: AppType.title.copyWith(color: color, fontSize: 17))),
                     const SizedBox(height: 2),
-                    Swap(id: label, child: Text(label, style: AppType.title.copyWith(color: color, fontSize: 22))),
-                    const SizedBox(height: 4),
-                    Swap(id: r.reason, child: Text(r.reason, style: const TextStyle(height: 1.3))),
+                    Swap(id: r.reason, child: Text(r.reason, style: AppType.bodyS.copyWith(fontSize: 13, height: 1.3, color: AppColors.textSecondary))),
                   ],
                 ),
               ),
+              const SizedBox(width: 4),
+              TurnChevron(open: _open, color: AppColors.textSecondary),
             ],
           ),
+          SExpand(open: _open, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           const SizedBox(height: 14),
           Row(
             children: [
@@ -166,6 +179,7 @@ class ReadinessCard extends ConsumerWidget {
               _SyncButton(syncing: sync.syncing, onSync: () => ref.read(healthSyncProvider.notifier).sync()),
             ],
           ),
+          ])),
         ],
       ),
     );

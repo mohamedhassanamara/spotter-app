@@ -208,23 +208,6 @@ class _BodyTabState extends ConsumerState<_BodyTab> {
                 _selected = null;
               }),
             ),
-            // The "What if" control belongs to the Rank mode: it opens and closes with it, and grows into its panel.
-            SExpand(
-              open: _mode == BodyGraphMode.ranks && currentBw > 0 && real.exercises.isNotEmpty,
-              child: Padding(
-                padding: const EdgeInsets.only(top: 10),
-                child: AnimatedSize(
-                  duration: motion(context, Motion.medium),
-                  curve: Motion.standard,
-                  alignment: Alignment.topCenter,
-                  child: _WhatIfPanel(
-                    current: currentBw,
-                    value: whatIf,
-                    onChanged: (kg) => setState(() => _whatIf = kg),
-                  ),
-                ),
-              ),
-            ),
             const SizedBox(height: 14),
             AnatomyGraph(
               mode: _mode,
@@ -245,7 +228,7 @@ class _BodyTabState extends ConsumerState<_BodyTab> {
                 duration: Motion.medium,
                 alignment: Alignment.topCenter,
                 child: switch (_mode) {
-                  BodyGraphMode.ranks => const _TierLegend(),
+                  BodyGraphMode.ranks => _TierLegend(scores: scores.values),
                   BodyGraphMode.volume => const _VolumeLegend(),
                   BodyGraphMode.recovery => const _RecoveryLegend(),
                 },
@@ -255,13 +238,30 @@ class _BodyTabState extends ConsumerState<_BodyTab> {
             Center(
               child: Swap(id: _mode, alignment: Alignment.topCenter, child: Text(
                 switch (_mode) {
-                  BodyGraphMode.ranks => 'Tap a muscle for its rank · grey = unranked',
+                  BodyGraphMode.ranks => 'Tap a muscle for its rank',
                   BodyGraphMode.volume => 'Working sets, last 7 days vs. your 4-week weekly average',
                   BodyGraphMode.recovery => 'Estimated from your recent sets and effort · tap a muscle',
                 },
                 textAlign: TextAlign.center,
                 style: AppType.bodyS.copyWith(fontSize: 12, color: AppColors.textTertiary),
               )),
+            ),
+            // The "What if" control belongs to the Rank mode: it opens and closes with it, and grows into its panel.
+            SExpand(
+              open: _mode == BodyGraphMode.ranks && currentBw > 0 && real.exercises.isNotEmpty,
+              child: Padding(
+                padding: const EdgeInsets.only(top: 10),
+                child: AnimatedSize(
+                  duration: motion(context, Motion.medium),
+                  curve: Motion.standard,
+                  alignment: Alignment.topCenter,
+                  child: _WhatIfPanel(
+                    current: currentBw,
+                    value: whatIf,
+                    onChanged: (kg) => setState(() => _whatIf = kg),
+                  ),
+                ),
+              ),
             ),
             // Liftoff's list under the map: regions with "X/Y ranked", each muscle with its thumbnail.
             Reveal(
@@ -302,7 +302,7 @@ class _WhatIfPanel extends StatelessWidget {
         child: OutlinedButton.icon(
           key: const ValueKey('what-if-button'),
           icon: const Icon(Icons.tune_rounded, size: 18),
-          label: const Text('What if'),
+          label: const Text('What if I weighed…'),
           onPressed: () {
             final r = whatIfSliderRange(current);
             onChanged(((current * 2).round() / 2).clamp(r.min, r.max));
@@ -463,8 +463,10 @@ class _OverallCard extends StatelessWidget {
   }
 }
 
+/// The tiers on the map now, and grey: a colour nobody can see on the body is not explained.
 class _TierLegend extends StatelessWidget {
-  const _TierLegend();
+  const _TierLegend({required this.scores});
+  final Iterable<RankScore?> scores;
 
   @override
   Widget build(BuildContext context) {
@@ -482,8 +484,9 @@ class _TierLegend extends StatelessWidget {
       runSpacing: 10,
       alignment: WrapAlignment.center,
       children: [
-        for (final t in Tier.values) chip(t.label, tierColor(t), gradient: tierGradient(t)),
-        chip('Unranked', AppColors.unranked),
+        for (final t in Tier.values)
+          if (scores.any((s) => s?.tier == t)) chip(t.label, tierColor(t), gradient: tierGradient(t)),
+        if (scores.any((s) => s == null)) chip('Unranked', AppColors.unranked),
       ],
     );
   }

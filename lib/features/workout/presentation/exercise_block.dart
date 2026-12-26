@@ -213,14 +213,15 @@ class _ExerciseBlockState extends ConsumerState<ExerciseBlock> {
         child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-          _restRow(),
+          // In a superset the rest rule is a sentence, on a line of its own; otherwise the rest sits at the end of the target line.
+          Reveal(child: ctx.supersetRestNote == null ? null : Align(alignment: Alignment.centerLeft, heightFactor: 1, child: _rest())),
+          _prescription(),
           RankRow(
             key: ValueKey('rank-row-${ex.row.id}'),
             exerciseId: ex.row.exerciseId,
             repMin: ex.sets.where((s) => s.isWorkingSet).map((s) => s.targetRepMin).whereType<int>().firstOrNull ?? ex.row.repMin,
             rir: ex.sets.where((s) => s.isWorkingSet).map((s) => s.targetRir).whereType<int>().firstOrNull ?? ex.row.targetRir,
           ),
-          _prescription(),
           // The coach's notes open and close: most of them leave with the first set ticked.
           _note(sug?.maxReached == true ? maxReachedMessage : null, 'max-reached', color: t.mint, icon: Icons.vertical_align_top_rounded),
           _note(sug?.downNote, 'down-note', color: AppColors.warning, icon: Icons.south_east_rounded),
@@ -523,80 +524,67 @@ class _ExerciseBlockState extends ConsumerState<ExerciseBlock> {
     context.push(Routes.exercise(ex.row.exerciseId));
   }
 
-  /// "Rest 2:00 ✎" and the on/off switch. The label takes all the width the switch leaves (it was a Flexible next to a Spacer, which
-  /// split the row in half and cut "Rest Timer 2:00" to "Rest Timer 2:…"); tap targets are at least 44 pt tall.
-  Widget _restRow() {
+  /// The rest after each set, "⏱ 2:00" (or the superset's rule): tap to change it or turn it off. At least 44 pt tall.
+  Widget _rest() {
     final on = ex.row.restEnabled;
-    final text = ctx.supersetRestNote ?? 'Rest ${formatClock(Duration(seconds: ex.row.restSeconds))}';
-    return Row(children: [
-      Icon(Icons.timer_outlined, size: 18, color: AppColors.textSecondary),
-      const SizedBox(width: 6),
-      Expanded(
-        child: Align(
-          alignment: Alignment.centerLeft,
-          child: InkWell(
-            key: ValueKey('rest-edit-${ex.row.id}'),
-            onTap: _editRest,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 44),
+    final note = ctx.supersetRestNote;
+    final text = note ?? (on ? formatClock(Duration(seconds: ex.row.restSeconds)) : 'Off');
+    final color = on ? AppColors.textPrimary : AppColors.textTertiary;
+    return Semantics(
+      button: true,
+      label: note ?? (on ? 'Rest $text, change' : 'Rest off, change'),
+      excludeSemantics: true,
+      child: InkWell(
+        key: ValueKey('rest-edit-${ex.row.id}'),
+        borderRadius: BorderRadius.circular(Radii.control),
+        onTap: _editRest,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 44),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+              decoration: BoxDecoration(color: context.tokens.raised, borderRadius: BorderRadius.circular(Radii.pill)),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
-                Flexible(
-                  child: AnimatedDefaultTextStyle(
-                    duration: motion(context, Motion.quick),
-                    style: AppType.bodyS.copyWith(color: on ? AppColors.textPrimary : AppColors.textTertiary, fontFeatures: AppType.tabular),
-                    child: RollingText(text, textKey: ValueKey('rest-text-${ex.row.id}')),
-                  ),
-                ),
-                // A real icon says "editable" (it was a pencil character in the text).
-                Reveal(
-                  axis: Axis.horizontal,
-                  child: ctx.supersetRestNote != null && ctx.supersetRestNote!.startsWith('No rest')
-                      ? null
-                      : Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 6),
-                          child: Icon(Icons.edit_rounded, key: ValueKey('rest-pencil-${ex.row.id}'), size: 14, color: AppColors.textTertiary),
-                        ),
+                Icon(on ? Icons.timer_outlined : Icons.timer_off_outlined, size: 16, color: AppColors.textSecondary),
+                const SizedBox(width: 5),
+                AnimatedDefaultTextStyle(
+                  duration: motion(context, Motion.quick),
+                  style: AppType.bodyS.copyWith(fontSize: 13, fontWeight: FontWeight.w600, color: color, fontFeatures: AppType.tabular),
+                  child: RollingText(text, textKey: ValueKey('rest-text-${ex.row.id}')),
                 ),
               ]),
             ),
-          ),
+          ]),
         ),
       ),
-      SizedBox(
-        height: 44,
-        child: Transform.scale(
-          scale: 0.72,
-          child: Switch(
-            key: ValueKey('rest-switch-${ex.row.id}'),
-            value: on,
-            onChanged: (v) => ref.read(sessionRepositoryProvider).setRest(ex.row.id, enabled: v),
-          ),
-        ),
-      ),
-    ]);
+    );
   }
 
   Future<void> _editRest() async {
     const options = [30, 60, 90, 120, 150, 180, 240, 300];
+    final on = ex.row.restEnabled;
+    // 0 = no timer.
     final picked = await showAppSheet<int>(
       context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      builder: (ctx) => SheetBody(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
+      builder: (ctx) => AppSheet(
+        title: 'Rest after each set',
+        subtitle: 'The timer starts by itself when you tick a set.',
         children: [
           Wrap(spacing: 8, runSpacing: 8, children: [
+            SChip(key: const ValueKey('rest-off'), label: const Text('Off'), selected: !on, onSelected: (_) => Navigator.of(ctx).pop(0)),
             for (final o in options)
               SChip(
                 label: Text(formatClock(Duration(seconds: o))),
-                selected: o == ex.row.restSeconds,
+                selected: on && o == ex.row.restSeconds,
                 onSelected: (_) => Navigator.of(ctx).pop(o),
               ),
           ]),
         ],
       ),
     );
-    if (picked != null) await ref.read(sessionRepositoryProvider).setRest(ex.row.id, seconds: picked);
+    if (picked == null) return;
+    final repo = ref.read(sessionRepositoryProvider);
+    picked == 0 ? await repo.setRest(ex.row.id, enabled: false) : await repo.setRest(ex.row.id, enabled: true, seconds: picked);
   }
 
   /// "2×4–6 · 1×20 · last set to failure", with ⓘ for the program notes and the coach's why.
@@ -650,7 +638,7 @@ class _ExerciseBlockState extends ConsumerState<ExerciseBlock> {
           child: Row(children: [
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                Swap(id: line, child: Text(line, style: AppType.bodyS.copyWith(color: calibration ? AppColors.accent : AppColors.textSecondary))),
+                Swap(id: line, child: Text(line, style: AppType.bodyS.copyWith(fontWeight: FontWeight.w600, color: calibration ? AppColors.accent : AppColors.textPrimary))),
                 Reveal(
                   child: ready == null
                       ? null
@@ -672,6 +660,7 @@ class _ExerciseBlockState extends ConsumerState<ExerciseBlock> {
                     key: ValueKey('prescription-info-${ex.row.id}-$_infoOpen'), size: 18, color: _infoOpen ? AppColors.primary : AppColors.textTertiary),
               ),
             ),
+            if (ctx.supersetRestNote == null) ...[const SizedBox(width: 4), _rest()],
           ]),
         ),
       ),

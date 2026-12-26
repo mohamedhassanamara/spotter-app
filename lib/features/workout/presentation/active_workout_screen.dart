@@ -291,7 +291,6 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
                         catalog: catalog,
                         onDismiss: () => setState(() => _headsUpDismissed = true),
                       ),
-                      _notesField(),
                     ]),
                   ),
                 ),
@@ -347,7 +346,9 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
                               ),
                       ),
                       OutlinedButton.icon(onPressed: () => _addExercise(session), icon: const Icon(Icons.add_rounded), label: const Text('Add exercise')),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 12),
+                      // Notes come at the end of the list: the first set is what you open this screen for.
+                      _notesField(),
                       TextButton.icon(
                         style: TextButton.styleFrom(foregroundColor: AppColors.danger),
                         onPressed: () => _discard(session),

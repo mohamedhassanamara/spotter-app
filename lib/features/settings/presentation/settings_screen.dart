@@ -20,23 +20,120 @@ import 'cardio_settings_card.dart';
 import 'gym_equipment_card.dart';
 import '../../../core/platform/platform_words.dart';
 
+/// A short menu: what you change often is right here, the rest is one page per topic.
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final s = ref.watch(currentSettingsProvider);
-    final ctrl = ref.read(settingsControllerProvider);
     final bw = ref.watch(latestBodyWeightProvider).value;
-    final health = ref.watch(healthSourceProvider);
-    final sync = ref.watch(healthSyncProvider);
-
+    Widget row(String id, IconData icon, String title, String subtitle, List<Widget> Function(BuildContext, WidgetRef) children) => ListRow(
+          key: ValueKey('settings-$id'),
+          icon: icon,
+          title: Text(title),
+          subtitle: Text(subtitle),
+          onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => _SettingsPage(title: title, children: children))),
+        );
     return Scaffold(
       appBar: AppBar(title: const Text('Settings')),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 40),
         children: [
+          const SectionHeader('You'),
+          ListCard(children: [
+            ListRow(
+              key: const ValueKey('settings-bodyweight'),
+              icon: Icons.monitor_weight_outlined,
+              chevron: false,
+              title: const Text('Bodyweight'),
+              subtitle: Text(bw == null
+                  ? 'Not set: needed for ranks'
+                  : '${bw.source == 'health' ? 'From ${PlatformWords.health}' : 'Entered manually'} · ${DateFormat.yMMMd().format(bw.measuredAt)}'),
+              trailing: RollingText(bw == null ? 'Set' : '${formatKg(bw.kg)} kg', align: TextAlign.end, style: _valueStyle),
+              onTap: () async {
+                final v = await promptNumber(context, title: 'Bodyweight', initial: bw?.kg, suffix: 'kg');
+                if (v == null) return;
+                if (v < 30 || v > 300) {
+                  if (context.mounted) _snack(context, 'Enter a bodyweight between 30 and 300 kg');
+                  return;
+                }
+                await ref.read(bodyWeightRepositoryProvider).addManual(v);
+              },
+            ),
+            row('appearance', Icons.palette_outlined, 'Appearance', 'Theme and colors', (_, _) => const [AppearanceCard()]),
+            row('spotter', Icons.sentiment_satisfied_rounded, 'Spotter', 'Your companion: when and how it talks', (_, _) => const [SpotterSettingsCard()]),
+          ]),
           const SectionHeader('Training'),
+          ListCard(children: [
+            row('defaults', Icons.tune_rounded, 'Workout defaults', 'Reps ${s.compoundRange} and ${s.isolationRange} · rest ${formatClock(Duration(seconds: s.defaultRestCompound))}', _training),
+            row('gym', Icons.fitness_center_rounded, 'My gym equipment', 'Bars, plates, stacks and weight steps', (_, _) => const [GymEquipmentCard()]),
+            row('cardio', Icons.directions_run_rounded, 'Cardio', 'Heart rate, zones and VO2 max', (_, _) => const [CardioSettingsCard()]),
+            row('reminders', Icons.notifications_none_rounded, 'Streak and alerts', 'Rest timer, last-chance reminder', _reminders),
+          ]),
+          const SectionHeader('Your data'),
+          ListCard(children: [
+            row('health', Icons.favorite_border_rounded, PlatformWords.health, 'Sync and permissions', _health),
+            row('data', Icons.folder_open_rounded, 'Export and import', 'Keep a copy, or bring your history', _data),
+          ]),
+          const SectionHeader('About'),
+          AppCard(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Column(children: [
+              ListTile(
+                leading: const Icon(Icons.info_outline_rounded),
+                title: const Text('Spotter 1.0.0'),
+                subtitle: Text('All data stays on this ${PlatformWords.device}. Long-press for the error log.'),
+                // Release builds too: the error log is how bugs get reported from the phone.
+                onLongPress: () => context.push(Routes.errorLog),
+              ),
+              const ListTile(
+                key: ValueKey('credits'),
+                leading: Icon(Icons.copyright_rounded),
+                title: Text('Credits'),
+                subtitle: Text(
+                  'Exercise animations © Gym visual — https://gymvisual.com/ (redistributed in exercises-dataset with the rights '
+                  'holder\'s permission; not covered by its MIT license). Exercise data: exercises-dataset by Hasan Emir Yıldırım '
+                  '(github.com/hasaneyldrm/exercises-dataset, MIT).',
+                ),
+              ),
+              // Profile builds have no debug menu (it can wipe data), only the lab.
+              if (kProfileMode)
+                ListTile(
+                  key: const ValueKey('animation-lab-tile'),
+                  leading: Icon(Icons.whatshot_rounded, color: AppColors.warning),
+                  title: const Text('Animation lab'),
+                  subtitle: const Text('The streak flames and the particles'),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => context.push(Routes.animationLab),
+                ),
+              if (kDebugMode)
+                ListTile(
+                  leading: Icon(Icons.bug_report_outlined, color: AppColors.warning),
+                  title: const Text('Debug menu'),
+                  subtitle: const Text('Seed data, fake Health toggle (debug builds only)'),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => context.push(Routes.debug),
+                ),
+              if (kDebugMode)
+                ListTile(
+                  key: const ValueKey('debug-balance'),
+                  leading: Icon(Icons.toll_rounded, color: AppColors.warning),
+                  title: const Text('Credits balance'),
+                  subtitle: const Text('Set the balance (debug builds only, recorded in the wallet)'),
+                  onTap: () => editBalanceDebug(context, ref),
+                ),
+            ]),
+          ),
+        ],
+      ),
+    );
+  }
+
+  static List<Widget> _training(BuildContext context, WidgetRef ref) {
+    final s = ref.watch(currentSettingsProvider);
+    final ctrl = ref.read(settingsControllerProvider);
+    return [
           AppCard(
             padding: const EdgeInsets.symmetric(vertical: 4),
             child: Column(children: [
@@ -83,32 +180,49 @@ class SettingsScreen extends ConsumerWidget {
               ),
             ]),
           ),
-          const SectionHeader('My gym equipment'),
-          const SectionHeader('Cardio'),
-          const CardioSettingsCard(),
-          const GymEquipmentCard(),
-          const SectionHeader('Body'),
+    ];
+  }
+
+  static List<Widget> _reminders(BuildContext context, WidgetRef ref) {
+    final s = ref.watch(currentSettingsProvider);
+    final ctrl = ref.read(settingsControllerProvider);
+    return [
           AppCard(
             padding: const EdgeInsets.symmetric(vertical: 4),
             child: ListTile(
-              leading: const Icon(Icons.monitor_weight_outlined),
-              title: const Text('Bodyweight'),
-              subtitle: Text(bw == null
-                  ? 'Not set: needed for ranks'
-                  : '${bw.source == 'health' ? 'From ${PlatformWords.health}' : 'Entered manually'} · ${DateFormat.yMMMd().format(bw.measuredAt)}'),
-              trailing: RollingText(bw == null ? 'Set' : '${formatKg(bw.kg)} kg', align: TextAlign.end, style: _valueStyle),
+              leading: const Icon(Icons.notifications_active_outlined),
+              title: const Text('Enable rest-timer alerts'),
+              subtitle: const Text('An alert when rest is over, even with the phone locked'),
               onTap: () async {
-                final v = await promptNumber(context, title: 'Bodyweight', initial: bw?.kg, suffix: 'kg');
-                if (v == null) return;
-                if (v < 30 || v > 300) {
-                  if (context.mounted) _snack(context, 'Enter a bodyweight between 30 and 300 kg');
-                  return;
+                final ok = await ref.read(notificationServiceProvider).requestPermission();
+                if (context.mounted) {
+                  _snack(context, ok ? 'Rest-timer alerts enabled' : 'Notifications are off. Enable them in iOS Settings → Spotter.');
                 }
-                await ref.read(bodyWeightRepositoryProvider).addManual(v);
               },
             ),
           ),
-          SectionHeader(PlatformWords.health),
+          const SectionHeader('Streak'),
+          AppCard(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Column(children: [
+              const _StreakOffsetTile(),
+              SwitchListTile(
+                key: const ValueKey('streak-reminder'),
+                title: const Text('Last-chance reminder'),
+                subtitle: const Text('18:00 on the day you must train to keep the streak (after two rest days)'),
+                value: s.streakReminder,
+                onChanged: ctrl.setStreakReminder,
+              ),
+            ]),
+          ),
+    ];
+  }
+
+  static List<Widget> _health(BuildContext context, WidgetRef ref) {
+    final ctrl = ref.read(settingsControllerProvider);
+    final health = ref.watch(healthSourceProvider);
+    final sync = ref.watch(healthSyncProvider);
+    return [
           AppCard(
             padding: const EdgeInsets.symmetric(vertical: 4),
             child: Column(children: [
@@ -146,23 +260,27 @@ class SettingsScreen extends ConsumerWidget {
               ),
             ]),
           ),
-          const SectionHeader('Appearance'),
-          const AppearanceCard(),
-          const SectionHeader('Spotter'),
-          const SpotterSettingsCard(),
-          const SectionHeader('Notifications'),
+    ];
+  }
+
+  static List<Widget> _data(BuildContext context, WidgetRef ref) {
+    return [
+          const SectionHeader('Export'),
           AppCard(
-            padding: const EdgeInsets.symmetric(vertical: 4),
-            child: ListTile(
-              leading: const Icon(Icons.notifications_active_outlined),
-              title: const Text('Enable rest-timer alerts'),
-              subtitle: const Text('An alert when rest is over, even with the phone locked'),
-              onTap: () async {
-                final ok = await ref.read(notificationServiceProvider).requestPermission();
-                if (context.mounted) {
-                  _snack(context, ok ? 'Rest-timer alerts enabled' : 'Notifications are off. Enable them in iOS Settings → Spotter.');
-                }
-              },
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  'Everything you logged, in a file you keep. JSON is the full copy another Spotter can read; CSV opens in a spreadsheet.',
+                  style: TextStyle(color: AppColors.textSecondary),
+                ),
+                const SizedBox(height: 14),
+                Row(children: [
+                  Expanded(child: _ExportButton(label: 'Export JSON', icon: Icons.data_object_rounded, csv: false)),
+                  const SizedBox(width: 12),
+                  Expanded(child: _ExportButton(label: 'Export CSV', icon: Icons.table_chart_outlined, csv: true)),
+                ]),
+              ],
             ),
           ),
           const SectionHeader('Import'),
@@ -194,90 +312,7 @@ class SettingsScreen extends ConsumerWidget {
               ),
             ]),
           ),
-          const SectionHeader('Streak'),
-          AppCard(
-            padding: const EdgeInsets.symmetric(vertical: 4),
-            child: Column(children: [
-              const _StreakOffsetTile(),
-              SwitchListTile(
-                key: const ValueKey('streak-reminder'),
-                title: const Text('Last-chance reminder'),
-                subtitle: const Text('18:00 on the day you must train to keep the streak (after two rest days)'),
-                value: s.streakReminder,
-                onChanged: ctrl.setStreakReminder,
-              ),
-            ]),
-          ),
-          const SectionHeader('Export'),
-          AppCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  'All sessions, sets and readiness days, with ISO timestamps and a schema_version.',
-                  style: TextStyle(color: AppColors.textSecondary),
-                ),
-                const SizedBox(height: 14),
-                Row(children: [
-                  Expanded(child: _ExportButton(label: 'Export JSON', icon: Icons.data_object_rounded, csv: false)),
-                  const SizedBox(width: 12),
-                  Expanded(child: _ExportButton(label: 'Export CSV', icon: Icons.table_chart_outlined, csv: true)),
-                ]),
-              ],
-            ),
-          ),
-          const SectionHeader('About'),
-          AppCard(
-            padding: const EdgeInsets.symmetric(vertical: 4),
-            child: Column(children: [
-              ListTile(
-                leading: const Icon(Icons.info_outline_rounded),
-                title: const Text('Spotter 1.0.0'),
-                subtitle: Text('All data stays on this ${PlatformWords.device}. Long-press for the error log.'),
-                // Release builds too: the error log is how bugs get reported from the phone.
-                onLongPress: () => context.push(Routes.errorLog),
-              ),
-              const ListTile(
-                key: ValueKey('credits'),
-                leading: Icon(Icons.copyright_rounded),
-                title: Text('Credits'),
-                subtitle: Text(
-                  'Exercise animations © Gym visual — https://gymvisual.com/ (redistributed in exercises-dataset with the rights '
-                  'holder\'s permission; not covered by its MIT license). Exercise data: exercises-dataset by Hasan Emir Yıldırım '
-                  '(github.com/hasaneyldrm/exercises-dataset, MIT). Body map: react-native-body-highlighter (MIT).',
-                ),
-              ),
-              // Profile builds have no debug menu (it can wipe data), only the lab.
-              if (kProfileMode)
-                ListTile(
-                  key: const ValueKey('animation-lab-tile'),
-                  leading: Icon(Icons.whatshot_rounded, color: AppColors.warning),
-                  title: const Text('Animation lab'),
-                  subtitle: const Text('The streak flames and the particles'),
-                  trailing: const Icon(Icons.chevron_right_rounded),
-                  onTap: () => context.push(Routes.animationLab),
-                ),
-              if (kDebugMode)
-                ListTile(
-                  leading: Icon(Icons.bug_report_outlined, color: AppColors.warning),
-                  title: const Text('Debug menu'),
-                  subtitle: const Text('Seed data, fake Health toggle (debug builds only)'),
-                  trailing: const Icon(Icons.chevron_right_rounded),
-                  onTap: () => context.push(Routes.debug),
-                ),
-              if (kDebugMode)
-                ListTile(
-                  key: const ValueKey('debug-balance'),
-                  leading: Icon(Icons.toll_rounded, color: AppColors.warning),
-                  title: const Text('Credits balance'),
-                  subtitle: const Text('Set the balance (debug builds only, recorded in the wallet)'),
-                  onTap: () => editBalanceDebug(context, ref),
-                ),
-            ]),
-          ),
-        ],
-      ),
-    );
+    ];
   }
 
   static const _valueStyle = TextStyle(fontWeight: FontWeight.w800, fontSize: 16);
@@ -324,6 +359,19 @@ class SettingsScreen extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// One topic of the settings on a page of its own.
+class _SettingsPage extends ConsumerWidget {
+  const _SettingsPage({required this.title, required this.children});
+  final String title;
+  final List<Widget> Function(BuildContext, WidgetRef) children;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => Scaffold(
+        appBar: AppBar(title: Text(title)),
+        body: ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 40), children: children(context, ref)),
+      );
 }
 
 class _CounterTile extends StatelessWidget {

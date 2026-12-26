@@ -25,6 +25,7 @@ import 'package:spotter/features/library/data/exercise_repository.dart';
 import 'package:spotter/features/program/data/starter_plan_installer.dart';
 import 'package:spotter/features/program/domain/starter_plans.dart';
 import 'package:spotter/features/readiness/data/readiness_repository.dart';
+import 'package:spotter/features/readiness/domain/metrics_aggregator.dart';
 import 'package:spotter/features/readiness/domain/readiness.dart';
 import 'package:spotter/features/store/data/credits_repository.dart';
 import 'package:spotter/features/store/data/store_keys.dart';
@@ -40,6 +41,45 @@ const _start = <String, double>{
   'Side_Lateral_Raise': 13, 'Dumbbell_Bicep_Curl': 19, 'Triceps_Pushdown': 42, 'Incline_Dumbbell_Press': 33, 'Face_Pull': 35, 'Cable_Crunch': 60,
 };
 
+/// The made-up nights, with a good and complete last one whatever the time of day the app is opened.
+class _SampleHealth extends FakeHealthDataSource {
+  _SampleHealth() : super(baseBodyMass: 80);
+
+  @override
+  String get name => 'Sample data';
+
+  (DateTime, DateTime) get _night {
+    final now = DateTime.now(), usual = DateTime(now.year, now.month, now.day, 6, 45);
+    final end = usual.isAfter(now) ? now.subtract(const Duration(minutes: 5)) : usual;
+    return (end.subtract(const Duration(hours: 7, minutes: 40)), end);
+  }
+
+  bool _before(DateTime t) => t.isBefore(_night.$1.subtract(const Duration(hours: 4)));
+  bool _in(DateTime t, DateTime from, DateTime to) => !t.isBefore(from) && t.isBefore(to);
+
+  @override
+  Future<List<TimeInterval>> asleepIntervals(DateTime from, DateTime to) async {
+    final (start, end) = _night;
+    return [...(await super.asleepIntervals(from, to)).where((x) => _before(x.start)), if (end.isAfter(from) && start.isBefore(to)) TimeInterval(start, end)];
+  }
+
+  @override
+  Future<List<TimedValue>> hrv(DateTime from, DateTime to) async {
+    final (start, end) = _night;
+    return [
+      ...(await super.hrv(from, to)).where((x) => _before(x.from)),
+      for (final t in [end.subtract(const Duration(hours: 2)), end.subtract(const Duration(hours: 1))])
+        if (_in(t, from, to) && t.isAfter(start)) TimedValue(t, t, 63),
+    ];
+  }
+
+  @override
+  Future<List<TimedValue>> restingHeartRate(DateTime from, DateTime to) async {
+    final end = _night.$2;
+    return [...(await super.restingHeartRate(from, to)).where((x) => _before(x.from)), if (_in(end, from, to)) TimedValue(end, end, 54)];
+  }
+}
+
 Future<void> _fill(AppDatabase db) async {
   if ((await db.select(db.sessions).get()).isNotEmpty) return;
   const weeks = 10;
@@ -49,7 +89,7 @@ Future<void> _fill(AppDatabase db) async {
   await db.putSetting(SettingsModel.kFakeHealth, 'true');
   await db.putSetting(StoreKeys.profileName, 'Sam');
   final ready = ReadinessRepository(db), sessions = SessionRepository(db), gami = GamificationRepository(db), finish = FinishService(db);
-  final fake = FakeHealthDataSource(baseBodyMass: 80);
+  final fake = _SampleHealth();
   await ready.sync(fake, now: now, days: 90);
   for (var i = 90; i >= 0; i -= 5) {
     final d = addDays(dateOnly(now), -i);
@@ -121,7 +161,7 @@ Future<void> main() async {
   // Apple Health is never asked for or read here: both sources are made up.
   runApp(ProviderScope(overrides: [
     databaseProvider.overrideWithValue(db),
-    healthSourceProvider.overrideWithValue(FakeHealthDataSource(baseBodyMass: 80)),
+    healthSourceProvider.overrideWithValue(_SampleHealth()),
     cardioHealthSourceProvider.overrideWithValue(FakeCardioHealthSource(vo2: 44, rhr: 57)),
   ], child: const SpotterApp()));
 }
