@@ -262,6 +262,24 @@ class _ViewCanvas extends StatelessWidget {
   }
 }
 
+/// Stretches a round gradient to the shape's own proportions: long muscles get long light.
+class _Fit extends GradientTransform {
+  const _Fit(this.box, this.light);
+  final Rect box;
+
+  /// Where the light falls: it stays there while the gradient is stretched.
+  final Alignment light;
+
+  @override
+  Matrix4 transform(Rect bounds, {TextDirection? textDirection}) {
+    final short = math.min(box.width, box.height), c = light.withinRect(box);
+    return Matrix4.identity()
+      ..translateByDouble(c.dx, c.dy, 0, 1)
+      ..scaleByDouble(box.width / short, box.height / short, 1, 1)
+      ..translateByDouble(-c.dx, -c.dy, 0, 1);
+  }
+}
+
 class _AnatomyPainter extends CustomPainter {
   _AnatomyPainter({required this.view, required this.fill, required this.selected, this.reveal, this.pulse, super.repaint});
 
@@ -306,13 +324,25 @@ class _AnatomyPainter extends CustomPainter {
     return best;
   }
 
+  static const _light = Alignment(-0.25, -0.35);
+
+  /// A soft light on the upper left that falls off to a darker edge: one gradient, no blur, so it costs no more than a flat fill.
+  static Paint _rounded(Color c1, Color c2, Rect bounds, {double depth = 1}) => Paint()
+    ..shader = RadialGradient(
+      center: _light,
+      radius: 0.8,
+      colors: [Color.lerp(c1, Colors.white, 0.08 * depth)!, c1, c2, Color.lerp(c2, Colors.black, 0.42 * depth)!],
+      stops: const [0, 0.2, 0.62, 1],
+      transform: _Fit(bounds, _light),
+    ).createShader(bounds);
+
   @override
   void paint(Canvas canvas, Size size) {
     final s = _scale(size);
     final lit = reveal?.value ?? 1;
     canvas.save();
     canvas.transform(_transform(size).storage);
-    // Flat fills with a thin dark outline (constant on screen whatever the size).
+    // Every shape is lit from the upper left, like a rounded muscle, with a thin dark outline (constant on screen whatever the size).
     final outline = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.2 / s
@@ -331,26 +361,12 @@ class _AnatomyPainter extends CustomPainter {
           c1 = Color.lerp(AppColors.unranked, c1, on)!;
           c2 = Color.lerp(AppColors.unranked, c2, on)!;
         }
-        paint = c1 == c2
-            ? (Paint()..color = c1)
-            : (Paint()..shader = LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [c1, c2]).createShader(bounds));
+        paint = _rounded(c1, c2, bounds);
       } else {
-        paint = Paint()..color = r.role == RegionRole.structure ? _structure : _neutral;
+        final c = r.role == RegionRole.structure ? _structure : _neutral;
+        paint = _rounded(c, c, bounds, depth: 0.5);
       }
       canvas.drawPath(r.path, paint);
-      // A subtle top highlight keeps the flat shapes from looking like stickers.
-      if (g != null) {
-        canvas.drawPath(
-          r.path,
-          Paint()
-            ..shader = LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [Colors.white.withValues(alpha: 0.10), Colors.white.withValues(alpha: 0)],
-              stops: const [0, 0.6],
-            ).createShader(bounds),
-        );
-      }
       canvas.drawPath(r.path, outline);
     }
     // Selected muscle: outline glow on top. It lands wide and bright and settles on the spring.

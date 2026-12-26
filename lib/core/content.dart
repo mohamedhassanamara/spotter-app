@@ -14,7 +14,7 @@ abstract final class Content {
 
   static Future<String> text(String path) => rootBundle.loadString(path);
 
-  /// The exercise animations and stills belong to Gym visual. They are neither bundled nor downloaded unless a licence is
-  /// confirmed, the files are put back under `assets:` in pubspec.yaml and this is switched on.
-  static bool gymVisualLicensed = const bool.fromEnvironment('GYM_VISUAL_LICENSED');
+  /// The exercise animations and stills belong to Gym visual. They are shown while the app is being judged by its
+  /// owner. Before anyone else gets a build: a licence, or build with --dart-define=GYM_VISUAL_LICENSED=false and take them out of pubspec.yaml.
+  static bool gymVisualLicensed = const bool.fromEnvironment('GYM_VISUAL_LICENSED', defaultValue: true);
 }

@@ -26,6 +26,7 @@ import 'features/home/presentation/home_screen.dart';
 import 'features/library/presentation/custom_exercise_screen.dart';
 import 'features/library/presentation/exercise_detail_screen.dart';
 import 'features/library/presentation/library_screen.dart';
+import 'features/import/presentation/spotter_import_screen.dart';
 import 'features/onboarding/presentation/onboarding_screen.dart';
 import 'features/profile/presentation/profile_screen.dart';
 import 'features/ranks/presentation/rank_up_screen.dart';
@@ -88,6 +89,9 @@ abstract final class Routes {
   static const debug = '/settings/debug';
   static const errorLog = '/settings/errors';
   static const importLiftoff = '/settings/import-liftoff';
+
+  /// Outside /settings: the first launch opens it too.
+  static const importSpotter = '/import';
   static const duplicates = '/settings/duplicates';
   static const cardio = '/cardio';
   static const cardioEngine = '/cardio/engine';
@@ -151,12 +155,13 @@ GoRouter buildRouter(ValueListenable<bool> onboarded) {
     refreshListenable: onboarded,
     redirect: (context, state) {
       final atOnboarding = state.matchedLocation == Routes.onboarding;
-      if (!onboarded.value && !atOnboarding) return Routes.onboarding;
+      if (!onboarded.value && !atOnboarding && state.matchedLocation != Routes.importSpotter) return Routes.onboarding;
       if (onboarded.value && atOnboarding) return Routes.home;
       return null;
     },
     routes: [
       GoRoute(path: Routes.onboarding, pageBuilder: _screen((_, _) => const OnboardingScreen())),
+      GoRoute(path: Routes.importSpotter, parentNavigatorKey: rootNavigatorKey, pageBuilder: _screen((_, _) => const SpotterImportScreen())),
       GoRoute(path: Routes.library, redirect: (_, _) => Routes.train),
       StatefulShellRoute(
         pageBuilder: (_, state, shell) => screenPage(state, AppShell(shell: shell)),

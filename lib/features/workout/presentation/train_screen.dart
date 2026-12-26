@@ -17,6 +17,9 @@ import '../../../core/widgets/common.dart';
 import '../../../router.dart';
 import '../data/routine_repository.dart';
 import '../../library/presentation/library_screen.dart';
+import '../../program/data/starter_plan_installer.dart';
+import '../../program/domain/starter_plans.dart';
+import '../../program/presentation/plan_picker.dart';
 import 'workout_actions.dart';
 
 class TrainScreen extends ConsumerStatefulWidget {
@@ -103,13 +106,16 @@ class _TrainScreenState extends ConsumerState<TrainScreen> {
                 onTap: () => context.push(Routes.logPast(ref.read(clockProvider)())),
               ),
             ]),
-            const SectionHeader('Routines'),
+            SectionHeader('Routines', trailing: list.isEmpty ? null : TextButton(key: const ValueKey('train-plans'), onPressed: () => showPlanSheet(context, ref), child: const Text('Ready-made plans'))),
             Reveal(child: list.isNotEmpty ? null :
-              const EmptyState(
-                icon: Icons.view_list_rounded,
-                title: 'No routines yet',
-                message: 'Create a template like "Push A" with ordered exercises, rep ranges, sets and rest.',
-              )),
+              Column(children: [
+                const EmptyState(
+                  icon: Icons.view_list_rounded,
+                  title: 'No routines yet',
+                  message: 'Take one of my plans and make it yours, or build a routine from scratch.',
+                ),
+                SButton(key: const ValueKey('train-plans'), label: 'See the plans', onPressed: () => showPlanSheet(context, ref)),
+              ])),
             if (list.isNotEmpty)
               HeldOrder<RoutineWithExercises>(items: list, idOf: (r) => r.routine.id, onReorder: (next) => ref.read(routineRepositoryProvider).reorderRoutines([for (final r in next) r.routine.id]), builder: (context, list, reorder) => ReorderableListView(
                 shrinkWrap: true,
@@ -152,6 +158,30 @@ class _TrainScreenState extends ConsumerState<TrainScreen> {
     final id = await ref.read(routineRepositoryProvider).create(name);
     if (context.mounted) context.push(Routes.routine(id));
   }
+}
+
+/// Spotter's own plans: read one, add it. Nothing you have is replaced.
+Future<void> showPlanSheet(BuildContext context, WidgetRef ref) async {
+  final plan = await showAppSheet<StarterPlan>(
+    context: context,
+    builder: (context) => AppSheet(title: 'Ready-made plans', subtitle: 'They become your own: change anything.', maxHeightFactor: 0.9, children: [
+      for (final p in StarterPlan.all)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: AppCard(
+            color: context.tokens.raised,
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              PlanOutline(plan: p),
+              const SizedBox(height: 8),
+              SButton(key: ValueKey('add-${p.id}'), label: 'Add, ${p.daysText}', onPressed: () => Navigator.of(context).pop(p)),
+            ]),
+          ),
+        ),
+    ]),
+  );
+  if (plan == null) return;
+  await StarterPlanInstaller(ref.read(databaseProvider)).install(plan, now: ref.read(clockProvider)());
+  if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${plan.name} added to your routines')));
 }
 
 class _RoutineCard extends ConsumerWidget {

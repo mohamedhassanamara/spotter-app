@@ -13,7 +13,6 @@ import '../../../core/widgets/common.dart';
 import '../../../router.dart';
 import '../../coach/domain/suggestion_engine.dart' show formatKg;
 import '../../export/data/export_service.dart';
-import '../../program/data/program_repository.dart';
 import '../../cardio/data/health_access.dart';
 import '../../companion/presentation/spotter_settings_card.dart';
 import '../../store/presentation/appearance_card.dart';
@@ -166,8 +165,6 @@ class SettingsScreen extends ConsumerWidget {
               },
             ),
           ),
-          const SectionHeader('Program'),
-          const AppCard(padding: EdgeInsets.symmetric(vertical: 4), child: _ProgramTiles()),
           const SectionHeader('Import'),
           AppCard(
             padding: const EdgeInsets.symmetric(vertical: 4),
@@ -179,6 +176,14 @@ class SettingsScreen extends ConsumerWidget {
                 subtitle: const Text('Same day with overlapping times, or created from Health. Nothing is deleted.'),
                 trailing: const Icon(Icons.chevron_right_rounded),
                 onTap: () => context.push(Routes.duplicates),
+              ),
+              ListTile(
+                key: const ValueKey('settings-import-spotter'),
+                leading: const Icon(Icons.move_to_inbox_rounded),
+                title: const Text('Import from another Spotter'),
+                subtitle: const Text('A file made with Export my data. Nothing you have is replaced.'),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => context.push(Routes.importSpotter),
               ),
               ListTile(
                 leading: const Icon(Icons.download_rounded),
@@ -379,59 +384,6 @@ class _ExportButtonState extends ConsumerState<_ExportButton> {
     );
   }
 }
-
-class _ProgramTiles extends ConsumerWidget {
-  const _ProgramTiles();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final program = ref.watch(programProvider).value;
-    return Column(children: [
-      ListTile(
-        leading: const Icon(Icons.calendar_view_week_rounded),
-        title: Text(program?.name ?? 'Program'),
-        subtitle: const Text('One fixed weekly template: the same sets, reps and effort every session. Train on any days you like.'),
-      ),
-      FutureBuilder<List<String>>(
-        future: ProgramRepository.restoredSetCounts(ref.read(databaseProvider)),
-        builder: (context, snap) {
-          final fixed = snap.data ?? const [];
-          if (fixed.isEmpty) return const SizedBox.shrink();
-          return ListTile(
-            key: const ValueKey('restored-set-counts'),
-            leading: const Icon(Icons.playlist_add_check_rounded),
-            title: const Text('Set counts restored'),
-            subtitle: Text('A Red day had saved fewer sets into these routines:\n${fixed.join('\n')}'),
-          );
-        },
-      ),
-      ListTile(
-        leading: const Icon(Icons.restart_alt_rounded),
-        title: const Text('Reinstall my Min-Max routines'),
-        subtitle: const Text('Replaces all routines with the five program routines (history is kept)'),
-        onTap: () async {
-          final ok = await confirm(context,
-              title: 'Replace routines?', message: 'All routines will be replaced by your five Min-Max Phase 2 routines.', action: 'Replace');
-          if (!ok || program == null) return;
-          final skipped = await ref.read(programRepositoryProvider).installMyRoutines(
-                program: program,
-                definition: await ProgramRepository.loadMyRoutines(),
-                catalog: await ref.read(catalogProvider.future),
-                settings: ref.read(currentSettingsProvider),
-                now: ref.read(clockProvider)(),
-              );
-          if (context.mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-              content: Text(skipped.isEmpty ? 'Routines installed' : 'Installed; skipped: ${skipped.join(', ')}'),
-            ));
-          }
-        },
-      ),
-    ]);
-  }
-
-}
-
 
 /// The streak carried over from Liftoff: shown and editable, never turned into sessions.
 class _StreakOffsetTile extends ConsumerWidget {

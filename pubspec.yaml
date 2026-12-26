@@ -47,8 +47,13 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
-    - assets/
-    - assets/programs/
+    # Named one by one: assets/programs/ and assets/edb_v2_map.json are private and must never be bundled.
+    - assets/achievements.json
+    - assets/body_map.json
+    - assets/cardio_messages.json
+    - assets/exercise_muscles.json
+    - assets/liftoff_name_map.json
+    - assets/strength_standards.json
     - assets/companion/
     - assets/themes/
     - assets/library/
