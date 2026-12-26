@@ -76,10 +76,7 @@ class HomeScreen extends ConsumerWidget {
           // The cards arrive one after the other (once: coming back to the tab does not replay it).
           children: [
             Entrance(index: 0, child: HomeSpotter(key: const ValueKey('home-spotter'), onTap: () => showSpotterSheet(context))),
-            // What you came for is first: today's workout, one tap away.
-            const Entrance(index: 0, child: _PrimaryAction()),
-            const ShieldUsedNotice(),
-            const AwayIncomeNotice(),
+            const Entrance(index: 0, child: _HeroCard()),
             Reveal(
               child: !(bodyweight.hasValue && bodyweight.value == null)
                   ? null
@@ -97,20 +94,23 @@ class HomeScreen extends ConsumerWidget {
                     ),
             ),
             const SizedBox(height: 12),
-            // How you are today, then where you stand.
             const Entrance(index: 1, child: ReadinessCard()),
             const SizedBox(height: 12),
-            const Entrance(index: 1, child: RecoveryCard()),
-            const Entrance(index: 1, child: DeloadCard()),
+            const Entrance(index: 1, child: _PrimaryAction()),
+            const ShieldUsedNotice(),
+            const AwayIncomeNotice(),
             const SizedBox(height: 12),
-            const Entrance(index: 2, child: _HeroCard()),
+            const Entrance(index: 2, child: _EgoFlags()),
+            const SizedBox(height: 4),
+            const Entrance(index: 3, child: RecoveryCard()),
+            const Entrance(index: 3, child: DeloadCard()),
             const SizedBox(height: 12),
-            const Entrance(index: 3, child: _Streak()),
-            const Entrance(index: 4, child: DailyTasksCard()),
-            const Entrance(index: 5, child: _Quests()),
-            const SizedBox(height: 16),
-            const Entrance(index: 6, child: _EngineCard()),
-            const Entrance(index: 6, child: _EgoFlags()),
+            const Entrance(index: 4, child: _Streak()),
+            const SizedBox(height: 12),
+            const Entrance(index: 4, child: _EngineCard()),
+            const Entrance(index: 5, child: DailyTasksCard()),
+            // The weekly challenges close the page.
+            const Entrance(index: 6, child: _Quests()),
           ],
         ),
       ),
@@ -129,7 +129,7 @@ class _HeroCard extends ConsumerWidget {
     final color = overall == null ? AppColors.unranked : tierColors[overall.tier.index];
     // Rank and level arrive together: neither is ever shown as "Unranked" or "Level 1" while it is still loading.
     final loading = (ranks.isLoading && !ranks.hasValue) || ref.watch(totalXpProvider.select((x) => x.isLoading && !x.hasValue));
-    return StableSlot(id: 'home-hero', estimate: 190, child: loading ? null : _card(context, overall, level, color));
+    return StableSlot(id: 'home-hero', estimate: 226, child: loading ? null : _card(context, overall, level, color));
   }
 
   Widget _card(BuildContext context, RankScore? overall, LevelInfo level, Color color) {
@@ -170,12 +170,21 @@ class _HeroCard extends ConsumerWidget {
                           ? RrBar(progress: overall.divisionProgress, color: color, tier: overall.tier, rr: overall.rr)
                           : Text('Log a ranked lift to place on the ladder.', style: TextStyle(color: AppColors.textSecondary)),
                     ),
+                    const SizedBox(height: 10),
+                    Container(
+                      key: const ValueKey('home-see-ladder'),
+                      padding: const EdgeInsets.fromLTRB(12, 7, 8, 7),
+                      decoration: BoxDecoration(color: AppColors.textPrimary.withValues(alpha: 0.08), borderRadius: BorderRadius.circular(Radii.pill)),
+                      child: Row(mainAxisSize: MainAxisSize.min, children: [
+                        Text('See the ladder', style: AppType.caption.copyWith(fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+                        const SizedBox(width: 2),
+                        Icon(Icons.chevron_right_rounded, size: 18, color: AppColors.textPrimary),
+                      ]),
+                    ),
                   ],
                 ),
                 ),
               ),
-              const SizedBox(width: 4),
-              Icon(Icons.chevron_right_rounded, size: 22, color: AppColors.textSecondary),
             ],
           ),
           const SizedBox(height: 12),
@@ -344,7 +353,7 @@ class _EgoFlags extends ConsumerWidget {
         Padding(
           key: const ValueKey('ego-penalty-card'),
           padding: const EdgeInsets.only(bottom: 8),
-          child: StableSlot(id: 'home-ego', estimate: 84, child: penalty == null ? null : EgoMeterCard(state: penalty)),
+          child: StableSlot(id: 'home-ego', estimate: 214, child: penalty == null ? null : EgoMeterCard(state: penalty)),
         ),
         SmoothColumn(children: [
           for (final f in freezes.values)
