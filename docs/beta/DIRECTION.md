@@ -30,7 +30,7 @@ One accent per screen at rest. Themes people have bought keep working; this is t
 
 - No box around a thing unless it moves or opens as one piece. Lists sit on the ground with hairlines.
 - One hero per screen, edge to edge. The rest is quiet.
-- Depth is real: three things are actual 3D objects (the body, the emblem, the plates), lit by the same lamp, upper left. Nothing else pretends with shadows or glow.
+- Depth is real: the plates on the bar and the mannequin in the exercise demos are actual 3D objects; the anatomy figure and the emblems are detailed 2D artwork. All are lit by the same lamp, upper left. Nothing else pretends with shadows or glow.
 
 ## Motion
 
@@ -53,8 +53,10 @@ Running workout: a bar above the tabs, from anywhere. Shop, season and challenge
 ## Three moments worth showing a friend
 
 1. **Loading the bar.** The top of a workout is a barbell. Each set you log slides a plate on, with its clunk and its weight in your hand. By the end the bar is full.
-2. **The body that heats up.** A real 3D figure you can spin. Finish a workout and it turns to show the muscles you trained going from iron to ember; over the next days they cool. The same figure shows your rank, muscle by muscle.
-3. **The emblem.** Your rank is a plate, forged in 3D. Spin it, and the light runs over the metal. When you rank up, the old one is struck and a new one is under it.
+2. **The body that heats up.** A detailed 2D anatomy figure, front and back. Finish a workout and the muscles you trained light up one after the other, from iron to ember; over the next days they cool. The same figure shows your rank, muscle by muscle.
+3. **The emblem.** Your rank is a cut stone in a metal setting, with one more pair of wings for every rank up to Platinum, and an idea of its own for each rank above. Light runs over it when it appears. When you rank up, the old one is struck and a new one is under it.
+
+3D objects are slim, smooth and precise: thin edges, real reflections, no visible polygons, no bulk, no carved black lines.
 
 ## What we learned from others (and what we did not take)
 

@@ -87,7 +87,7 @@ class AnatomyGraph extends ConsumerStatefulWidget {
 
   /// The muscle's tier gradient (lighter, deeper) in rank mode when it is ranked; flat colours otherwise.
   (Color, Color)? gradientFor(Muscle m) =>
-      mode == BodyGraphMode.ranks && scores[m] != null ? tierGradients[scores[m]!.tier.index] : null;
+      mode == BodyGraphMode.ranks && scores[m] != null ? tierMuscles[scores[m]!.tier.index] : null;
 
   Color colorFor(Muscle m) => switch (mode) {
         BodyGraphMode.ranks => scores[m] == null ? AppColors.unranked : tierColors[scores[m]!.tier.index],
@@ -262,16 +262,33 @@ class _ViewCanvas extends StatelessWidget {
   }
 }
 
+/// Lays the figure's light over its flat colours: they keep their hue, from deep shade to highlight.
+void paintBodyLight(Canvas canvas, BodyView view) {
+  final light = view.light.value;
+  if (light == null) return;
+  canvas.save();
+  canvas.clipPath(view.outline);
+  canvas.drawImageRect(
+    light,
+    Offset.zero & Size(light.width.toDouble(), light.height.toDouble()),
+    view.bounds,
+    Paint()
+      ..blendMode = BlendMode.hardLight
+      ..filterQuality = FilterQuality.medium,
+  );
+  canvas.restore();
+}
+
 class _AnatomyPainter extends CustomPainter {
-  _AnatomyPainter({required this.view, required this.fill, required this.selected, this.reveal, this.pulse, super.repaint});
+  _AnatomyPainter({required this.view, required this.fill, required this.selected, this.reveal, this.pulse, Listenable? repaint}) : super(repaint: Listenable.merge([repaint, view.light]));
 
   final BodyView view;
   final (Color, Color) Function(Muscle) fill;
   final Muscle? selected;
   final Animation<double>? reveal, pulse;
 
-  static Color get _structure => AppColors.bodyBase;
-  static Color get _neutral => AppColors.surfaceTop;
+  static Color get _structure => Color.lerp(AppColors.bodyBase, Colors.white, 0.10)!;
+  static Color get _neutral => Color.lerp(_structure, Colors.white, 0.10)!;
 
   double _scale(Size size) => math.min(size.width / view.bounds.width, size.height / view.bounds.height);
 
@@ -312,47 +329,42 @@ class _AnatomyPainter extends CustomPainter {
     final lit = reveal?.value ?? 1;
     canvas.save();
     canvas.transform(_transform(size).storage);
-    // Flat fills with a thin dark outline (constant on screen whatever the size).
-    final outline = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.2 / s
-      ..strokeJoin = StrokeJoin.round
-      ..color = AppColors.background;
+    // One body under everything: the muscles sit inside it, and its colour is the line between them.
+    final b = view.bounds;
+    canvas.drawPath(
+      view.outline,
+      Paint()..shader = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color.lerp(_structure, Colors.white, 0.07)!, _structure]).createShader(b),
+    );
+    canvas.drawPath(
+      view.outline,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 0.8 / s
+        ..color = Color.lerp(_structure, Colors.white, 0.14)!,
+    );
     for (final r in view.parts) {
       final g = r.muscle;
       final bounds = r.path.getBounds();
-      Paint paint;
-      if (r.role == RegionRole.muscle && g != null) {
-        var (c1, c2) = fill(g);
-        if (lit < 1) {
-          // The light travels from head to toe: a muscle turns on as the front passes its center.
-          final y = ((bounds.center.dy - view.bounds.top) / view.bounds.height).clamp(0.0, 1.0);
-          final on = Curves.easeOut.transform(((lit * 1.35 - y) / 0.35).clamp(0.0, 1.0));
-          c1 = Color.lerp(AppColors.unranked, c1, on)!;
-          c2 = Color.lerp(AppColors.unranked, c2, on)!;
-        }
-        paint = c1 == c2
+      if (r.role != RegionRole.muscle || g == null) {
+        canvas.drawPath(r.path, Paint()..color = _neutral);
+        continue;
+      }
+      var (c1, c2) = fill(g);
+      if (lit < 1) {
+        // The light travels from head to toe: a muscle turns on as the front passes its center.
+        final y = ((bounds.center.dy - view.bounds.top) / view.bounds.height).clamp(0.0, 1.0);
+        final on = Curves.easeOut.transform(((lit * 1.35 - y) / 0.35).clamp(0.0, 1.0));
+        c1 = Color.lerp(AppColors.unranked, c1, on)!;
+        c2 = Color.lerp(AppColors.unranked, c2, on)!;
+      }
+      canvas.drawPath(
+        r.path,
+        c1 == c2
             ? (Paint()..color = c1)
-            : (Paint()..shader = LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [c1, c2]).createShader(bounds));
-      } else {
-        paint = Paint()..color = r.role == RegionRole.structure ? _structure : _neutral;
-      }
-      canvas.drawPath(r.path, paint);
-      // A subtle top highlight keeps the flat shapes from looking like stickers.
-      if (g != null) {
-        canvas.drawPath(
-          r.path,
-          Paint()
-            ..shader = LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [Colors.white.withValues(alpha: 0.10), Colors.white.withValues(alpha: 0)],
-              stops: const [0, 0.6],
-            ).createShader(bounds),
-        );
-      }
-      canvas.drawPath(r.path, outline);
+            : (Paint()..shader = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [c1, c2]).createShader(bounds)),
+      );
     }
+    paintBodyLight(canvas, view);
     // Selected muscle: outline glow on top. It lands wide and bright and settles on the spring.
     if (selected != null) {
       final settle = 1 - Motion.spring.transform(pulse?.value ?? 1);
@@ -404,7 +416,7 @@ class MuscleThumbnail extends ConsumerWidget {
 }
 
 class _ThumbPainter extends CustomPainter {
-  _ThumbPainter(this.view, this.muscle, this.color);
+  _ThumbPainter(this.view, this.muscle, this.color) : super(repaint: view.light);
   final BodyView view;
   final Muscle muscle;
   final Color color;
@@ -420,6 +432,7 @@ class _ThumbPainter extends CustomPainter {
     canvas.clipRect(Offset.zero & size);
     canvas.translate(-win.left * s, -win.top * s);
     canvas.scale(s);
+    canvas.drawPath(view.outline, Paint()..color = AppColors.bodyBase);
     for (final p in view.parts) {
       final c = p.muscle == muscle
           ? color
@@ -429,6 +442,7 @@ class _ThumbPainter extends CustomPainter {
             };
       canvas.drawPath(p.path, Paint()..color = c);
     }
+    paintBodyLight(canvas, view);
     canvas.restore();
   }
 
@@ -485,7 +499,7 @@ class ExerciseMuscleThumb extends ConsumerWidget {
 }
 
 class _ExerciseThumbPainter extends CustomPainter {
-  _ExerciseThumbPainter(this.map, this.targets);
+  _ExerciseThumbPainter(this.map, this.targets) : super(repaint: Listenable.merge([map.front.light, map.back.light]));
   final BodyMap map;
   final MuscleTargets targets;
 
@@ -507,6 +521,7 @@ class _ExerciseThumbPainter extends CustomPainter {
     canvas.clipRect(Offset.zero & size);
     canvas.translate(-win.left * s, -win.top * s);
     canvas.scale(s);
+    canvas.drawPath(view.outline, Paint()..color = AppColors.bodyBase);
     for (final p in view.parts) {
       final m = p.muscle;
       final w = m == null ? 0.0 : targets.weightFor(m);
@@ -517,6 +532,7 @@ class _ExerciseThumbPainter extends CustomPainter {
               : (w > 0 ? AppColors.accent.withValues(alpha: 0.45) : AppColors.unranked);
       canvas.drawPath(p.path, Paint()..color = c);
     }
+    paintBodyLight(canvas, view);
     canvas.restore();
   }
 

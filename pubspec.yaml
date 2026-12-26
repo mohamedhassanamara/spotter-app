@@ -47,14 +47,21 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
-    - assets/
-    - assets/programs/
+    # Named one by one: assets/programs/, assets/edb_v2_map.json and assets/library/{thumbs,gifs}/ are private or not licensed for
+    # distribution and must never be bundled (tool/beta/check_bundle.sh fails when they are).
+    - assets/achievements.json
+    - assets/body_map.json
+    - assets/body_light_front.png
+    - assets/body_light_back.png
+    - assets/cardio_messages.json
+    - assets/exercise_muscles.json
+    - assets/liftoff_name_map.json
+    - assets/strength_standards.json
     - assets/companion/
     - assets/themes/
-    - assets/library/
+    - assets/library/library.json
+    - assets/library/id_map.json
     - assets/three/
-    - assets/library/thumbs/
-    - assets/library/gifs/
   shaders:
     - shaders/flame.frag
     - shaders/impact.frag

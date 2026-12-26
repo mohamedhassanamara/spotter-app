@@ -7,14 +7,14 @@ enum Surface { skin, metal, gem, ember }
 
 /// A small 3D model, made by the scripts in `tool/body3d/`.
 ///
-/// File (`S3D1`, little endian): magic, vertex count, triangle count, bone count (u32 each); then per vertex, one array after the
-/// other: position i16 × 3 (÷ 16000), normal i8 × 3 (÷ 127), shade u8 (baked shadow), tag u8 (which muscle or which metal), bone
+/// File (`S3D2`, little endian): magic, vertex count, triangle count, bone count (u32 each); then per vertex, one array after the
+/// other: position i16 × 3 (÷ 16000), normal i8 × 3 (÷ 127), shade u8 (baked shadow), tag u8 (which muscle), core u8 (0 on a muscle's border, 255 in its middle), bone
 /// index u8 × 3, bone weight u8 × 3; padding to an even offset; triangles u16 × 3; per bone its parent i8 and joint f32 × 3.
 class Mesh {
-  Mesh._(this.positions, this.normals, this.shade, this.tags, this.boneIndex, this.boneWeight, this.triangles, this.boneParents, this.joints);
+  Mesh._(this.positions, this.normals, this.shade, this.tags, this.core, this.boneIndex, this.boneWeight, this.triangles, this.boneParents, this.joints);
 
   factory Mesh.parse(ByteData d) {
-    if (d.getUint32(0, Endian.big) != 0x53334431) throw const FormatException('Not an S3D1 mesh');
+    if (d.getUint32(0, Endian.big) != 0x53334432) throw const FormatException('Not an S3D2 mesh');
     final nv = d.getUint32(4, Endian.little), nt = d.getUint32(8, Endian.little), nb = d.getUint32(12, Endian.little);
     var o = 16;
     final p = Float32List(nv * 3), n = Float32List(nv * 3);
@@ -33,7 +33,7 @@ class Mesh {
       return out;
     }
 
-    final shade = bytes(nv), tags = bytes(nv), bi = bytes(nv * 3), bw = bytes(nv * 3);
+    final shade = bytes(nv), tags = bytes(nv), core = bytes(nv), bi = bytes(nv * 3), bw = bytes(nv * 3);
     if (o.isOdd) o++;
     final t = Uint16List(nt * 3);
     for (var i = 0; i < nt * 3; i++, o += 2) {
@@ -47,11 +47,11 @@ class Mesh {
       }
       o += 13;
     }
-    return Mesh._(p, n, shade, tags, bi, bw, t, parents, joints);
+    return Mesh._(p, n, shade, tags, core, bi, bw, t, parents, joints);
   }
 
   final Float32List positions, normals;
-  final Uint8List shade, tags, boneIndex, boneWeight;
+  final Uint8List shade, tags, core, boneIndex, boneWeight;
   final Uint16List triangles;
   final Int8List boneParents;
   final Float32List joints;

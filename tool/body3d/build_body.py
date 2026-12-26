@@ -2,7 +2,7 @@
 
   python tool/body3d/build_body.py <makehuman-data-dir> <out.bin> [preview.png]
 
-What it does, in order: applies the muscular male shape targets; skins the mesh to a small skeleton; lowers the arms; paints the
+What it does, in order: applies a lean, trained shape; skins the mesh to a small skeleton; lowers the arms; paints the
 app's 20 muscles on it (limb coordinates on arms and legs, seed lines on the torso); cuts triangles exactly where two muscles meet
 so every triangle belongs to one muscle; swells each muscle and carves the groove between neighbours; replaces the face with a plain
 mannequin head and thins out hands and feet. The file format is described in lib/core/three/mesh.dart.
@@ -29,7 +29,9 @@ def target(name, w):
         if l.startswith('#') or not l.strip(): continue
         p = l.split(); V[int(p[0])] += w * np.array([float(x) for x in p[1:4]])
 for r in ('caucasian', 'african', 'asian'): target(r + '-male-young', 1 / 3)
-target('universal-male-young-maxmuscle-averageweight', 1.0)
+# Lean and athletic: a trained person, not a bodybuilder.
+target('universal-male-young-maxmuscle-averageweight', 0.18)
+target('universal-male-young-maxmuscle-minweight', 0.52)
 target('male-young-maxmuscle-averageweight-idealproportions', 1.0)
 
 # ---- skeleton: a dozen and a half bones ----
@@ -242,20 +244,21 @@ dist = np.where(isedge, 0.0, 9.0); e = np.vstack([T[:, [0, 1]], T[:, [1, 2]], T[
 el = np.linalg.norm(V[e[:, 0]] - V[e[:, 1]], axis=1)
 for _ in range(30): np.minimum.at(dist, e[:, 0], dist[e[:, 1]] + el)
 muscle_v = np.zeros(len(V), bool); muscle_v[T[L < 20].ravel()] = True
-f = np.clip(dist / 0.42, 0, 1); bulge = np.sin(f * math.pi / 2)
+f = np.clip(dist / 0.50, 0, 1); bulge = f * f * (3 - 2 * f)
 N = normals(V, T); limbness = np.clip(W[:, [BI[f'{n}.{s}'] for s in 'LR' for n in ('upperarm', 'forearm', 'shin')]].sum(1), 0, 1)
-amp = 0.10 - 0.035 * limbness
+amp = 0.062 - 0.020 * limbness
 V = V + N * np.where(muscle_v, amp * (bulge - 0.62), 0)[:, None]
-groove = np.where(muscle_v | isedge, np.clip(dist / 0.26, 0, 1), 1.0)
+groove = np.where(muscle_v | isedge, np.clip(dist / 0.20, 0, 1) ** 0.8, 1.0)
+core = np.where(muscle_v, np.clip(dist / 0.40, 0, 1), 0.0)
 # The rectus abdominis has its own lines: the midline and three crossings.
 ab = np.zeros(len(V), bool); ab[T[L == ID['abdominals']].ravel()] = True
 x, y = np.abs(V[:, 0]), V[:, 1]
 ln = np.minimum(x / 0.14, np.min([np.abs(y - k + 0.12 * np.clip(x, 0, 1)) / 0.13 for k in (2.35, 3.0, 3.62)], axis=0)); ln = np.clip(ln, 0, 1)
-V = V - N * np.where(ab, 0.05 * (1 - ln), 0)[:, None]; groove = np.where(ab, np.minimum(groove, 0.35 + 0.65 * ln), groove)
+V = V - N * np.where(ab, 0.028 * (1 - ln), 0)[:, None]; groove = np.where(ab, np.minimum(groove, 0.35 + 0.65 * ln), groove)
 
 # ---- head back on, relaxed pose (arms down) ----
 off = len(V); V = np.vstack([V, HV]); hw = np.zeros((len(HV), len(BONES))); hw[:, BI['head']] = 1; W = np.vstack([W, hw])
-T = np.vstack([T, HT + off]); L = np.concatenate([L, np.full(len(HT), STRUCT)]); groove = np.concatenate([groove, np.ones(len(HV))])
+T = np.vstack([T, HT + off]); L = np.concatenate([L, np.full(len(HT), STRUCT)]); groove = np.concatenate([groove, np.ones(len(HV))]); core = np.concatenate([core, np.zeros(len(HV))])
 def pose(V, W, R):
     """R: bone -> rotation in the bind frame's axes. Returns the skinned vertices and the moved joints."""
     M = {}
@@ -278,18 +281,23 @@ from scipy.spatial import cKDTree
 N = normals(V, T); kd = cKDTree(V); ao = np.zeros(len(V))
 for i, nb in enumerate(kd.query_ball_point(V, 1.5)):
     d = V[nb] - V[i]; r = np.linalg.norm(d, axis=1) + 1e-6; cs = (d @ N[i]) / r; ao[i] = np.sum(np.clip(cs - 0.12, 0, 1) * np.clip(1 - r / 1.5, 0, 1) ** 1) / max(len(nb), 1)
-ao = 1 - np.clip(ao / max(np.percentile(ao, 99), 1e-6), 0, 1) * 0.72
-shade = np.clip(ao * (0.42 + 0.58 * groove), 0, 1)
+ao = 1 - np.clip(ao / max(np.percentile(ao, 99), 1e-6), 0, 1) * 0.55
+shade = np.clip(ao * (0.52 + 0.48 * groove), 0, 1)
+def blur(x, it):
+    e = np.vstack([T[:, [0, 1]], T[:, [1, 2]], T[:, [2, 0]]]); e = np.vstack([e, e[:, ::-1]]); deg = np.bincount(e[:, 0], minlength=len(V))
+    for _ in range(it): x = x * .5 + .5 * np.bincount(e[:, 0], x[e[:, 1]], minlength=len(V)) / np.maximum(deg, 1)
+    return x
+shade = blur(shade, 1); core = blur(core, 2)
 
 # ---- write ----
 lo, hi = V.min(0), V.max(0); mid = (lo + hi) / 2; scale = 2 / (hi[1] - lo[1]); Q = (V - mid) * scale
 NRM = normals(V, T)
 key, inv = np.unique(np.stack([T.ravel(), np.repeat(L, 3)], 1), axis=0, return_inverse=True)
-src, L = key[:, 0], key[:, 1]; V, Q, NRM, shade, W4, WV = V[src], Q[src], NRM[src], shade[src], W4[src], WV[src]; T = inv.reshape(-1, 3)
+src, L = key[:, 0], key[:, 1]; V, Q, NRM, shade, W4, WV = V[src], Q[src], NRM[src], shade[src], W4[src], WV[src]; core = core[src]; T = inv.reshape(-1, 3)
 with open(OUT, 'wb') as f:
-    f.write(struct.pack('<4sIII', b'S3D1', len(V), len(T), len(BONES)))
+    f.write(struct.pack('<4sIII', b'S3D2', len(V), len(T), len(BONES)))
     f.write((Q * 16000).round().astype('<i2').tobytes()); f.write((NRM * 127).round().astype('i1').tobytes())
-    f.write((shade * 255).round().astype('u1').tobytes()); f.write(L.astype('u1').tobytes()); f.write(W4.astype('u1').tobytes()); f.write((WV * 255).round().astype('u1').tobytes())
+    f.write((shade * 255).round().astype('u1').tobytes()); f.write(L.astype('u1').tobytes()); f.write((core * 255).round().astype('u1').tobytes()); f.write(W4.astype('u1').tobytes()); f.write((WV * 255).round().astype('u1').tobytes())
     f.write(b'\0' * ((-f.tell()) % 2)); f.write(T.astype('<u2').tobytes())
     for b in BONES: f.write(struct.pack('<b3f', -1 if PARENT[b] is None else BI[PARENT[b]], *((JP[b] - mid) * scale)))
 print('verts', len(V), 'tris', len(T), 'missing', [m for m in MUSCLES if ID[m] not in L])

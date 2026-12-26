@@ -14,12 +14,12 @@ void main() {
     final j = jsonDecode(raw) as Map<String, dynamic>;
     final slugs = {
       for (final v in ['front', 'back'])
-        for (final p in (j[v] as List<dynamic>).cast<Map<String, dynamic>>()) p['slug'] as String,
+        for (final p in ((j[v] as Map<String, dynamic>)['parts'] as List<dynamic>).cast<Map<String, dynamic>>()) p['slug'] as String,
     };
     const structure = {'head', 'hair', 'hands', 'feet', 'knees', 'ankles'};
     for (final s in slugs) {
       expect(
-        bodySlugToMuscle.containsKey(s) || splitBodySlugs.contains(s) || neutralBodySlugs.contains(s) || structure.contains(s),
+        bodySlugToMuscle.containsKey(s) || neutralBodySlugs.contains(s) || structure.contains(s),
         isTrue,
         reason: s,
       );

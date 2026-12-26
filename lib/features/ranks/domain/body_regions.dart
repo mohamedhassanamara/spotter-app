@@ -12,8 +12,7 @@ enum RegionRole {
   structure,
 }
 
-/// Body-map slugs (react-native-body-highlighter) that are one muscle as drawn. Chest, deltoids,
-/// upper back and gluteal are split by [BodyMap] (see `body_map.dart`).
+/// Which muscle each drawn piece of the figure belongs to.
 const Map<String, Muscle> bodySlugToMuscle = {
   'abs': Muscle.abdominals,
   'obliques': Muscle.obliques,
@@ -26,15 +25,21 @@ const Map<String, Muscle> bodySlugToMuscle = {
   'hamstring': Muscle.hamstrings,
   'calves': Muscle.calves,
   'adductors': Muscle.adductors,
+  'abductors': Muscle.abductors,
+  'gluteal': Muscle.glutes,
+  'upper-chest': Muscle.upperChest,
+  'lower-chest': Muscle.lowerChest,
+  'front-delt': Muscle.frontDelt,
+  'middle-delt': Muscle.middleDelt,
+  'rear-delt': Muscle.rearDelt,
+  'lats': Muscle.lats,
+  'upper-back': Muscle.upperBack,
 };
-
-/// Slugs whose paths are split or assigned by shape.
-const Set<String> splitBodySlugs = {'chest', 'deltoids', 'upper-back', 'gluteal'};
 
 const Set<String> neutralBodySlugs = {'neck', 'tibialis'};
 
 RegionRole roleForSlug(String slug) {
-  if (bodySlugToMuscle.containsKey(slug) || splitBodySlugs.contains(slug)) return RegionRole.muscle;
+  if (bodySlugToMuscle.containsKey(slug)) return RegionRole.muscle;
   if (neutralBodySlugs.contains(slug)) return RegionRole.neutral;
   return RegionRole.structure;
 }

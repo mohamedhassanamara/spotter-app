@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:ui';
 
+import 'package:flutter/foundation.dart' show ValueNotifier;
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:path_parsing/path_parsing.dart';
 
@@ -19,19 +21,18 @@ class BodyPart {
 }
 
 class BodyView {
-  BodyView(this.parts) : bounds = _union(parts);
+  BodyView({required this.parts, required this.outline, required this.bounds});
 
   final List<BodyPart> parts;
-  final Rect bounds;
 
-  static Rect _union(List<BodyPart> parts) {
-    Rect? r;
-    for (final p in parts) {
-      final b = p.path.getBounds();
-      r = r == null ? b : r.expandToInclude(b);
-    }
-    return r ?? Rect.zero;
-  }
+  /// The whole body, under the muscles.
+  final Path outline;
+
+  /// What the lamp does to the figure, as a grey picture over [bounds] (mid grey changes nothing). It arrives a moment after the shapes.
+  final ValueNotifier<Image?> light = ValueNotifier(null);
+
+  /// The same width and height in both views, so front and back are drawn at one size.
+  final Rect bounds;
 
   /// Bounds of every part drawn for [m] in this view, or null.
   Rect? boundsOf(Muscle m) {
@@ -47,12 +48,7 @@ class BodyView {
   Set<Muscle> get muscles => {for (final p in parts) ?p.muscle};
 }
 
-/// Front and back anatomical maps from `assets/body_map.json` (paths from
-/// react-native-body-highlighter, MIT), split into the 20 ranking muscles:
-/// - chest: top 45 % of each pec → Upper Chest, the rest → Lower Chest;
-/// - deltoids: the outer 40 % is Middle Delt; the rest is Front Delt (front view) or Rear Delt (back view);
-/// - upper back: the tall lower piece is Lats, the two upper pieces are Upper Back;
-/// - gluteal: the small upper piece (glute medius) is Abductors, the rest Glutes.
+/// The front and back figures from `assets/body_map.json` (built by `tool/body2d/build_body.py`).
 class BodyMap {
   BodyMap({required this.front, required this.back});
 
@@ -63,67 +59,39 @@ class BodyMap {
 
   static Future<BodyMap> load() async {
     if (_cache != null) return _cache!;
-    return _cache = parse(await rootBundle.loadString('assets/body_map.json'));
+    final map = _cache = parse(await rootBundle.loadString('assets/body_map.json'));
+    unawaited(loadLight(map.front, 'front'));
+    unawaited(loadLight(map.back, 'back'));
+    return map;
+  }
+
+  static Future<void> loadLight(BodyView view, String name) async {
+    final data = await rootBundle.load('assets/body_light_$name.png');
+    final codec = await instantiateImageCodec(data.buffer.asUint8List());
+    view.light.value = (await codec.getNextFrame()).image;
   }
 
   BodyView viewFor(Muscle m) => muscleOnBack(m) ? back : front;
 
-  static const double upperChestFraction = 0.45;
-  static const double middleDeltFraction = 0.40;
-
   static BodyMap parse(String raw) {
     final j = jsonDecode(raw) as Map<String, dynamic>;
     BodyView view(String key) {
-      final isBack = key == 'back';
-      final raws = <(String, Path)>[];
-      for (final part in (j[key] as List<dynamic>).cast<Map<String, dynamic>>()) {
-        final slug = part['slug'] as String;
-        for (final side in const ['common', 'left', 'right']) {
-          for (final d in (part[side] as List<dynamic>? ?? const []).cast<String>()) {
-            raws.add((slug, svgPath(d)));
-          }
-        }
-      }
-      var all = raws.first.$2.getBounds();
-      for (final r in raws) {
-        all = all.expandToInclude(r.$2.getBounds());
-      }
-      final centerX = all.center.dx;
-
-      final parts = <BodyPart>[];
-      for (final (slug, path) in raws) {
-        final b = path.getBounds();
-        switch (slug) {
-          case 'chest':
-            final cut = b.top + b.height * upperChestFraction;
-            parts.add(BodyPart(slug: slug, path: _clip(path, Rect.fromLTRB(b.left - 1, b.top - 1, b.right + 1, cut)), muscle: Muscle.upperChest));
-            parts.add(BodyPart(slug: slug, path: _clip(path, Rect.fromLTRB(b.left - 1, cut, b.right + 1, b.bottom + 1)), muscle: Muscle.lowerChest));
-          case 'deltoids':
-            final outerIsLeft = b.center.dx < centerX;
-            final cut = outerIsLeft ? b.left + b.width * middleDeltFraction : b.right - b.width * middleDeltFraction;
-            final outer = outerIsLeft
-                ? Rect.fromLTRB(b.left - 1, b.top - 1, cut, b.bottom + 1)
-                : Rect.fromLTRB(cut, b.top - 1, b.right + 1, b.bottom + 1);
-            final inner = outerIsLeft
-                ? Rect.fromLTRB(cut, b.top - 1, b.right + 1, b.bottom + 1)
-                : Rect.fromLTRB(b.left - 1, b.top - 1, cut, b.bottom + 1);
-            parts.add(BodyPart(slug: slug, path: _clip(path, outer), muscle: Muscle.middleDelt));
-            parts.add(BodyPart(slug: slug, path: _clip(path, inner), muscle: isBack ? Muscle.rearDelt : Muscle.frontDelt));
-          case 'upper-back':
-            parts.add(BodyPart(slug: slug, path: path, muscle: b.height > 100 ? Muscle.lats : Muscle.upperBack));
-          case 'gluteal':
-            parts.add(BodyPart(slug: slug, path: path, muscle: b.height < 70 ? Muscle.abductors : Muscle.glutes));
-          default:
-            parts.add(BodyPart(slug: slug, path: path, muscle: bodySlugToMuscle[slug]));
-        }
-      }
-      return BodyView(parts);
+      final v = j[key] as Map<String, dynamic>;
+      final half = (j['halfWidth'] as num).toDouble();
+      return BodyView(
+        bounds: Rect.fromLTRB(-half, 96, half, 1343),
+        outline: svgPath(v['outline'] as String),
+        parts: [
+          for (final part in (v['parts'] as List<dynamic>).cast<Map<String, dynamic>>())
+            for (final side in const ['left', 'right'])
+              for (final d in (part[side] as List<dynamic>).cast<String>())
+                BodyPart(slug: part['slug'] as String, path: svgPath(d), muscle: bodySlugToMuscle[part['slug']]),
+        ],
+      );
     }
 
     return BodyMap(front: view('front'), back: view('back'));
   }
-
-  static Path _clip(Path p, Rect r) => Path.combine(PathOperation.intersect, p, Path()..addRect(r));
 }
 
 Path svgPath(String d) {

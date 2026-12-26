@@ -482,7 +482,7 @@ class _TierLegend extends StatelessWidget {
       runSpacing: 10,
       alignment: WrapAlignment.center,
       children: [
-        for (final t in Tier.values) chip(t.label, tierColor(t), gradient: tierGradient(t)),
+        for (final t in Tier.values) chip(t.label, tierColor(t), gradient: LinearGradient(colors: [tierMuscles[t.index].$1, tierMuscles[t.index].$2])),
         chip('Unranked', AppColors.unranked),
       ],
     );

@@ -81,7 +81,8 @@ class Raster {
   }
 
   /// Turns the model by [yaw], then [pitch], and projects it. [scale] is pixels per model unit, [center] where the model's origin
-  /// lands. [colors] is the colour of every tag; [surfaces] how every tag takes light. [lightYaw]/[lightPitch] move the lamp instead of the model.
+  /// lands. [colors] is the colour of every tag; [surfaces] how every tag takes light. With [edge],
+  /// a tag's colour fades into it towards its border: a muscle glows from its middle. [lightYaw]/[lightPitch] move the lamp instead of the model.
   void project({
     required double yaw,
     double pitch = 0,
@@ -89,6 +90,7 @@ class Raster {
     required ui.Offset center,
     required List<ui.Color> colors,
     required List<Surface> surfaces,
+    ui.Color? edge,
     double lightYaw = 0,
     double lightPitch = 0,
     double distance = 7,
@@ -101,6 +103,7 @@ class Raster {
     final cy = math.cos(yaw), sy = math.sin(yaw), cp = math.cos(pitch), sp = math.sin(pitch);
     final ly = math.cos(lightYaw), lsy = math.sin(lightYaw), lp = math.cos(lightPitch), lsp = math.sin(lightPitch);
     final n = colors.length;
+    final er = edge?.r ?? 0, eg = edge?.g ?? 0, eb = edge?.b ?? 0;
     final r = Float64List(n), g = Float64List(n), b = Float64List(n), a = Int32List(n), us = Float64List(n), vs = Float64List(n);
     for (var i = 0; i < n; i++) {
       final c = colors[i];
@@ -151,7 +154,22 @@ class Raster {
       _uv[i * 2] = us[t] + lx * half;
       _uv[i * 2 + 1] = vs[t] - lyy * half;
       final s = m.shade[i].toDouble();
-      _color[i] = a[t] | (r[t] * s).round() << 16 | (g[t] * s).round() << 8 | (b[t] * s).round();
+      var e = 1.0, w = 0.0;
+      var f = 0.0;
+      if (edge != null) {
+        final k = m.core[i] / 255;
+        // A lit muscle meets its neighbours in the dark (its light map is brighter than the skin's, hence the factor) and is hottest
+        // in the middle.
+        final hot = surfaces[t] == Surface.ember;
+        e = hot ? k * k * (3 - 2 * k) : 0.35 + 0.65 * k;
+        f = (1 - e) * (hot ? 0.80 : 1);
+        w = hot ? 0.34 * k * k * k : 0;
+      }
+      final v = 1 - w;
+      _color[i] = a[t] |
+          (((r[t] * e + er * f) * v + w) * s).round() << 16 |
+          (((g[t] * e + eg * f) * v + w * 0.80) * s).round() << 8 |
+          (((b[t] * e + eb * f) * v + w * 0.52) * s).round();
     }
     _sort(cy * cp >= 0);
   }
@@ -178,8 +196,9 @@ class Raster {
         _depth[i] = -1;
         continue;
       }
-      final z = (_view[a * 3 + 2] + _view[b * 3 + 2] + _view[c * 3 + 2]) / 3;
-      var d = ((z - lo) * k).toInt();
+      // The head, hands and feet are pieces of their own, pushed into the body: at the seam they win.
+      final z = (_view[a * 3 + 2] + _view[b * 3 + 2] + _view[c * 3 + 2]) / 3 + (layers == 0 && mesh.tags[a] == 21 ? 0.07 : 0);
+      var d = math.min(((z - lo) * k).toInt(), _buckets - 1);
       if (layers > 0) {
         final l = mesh.boneIndex[a * 3];
         d = (((facing ? l : layers - l) + d / _buckets) / (layers + 1) * _buckets).toInt();

@@ -318,3 +318,16 @@ ThemeData buildAppTheme([ThemePack? pack]) {
     progressIndicatorTheme: ProgressIndicatorThemeData(color: AppColors.primary),
   );
 }
+
+/// Every tier on the body: the emblems' own metals and stones, deep enough for the figure's light to model them.
+const tierMuscles = <(Color, Color)>[
+  (Color(0xFF85898E), Color(0xFF6A6E73)), // iron
+  (Color(0xFFCB7F48), Color(0xFFA65E2E)), // bronze
+  (Color(0xFFB4C3D2), Color(0xFF93A5B7)), // silver
+  (Color(0xFFF7B733), Color(0xFFDB9019)), // gold
+  (Color(0xFF45C9CB), Color(0xFF2AA0AB)), // platinum
+  (Color(0xFFA56DF2), Color(0xFF8145E0)), // diamond
+  (Color(0xFF3FD088), Color(0xFF20A866)), // champion
+  (Color(0xFF5A8BFF), Color(0xFF3463EE)), // olympian
+  (Color(0xFFF0375A), Color(0xFFC2183F)), // immortal
+];
