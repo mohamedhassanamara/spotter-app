@@ -19,7 +19,7 @@ void main() {
     const structure = {'head', 'hair', 'hands', 'feet', 'knees', 'ankles'};
     for (final s in slugs) {
       expect(
-        bodySlugToMuscle.containsKey(s) || splitBodySlugs.contains(s) || neutralBodySlugs.contains(s) || structure.contains(s),
+        bodySlugToMuscle.containsKey(s) || neutralBodySlugs.contains(s) || structure.contains(s),
         isTrue,
         reason: s,
       );

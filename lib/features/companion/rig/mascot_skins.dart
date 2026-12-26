@@ -3,9 +3,11 @@ import 'dart:typed_data';
 import 'dart:ui';
 
 import '../../../core/theme/mascot_palette.dart';
+import 'mascot_finish.dart';
 import 'mascot_shapes.dart';
 
 typedef _P = MascotPalette;
+typedef _F = MascotFinish;
 
 /// The materials one look of Spotter is drawn in. [standard] is the everyday mint Spotter; each special Spotter has its own.
 /// body*: the blob's body, the robot's ears and hands. top*: the coach's top. shell*: the robot's plating.
@@ -183,6 +185,7 @@ enum MascotSkin {
           ..quadraticBezierTo(81, 76, 65, 59)
           ..close();
         c.drawPath(cape, Paint()..shader = Gradient.linear(const Offset(0, 59), const Offset(0, 97), [_P.capeRed, _P.capeShade]));
+        _F.volume(c, cape, depth: 5, dark: 0.3, light: 0.25, bounce: 0);
         c.drawPath(cape, _stroke(1, _P.capeShade));
       case MascotSkin.phoenix:
         _wings(c, const Offset(9, 3));
@@ -198,6 +201,7 @@ enum MascotSkin {
         for (final x in [30.0, 50.0, 70.0]) {
           c.drawPath(Path()..moveTo(50 + (x - 50) * 0.3, 62)..quadraticBezierTo(x, 80, x * 1.1 - 5, 97), _stroke(0.9, _P.crimsonShade));
         }
+        _F.volume(c, cape, depth: 5, dark: 0.3, light: 0.25, bounce: 0);
         c.drawPath(cape, _stroke(1, _P.crimsonDeep));
         _titanShield(c, const Offset(75, 71), 11);
       case MascotSkin.olympian:
@@ -209,6 +213,7 @@ enum MascotSkin {
           ..quadraticBezierTo(82, 77, 65, 59)
           ..close();
         c.drawPath(cape, Paint()..shader = Gradient.linear(const Offset(0, 59), const Offset(0, 98), [_P.royalLight, _P.royal, _P.royalShade], [0, 0.35, 1]));
+        _F.volume(c, cape, depth: 5, dark: 0.3, light: 0.25, bounce: 0);
         c.drawPath(cape, _stroke(1, _P.royalDeep));
         _meander(c, 16.5, 83.5, 94.5, 1.6, _P.laurel);
       case MascotSkin.dragon:
@@ -413,6 +418,7 @@ enum MascotSkin {
         final hole = Path()..addOval(Rect.fromCenter(center: const Offset(50, 42.5), width: 58, height: 42));
         final hood = Path.combine(PathOperation.difference, MascotShapes.blobHead, hole);
         c.drawPath(hood, Paint()..shader = Gradient.linear(const Offset(0, 10), const Offset(0, 65), [_P.fireLight, _P.fire, _P.fireShade], [0, 0.4, 1]));
+        _F.volume(c, hood, depth: 4.4, dark: 0.26, light: 0.5, bounce: 0.2);
         c.drawPath(MascotShapes.blobHead, _stroke(1.4, _P.fireDeep));
         c.drawPath(hole, _stroke(3.2, _P.flameCore));
         c.drawPath(hole, _stroke(0.9, _P.feather));
@@ -488,7 +494,8 @@ enum MascotSkin {
       ..lineTo(66.5, 23)
       ..quadraticBezierTo(50, 18.5, 33.5, 23)
       ..close();
-    c.drawPath(crown, Paint()..shader = Gradient.linear(const Offset(0, 3), const Offset(0, 23), [_P.gildLight, _P.gild, _P.gildShade], [0, 0.5, 1]));
+    c.drawPath(crown, _F.metal(const Offset(38, 3), const Offset(60, 25), _P.gildLight, _P.gild, _P.gildShade));
+    _F.volume(c, crown, depth: 2.4, light: 0.6);
     c.drawPath(crown, _stroke(1.2, _P.gildDeep));
     c.drawPath(Path()..moveTo(34, 19.5)..quadraticBezierTo(50, 15, 66, 19.5), _stroke(1, _P.gildDeep));
     for (final p in const [Offset(32, 8), Offset(50, 2.5), Offset(68, 8)]) {
@@ -520,6 +527,7 @@ enum MascotSkin {
           ..quadraticBezierTo((root.dx + tip.dx) / 2 + 3, (root.dy + tip.dy) / 2 + 6, root.dx, root.dy + 4)
           ..close();
         c.drawPath(feather, Paint()..shader = Gradient.linear(tip, root, [_P.fireLight, _P.feather, _P.fireShade], [0, 0.45, 1]));
+        _F.volume(c, feather, depth: 2, dark: 0.18, light: 0.5, bounce: 0);
         c.drawPath(feather, _stroke(0.9, _P.fireDeep));
       }
       c.restore();
@@ -546,6 +554,7 @@ enum MascotSkin {
     c.rotate(0.09);
     final crown = RRect.fromLTRBR(-12.5, -17, 12.5, -1, const Radius.circular(2));
     c.drawRRect(crown, Paint()..shader = Gradient.linear(const Offset(-12, 0), const Offset(12, 0), [_P.onyxLight, _P.onyxShade, _P.onyxDeep], [0, 0.45, 1]));
+    _F.rounded(c, crown, depth: 3, light: 0.35);
     c.drawRRect(crown, _stroke(0.8, _P.onyxLight));
     c.drawRect(const Rect.fromLTRB(-12.5, -6, 12.5, -2.6), Paint()..color = _P.gild);
     c.drawRect(const Rect.fromLTRB(-12.5, -6, 12.5, -5.2), Paint()..color = _P.gildLight);
@@ -590,6 +599,7 @@ enum MascotSkin {
     final helmet = Path.combine(PathOperation.intersect, MascotShapes.blobHead, cover);
     _crestFan(c, const Offset(50, 14), 24, 19);
     c.drawPath(helmet, Paint()..shader = Gradient.linear(const Offset(0, 10), const Offset(0, 58), [_P.bronzeLight, _P.bronze, _P.bronzeShade], [0, 0.35, 1]));
+    _F.volume(c, helmet, depth: 4.4, dark: 0.3, light: 0.6, bounce: 0.2);
     c.drawPath(helmet, _stroke(1.3, _P.bronzeDeep));
     // The rim round the face opening, a ridge over the brow, rivets.
     final rim = Path()
@@ -621,6 +631,7 @@ enum MascotSkin {
       c.drawLine(base + Offset(0, h * 0.4), base + Offset(math.cos(a) * w * 1.3, math.sin(a) * h * 1.3), _stroke(0.55, k.isEven ? _P.crimsonShade : _P.crimsonLight));
     }
     c.restore();
+    _F.volume(c, fan, depth: 3.4, dark: 0.3, light: 0.35);
     c.drawPath(fan, _stroke(1, _P.crimsonDeep));
     c.drawRRect(RRect.fromLTRBR(base.dx - w * 0.35, base.dy - 2.2, base.dx + w * 0.35, base.dy + 1.2, const Radius.circular(1.2)), Paint()..color = _P.bronze);
     c.drawRRect(RRect.fromLTRBR(base.dx - w * 0.35, base.dy - 2.2, base.dx + w * 0.35, base.dy + 1.2, const Radius.circular(1.2)), _stroke(0.7, _P.bronzeDeep));
@@ -667,6 +678,7 @@ enum MascotSkin {
     c.clipPath(hood);
     _scales(c, const Rect.fromLTRB(12, 8, 88, 66), 6, _P.dragonDeep.withValues(alpha: 0.45));
     c.restore();
+    _F.volume(c, hood, depth: 4.4, dark: 0.3, light: 0.45, bounce: 0.2);
     c.drawPath(MascotShapes.blobHead, _stroke(1.4, _P.dragonDeep));
     c.drawPath(hole, _stroke(3, _P.molten));
     c.drawPath(hole, _stroke(0.8, _P.moltenDeep));
@@ -681,6 +693,7 @@ enum MascotSkin {
       ..quadraticBezierTo(ctrl.dx + w * 0.7, ctrl.dy + w * 0.9, base.dx + w, base.dy - w * 0.3)
       ..close();
     c.drawPath(horn, Paint()..shader = Gradient.linear(tip, base, [_P.horn, _P.horn, _P.hornShade], [0, 0.4, 1]));
+    _F.volume(c, horn, depth: 1.8, dark: 0.3);
     c.drawPath(horn, _stroke(0.8, _P.dragonDeep));
     for (final f in [0.35, 0.6]) {
       final a = Offset.lerp(Offset.lerp(base, ctrl, f)!, Offset.lerp(ctrl, tip, f)!, f)!;
@@ -696,6 +709,7 @@ enum MascotSkin {
       ..quadraticBezierTo(base.dx + w * 0.2, base.dy - h * 0.5, base.dx + w, base.dy)
       ..close();
     c.drawPath(spike, Paint()..shader = Gradient.linear(base - Offset(0, h), base, [_P.moltenLight, _P.molten, _P.moltenDeep], [0, 0.5, 1]));
+    _F.volume(c, spike, depth: 1.8, light: 0.5);
     c.drawPath(spike, _stroke(0.7, _P.moltenDeep));
   }
 
@@ -723,6 +737,7 @@ enum MascotSkin {
         ..quadraticBezierTo(22, 62, 34, 70)
         ..close();
       c.drawPath(wing, Paint()..shader = Gradient.linear(tip, root, [_P.membraneLight, _P.membrane, _P.dragonShade], [0, 0.5, 1]));
+      _F.volume(c, wing, depth: 3, light: 0.3);
       c.drawPath(wing, _stroke(0.9, _P.dragonDeep));
       final bone = _stroke(1.5, _P.molten);
       c.drawPath(Path()..moveTo(root.dx, root.dy)..quadraticBezierTo(25, 46, elbow.dx, elbow.dy)..lineTo(tip.dx, tip.dy), bone);
@@ -750,6 +765,7 @@ enum MascotSkin {
       ..quadraticBezierTo(95, 70, 88, 74)
       ..close();
     c.drawPath(spade, Paint()..shader = Gradient.linear(const Offset(0, 63), const Offset(0, 74), [_P.moltenLight, _P.molten, _P.moltenDeep], [0, 0.5, 1]));
+    _F.volume(c, spade, depth: 2);
     c.drawPath(spade, _stroke(0.8, _P.moltenDeep));
   }
 
@@ -768,6 +784,7 @@ enum MascotSkin {
           ..quadraticBezierTo(r.dx + d.dx * 0.6 - n.dx * 1.1, r.dy + d.dy * 0.6 - n.dy * 1.1, r.dx - n.dx, r.dy - n.dy)
           ..close();
         c.drawPath(feather, Paint()..shader = Gradient.linear(tip, r, [_P.robe, _P.robe, _P.robeShade], [0, 0.5, 1]));
+        _F.volume(c, feather, depth: 2, dark: 0.18, light: 0.5, bounce: 0);
         c.drawPath(feather, _stroke(0.8 * scale, _P.robeDeep));
         c.drawLine(r + d * 0.2, r + d * 0.8, _stroke(0.6 * scale, _P.sky));
       }

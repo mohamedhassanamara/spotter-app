@@ -52,8 +52,8 @@ Color recoveryColor(RecoveryBand? band) => switch (band) {
       null => AppColors.unranked,
     };
 
-/// Front and back side by side (no flipping): flat muscle shapes filled by tier (Rank), recovery band
-/// (Recovery) or last-7-days volume (Volume), thin dark outlines between regions. The selected muscle
+/// Front and back side by side (no flipping): muscle shapes filled by tier (Rank), recovery band
+/// (Recovery) or last-7-days volume (Volume), dark gaps between them. The selected muscle
 /// gets an outline glow.
 ///
 /// It moves like a physical thing: when it first appears the muscles light up from head to toe; switching mode cross-fades every
@@ -331,7 +331,7 @@ class _AnatomyPainter extends CustomPainter {
     ..shader = RadialGradient(
       center: _light,
       radius: 0.8,
-      colors: [Color.lerp(c1, Colors.white, 0.08 * depth)!, c1, c2, Color.lerp(c2, Colors.black, 0.42 * depth)!],
+      colors: [Color.lerp(c1, Colors.white, 0.05 * depth)!, c1, Color.lerp(c1, c2, 0.4)!, Color.lerp(c2, Colors.black, 0.14 * depth)!],
       stops: const [0, 0.2, 0.62, 1],
       transform: _Fit(bounds, _light),
     ).createShader(bounds);
@@ -342,12 +342,7 @@ class _AnatomyPainter extends CustomPainter {
     final lit = reveal?.value ?? 1;
     canvas.save();
     canvas.transform(_transform(size).storage);
-    // Every shape is lit from the upper left, like a rounded muscle, with a thin dark outline (constant on screen whatever the size).
-    final outline = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.2 / s
-      ..strokeJoin = StrokeJoin.round
-      ..color = AppColors.background;
+    // Flat shapes with the faintest light; the gaps between them are part of the drawing.
     for (final r in view.parts) {
       final g = r.muscle;
       final bounds = r.path.getBounds();
@@ -367,7 +362,6 @@ class _AnatomyPainter extends CustomPainter {
         paint = _rounded(c, c, bounds, depth: 0.5);
       }
       canvas.drawPath(r.path, paint);
-      canvas.drawPath(r.path, outline);
     }
     // Selected muscle: outline glow on top. It lands wide and bright and settles on the spring.
     if (selected != null) {

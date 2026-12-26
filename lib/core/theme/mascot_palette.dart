@@ -17,9 +17,18 @@ abstract final class MascotPalette {
   static const tongue = Color(0xFFFF7A86);
   static const blush = Color(0x66FF7A8A);
   static const shine = Color(0xFFFFFFFF);
+  static const iris = Color(0xFF0E5B38);
+  static const irisLight = Color(0xFF46D07F);
+  static const coachIris = Color(0xFF5A3215);
+  static const coachIrisLight = Color(0xFFB5743C);
+
+  // The finish (see mascot_finish.dart): the shaded side of every part.
+  static const finishShade = Color(0xFF07182A);
 
   // Gear: headband, sweatband, lanyard.
   static const coral = Color(0xFFFF8A5C);
+  static const coralLight = Color(0xFFFFB894);
+  static const coralDeep = Color(0xFFA63E1C);
   static const coralShade = Color(0xFFE0653A);
   static const stripe = Color(0xFFFFF3EC);
 
@@ -35,6 +44,8 @@ abstract final class MascotPalette {
   static const skinLight = Color(0xFFF6CFAA);
   static const skinShade = Color(0xFFC98E64);
   static const hair = Color(0xFF3A2A22);
+  static const hairLight = Color(0xFF7A563F);
+  static const skinDeep = Color(0xFF8C5232);
 
   // Robot shell and visor.
   static const shell = Color(0xFFE3E9EE);
