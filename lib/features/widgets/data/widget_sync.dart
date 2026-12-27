@@ -114,6 +114,9 @@ Map<String, Object?> _active(ActiveSession s, String Function(ActiveExercise) na
 /// Hands the widgets their data and pictures. Only iOS has them.
 abstract interface class WidgetWriter {
   Future<bool> write(String json, Map<String, Uint8List> images);
+
+  /// Calls [open] with the place a tapped widget asks for, now (the app was opened by it) and later.
+  void onLink(void Function(String path) open);
 }
 
 class ChannelWidgetWriter implements WidgetWriter {
@@ -128,6 +131,23 @@ class ChannelWidgetWriter implements WidgetWriter {
     } on MissingPluginException {
       return false;
     }
+  }
+
+  @override
+  void onLink(void Function(String path) open) {
+    if (kIsWeb || !Platform.isIOS) return;
+    Future<void> take() async {
+      try {
+        if (await _channel.invokeMethod<String>('link') case final path?) open(path);
+      } on MissingPluginException {
+        // No widgets here.
+      }
+    }
+
+    _channel.setMethodCallHandler((c) async {
+      if (c.method == 'opened') await take();
+    });
+    take();
   }
 }
 

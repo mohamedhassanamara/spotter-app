@@ -34,8 +34,11 @@ private struct HeartBadge: View {
   var body: some View {
     HStack(spacing: 3) {
       if let bpm = model.tracked?.heart.latest {
-        Image(systemName: "heart.fill").font(.system(size: 11)).foregroundStyle(look.zone(model.zone))
-        Text("\(Int(bpm.rounded()))").font(.system(size: 14, weight: .semibold, design: .rounded)).monospacedDigit()
+        HStack(spacing: 3) {
+          Image(systemName: "heart.fill").font(.system(size: 11)).foregroundStyle(look.zone(model.zone))
+          Text("\(Int(bpm.rounded()))").font(.system(size: 14, weight: .semibold, design: .rounded)).monospacedDigit()
+        }
+        .accessibilityElement(children: .ignore).accessibilityLabel("Heart rate \(Int(bpm.rounded()))")
       } else if let s = model.session {
         Text(s.start, style: .timer).font(.system(size: 14, weight: .semibold, design: .rounded)).monospacedDigit().frame(maxWidth: 58, alignment: .leading)
       }
@@ -92,6 +95,7 @@ private struct LogPage: View {
         Text(next(s)).font(.system(size: 11)).foregroundStyle(look.quiet).lineLimit(1).minimumScaleFactor(0.8)
       }
       .padding(.horizontal, 4)
+      .padding(.top, 5)
       .sheet(isPresented: $asking) { ReasonSheet() }
       .sheet(isPresented: $listing) { ExerciseList() }
     }

@@ -108,6 +108,7 @@ class _SpotterAppState extends ConsumerState<SpotterApp> {
     });
     // Home and lock screen widgets.
     ref.read(widgetSyncProvider).start();
+    ref.read(widgetWriterProvider).onLink((path) => _step(() => _openWidget(path)));
     // The Apple Watch: a workout finished there shows its summary here, now or when the app is opened.
     ref.read(watchSyncProvider)
       ..onFinishedOnWatch = _showWatchSummary
@@ -147,8 +148,33 @@ class _SpotterAppState extends ConsumerState<SpotterApp> {
 
   void _showWatchSummary() {
     _summaryWaiting = WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed;
-    if (!_summaryWaiting) _router?.go(Routes.summary);
+    if (!_summaryWaiting) _show(Routes.summary);
   }
+
+  /// A tap on a widget: the running workout, the ladder, or just the app as it was. It never starts a workout.
+  Future<void> _openWidget(String path) async {
+    if (!(await ref.read(settingsProvider.future)).onboarded) return;
+    if (path == Routes.ladder || path == Routes.workout && await ref.read(sessionRepositoryProvider).loadActive() != null) _show(path);
+  }
+
+  /// Opens [path] over whatever is there. The tabs stay underneath, so going back works.
+  void _show(String path) => WidgetsBinding.instance
+    ..addPostFrameCallback((_) {
+      final router = _router;
+      if (!mounted || router == null) return;
+      final open = router.routerDelegate.currentConfiguration.matches.map((m) => m.matchedLocation);
+      if (open.lastOrNull == path) return;
+      // The summary takes the place of the workout it belongs to; a workout with something over it is come back to.
+      if (path == Routes.summary && open.lastOrNull == Routes.workout) {
+        router.pushReplacement(path);
+      } else if (open.contains(path)) {
+        rootNavigatorKey.currentState?.popUntil((r) => r.settings.name == path || r.isFirst);
+        if (router.routerDelegate.currentConfiguration.matches.lastOrNull?.matchedLocation != path) router.push(path);
+      } else {
+        router.push(path);
+      }
+    })
+    ..scheduleFrame();
 
   Future<void> _step(Future<Object?> Function() f) async {
     try {

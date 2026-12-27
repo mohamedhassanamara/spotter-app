@@ -101,11 +101,24 @@ final class Recorder: NSObject {
       try await b.endCollection(at: to)
       let workout = try await b.finishWorkout()
       saved = true
-      if let workout, let effort { await rate(workout, effort) }
+      if let workout {
+        await removePartialCopies(of: workout)
+        if let effort { await rate(workout, effort) }
+      }
     } catch { print("Spotter: could not save the workout: \(error)") }
     s.end()
     clear()
     return saved
+  }
+
+  /// When the app was closed in the middle and its session could not be taken up again, the system saved what there was as a workout of its own. This one
+  /// has the same start and covers all of it, so the partial one goes. Only this app's own workouts are looked at.
+  private func removePartialCopies(of workout: HKWorkout) async {
+    let near = HKQuery.predicateForSamples(withStart: workout.startDate.addingTimeInterval(-1), end: workout.startDate.addingTimeInterval(1), options: .strictStartDate)
+    let own = NSCompoundPredicate(andPredicateWithSubpredicates: [near, HKQuery.predicateForObjects(from: .default())])
+    let found = try? await HKSampleQueryDescriptor(predicates: [.workout(own)], sortDescriptors: []).result(for: store)
+    let partial = (found ?? []).filter { $0.uuid != workout.uuid && $0.endDate <= workout.endDate }
+    if !partial.isEmpty { try? await store.delete(partial) }
   }
 
   private func rate(_ workout: HKWorkout, _ effort: Int) async {

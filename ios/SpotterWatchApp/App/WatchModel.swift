@@ -54,6 +54,8 @@ final class WatchModel {
   @ObservationIgnored private var mayRecord = false
   @ObservationIgnored private var refused: String?
   @ObservationIgnored private var closing = false
+  /// The app was closed in a workout: its recording may still be running and is taken up again.
+  @ObservationIgnored private var restored = false
   @ObservationIgnored private var launched = false
   @ObservationIgnored private var loop: Task<Void, Never>?
   @ObservationIgnored private var editing: Task<Void, Never>?
@@ -74,6 +76,7 @@ final class WatchModel {
     launched = true
     deck = Disk.read("deck.json") ?? Deck()
     tracked = Disk.read("tracked.json")
+    restored = tracked != nil
     link.onLive = { [weak self] in self?.take($0) }
     link.onPlan = { [weak self] in
       self?.deck.receive($0)
@@ -181,6 +184,10 @@ final class WatchModel {
   private func record(_ s: WatchSession) {
     let id = s.id
     Task {
+      if restored {
+        restored = false
+        if await recorder.recover() { return changed() }
+      }
       if await recorder.start(at: s.start, name: s.name) {
         guard let now = session, same(now, s) || now.id == id else { return changed() }
         deck.add(Command(op: .recording, sid: now.id))
