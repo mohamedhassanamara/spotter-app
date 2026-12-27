@@ -17,6 +17,7 @@ const MARQUEE = [
   "Ego Meter",
   "9 rank tiers",
   "Muscle body map",
+  "Cardio plans",
   "Engine rank",
   "Daily tasks",
   "Seasons & chests",
@@ -42,15 +43,19 @@ const FAQ = [
   },
   {
     q: "Can I import my old workouts?",
-    a: "Yes. Import your history from a Liftoff CSV export, and cardio sessions from your phone's health app. Past workouts also give you a starting grant of credits.",
+    a: "Yes. Import your history from a Liftoff CSV export, or add past workouts by hand. Past workouts also give you a starting grant of credits.",
   },
   {
     q: "I've never followed a program. Where do I start?",
     a: "Pick a ready-made plan when you open Spotter: full body, upper/lower or push/pull/legs. Exercises, sets, rest times and warm-up sets are in. Change anything you like, or build your own.",
   },
   {
+    q: "Is there cardio in it?",
+    a: "Yes: plans for a distance from 3K to a marathon, or for your health, built from your answers and the days you pick. Run outside or on a treadmill, or use a bike, elliptical or stair machine. Every part has a heart-rate range, and each week adjusts to how the last one went.",
+  },
+  {
     q: "Can I leave my phone in the locker?",
-    a: "With an Apple Watch or a Wear OS watch, yes. Start a workout on your wrist, see the current set and the next one, change weight, reps and effort with a tap or the crown, and finish it there. It is recorded in Apple Health or Health Connect as a strength workout with your heart rate, and your phone has it all when you're back.",
+    a: "With an Apple Watch or a Wear OS watch, yes. Start a workout on your wrist, see the current set and the next one, change weight, reps and effort with a tap or the crown, and finish it there. Cardio sessions run on it too. Everything is recorded in Apple Health or Health Connect as what it was, with your heart rate, and your phone has it all when you're back.",
   },
   {
     q: "What happens if I lift with my ego?",
@@ -81,6 +86,7 @@ export default function Home() {
           <a href="#coach">Coach</a>
           <a href="#ego">Ego Meter</a>
           <a href="#ranks">Ranks</a>
+          <a href="#cardio">Cardio</a>
           <a href="#watch">Watch</a>
           <a href="#spotter">Your Spotter</a>
           <a href="#store">Store</a>
@@ -97,7 +103,7 @@ export default function Home() {
         <div className="wrap">
           <div>
             <span className="eyebrow" data-reveal>
-              Strength training, gamified
+              Strength and cardio, gamified
             </span>
             <Lines as="h1" lines={["Lift honest.", <span className="grad" key="g">Rank up.</span>]} />
             <p className="lead" data-reveal>
@@ -331,6 +337,60 @@ export default function Home() {
         </div>
       </section>
 
+      {/* CARDIO */}
+      <section className="cardio" id="cardio">
+        <div className="wrap split">
+          <div>
+            <span className="eyebrow" data-reveal>
+              Cardio plans
+            </span>
+            <Lines lines={["Your first 10K,", <span className="grad" key="c">day by day.</span>]} />
+            <p className="lead" data-reveal>
+              Say what you&apos;re after and which days you have. Spotter builds the weeks from where you are now, and changes them with how each
+              session went. Small steps up, easier weeks in between.
+            </p>
+            <ul className="list" data-reveal>
+              <li>
+                <span>3K to marathon, or just healthier</span>
+                <span>Starts at your level</span>
+              </li>
+              <li>
+                <span>Run, bike, elliptical, stairs</span>
+                <span>Switch any day</span>
+              </li>
+              <li>
+                <span>Guided by your heart</span>
+                <span>A range for every part</span>
+              </li>
+              <li>
+                <span>Missed a day?</span>
+                <span>It stays open until Sunday</span>
+              </li>
+            </ul>
+          </div>
+          <div className="media duo">
+            <div className="phone sm" data-parallax="-30">
+              <img decoding="async" src={shot("cardio-plan")} alt="Cardio tab with today's session and the week of a 10K plan" loading="lazy" />
+            </div>
+            <div className="phone sm" style={{ marginTop: 80, ["--glow" as string]: "rgba(255,138,61,.45)" }} data-parallax="50">
+              <img decoding="async" src={shot("cardio-live")} alt="A running session: hard part, 2:37 left, heart rate in range" loading="lazy" />
+            </div>
+          </div>
+        </div>
+        <div className="wrap wide-row">
+          <div className="phone wide" data-reveal>
+            <img decoding="async" src={shot("cardio-wide")} alt="The running session in landscape" loading="lazy" />
+          </div>
+          <div data-reveal>
+            <h3>Lean it on the treadmill</h3>
+            <p>
+              One tap turns the session on its side, with a clock you can read mid-stride. Your watch runs it, your phone follows on the same second:
+              pause or skip on either one.
+            </p>
+          </div>
+        </div>
+      </section>
+
       {/* ENGINE */}
       <section className="engine" id="engine">
         <div className="wrap split">
@@ -348,8 +408,8 @@ export default function Home() {
             </span>
             <Lines lines={["Your heart", <span key="e" className="grad-gold">has a rank too.</span>]} />
             <p className="lead" data-reveal>
-              Your VO2 max becomes your Engine: seven forms from Spark to Supernova, by percentile for your age and sex. Import cardio from your
-              health app and every session gets zones, drift, recovery and a score.
+              Your VO2 max becomes your Engine: seven forms from Spark to Supernova, by percentile for your age and sex. Every session you do
+              gets its zones, drift, recovery and a score.
             </p>
             <div className="forms" data-reveal>
               {["Spark", "Ember", "Flame", "Blaze", "Inferno", "Nova", "Supernova"].map((n, i) => (
@@ -378,7 +438,7 @@ export default function Home() {
             <Lines lines={["The whole workout", <span className="grad" key="w">on your wrist.</span>]} />
             <p className="lead" data-reveal>
               Start, log and finish without touching your phone. The set you&apos;re on, the one after, your rest and your heart rate, in sync with
-              the iPhone both ways.
+              the iPhone both ways. Cardio sessions run on it too.
             </p>
             <ul className="list" data-reveal>
               <li>
@@ -388,6 +448,10 @@ export default function Home() {
               <li>
                 <span>Rest timer</span>
                 <span>Taps your wrist</span>
+              </li>
+              <li>
+                <span>Every part of a run</span>
+                <span>You feel when it changes</span>
               </li>
               <li>
                 <span>Recorded in Apple Health</span>
@@ -400,9 +464,9 @@ export default function Home() {
             </ul>
           </div>
           <div className="watches">
-            {["watch-set", "watch-rest", "watch-heart"].map((w, i) => (
-              <div className="awatch" key={w} data-parallax={[30, -30, 50][i]}>
-                <img src={shot(w)} alt={["The current set on Apple Watch, with weight, reps and effort", "Rest timer with the next set", "Heart rate zones during the workout"][i]} loading="lazy" decoding="async" />
+            {["watch-set", "watch-rest", "watch-heart", "watch-run"].map((w, i) => (
+              <div className="awatch" key={w} data-parallax={[30, -30, 30, -30][i]}>
+                <img src={shot(w)} alt={["The current set on Apple Watch, with weight, reps and effort", "Rest timer with the next set", "Heart rate zones during the workout", "A cardio session: the part, the time left and the heart-rate range"][i]} loading="lazy" decoding="async" />
               </div>
             ))}
           </div>
@@ -671,7 +735,7 @@ export default function Home() {
                 </span>
               </div>
               <h3>On iPhone</h3>
-              <p>Readiness from Apple Health, widgets on your home and lock screen, a Live Activity while you train, and the full workout on Apple Watch.</p>
+              <p>Readiness from Apple Health, widgets on your home and lock screen, a Live Activity while you train, and workouts and cardio on Apple Watch.</p>
             </div>
             <div className="card span3" data-reveal>
               <div className="ic" style={{ color: "#7CF29C" }}>
@@ -680,7 +744,7 @@ export default function Home() {
                 </span>
               </div>
               <h3>On Android</h3>
-              <p>The full app: coach, ranks, Spotter, store, seasons and rewards, with recovery from Health Connect and the full workout on Wear OS.</p>
+              <p>The full app: coach, ranks, Spotter, store, seasons and rewards, with recovery from Health Connect, and workouts and cardio on Wear OS.</p>
             </div>
           </div>
         </div>

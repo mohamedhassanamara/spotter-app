@@ -27,7 +27,7 @@ SHOTS = {
     'home-eclipse': 'home-eclipse', 'home-celestial': 'home-celestial', 'home-2': 'ego-home', 'home-3': 'home-tasks', 'ego-rules': 'ego-rules',
     'train': 'train', 'progress': 'body', 'ladder': 'ranks', 'profile': 'profile-hub', 'store': 'store', 'store-2': 'store-themes',
     'season': 'season', 'card': 'my-card', 'how-to-earn': 'how-to-earn', 'rankup': 'rankup', 'engine': 'engine', 'engine-2': 'engine-forms',
-    'volume': 'volume', 'lifts': 'lifts', 'history': 'rank-history',
+    'volume': 'volume', 'lifts': 'lifts', 'history': 'rank-history', 'cardio-plan': 'cardio-plan', 'cardio-live': 'cardio-live', 'finish': 'finish',
 }
 
 
@@ -51,6 +51,11 @@ for f in glob.glob(f'{src}/shots/site-*.png'):
     name = os.path.basename(f)[8:-4]
     if name in SHOTS:
         save(status_bar(Image.open(f).convert('RGB')), f'shots/{SHOTS[name]}', 640, 82)
+    if name == 'cardio-wide':  # on its side: no clock on top, the island on the left
+        im = Image.open(f).convert('RGB')
+        k = im.height / 402
+        ImageDraw.Draw(im).rounded_rectangle([13 * k, 140 * k, 49 * k, 262 * k], 18 * k, fill=(0, 0, 0))
+        save(im, 'shots/cardio-wide', 1280, 84)
 
 
 # ---- pictures taken on simulators with the demo app (tool/demo): the logger, the widgets and the Watch.
