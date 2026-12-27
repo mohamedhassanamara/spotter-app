@@ -103,7 +103,7 @@ One item off its price until midnight, at the top of the store (`lib/features/st
 - What: a theme, a Spotter piece or a special Spotter that isn't owned and is on sale today (no boosts, shields, bundled tops, rank-locked or out-of-season items).
 - How much: 10% to 50% in steps of 5%, big discounts rare. Odds: 10% 27, 15% 21, 20% 16, 25% 12, 30% 9, 35% 6, 40% 4.5, 45% 3, 50% 1.5 (in percent: 50% off about one day in 70). The price is rounded to 5 credits.
 - Drawn on the first look each day and kept in settings (`store_deal_of_day`), so buying something else doesn't move it; once bought it shows "Bought today" until the next draw. Never something owned.
-- Shown with its badge and the struck-through price on the deal card, on the item's own card, in the purchase sheet and in a theme's preview. Buying at a deal price checks it is still today's deal (past midnight: "That deal has ended"). The ledger note says "deal of the day, N% off".
+- Shown large on the deal card (percent off, time left, the struck-through price), and with its badge, on the item's own card, in the purchase sheet and in a theme's preview. Buying at a deal price checks it is still today's deal (past midnight: "That deal has ended"). The ledger note says "deal of the day, N% off".
 
 ## Legendary Spotters
 
@@ -143,7 +143,7 @@ The level ring on Home and Profile sits in a border that changes with the level,
 ## Store UI
 
 - Entry: the credits chip on Home (top right) and the Store card on Profile. No sixth tab.
-- Store: one category at a time from the drawn tiles on top, which scroll away with the page (For you, Spotters, Gear, Themes, Profile, Boosts, My rewards; `Routes.storeAt` opens one). For you: balance (counts up), How to earn, Wallet, the deal of the day, what the balance is enough for now, and the big ones to save for. Elsewhere the balance is in the app bar. A price's button fills up as the balance gets near it; gear is shown close up where it is worn; themes open the live preview; the inventory uses the same cards (`item_cards.dart`).
+- Store: one category at a time from the drawn tiles on top, which scroll away with the page (For you, Spotters, Gear, Themes, Profile, Boosts, My rewards; `Routes.storeAt` opens one). For you: balance (counts up), How to earn, Wallet, the deal of the day, what the balance is enough for now, and the big ones to save for. Elsewhere the balance is in the app bar. A price's button fills up as the balance gets near it; gear is shown close up where it is worn; themes open the live preview; covers and borders stand still in lists, each drawn once and kept as a picture (`_StillPainter` in `cosmetic_art.dart`: their glows redrawn every frame made the page stutter), and move where one is seen on its own; the inventory uses the same cards (`item_cards.dart`).
 - Purchase: confirm sheet (price, balance, after) → coins fly into the item, the theme's celebration plays → Equip now / Wear it now / Later (or "Enjoy it!" for a reward).
 - Theme preview: for a legendary theme, a slider walks its gradient (first set → last set, midnight → midnight, day 1 → 60 days). The real Home (with the theme's tab bar) and the real logger on a demo workout in an in-memory database, drawn in the theme. Leaving gives the equipped theme back.
 - After a workout that earned credits: a credits step last, the total counting up, then each line.

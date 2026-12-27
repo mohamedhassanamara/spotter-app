@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -358,7 +360,7 @@ class _DealOfTheDay extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final deal = ref.watch(dealOfDayProvider);
     // Its place is kept while it loads: the page opens with everything below where it stays.
-    return StableSlot(id: 'store-deal', estimate: 306, child: deal.isLoading && !deal.hasValue ? null : Reveal(child: _deal(context, ref, deal.value)));
+    return StableSlot(id: 'store-deal', estimate: 330, child: deal.isLoading && !deal.hasValue ? null : Reveal(child: _deal(context, ref, deal.value)));
   }
 
   Widget? _deal(BuildContext context, WidgetRef ref, DealOfDay? deal) {
@@ -370,54 +372,137 @@ class _DealOfTheDay extends ConsumerWidget {
     final now = ref.watch(clockProvider)();
     ref.watch(todayKeyProvider);
     final left = DateTime(now.year, now.month, now.day + 1).difference(now);
-    final ends = left.inHours > 0 ? 'Ends in ${left.inHours} h ${left.inMinutes % 60} min' : 'Ends in ${left.inMinutes} min';
+    final ends = left.inHours > 0 ? '${left.inHours} h ${left.inMinutes % 60} min left' : '${left.inMinutes} min left';
+    final c = stageColor(item), balance = ref.watch(creditsBalanceProvider).value;
+    final canBuy = balance != null && balance >= item.price;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       const SectionTitle('Deal of the day'),
       const SizedBox(height: 10),
       SCard(
         key: const ValueKey('deal-of-the-day'),
-        accent: bought ? t.mint : AppColors.credit,
-        glow: !bought,
+        accent: bought ? t.mint : c,
         padding: EdgeInsets.zero,
         semanticLabel: '${item.name}, ${deal.percent} percent off',
         onTap: bought ? null : () => _open(context, ref, item),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          ClipRRect(
-            borderRadius: BorderRadius.vertical(top: Radius.circular(t.cardRadius - 1)),
-            child: Stack(children: [
-              ItemStage(item, height: 156, closeUp: false),
-              Positioned(top: 10, left: 10, child: DealBadge(deal.percent, big: true)),
-              Positioned(
-                top: 10,
-                right: 10,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-                  decoration: BoxDecoration(color: AppColors.background.withValues(alpha: 0.72), borderRadius: BorderRadius.circular(Radii.pill)),
-                  child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    Icon(Icons.schedule_rounded, size: 13, color: t.text),
-                    const SizedBox(width: 4),
-                    Text(bought ? 'A new deal at midnight' : ends, style: AppType.caption.copyWith(color: t.text)),
-                  ]),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(t.cardRadius - 1),
+          child: CustomPaint(
+            painter: _DealLight(c, t.card),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Row(children: [
+                  Expanded(
+                    flex: 11,
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Row(children: [
+                        Icon(Icons.schedule_rounded, size: 14, color: t.textSecondary),
+                        const SizedBox(width: 5),
+                        Flexible(child: Text(bought ? 'A new one at midnight' : ends, style: AppType.caption.copyWith(color: t.textSecondary, fontFeatures: AppType.tabular))),
+                      ]),
+                      const SizedBox(height: 4),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text.rich(
+                          TextSpan(children: [
+                            TextSpan(text: '${deal.percent}%'),
+                            TextSpan(text: ' OFF', style: AppType.title.copyWith(fontSize: 20, fontWeight: FontWeight.w900, color: AppColors.credit)),
+                          ]),
+                          maxLines: 1,
+                          style: AppType.displayXL.copyWith(fontSize: 50, height: 1.05, color: AppColors.credit),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(item.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppType.title.copyWith(fontSize: 19)),
+                      const SizedBox(height: 2),
+                      Text(item.description, maxLines: 3, overflow: TextOverflow.ellipsis, style: AppType.caption.copyWith(color: t.textSecondary)),
+                    ]),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(flex: 10, child: SizedBox(height: 164, child: FittedBox(child: _dealArt(item)))),
+                ]),
+                const SizedBox(height: 14),
+                Swap(
+                  id: (bought, canBuy),
+                  child: bought
+                      ? Pill('Bought today', icon: Icons.check_rounded, color: t.mint)
+                      : canBuy
+                          ? _DealButton(item)
+                          : ItemAction(item),
                 ),
-              ),
-            ]),
+              ]),
+            ),
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Text(item.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppType.title.copyWith(fontSize: 18)),
-              const SizedBox(height: 2),
-              Text(item.description, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppType.caption.copyWith(color: t.textSecondary)),
-              const SizedBox(height: 12),
-              Swap(id: bought, child: bought ? Pill('Bought today', icon: Icons.check_rounded, color: t.mint) : ItemAction(item)),
-            ]),
-          ),
-        ]),
+        ),
       ),
     ]);
   }
+
+  /// The whole Spotter wearing it, or the theme as a small screen held at an angle.
+  static Widget _dealArt(StoreItem i) => switch (i.kind) {
+        StoreItemKind.theme => Transform.rotate(angle: 0.07, child: SizedBox(width: 172, child: ThemeSwatch(pack: ThemeRegistry.byId(i.themeId), height: 136))),
+        StoreItemKind.mascot => SkinPreview(item: i, size: 164),
+        _ => CosmeticPreview(item: i, size: 164),
+      };
 }
 
+/// The deal's price, when there is enough for it: the old one struck through, the new one, and what that saves.
+class _DealButton extends StatelessWidget {
+  const _DealButton(this.item);
+  final StoreItem item;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens, was = item.listPrice ?? item.price;
+    final text = AppType.title.copyWith(fontSize: 17, color: t.onMint, fontFeatures: AppType.tabular);
+    final small = AppType.bodyS.copyWith(color: t.onMint.withValues(alpha: 0.72), fontWeight: FontWeight.w700, fontFeatures: AppType.tabular);
+    return Container(
+      constraints: const BoxConstraints(minHeight: 48),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      alignment: Alignment.center,
+      decoration: BoxDecoration(color: t.mint, borderRadius: BorderRadius.circular(14)),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Text('Get it for ', style: text),
+          const CoinIcon(size: 20),
+          const SizedBox(width: 5),
+          Text(formatCredits(item.price), style: text),
+          const SizedBox(width: 9),
+          Text(formatCredits(was), style: small.copyWith(decoration: TextDecoration.lineThrough, decorationColor: small.color)),
+        ]),
+      ),
+    );
+  }
+}
+
+/// The light behind the deal: rays in the item's color opening behind it, on the right.
+class _DealLight extends CustomPainter {
+  const _DealLight(this.color, this.base);
+  final Color color, base;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final r = Offset.zero & size, o = Offset(size.width * 0.75, 96), reach = size.width;
+    canvas.drawRect(r, Paint()..color = Color.alphaBlend(color.withValues(alpha: 0.07), base));
+    final light = Rect.fromCircle(center: o, radius: reach * 0.72);
+    final rays = Path();
+    const n = 14;
+    for (var i = 0; i < n; i++) {
+      final a = (i + 0.25) * 2 * math.pi / n, b = a + math.pi / n;
+      rays
+        ..moveTo(o.dx, o.dy)
+        ..lineTo(o.dx + math.cos(a) * reach, o.dy + math.sin(a) * reach)
+        ..lineTo(o.dx + math.cos(b) * reach, o.dy + math.sin(b) * reach)
+        ..close();
+    }
+    canvas.drawPath(rays, Paint()..shader = RadialGradient(colors: [color.withValues(alpha: 0.26), color.withValues(alpha: 0)]).createShader(light));
+    canvas.drawRect(r, Paint()..shader = RadialGradient(colors: [color.withValues(alpha: 0.42), color.withValues(alpha: 0.12), color.withValues(alpha: 0)], stops: const [0, 0.45, 1]).createShader(light));
+  }
+
+  @override
+  bool shouldRepaint(_DealLight old) => old.color != color || old.base != base;
+}
 
 /// Titles, covers or special borders: bought, claimed free (level and rank), or mythic (bought, with a level and a rank).
 class _ProfileSection extends ConsumerWidget {
