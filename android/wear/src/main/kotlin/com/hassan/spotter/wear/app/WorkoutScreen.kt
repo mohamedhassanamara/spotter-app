@@ -110,6 +110,13 @@ fun ticking(every: Long): Long {
 @Composable
 fun WorkoutScreen() {
     val model = LocalModel.current
+    Paged({ back -> ControlsPage(back) }) { active -> if (model.current == null) AllDone() else if (model.isResting) RestPage() else LogPage(active) }
+}
+
+/** The three pages of anything under way: [controls], [now], and the heart rate. */
+@Composable
+fun Paged(controls: @Composable (back: () -> Unit) -> Unit, now: @Composable (active: Boolean) -> Unit) {
+    val model = LocalModel.current
     val look = LocalLook.current
     val pager = rememberPagerState(LOG) { 3 }
     val scope = rememberCoroutineScope()
@@ -130,8 +137,8 @@ fun WorkoutScreen() {
         HorizontalPagerScaffold(pagerState = pager) {
             HorizontalPager(state = pager) { page ->
                 when (page) {
-                    CONTROLS -> ControlsPage { go(LOG) }
-                    LOG -> if (model.current == null) AllDone() else if (model.isResting) RestPage() else LogPage(pager.currentPage == LOG)
+                    CONTROLS -> controls { go(LOG) }
+                    LOG -> now(pager.currentPage == LOG)
                     else -> HeartPage()
                 }
             }
@@ -141,10 +148,10 @@ fun WorkoutScreen() {
 
 /** Fits a page made for a 225 dp watch to this one: [u] is a unit of that size. Text on these pages follows it and the user's text size a little. */
 @Composable
-private fun Round(content: @Composable (u: Dp) -> Unit) = BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) { content(maxHeight / 225) }
+fun Round(content: @Composable (u: Dp) -> Unit) = BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) { content(maxHeight / 225) }
 
 @Composable
-private fun text(u: Dp, size: Int) = with(LocalDensity.current) { (u * size * min(fontScale, 1.12f)).toSp() }
+fun text(u: Dp, size: Int) = with(LocalDensity.current) { (u * size * min(fontScale, 1.12f)).toSp() }
 
 // ---- the set ----
 
@@ -380,7 +387,7 @@ private fun AllDone() {
 // ---- the heart ----
 
 @Composable
-private fun HeartPage() {
+fun HeartPage() {
     val model = LocalModel.current
     val look = LocalLook.current
     val t = model.tracked
@@ -406,8 +413,9 @@ private fun HeartPage() {
                 Fact("${t?.kcal?.roundToInt() ?: 0}", "KCAL", text(u, 17), text(u, 9))
                 Fact(Show.bpm(heart?.average), "AVG", text(u, 17), text(u, 9))
                 Fact(Show.bpm(heart?.highest), "MAX", text(u, 17), text(u, 9))
+                t?.metres?.takeIf { it >= 10 }?.let { Fact(Show.km(it), "KM", text(u, 17), text(u, 9)) }
             }
-            model.session?.let { Line("${Show.clock((now - it.start) / 1000)} · ${it.doneCount}/${it.workingSets.size} sets", text(u, 12), Modifier.padding(top = u * 2), color = look.quiet) }
+            model.session?.let { Line(it.run?.let { r -> Show.clock(r.active(now).toLong()) } ?: "${Show.clock((now - it.start) / 1000)} · ${it.doneCount}/${it.workingSets.size} sets", text(u, 12), Modifier.padding(top = u * 2), color = look.quiet) }
             if (model.saver.isOn) Row(verticalAlignment = Alignment.CenterVertically) {
                 Glyph(Icons.battery, u * 11, look.warm)
                 Line(if (model.lowPower) " Watch saver on" else " Saver on", text(u, 11), color = look.warm)
@@ -471,7 +479,7 @@ fun Choice(name: String, fill: Color, ink: Color, tag: String, act: () -> Unit) 
     Pad(act, fill, Modifier.fillMaxWidth().height(48.dp), radius = 24.dp, tag = tag) { Line(name, 15.sp, color = ink, weight = FontWeight.Bold) }
 
 @Composable
-private fun Control(u: Dp, name: String, icon: ImageVector, color: Color, width: Int, enabled: Boolean = true, tag: String, act: () -> Unit) =
+fun Control(u: Dp, name: String, icon: ImageVector, color: Color, width: Int, enabled: Boolean = true, tag: String, act: () -> Unit) =
     Pad(act, color.copy(alpha = 0.18f), Modifier.width(u * width).height(u * 50), radius = u * 22, enabled = enabled, tag = tag) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Glyph(icon, u * 22, color)
@@ -498,7 +506,14 @@ fun GlanceScreen(minute: Int) {
         // Seconds would stand still here, so it says when the rest is over. The watch taps the wrist then.
         if (model.isResting) Line("Rest until ${time(s.restEnd ?: 0)}", 17.sp, Modifier.padding(top = 8.dp), color = Color.LightGray, weight = FontWeight.Normal)
         val p = model.current
-        if (p != null) {
+        val run = s.run
+        if (run != null) {
+            val at = run.at(System.currentTimeMillis())
+            Line(if (at.isOver) "All done" else at.step.n, 20.sp, Modifier.padding(top = 8.dp), color = look.accent, weight = FontWeight.Normal)
+            if (run.isPaused) Line("Paused", 17.sp, color = Color.LightGray, weight = FontWeight.Normal)
+            else if (!at.isOver) Line("until ${time(System.currentTimeMillis() + at.secondsLeft * 1000L)}", 17.sp, color = Color.LightGray, weight = FontWeight.Normal)
+            if (at.step.lo != null && at.step.hi != null && !at.isOver) Line("${at.step.lo}–${at.step.hi} bpm", 13.sp, color = look.quiet, weight = FontWeight.Normal)
+        } else if (p != null) {
             Line(s.exercises[p.ex].n, 15.sp, Modifier.padding(top = 8.dp), color = Color.LightGray, weight = FontWeight.Normal, lines = 2)
             Line(Show.target(s.at(p)), 24.sp, color = look.accent, weight = FontWeight.Normal)
             Line(s.label(p), 12.sp, color = look.quiet, weight = FontWeight.Normal)

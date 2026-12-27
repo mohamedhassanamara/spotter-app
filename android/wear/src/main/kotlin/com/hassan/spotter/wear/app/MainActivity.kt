@@ -16,6 +16,9 @@ import androidx.wear.ambient.AmbientLifecycleObserver
 import androidx.wear.compose.material3.AppScaffold
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.timeTextCurvedText
+import com.hassan.spotter.wear.core.CardioPlan
+import com.hassan.spotter.wear.core.Machine
+import com.hassan.spotter.wear.core.RunOption
 import com.hassan.spotter.wear.core.ThemeColors
 
 val LocalModel = staticCompositionLocalOf<WatchModel> { error("no model") }
@@ -45,7 +48,10 @@ class MainActivity : ComponentActivity() {
             }
         }))
         setContent {
-            CompositionLocalProvider(LocalModel provides model) { Root(ambient, minute, why, { why = false }, ::start) }
+            CompositionLocalProvider(LocalModel provides model) { Root(ambient, minute, why, { why = false }, ::start) { plan, o, m, key ->
+                model.start(plan, o, m, key)
+                ask()
+            } }
         }
         if (savedInstanceState == null) take(intent)
     }
@@ -87,7 +93,7 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun Root(ambient: Boolean, minute: Int, why: Boolean, onClose: () -> Unit, start: (com.hassan.spotter.wear.core.Routine) -> Unit) {
+private fun Root(ambient: Boolean, minute: Int, why: Boolean, onClose: () -> Unit, start: (com.hassan.spotter.wear.core.Routine) -> Unit, startRun: (CardioPlan, RunOption, Machine, String?) -> Unit) {
     val model = LocalModel.current
     val colors = model.deck.live.palette ?: ThemeColors()
     val look = remember(colors) { Look.of(colors) }
@@ -99,9 +105,10 @@ private fun Root(ambient: Boolean, minute: Int, why: Boolean, onClose: () -> Uni
                 else -> AppScaffold(timeText = { Clock { timeTextCurvedText(it) } }) {
                     when {
                         why -> PrivacyScreen(onClose)
+                        model.session?.run != null -> RunScreen()
                         model.session != null -> WorkoutScreen()
                         finished != null -> SummaryScreen(finished)
-                        else -> HomeScreen(start)
+                        else -> HomeScreen(start, startRun)
                     }
                 }
             }

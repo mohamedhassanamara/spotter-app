@@ -21,9 +21,9 @@
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>NSHealthShareUsageDescription</key>
-	<string>Spotter reads your heart rate and calories during a workout to show them on your Watch and in the workout's summary.</string>
+	<string>Spotter reads your heart rate, calories and distance during a workout to show them on your Watch and in the workout's summary.</string>
 	<key>NSHealthUpdateUsageDescription</key>
-	<string>Spotter saves the workouts you record on your Watch to Apple Health, with heart rate, calories and effort.</string>
+	<string>Spotter saves the workouts you record on your Watch to Apple Health, with heart rate, calories, distance and effort.</string>
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>

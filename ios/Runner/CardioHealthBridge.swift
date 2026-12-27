@@ -3,7 +3,8 @@ import HealthKit
 
 /// Platform channel for the Health data the `health` plugin cannot read: VO2 max, walking heart-rate
 /// average, heart-rate recovery, cardio workouts with their heart-rate samples, and the date of
-/// birth / biological sex characteristics. Read-only; the plugin keeps handling everything else.
+/// birth / biological sex characteristics. It also saves a cardio session with its
+/// own workout type (`saveWorkout`). The plugin keeps handling everything else.
 final class CardioHealthBridge {
   private let store = HKHealthStore()
   private let channel: FlutterMethodChannel
@@ -23,16 +24,35 @@ final class CardioHealthBridge {
     return t
   }
 
+  /// Everything Spotter ever asks for on this iPhone and on its Apple Watch (Recorder.swift asks for the same), in one sheet. The two share what was
+  /// answered: with a list of its own, the Watch would show a second sheet and bring the question back here. A second sheet right after the first one is
+  /// also lost by iOS and never answers.
+  private var watchReads: Set<HKQuantityType> {
+    [HKQuantityType(.activeEnergyBurned), HKQuantityType(.basalEnergyBurned), HKQuantityType(.distanceWalkingRunning), HKQuantityType(.distanceCycling)]
+  }
+
+  private var allReads: Set<HKObjectType> {
+    let plugin: Set<HKObjectType> = [HKQuantityType(.bodyMass), HKQuantityType(.dietaryEnergyConsumed), HKQuantityType(.dietaryProtein), HKCategoryType(.sleepAnalysis)]
+    return readTypes.union(plugin).union(watchReads)
+  }
+
+  private var allWrites: Set<HKSampleType> {
+    var t: Set<HKSampleType> = [.workoutType(), HKQuantityType(.heartRate)]
+    t.formUnion(watchReads)
+    if #available(iOS 18.0, *) { t.insert(HKQuantityType(.workoutEffortScore)) }
+    return t
+  }
+
   private func handle(_ call: FlutterMethodCall, _ result: @escaping FlutterResult) {
     guard HKHealthStore.isHealthDataAvailable() else { result(FlutterError(code: "unavailable", message: "Health unavailable", details: nil)); return }
     let args = call.arguments as? [String: Any] ?? [:]
     switch call.method {
     case "requestAuthorization":
-      store.requestAuthorization(toShare: [], read: readTypes) { ok, _ in DispatchQueue.main.async { result(ok) } }
+      store.requestAuthorization(toShare: allWrites, read: allReads) { ok, _ in DispatchQueue.main.async { result(ok) } }
     case "authStatus":
       // Whether the system would still show the permission sheet for the types Spotter reads: "shouldRequest" = never asked for at
       // least one of them (a type added after the first prompt), "unnecessary" = asked for all (granted or not: Health never says).
-      store.getRequestStatusForAuthorization(toShare: [], read: readTypes) { status, _ in
+      store.getRequestStatusForAuthorization(toShare: allWrites, read: allReads) { status, _ in
         DispatchQueue.main.async { result(status == .shouldRequest ? "shouldRequest" : (status == .unnecessary ? "unnecessary" : "unknown")) }
       }
     case "latest":
@@ -46,39 +66,7 @@ final class CardioHealthBridge {
         DispatchQueue.main.async { result(row ?? NSNull()) }
       }
       store.execute(q)
-    case "allWorkouts":
-      // Every workout in a window, any type, with average heart rate and active energy, for "Import from Apple Health".
-      guard let from = args["from"] as? Double, let to = args["to"] as? Double else { result([]); return }
-      let pred = HKQuery.predicateForSamples(withStart: Date(timeIntervalSince1970: from / 1000), end: Date(timeIntervalSince1970: to / 1000))
-      let q = HKSampleQuery(sampleType: .workoutType(), predicate: pred, limit: HKObjectQueryNoLimit,
-                            sortDescriptors: [NSSortDescriptor(key: HKSampleSortIdentifierStartDate, ascending: true)]) { [weak self] _, samples, _ in
-        guard let self = self else { return }
-        let workouts = samples as? [HKWorkout] ?? []
-        let group = DispatchGroup()
-        var rows: [[String: Any]] = []
-        let lock = NSLock()
-        for w in workouts {
-          var row: [String: Any] = [
-            "id": w.uuid.uuidString, "type": Self.typeName(w.workoutActivityType), "label": Self.typeLabel(w.workoutActivityType),
-            "kind": Self.kind(w.workoutActivityType),
-            "start": w.startDate.timeIntervalSince1970 * 1000, "end": w.endDate.timeIntervalSince1970 * 1000,
-            "source": w.sourceRevision.source.bundleIdentifier,
-          ]
-          if #available(iOS 18.0, *), let e = w.statistics(for: HKQuantityType(.activeEnergyBurned))?.sumQuantity() { row["kcal"] = e.doubleValue(for: .kilocalorie()) }
-          else if let e = w.totalEnergyBurned { row["kcal"] = e.doubleValue(for: .kilocalorie()) }
-          group.enter()
-          if let hrType = HKQuantityType.quantityType(forIdentifier: .heartRate) {
-            let p = HKQuery.predicateForSamples(withStart: w.startDate, end: w.endDate)
-            let sq = HKStatisticsQuery(quantityType: hrType, quantitySamplePredicate: p, options: .discreteAverage) { _, stats, _ in
-              if let a = stats?.averageQuantity() { row["avgHr"] = a.doubleValue(for: HKUnit.count().unitDivided(by: .minute())) }
-              lock.lock(); rows.append(row); lock.unlock(); group.leave()
-            }
-            self.store.execute(sq)
-          } else { lock.lock(); rows.append(row); lock.unlock(); group.leave() }
-        }
-        group.notify(queue: .main) { result(rows.sorted { ($0["start"] as? Double ?? 0) < ($1["start"] as? Double ?? 0) }) }
-      }
-      store.execute(q)
+    case "saveWorkout": save(args, result)
     case "profile":
       var out: [String: Any] = [:]
       if let c = try? store.dateOfBirthComponents(), let d = Calendar.current.date(from: c) { out["dob"] = d.timeIntervalSince1970 * 1000 }
@@ -161,37 +149,38 @@ final class CardioHealthBridge {
     }
   }
 
-  /// Strength training in Health: never offered for import.
-  static let strengthTypes: Set<HKWorkoutActivityType> = [.traditionalStrengthTraining, .functionalStrengthTraining, .coreTraining]
-
-  static func kind(_ t: HKWorkoutActivityType) -> String {
-    if strengthTypes.contains(t) { return "strength" }
-    return cardioTypes.contains(t) ? "cardio" : "other"
+  /// A finished cardio session as a workout of its own type, for a session no Watch recorded. The person may have said no to it: false then.
+  private func save(_ args: [String: Any], _ result: @escaping FlutterResult) {
+    func done(_ ok: Bool) { DispatchQueue.main.async { result(ok) } }
+    guard let from = args["start"] as? NSNumber, let to = args["end"] as? NSNumber, to.doubleValue > from.doubleValue,
+          store.authorizationStatus(for: .workoutType()) == .sharingAuthorized else { done(false); return }
+    let start = Date(timeIntervalSince1970: from.doubleValue / 1000), end = Date(timeIntervalSince1970: to.doubleValue / 1000)
+    let indoor = args["indoor"] as? Bool ?? true
+    let config = HKWorkoutConfiguration()
+    config.activityType = Self.activity(args["activity"] as? String)
+    config.locationType = indoor ? .indoor : .outdoor
+    let builder = HKWorkoutBuilder(healthStore: store, configuration: config, device: .local())
+    var meta: [String: Any] = [HKMetadataKeyIndoorWorkout: indoor]
+    if let title = args["title"] as? String { meta[HKMetadataKeyWorkoutBrandName] = title }
+    builder.beginCollection(withStart: start) { ok, _ in
+      guard ok else { done(false); return }
+      builder.addMetadata(meta) { _, _ in
+        builder.endCollection(withEnd: end) { ok, _ in
+          guard ok else { done(false); return }
+          builder.finishWorkout { workout, _ in done(workout != nil) }
+        }
+      }
+    }
   }
 
-  static func typeLabel(_ t: HKWorkoutActivityType) -> String {
-    switch t {
-    case .traditionalStrengthTraining: return "Traditional Strength Training"
-    case .functionalStrengthTraining: return "Functional Strength Training"
-    case .coreTraining: return "Core Training"
-    case .running: return "Running"
-    case .cycling: return "Cycling"
-    case .elliptical: return "Elliptical"
-    case .stairClimbing, .stairs: return "Stair Climbing"
-    case .walking: return "Walking"
-    case .hiking: return "Hiking"
-    case .swimming: return "Swimming"
-    case .rowing: return "Rowing"
-    case .mixedCardio: return "Mixed Cardio"
-    case .highIntensityIntervalTraining: return "HIIT"
-    case .yoga: return "Yoga"
-    case .pilates: return "Pilates"
-    case .dance, .socialDance, .cardioDance: return "Dance"
-    case .crossTraining: return "Cross Training"
-    case .jumpRope: return "Jump Rope"
-    case .stepTraining: return "Step Training"
-    case .handCycling: return "Hand Cycling"
-    default: return "Workout"
+  /// The workout type of a session's machine (the Watch app has the same table: App/Recorder.swift).
+  static func activity(_ name: String?) -> HKWorkoutActivityType {
+    switch name {
+    case "running": return .running
+    case "cycling": return .cycling
+    case "elliptical": return .elliptical
+    case "stairs": return .stairClimbing
+    default: return .mixedCardio
     }
   }
 

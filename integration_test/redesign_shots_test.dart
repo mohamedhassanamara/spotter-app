@@ -11,6 +11,7 @@ import 'package:spotter/router.dart';
 
 import 'harness.dart';
 import 'logger_helpers.dart';
+import '../test/support/fake_cardio.dart';
 
 /// One screenshot of every screen, sheet and dialog of the redesign inventory (docs/redesign/INVENTORY.md), on seeded data.
 /// Used for docs/redesign/before and docs/redesign/after:
@@ -93,7 +94,7 @@ void main() {
       await s.commit(await s.preview(_csv(), catalog: catalog), catalog: catalog, settings: const SettingsModel(), now: DateTime.now());
       final now = DateTime.now();
       final at = DateTime(now.year, now.month, now.day - 2, 6, 30);
-      await ImportedSessionRepository(db).insert(
+      await ImportedSessionRepository(db).insertImported(
         healthWorkoutId: 'shots-run',
         activityType: 'running',
         title: 'Running',
@@ -168,7 +169,7 @@ void main() {
       await push(Routes.ladder);
       await snap('15-ladder');
       await back();
-      await push(Routes.cardioImport);
+      await push(Routes.cardioSetup);
       await snap('16-cardio-import');
       await back();
       final rows = await tester.runAsync(() => h.db!.select(h.db!.importedSessions).get());

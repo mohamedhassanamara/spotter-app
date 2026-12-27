@@ -2167,6 +2167,27 @@ Yes → completed sets move to the new row (they lead its sets). Rank row, PREV,
 Tests: `rank_follows_exercise_test` (in-memory DB: standards for the whole library, add → unranked/Bronze 1, first set creates the rank, uncheck, warm-up excluded, Finish persists + muscle ranking, swap both answers, manual off), `rank_row_text_test`, `rank_row_layout_test`, integration `rank_follows_flow_test` (simulator).
 Existing tests changed: `rank_policy_test`/`rank_policy_flow_test` (a running workout now counts at once), `active_workout_test` and `max_load_test` (the keypad steps by its label, not by the grid).
 
+# Cardio plans are back (December 2026)
+
+They were removed because running a session was poor, not because the plans were. So the algorithms came back as they were and everything around
+them is new. Where the older section below disagrees (importing, "read-only Health", the removed plan), this one is right.
+
+- **The plan** is generated from the answers and the days (`cardio_plan.dart` keeps the answers, not the sessions). One question a screen, one
+  tap an answer. A missed session stays open until Sunday; nothing is moved to another day by itself.
+- **A session is a clock** (`cardio_run.dart`): steps, start, pauses, skips. The phone and both watches work out the same second from it without
+  talking, so the session survives any of them being closed.
+- **The watch runs it, the phone follows** (docs/WATCH.md). Without a watch the phone runs it and reads heart rate from Health afterwards.
+- **Health** gets one workout with its real type (running, cycling, elliptical, stairs; indoors or outdoors).
+- **"On target" counts working parts only** (zone 2 and up): warming up at 60 bpm is neither a hit nor a miss.
+- **Half counts.** Under half of a session is saved and earns its minutes, but the day stays open and no achievement counts it. Under a minute
+  is a false start and is not kept.
+- **The goal is the last thing in the plan**: on the race date, else on the last chosen day; nothing after it, nothing long before it in its week.
+  A race on a Monday or Tuesday makes the week before ease off.
+- **Landscape is a button**, on the live session only, not how the phone is held: it works with the phone's rotation lock on and does not flip on a
+  treadmill. Leaving the screen turns the app upright; coming back to the same session keeps it. Tablets turn by themselves.
+- **Importing from Health is gone.** Sessions imported earlier stay, with their XP and achievements. Workouts in Health are still read for the
+  highest heart rate only.
+
 # Cardio: analysis, rank and imports
 
 The adaptive cardio plan (questionnaire, plan generator, weeks, intensity options, machine picker, Watch/WorkoutKit scheduling, level learning, re-plans) was **removed** on branch `app-without-cardio-feat`; the full feature is kept on `app-with-cardio-feat`. What stays is the lighter feature: read Health, analyse, rank, and import the sessions the person does themselves. No AI/LLM calls anywhere. Spotter only **reads** Health (the one exception is the pre-existing strength workout write after a lifting session, which has nothing to do with this feature).

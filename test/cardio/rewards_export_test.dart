@@ -13,6 +13,7 @@ import 'package:spotter/features/export/data/export_service.dart';
 import 'package:spotter/features/export/domain/export_schema.dart';
 import 'package:spotter/features/gamification/data/gamification_repository.dart';
 import 'package:spotter/features/gamification/domain/achievements.dart';
+import '../support/fake_cardio.dart';
 
 List<AchievementDef> _defs() => [
       for (final e in (jsonDecode(File('assets/achievements.json').readAsStringSync()) as Map<String, dynamic>)['achievements'] as List<dynamic>) AchievementDef.fromJson(e as Map<String, dynamic>),
@@ -34,10 +35,11 @@ void main() {
   });
 
   group('cardio achievements', () {
-    test('plan-based ones are gone; the kept and new ones are there, with unique keys', () {
+    test('those of the plan, of sessions, of Zone 2 and of VO2 max are there, with unique keys', () {
       final defs = _defs();
       final keys = {for (final d in defs.where((d) => d.category == AchievementCategory.cardio)) d.key};
-      expect(keys, {'first_import', 'imports_10', 'imports_25', 'imports_100', 'zone2_5', 'zone2_25', 'zone2_100', 'vo2_plus2', 'vo2_plus5', 'hybrid_athlete'});
+      expect(keys, {'first_import', 'imports_10', 'imports_25', 'imports_100', 'zone2_5', 'zone2_25', 'zone2_100', 'vo2_plus2', 'vo2_plus5', 'hybrid_athlete',
+        'plan_sessions_10', 'plan_sessions_30', 'plan_sessions_75', 'plan_week_1', 'plan_weeks_4', 'plan_weeks_8', 'plan_weeks_16', 'plan_done'});
       expect(defs.map((d) => d.key).toSet().length, defs.length);
     });
 
@@ -76,9 +78,9 @@ void main() {
       addTearDown(db.close);
       final repo = ImportedSessionRepository(db);
       final at = DateTime(2026, 11, 9, 7);
-      final id = await repo.insert(healthWorkoutId: 'uuid-1', activityType: 'cycling', title: 'Cycling', start: at, end: at.add(const Duration(minutes: 30)), analysis: analysis(), importedAt: at, kcal: 310);
+      final id = await repo.insertImported(healthWorkoutId: 'uuid-1', activityType: 'cycling', title: 'Cycling', start: at, end: at.add(const Duration(minutes: 30)), analysis: analysis(), importedAt: at, kcal: 310);
       expect(id, isNotNull);
-      expect(await repo.insert(healthWorkoutId: 'uuid-1', activityType: 'cycling', title: 'Cycling', start: at, end: at.add(const Duration(minutes: 30)), analysis: analysis(), importedAt: at), isNull, reason: 'idempotent');
+      expect(await repo.insertImported(healthWorkoutId: 'uuid-1', activityType: 'cycling', title: 'Cycling', start: at, end: at.add(const Duration(minutes: 30)), analysis: analysis(), importedAt: at), isNull, reason: 'idempotent');
       await repo.setRating(id!, SessionRating.justRight);
       final rec = (await repo.byId(id))!;
       expect(rec.rating, SessionRating.justRight);

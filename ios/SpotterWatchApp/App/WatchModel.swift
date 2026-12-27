@@ -9,6 +9,10 @@ struct Tracked: Codable {
   var session: WatchSession
   var heart = HeartLog()
   var kcal = 0.0
+  /// Of a cardio session.
+  var metres: Double?
+  var log: RunLog?
+  var coach: RunCoach?
   /// Since when the iPhone has said nothing about it.
   var missingSince: Date?
 }
@@ -19,6 +23,7 @@ struct Finished: Equatable {
   var end: Date
   var heart: HeartLog
   var kcal: Double
+  var metres: Double?
   /// Nil while Health is saving; false when it could not.
   var saved: Bool?
   var recorded: Bool
@@ -48,6 +53,8 @@ final class WatchModel {
   var draft: Draft?
   /// The set chosen by hand, instead of the next one.
   private(set) var picked: String?
+  /// What the Watch just tapped for, in words.
+  private(set) var said: String?
 
   @ObservationIgnored private let link = PhoneLink()
   @ObservationIgnored private let recorder = Recorder()
@@ -62,12 +69,16 @@ final class WatchModel {
   @ObservationIgnored private var beatAt = Date.distantPast
   @ObservationIgnored private var savedAt = Date.distantPast
   @ObservationIgnored private var sentAt = Date.distantPast
+  @ObservationIgnored private var pauseAsked = Date.distantPast
+  @ObservationIgnored private var saidUntil = Date.distantPast
   @ObservationIgnored private var rung: Double?
   @ObservationIgnored private var complication: SpotterWidgetData?
 
   var saver: BatterySaver { BatterySaver(wanted: deck.saver, lowPower: lowPower, inWorkout: session != nil) }
   var look: Look { Look(deck.live.palette) }
-  var zone: Int? { tracked?.heart.latest.flatMap { HeartLog.zone($0, deck.live.zones) } }
+  /// A cardio session has the zones of its machine.
+  private var bounds: [Int] { tracked?.session.run?.bounds ?? deck.live.zones }
+  var zone: Int? { tracked?.heart.latest.flatMap { HeartLog.zone($0, bounds) } }
 
   // MARK: life
 
@@ -90,11 +101,17 @@ final class WatchModel {
         self.push()
       }
     }
-    recorder.onState = { [weak self] in self?.recording = $0 }
+    recorder.onState = { [weak self] in self?.recorderIs($0) }
     recorder.onHeart = { [weak self] bpm, at in
       guard let self else { return }
-      self.tracked?.heart.add(bpm, at: at, zones: self.deck.live.zones)
+      if let run = self.session?.run {
+        guard !run.isPaused else { return }
+        self.tracked?.log?.add(bpm, at: at, run: run)
+      }
+      let zones = self.bounds // Read first: it looks at `tracked`, which the next line is changing.
+      self.tracked?.heart.add(bpm, at: at, zones: zones)
     }
+    recorder.onDistance = { [weak self] m in if self?.tracked?.session.run != nil { self?.tracked?.metres = m } }
     recorder.onEnergy = { [weak self] in self?.tracked?.kcal = $0 }
     NotificationCenter.default.addObserver(forName: .NSProcessInfoPowerStateDidChange, object: nil, queue: .main) { [weak self] _ in
       MainActor.assumeIsolated { self?.lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled }
@@ -140,10 +157,34 @@ final class WatchModel {
     if let p = picked, let s = session?.position(of: p).map({ session!.exercises[$0.ex].sets[$0.set] }), !s.isDone {} else { picked = nil }
     if draft.map({ $0.key != currentKey }) ?? false { draft = nil }
     checkRest()
+    if session?.run == nil { said = nil }
     Disk.write(deck, "deck.json")
     reconcile()
+    followPause()
     updateComplication()
     if session != nil || tracked != nil { run() }
+  }
+
+  // MARK: a pause is the session's; the recording follows
+
+  private func followPause() {
+    guard let run = session?.run, recorder.isRecording, run.isPaused != (recorder.state == .paused) else { return }
+    pauseAsked = Date()
+    if run.isPaused { tracked?.log?.pause() }
+    run.isPaused ? recorder.pause() : recorder.resume()
+  }
+
+  /// The system can pause a recording too: both side buttons at once.
+  private func recorderIs(_ state: Recorder.State) {
+    let before = recording
+    recording = state
+    guard let run = session?.run, before == .running && state == .paused || before == .paused && state == .running, run.isPaused != (state == .paused) else { return }
+    // The answer to an older wish, overtaken by a newer one.
+    if Date().timeIntervalSince(pauseAsked) < 5 { return followPause() }
+    state == .paused ? deck.pauseRun() : deck.resumeRun()
+    if state == .paused { tracked?.log?.pause() }
+    push()
+    changed()
   }
 
   // MARK: recording follows the workout
@@ -164,7 +205,8 @@ final class WatchModel {
         close(save: e.finished, toHealth: e.rec ?? false, end: end, tell: true)
       } else if session != nil || t.missingSince.map({ Date().timeIntervalSince($0) > 60 }) ?? false {
         // The iPhone has moved on and never said how this one ended: what was recorded is kept.
-        close(save: t.session.doneCount > 0, toHealth: true, end: lastSet(t.session) ?? Date(), tell: true)
+        let end = t.session.run?.end(Date()) ?? lastSet(t.session) ?? Date()
+        close(save: t.session.isWorthKeeping(end), toHealth: true, end: end, tell: true)
       } else if t.missingSince == nil {
         t.missingSince = Date()
         tracked = t
@@ -173,6 +215,7 @@ final class WatchModel {
     }
     guard let s = session else { return }
     tracked = Tracked(session: s)
+    if s.run != nil { tracked?.log = RunLog(); tracked?.coach = RunCoach() }
     finished = nil
     if mayRecord { record(s) }
   }
@@ -188,7 +231,7 @@ final class WatchModel {
         restored = false
         if await recorder.recover() { return changed() }
       }
-      if await recorder.start(at: s.start, name: s.name) {
+      if await recorder.start(at: s.start, name: s.name, run: s.run) {
         guard let now = session, same(now, s) || now.id == id else { return changed() }
         deck.add(Command(op: .recording, sid: now.id))
         push()
@@ -205,7 +248,7 @@ final class WatchModel {
     closing = true
     let recorded = recorder.isRecording
     if save {
-      finished = Finished(session: t.session, end: end, heart: t.heart, kcal: t.kcal, saved: recorded && toHealth ? nil : !toHealth, recorded: recorded)
+      finished = Finished(session: t.session, end: end, heart: t.heart, kcal: t.kcal, metres: t.metres, saved: recorded && toHealth ? nil : !toHealth, recorded: recorded)
       buzz(.success)
     }
     Task {
@@ -222,7 +265,11 @@ final class WatchModel {
         c.max = t.heart.highest.map { Int($0.rounded()) }
         c.kcal = Int(t.kcal.rounded())
         // The graph covers what was measured, which is the whole workout unless recording began late.
-        let from = t.heart.first ?? t.session.start
+        let from = t.session.run?.start ?? t.heart.first ?? t.session.start
+        if let l = t.log, t.session.run != nil {
+          c.metres = t.metres.map { Int($0.rounded()) }
+          c.tgt = Int(l.target); c.in = Int(l.inRange); c.abv = Int(l.above)
+        }
         c.secs = Int(end.timeIntervalSince(from))
         c.hr = t.heart.steps(from: from, to: end)
         c.zones = t.heart.zoneSeconds.map { Int($0) }
@@ -264,10 +311,12 @@ final class WatchModel {
   private func tick() {
     let now = Date()
     checkRest()
+    coach(now)
     if recorder.isRecording, let t = tracked, now.timeIntervalSince(beatAt) >= saver.beatEvery {
       beatAt = now
       var b: [String: Any] = ["sid": t.session.id, "kcal": Int(t.kcal.rounded()), "zone": zone ?? 0]
       if let hr = t.heart.latest { b["hr"] = Int(hr.rounded()) }
+      if let m = t.metres { b["m"] = Int(m) }
       link.beat(b)
     }
     if now.timeIntervalSince(savedAt) >= 30 {
@@ -276,6 +325,26 @@ final class WatchModel {
       if tracked?.missingSince != nil { reconcile() }
     }
     if !deck.outbox.isEmpty, reachable, now.timeIntervalSince(sentAt) >= 15 { push() }
+  }
+
+  /// What a cardio session taps for and says.
+  private func coach(_ now: Date) {
+    if said != nil, now >= saidUntil { said = nil }
+    guard let run = session?.run, tracked?.coach != nil else { return }
+    let bpm = tracked?.heart.latest, fresh = tracked?.heart.samples.last.map { now.timeIntervalSince1970 - $0.t < 15 } ?? false
+    guard let cue = tracked?.coach?.hear(run, bpm: fresh ? bpm : nil, now: now) else { return }
+    func say(_ text: String, _ h: WKHapticType) {
+      said = text
+      saidUntil = now.addingTimeInterval(6)
+      buzz(h)
+    }
+    switch cue {
+    case .tick: buzz(.click)
+    case .step(let s): say("\(s.n) for \(Show.clock(s.s))", .notification)
+    case .slower: say("Ease off a little", .directionDown)
+    case .faster: say("Pick it up a little", .directionUp)
+    case .done: say("All done", .success)
+    }
   }
 
   private func checkRest() {
@@ -349,6 +418,30 @@ final class WatchModel {
     changed()
   }
 
+  /// The machine used last.
+  var lastMachine: String? { UserDefaults.standard.string(forKey: "machine") }
+
+  static func day(_ now: Date = Date()) -> String {
+    let c = Calendar(identifier: .gregorian).dateComponents([.year, .month, .day], from: now)
+    return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
+  }
+
+  func start(_ plan: CardioPlan, _ o: RunOption, on m: Machine, key: String?) {
+    guard deck.start(plan.run(o, on: m, key: key, now: Date())) != nil else { return }
+    UserDefaults.standard.set(m.id, forKey: "machine")
+    finished = nil
+    mayRecord = true
+    buzz(.start)
+    push()
+    changed()
+  }
+
+  func skipStep() {
+    guard deck.skipStep() else { return }
+    push()
+    changed()
+  }
+
   /// Logs the current set. False when it first has to be asked why (too heavy and short of the range, as on the iPhone).
   func log(why: String? = nil) -> Bool {
     guard let s = session, let p = current, let v = values else { return true }
@@ -406,14 +499,15 @@ final class WatchModel {
   }
 
   func finish() {
-    guard let s = session, s.doneCount > 0 else { return discard() }
-    let rec = recorder.isRecording, now = Date()
+    let now = Date()
+    guard let s = session, s.isWorthKeeping(now) else { return discard() }
+    let rec = recorder.isRecording
     tracked?.session = s
     closing = true
     deck.finish(recording: rec, now: now)
     push()
     changed()
-    close(save: true, toHealth: rec, end: now, tell: true)
+    close(save: true, toHealth: rec, end: s.run?.end(now) ?? now, tell: true)
   }
 
   func discard() {
@@ -426,7 +520,13 @@ final class WatchModel {
     buzz(.stop)
   }
 
-  func togglePause() { recording == .paused ? recorder.resume() : recorder.pause() }
+  func togglePause() {
+    guard let run = session?.run else { return recording == .paused ? recorder.resume() : recorder.pause() }
+    run.isPaused ? deck.resumeRun() : deck.pauseRun()
+    buzz(run.isPaused ? .start : .stop)
+    push()
+    changed()
+  }
 
   func setSaver(_ on: Bool) {
     deck.setSaver(on)

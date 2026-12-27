@@ -22,7 +22,7 @@ class HowToEarnSheet extends ConsumerWidget {
     final rows = <(IconData, String, String, String)>[
       (Icons.fitness_center_rounded, 'Finish a workout', 'At least ${CreditRules.minWorkingSets} working sets', '${CreditRules.workout}'),
       (Icons.task_alt_rounded, 'Daily tasks', 'Three a day, done in a workout; claim each on Home (plus 25–60 XP)', '2–5'),
-      (Icons.directions_run_rounded, 'Cardio from Health', '${CreditRules.cardioMinMinutes} min or more', '${CreditRules.cardio}'),
+      (Icons.directions_run_rounded, 'Cardio session', '${CreditRules.cardioMinMinutes} min or more', '${CreditRules.cardio}'),
       (Icons.event_available_rounded, 'Weekly target', '$target workouts, Monday to Sunday', '${CreditRules.weeklyTarget}'),
       (Icons.emoji_events_rounded, 'Personal record', 'Up to ${CreditRules.maxPrsPaid} per workout', '${CreditRules.pr}'),
       (Icons.trending_up_rounded, 'Lift ranks up', 'New division / new tier', '${scaled(CreditRules.exerciseDivision)} / ${scaled(CreditRules.exerciseTier)}'),

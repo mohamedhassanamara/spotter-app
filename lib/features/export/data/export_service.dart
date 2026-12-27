@@ -292,7 +292,7 @@ class ExportService {
     };
   }
 
-  /// Imported cardio sessions, oldest first (the zone seconds as an object).
+  /// Cardio sessions, oldest first (the zone seconds as an object).
   Future<List<Map<String, Object?>>> _cardioRows() async {
     final rows = await (_db.select(_db.importedSessions)..orderBy([(t) => OrderingTerm.asc(t.startedAt)])).get();
     Object? decode(String? j) {
@@ -325,6 +325,15 @@ class ExportService {
           'xp_earned': r.xpEarned,
           'origin': r.origin,
           'zone_seconds': decode(r.zoneSecondsJson),
+          'plan_id': r.planId,
+          'plan_key': r.planKey,
+          'plan_week': r.planWeek,
+          'intensity': r.intensity,
+          'completion_pct': r.completionPct,
+          'in_zone_pct': r.inZonePct,
+          'above_zone_pct': r.aboveZonePct,
+          'heart_points': r.heartPoints,
+          'planned': decode(r.plannedJson),
         },
     ];
   }
@@ -374,7 +383,7 @@ class ExportService {
       await write('sessions', toCsv(sessionCsvColumns, sessions.map(_sessionMap))),
       await write('sets', toCsv(setCsvColumns, setRows)),
       await write('readiness-days', toCsv(readinessCsvColumns, (await _days()).map(_readinessMap))),
-      await write('cardio', toCsv(cardioCsvColumns, [for (final r in await _cardioRows()) {...r, 'zone_seconds': r['zone_seconds'] == null ? null : jsonEncode(r['zone_seconds'])}])),
+      await write('cardio', toCsv(cardioCsvColumns, [for (final r in await _cardioRows()) {...r, for (final k in const ['zone_seconds', 'planned']) k: r[k] == null ? null : jsonEncode(r[k])}])),
     ];
   }
 

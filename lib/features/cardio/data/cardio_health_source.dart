@@ -24,32 +24,6 @@ class CardioWorkout {
   WorkoutHr get workoutHr => WorkoutHr(start, hr);
 }
 
-/// Any workout in Health (strength, cardio or other), for "Import from Apple Health".
-class HealthWorkout {
-  const HealthWorkout({required this.id, required this.type, required this.label, required this.kind, required this.start, required this.end, this.avgHr, this.kcal, this.source = ''});
-  final String id;
-
-  /// running, cycling, elliptical, stairs, walking, hiking, strength, other.
-  final String type;
-
-  /// "Traditional Strength Training", "Running", …
-  final String label;
-
-  /// strength | cardio | other
-  final String kind;
-  final DateTime start;
-  final DateTime end;
-  final double? avgHr;
-  final double? kcal;
-
-  /// Bundle id of the app that wrote it.
-  final String source;
-
-  int get minutes => end.difference(start).inMinutes;
-  bool get isStrength => kind == 'strength';
-  bool get isCardio => kind == 'cardio';
-}
-
 /// What the permission system says about the types Spotter reads. Health never says whether a read was granted: "asked" only means the sheet
 /// was shown (or is not needed any more).
 enum HealthAskState { shouldAsk, asked, unknown }
@@ -81,8 +55,9 @@ abstract interface class CardioHealthSource {
   Future<List<TimedValue>> hrRecovery1Min(DateTime from, DateTime to);
   Future<List<CardioWorkout>> workouts(DateTime from, DateTime to, {bool withHr = false});
 
-  /// Every workout in the window, any type.
-  Future<List<HealthWorkout>> allWorkouts(DateTime from, DateTime to);
+  /// Saves a finished session with its own workout type: {activity: running | cycling | elliptical | stairs, indoor, start, end (ms), title,
+  /// kcal?, metres?}, and from a Wear OS watch {beats: [[ms, bpm]]}. False when Health did not take it.
+  Future<bool> saveWorkout(Map<String, Object?> workout);
 
   /// The newest VO2 max sample, with no date limit (they can be weeks apart). Null: none readable.
   Future<TimedValue?> latestVo2Max();
@@ -172,23 +147,16 @@ class ChannelCardioHealthSource implements CardioHealthSource {
   }
 
   @override
-  Future<List<HealthWorkout>> allWorkouts(DateTime from, DateTime to) async {
-    final rows = await _list('allWorkouts', {'from': from.millisecondsSinceEpoch.toDouble(), 'to': to.millisecondsSinceEpoch.toDouble()});
-    return [
-      for (final r in rows.cast<Map<Object?, Object?>>())
-        HealthWorkout(
-          id: r['id']! as String,
-          type: r['type'] as String? ?? 'other',
-          label: r['label'] as String? ?? 'Workout',
-          kind: r['kind'] as String? ?? 'other',
-          start: _t(r['start']),
-          end: _t(r['end']),
-          avgHr: (r['avgHr'] as num?)?.toDouble(),
-          kcal: (r['kcal'] as num?)?.toDouble(),
-          source: r['source'] as String? ?? '',
-        ),
-    ];
+  Future<bool> saveWorkout(Map<String, Object?> workout) async {
+    if (!_supported) return false;
+    try {
+      return await _channel.invokeMethod<bool>('saveWorkout', workout) ?? false;
+    } catch (e) {
+      debugPrint('Saving the cardio session to Health failed: $e');
+      return false;
+    }
   }
+
   @override
   Future<List<TimedValue>> restingHr(DateTime from, DateTime to) => _q('restingHr', from, to);
   @override

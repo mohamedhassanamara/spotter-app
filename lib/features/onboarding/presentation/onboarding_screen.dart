@@ -57,9 +57,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     setState(() => _healthBusy = true);
     var ok = false;
     try {
+      // First: on an iPhone its sheet has everything on it, so the other one does not have to appear.
+      await ref.read(cardioHealthAccessProvider).ensure();
       ok = await ref.read(healthSourceProvider).requestPermissions();
       if (ok) {
-        await ref.read(cardioHealthAccessProvider).ensure();
         await ref.read(settingsControllerProvider).setHealthRequested(true);
         await ref.read(healthSyncProvider.notifier).sync();
       }

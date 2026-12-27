@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.sp
 import com.hassan.spotter.wear.core.Ending
 import com.hassan.spotter.wear.core.Show
 import kotlin.math.max
+import kotlin.math.min
 import kotlin.math.roundToInt
 
 /** Heart rate over the workout. Moments without a reading are gaps. */
@@ -81,15 +82,22 @@ fun SummaryScreen(done: Finished) {
     Scroll(top = end) { _ ->
         item {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Line("Workout done", 17.sp, weight = FontWeight.Bold)
+                Line(s.run?.let { if (it.active(done.end) * 2 < it.total) "Cardio saved" else "Cardio done" } ?: "Workout done", 17.sp, weight = FontWeight.Bold)
                 Line(s.name, 13.sp, Modifier.padding(horizontal = 20.dp), color = look.accent)
             }
         }
         item {
             Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp)) {
-                Fact(Show.clock((done.end - s.start) / 1000), "TIME")
-                Fact("${s.doneCount}", "SETS")
-                Fact("${s.volume.roundToInt()}", "KG")
+                val run = s.run
+                if (run != null) {
+                    Fact(Show.clock(run.active(done.end).toLong()), "TIME")
+                    Fact("${min(100, run.active(done.end) * 100 / max(1, run.total))}%", "OF PLAN")
+                    done.metres?.takeIf { it >= 10 }?.let { Fact(Show.km(it), "KM") }
+                } else {
+                    Fact(Show.clock((done.end - s.start) / 1000), "TIME")
+                    Fact("${s.doneCount}", "SETS")
+                    Fact("${s.volume.roundToInt()}", "KG")
+                }
             }
         }
         if (end?.finished == true) item { Earned(end) }

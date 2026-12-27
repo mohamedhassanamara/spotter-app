@@ -14,8 +14,20 @@ import '../domain/after_workout.dart';
 /// The first thing after a workout: a band of the theme's colour cuts across the screen, Spotter leaps out of it, and two words slam down,
 /// each on its own haptic. 2.1 s, then [onDone]; a tap goes there at once. (Under Reduce Motion the summary does not show it.)
 class FinishSplash extends ConsumerStatefulWidget {
-  const FinishSplash({super.key, required this.summary, required this.onDone});
-  final SessionSummary summary;
+  const FinishSplash({super.key, required this.headline, required this.line, this.record = false, required this.onDone});
+
+  /// The splash of a finished workout.
+  FinishSplash.workout(SessionSummary s, {super.key, required this.onDone})
+      : headline = finishHeadline(s),
+        line = '${s.workingSets} ${s.workingSets == 1 ? 'set' : 'sets'} in the bank',
+        record = s.prs.isNotEmpty;
+
+  /// The two words that slam down, and the quiet line under them.
+  final (String, String) headline;
+  final String line;
+
+  /// Something was beaten: Spotter lifts the cup.
+  final bool record;
   final VoidCallback onDone;
 
   static const duration = Duration(milliseconds: 2100);
@@ -48,8 +60,7 @@ class _FinishSplashState extends ConsumerState<FinishSplash> with SingleTickerPr
 
   @override
   Widget build(BuildContext context) {
-    final s = widget.summary;
-    final (top, bottom) = finishHeadline(s);
+    final (top, bottom) = widget.headline;
     final companion = ref.watch(currentCompanionSettingsProvider);
     final size = MediaQuery.sizeOf(context);
     final art = math.min(size.width * 0.62, size.height * 0.34);
@@ -81,8 +92,8 @@ class _FinishSplashState extends ConsumerState<FinishSplash> with SingleTickerPr
                     );
                   },
                   child: companion.enabled
-                      ? MascotView(concept: companion.character, state: s.prs.isEmpty ? MascotState.hyped : MascotState.pr, size: art)
-                      : Icon(s.prs.isEmpty ? Icons.fitness_center_rounded : Icons.emoji_events_rounded, size: art * 0.7, color: AppColors.textPrimary),
+                      ? MascotView(concept: companion.character, state: widget.record ? MascotState.pr : MascotState.hyped, size: art)
+                      : Icon(widget.record ? Icons.emoji_events_rounded : Icons.fitness_center_rounded, size: art * 0.7, color: AppColors.textPrimary),
                 ),
                 const SizedBox(height: 6),
                 Transform.rotate(
@@ -111,7 +122,7 @@ class _FinishSplashState extends ConsumerState<FinishSplash> with SingleTickerPr
                 FadeUp(
                   delay: const Duration(milliseconds: 1050),
                   child: Text(
-                    '${s.workingSets} ${s.workingSets == 1 ? 'set' : 'sets'} in the bank',
+                    widget.line,
                     style: AppType.title.copyWith(color: AppColors.textPrimary),
                   ),
                 ),

@@ -1,6 +1,8 @@
 import '../data/cardio_health_source.dart';
 import '../domain/cardio_config.dart';
 import '../domain/max_hr.dart';
+import '../domain/questionnaire.dart';
+import '../domain/starting_level.dart';
 import '../domain/vo2_norms.dart';
 import '../domain/zones.dart';
 
@@ -14,6 +16,7 @@ class CardioSnapshot {
     required this.restingHr,
     required this.restingHrKnown,
     required this.maxHr,
+    this.weeklyMinutes,
   });
   final int? age;
   final BiologicalSex? sex;
@@ -22,6 +25,9 @@ class CardioSnapshot {
   final double restingHr;
   final bool restingHrKnown;
   final MaxHrEstimate maxHr;
+
+  /// Cardio minutes a week over the last weeks; null when Health has no workouts at all (nothing known, not nothing done).
+  final double? weeklyMinutes;
 
   /// The zone model (Karvonen), used for time in zone only.
   HrZones zones() => HrZones.compute(restingHr: restingHr, maxHr: maxHr.bpm);
@@ -46,6 +52,9 @@ Future<CardioSnapshot> readSnapshot(
   final pct = (vo2 != null && age != null && sex != null) ? vo2Percentile(vo2: vo2, age: age, sex: sex) : null;
   final rhrKnown = rhrs.any((s) => !s.from.isBefore(now.subtract(const Duration(days: CardioConfig.rhrAverageDays))));
 
+  final volumeFrom = now.subtract(const Duration(days: 7 * CardioConfig.volumeWeeks));
+  final minutes = workouts.where((w) => !w.start.isBefore(volumeFrom)).fold<double>(0, (s, w) => s + w.minutes);
+
   return CardioSnapshot(
     age: age,
     sex: sex,
@@ -54,5 +63,19 @@ Future<CardioSnapshot> readSnapshot(
     restingHr: restingHrForZones(rhrs, now),
     restingHrKnown: rhrKnown,
     maxHr: estimateMaxHr(age: age, workouts: [for (final w in workouts) w.workoutHr], now: now, manual: manualMaxHr),
+    weeklyMinutes: workouts.isEmpty ? null : minutes / CardioConfig.volumeWeeks,
+  );
+}
+
+/// The starting level for [q] given what Health knows. Age and sex come from Health, else from the answers.
+StartingLevel levelFromSnapshot(Questionnaire q, CardioSnapshot? s) {
+  final age = s?.age ?? q.age, sex = s?.sex ?? q.sex, vo2 = s?.vo2Max;
+  return startingLevel(
+    run: q.runAbility,
+    recency: q.recency,
+    smoking: q.smoking,
+    vo2Percentile: vo2 != null && age != null && sex != null ? vo2Percentile(vo2: vo2, age: age, sex: sex) : s?.vo2Percentile,
+    restingHr: s != null && s.restingHrKnown ? s.restingHr : null,
+    weeklyMinutes: s?.weeklyMinutes,
   );
 }

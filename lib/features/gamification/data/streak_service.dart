@@ -20,8 +20,9 @@ class StreakService {
   /// Start times that count, from [history] (lifting) and the imported sessions in the database.
   Future<List<DateTime>> starts(TrainingHistory history) async => [...streakWorkoutStarts(history), ...await importedStarts()];
 
-  Future<DayStreak> compute(TrainingHistory history, DateTime now) async => const DayStreakCalculator().compute(
-        workoutStarts: await starts(history),
+  /// [without] leaves one cardio session out: the streak as it was before it.
+  Future<DayStreak> compute(TrainingHistory history, DateTime now, {int? without}) async => const DayStreakCalculator().compute(
+        workoutStarts: [...streakWorkoutStarts(history), for (final r in await _db.select(_db.importedSessions).get()) if (r.id != without) r.startedAt],
         now: now,
         offset: StreakOffset.decode(await _db.getSetting(StreakOffset.settingKey)),
         shieldDays: await StoreRepository(_db).shieldDays(),

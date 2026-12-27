@@ -12,16 +12,38 @@ import '../../gamification/presentation/level_frame.dart';
 import '../../workout/data/finish_service.dart';
 import '../../workout/domain/after_workout.dart';
 import '../../workout/presentation/after_workout_screens.dart';
+import '../data/credits_repository.dart' show PaidCredit;
 import '../data/store_providers.dart';
 import '../domain/credit_rules.dart';
 import 'coin_flight.dart';
 import 'store_widgets.dart';
 
+/// What the last screen shows: of a workout, or of a cardio session.
+class EarnedRewards {
+  const EarnedRewards({required this.xp, required this.xpBefore, required this.levelBefore, required this.levelAfter, required this.credits, required this.xpNote});
+  EarnedRewards.workout(SessionSummary s)
+      : xp = s.xpTotal,
+        xpBefore = s.xpBefore,
+        levelBefore = s.levelBefore,
+        levelAfter = s.levelAfter,
+        credits = s.credits,
+        xpNote = xpBreakdown(s);
+  final int xp, levelBefore, levelAfter;
+  final int? xpBefore;
+  final List<PaidCredit> credits;
+  final String xpNote;
+  int get creditsTotal => credits.fold(0, (a, c) => a + c.amount);
+}
+
 /// The last screen after Finish: what the workout paid. First the XP runs into the level (a new level breaks the bar, and its number and
 /// border are struck onto the screen), then the coins fly from the list of what they were for into the total, which counts them as they land.
 /// Continue is there from the start; a tap anywhere shows the end at once.
 class CreditsStepScreen extends ConsumerStatefulWidget {
-  const CreditsStepScreen({super.key});
+  const CreditsStepScreen({super.key, this.earned, this.onDone});
+
+  /// Given by a cardio session; otherwise it is the workout just finished.
+  final EarnedRewards? earned;
+  final VoidCallback? onDone;
 
   @override
   ConsumerState<CreditsStepScreen> createState() => _CreditsStepScreenState();
@@ -43,11 +65,12 @@ class _CreditsStepScreenState extends ConsumerState<CreditsStepScreen> with Tick
     super.didChangeDependencies();
     if (_started) return;
     _started = true;
-    final s = ref.read(lastSummaryProvider);
+    final last = ref.read(lastSummaryProvider);
+    final s = widget.earned ?? (last == null ? null : EarnedRewards.workout(last));
     if (reduceMotion(context)) {
       _xp.value = 1;
       _c.value = 1;
-    } else if ((s?.xpTotal ?? 0) > 0) {
+    } else if ((s?.xp ?? 0) > 0) {
       _c.value = 0;
       _xp.forward().whenComplete(() {
         if (mounted && _c.value == 0) _c.forward();
@@ -72,7 +95,8 @@ class _CreditsStepScreenState extends ConsumerState<CreditsStepScreen> with Tick
 
   @override
   Widget build(BuildContext context) {
-    final s = ref.watch(lastSummaryProvider);
+    final summary = widget.earned == null ? ref.watch(lastSummaryProvider) : null;
+    final s = widget.earned ?? (summary == null ? null : EarnedRewards.workout(summary));
     final still = reduceMotion(context);
     return Scaffold(
       key: const ValueKey('credits-step'),
@@ -94,7 +118,7 @@ class _CreditsStepScreenState extends ConsumerState<CreditsStepScreen> with Tick
                         constraints: BoxConstraints(minHeight: box.maxHeight),
                         child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                           Text('YOUR PROGRESS', textAlign: TextAlign.center, style: AppType.displayL.copyWith(letterSpacing: 4, fontSize: 24)),
-                          if (s != null && s.xpTotal > 0) ...[const SizedBox(height: 14), _level(context, s)],
+                          if (s != null && s.xp > 0) ...[const SizedBox(height: 14), _level(context, s)],
                           if (s != null && s.creditsTotal > 0) ...[const SizedBox(height: 24), ..._credits(context, s, still)],
                           const SizedBox(height: 8),
                         ]),
@@ -105,9 +129,9 @@ class _CreditsStepScreenState extends ConsumerState<CreditsStepScreen> with Tick
                 const SizedBox(height: 8),
                 BigButton(
                   key: const ValueKey('after-continue'),
-                  label: s == null || stepAfter(s, AfterStep.rewards) == null ? 'Done' : 'Continue',
+                  label: summary == null || stepAfter(summary, AfterStep.rewards) == null ? 'Done' : 'Continue',
                   icon: Icons.check_rounded,
-                  onPressed: () => advanceAfterWorkout(context, s, AfterStep.rewards),
+                  onPressed: widget.onDone ?? () => advanceAfterWorkout(context, summary, AfterStep.rewards),
                 ),
               ]),
             ),
@@ -117,11 +141,11 @@ class _CreditsStepScreenState extends ConsumerState<CreditsStepScreen> with Tick
     );
   }
 
-  Widget _level(BuildContext context, SessionSummary s) {
+  Widget _level(BuildContext context, EarnedRewards s) {
     // Where the bar stood before this workout and where it stands now. (The live total can still be the old one on the first frames.)
     final known = s.xpBefore;
-    final now = known == null ? ref.watch(levelProvider) : levelFor(known + s.xpTotal);
-    final before = levelFor(known ?? now.totalXp - s.xpTotal);
+    final now = known == null ? ref.watch(levelProvider) : levelFor(known + s.xp);
+    final before = levelFor(known ?? now.totalXp - s.xp);
     final up = s.levelAfter > s.levelBefore;
     final a = before.level == s.levelBefore ? before.progress : 0.0;
     final b = now.level == s.levelAfter ? now.progress : 0.0;
@@ -156,7 +180,7 @@ class _CreditsStepScreenState extends ConsumerState<CreditsStepScreen> with Tick
                 : null,
           ),
           Text(
-            '+${(s.xpTotal * earned).round()} XP',
+            '+${(s.xp * earned).round()} XP',
             key: const ValueKey('reward-xp'),
             style: AppType.displayXL.copyWith(color: AppColors.ink(AppColors.xp), fontFeatures: AppType.tabular),
           ),
@@ -165,20 +189,20 @@ class _CreditsStepScreenState extends ConsumerState<CreditsStepScreen> with Tick
           const SizedBox(height: 8),
           Text(up && !broke ? ' ' : _ahead(s, now, up), textAlign: TextAlign.center, style: AppType.bodyS.copyWith(fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
           const SizedBox(height: 4),
-          Text(xpBreakdown(s), textAlign: TextAlign.center, style: AppType.caption.copyWith(color: AppColors.textSecondary)),
+          Text(s.xpNote, textAlign: TextAlign.center, style: AppType.caption.copyWith(color: AppColors.textSecondary)),
         ]);
       },
     );
   }
 
   /// A border won with the new level, or else what is left to the next one.
-  static String _ahead(SessionSummary s, LevelInfo now, bool up) {
+  static String _ahead(EarnedRewards s, LevelInfo now, bool up) {
     final border = LevelBorder.forLevel(s.levelAfter);
     if (up && border.minLevel > s.levelBefore) return 'New level border: ${border.name}';
     return '${now.xpForNext - now.xpIntoLevel} XP to level ${now.level + 1}';
   }
 
-  List<Widget> _credits(BuildContext context, SessionSummary s, bool still) {
+  List<Widget> _credits(BuildContext context, EarnedRewards s, bool still) {
     final t = context.tokens;
     final balance = ref.watch(creditsBalanceProvider).value;
     return [

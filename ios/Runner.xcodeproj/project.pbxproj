@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		04C500B6E25A5FBA69A3150A /* CardioStartView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 453E58E6CB06122C0496C193 /* CardioStartView.swift */; };
 		1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */ = {isa = PBXBuildFile; fileRef = 1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */; };
 		17615E9083093B064FC22B5B /* Deck.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4EC8CC7127B1E586DCDE368 /* Deck.swift */; };
 		1B82E438250E65E9D61E54D5 /* ActivityKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 839D52FD3FA344A8AADAA252 /* ActivityKit.framework */; };
@@ -18,6 +19,7 @@
 		3B3967161E833CAA004F5970 /* AppFrameworkInfo.plist in Resources */ = {isa = PBXBuildFile; fileRef = 3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */; };
 		42102CC77FD6FE0B33ACC5B4 /* SpotterWatchApp.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = 55B60A053315230E8887E7AD /* SpotterWatchApp.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		480EFC30B2A1697AD65B85C9 /* SpotterWidgetData.swift in Sources */ = {isa = PBXBuildFile; fileRef = B42717D13DEA8BDB40718F5C /* SpotterWidgetData.swift */; };
+		486DFA46D3A40EDA47D3942C /* RunView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76A141CA1CCBF33C2D634BEB /* RunView.swift */; };
 		51BA6797173AD9D33B62E8EC /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 2E115443413AF6F2FF485AFF /* Assets.xcassets */; };
 		542849C5138ED4B5033188D0 /* SpotterLiveActivity.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 661C478D4C9849B2F928308D /* SpotterLiveActivity.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		63CD34D50C5BCDD3E31E2BE6 /* SpotterLiveActivityBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 08B5EED38E73019C9F87B094 /* SpotterLiveActivityBundle.swift */; };
@@ -50,6 +52,7 @@
 		CF9913A18F027305C080EAA3 /* WatchModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 371FB10F8737A6DE897CD68C /* WatchModel.swift */; };
 		D23DB2BABA3D750F83C0E36A /* WidgetBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6DBCB06B3D33E2201C16D9BF /* WidgetBridge.swift */; };
 		D3110497FDEE3EE2CF93C554 /* WorkoutActivityViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57FFFD60B006203018C39821 /* WorkoutActivityViews.swift */; };
+		E1339A0C6157BD09C1E2C82B /* CardioRun.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0A720B5F02E3319B26D17E8 /* CardioRun.swift */; };
 		E60B72D3171F6723736C2490 /* Recorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC1C4F27DA0DC03CCA65733A /* Recorder.swift */; };
 		FAC2058639327E03C1C83F8C /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D1A4CE0D88E50199DC587802 /* WidgetKit.framework */; };
 		FC24E45EA9A4BE8B684CBBB0 /* WorkoutActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44E67856AC614D2B86740FA1 /* WorkoutActivityAttributes.swift */; };
@@ -149,6 +152,7 @@
 		41D0B47220417AB4D72012BF /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
 		442C23F9BDF6612F216E414F /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/WatchOS.platform/Developer/SDKs/WatchOS11.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
 		44E67856AC614D2B86740FA1 /* WorkoutActivityAttributes.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WorkoutActivityAttributes.swift; sourceTree = "<group>"; };
+		453E58E6CB06122C0496C193 /* CardioStartView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CardioStartView.swift; sourceTree = "<group>"; };
 		477BC30085627A5ED2199C04 /* SpotterWatchWidgets.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = SpotterWatchWidgets.entitlements; sourceTree = "<group>"; };
 		48A28C11C35E0A2449918807 /* Messages.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Messages.swift; sourceTree = "<group>"; };
 		55B60A053315230E8887E7AD /* SpotterWatchApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SpotterWatchApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -159,6 +163,7 @@
 		6DBCB06B3D33E2201C16D9BF /* WidgetBridge.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WidgetBridge.swift; sourceTree = "<group>"; };
 		74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Runner-Bridging-Header.h"; sourceTree = "<group>"; };
 		74858FAE1ED2DC5600515810 /* AppDelegate.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		76A141CA1CCBF33C2D634BEB /* RunView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RunView.swift; sourceTree = "<group>"; };
 		7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		78E0A7A72DC9AD7400C4905E /* FlutterGeneratedPluginSwiftPackage */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = FlutterGeneratedPluginSwiftPackage; path = Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage; sourceTree = "<group>"; };
 		7AFA3C8E1D35360C0083082E /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Release.xcconfig; path = Flutter/Release.xcconfig; sourceTree = "<group>"; };
@@ -174,6 +179,7 @@
 		97C147001CF9000F007C117D /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		97C147021CF9000F007C117D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		9F8A9D1D6C537760686BE160 /* WorkoutView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WorkoutView.swift; sourceTree = "<group>"; };
+		A0A720B5F02E3319B26D17E8 /* CardioRun.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CardioRun.swift; sourceTree = "<group>"; };
 		A0F730C5DA4A93DFAF22DC3F /* SpotterWatchApp.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SpotterWatchApp.swift; sourceTree = "<group>"; };
 		A1051F7890B2D5D99B36C2B2 /* HomeView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
 		A19AABC76FE948E68FD7F4FC /* SpotterWatchWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = SpotterWatchWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -256,6 +262,7 @@
 				48A28C11C35E0A2449918807 /* Messages.swift */,
 				A4EC8CC7127B1E586DCDE368 /* Deck.swift */,
 				BF5C3370EFE4375CCE97D7BC /* Heart.swift */,
+				A0A720B5F02E3319B26D17E8 /* CardioRun.swift */,
 			);
 			name = Core;
 			path = Core;
@@ -383,6 +390,8 @@
 				CC3E0763EBB16A5F01A0648D /* SummaryView.swift */,
 				371FB10F8737A6DE897CD68C /* WatchModel.swift */,
 				9F8A9D1D6C537760686BE160 /* WorkoutView.swift */,
+				453E58E6CB06122C0496C193 /* CardioStartView.swift */,
+				76A141CA1CCBF33C2D634BEB /* RunView.swift */,
 			);
 			name = App;
 			path = App;
@@ -688,6 +697,9 @@
 				CF9913A18F027305C080EAA3 /* WatchModel.swift in Sources */,
 				3AFFFA446016334F1E932A44 /* WorkoutView.swift in Sources */,
 				6D177EB0EB7657EDF7C81DDE /* SpotterWidgetData.swift in Sources */,
+				E1339A0C6157BD09C1E2C82B /* CardioRun.swift in Sources */,
+				04C500B6E25A5FBA69A3150A /* CardioStartView.swift in Sources */,
+				486DFA46D3A40EDA47D3942C /* RunView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

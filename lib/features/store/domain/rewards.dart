@@ -134,7 +134,8 @@ int achievementCredits(AchievementDef d) {
     AchievementType.maxSessionVolumeKg => 50,
     AchievementType.vo2Gain => t >= 5 ? 120 : 50,
     AchievementType.hybridAthlete => 200,
-    _ => 15, // the firsts: first workout, first record, first import
+    AchievementType.plansDone => 150,
+    _ => 15, // the firsts: first workout, first record, first cardio session
   };
 }
 

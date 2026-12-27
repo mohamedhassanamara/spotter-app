@@ -36,6 +36,7 @@ Everything runs on the device. There is no account, no backend and no tracking.
 | **Coach** | A target for every working set, with the reasoning shown step by step |
 | **Ranks** | 20 muscles, 6 regions, nine tiers from Iron to Immortal, each with its own emblem |
 | **Ego Meter** | Spots ego lifting, costs XP, and is worked off with clean sessions |
+| **Cardio plans** | A plan for a 3K to a marathon or for health, built from your answers and your days; run on the watch by heart rate, followed live on the phone, adjusted every week |
 | **Engine** | A cardio rank from VO2 max, with heart-rate zones, drift and recovery per session |
 | **Readiness** | HRV, resting heart rate and sleep from Apple Health or Health Connect |
 | **Watches** | The whole workout on the wrist, in sync both ways, also with the phone out of reach |

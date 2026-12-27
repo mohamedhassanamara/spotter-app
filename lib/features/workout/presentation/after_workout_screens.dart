@@ -120,7 +120,11 @@ class _RankStepScreenState extends ConsumerState<RankStepScreen> {
 /// Screen 3: the streak. Order: the week calendar appears → today's dumbbell stamp lands (haptic) → the flame flares → the number
 /// ticks up → Continue appears when the show is over (about two seconds in; a tap anywhere gets there at once).
 class StreakStepScreen extends ConsumerStatefulWidget {
-  const StreakStepScreen({super.key});
+  const StreakStepScreen({super.key, this.days, this.onDone});
+
+  /// The streak before and after, and what follows: given by a cardio session. Otherwise both come from the workout just finished.
+  final (int, int)? days;
+  final VoidCallback? onDone;
 
   @override
   ConsumerState<StreakStepScreen> createState() => _StreakStepScreenState();
@@ -154,7 +158,8 @@ class _StreakStepScreenState extends ConsumerState<StreakStepScreen> with Single
 
   @override
   Widget build(BuildContext context) {
-    final s = ref.watch(lastSummaryProvider);
+    final s = widget.days == null ? ref.watch(lastSummaryProvider) : null;
+    final days = widget.days ?? (s == null ? null : (s.streakBefore, s.streakAfter));
     final still = reduceMotion(context);
     if (!_started) {
       _started = true;
@@ -180,7 +185,7 @@ class _StreakStepScreenState extends ConsumerState<StreakStepScreen> with Single
                 child: SpotterReaction(
                   key: const ValueKey('spotter-streak'),
                   event: CompanionEvent.afterStreak,
-                  values: {if (s != null) 'streak': '${s.streakAfter}'},
+                  values: {if (days != null) 'streak': '${days.$2}'},
                   size: 52,
                   maxLines: 2,
                 ),
@@ -192,10 +197,10 @@ class _StreakStepScreenState extends ConsumerState<StreakStepScreen> with Single
             const SizedBox(height: 14),
             FlameLight(fire: _fire, center: const Alignment(0, 2.6), reach: 260, radius: Radii.card, child: StreakWeek(marks: marks, today: today, stamp: _stamp)),
             const SizedBox(height: 8),
-            if (s != null)
+            if (days != null)
               FireStreak(
-                from: s.streakBefore,
-                to: s.streakAfter,
+                from: days.$1,
+                to: days.$2,
                 height: 220,
                 fire: _fire,
                 skip: _skipped,
@@ -207,7 +212,7 @@ class _StreakStepScreenState extends ConsumerState<StreakStepScreen> with Single
             SizedBox(
               height: 58,
               child: _over
-                  ? FadeUp(child: BigButton(key: const ValueKey('after-continue'), label: 'Continue', icon: Icons.arrow_forward_rounded, onPressed: () => advanceAfterWorkout(context, s, AfterStep.streak)))
+                  ? FadeUp(child: BigButton(key: const ValueKey('after-continue'), label: 'Continue', icon: Icons.arrow_forward_rounded, onPressed: widget.onDone ?? () => advanceAfterWorkout(context, s, AfterStep.streak)))
                   : null,
             ),
           ]),

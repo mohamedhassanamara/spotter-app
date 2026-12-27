@@ -45,7 +45,7 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
       id: splash,
       fill: true,
       duration: Motion.medium,
-      child: splash ? FinishSplash(summary: s, onDone: () => setState(() => _splash = false)) : _page(context, s),
+      child: splash ? FinishSplash.workout(s, onDone: () => setState(() => _splash = false)) : _page(context, s),
     ));
   }
 

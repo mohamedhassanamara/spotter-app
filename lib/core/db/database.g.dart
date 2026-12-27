@@ -9848,6 +9848,118 @@ class $ImportedSessionsTable extends ImportedSessions
     requiredDuringInsert: false,
     defaultValue: const Constant('health'),
   );
+  static const VerificationMeta _planIdMeta = const VerificationMeta('planId');
+  @override
+  late final GeneratedColumn<String> planId = GeneratedColumn<String>(
+    'plan_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _planKeyMeta = const VerificationMeta(
+    'planKey',
+  );
+  @override
+  late final GeneratedColumn<String> planKey = GeneratedColumn<String>(
+    'plan_key',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _planWeekMeta = const VerificationMeta(
+    'planWeek',
+  );
+  @override
+  late final GeneratedColumn<int> planWeek = GeneratedColumn<int>(
+    'plan_week',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _intensityMeta = const VerificationMeta(
+    'intensity',
+  );
+  @override
+  late final GeneratedColumn<String> intensity = GeneratedColumn<String>(
+    'intensity',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _plannedJsonMeta = const VerificationMeta(
+    'plannedJson',
+  );
+  @override
+  late final GeneratedColumn<String> plannedJson = GeneratedColumn<String>(
+    'planned_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _completionPctMeta = const VerificationMeta(
+    'completionPct',
+  );
+  @override
+  late final GeneratedColumn<double> completionPct = GeneratedColumn<double>(
+    'completion_pct',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _inZonePctMeta = const VerificationMeta(
+    'inZonePct',
+  );
+  @override
+  late final GeneratedColumn<double> inZonePct = GeneratedColumn<double>(
+    'in_zone_pct',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _aboveZonePctMeta = const VerificationMeta(
+    'aboveZonePct',
+  );
+  @override
+  late final GeneratedColumn<double> aboveZonePct = GeneratedColumn<double>(
+    'above_zone_pct',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _heartPointsMeta = const VerificationMeta(
+    'heartPoints',
+  );
+  @override
+  late final GeneratedColumn<String> heartPoints = GeneratedColumn<String>(
+    'heart_points',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _healthSyncedMeta = const VerificationMeta(
+    'healthSynced',
+  );
+  @override
+  late final GeneratedColumn<bool> healthSynced = GeneratedColumn<bool>(
+    'health_synced',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("health_synced" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -9869,6 +9981,16 @@ class $ImportedSessionsTable extends ImportedSessions
     xpEarned,
     importedAt,
     origin,
+    planId,
+    planKey,
+    planWeek,
+    intensity,
+    plannedJson,
+    completionPct,
+    inZonePct,
+    aboveZonePct,
+    heartPoints,
+    healthSynced,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -10025,6 +10147,81 @@ class $ImportedSessionsTable extends ImportedSessions
         origin.isAcceptableOrUnknown(data['origin']!, _originMeta),
       );
     }
+    if (data.containsKey('plan_id')) {
+      context.handle(
+        _planIdMeta,
+        planId.isAcceptableOrUnknown(data['plan_id']!, _planIdMeta),
+      );
+    }
+    if (data.containsKey('plan_key')) {
+      context.handle(
+        _planKeyMeta,
+        planKey.isAcceptableOrUnknown(data['plan_key']!, _planKeyMeta),
+      );
+    }
+    if (data.containsKey('plan_week')) {
+      context.handle(
+        _planWeekMeta,
+        planWeek.isAcceptableOrUnknown(data['plan_week']!, _planWeekMeta),
+      );
+    }
+    if (data.containsKey('intensity')) {
+      context.handle(
+        _intensityMeta,
+        intensity.isAcceptableOrUnknown(data['intensity']!, _intensityMeta),
+      );
+    }
+    if (data.containsKey('planned_json')) {
+      context.handle(
+        _plannedJsonMeta,
+        plannedJson.isAcceptableOrUnknown(
+          data['planned_json']!,
+          _plannedJsonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('completion_pct')) {
+      context.handle(
+        _completionPctMeta,
+        completionPct.isAcceptableOrUnknown(
+          data['completion_pct']!,
+          _completionPctMeta,
+        ),
+      );
+    }
+    if (data.containsKey('in_zone_pct')) {
+      context.handle(
+        _inZonePctMeta,
+        inZonePct.isAcceptableOrUnknown(data['in_zone_pct']!, _inZonePctMeta),
+      );
+    }
+    if (data.containsKey('above_zone_pct')) {
+      context.handle(
+        _aboveZonePctMeta,
+        aboveZonePct.isAcceptableOrUnknown(
+          data['above_zone_pct']!,
+          _aboveZonePctMeta,
+        ),
+      );
+    }
+    if (data.containsKey('heart_points')) {
+      context.handle(
+        _heartPointsMeta,
+        heartPoints.isAcceptableOrUnknown(
+          data['heart_points']!,
+          _heartPointsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('health_synced')) {
+      context.handle(
+        _healthSyncedMeta,
+        healthSynced.isAcceptableOrUnknown(
+          data['health_synced']!,
+          _healthSyncedMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -10110,6 +10307,46 @@ class $ImportedSessionsTable extends ImportedSessions
         DriftSqlType.string,
         data['${effectivePrefix}origin'],
       )!,
+      planId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}plan_id'],
+      ),
+      planKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}plan_key'],
+      ),
+      planWeek: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}plan_week'],
+      ),
+      intensity: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}intensity'],
+      ),
+      plannedJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}planned_json'],
+      ),
+      completionPct: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}completion_pct'],
+      ),
+      inZonePct: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}in_zone_pct'],
+      ),
+      aboveZonePct: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}above_zone_pct'],
+      ),
+      heartPoints: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}heart_points'],
+      ),
+      healthSynced: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}health_synced'],
+      )!,
     );
   }
 
@@ -10122,7 +10359,7 @@ class $ImportedSessionsTable extends ImportedSessions
 class ImportedSession extends DataClass implements Insertable<ImportedSession> {
   final int id;
 
-  /// HKWorkout UUID (or `legacy-<id>` for a converted session that never had one).
+  /// HKWorkout UUID, `legacy-<id>` for a converted session that never had one, or the run's own id (`c-…`) for one done with Spotter.
   final String healthWorkoutId;
 
   /// running, walking, hiking, cycling, swimming, elliptical, stairs, rowing, hiit, other (see ImportedActivity).
@@ -10155,8 +10392,30 @@ class ImportedSession extends DataClass implements Insertable<ImportedSession> {
   final int xpEarned;
   final DateTime importedAt;
 
-  /// health | legacy (converted from the cardio plan feature)
+  /// watch | phone: done with Spotter. health: imported from Health by an earlier version. legacy: from the first cardio plans.
   final String origin;
+
+  /// v19, the cardio plans: which plan and which of its sessions this was. Null for everything else.
+  final String? planId;
+  final String? planKey;
+  final int? planWeek;
+
+  /// planned | optimized | push
+  final String? intensity;
+
+  /// The session as it was planned (plan_json.dart).
+  final String? plannedJson;
+
+  /// 0–100: how much of the planned time was done; the share of the target time spent in range, and above it.
+  final double? completionPct;
+  final double? inZonePct;
+  final double? aboveZonePct;
+
+  /// The heart rate at even steps from start to end, for the graph ("0,98,121,…"; 0: no reading).
+  final String? heartPoints;
+
+  /// It is in Apple Health / Health Connect.
+  final bool healthSynced;
   const ImportedSession({
     required this.id,
     required this.healthWorkoutId,
@@ -10177,6 +10436,16 @@ class ImportedSession extends DataClass implements Insertable<ImportedSession> {
     required this.xpEarned,
     required this.importedAt,
     required this.origin,
+    this.planId,
+    this.planKey,
+    this.planWeek,
+    this.intensity,
+    this.plannedJson,
+    this.completionPct,
+    this.inZonePct,
+    this.aboveZonePct,
+    this.heartPoints,
+    required this.healthSynced,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -10218,6 +10487,34 @@ class ImportedSession extends DataClass implements Insertable<ImportedSession> {
     map['xp_earned'] = Variable<int>(xpEarned);
     map['imported_at'] = Variable<DateTime>(importedAt);
     map['origin'] = Variable<String>(origin);
+    if (!nullToAbsent || planId != null) {
+      map['plan_id'] = Variable<String>(planId);
+    }
+    if (!nullToAbsent || planKey != null) {
+      map['plan_key'] = Variable<String>(planKey);
+    }
+    if (!nullToAbsent || planWeek != null) {
+      map['plan_week'] = Variable<int>(planWeek);
+    }
+    if (!nullToAbsent || intensity != null) {
+      map['intensity'] = Variable<String>(intensity);
+    }
+    if (!nullToAbsent || plannedJson != null) {
+      map['planned_json'] = Variable<String>(plannedJson);
+    }
+    if (!nullToAbsent || completionPct != null) {
+      map['completion_pct'] = Variable<double>(completionPct);
+    }
+    if (!nullToAbsent || inZonePct != null) {
+      map['in_zone_pct'] = Variable<double>(inZonePct);
+    }
+    if (!nullToAbsent || aboveZonePct != null) {
+      map['above_zone_pct'] = Variable<double>(aboveZonePct);
+    }
+    if (!nullToAbsent || heartPoints != null) {
+      map['heart_points'] = Variable<String>(heartPoints);
+    }
+    map['health_synced'] = Variable<bool>(healthSynced);
     return map;
   }
 
@@ -10256,6 +10553,34 @@ class ImportedSession extends DataClass implements Insertable<ImportedSession> {
       xpEarned: Value(xpEarned),
       importedAt: Value(importedAt),
       origin: Value(origin),
+      planId: planId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(planId),
+      planKey: planKey == null && nullToAbsent
+          ? const Value.absent()
+          : Value(planKey),
+      planWeek: planWeek == null && nullToAbsent
+          ? const Value.absent()
+          : Value(planWeek),
+      intensity: intensity == null && nullToAbsent
+          ? const Value.absent()
+          : Value(intensity),
+      plannedJson: plannedJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(plannedJson),
+      completionPct: completionPct == null && nullToAbsent
+          ? const Value.absent()
+          : Value(completionPct),
+      inZonePct: inZonePct == null && nullToAbsent
+          ? const Value.absent()
+          : Value(inZonePct),
+      aboveZonePct: aboveZonePct == null && nullToAbsent
+          ? const Value.absent()
+          : Value(aboveZonePct),
+      heartPoints: heartPoints == null && nullToAbsent
+          ? const Value.absent()
+          : Value(heartPoints),
+      healthSynced: Value(healthSynced),
     );
   }
 
@@ -10284,6 +10609,16 @@ class ImportedSession extends DataClass implements Insertable<ImportedSession> {
       xpEarned: serializer.fromJson<int>(json['xpEarned']),
       importedAt: serializer.fromJson<DateTime>(json['importedAt']),
       origin: serializer.fromJson<String>(json['origin']),
+      planId: serializer.fromJson<String?>(json['planId']),
+      planKey: serializer.fromJson<String?>(json['planKey']),
+      planWeek: serializer.fromJson<int?>(json['planWeek']),
+      intensity: serializer.fromJson<String?>(json['intensity']),
+      plannedJson: serializer.fromJson<String?>(json['plannedJson']),
+      completionPct: serializer.fromJson<double?>(json['completionPct']),
+      inZonePct: serializer.fromJson<double?>(json['inZonePct']),
+      aboveZonePct: serializer.fromJson<double?>(json['aboveZonePct']),
+      heartPoints: serializer.fromJson<String?>(json['heartPoints']),
+      healthSynced: serializer.fromJson<bool>(json['healthSynced']),
     );
   }
   @override
@@ -10309,6 +10644,16 @@ class ImportedSession extends DataClass implements Insertable<ImportedSession> {
       'xpEarned': serializer.toJson<int>(xpEarned),
       'importedAt': serializer.toJson<DateTime>(importedAt),
       'origin': serializer.toJson<String>(origin),
+      'planId': serializer.toJson<String?>(planId),
+      'planKey': serializer.toJson<String?>(planKey),
+      'planWeek': serializer.toJson<int?>(planWeek),
+      'intensity': serializer.toJson<String?>(intensity),
+      'plannedJson': serializer.toJson<String?>(plannedJson),
+      'completionPct': serializer.toJson<double?>(completionPct),
+      'inZonePct': serializer.toJson<double?>(inZonePct),
+      'aboveZonePct': serializer.toJson<double?>(aboveZonePct),
+      'heartPoints': serializer.toJson<String?>(heartPoints),
+      'healthSynced': serializer.toJson<bool>(healthSynced),
     };
   }
 
@@ -10332,6 +10677,16 @@ class ImportedSession extends DataClass implements Insertable<ImportedSession> {
     int? xpEarned,
     DateTime? importedAt,
     String? origin,
+    Value<String?> planId = const Value.absent(),
+    Value<String?> planKey = const Value.absent(),
+    Value<int?> planWeek = const Value.absent(),
+    Value<String?> intensity = const Value.absent(),
+    Value<String?> plannedJson = const Value.absent(),
+    Value<double?> completionPct = const Value.absent(),
+    Value<double?> inZonePct = const Value.absent(),
+    Value<double?> aboveZonePct = const Value.absent(),
+    Value<String?> heartPoints = const Value.absent(),
+    bool? healthSynced,
   }) => ImportedSession(
     id: id ?? this.id,
     healthWorkoutId: healthWorkoutId ?? this.healthWorkoutId,
@@ -10354,6 +10709,18 @@ class ImportedSession extends DataClass implements Insertable<ImportedSession> {
     xpEarned: xpEarned ?? this.xpEarned,
     importedAt: importedAt ?? this.importedAt,
     origin: origin ?? this.origin,
+    planId: planId.present ? planId.value : this.planId,
+    planKey: planKey.present ? planKey.value : this.planKey,
+    planWeek: planWeek.present ? planWeek.value : this.planWeek,
+    intensity: intensity.present ? intensity.value : this.intensity,
+    plannedJson: plannedJson.present ? plannedJson.value : this.plannedJson,
+    completionPct: completionPct.present
+        ? completionPct.value
+        : this.completionPct,
+    inZonePct: inZonePct.present ? inZonePct.value : this.inZonePct,
+    aboveZonePct: aboveZonePct.present ? aboveZonePct.value : this.aboveZonePct,
+    heartPoints: heartPoints.present ? heartPoints.value : this.heartPoints,
+    healthSynced: healthSynced ?? this.healthSynced,
   );
   ImportedSession copyWithCompanion(ImportedSessionsCompanion data) {
     return ImportedSession(
@@ -10390,6 +10757,26 @@ class ImportedSession extends DataClass implements Insertable<ImportedSession> {
           ? data.importedAt.value
           : this.importedAt,
       origin: data.origin.present ? data.origin.value : this.origin,
+      planId: data.planId.present ? data.planId.value : this.planId,
+      planKey: data.planKey.present ? data.planKey.value : this.planKey,
+      planWeek: data.planWeek.present ? data.planWeek.value : this.planWeek,
+      intensity: data.intensity.present ? data.intensity.value : this.intensity,
+      plannedJson: data.plannedJson.present
+          ? data.plannedJson.value
+          : this.plannedJson,
+      completionPct: data.completionPct.present
+          ? data.completionPct.value
+          : this.completionPct,
+      inZonePct: data.inZonePct.present ? data.inZonePct.value : this.inZonePct,
+      aboveZonePct: data.aboveZonePct.present
+          ? data.aboveZonePct.value
+          : this.aboveZonePct,
+      heartPoints: data.heartPoints.present
+          ? data.heartPoints.value
+          : this.heartPoints,
+      healthSynced: data.healthSynced.present
+          ? data.healthSynced.value
+          : this.healthSynced,
     );
   }
 
@@ -10414,13 +10801,23 @@ class ImportedSession extends DataClass implements Insertable<ImportedSession> {
           ..write('rating: $rating, ')
           ..write('xpEarned: $xpEarned, ')
           ..write('importedAt: $importedAt, ')
-          ..write('origin: $origin')
+          ..write('origin: $origin, ')
+          ..write('planId: $planId, ')
+          ..write('planKey: $planKey, ')
+          ..write('planWeek: $planWeek, ')
+          ..write('intensity: $intensity, ')
+          ..write('plannedJson: $plannedJson, ')
+          ..write('completionPct: $completionPct, ')
+          ..write('inZonePct: $inZonePct, ')
+          ..write('aboveZonePct: $aboveZonePct, ')
+          ..write('heartPoints: $heartPoints, ')
+          ..write('healthSynced: $healthSynced')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     id,
     healthWorkoutId,
     activityType,
@@ -10440,7 +10837,17 @@ class ImportedSession extends DataClass implements Insertable<ImportedSession> {
     xpEarned,
     importedAt,
     origin,
-  );
+    planId,
+    planKey,
+    planWeek,
+    intensity,
+    plannedJson,
+    completionPct,
+    inZonePct,
+    aboveZonePct,
+    heartPoints,
+    healthSynced,
+  ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -10463,7 +10870,17 @@ class ImportedSession extends DataClass implements Insertable<ImportedSession> {
           other.rating == this.rating &&
           other.xpEarned == this.xpEarned &&
           other.importedAt == this.importedAt &&
-          other.origin == this.origin);
+          other.origin == this.origin &&
+          other.planId == this.planId &&
+          other.planKey == this.planKey &&
+          other.planWeek == this.planWeek &&
+          other.intensity == this.intensity &&
+          other.plannedJson == this.plannedJson &&
+          other.completionPct == this.completionPct &&
+          other.inZonePct == this.inZonePct &&
+          other.aboveZonePct == this.aboveZonePct &&
+          other.heartPoints == this.heartPoints &&
+          other.healthSynced == this.healthSynced);
 }
 
 class ImportedSessionsCompanion extends UpdateCompanion<ImportedSession> {
@@ -10486,6 +10903,16 @@ class ImportedSessionsCompanion extends UpdateCompanion<ImportedSession> {
   final Value<int> xpEarned;
   final Value<DateTime> importedAt;
   final Value<String> origin;
+  final Value<String?> planId;
+  final Value<String?> planKey;
+  final Value<int?> planWeek;
+  final Value<String?> intensity;
+  final Value<String?> plannedJson;
+  final Value<double?> completionPct;
+  final Value<double?> inZonePct;
+  final Value<double?> aboveZonePct;
+  final Value<String?> heartPoints;
+  final Value<bool> healthSynced;
   const ImportedSessionsCompanion({
     this.id = const Value.absent(),
     this.healthWorkoutId = const Value.absent(),
@@ -10506,6 +10933,16 @@ class ImportedSessionsCompanion extends UpdateCompanion<ImportedSession> {
     this.xpEarned = const Value.absent(),
     this.importedAt = const Value.absent(),
     this.origin = const Value.absent(),
+    this.planId = const Value.absent(),
+    this.planKey = const Value.absent(),
+    this.planWeek = const Value.absent(),
+    this.intensity = const Value.absent(),
+    this.plannedJson = const Value.absent(),
+    this.completionPct = const Value.absent(),
+    this.inZonePct = const Value.absent(),
+    this.aboveZonePct = const Value.absent(),
+    this.heartPoints = const Value.absent(),
+    this.healthSynced = const Value.absent(),
   });
   ImportedSessionsCompanion.insert({
     this.id = const Value.absent(),
@@ -10527,6 +10964,16 @@ class ImportedSessionsCompanion extends UpdateCompanion<ImportedSession> {
     this.xpEarned = const Value.absent(),
     required DateTime importedAt,
     this.origin = const Value.absent(),
+    this.planId = const Value.absent(),
+    this.planKey = const Value.absent(),
+    this.planWeek = const Value.absent(),
+    this.intensity = const Value.absent(),
+    this.plannedJson = const Value.absent(),
+    this.completionPct = const Value.absent(),
+    this.inZonePct = const Value.absent(),
+    this.aboveZonePct = const Value.absent(),
+    this.heartPoints = const Value.absent(),
+    this.healthSynced = const Value.absent(),
   }) : healthWorkoutId = Value(healthWorkoutId),
        activityType = Value(activityType),
        title = Value(title),
@@ -10554,6 +11001,16 @@ class ImportedSessionsCompanion extends UpdateCompanion<ImportedSession> {
     Expression<int>? xpEarned,
     Expression<DateTime>? importedAt,
     Expression<String>? origin,
+    Expression<String>? planId,
+    Expression<String>? planKey,
+    Expression<int>? planWeek,
+    Expression<String>? intensity,
+    Expression<String>? plannedJson,
+    Expression<double>? completionPct,
+    Expression<double>? inZonePct,
+    Expression<double>? aboveZonePct,
+    Expression<String>? heartPoints,
+    Expression<bool>? healthSynced,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -10575,6 +11032,16 @@ class ImportedSessionsCompanion extends UpdateCompanion<ImportedSession> {
       if (xpEarned != null) 'xp_earned': xpEarned,
       if (importedAt != null) 'imported_at': importedAt,
       if (origin != null) 'origin': origin,
+      if (planId != null) 'plan_id': planId,
+      if (planKey != null) 'plan_key': planKey,
+      if (planWeek != null) 'plan_week': planWeek,
+      if (intensity != null) 'intensity': intensity,
+      if (plannedJson != null) 'planned_json': plannedJson,
+      if (completionPct != null) 'completion_pct': completionPct,
+      if (inZonePct != null) 'in_zone_pct': inZonePct,
+      if (aboveZonePct != null) 'above_zone_pct': aboveZonePct,
+      if (heartPoints != null) 'heart_points': heartPoints,
+      if (healthSynced != null) 'health_synced': healthSynced,
     });
   }
 
@@ -10598,6 +11065,16 @@ class ImportedSessionsCompanion extends UpdateCompanion<ImportedSession> {
     Value<int>? xpEarned,
     Value<DateTime>? importedAt,
     Value<String>? origin,
+    Value<String?>? planId,
+    Value<String?>? planKey,
+    Value<int?>? planWeek,
+    Value<String?>? intensity,
+    Value<String?>? plannedJson,
+    Value<double?>? completionPct,
+    Value<double?>? inZonePct,
+    Value<double?>? aboveZonePct,
+    Value<String?>? heartPoints,
+    Value<bool>? healthSynced,
   }) {
     return ImportedSessionsCompanion(
       id: id ?? this.id,
@@ -10619,6 +11096,16 @@ class ImportedSessionsCompanion extends UpdateCompanion<ImportedSession> {
       xpEarned: xpEarned ?? this.xpEarned,
       importedAt: importedAt ?? this.importedAt,
       origin: origin ?? this.origin,
+      planId: planId ?? this.planId,
+      planKey: planKey ?? this.planKey,
+      planWeek: planWeek ?? this.planWeek,
+      intensity: intensity ?? this.intensity,
+      plannedJson: plannedJson ?? this.plannedJson,
+      completionPct: completionPct ?? this.completionPct,
+      inZonePct: inZonePct ?? this.inZonePct,
+      aboveZonePct: aboveZonePct ?? this.aboveZonePct,
+      heartPoints: heartPoints ?? this.heartPoints,
+      healthSynced: healthSynced ?? this.healthSynced,
     );
   }
 
@@ -10682,6 +11169,36 @@ class ImportedSessionsCompanion extends UpdateCompanion<ImportedSession> {
     if (origin.present) {
       map['origin'] = Variable<String>(origin.value);
     }
+    if (planId.present) {
+      map['plan_id'] = Variable<String>(planId.value);
+    }
+    if (planKey.present) {
+      map['plan_key'] = Variable<String>(planKey.value);
+    }
+    if (planWeek.present) {
+      map['plan_week'] = Variable<int>(planWeek.value);
+    }
+    if (intensity.present) {
+      map['intensity'] = Variable<String>(intensity.value);
+    }
+    if (plannedJson.present) {
+      map['planned_json'] = Variable<String>(plannedJson.value);
+    }
+    if (completionPct.present) {
+      map['completion_pct'] = Variable<double>(completionPct.value);
+    }
+    if (inZonePct.present) {
+      map['in_zone_pct'] = Variable<double>(inZonePct.value);
+    }
+    if (aboveZonePct.present) {
+      map['above_zone_pct'] = Variable<double>(aboveZonePct.value);
+    }
+    if (heartPoints.present) {
+      map['heart_points'] = Variable<String>(heartPoints.value);
+    }
+    if (healthSynced.present) {
+      map['health_synced'] = Variable<bool>(healthSynced.value);
+    }
     return map;
   }
 
@@ -10706,7 +11223,17 @@ class ImportedSessionsCompanion extends UpdateCompanion<ImportedSession> {
           ..write('rating: $rating, ')
           ..write('xpEarned: $xpEarned, ')
           ..write('importedAt: $importedAt, ')
-          ..write('origin: $origin')
+          ..write('origin: $origin, ')
+          ..write('planId: $planId, ')
+          ..write('planKey: $planKey, ')
+          ..write('planWeek: $planWeek, ')
+          ..write('intensity: $intensity, ')
+          ..write('plannedJson: $plannedJson, ')
+          ..write('completionPct: $completionPct, ')
+          ..write('inZonePct: $inZonePct, ')
+          ..write('aboveZonePct: $aboveZonePct, ')
+          ..write('heartPoints: $heartPoints, ')
+          ..write('healthSynced: $healthSynced')
           ..write(')'))
         .toString();
   }
@@ -19964,6 +20491,16 @@ typedef $$ImportedSessionsTableCreateCompanionBuilder =
       Value<int> xpEarned,
       required DateTime importedAt,
       Value<String> origin,
+      Value<String?> planId,
+      Value<String?> planKey,
+      Value<int?> planWeek,
+      Value<String?> intensity,
+      Value<String?> plannedJson,
+      Value<double?> completionPct,
+      Value<double?> inZonePct,
+      Value<double?> aboveZonePct,
+      Value<String?> heartPoints,
+      Value<bool> healthSynced,
     });
 typedef $$ImportedSessionsTableUpdateCompanionBuilder =
     ImportedSessionsCompanion Function({
@@ -19986,6 +20523,16 @@ typedef $$ImportedSessionsTableUpdateCompanionBuilder =
       Value<int> xpEarned,
       Value<DateTime> importedAt,
       Value<String> origin,
+      Value<String?> planId,
+      Value<String?> planKey,
+      Value<int?> planWeek,
+      Value<String?> intensity,
+      Value<String?> plannedJson,
+      Value<double?> completionPct,
+      Value<double?> inZonePct,
+      Value<double?> aboveZonePct,
+      Value<String?> heartPoints,
+      Value<bool> healthSynced,
     });
 
 class $$ImportedSessionsTableFilterComposer
@@ -20089,6 +20636,56 @@ class $$ImportedSessionsTableFilterComposer
 
   ColumnFilters<String> get origin => $composableBuilder(
     column: $table.origin,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get planId => $composableBuilder(
+    column: $table.planId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get planKey => $composableBuilder(
+    column: $table.planKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get planWeek => $composableBuilder(
+    column: $table.planWeek,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get intensity => $composableBuilder(
+    column: $table.intensity,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get plannedJson => $composableBuilder(
+    column: $table.plannedJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get completionPct => $composableBuilder(
+    column: $table.completionPct,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get inZonePct => $composableBuilder(
+    column: $table.inZonePct,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get aboveZonePct => $composableBuilder(
+    column: $table.aboveZonePct,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get heartPoints => $composableBuilder(
+    column: $table.heartPoints,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get healthSynced => $composableBuilder(
+    column: $table.healthSynced,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -20196,6 +20793,56 @@ class $$ImportedSessionsTableOrderingComposer
     column: $table.origin,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get planId => $composableBuilder(
+    column: $table.planId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get planKey => $composableBuilder(
+    column: $table.planKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get planWeek => $composableBuilder(
+    column: $table.planWeek,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get intensity => $composableBuilder(
+    column: $table.intensity,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get plannedJson => $composableBuilder(
+    column: $table.plannedJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get completionPct => $composableBuilder(
+    column: $table.completionPct,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get inZonePct => $composableBuilder(
+    column: $table.inZonePct,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get aboveZonePct => $composableBuilder(
+    column: $table.aboveZonePct,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get heartPoints => $composableBuilder(
+    column: $table.heartPoints,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get healthSynced => $composableBuilder(
+    column: $table.healthSynced,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$ImportedSessionsTableAnnotationComposer
@@ -20277,6 +20924,46 @@ class $$ImportedSessionsTableAnnotationComposer
 
   GeneratedColumn<String> get origin =>
       $composableBuilder(column: $table.origin, builder: (column) => column);
+
+  GeneratedColumn<String> get planId =>
+      $composableBuilder(column: $table.planId, builder: (column) => column);
+
+  GeneratedColumn<String> get planKey =>
+      $composableBuilder(column: $table.planKey, builder: (column) => column);
+
+  GeneratedColumn<int> get planWeek =>
+      $composableBuilder(column: $table.planWeek, builder: (column) => column);
+
+  GeneratedColumn<String> get intensity =>
+      $composableBuilder(column: $table.intensity, builder: (column) => column);
+
+  GeneratedColumn<String> get plannedJson => $composableBuilder(
+    column: $table.plannedJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get completionPct => $composableBuilder(
+    column: $table.completionPct,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get inZonePct =>
+      $composableBuilder(column: $table.inZonePct, builder: (column) => column);
+
+  GeneratedColumn<double> get aboveZonePct => $composableBuilder(
+    column: $table.aboveZonePct,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get heartPoints => $composableBuilder(
+    column: $table.heartPoints,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get healthSynced => $composableBuilder(
+    column: $table.healthSynced,
+    builder: (column) => column,
+  );
 }
 
 class $$ImportedSessionsTableTableManager
@@ -20335,6 +21022,16 @@ class $$ImportedSessionsTableTableManager
                 Value<int> xpEarned = const Value.absent(),
                 Value<DateTime> importedAt = const Value.absent(),
                 Value<String> origin = const Value.absent(),
+                Value<String?> planId = const Value.absent(),
+                Value<String?> planKey = const Value.absent(),
+                Value<int?> planWeek = const Value.absent(),
+                Value<String?> intensity = const Value.absent(),
+                Value<String?> plannedJson = const Value.absent(),
+                Value<double?> completionPct = const Value.absent(),
+                Value<double?> inZonePct = const Value.absent(),
+                Value<double?> aboveZonePct = const Value.absent(),
+                Value<String?> heartPoints = const Value.absent(),
+                Value<bool> healthSynced = const Value.absent(),
               }) => ImportedSessionsCompanion(
                 id: id,
                 healthWorkoutId: healthWorkoutId,
@@ -20355,6 +21052,16 @@ class $$ImportedSessionsTableTableManager
                 xpEarned: xpEarned,
                 importedAt: importedAt,
                 origin: origin,
+                planId: planId,
+                planKey: planKey,
+                planWeek: planWeek,
+                intensity: intensity,
+                plannedJson: plannedJson,
+                completionPct: completionPct,
+                inZonePct: inZonePct,
+                aboveZonePct: aboveZonePct,
+                heartPoints: heartPoints,
+                healthSynced: healthSynced,
               ),
           createCompanionCallback:
               ({
@@ -20377,6 +21084,16 @@ class $$ImportedSessionsTableTableManager
                 Value<int> xpEarned = const Value.absent(),
                 required DateTime importedAt,
                 Value<String> origin = const Value.absent(),
+                Value<String?> planId = const Value.absent(),
+                Value<String?> planKey = const Value.absent(),
+                Value<int?> planWeek = const Value.absent(),
+                Value<String?> intensity = const Value.absent(),
+                Value<String?> plannedJson = const Value.absent(),
+                Value<double?> completionPct = const Value.absent(),
+                Value<double?> inZonePct = const Value.absent(),
+                Value<double?> aboveZonePct = const Value.absent(),
+                Value<String?> heartPoints = const Value.absent(),
+                Value<bool> healthSynced = const Value.absent(),
               }) => ImportedSessionsCompanion.insert(
                 id: id,
                 healthWorkoutId: healthWorkoutId,
@@ -20397,6 +21114,16 @@ class $$ImportedSessionsTableTableManager
                 xpEarned: xpEarned,
                 importedAt: importedAt,
                 origin: origin,
+                planId: planId,
+                planKey: planKey,
+                planWeek: planWeek,
+                intensity: intensity,
+                plannedJson: plannedJson,
+                completionPct: completionPct,
+                inZonePct: inZonePct,
+                aboveZonePct: aboveZonePct,
+                heartPoints: heartPoints,
+                healthSynced: healthSynced,
               ),
           withReferenceMapper: (p0) => p0
               .map(

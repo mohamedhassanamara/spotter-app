@@ -194,15 +194,23 @@ Booleans are `true` or `false`. Nulls are empty fields. Column names match the J
 
 ## Cardio sessions (additive)
 
-`cardio_sessions` in the JSON, and `spotter-cardio-<stamp>.csv` (one row per imported cardio session, oldest first). These are workouts imported from Apple Health (and, for old installs, sessions converted from the removed cardio plan feature).
-Columns (CSV) / fields (JSON): `id, health_workout_id, activity_type, title, started_at, ended_at, duration_s, avg_hr_bpm, max_hr_bpm, kcal, distance_m, hr_drift_pct, hr_recovery_1m_bpm, load, rating, xp_earned, origin, zone_seconds`
+`cardio_sessions` in the JSON, and `spotter-cardio-<stamp>.csv` (one row per cardio session, oldest first): those done with Spotter on the phone or the watch, and in older installs workouts that were imported from Apple Health or converted from the first cardio plans.
+Columns (CSV) / fields (JSON): `id, health_workout_id, activity_type, title, started_at, ended_at, duration_s, avg_hr_bpm, max_hr_bpm, kcal, distance_m, hr_drift_pct, hr_recovery_1m_bpm, load, rating, xp_earned, origin, zone_seconds, plan_id, plan_key, plan_week, intensity, completion_pct, in_zone_pct, above_zone_pct, heart_points, planned`
 
 | Field | Meaning |
 |---|---|
-| `health_workout_id` | HKWorkout UUID (unique: one import per workout), or `legacy-<id>` for a converted session that never had one |
+| `health_workout_id` | Unique: `c-…` for a session done with Spotter, the HKWorkout UUID of an imported one, or `legacy-<id>` for a converted session that never had one |
 | `activity_type` | `running, walking, hiking, cycling, swimming, elliptical, stairs, rowing, hiit, mixed, other` |
 | `hr_drift_pct` | Steady sessions ≥ 20 min: heart-rate rise between the first and second half at the same effort |
 | `load` | Simplified TRIMP: minutes in each zone × zone number |
 | `rating` | `easy, justRight, hard, couldntFinish` (optional) |
-| `origin` | `health` or `legacy` |
+| `origin` | `watch` or `phone` (what recorded it), `health` (imported) or `legacy` |
 | `zone_seconds` | `{ "1": seconds, … "5": seconds }` (null without heart rate) |
+| `plan_id`, `plan_key`, `plan_week` | The plan and the session of it (`w3-d2`: week 3, day offset 2); null outside a plan |
+| `intensity` | `planned, optimized, push`: how it was done |
+| `completion_pct` | How much of the planned time was done |
+| `in_zone_pct`, `above_zone_pct` | Share of the time with a target heart rate spent in it, and above it |
+| `heart_points` | Up to 90 heart-rate readings at even steps, comma separated, 0 for none |
+| `planned` | The session as it was planned (type, machine, blocks of steps) |
+
+`settings` also carries `cardio_plan` (the answers the plan is worked out from and its weekly changes), `cardio_plan_marks`, `cardio_skipped_keys`, `cardio_bike_offset`, `cardio_age` and `cardio_sex`.

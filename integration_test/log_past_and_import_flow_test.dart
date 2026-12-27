@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:spotter/core/settings/app_settings.dart';
-import 'package:spotter/features/cardio/data/cardio_health_source.dart';
 import 'package:spotter/features/cardio/data/cardio_providers.dart';
 import 'package:spotter/features/library/data/exercise_repository.dart';
 import 'package:spotter/features/workout/data/routine_repository.dart';
@@ -16,11 +15,7 @@ void main() {
 
   testWidgets('Log a past workout for today (no Health prompt, no linking), then streak, history and ranks follow', (tester) async {
     final h = AppHarness(tester);
-    final now = DateTime.now();
-    // A strength workout in Health is never offered, linked or logged from there any more.
-    final start = DateTime(now.year, now.month, now.day, 7);
-    final hk = HealthWorkout(id: 'HK-STRENGTH-1', type: 'strength', label: 'Traditional Strength Training', kind: 'strength', start: start, end: start.add(const Duration(minutes: 52)), avgHr: 118, kcal: 310, source: 'com.apple.health.watch');
-    final fake = FakeCardioHealthSource(healthWorkouts: [hk]);
+    final fake = FakeCardioHealthSource();
     await h.launchFresh(overrides: [cardioHealthSourceProvider.overrideWithValue(fake)]);
     await h.onboard();
 
@@ -37,7 +32,6 @@ void main() {
     await h.tap(find.byKey(const ValueKey('tab-train')));
     await h.tap(find.byKey(const ValueKey('train-log-past')));
     await h.waitFor(find.byKey(const ValueKey('past-date')), reason: 'the log-past setup', scroll: false);
-    expect(find.byKey(const ValueKey('past-health-HK-STRENGTH-1')), findsNothing);
     expect(find.byKey(const ValueKey('past-use-health')), findsNothing);
     await h.shot('log-past-setup');
 

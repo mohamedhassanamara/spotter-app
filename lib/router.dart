@@ -35,7 +35,11 @@ import 'features/ranks/presentation/progress_screen.dart';
 import 'features/settings/presentation/error_log_screen.dart';
 import 'features/settings/presentation/settings_screen.dart';
 import 'core/diagnostics/error_log.dart';
-import 'features/health_import/presentation/health_import_screen.dart';
+import 'features/cardio/presentation/live_screen.dart';
+import 'features/cardio/presentation/plan_screen.dart';
+import 'features/cardio/presentation/prep_screen.dart';
+import 'features/cardio/presentation/result_screen.dart';
+import 'features/cardio/presentation/setup_screen.dart';
 import 'features/history/presentation/duplicate_audit_screen.dart';
 import 'features/workout/presentation/log_past_screen.dart';
 import 'features/workout/presentation/active_workout_screen.dart';
@@ -97,7 +101,13 @@ abstract final class Routes {
   static const duplicates = '/settings/duplicates';
   static const cardio = '/cardio';
   static const cardioEngine = '/cardio/engine';
-  static const cardioImport = '/cardio/import';
+  static const cardioSetup = '/cardio/setup';
+  static const cardioPlan = '/cardio/plan';
+  static const cardioLive = '/cardio/live';
+
+  /// Before a session: one of the plan, or without [key] an easy one outside it.
+  static String cardioPrep([String? key]) => key == null ? '/cardio/prep' : '/cardio/prep?key=$key';
+  static String cardioResult(int id) => '/cardio/result/$id';
   static const animationLab = '/settings/animation-lab';
   static const cardioRankUp = '/cardio/rank-up';
   static String cardioDetails(int id) => '/cardio/details/$id';
@@ -175,7 +185,11 @@ GoRouter buildRouter(ValueListenable<bool> onboarded) {
             GoRoute(path: Routes.cardio, pageBuilder: _screen((_, _) => const CardioScreen()), routes: [
               GoRoute(path: 'engine', pageBuilder: _screen((_, _) => const InTabPage(child: EngineScreen()))),
               GoRoute(path: 'details/:id', pageBuilder: _screen((_, s) => InTabPage(child: CardioDetailsScreen(id: int.parse(s.pathParameters['id']!))))),
-              GoRoute(path: 'import', parentNavigatorKey: rootNavigatorKey, pageBuilder: _screen((_, _) => const HealthImportScreen())),
+              GoRoute(path: 'plan', pageBuilder: _screen((_, _) => const InTabPage(child: CardioPlanScreen()))),
+              GoRoute(path: 'setup', parentNavigatorKey: rootNavigatorKey, pageBuilder: _screen((_, s) => CardioSetupScreen(only: s.uri.queryParameters['only']))),
+              GoRoute(path: 'prep', parentNavigatorKey: rootNavigatorKey, pageBuilder: _screen((_, s) => CardioPrepScreen(planKey: s.uri.queryParameters['key']))),
+              GoRoute(path: 'live', parentNavigatorKey: rootNavigatorKey, pageBuilder: _screen((_, _) => const CardioLiveScreen())),
+              GoRoute(path: 'result/:id', parentNavigatorKey: rootNavigatorKey, pageBuilder: (_, s) => _fadePage(s, CardioResultScreen(id: int.parse(s.pathParameters['id']!)))),
               GoRoute(
                 path: 'rank-up',
                 parentNavigatorKey: rootNavigatorKey,

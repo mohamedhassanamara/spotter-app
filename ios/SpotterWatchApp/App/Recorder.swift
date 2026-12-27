@@ -1,7 +1,7 @@
 import Foundation
 import HealthKit
 
-/// Records the workout the way the Workout app does: a live session that keeps the sensors and this app awake, and one Health workout at the end with
+/// Records a workout or a cardio session the way the Workout app does: a live session that keeps the sensors and this app awake, and one Health workout at the end with
 /// heart rate, calories, the exercises as segments and how hard it was.
 @MainActor
 final class Recorder: NSObject {
@@ -9,6 +9,7 @@ final class Recorder: NSObject {
 
   var onHeart: ((Double, Date) -> Void)?
   var onEnergy: ((Double) -> Void)?
+  var onDistance: ((Double) -> Void)?
   var onState: ((State) -> Void)?
 
   private let store = HKHealthStore()
@@ -19,33 +20,50 @@ final class Recorder: NSObject {
 
   var isRecording: Bool { state == .running || state == .paused }
 
-  private var share: Set<HKSampleType> {
+  /// The workout type of a session, as the iPhone has it (Runner/CardioHealthBridge.swift).
+  static func activity(_ run: CardioRun?) -> HKWorkoutActivityType {
+    guard let run else { return .traditionalStrengthTraining }
+    switch run.activity {
+    case "running": return .running
+    case "cycling": return .cycling
+    case "elliptical": return .elliptical
+    case "stairs": return .stairClimbing
+    default: return .mixedCardio
+    }
+  }
+
+  nonisolated private static let distances = [HKQuantityType(.distanceWalkingRunning), HKQuantityType(.distanceCycling)]
+
+  /// Lifting and cardio ask for the same, so nobody sees the sheet a second time at their first run.
+  private static var share: Set<HKSampleType> {
     var s: Set<HKSampleType> = [.workoutType(), HKQuantityType(.activeEnergyBurned), HKQuantityType(.basalEnergyBurned), HKQuantityType(.heartRate)]
+    s.formUnion(distances)
     if #available(watchOS 11.0, *) { s.insert(HKQuantityType(.workoutEffortScore)) }
     return s
   }
 
-  private var read: Set<HKObjectType> {
-    [.workoutType(), HKQuantityType(.heartRate), HKQuantityType(.activeEnergyBurned), HKQuantityType(.basalEnergyBurned)]
+  private static var read: Set<HKObjectType> {
+    let s: Set<HKObjectType> = [.workoutType(), HKQuantityType(.heartRate), HKQuantityType(.activeEnergyBurned), HKQuantityType(.basalEnergyBurned)]
+    return s.union(distances)
   }
 
   /// Starts recording a workout that began at [start]. False when Health is not available or not allowed.
-  func start(at start: Date, name: String) async -> Bool {
+  func start(at start: Date, name: String, run: CardioRun?) async -> Bool {
     guard state == .idle, HKHealthStore.isHealthDataAvailable() else { return false }
     state = .starting
-    try? await store.requestAuthorization(toShare: share, read: read)
+    try? await store.requestAuthorization(toShare: Self.share, read: Self.read)
     guard store.authorizationStatus(for: .workoutType()) == .sharingAuthorized else { state = .idle; return false }
     do {
       let c = HKWorkoutConfiguration()
-      c.activityType = .traditionalStrengthTraining
-      c.locationType = .indoor
+      c.activityType = Self.activity(run)
+      c.locationType = run?.indoor ?? true ? .indoor : .outdoor
       let s = try HKWorkoutSession(healthStore: store, configuration: c), b = s.associatedWorkoutBuilder()
       b.dataSource = HKLiveWorkoutDataSource(healthStore: store, workoutConfiguration: c)
       attach(s, b)
       let from = min(start, Date())
       s.startActivity(with: from)
       try await b.beginCollection(at: from)
-      try? await b.addMetadata([HKMetadataKeyWorkoutBrandName: name, HKMetadataKeyIndoorWorkout: true])
+      try? await b.addMetadata([HKMetadataKeyWorkoutBrandName: name, HKMetadataKeyIndoorWorkout: run?.indoor ?? true])
       state = .running
       return true
     } catch {
@@ -173,6 +191,11 @@ extension Recorder: HKWorkoutSessionDelegate, HKLiveWorkoutBuilderDelegate {
     if types.contains(energy), let q = b.statistics(for: energy)?.sumQuantity() {
       let kcal = q.doubleValue(for: .kilocalorie())
       Task { @MainActor in self.onEnergy?(kcal) }
+    }
+    for d in Self.distances where types.contains(d) {
+      guard let q = b.statistics(for: d)?.sumQuantity() else { continue }
+      let metres = q.doubleValue(for: .meter())
+      Task { @MainActor in self.onDistance?(metres) }
     }
   }
 

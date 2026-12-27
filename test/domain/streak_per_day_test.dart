@@ -14,6 +14,7 @@ import 'package:spotter/features/library/domain/exercise_info.dart';
 import 'package:spotter/features/workout/data/finish_service.dart';
 import 'package:spotter/features/workout/data/history_repository.dart';
 import 'package:spotter/features/workout/data/session_writer.dart';
+import '../support/fake_cardio.dart';
 
 DateTime _at(int day, [int h = 9, int m = 0]) => DateTime(2026, 11, day, h, m);
 
@@ -83,7 +84,7 @@ void main() {
       return FinishService(db).finish(sessionId: id, now: now, catalog: catalog, settings: const SettingsModel(), endedAt: start.add(Duration(minutes: minutes)));
     }
 
-    Future<void> imported(DateTime start, {int minutes = 30}) => ImportedSessionRepository(db).insert(
+    Future<void> imported(DateTime start, {int minutes = 30}) => ImportedSessionRepository(db).insertImported(
           healthWorkoutId: 'hk-${start.toIso8601String()}',
           activityType: 'running',
           title: 'Running',

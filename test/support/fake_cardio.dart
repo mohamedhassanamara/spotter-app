@@ -1,8 +1,33 @@
+import 'dart:convert';
 import 'dart:math' as math;
 
+import 'package:drift/drift.dart' show Value;
+import 'package:spotter/core/db/database.dart';
 import 'package:spotter/features/cardio/data/cardio_health_source.dart';
+import 'package:spotter/features/cardio/data/imported_session_repository.dart';
 import 'package:spotter/features/cardio/domain/max_hr.dart';
+import 'package:spotter/features/cardio/domain/session_analysis.dart';
 import 'package:spotter/features/readiness/domain/metrics_aggregator.dart';
+import 'package:spotter/features/watch/data/watch_channel.dart';
+
+/// No watch: a flow on a simulator must not depend on one being paired with it.
+class NoWatch implements WatchChannel {
+  @override
+  Stream<Map<String, Object?>> get events => const Stream.empty();
+  @override
+  Future<WatchStatus> status() async => const WatchStatus();
+  @override
+  Future<void> push(String live, String? plan) async {}
+  @override
+  Future<List<String>> inbox() async => const [];
+  @override
+  Future<void> ack(List<String> ids) async {}
+  @override
+  Future<bool> launch({String? activity, bool indoor = true}) async => false;
+  @override
+  Future<bool> save(Map<String, Object?> workout) async => false;
+}
+
 /// A deterministic persona for tests and screenshots.
 class FakeCardioHealthSource implements CardioHealthSource {
   FakeCardioHealthSource({
@@ -13,7 +38,6 @@ class FakeCardioHealthSource implements CardioHealthSource {
     this.hrr,
     this.hrSource,
     this.vo2Samples,
-    this.healthWorkouts = const [],
     this.askStateValue = HealthAskState.asked,
   });
   final CardioProfile profileValue;
@@ -24,7 +48,9 @@ class FakeCardioHealthSource implements CardioHealthSource {
 
   /// Explicit VO2 max samples (tests: sparse, old, none); overrides the flat series.
   final List<TimedValue>? vo2Samples;
-  final List<HealthWorkout> healthWorkouts;
+  /// What was saved to Health.
+  final saved = <Map<String, Object?>>[];
+  bool canSave = true;
   final HealthAskState askStateValue;
   int requestCount = 0;
 
@@ -48,10 +74,10 @@ class FakeCardioHealthSource implements CardioHealthSource {
   }
 
   @override
-  Future<List<HealthWorkout>> allWorkouts(DateTime from, DateTime to) async => [
-        for (final w in healthWorkouts)
-          if (!w.start.isBefore(from) && !w.start.isAfter(to)) w,
-      ];
+  Future<bool> saveWorkout(Map<String, Object?> workout) async {
+    if (canSave) saved.add(workout);
+    return canSave;
+  }
 
   @override
   Future<CardioProfile> profile() async => profileValue;
@@ -83,4 +109,34 @@ class FakeCardioHealthSource implements CardioHealthSource {
 
   @override
   Future<List<HrSample>> heartRateSamples(DateTime from, DateTime to) async => hrSource?.call(from, to) ?? const [];
+}
+
+/// A session as older versions imported it from Health: people have these, and nothing makes new ones.
+extension ImportedFromHealth on ImportedSessionRepository {
+  Future<int?> insertImported({
+    required String healthWorkoutId,
+    required String activityType,
+    required String title,
+    required DateTime start,
+    required DateTime end,
+    required SessionAnalysis analysis,
+    required DateTime importedAt,
+    double? kcal,
+  }) =>
+      insert(ImportedSessionsCompanion.insert(
+        healthWorkoutId: healthWorkoutId,
+        activityType: activityType,
+        title: title,
+        startedAt: start,
+        endedAt: end,
+        durationSec: analysis.durationSec,
+        importedAt: importedAt,
+        avgHr: Value(analysis.avgHr),
+        maxHr: Value(analysis.maxHr),
+        kcal: Value(kcal),
+        zoneSecondsJson: Value(analysis.hasHeartRate ? jsonEncode({for (final e in analysis.zoneSeconds.entries) '${e.key}': e.value}) : null),
+        hrDriftPct: Value(analysis.hrDriftPct),
+        hrRecovery1m: Value(analysis.hrRecovery1m),
+        load: Value(analysis.load),
+      ));
 }

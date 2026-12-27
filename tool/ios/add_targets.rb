@@ -59,7 +59,7 @@ embed = lambda do |host, name, dst, path, product|
   phase
 end
 
-core = %w[Messages Deck Heart].map { |f| "SpotterWatchApp/Core/#{f}.swift" }
+core = %w[Messages Deck Heart CardioRun].map { |f| "SpotterWatchApp/Core/#{f}.swift" }
 app = Dir[File.join(root, 'SpotterWatchApp/App/*.swift')].sort.map { |f| f.delete_prefix("#{root}/") }
 face = make.call('SpotterWatchWidgets', :app_extension, "#{APP}.watchkitapp.widgets", %w[SpotterWatchWidgets/SpotterWatchWidgets.swift Shared/SpotterWidgetData.swift],
                  'LD_RUNPATH_SEARCH_PATHS' => ['$(inherited)', '@executable_path/Frameworks', '@executable_path/../../Frameworks'])

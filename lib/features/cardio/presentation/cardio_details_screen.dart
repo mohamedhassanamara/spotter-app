@@ -9,19 +9,21 @@ import '../data/imported_providers.dart';
 import '../data/imported_session_repository.dart';
 import '../domain/max_hr.dart';
 import '../domain/session_analysis.dart';
+import '../domain/session_text.dart';
 import 'after/emoji_rating.dart';
 import 'imported_widgets.dart';
 
-/// The heart-rate samples of an imported session (re-read from Health).
+/// The heart-rate samples of a session: what was stored with it, or read again from Health.
 final importedSessionSamplesProvider = FutureProvider.autoDispose.family<List<HrSample>, int>((ref, id) async {
   final rec = await ref.watch(importedSessionRepositoryProvider).byId(id);
   if (rec == null) return const [];
+  if (rec.heart.isNotEmpty) return rec.heart;
   final source = ref.watch(cardioHealthSourceProvider);
   final full = (await source.workouts(rec.start.subtract(const Duration(minutes: 1)), rec.end.add(const Duration(minutes: 1)), withHr: true)).where((w) => w.id == rec.row.healthWorkoutId).firstOrNull;
   return combineHeartRate([full?.hr ?? const <HrSample>[], await source.heartRateSamples(rec.start, rec.end)]);
 });
 
-/// An imported session: the heart-rate graph with its zone bands, the zone breakdown, the score and a short message. A reference page: only
+/// A session that was done: the heart-rate graph with its zone bands, the zone breakdown, the score and a short message. A reference page: only
 /// what arrives late fades in.
 class CardioDetailsScreen extends ConsumerWidget {
   const CardioDetailsScreen({super.key, required this.id});
@@ -94,9 +96,22 @@ class _Body extends ConsumerWidget {
           if (row.hrDriftPct != null) _Stat('Heart-rate drift', '${n(row.hrDriftPct!.abs() < 0.05 ? 0 : row.hrDriftPct, 1)}%'),
           if (row.hrRecovery1m != null) _Stat('1-min recovery', '${n(row.hrRecovery1m)} bpm'),
           if ((row.distanceM ?? 0) > 0) _Stat('Distance', '${(row.distanceM! / 1000).toStringAsFixed(2)} km'),
+          if (row.completionPct != null && rec.planned != null) _Stat('Of the plan', '${n(row.completionPct)}%'),
+          if (row.inZonePct != null) _Stat('On target', '${n(row.inZonePct)}%'),
           _Stat('XP', '+${row.xpEarned}'),
         ]),
       ),
+      if (rec.planned case final p?) ...[
+        const SectionHeader('What was planned'),
+        GameCard(
+          key: const ValueKey('details-planned'),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(sessionTitle(p), style: AppType.title),
+            const SizedBox(height: 4),
+            Text(sessionInstruction(p), style: AppType.bodyS.copyWith(color: AppColors.textSecondary)),
+          ]),
+        ),
+      ],
       const SectionHeader('Heart rate'),
       GameCard(
         child: SizedBox(

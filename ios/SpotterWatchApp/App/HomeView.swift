@@ -11,6 +11,7 @@ struct HomeView: View {
         if let next = model.deck.plan?.ordered.first {
           NextCard(routine: next)
             .listRowBackground(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(look.accent.opacity(0.16)))
+          if let c = model.deck.plan?.cardio { CardioRows(plan: c) }
           ForEach(model.deck.plan?.ordered.dropFirst().map { $0 } ?? []) { r in
             NavigationLink { RoutineView(routine: r) } label: {
               VStack(alignment: .leading, spacing: 1) {
@@ -26,6 +27,7 @@ struct HomeView: View {
             }
           }
         } else {
+          if let c = model.deck.plan?.cardio { CardioRows(plan: c) }
           VStack(alignment: .leading, spacing: 6) {
             Image(systemName: "iphone.gen3").font(.title2).foregroundStyle(look.accent)
             Text("Open Spotter on your iPhone").font(.headline)

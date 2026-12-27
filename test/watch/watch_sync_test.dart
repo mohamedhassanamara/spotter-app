@@ -11,7 +11,16 @@ import 'package:spotter/app_providers.dart';
 import 'package:spotter/core/db/database.dart';
 import 'package:spotter/core/notifications/notification_service.dart';
 import 'package:spotter/core/settings/app_settings.dart';
-import 'package:spotter/features/health_import/data/health_import_service.dart';
+import 'package:spotter/features/cardio/data/cardio_health_source.dart';
+import 'package:spotter/features/cardio/data/cardio_live.dart';
+import 'package:spotter/features/cardio/data/cardio_plan.dart';
+import 'package:spotter/features/cardio/data/cardio_providers.dart';
+import 'package:spotter/features/cardio/domain/cardio_goal.dart';
+import 'package:spotter/features/cardio/domain/cardio_run.dart';
+import 'package:spotter/features/cardio/domain/modality.dart';
+import 'package:spotter/features/cardio/domain/questionnaire.dart';
+import 'package:spotter/features/cardio/domain/starting_level.dart';
+import 'package:spotter/features/cardio/domain/vo2_norms.dart';
 import 'package:spotter/features/library/data/exercise_repository.dart';
 import 'package:spotter/features/watch/data/watch_channel.dart';
 import 'package:spotter/features/watch/data/watch_records.dart';
@@ -22,6 +31,7 @@ import 'package:spotter/features/workout/data/session_repository.dart';
 import 'package:spotter/features/workout/data/workout_finisher.dart';
 import 'package:spotter/features/workout/presentation/workout_actions.dart';
 
+import '../support/fake_cardio.dart';
 import '../support/fake_health.dart';
 import '../support/library_ids.dart';
 
@@ -43,6 +53,7 @@ class _Watch implements WatchChannel {
   final box = <String>[];
   final sent = <Map<String, Object?>>[];
   Map<String, Object?>? plan;
+  String? launchedFor;
   int launches = 0, _seq = 0;
 
   @override
@@ -60,8 +71,9 @@ class _Watch implements WatchChannel {
   @override
   Future<void> ack(List<String> ids) async => box.removeWhere((j) => ids.any((id) => j.contains('"id":"$id"')));
   @override
-  Future<bool> launch() async {
+  Future<bool> launch({String? activity, bool indoor = true}) async {
     launches++;
+    launchedFor = activity;
     return true;
   }
 
@@ -94,6 +106,7 @@ void main() {
   late ProviderContainer c;
   late _Watch watch;
   late _Health health;
+  late FakeCardioHealthSource cardioHealth;
   late WatchSync sync;
   late int routine;
 
@@ -102,6 +115,7 @@ void main() {
     db = AppDatabase(NativeDatabase.memory());
     watch = _Watch();
     health = _Health();
+    cardioHealth = FakeCardioHealthSource(profileValue: CardioProfile(dateOfBirth: DateTime(1996), sex: BiologicalSex.male));
     final exercises = ExerciseRepository(db);
     await exercises.ensureSeeded();
     final catalog = await exercises.watchCatalog().first;
@@ -113,6 +127,7 @@ void main() {
       databaseProvider.overrideWithValue(db),
       watchChannelProvider.overrideWithValue(watch),
       healthSourceProvider.overrideWithValue(health),
+      cardioHealthSourceProvider.overrideWithValue(cardioHealth),
       notificationServiceProvider.overrideWithValue(_Quiet()),
       clockProvider.overrideWithValue(() => now),
     ]);
@@ -373,13 +388,106 @@ void main() {
     expect(watch.box, ['not json']);
   });
 
-  test('a deleted workout takes its heart rate with it, and our Watch app is not taken for another app', () async {
+  test('a deleted workout takes its heart rate with it', () async {
     final s = await startHere(), set = s.exercises.first.sets.firstWhere((x) => !x.isWarmup), id = s.session.id;
     await does('log', {'sid': '$id', 'set': '${set.id}', 'w': 25.0, 'r': 12, 'e': 2});
     await c.read(workoutFinisherProvider).finish((await active())!);
     await db.putSetting(HeartRecord.key(id), const HeartRecord(average: 1, max: 2, kcal: 3, points: [1], zoneSeconds: []).encode());
     await c.read(historyRepositoryProvider).deleteSession(id);
     expect(await db.getSetting(HeartRecord.key(id)), isNull);
-    expect(spotterBundleIds, contains('com.hassan.spotter.watchkitapp'));
+  });
+
+  group('cardio', () {
+    Map<String, Object?> cardioOf(Map<String, Object?> plan) => (plan['cardio']! as Map).cast<String, Object?>();
+    Map<String, Object?> run({String id = 'c-1', String activity = 'elliptical', String? key}) => {
+          'id': id, 'key': ?key, 'title': 'Easy cardio', 'activity': activity, 'indoor': activity != 'running', 'machine': 'elliptical',
+          'steps': [{'k': 'warmup', 's': 60, 'z': 1, 'n': 'Warm up', 'lo': 110, 'hi': 125}, {'k': 'steady', 's': 1140, 'z': 2, 'n': 'Easy', 'lo': 125, 'hi': 140}], //
+          'startedAt': now.millisecondsSinceEpoch, 'pausedMs': 0, 'skipped': 0, 'zones': [110, 125, 140, 155, 170],
+        };
+    Future<List<ImportedSession>> rows() => db.select(db.importedSessions).get();
+
+    test('the plan on the Watch: today with its ways to do it, easy ones, every machine; and nothing sensitive', () async {
+      expect(cardioOf(await sync.buildPlan())['sessions'], isEmpty);
+      expect(cardioOf(await sync.buildPlan())['easy'], hasLength(4));
+      // A Tuesday.
+      const q = Questionnaire(healthGoals: {HealthGoal.generalHealth}, runAbility: RunAbility.fiveTo15, preferredWeekdays: {2, 5}, equipment: Equipment(treadmill: true, bike: true));
+      await c.read(cardioPlanControllerProvider).create(q, level: 3, now: now);
+      await c.read(cardioSnapshotProvider.future);
+      await pumpEventQueue();
+      final p = cardioOf(await sync.buildPlan()), today = ((p['sessions']! as List).first as Map).cast<String, Object?>();
+      expect((today['date'], today['day']), ('2026-12-01', 'Tuesday'));
+      final options = (today['options']! as List).cast<Map<Object?, Object?>>();
+      expect(options.map((o) => o['id']), contains('planned'));
+      expect((options.first['steps']! as List).first, containsPair('k', 'warmup'));
+      expect((p['machines']! as List).cast<Map<Object?, Object?>>().where((m) => m['plan'] == true).map((m) => m['id']), containsAll(['treadmill', 'bike']));
+      expect(p['zones'], hasLength(5));
+    });
+
+    test('done entirely on the Watch: pause, skip, end; saved by it with its type, so not again from here', () async {
+      await does('cardioStart', {'sid': 'c-1', 'client': 'c-1', 'run': run()});
+      expect((await sync.buildLive())['cardio'], containsPair('id', 'c-1'));
+      expect(watch.launches, 0, reason: 'it is already open there');
+      await does('recording', {'sid': 'c-1'});
+      now = now.add(const Duration(minutes: 2));
+      await does('cardioPause', {'sid': 'c-1'});
+      now = now.add(const Duration(minutes: 5));
+      await does('cardioResume', {'sid': 'c-1'});
+      now = now.add(const Duration(minutes: 9));
+      await does('cardioSkip', {'sid': 'c-1', 'by': 120});
+      expect((await c.read(cardioRunnerProvider).current())!.run.at(now).secondsIn, 2 * 60 + 9 * 60 + 120 - 60);
+      int? shown;
+      sync.onCardioFinishedOnWatch = (id) => shown = id;
+      watch.put(watch.command('cardioFinish', now, {'sid': 'c-1', 'rec': true}));
+      watch.put(watch.command('record', now, {'sid': 'c-1', 'saved': true, 'avg': 131, 'max': 148, 'kcal': 140, 'secs': 660, 'hr': [120, 131, 140], 'zones': [60, 500, 100, 0, 0], 'metres': 1500, 'tgt': 600, 'in': 480, 'abv': 60}));
+      await sync.drain();
+      await c.read(cardioRunnerProvider).settle();
+      await pumpEventQueue();
+      final row = (await rows()).single;
+      expect((row.id, row.activityType, row.durationSec, row.avgHr, row.distanceM, row.inZonePct, row.healthSynced), (shown, 'elliptical', 660, 131, 1500, 80, true));
+      expect(cardioHealth.saved, isEmpty, reason: 'one workout in Health, not two');
+      expect(watch.saved, isEmpty);
+      final last = ((await sync.buildLive())['last']! as Map).cast<String, Object?>();
+      expect((last['sid'], last['outcome']), ('c-1', 'finished'));
+      expect(last['xp'], greaterThan(0));
+      expect((await sync.buildLive())['cardio'], isNull);
+    });
+
+    test('what a Wear OS watch measured is saved from here with its type', () async {
+      final at = now.millisecondsSinceEpoch;
+      await does('cardioStart', {'sid': 'c-2', 'client': 'c-2', 'run': run(id: 'c-2', activity: 'cycling')});
+      await does('recording', {'sid': 'c-2'});
+      now = now.add(const Duration(minutes: 12));
+      watch.put(watch.command('cardioFinish', now, {'sid': 'c-2', 'rec': true}));
+      watch.put(watch.command('record', now, {'sid': 'c-2', 'saved': false, 'avg': 130, 'max': 140, 'kcal': 100, 'secs': 720, 'hr': [130, 131], 'zones': [0, 720, 0, 0, 0], 'beatsFrom': at, 'beats': [0, 120, 5, 130]}));
+      await sync.drain();
+      await c.read(cardioRunnerProvider).settle();
+      await pumpEventQueue();
+      final w = watch.saved.single;
+      expect((w['activity'], w['title'], w['kcal']), ('cycling', 'Easy cardio', 100));
+      expect(w['beats'], [[at, 120], [at + 5000, 130]]);
+      expect((await rows()).single.healthSynced, isTrue);
+    });
+
+    test('a session started here opens the Watch with its type, and is stopped from there', () async {
+      final r = await c.read(cardioRunnerProvider).start(easySession(20, CardioModality.outdoorRun));
+      await pumpEventQueue();
+      expect((watch.launches, watch.launchedFor), (1, 'running'));
+      now = now.add(const Duration(seconds: 90));
+      await does('cardioDiscard', {'sid': r.id});
+      expect(await rows(), isEmpty);
+      expect(await c.read(cardioRunnerProvider).current(), isNull);
+    });
+
+    test('a workout with sets in it is not pushed aside by cardio on the Watch', () async {
+      final s = await startHere();
+      await does('log', {'sid': '${s.session.id}', 'set': '${s.exercises.first.sets.first.id}', 'w': 20.0, 'r': 10, 'e': 2});
+      await does('cardioStart', {'sid': 'c-3', 'client': 'c-3', 'run': run(id: 'c-3')});
+      expect(await active(), isNotNull);
+      expect(await c.read(cardioRunnerProvider).current(), isNull);
+      expect(watch.box, hasLength(1), reason: 'it waits');
+      await c.read(workoutFinisherProvider).finish((await active())!);
+      await sync.drain();
+      expect((await c.read(cardioRunnerProvider).current())?.run.id, 'c-3');
+    });
   });
 }

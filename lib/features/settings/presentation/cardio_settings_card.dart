@@ -1,16 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/ui/ui.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/common.dart';
+import '../../../router.dart';
+import '../../cardio/data/cardio_plan.dart';
 import '../../cardio/data/cardio_providers.dart';
 import '../../cardio/data/health_access.dart';
 import '../../cardio/domain/max_hr.dart';
 import '../../../core/platform/platform_words.dart';
 
-/// Settings → Cardio: the max HR (value, source, editable), the resting HR, the zones, the Health permissions help and the VO2 max diagnostics.
+/// Settings → Cardio: the plan, the max HR (value, source, editable), the resting HR, the zones, the Health permissions help and the VO2 max diagnostics.
 class CardioSettingsCard extends ConsumerWidget {
   const CardioSettingsCard({super.key});
 
@@ -20,7 +23,7 @@ class CardioSettingsCard extends ConsumerWidget {
     final snap = ref.watch(cardioSnapshotProvider).value;
     final ctrl = ref.read(cardioSettingsControllerProvider);
     if (snap == null) return AppCard(child: Text('Reading ${PlatformWords.health}…'));
-    final run = snap.zones();
+    final run = snap.zones(), hasPlan = ref.watch(cardioPlanSpecProvider.select((p) => p.value != null));
 
     return AppCard(
       padding: const EdgeInsets.symmetric(vertical: 4),
@@ -57,14 +60,33 @@ class CardioSettingsCard extends ConsumerWidget {
                 ]),
               ),
             const SizedBox(height: 6),
-            Text('Karvonen: resting HR + % × (max − resting). Zones are used for time in zone only.', style: TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+            Text('Karvonen: resting HR + % × (max − resting). Your sessions use these zones.', style: TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+          ]),
+        ),
+        if (hasPlan)
+          ListTile(
+            key: const ValueKey('cardio-plan-settings'),
+            leading: const Icon(Icons.route_rounded),
+            title: const Text('Cardio plan'),
+            subtitle: const Text('Change its goal, days and machines, or end it'),
+            trailing: const Icon(Icons.chevron_right_rounded),
+            onTap: () => context.push(Routes.cardioPlan),
+          ),
+        ListTile(
+          key: const ValueKey('cardio-bike-offset'),
+          title: const Text('Bike zones'),
+          subtitle: const Text('The heart runs slower on a bike at the same effort'),
+          trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+            SIconButton(icon: Icons.remove_rounded, label: 'Less', onPressed: () => ctrl.setBikeOffset(s.bikeOffsetBpm - 1)),
+            SizedBox(width: 62, child: Text('−${s.bikeOffsetBpm.round()} bpm', textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w800))),
+            SIconButton(icon: Icons.add_rounded, label: 'More', onPressed: () => ctrl.setBikeOffset(s.bikeOffsetBpm + 1)),
           ]),
         ),
         ListTile(
           key: const ValueKey('cardio-health-help'),
           leading: const Icon(Icons.help_outline_rounded),
           title: const Text('Health permissions'),
-          subtitle: const Text('How to let Spotter read VO2 max, heart rate and workouts'),
+          subtitle: const Text('Reading VO2 max and heart rate, and saving your sessions'),
           trailing: const Icon(Icons.chevron_right_rounded),
           onTap: () => showHealthHelp(context, ref),
         ),

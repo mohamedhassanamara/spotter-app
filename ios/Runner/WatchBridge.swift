@@ -5,7 +5,7 @@ import WatchConnectivity
 /// The iPhone's native end of the Watch link. It carries messages and keeps the Watch's commands safe on disk until Dart has carried them
 /// out; what they mean is decided in lib/features/watch/data/watch_sync.dart.
 ///
-///   channel `spotter/watch`         status · push{live, plan?} · inbox · ack{ids} · launch
+///   channel `spotter/watch`         status · push{live, plan?} · inbox · ack{ids} · launch{activity?, indoor?}
 ///   events  `spotter/watch/events`  {type: status, …} · {type: inbox} · {type: beat, …} · {type: hello}
 final class WatchBridge: NSObject {
   private let channel: FlutterMethodChannel
@@ -44,8 +44,9 @@ final class WatchBridge: NSObject {
       result(nil)
     case "launch":
       let c = HKWorkoutConfiguration()
-      c.activityType = .traditionalStrengthTraining
-      c.locationType = .indoor
+      let activity = args["activity"] as? String
+      c.activityType = activity == nil ? .traditionalStrengthTraining : CardioHealthBridge.activity(activity)
+      c.locationType = args["indoor"] as? Bool ?? true ? .indoor : .outdoor
       guard HKHealthStore.isHealthDataAvailable(), WCSession.isSupported(), WCSession.default.isWatchAppInstalled else { result(false); return }
       health.startWatchApp(with: c) { ok, _ in DispatchQueue.main.async { result(ok) } }
     default: result(FlutterMethodNotImplemented)

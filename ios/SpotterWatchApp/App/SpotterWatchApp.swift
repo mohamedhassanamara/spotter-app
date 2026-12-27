@@ -31,7 +31,8 @@ struct RootView: View {
 
   var body: some View {
     Group {
-      if model.session != nil { WorkoutView() }
+      if let run = model.session?.run { RunView(run: run) }
+      else if model.session != nil { WorkoutView() }
       else if let done = model.finished { SummaryView(done: done) }
       else { HomeView() }
     }

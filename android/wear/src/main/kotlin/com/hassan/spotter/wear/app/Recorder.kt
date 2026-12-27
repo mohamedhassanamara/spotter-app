@@ -17,6 +17,7 @@ import androidx.health.services.client.data.ExerciseLapSummary
 import androidx.health.services.client.data.ExerciseTrackedStatus
 import androidx.health.services.client.data.ExerciseType
 import androidx.health.services.client.data.ExerciseUpdate
+import com.hassan.spotter.wear.core.CardioRun
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.withTimeoutOrNull
 import java.time.Instant
@@ -30,6 +31,7 @@ class Recorder(private val context: Context) {
 
     var onHeart: (List<Pair<Long, Double>>) -> Unit = {}
     var onEnergy: (Double) -> Unit = {}
+    var onDistance: (Double) -> Unit = {}
     var onState: (State) -> Unit = {}
 
     private val client by lazy { HealthServices.getClient(context).exerciseClient }
@@ -54,17 +56,21 @@ class Recorder(private val context: Context) {
         override fun onAvailabilityChanged(dataType: DataType<*, *>, availability: Availability) {}
     }
 
-    /** False when the sensors are not there or not allowed. [frequent]: heart rate every few seconds with the screen off too, which costs battery. */
-    suspend fun start(frequent: Boolean): Boolean {
+    /** False when the sensors are not there or not allowed. [frequent]: heart rate every few seconds with the screen off too, which costs battery.
+     * [run]: a cardio session, recorded as its own type and with distance where the watch can tell it. */
+    suspend fun start(frequent: Boolean, run: CardioRun? = null): Boolean {
         if (state != State.Idle || missing(context, SENSORS).size == SENSORS.size) return false
         state = State.Starting
         return try {
             val can = client.getCapabilitiesAsync().await()
-            val type = ExerciseType.STRENGTH_TRAINING.takeIf { it in can.supportedExerciseTypes } ?: ExerciseType.WORKOUT
+            val type = typeOf(run).takeIf { it in can.supportedExerciseTypes } ?: ExerciseType.WORKOUT
             val offered = can.getExerciseTypeCapabilities(type).supportedDataTypes
             val wanted = buildSet<DataType<*, *>> {
                 if (missing(context, listOf(HEART)).isEmpty()) add(DataType.HEART_RATE_BPM)
-                if (missing(context, listOf(Manifest.permission.ACTIVITY_RECOGNITION)).isEmpty()) add(DataType.CALORIES_TOTAL)
+                if (missing(context, listOf(Manifest.permission.ACTIVITY_RECOGNITION)).isEmpty()) {
+                    add(DataType.CALORIES_TOTAL)
+                    if (run != null) add(DataType.DISTANCE_TOTAL)
+                }
             }.intersect(offered)
             if (wanted.isEmpty()) throw IllegalStateException("this watch measures neither heart rate nor calories")
             val config = ExerciseConfig.builder(type).setDataTypes(wanted).setIsAutoPauseAndResumeEnabled(false).setIsGpsEnabled(false)
@@ -132,6 +138,7 @@ class Recorder(private val context: Context) {
         val heart = u.latestMetrics.getData(DataType.HEART_RATE_BPM).map { it.getTimeInstant(boot).toEpochMilli() to it.value }
         if (heart.isNotEmpty()) onHeart(heart)
         u.latestMetrics.getData(DataType.CALORIES_TOTAL)?.let { onEnergy(it.total) }
+        u.latestMetrics.getData(DataType.DISTANCE_TOTAL)?.let { onDistance(it.total) }
         val s = u.exerciseStateInfo.state
         when {
             s.isEnded -> {
@@ -150,6 +157,15 @@ class Recorder(private val context: Context) {
 
         /** Asked together at the first workout. */
         val ALL = SENSORS + if (Build.VERSION.SDK_INT >= 33) listOf(Manifest.permission.POST_NOTIFICATIONS) else emptyList()
+
+        private fun typeOf(run: CardioRun?) = when (run?.activity) {
+            null -> ExerciseType.STRENGTH_TRAINING
+            "running" -> if (run.indoor) ExerciseType.RUNNING_TREADMILL else ExerciseType.RUNNING
+            "cycling" -> if (run.indoor) ExerciseType.BIKING_STATIONARY else ExerciseType.BIKING
+            "elliptical" -> ExerciseType.ELLIPTICAL
+            "stairs" -> ExerciseType.STAIR_CLIMBING_MACHINE
+            else -> ExerciseType.WORKOUT
+        }
 
         fun missing(context: Context, list: List<String>) = list.filter { context.checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }
     }
