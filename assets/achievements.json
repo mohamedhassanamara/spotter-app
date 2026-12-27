@@ -595,7 +595,7 @@
   {
    "key": "first_import",
    "title": "First Session In",
-   "description": "Import your first cardio session from Apple Health.",
+   "description": "Finish your first cardio session.",
    "icon": "cardio",
    "type": "importedSessions",
    "threshold": 1,
@@ -604,7 +604,7 @@
   {
    "key": "imports_10",
    "title": "Regular",
-   "description": "Import 10 cardio sessions.",
+   "description": "Finish 10 cardio sessions.",
    "icon": "cardio",
    "type": "importedSessions",
    "threshold": 10,
@@ -615,7 +615,7 @@
   {
    "key": "imports_25",
    "title": "Steady Engine",
-   "description": "Import 25 cardio sessions.",
+   "description": "Finish 25 cardio sessions.",
    "icon": "cardio",
    "type": "importedSessions",
    "threshold": 25,
@@ -626,13 +626,97 @@
   {
    "key": "imports_100",
    "title": "Cardio Centurion",
-   "description": "Import 100 cardio sessions.",
+   "description": "Finish 100 cardio sessions.",
    "icon": "cardio",
    "type": "importedSessions",
    "threshold": 100,
    "category": "cardio",
    "family": "Cardio sessions",
    "level": "gold"
+  },
+  {
+   "key": "plan_sessions_10",
+   "title": "On Plan",
+   "description": "Finish 10 sessions of a cardio plan.",
+   "icon": "cardio",
+   "type": "planSessions",
+   "threshold": 10,
+   "category": "cardio",
+   "family": "Plan sessions",
+   "level": "bronze"
+  },
+  {
+   "key": "plan_sessions_30",
+   "title": "Locked In",
+   "description": "Finish 30 sessions of a cardio plan.",
+   "icon": "cardio",
+   "type": "planSessions",
+   "threshold": 30,
+   "category": "cardio",
+   "family": "Plan sessions",
+   "level": "silver"
+  },
+  {
+   "key": "plan_sessions_75",
+   "title": "Engine Builder",
+   "description": "Finish 75 sessions of a cardio plan.",
+   "icon": "cardio",
+   "type": "planSessions",
+   "threshold": 75,
+   "category": "cardio",
+   "family": "Plan sessions",
+   "level": "gold"
+  },
+  {
+   "key": "plan_week_1",
+   "title": "Full Week",
+   "description": "Finish every session of a week in your cardio plan.",
+   "icon": "cardio",
+   "type": "planWeeks",
+   "threshold": 1,
+   "category": "cardio"
+  },
+  {
+   "key": "plan_weeks_4",
+   "title": "Four for Four",
+   "description": "Finish 4 full weeks of a cardio plan.",
+   "icon": "cardio",
+   "type": "planWeeks",
+   "threshold": 4,
+   "category": "cardio",
+   "family": "Cardio weeks",
+   "level": "bronze"
+  },
+  {
+   "key": "plan_weeks_8",
+   "title": "No Session Left",
+   "description": "Finish 8 full weeks of a cardio plan.",
+   "icon": "cardio",
+   "type": "planWeeks",
+   "threshold": 8,
+   "category": "cardio",
+   "family": "Cardio weeks",
+   "level": "silver"
+  },
+  {
+   "key": "plan_weeks_16",
+   "title": "Clockwork Heart",
+   "description": "Finish 16 full weeks of a cardio plan.",
+   "icon": "cardio",
+   "type": "planWeeks",
+   "threshold": 16,
+   "category": "cardio",
+   "family": "Cardio weeks",
+   "level": "gold"
+  },
+  {
+   "key": "plan_done",
+   "title": "Finish Line",
+   "description": "Finish a whole cardio plan.",
+   "icon": "cardio",
+   "type": "plansDone",
+   "threshold": 1,
+   "category": "cardio"
   },
   {
    "key": "hybrid_athlete",

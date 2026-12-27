@@ -95,7 +95,14 @@ data class WatchSession(
     val order: List<String>,
     val restEnd: Long? = null,
     val restTotal: Int? = null,
+    /** A cardio session: no exercises, but steps on a clock. */
+    val run: CardioRun? = null,
 ) {
+    constructor(run: CardioRun) : this(name = run.title, client = run.id, startedAt = run.startedAt, exercises = emptyList(), order = emptyList(), run = run)
+
+    /** Something was done that is worth keeping. */
+    fun isWorthKeeping(now: Long) = run?.let { it.active(now) >= CardioRun.LEAST } ?: (doneCount > 0)
+
     /** How the session is called in commands. */
     val id get() = client ?: sid ?: ""
     fun isCalled(key: String?) = key != null && (key == client || key == sid)
@@ -183,7 +190,7 @@ data class ThemeColors(
 )
 
 @Serializable
-data class Plan(val v: Int = WATCH_PROTOCOL, val streak: StreakInfo? = null, val next: Int? = null, val routines: List<Routine> = emptyList()) {
+data class Plan(val v: Int = WATCH_PROTOCOL, val streak: StreakInfo? = null, val next: Int? = null, val routines: List<Routine> = emptyList(), val cardio: CardioPlan? = null) {
     /** The next workout first, then the others in their order. */
     val ordered get() = routines.filter { it.id == next } + routines.filter { it.id != next }
 }
@@ -221,6 +228,7 @@ data class LiveState(
     /** The lower bound of heart-rate zones 1–5; empty when unknown. */
     val zones: List<Int> = emptyList(),
     val active: WatchSession? = null,
+    val cardio: CardioRun? = null,
     val last: Ending? = null,
     val acked: List<String> = emptyList(),
 )
@@ -239,6 +247,12 @@ enum class Op {
     @SerialName("recording") Recording,
     @SerialName("record") Record,
     @SerialName("setting") Setting,
+    @SerialName("cardioStart") CardioStart,
+    @SerialName("cardioPause") CardioPause,
+    @SerialName("cardioResume") CardioResume,
+    @SerialName("cardioSkip") CardioSkip,
+    @SerialName("cardioFinish") CardioFinish,
+    @SerialName("cardioDiscard") CardioDiscard,
 }
 
 /** Something done on the watch, on its way to the phone. */
@@ -263,6 +277,7 @@ data class Command(
     val by: Int? = null,
     val rec: Boolean? = null,
     val saver: Boolean? = null,
+    val run: CardioRun? = null,
     // What was recorded. Wear OS has no Health Connect of its own, so the whole of it goes to the phone, which saves it.
     val saved: Boolean? = null,
     val avg: Int? = null,
@@ -275,13 +290,18 @@ data class Command(
     val beatsFrom: Long? = null,
     val beats: List<Int>? = null,
     val parts: List<Part>? = null,
+    val metres: Int? = null,
+    /** Seconds with a heart-rate range, in it, and over it. */
+    val tgt: Int? = null,
+    @SerialName("in") val within: Int? = null,
+    val abv: Int? = null,
 )
 
 @Serializable
 data class Commands(val commands: List<Command>)
 
 @Serializable
-data class Beat(val sid: String, val kcal: Int, val zone: Int, val hr: Int? = null)
+data class Beat(val sid: String, val kcal: Int, val zone: Int, val hr: Int? = null, val m: Int? = null)
 
 /** How hard it was, 1–10, from the effort of its working sets. */
 val WatchSession.effortScore: Int?

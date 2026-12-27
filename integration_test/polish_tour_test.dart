@@ -323,7 +323,10 @@ void main() {
         final end = DateTime.now().add(const Duration(seconds: 70));
         while (DateTime.now().isBefore(end) && !has(key('floating-tab-bar'))) {
           final cont = key('after-continue');
-          if (has(cont)) {
+          if (has(key('rank-up-continue'))) {
+            await h.wait(4000);
+            await h.passRankUp();
+          } else if (has(cont)) {
             await h.wait(1500);
             if (has(cont)) await h.press(cont, after: 400);
           } else {

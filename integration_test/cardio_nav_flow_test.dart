@@ -34,11 +34,12 @@ void main() {
     await h.tap(find.byKey(const ValueKey('train-seg-routines')));
     await h.waitFor(find.text('Routines').last, reason: 'routines again');
 
-    // The Cardio tab: Fitness snapshot, Engine, Import, Imported sessions.
+    // The Cardio tab: the plan, the Engine, the Fitness snapshot, the sessions.
     await h.tap(find.byKey(const ValueKey('tab-cardio')));
+    await h.waitFor(find.byKey(const ValueKey('cardio-no-plan')), reason: 'the way to a plan');
+    await h.waitFor(find.byKey(const ValueKey('cardio-quick')), reason: 'an easy session');
+    await h.waitFor(find.byKey(const ValueKey('cardio-engine')), reason: 'Engine');
     await h.waitFor(find.byKey(const ValueKey('stat-vo2')), reason: 'Fitness snapshot');
-    expect(find.byKey(const ValueKey('cardio-engine')), findsOneWidget);
-    await h.waitFor(find.byKey(const ValueKey('cardio-import')), reason: 'Import from Health');
     await h.waitFor(find.byKey(const ValueKey('cardio-empty')), reason: 'no sessions yet');
     await h.expectNoLoggedErrors();
     await h.dispose();

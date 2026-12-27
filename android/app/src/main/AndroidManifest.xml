@@ -22,6 +22,7 @@
     <!-- What a Wear OS watch measured during a workout: it cannot write to Health Connect itself. -->
     <uses-permission android:name="android.permission.health.WRITE_HEART_RATE"/>
     <uses-permission android:name="android.permission.health.WRITE_TOTAL_CALORIES_BURNED"/>
+    <uses-permission android:name="android.permission.health.WRITE_DISTANCE"/>
     <!-- Older than 30 days: readiness baselines and the bodyweight history go further back. -->
     <uses-permission android:name="android.permission.health.READ_HEALTH_DATA_HISTORY"/>
 

@@ -10,8 +10,8 @@ import '../domain/session_score.dart';
 import '../domain/zones.dart';
 import 'engine_orb.dart';
 
-/// Colour of each heart-rate zone (Zone 1 … 5), from the app palette.
-List<Color> get zoneColors => [AppColors.textTertiary, AppColors.primary, AppColors.accent, AppColors.warning, AppColors.danger];
+/// Colour of each heart-rate zone (Zone 1 … 5): the same as on the watch and in the timeline.
+List<Color> get zoneColors => AppColors.zones;
 
 /// The small orb in the Engine colour of a session's label: Recovery → Spark … Peak → Inferno.
 class ScoreOrb extends StatelessWidget {

@@ -24,7 +24,7 @@ const body = localFont({
 export const metadata: Metadata = {
   title: "Spotter — Lift honest. Rank up.",
   description:
-    "Spotter is a gamified strength-training app for iPhone and Android. A coach that suggests every set, an Ego Meter that punishes ego lifting, nine rank tiers, a Spotter buddy with a wardrobe, and a store you pay for with sweat. Coming soon.",
+    "Spotter is a gamified strength and cardio app for iPhone and Android. A coach that suggests every set, cardio plans that run on your watch, an Ego Meter that punishes ego lifting, nine rank tiers, a Spotter buddy with a wardrobe, and a store you pay for with sweat. Coming soon.",
   openGraph: {
     title: "Spotter — Lift honest. Rank up.",
     description: "The training partner that tells you what to lift, calls out your ego and turns honest reps into ranks. Coming soon to iPhone and Android.",

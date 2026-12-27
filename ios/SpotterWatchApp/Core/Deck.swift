@@ -19,9 +19,9 @@ public struct Deck: Codable, Equatable, Sendable {
   // MARK: reading
 
   public var session: WatchSession? {
-    guard var s = local ?? live.active else { return nil }
+    guard var s = local ?? live.active ?? live.cardio.map(WatchSession.init(run:)) else { return nil }
     for c in outbox where s.isCalled(c.sid) {
-      if c.op == .finish || c.op == .discard { return nil }
+      if [.finish, .discard, .cardioFinish, .cardioDiscard].contains(c.op) { return nil }
       Self.apply(c, to: &s)
     }
     return s
@@ -41,11 +41,11 @@ public struct Deck: Codable, Equatable, Sendable {
     guard state.v <= watchProtocol, state.rev > live.rev else { return false }
     live = state
     let acked = Set(state.acked)
-    let started = outbox.first { $0.op == .start }
+    let started = outbox.first { $0.op == .start || $0.op == .cardioStart }
     outbox.removeAll { acked.contains($0.id) }
     // The iPhone knows the workout started here: from now on it is the iPhone's.
     if let l = local, let started, started.client == l.client, acked.contains(started.id) { local = nil }
-    if let l = local, state.active?.client == l.client || state.last?.client == l.client { local = nil }
+    if let l = local, state.active?.client == l.client || state.cardio?.id == l.client || state.last?.client == l.client { local = nil }
     return true
   }
 
@@ -77,6 +77,36 @@ public struct Deck: Codable, Equatable, Sendable {
     let sent = add(c, now: now)
     local = WatchSession(name: routine.name, client: client, startedAt: sent.at, exercises: routine.exercises, order: routine.order)
     return local
+  }
+
+  /// Starts a cardio session here.
+  @discardableResult
+  public mutating func start(_ run: CardioRun, now: Date = Date()) -> WatchSession? {
+    guard session == nil else { return nil }
+    var c = Command(op: .cardioStart, sid: run.id)
+    c.client = run.id
+    c.run = run
+    add(c, now: now)
+    local = WatchSession(run: run)
+    return local
+  }
+
+  public mutating func pauseRun(now: Date = Date()) {
+    if let s = session, let r = s.run, !r.isPaused { add(Command(op: .cardioPause, sid: s.id), now: now) }
+  }
+
+  public mutating func resumeRun(now: Date = Date()) {
+    if let s = session, let r = s.run, r.isPaused { add(Command(op: .cardioResume, sid: s.id), now: now) }
+  }
+
+  /// On to the next step. False when there is none left.
+  @discardableResult
+  public mutating func skipStep(now: Date = Date()) -> Bool {
+    guard let s = session, let p = s.run?.at(now), !p.isOver else { return false }
+    var c = Command(op: .cardioSkip, sid: s.id)
+    c.by = p.secondsLeft
+    add(c, now: now)
+    return true
   }
 
   @discardableResult
@@ -131,14 +161,14 @@ public struct Deck: Codable, Equatable, Sendable {
   /// Ends the workout here. [recording]: the Watch saves it to Health.
   public mutating func finish(recording: Bool, now: Date = Date()) {
     guard let s = session else { return }
-    var c = Command(op: .finish, sid: s.id)
+    var c = Command(op: s.run == nil ? .finish : .cardioFinish, sid: s.id)
     c.rec = recording
     add(c, now: now)
   }
 
   public mutating func discard(now: Date = Date()) {
     guard let s = session else { return }
-    add(Command(op: .discard, sid: s.id), now: now)
+    add(Command(op: s.run == nil ? .discard : .cardioDiscard, sid: s.id), now: now)
   }
 
   public mutating func setSaver(_ on: Bool, now: Date = Date()) {
@@ -184,6 +214,10 @@ public struct Deck: Codable, Equatable, Sendable {
     case .skipRest:
       s.restEnd = nil
       s.restTotal = nil
+    case .cardioPause: s.run?.pause(c.at)
+    case .cardioResume: s.run?.resume(c.at)
+    case .cardioSkip: s.run?.skipped += Swift.max(0, c.by ?? 0)
+    case .cardioStart, .cardioFinish, .cardioDiscard: break
     case .start, .finish, .discard, .record, .recording, .setting: break
     }
   }
@@ -224,6 +258,8 @@ public enum Show {
     if s.kind == .hold { return load + "\(s.r) s" }
     return load.isEmpty ? "\(s.r) reps" : load + "\(s.r)"
   }
+
+  public static func km(_ metres: Double) -> String { String(format: "%.2f", metres / 1000) }
 
   public static func clock(_ seconds: Int) -> String {
     let s = Swift.max(0, seconds)

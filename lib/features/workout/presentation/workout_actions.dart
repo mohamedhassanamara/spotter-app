@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 
 import '../../../app_providers.dart';
 import '../../../router.dart';
+import '../../cardio/data/cardio_live.dart';
 import '../data/routine_repository.dart';
 
 /// Starts a session (from a routine or empty) and opens the active workout.
@@ -14,6 +15,13 @@ Future<void> startWorkout(BuildContext context, WidgetRef ref, {RoutineWithExerc
   final sessions = ref.read(sessionRepositoryProvider);
   if (await sessions.activeSession() != null) {
     if (context.mounted) _open(context);
+    return;
+  }
+  // One thing at a time: a cardio session that is running comes first.
+  if (await ref.read(cardioRunnerProvider).current() != null) {
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Finish your cardio session first.')));
+    context.push(Routes.cardioLive);
     return;
   }
   await prepareWorkout(ref.read, routine: routine);

@@ -12,8 +12,6 @@ import 'package:spotter/features/cardio/data/health_access.dart';
 import 'package:spotter/features/cardio/data/imported_providers.dart';
 import 'package:spotter/features/cardio/domain/max_hr.dart' show HrSample;
 import 'package:spotter/features/cardio/domain/vo2_norms.dart';
-import 'package:spotter/features/health_import/data/health_import_service.dart';
-import 'package:spotter/features/health_import/domain/health_import.dart';
 import 'package:spotter/features/library/data/exercise_repository.dart';
 import 'package:spotter/features/library/domain/exercise_info.dart';
 import 'package:spotter/features/readiness/domain/metrics_aggregator.dart' show TimedValue;
@@ -24,9 +22,6 @@ import '../support/fake_cardio.dart';
 
 final _now = DateTime(2026, 11, 9, 20);
 DateTime _day(int ago, [int hour = 18]) => DateTime(2026, 11, 9 - ago, hour);
-
-HealthWorkout _hw(String id, {String kind = 'cardio', String type = 'running', String label = 'Running', DateTime? start, int min = 50, String source = 'com.apple.health.watch'}) =>
-    HealthWorkout(id: id, type: type, label: label, kind: kind, start: start ?? _day(0, 17), end: (start ?? _day(0, 17)).add(Duration(minutes: min)), avgHr: 121, kcal: 300, source: source);
 
 TimedValue _v(int daysAgo, double v) => TimedValue(_day(daysAgo, 8), _day(daysAgo, 8), v);
 
@@ -81,31 +76,6 @@ void main() {
     });
   });
 
-  group('Import list: any type but strength, last 30 days, once', () {
-    test('every type is offered except strength; not imported, not ignored, not written by Spotter; newest first', () {
-      final list = importableWorkouts(
-        [
-          _hw('run', start: _day(1)),
-          _hw('swim', type: 'swimming', label: 'Swimming', kind: 'other', start: _day(2)),
-          _hw('row', type: 'rowing', label: 'Rowing', start: _day(3)),
-          _hw('hiit', type: 'hiit', label: 'HIIT', start: _day(4)),
-          _hw('walk', type: 'walking', label: 'Walking', start: _day(5)),
-          _hw('lift', kind: 'strength', type: 'strength', label: 'Traditional Strength Training', start: _day(1, 9)),
-          _hw('done', start: _day(2, 7)),
-          _hw('ignored', start: _day(3, 7)),
-          _hw('own', start: _day(4, 7), source: 'com.hassan.spotter'),
-          _hw('old', start: _day(31)),
-          _hw('future', start: _now.add(const Duration(hours: 3))),
-        ],
-        now: _now,
-        imported: {'done'},
-        hidden: {'ignored'},
-        ownSources: spotterBundleIds,
-      );
-      expect(list.map((w) => w.id), ['run', 'swim', 'row', 'hiit', 'walk']);
-    });
-  });
-
   group('with a database', () {
     late AppDatabase db;
     late ProviderContainer c;
@@ -119,7 +89,6 @@ void main() {
       catalog = await ex.watchCatalog().first;
       health = FakeCardioHealthSource(
         profileValue: CardioProfile(dateOfBirth: DateTime(1996, 1, 1), sex: BiologicalSex.male),
-        healthWorkouts: [_hw('hk-run', start: _day(0, 7), min: 30), _hw('hk-lift', kind: 'strength', type: 'strength', start: _day(0, 17))],
         workoutList: [
           CardioWorkout(id: 'hk-run', type: 'running', start: _day(0, 7), end: _day(0, 7).add(const Duration(minutes: 30)), hr: [
             for (var s = 0; s < 1800; s += 5) HrSample(_day(0, 7).add(Duration(seconds: s)), 140),
@@ -148,32 +117,6 @@ void main() {
             for (var i = 0; i < sets; i++) DraftSet(warmup: false, weight: 60, reps: 8, effort: 2, done: true),
           ]),
         ]);
-
-    test('a Health workout becomes one imported session with zones and XP, once (idempotent by UUID); strength is never listed', () async {
-      final imp = c.read(healthImportProvider);
-      expect((await imp.importable()).map((w) => w.id), ['hk-run']);
-      final id = await imp.importWorkout((await imp.importable()).single);
-      expect(id, isNotNull);
-      final rec = (await c.read(importedSessionRepositoryProvider).byId(id!))!;
-      expect(rec.row.healthWorkoutId, 'hk-run');
-      expect(rec.row.avgHr, closeTo(140, 1));
-      expect(rec.row.durationSec, 30 * 60);
-      expect(rec.row.xpEarned, greaterThan(0));
-      expect(rec.zoneSeconds.values.fold<double>(0, (a, b) => a + b), closeTo(1800, 10));
-      expect(await imp.importWorkout(_hw('hk-run', start: _day(0, 7), min: 30)), isNull, reason: 'one import per workout, ever');
-      expect((await db.select(db.importedSessions).get()).length, 1);
-      expect((await db.select(db.xpEvents).get()).where((e) => e.reason == 'cardio').length, 1, reason: 'XP is paid once');
-      expect(await imp.importable(), isEmpty);
-    });
-
-    test('Ignore hides one workout only, and Restore brings it back', () async {
-      final imp = c.read(healthImportProvider);
-      await imp.hide('hk-run');
-      expect(await imp.importable(), isEmpty);
-      expect((await imp.ignored()).map((w) => w.id), ['hk-run']);
-      await imp.restore('hk-run');
-      expect((await imp.importable()).map((w) => w.id), ['hk-run']);
-    });
 
     test('a workout logged for a past date counts: dated there, XP there, marked, and nothing is written to Health', () async {
       final s = await c.read(backfillProvider).save(draft(_day(3)));

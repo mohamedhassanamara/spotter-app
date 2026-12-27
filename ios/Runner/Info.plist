@@ -46,9 +46,9 @@
 	<key>NSCameraUsageDescription</key>
 	<string>Spotter can take a photo for your profile card. It stays on your iPhone.</string>
 	<key>NSHealthShareUsageDescription</key>
-	<string>Spotter reads your heart rate variability, resting heart rate, sleep, active energy and body weight to calculate a daily readiness score and adjust today's training suggestions. Spotter also reads VO2 max, heart-rate recovery, your workouts with their heart rate, date of birth and biological sex to work out your fitness snapshot, heart-rate zones and Engine rank, and to import workouts you choose. This data never leaves your iPhone.</string>
+	<string>Spotter reads your heart rate variability, resting heart rate, sleep, active energy and body weight to calculate a daily readiness score and adjust today's training suggestions. Spotter also reads VO2 max, heart-rate recovery, your workouts with their heart rate, date of birth and biological sex to work out your fitness snapshot, heart-rate zones and Engine rank, and to measure your cardio sessions. This data never leaves your iPhone.</string>
 	<key>NSHealthUpdateUsageDescription</key>
-	<string>Spotter saves each finished session to Apple Health as a Traditional Strength Training workout with its start and end time, and with your heart rate and active energy when your Apple Watch recorded it.</string>
+	<string>Spotter saves each finished session to Apple Health with its workout type (strength training, running, cycling, elliptical or stair climbing) and its start and end time, and with your heart rate and active energy when your Apple Watch recorded it.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Spotter saves your profile card image to your photos when you ask it to.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

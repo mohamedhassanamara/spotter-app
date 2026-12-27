@@ -556,6 +556,9 @@ final achievementStatsProvider = FutureProvider<AchievementStats>((ref) async {
     zone2: cardio.zone2Hours,
     vo2: cardio.vo2Gain,
     imported: cardio.importedSessions,
+    planSessions: cardio.planSessions,
+    planWeeks: cardio.planWeeks,
+    plansDone: cardio.plansDone,
     hybrid: ref.watch(hybridAthleteProvider),
   );
 });

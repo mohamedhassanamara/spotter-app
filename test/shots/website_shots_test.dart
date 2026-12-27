@@ -1,13 +1,26 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spotter/core/db/database.dart';
 import 'package:spotter/core/theme/theme_registry.dart';
 import 'package:spotter/features/cardio/data/cardio_health_source.dart';
 import 'package:spotter/features/cardio/data/cardio_providers.dart';
+import 'package:spotter/features/cardio/data/cardio_live.dart';
+import 'package:spotter/features/cardio/data/cardio_plan.dart';
+import 'package:spotter/features/cardio/domain/modality.dart';
+import 'package:spotter/features/cardio/domain/plan_generator.dart';
+import 'package:spotter/features/cardio/domain/cardio_goal.dart';
+import 'package:spotter/features/cardio/domain/plan_json.dart';
+import 'package:spotter/features/cardio/domain/plan_models.dart';
+import 'package:spotter/features/cardio/domain/questionnaire.dart';
+import 'package:spotter/features/cardio/domain/session_text.dart';
+import 'package:spotter/features/cardio/domain/starting_level.dart';
 import 'package:spotter/features/cardio/domain/vo2_norms.dart' show BiologicalSex;
 import 'package:spotter/features/ranks/presentation/rank_up_screen.dart';
 import 'package:spotter/features/store/data/store_keys.dart';
@@ -34,10 +47,11 @@ void main() {
 
   final now = DateTime(2026, 12, 9, 17, 41);
 
-  Future<AppDriver> open(WidgetTester tester, {String theme = 'mint_dark', int ego = 0, String? skin, Future<void> Function(AppDatabase db)? more}) => AppDriver.open(
+  Future<AppDriver> open(WidgetTester tester, {String theme = 'mint_dark', int ego = 0, String? skin, Future<void> Function(AppDatabase db)? more, DateTime Function()? clock}) => AppDriver.open(
         tester,
         'site',
         at: now,
+        clock: clock,
         health: SampleHealth(now),
         overrides: [cardioHealthSourceProvider.overrideWithValue(FakeCardioHealthSource(vo2: 52, rhr: 54, hrr: 34, profileValue: CardioProfile(dateOfBirth: DateTime(1995, 5, 4), sex: BiologicalSex.male)))],
         seed: (db, now) async {
@@ -154,6 +168,84 @@ void main() {
       await d.tap(chip);
       await d.shot('plates');
     }
+    await d.close();
+  });
+
+  // A 10K plan in its third week, everything done so far, and today's intervals running.
+  site('cardio plan', (t) async {
+    final started = DateTime(2026, 11, 23);
+    final d = await open(t, more: (db) async {
+      const q = Questionnaire(raceGoal: RaceGoal.r10k, runAbility: RunAbility.thirtyPlus, preferredWeekdays: {1, 3, 6}, equipment: Equipment(treadmill: true), age: 31, sex: BiologicalSex.male);
+      final spec = await CardioPlanController(db).create(q, level: 10, now: started);
+      final plan = generatePlan(spec.input);
+      for (final s in plan.weeks.expand((w) => w.sessions)) {
+        final day = plan.dateOf(s);
+        if (!day.isBefore(DateTime(2026, 12, 9))) continue;
+        final at = day.add(const Duration(hours: 18));
+        await db.into(db.importedSessions).insert(ImportedSessionsCompanion.insert(
+              healthWorkoutId: 'site-${s.key}', activityType: 'running', title: sessionTitle(s), startedAt: at, endedAt: at.add(Duration(seconds: s.seconds)), durationSec: s.seconds, importedAt: at, //
+              avgHr: const Value(144), load: Value(s.load), planId: Value(spec.id), planKey: Value(s.key), completionPct: const Value(100), planWeek: Value(s.week), plannedJson: Value(jsonEncode(plannedSessionToJson(s))),
+            ));
+      }
+    });
+    await d.go('/cardio');
+    await d.shot('cardio-plan');
+    await d.push(Routes.cardioPlan);
+    await d.shot('cardio-weeks');
+    d.router.pop();
+    await d.settle(8);
+    await d.close();
+  });
+
+  for (final landscape in [false, true]) {
+    site('cardio live landscape $landscape', (t) async {
+      var at = now;
+      final d = await open(t, clock: () => at);
+      final c = ProviderScope.containerOf(rootNavigatorKey.currentContext!);
+      final run = (await t.runAsync(() => c.read(cardioRunnerProvider).start(PlannedSession(week: 0, dayOffset: 0, weekday: 3, type: SessionType.intervals, modality: CardioModality.treadmill, title: 'Intervals', why: '', blocks: const [
+                StepBlock([SessionStep(StepKind.warmup, 480, 1, 'warm up')]),
+                StepBlock([SessionStep(StepKind.work, 240, 4, 'hard'), SessionStep(StepKind.recovery, 180, 1, 'easy')], reps: 4),
+                StepBlock([SessionStep(StepKind.cooldown, 300, 1, 'cool down')]),
+              ]))))!;
+      at = now.add(const Duration(minutes: 16, seconds: 23));
+      if (landscape) {
+        final v = t.view, s = v.physicalSize;
+        v.physicalSize = Size(s.height, s.width);
+        v
+          ..padding = const FakeViewPadding(left: 118, right: 118, bottom: 42)
+          ..viewPadding = const FakeViewPadding(left: 118, right: 118, bottom: 42);
+      }
+      await d.go('/cardio');
+      await d.push(Routes.cardioLive);
+      c.read(cardioBeatProvider.notifier).set(CardioBeat(runId: run.id, at: at, bpm: 166, kcal: 214, zone: 4));
+      await d.settle();
+      await d.shot(landscape ? 'cardio-wide' : 'cardio-live');
+      await d.close();
+    });
+  }
+
+  site('finish', (t) async {
+    var at = now;
+    final d = await open(t, clock: () => at);
+    await down(d, 300);
+    await d.tap(find.textContaining('Start '), 30);
+    for (var i = 0; i < 60 && find.byTooltip('Complete set').hitTestable().evaluate().isNotEmpty; i++) {
+      await d.tap(find.byTooltip('Complete set').hitTestable(), 5);
+    }
+    at = now.add(const Duration(minutes: 58));
+    await t.tap(find.text('Finish').first);
+    await d.settle(10);
+    await t.tap(find.byKey(const ValueKey('finish-confirm')));
+    await d.settle(12);
+    if (find.byKey(const ValueKey('keep-routine')).evaluate().isNotEmpty) await t.tap(find.byKey(const ValueKey('keep-routine')));
+    // The moment itself: the words have landed and the burst is gone.
+    for (var i = 0; i < 90 && find.textContaining('in the bank').evaluate().isEmpty; i++) {
+      await d.settle(1);
+    }
+    await d.settle(16);
+    await d.shot('finish');
+    await d.settle(40);
+    await d.shot('summary');
     await d.close();
   });
 }

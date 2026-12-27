@@ -116,6 +116,15 @@ const cardioCsvColumns = [
   'xp_earned',
   'origin',
   'zone_seconds',
+  'plan_id',
+  'plan_key',
+  'plan_week',
+  'intensity',
+  'completion_pct',
+  'in_zone_pct',
+  'above_zone_pct',
+  'heart_points',
+  'planned',
 ];
 
 /// The settings that move with a person to another phone. Everything else (what was asked, migrations done, caches, a running timer)
@@ -134,4 +143,10 @@ const movableSettings = {
   'rank_excluded_exercises',
   'rank_manual',
   'streak_offset',
+  'cardio_plan',
+  'cardio_plan_marks',
+  'cardio_skipped_keys',
+  'cardio_bike_offset',
+  'cardio_age',
+  'cardio_sex',
 };

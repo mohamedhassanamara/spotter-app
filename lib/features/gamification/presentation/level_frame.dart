@@ -102,10 +102,14 @@ class LevelBadge extends StatelessWidget {
         gradient: RadialGradient(center: const Alignment(-0.3, -0.4), radius: 0.9, colors: [t.raised, t.card]),
       ),
       alignment: Alignment.center,
-      child: Column(mainAxisSize: MainAxisSize.min, children: [
+      // Large text shrinks back to the disc.
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
         if (label) Text('LVL', style: t.label.copyWith(fontSize: size * 0.12, color: t.textSecondary)),
         Text('$level', style: (label ? AppType.displayL : t.number).copyWith(height: 1, fontSize: size * (label ? 0.4 : 0.36))),
       ]),
+      ),
     );
   }
 }

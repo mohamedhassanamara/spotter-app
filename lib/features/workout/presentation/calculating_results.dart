@@ -60,17 +60,18 @@ class _CalculatingResultsState extends ConsumerState<CalculatingResults> with Si
   Future<void> _run({required bool still}) async {
     try {
       if (!still) {
-        final show = _c.animateTo(_hold, duration: const Duration(milliseconds: 2200), curve: Curves.easeInOut);
+        final show = _c.animateTo(_hold, duration: const Duration(milliseconds: 1500), curve: Curves.easeInOut);
         await Future.any([show.orCancel, _skip.future]);
       }
       await widget.work;
       if (!mounted) return;
       if (!still && !_skip.isCompleted) {
-        await _c.animateTo(1, duration: Motion.medium, curve: Motion.enter).orCancel;
+        await _c.animateTo(1, duration: Motion.quick, curve: Motion.enter).orCancel;
         if (!mounted) return;
         setState(() => _complete = true);
         Haptics.success();
-        await Future.any([Future<void>.delayed(Motion.emphasized), _skip.future]);
+        // No pause here: the summary's own first moment follows.
+        await Future.any([Future<void>.delayed(Motion.quick), _skip.future]);
       }
       if (mounted) widget.onDone();
     } on TickerCanceled {

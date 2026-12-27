@@ -13,10 +13,10 @@ import '../../gamification/domain/achievement_tracks.dart';
 import '../../gamification/domain/stats.dart';
 import '../../gamification/presentation/achievement_badge.dart';
 import '../../store/data/reward_providers.dart' show achievementTracksProvider;
-import '../../gamification/domain/xp.dart' show levelFor;
 import '../../ranks/presentation/rank_badge.dart';
 import '../domain/after_workout.dart';
 import 'after_workout_screens.dart';
+import 'finish_splash.dart';
 import '../../store/presentation/ego_meter.dart';
 import '../data/finish_service.dart';
 import '../../companion/application/workout_spotter.dart';
@@ -24,15 +24,32 @@ import '../../companion/domain/companion.dart';
 import '../../companion/presentation/spotter_reaction.dart';
 import '../../../core/platform/platform_words.dart';
 
-/// Celebration after finishing a workout: XP counts up, then PRs, rank changes, discipline and
-/// guardrail notes, with a staggered entrance.
-
-class SummaryScreen extends ConsumerWidget {
+/// Celebration after finishing a workout: first the full-screen moment ([FinishSplash]), then the numbers land one by one, the records,
+/// discipline and guardrail notes. (Ranks, the streak and what it paid have their own screens after this one.)
+class SummaryScreen extends ConsumerStatefulWidget {
   const SummaryScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<SummaryScreen> createState() => _SummaryScreenState();
+}
+
+class _SummaryScreenState extends ConsumerState<SummaryScreen> {
+  bool _splash = true;
+
+  @override
+  Widget build(BuildContext context) {
     final s = ref.watch(lastSummaryProvider);
+    final splash = s != null && _splash && !reduceMotion(context);
+    // Its own ground under the cross-fade, so nothing shines through.
+    return ColoredBox(color: AppColors.background, child: Swap(
+      id: splash,
+      fill: true,
+      duration: Motion.medium,
+      child: splash ? FinishSplash.workout(s, onDone: () => setState(() => _splash = false)) : _page(context, s),
+    ));
+  }
+
+  Widget _page(BuildContext context, SessionSummary? s) {
     if (s == null) {
       return Scaffold(
         appBar: AppBar(),
@@ -46,9 +63,9 @@ class SummaryScreen extends ConsumerWidget {
     }
 
     final sections = <Widget>[
-      _Hero(s: s),
       SpotterReaction(
         key: const ValueKey('spotter-summary'),
+        size: 104,
         event: CompanionEvent.workoutFinished,
         fallback: CompanionEvent.afterCongrats,
         situation: CompanionSituation(
@@ -63,9 +80,9 @@ class SummaryScreen extends ConsumerWidget {
           'minutes': '${s.duration.inMinutes}',
         },
       ),
-      _XpCard(s: s),
+      _Hero(s: s),
+      _StatTiles(s: s),
       if (s.prs.isNotEmpty) _PrSection(prs: s.prs),
-      _StatsRow(s: s),
       if (s.rankDowns.isNotEmpty) _RankSection(s: s),
       if (s.flags.isNotEmpty || s.overrideSets > 0 || s.egoSets > 0 || s.penaltyAfter != s.penaltyBefore) _GuardrailSection(s: s),
       if (s.achievements.isNotEmpty || s.questsCompleted.isNotEmpty) _UnlocksSection(s: s),
@@ -150,206 +167,68 @@ class _Hero extends StatelessWidget {
   final SessionSummary s;
 
   @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        // The seal is struck: one success beat on the frame it lands (the records, if any, get theirs a moment later).
-        Strike(
-          delay: const Duration(milliseconds: 120),
-          radius: 84,
-          sparks: 18,
-          power: BurstPower.medium,
-          onImpact: Haptics.success,
-          child: Icon(Icons.verified_rounded, color: AppColors.primary, size: 56),
+  Widget build(BuildContext context) => Column(children: [
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text('WORKOUT COMPLETE', textAlign: TextAlign.center, style: AppType.displayL.copyWith(fontFamily: 'Oxanium', fontWeight: FontWeight.w800, letterSpacing: 1, fontSize: 32)),
         ),
-        const SizedBox(height: 8),
-        Text('WORKOUT COMPLETE', textAlign: TextAlign.center, style: AppType.displayL.copyWith(letterSpacing: 1.5, fontSize: 30)),
         const SizedBox(height: 4),
         Text(s.name, textAlign: TextAlign.center, style: AppType.body.copyWith(color: AppColors.textSecondary)),
-        const SizedBox(height: 8),
-      ],
-    );
-  }
+        const SizedBox(height: 6),
+      ]);
 }
 
-class _XpCard extends StatelessWidget {
-  const _XpCard({required this.s});
+/// The numbers of the workout, each struck onto the screen in its own colour, one after the other.
+class _StatTiles extends StatelessWidget {
+  const _StatTiles({required this.s});
   final SessionSummary s;
 
   @override
   Widget build(BuildContext context) {
-    return GameCard(
-      accent: AppColors.xp,
-      glow: true,
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                CountUp(value: s.xpTotal, duration: const Duration(milliseconds: 900), prefix: '+', suffix: ' XP', style: AppType.displayXL.copyWith(color: AppColors.xp)),
-                const SizedBox(height: 4),
-                Text(
-                  [
-                    '${s.xpSession - s.xpPerk - s.xpGear - s.xpOverride + s.xpPenalty} from sets and PRs',
-                    if (s.xpOverride > 0) '${s.xpOverride} clean overrides',
-                    if (s.xpPenalty > 0) '−${s.xpPenalty} ego penalty',
-                    if (s.creditsPenalty > 0) '−${s.creditsPenalty} credits ego penalty',
-                    if (s.xpPerk > 0) '${s.xpPerk} ${s.perk?.label ?? 'Spotter'}',
-                    if (s.xpGear > 0) '${s.xpGear} gear',
-                    if (s.xpStreak > 0) '${s.xpStreak} streak bonus (${s.streakAfter} days)',
-                    if (s.xpBonus - s.xpStreak > 0) '${s.xpBonus - s.xpStreak} bonus',
-                  ].join(' · '),
-                  style: AppType.bodyS.copyWith(color: AppColors.textSecondary),
-                ),
-              ],
+    Widget tile(int i, String key, IconData icon, String label, Color color, Widget value) => Expanded(
+          child: Strike(
+            delay: Duration(milliseconds: 160 + 130 * i),
+            from: 1.5,
+            color: color,
+            radius: 1,
+            sparks: 0,
+            onImpact: Haptics.tap,
+            child: Container(
+              key: ValueKey(key),
+              padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+              decoration: BoxDecoration(
+                color: Color.alphaBlend(color.withValues(alpha: 0.13), AppColors.surface),
+                borderRadius: BorderRadius.circular(Radii.card),
+                border: Border.all(color: color.withValues(alpha: 0.6), width: 1.5),
+              ),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Row(children: [
+                  Icon(icon, size: 17, color: AppColors.ink(color)),
+                  const SizedBox(width: 6),
+                  Expanded(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppType.bodyS.copyWith(fontWeight: FontWeight.w700, color: AppColors.ink(color)))),
+                ]),
+                const SizedBox(height: 6),
+                FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: value),
+              ]),
             ),
-          ),
-        ],
-      ),
-        if (s.levelAfter > s.levelBefore) ...[const SizedBox(height: 14), _LevelUp(s: s)],
-      ]),
-    );
-  }
-}
-
-/// A new level: the bar stands where it was, the XP won shows faintly up to its end, then the bar runs there and breaks into sparks; on
-/// that frame the number turns over and the haptic lands, and the bar starts again on the new level.
-class _LevelUp extends ConsumerStatefulWidget {
-  const _LevelUp({required this.s});
-  final SessionSummary s;
-
-  @override
-  ConsumerState<_LevelUp> createState() => _LevelUpState();
-}
-
-class _LevelUpState extends ConsumerState<_LevelUp> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 2000));
-  static const _starts = 0.2, _breaks = 0.62;
-  bool _started = false, _broke = false;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (_started) return;
-    _started = true;
-    if (reduceMotion(context)) {
-      _c.value = 1;
-      _broke = true;
-      return;
-    }
-    _c.addListener(() {
-      if (!_broke && _c.value >= _breaks) setState(() => _broke = true);
-    });
-    _c.forward();
-  }
-
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    // Where the bar stood before this workout and where it stands now. (The live total can still be the old one on the first frames.)
-    final known = widget.s.xpBefore;
-    final now = known == null ? ref.watch(levelProvider) : levelFor(known + widget.s.xpTotal);
-    final before = levelFor(known ?? now.totalXp - widget.s.xpTotal);
-    final from = before.level == widget.s.levelBefore ? before.progress : 0.0;
-    final to = now.level == widget.s.levelAfter ? now.progress : 0.0;
-    return Semantics(
-      label: 'Level up: level ${widget.s.levelAfter}',
-      child: ExcludeSemantics(
-        child: Row(children: [
-          Bump(
-            trigger: _broke,
-            scale: 1.35,
-            child: Burst(
-              trigger: _broke && _c.isAnimating ? true : null,
-              power: BurstPower.medium,
-              color: AppColors.xp,
-              radius: 74,
-              sparks: 20,
-              onImpact: Haptics.milestone,
-              child: Container(
-                width: 46,
-                height: 46,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(color: AppColors.xp, shape: BoxShape.circle, boxShadow: [BoxShadow(color: AppColors.xp.withValues(alpha: 0.5), blurRadius: 14)]),
-                child: RollingText('${_broke ? widget.s.levelAfter : widget.s.levelBefore}', align: TextAlign.center, style: AppType.number.copyWith(fontSize: 20, color: AppColors.onPrimary)),
-              ),
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Swap(
-                id: _broke,
-                sized: false,
-                child: Text(_broke ? 'LEVEL UP' : 'LEVEL ${widget.s.levelBefore}', style: AppType.label.copyWith(fontWeight: FontWeight.w800, letterSpacing: 1.2, color: AppColors.xp)),
-              ),
-              const SizedBox(height: 6),
-              AnimatedBuilder(
-                animation: _c,
-                builder: (_, _) {
-                  final v = _c.value;
-                  final old = v < _breaks;
-                  final p = gainPhases((old ? (v - _starts) / (_breaks - _starts) : (v - _breaks) / (1 - _breaks)).clamp(0.0, 1.0));
-                  double at(double t) => old ? from + (1 - from) * t : to * t;
-                  return SProgressBar(value: at(p.fill), ghost: at(p.ahead), color: AppColors.xp, height: 8, animate: false);
-                },
-              ),
-            ]),
-          ),
-        ]),
-      ),
-    );
-  }
-}
-
-class _StatsRow extends StatelessWidget {
-  const _StatsRow({required this.s});
-  final SessionSummary s;
-
-  @override
-  Widget build(BuildContext context) {
-    Widget stat(String label, String value, {Color? color, required String key, num? count, String Function(double)? format}) => Expanded(
-          key: ValueKey(key),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(label.toUpperCase(), style: AppType.label.copyWith(fontSize: 10, color: AppColors.textSecondary)),
-              const SizedBox(height: 4),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
-                // Numbers count up to their value (same text at the end).
-                child: count == null
-                    ? Text(value, style: AppType.number.copyWith(color: color ?? AppColors.textPrimary))
-                    : CountUpText(count, from: 0, format: format, duration: const Duration(milliseconds: 900), style: AppType.number.copyWith(color: color ?? AppColors.textPrimary)),
-              ),
-            ],
           ),
         );
-    return GameCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // 2 × 2 so large values (1h 04m, 12,640 kg) never collide on narrow phones.
-          Row(children: [
-            stat('Duration', formatDuration(s.duration), key: 'stat-duration'),
-            stat('Effort', s.avgEffort == null ? '—' : 'RPE ${s.avgEffort!.toStringAsFixed(1)}', key: 'stat-effort'),
-          ]),
-          const SizedBox(height: 14),
-          Row(children: [
-            stat('Volume', formatVolume(s.volume), key: 'stat-volume', count: s.volume, format: formatVolume),
-            stat('PRs', '${s.prs.length}', key: 'stat-prs', color: s.prs.isEmpty ? null : AppColors.warning, count: s.prs.length),
-          ]),
-        ],
-      ),
-    );
+    final style = AppType.displayL.copyWith(fontSize: 30, color: AppColors.textPrimary);
+    Widget count(num v, {String Function(double)? format}) => CountUpText(v, from: 0, format: format, duration: const Duration(milliseconds: 1100), style: style);
+    // 2 × 2, so large values (1h 04m, 12,640 kg) keep their size on narrow phones.
+    return Column(children: [
+      Row(children: [
+        tile(0, 'stat-duration', Icons.timer_rounded, 'Duration', AppColors.primary, Text(formatDuration(s.duration), style: style)),
+        const SizedBox(width: 10),
+        tile(1, 'stat-volume', Icons.fitness_center_rounded, 'Volume', AppColors.xp, count(s.volume, format: formatVolume)),
+      ]),
+      const SizedBox(height: 10),
+      Row(children: [
+        tile(2, 'stat-effort', Icons.bolt_rounded, 'Effort', AppColors.danger, Text(s.avgEffort == null ? '—' : 'RPE ${s.avgEffort!.toStringAsFixed(1)}', style: style)),
+        const SizedBox(width: 10),
+        tile(3, 'stat-prs', Icons.emoji_events_rounded, 'Records', AppColors.warning, count(s.prs.length)),
+      ]),
+    ]);
   }
 }
 

@@ -11,9 +11,10 @@ import 'core/diagnostics/error_log.dart';
 import 'core/theme/app_theme.dart';
 import 'core/ui/mythic_effects.dart';
 import 'core/widgets/keyboard_dismisser.dart';
+import 'features/cardio/data/cardio_live.dart';
+import 'features/cardio/data/cardio_plan.dart';
 import 'features/cardio/data/health_access.dart';
 import 'features/gamification/data/streak_service.dart';
-import 'features/health_import/data/health_import_service.dart';
 import 'features/tutorials/presentation/exercise_demo.dart';
 import 'features/workout/data/equipment_sync.dart';
 import 'features/workout/data/session_repository.dart' show workoutProgress;
@@ -116,6 +117,7 @@ class _SpotterAppState extends ConsumerState<SpotterApp> {
     ref.listenManual(watchSyncProvider, (_, _) {});
     ref.read(watchSyncProvider)
       ..onFinishedOnWatch = _showWatchSummary
+      ..onCardioFinishedOnWatch = _showCardioResult
       ..start();
     _syncHour();
     _hourTick = Timer.periodic(const Duration(minutes: 5), (_) => _syncHour());
@@ -125,10 +127,11 @@ class _SpotterAppState extends ConsumerState<SpotterApp> {
       _step(() => ref.read(storeRepositoryProvider).markAway(ref.read(clockProvider)()));
     }, onResume: () {
       if (_summaryWaiting) _showWatchSummary();
+      if (_cardioWaiting case final id?) _showCardioResult(id);
       _step(() => ref.read(watchSyncProvider).drain());
       _syncHour();
       ref.read(dayTickProvider.notifier).bump();
-      _step(() => ref.read(healthImportProvider).onLaunch());
+      _step(_cardio);
       _step(() => ref.read(restTimerProvider).resync());
       _step(() => ref.read(storeStartupProvider).run());
       _refreshHealth();
@@ -138,7 +141,7 @@ class _SpotterAppState extends ConsumerState<SpotterApp> {
       _step(() => ref.read(notificationServiceProvider).init());
       _step(_refreshHealth);
       _step(() => ref.read(rankLadderMigrationProvider.future));
-      _step(() => ref.read(healthImportProvider).onLaunch());
+      _step(_cardio);
       // The store: starting balance (once), starter rewards, and a streak shield spent if a missed day needs one. Before the
       // streak recompute, so it sees the covered day.
       _step(() async {
@@ -153,6 +156,14 @@ class _SpotterAppState extends ConsumerState<SpotterApp> {
   void _showWatchSummary() {
     _summaryWaiting = WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed;
     if (!_summaryWaiting) _show(Routes.summary);
+  }
+
+  int? _cardioWaiting;
+
+  void _showCardioResult(int id) {
+    final here = WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
+    _cardioWaiting = here ? null : id;
+    if (here) _show(Routes.cardioResult(id));
   }
 
   /// A tap on a widget: the running workout, the ladder, or just the app as it was. Only the Start button starts the next workout.
@@ -178,6 +189,8 @@ class _SpotterAppState extends ConsumerState<SpotterApp> {
       if (!mounted || router == null) return;
       final open = router.routerDelegate.currentConfiguration.matches.map((m) => m.matchedLocation);
       if (open.lastOrNull == path) return;
+      // The screen of the running session goes on to its result by itself.
+      if (open.lastOrNull == Routes.cardioLive && path.startsWith('/cardio/result/')) return;
       // The summary takes the place of the workout it belongs to; a workout with something over it is come back to.
       if (path == Routes.summary && open.lastOrNull == Routes.workout) {
         router.pushReplacement(path);
@@ -197,6 +210,12 @@ class _SpotterAppState extends ConsumerState<SpotterApp> {
       // If the app is being torn down, the step was simply cancelled.
       if (mounted) ErrorLog.instance.recordCaught(e, st);
     }
+  }
+
+  /// A new week of the cardio plan is fitted to the last one; a session cut short by the app being closed gets what it was due.
+  Future<void> _cardio() async {
+    await ref.read(cardioReplannerProvider).run();
+    await ref.read(cardioRunnerProvider).settle();
   }
 
   /// Pulls fresh Health data on launch and whenever the app comes back to the foreground.

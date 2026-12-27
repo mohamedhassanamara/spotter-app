@@ -17,5 +17,5 @@ npm run build        # static export in out/
 - `NEXT_PUBLIC_BASE_PATH` sets the path prefix (the workflow passes `/spotter-app`); always build asset
   URLs with `asset()` / `shot()` from `src/lib/asset.ts`.
 - Screenshots live in `public/shots` (WebP, 640 px wide): `tool/website_art.sh shots` takes most of them from the app with made-up
-  training in it. The logger, plates, summary, widgets and Watch ones come from simulators running the demo app
+  training in it. The logger, plates, widgets and Watch ones come from simulators running the demo app
   (`tool/demo/main_demo.dart`).

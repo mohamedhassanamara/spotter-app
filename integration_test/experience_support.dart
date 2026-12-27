@@ -10,6 +10,7 @@ import 'package:spotter/features/import/data/liftoff_import_service.dart';
 import 'package:spotter/features/library/data/exercise_repository.dart';
 
 import 'harness.dart';
+import '../test/support/fake_cardio.dart';
 
 /// Shared by the experience tour and the frame-timing run (docs/experience): the seed, real-time waits, presses that last
 /// long enough to be seen, and the request files tool/experience_capture.sh answers.
@@ -46,7 +47,7 @@ Future<void> seedExperience(AppHarness h) async {
     await s.commit(await s.preview(_csv(), catalog: catalog), catalog: catalog, settings: const SettingsModel(), now: DateTime.now());
     final now = DateTime.now();
     final at = DateTime(now.year, now.month, now.day - 2, 6, 30);
-    await ImportedSessionRepository(db).insert(
+    await ImportedSessionRepository(db).insertImported(
       healthWorkoutId: 'experience-run',
       activityType: 'running',
       title: 'Running',

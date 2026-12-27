@@ -13,7 +13,7 @@ abstract final class CreditRules {
   /// Finishing a workout (the base reward; the only thing a workout logged afterwards earns).
   static const int workout = 20;
 
-  /// An imported cardio session of at least [cardioMinMinutes].
+  /// A cardio session of at least [cardioMinMinutes].
   static const int cardio = 10;
   static const int cardioMinMinutes = 20;
 
@@ -60,7 +60,7 @@ abstract final class CreditRules {
   static const int monthly = 75;
   static const int monthlyWorkouts = 12;
 
-  /// [cardioWeekMinutes] minutes of imported cardio in one week (Monday–Sunday): the guidelines' weekly dose.
+  /// [cardioWeekMinutes] minutes of cardio in one week (Monday–Sunday): the guidelines' weekly dose.
   static const int cardioWeek = 30;
   static const int cardioWeekMinutes = 150;
 
@@ -286,7 +286,7 @@ class CreditCalculator {
     return out;
   }
 
-  /// An imported cardio session: the base reward when long enough, plus the weekly target when it completes the week.
+  /// A cardio session: the base reward when long enough, plus the weekly target when it completes the week.
   List<CreditEarn> forCardio({
     required String healthWorkoutId,
     required String title,

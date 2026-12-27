@@ -93,7 +93,7 @@ List<SeasonChest> seasonChests(Season s) => [
       ),
     ];
 
-/// Training days of [s]: each calendar day with a workout or an imported cardio session, once.
+/// Training days of [s]: each calendar day with a workout or a cardio session, once.
 Set<DateTime> seasonTrainingDays(Season s, Iterable<DateTime> starts) => {
       for (final t in starts)
         if (s.contains(t)) DateTime(t.year, t.month, t.day),

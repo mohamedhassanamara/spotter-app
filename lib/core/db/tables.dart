@@ -310,7 +310,7 @@ class EdbV2Maps extends Table {
 class ImportedSessions extends Table {
   IntColumn get id => integer().autoIncrement()();
 
-  /// HKWorkout UUID (or `legacy-<id>` for a converted session that never had one).
+  /// HKWorkout UUID, `legacy-<id>` for a converted session that never had one, or the run's own id (`c-…`) for one done with Spotter.
   TextColumn get healthWorkoutId => text().unique()();
 
   /// running, walking, hiking, cycling, swimming, elliptical, stairs, rowing, hiit, other (see ImportedActivity).
@@ -343,8 +343,30 @@ class ImportedSessions extends Table {
   IntColumn get xpEarned => integer().withDefault(const Constant(0))();
   DateTimeColumn get importedAt => dateTime()();
 
-  /// health | legacy (converted from the cardio plan feature)
+  /// watch | phone: done with Spotter. health: imported from Health by an earlier version. legacy: from the first cardio plans.
   TextColumn get origin => text().withDefault(const Constant('health'))();
+
+  /// v19, the cardio plans: which plan and which of its sessions this was. Null for everything else.
+  TextColumn get planId => text().nullable()();
+  TextColumn get planKey => text().nullable()();
+  IntColumn get planWeek => integer().nullable()();
+
+  /// planned | optimized | push
+  TextColumn get intensity => text().nullable()();
+
+  /// The session as it was planned (plan_json.dart).
+  TextColumn get plannedJson => text().nullable()();
+
+  /// 0–100: how much of the planned time was done; the share of the target time spent in range, and above it.
+  RealColumn get completionPct => real().nullable()();
+  RealColumn get inZonePct => real().nullable()();
+  RealColumn get aboveZonePct => real().nullable()();
+
+  /// The heart rate at even steps from start to end, for the graph ("0,98,121,…"; 0: no reading).
+  TextColumn get heartPoints => text().nullable()();
+
+  /// It is in Apple Health / Health Connect.
+  BoolColumn get healthSynced => boolean().withDefault(const Constant(true))();
 }
 
 // ───────────────────────────── v15: the store and its credits (docs/store/STORE.md) ─────────────────────────────

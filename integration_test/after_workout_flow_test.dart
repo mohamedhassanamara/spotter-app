@@ -52,7 +52,6 @@ void main() {
     for (final k in ['stat-duration', 'stat-effort', 'stat-volume', 'stat-prs']) {
       expect(find.byKey(ValueKey(k)), findsOneWidget, reason: k);
     }
-    expect(find.textContaining(' XP'), findsWidgets);
     expect(find.byKey(const ValueKey('streak-celebration')), findsNothing);
     await h.shot('after-1-congratulations');
 
@@ -60,14 +59,13 @@ void main() {
     await h.tap(find.byKey(const ValueKey('after-continue')));
     await tester.pump(const Duration(seconds: 1)); // the page transition
     await h.settle(4);
-    if (find.text('RANK UP').evaluate().isNotEmpty) {
+    if (find.byKey(const ValueKey('rank-up-continue')).evaluate().isNotEmpty) {
       await h.shot('after-2a-rank-up');
-      await tester.tapAt(const Offset(200, 400));
-      await tester.pump(const Duration(seconds: 1));
-      await h.settle(2);
+      await h.passRankUp();
     }
     if (find.byKey(const ValueKey('rank-sequence')).evaluate().isNotEmpty) {
       await h.shot('after-2b-rank');
+      expect(find.byKey(const ValueKey('rank-sequence')).hitTestable(), findsOneWidget, reason: "Spotter's bubble covers only the top");
       await tester.tap(find.byKey(const ValueKey('rank-sequence'))); // fast-forward
       await h.settle(6);
       expect(find.byKey(const ValueKey('rank-sequence')), findsOneWidget, reason: 'a tap does not leave');
@@ -88,6 +86,13 @@ void main() {
     await h.waitFor(find.byKey(const ValueKey('after-continue')), timeout: const Duration(seconds: 10), scroll: false, reason: 'Continue after the flame');
     expect(find.text('2-day streak'), findsOneWidget);
     await h.tap(find.byKey(const ValueKey('after-continue')));
+
+    debugPrint('STEP What it paid: XP into the level, then Done → Home');
+    await h.waitFor(find.byKey(const ValueKey('reward-xp')), scroll: false, reason: 'the XP on the last screen');
+    await tester.pump(const Duration(seconds: 2));
+    await h.settle(10);
+    await h.shot('after-4-rewards');
+    await h.passRewards();
     await h.waitFor(find.text('OVERALL RANK'), scroll: false, reason: 'Home after the last screen');
 
     debugPrint('STEP second workout the same day: no Streak screen; Skip on Congratulations goes straight Home');
@@ -108,7 +113,7 @@ void main() {
     if (find.byKey(const ValueKey('after-skip')).evaluate().isNotEmpty) {
       await h.tap(find.byKey(const ValueKey('after-skip')));
     } else {
-      await tester.tapAt(const Offset(200, 400)); // the full-screen rank-up has no Skip: a tap moves on, then Skip
+      await h.passRankUp(); // no Skip until the full-screen rank-up is over
       await h.settle(6);
       if (find.byKey(const ValueKey('after-skip')).evaluate().isNotEmpty) await h.tap(find.byKey(const ValueKey('after-skip')));
     }

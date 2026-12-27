@@ -62,7 +62,7 @@ void main() {
       backupFrom = from;
       backupJson = json;
     });
-    await verifier.migrateAndValidate(db, 18);
+    await verifier.migrateAndValidate(db, 19);
 
     // The backup was made from the old data, before anything changed.
     expect(backupFrom, 13);
@@ -116,7 +116,7 @@ void main() {
     await old.customStatement("INSERT INTO sessions (name, started_at, status) VALUES ('Push A', 1760000000, 'finished')");
     await old.close();
     final db = AppDatabase(schema.newConnection(), backup: (_, _) async => throw StateError('disk full'));
-    await verifier.migrateAndValidate(db, 18);
+    await verifier.migrateAndValidate(db, 19);
     expect((await db.select(db.sessions).get()).single.name, 'Push A');
     await db.close();
   });

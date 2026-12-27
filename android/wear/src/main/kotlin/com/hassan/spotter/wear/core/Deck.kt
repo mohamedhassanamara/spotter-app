@@ -29,10 +29,10 @@ data class Deck(
 
     val session: WatchSession?
         get() {
-            var s = local ?: live.active ?: return null
+            var s = local ?: live.active ?: live.cardio?.let(::WatchSession) ?: return null
             for (c in outbox) {
                 if (!s.isCalled(c.sid)) continue
-                if (c.op == Op.Finish || c.op == Op.Discard) return null
+                if (c.op in ENDS) return null
                 s = s.after(c)
             }
             return s
@@ -51,8 +51,8 @@ data class Deck(
         val acked = state.acked.toSet()
         // The phone knows the workout started here: from now on it is the phone's.
         val taken = local != null && (
-            outbox.any { it.op == Op.Start && it.client == local.client && it.id in acked } ||
-                state.active?.client == local.client || state.last?.client == local.client
+            outbox.any { (it.op == Op.Start || it.op == Op.CardioStart) && it.client == local.client && it.id in acked } ||
+                state.active?.client == local.client || state.cardio?.id == local.client || state.last?.client == local.client
             )
         return copy(live = state, outbox = outbox.filter { it.id !in acked }, local = if (taken) null else local)
     }
@@ -77,6 +77,20 @@ data class Deck(
         val client = UUID.randomUUID().toString()
         return add(Command(Op.Start, client = client, routine = routine.id, name = routine.name), now)
             .copy(local = WatchSession(name = routine.name, client = client, startedAt = now, exercises = routine.exercises, order = routine.order))
+    }
+
+    /** Starts a cardio session here. */
+    fun start(run: CardioRun, now: Long): Deck? =
+        if (session != null) null else add(Command(Op.CardioStart, run.id, client = run.id, run = run), now).copy(local = WatchSession(run))
+
+    fun pauseRun(now: Long): Deck = session?.takeIf { it.run?.isPaused == false }?.let { add(Command(Op.CardioPause, it.id), now) } ?: this
+    fun resumeRun(now: Long): Deck = session?.takeIf { it.run?.isPaused == true }?.let { add(Command(Op.CardioResume, it.id), now) } ?: this
+
+    /** On to the next step; null when there is none left. */
+    fun skipStep(now: Long): Deck? {
+        val s = session ?: return null
+        val p = s.run?.at(now)?.takeIf { !it.isOver } ?: return null
+        return add(Command(Op.CardioSkip, s.id, by = p.secondsLeft), now)
     }
 
     /** Null when the set is not there or already logged. */
@@ -124,10 +138,12 @@ data class Deck(
     }
 
     /** Ends the workout here. [recording]: this watch has its heart rate and calories. */
-    fun finish(recording: Boolean, now: Long): Deck = session?.let { add(Command(Op.Finish, it.id, rec = recording), now) } ?: this
-    fun discard(now: Long): Deck = session?.let { add(Command(Op.Discard, it.id), now) } ?: this
+    fun finish(recording: Boolean, now: Long): Deck = session?.let { add(Command(if (it.run == null) Op.Finish else Op.CardioFinish, it.id, rec = recording), now) } ?: this
+    fun discard(now: Long): Deck = session?.let { add(Command(if (it.run == null) Op.Discard else Op.CardioDiscard, it.id), now) } ?: this
     fun setSaver(on: Boolean, now: Long): Deck = copy(live = live.copy(saver = on)).add(Command(Op.Setting, saver = on), now)
 }
+
+private val ENDS = setOf(Op.Finish, Op.Discard, Op.CardioFinish, Op.CardioDiscard)
 
 /** The workout with [c] carried out. */
 private fun WatchSession.after(c: Command): WatchSession = when (c.op) {
@@ -162,7 +178,10 @@ private fun WatchSession.after(c: Command): WatchSession = when (c.op) {
         copy(restEnd = next, restTotal = if (next == null) null else max(1, (restTotal ?: 0) + (c.by ?: 0)))
     } ?: this
     Op.SkipRest -> copy(restEnd = null, restTotal = null)
-    Op.Start, Op.Finish, Op.Discard, Op.Record, Op.Recording, Op.Setting -> this
+    Op.CardioPause -> copy(run = run?.pause(c.at))
+    Op.CardioResume -> copy(run = run?.resume(c.at))
+    Op.CardioSkip -> copy(run = run?.skip(c.by ?: 0))
+    Op.CardioStart, Op.CardioFinish, Op.CardioDiscard, Op.Start, Op.Finish, Op.Discard, Op.Record, Op.Recording, Op.Setting -> this
 }
 
 private fun WatchSet.written(c: Command) = copy(w = c.w ?: w, r = c.r ?: r, e = if (e == null) null else c.e ?: e)
@@ -201,6 +220,8 @@ object Show {
         val s = max(0, seconds)
         return if (s >= 3600) String.format(Locale.ROOT, "%d:%02d:%02d", s / 3600, s / 60 % 60, s % 60) else String.format(Locale.ROOT, "%d:%02d", s / 60, s % 60)
     }
+
+    fun km(metres: Double) = String.format(Locale.ROOT, "%.2f", metres / 1000)
 
     fun bpm(v: Double?) = v?.roundToInt()?.toString() ?: "--"
 }

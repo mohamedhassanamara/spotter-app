@@ -76,11 +76,21 @@ public struct WatchSession: Codable, Equatable, Sendable {
   public var order: [String]
   public var restEnd: Double?
   public var restTotal: Int?
+  /// A cardio session: no exercises, but steps on a clock.
+  public var run: CardioRun?
 
   public init(name: String, sid: String? = nil, client: String? = nil, startedAt: Double? = nil, exercises: [WatchExercise], order: [String], restEnd: Double? = nil, restTotal: Int? = nil) {
     self.name = name; self.sid = sid; self.client = client; self.startedAt = startedAt; self.exercises = exercises; self.order = order
     self.restEnd = restEnd; self.restTotal = restTotal
   }
+
+  public init(run: CardioRun) {
+    self.init(name: run.title, client: run.id, startedAt: run.startedAt, exercises: [], order: [])
+    self.run = run
+  }
+
+  /// Something was done that is worth keeping.
+  public func isWorthKeeping(_ now: Date) -> Bool { run.map { $0.active(now) >= CardioRun.least } ?? (doneCount > 0) }
 
   /// How the session is called in commands.
   public var id: String { client ?? sid ?? "" }
@@ -166,7 +176,8 @@ public struct Plan: Codable, Equatable, Sendable {
   public var streak: StreakInfo?
   public var next: Int?
   public var routines: [Routine]
-  public init(v: Int = watchProtocol, next: Int? = nil, routines: [Routine]) { self.v = v; self.next = next; self.routines = routines }
+  public var cardio: CardioPlan?
+  public init(v: Int = watchProtocol, next: Int? = nil, routines: [Routine], cardio: CardioPlan? = nil) { self.v = v; self.next = next; self.routines = routines; self.cardio = cardio }
   /// The next workout first, then the others in their order.
   public var ordered: [Routine] { routines.filter { $0.id == next } + routines.filter { $0.id != next } }
 }
@@ -207,18 +218,20 @@ public struct LiveState: Codable, Equatable, Sendable {
   /// The lower bound of heart-rate zones 1–5; empty when unknown.
   public var zones: [Int]
   public var active: WatchSession?
+  public var cardio: CardioRun?
   public var last: Ending?
   public var acked: [String]
 
-  public init(v: Int = watchProtocol, rev: Double = 0, saver: Bool = false, haptics: Bool = true, follow: Bool = true, reasons: [Reason] = [], zones: [Int] = [], active: WatchSession? = nil, last: Ending? = nil, acked: [String] = []) {
+  public init(v: Int = watchProtocol, rev: Double = 0, saver: Bool = false, haptics: Bool = true, follow: Bool = true, reasons: [Reason] = [], zones: [Int] = [], active: WatchSession? = nil, cardio: CardioRun? = nil, last: Ending? = nil, acked: [String] = []) {
     self.v = v; self.rev = rev; self.saver = saver; self.haptics = haptics; self.follow = follow; self.reasons = reasons; self.zones = zones
-    self.active = active; self.last = last; self.acked = acked
+    self.active = active; self.cardio = cardio; self.last = last; self.acked = acked
   }
 }
 
 /// Something done on the Watch, on its way to the iPhone.
 public struct Command: Codable, Equatable, Sendable {
-  public enum Op: String, Codable, Sendable { case start, log, unlog, edit, addSet, rest, skipRest, finish, discard, recording, record, setting }
+  public enum Op: String, Codable, Sendable { case start, log, unlog, edit, addSet, rest, skipRest, finish, discard, recording, record, setting
+    case cardioStart, cardioPause, cardioResume, cardioSkip, cardioFinish, cardioDiscard }
   public var id: String
   public var seq: Int
   public var op: Op
@@ -238,6 +251,7 @@ public struct Command: Codable, Equatable, Sendable {
   public var by: Int?
   public var rec: Bool?
   public var saver: Bool?
+  public var run: CardioRun?
   // What was recorded.
   public var saved: Bool?
   public var avg: Int?
@@ -246,6 +260,11 @@ public struct Command: Codable, Equatable, Sendable {
   public var secs: Int?
   public var hr: [Int]?
   public var zones: [Int]?
+  public var metres: Int?
+  /// Seconds with a heart-rate range, in it, and over it.
+  public var tgt: Int?
+  public var `in`: Int?
+  public var abv: Int?
 
   public init(op: Op, sid: String? = nil) { id = UUID().uuidString; seq = 0; self.op = op; at = 0; self.sid = sid }
 }

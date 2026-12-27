@@ -13,7 +13,17 @@ import '../../../core/domain/dates.dart';
 import '../../../core/domain/training.dart';
 import '../../../core/theme/active_theme.dart';
 import '../../../core/theme/native_palette.dart';
+import '../../cardio/data/cardio_live.dart';
+import '../../cardio/data/cardio_plan.dart';
 import '../../cardio/data/cardio_providers.dart';
+import '../../cardio/data/cardio_rewards.dart' show lastCardioSummaryProvider;
+import '../../cardio/data/imported_providers.dart';
+import '../../cardio/domain/cardio_run.dart';
+import '../../cardio/domain/conversion.dart';
+import '../../cardio/domain/intensity_options.dart';
+import '../../cardio/domain/modality.dart';
+import '../../cardio/domain/plan_models.dart';
+import '../../cardio/domain/schedule.dart' show dayName;
 import '../../coach/domain/guardrail.dart';
 import '../../widgets/data/widget_sync.dart' show recentTrainedDays, routineMinutes;
 import '../../workout/data/session_repository.dart';
@@ -73,11 +83,14 @@ class WatchSync {
   WatchSync(this._ref);
   final Ref _ref;
 
-  static const _kAcked = 'watch_acked', _kClient = 'watch_client', _kLast = 'watch_last', _kZones = 'watch_zones';
+  static const _kAcked = 'watch_acked', _kClient = 'watch_client', _kLast = watchLastKey, _kZones = 'watch_zones';
   static const liveDelay = Duration(milliseconds: 120), planDelay = Duration(seconds: 2);
 
   /// Called when a workout was finished on the Watch: the app shows its summary once it is on screen.
   VoidCallback? onFinishedOnWatch;
+
+  /// The same for a cardio session, with its id.
+  void Function(int id)? onCardioFinishedOnWatch;
 
   StreamSubscription<Map<String, Object?>>? _events;
   Timer? _live, _plan, _beatEnd;
@@ -88,6 +101,7 @@ class WatchSync {
   bool _started = false, _disposed = false;
   int _rev = 0;
   int? _activeId;
+  String? _cardioId;
   bool _seenActive = false;
 
   /// Sessions started from the Watch: it is recording already, nothing to open there.
@@ -110,6 +124,10 @@ class WatchSync {
     _ref.listen(activeSessionProvider, (_, next) {
       if (next.hasValue) unawaited(_onActive(next.value));
     }, fireImmediately: true);
+    _ref.listen(cardioLiveProvider, (before, next) {
+      if (next.hasValue) unawaited(_step(() => _onCardio(next.value, first: !(before?.hasValue ?? false))));
+    }, fireImmediately: true);
+    _ref.listen(lastCardioSummaryProvider, (_, _) => sendSoon());
     _ref.listen(currentSettingsProvider.select((s) => (s.restEndsAt, s.restTotalSeconds)), (_, _) => sendSoon());
     _ref.listen(watchSettingsProvider, (_, _) => sendSoon());
     // XP, records and the rank are known a moment after the workout has ended.
@@ -118,7 +136,7 @@ class WatchSync {
     });
     // Listening also keeps them running with no screen open: a provider nobody listens to pauses, and waiting for it would never end.
     _ref.listen(settingsProvider, (_, _) {});
-    for (final ProviderListenable<Object?> p in [routinesProvider, historyProvider, gymEquipmentProvider, catalogProvider, dayStreakProvider, todayReadinessProvider, bodyweightLoadedIdsProvider, programProvider, streakMarksProvider, cardioSnapshotProvider]) {
+    for (final ProviderListenable<Object?> p in [routinesProvider, historyProvider, gymEquipmentProvider, catalogProvider, dayStreakProvider, todayReadinessProvider, bodyweightLoadedIdsProvider, programProvider, streakMarksProvider, cardioSnapshotProvider, scheduledSessionsProvider, bodyZonesProvider, cardioPlanSpecProvider, recoveryProvider]) {
       _ref.listen(p, (_, _) => replan());
     }
     ActiveTheme.notifier.addListener(sendSoon);
@@ -164,6 +182,18 @@ class WatchSync {
     }
   }
 
+  Future<void> _onCardio(CardioLive? live, {required bool first}) async {
+    final before = _cardioId, id = live?.run.id;
+    _cardioId = id;
+    sendSoon();
+    if (before == id) return;
+    _ref.read(cardioBeatProvider.notifier).set(null);
+    if (id == null) return replan();
+    if (first || live!.byWatch || !_there || !(await _settings()).follow) return;
+    await send();
+    await _channel.launch(activity: live.run.activity, indoor: live.run.indoor);
+  }
+
   /// Tells the Watch how a workout ended, so it stops recording: saved, or thrown away.
   Future<void> _ended(int sessionId) async {
     final row = await (_db.select(_db.sessions)..where((t) => t.id.equals(sessionId))).getSingleOrNull();
@@ -202,7 +232,7 @@ class WatchSync {
     if (_disposed) return;
     _plan?.cancel();
     _plan = Timer(planDelay, () => unawaited(_step(() async {
-      if (!_there || _activeId != null) return;
+      if (!_there || _activeId != null || _cardioId != null) return;
       final json = jsonEncode(await buildPlan());
       if (json == _planJson) return;
       _planJson = json;
@@ -225,7 +255,7 @@ class WatchSync {
     final settings = _ref.read(currentSettingsProvider), watch = await _settings();
     final client = session == null ? null : await _clientOf(session.session.id);
     final now = _now, rest = settings.restEndsAt, last = await _db.getSetting(_kLast);
-    final zones = await _zones();
+    final zones = await _zones(), cardio = await _ref.read(cardioRunnerProvider).current();
     _rev = now.millisecondsSinceEpoch > _rev ? now.millisecondsSinceEpoch : _rev + 1;
     return {
       'v': watchProtocol,
@@ -242,6 +272,7 @@ class WatchSync {
           'client': ?client,
           if (rest != null && rest.isAfter(now)) ...{'restEnd': rest.millisecondsSinceEpoch, 'restTotal': settings.restTotalSeconds ?? 0},
         },
+      if (cardio != null) 'cardio': cardio.run.toJson(),
       if (last != null) 'last': jsonDecode(last),
       'acked': await _ackedIds(),
     };
@@ -284,6 +315,7 @@ class WatchSync {
       'v': watchProtocol,
       'next': ?next?.routine.id,
       'routines': out,
+      'cardio': await _cardioPlan(),
       if (streak != null)
         'streak': {
           'days': streak.days,
@@ -292,6 +324,56 @@ class WatchSync {
           if (streak.lastChanceDay case final d?) 'chance': dayKey(d),
           'trainedDays': recentDays,
         },
+    };
+  }
+
+  /// Today's cardio, what is still open this week and an easy session, ready to start on the Watch with the phone out of reach. The heart
+  /// rates are those of running: on another machine the Watch takes its `offset` off, and Run and Walk become Faster and Slower.
+  Future<Map<String, Object?>> _cardioPlan() async {
+    await _ref.read(cardioPlanSpecProvider.future);
+    await _ref.read(importedSessionsProvider.future);
+    await _ref.read(cardioSettingsProvider.future);
+    final body = _ref.read(bodyZonesProvider), zones = body.of(CardioModality.outdoorRun), plan = _ref.read(cardioPlanProvider);
+    final spec = _ref.read(cardioPlanSpecProvider).value, today = _ref.read(cardioTodayProvider), week = _ref.read(cardioWeekProvider(null));
+    final own = spec == null ? CardioModality.values : modalityOptions(spec.questionnaire);
+    Map<String, Object?> option(PlannedSession s, String id, String label, {double bias = 0}) => {
+          'id': id,
+          'label': label,
+          'title': runTitle(convertSession(s, CardioModality.outdoorRun)),
+          'machineTitle': runTitle(convertSession(s, CardioModality.bike)),
+          'steps': [for (final x in runSteps(convertSession(s, CardioModality.outdoorRun), zones, bias: bias)) x.toJson()],
+        };
+    return {
+      if (plan != null && week != null) ...{
+        'title': plan.title,
+        'week': {'n': week.index, 'of': week.total, 'done': week.doneCount, 'planned': week.plannedCount},
+      },
+      'doneToday': today.doneToday,
+      'date': dayKey(_ref.read(todayProvider)),
+      'sessions': [
+        // The next one too: after midnight the Watch may start it before it has heard from the phone again.
+        for (final s in [?today.session, ...today.open, ?today.next])
+          {
+            'key': s.session.key,
+            'day': dayName(s.date),
+            'date': dayKey(s.date),
+            'machine': s.session.modality.name,
+            if (_ref.read(intensityOptionsProvider(s.session.key)) case final o?) ...{
+              'pick': o.defaultKind.name,
+              'options': [
+                for (final x in o.options)
+                  if (!(x.kind == Intensity.push && x.capped))
+                    option(x.session, x.kind.name, switch (x.kind) { Intensity.planned => 'As planned', Intensity.optimized => 'Eased for today', Intensity.push => 'A bit more' }, bias: x.rangeBias),
+              ],
+            },
+          },
+      ],
+      'easy': [for (final m in const [20, 30, 45, 60]) option(easySession(m, CardioModality.outdoorRun), '$m', '$m min')],
+      'machines': [
+        for (final m in CardioModality.values)
+          {'id': m.name, 'label': m.label, 'activity': activityOf(m), 'indoor': m != CardioModality.outdoorRun, 'offset': body.offsetOf(m).round(), 'plan': own.contains(m), 'run': m.isRunning},
+      ],
+      'zones': [for (final z in zones.zones) z.low],
     };
   }
 
@@ -322,6 +404,21 @@ class WatchSync {
   }
 
   Future<void> _beat(Map<String, Object?> e) async {
+    if (e['sid'] case final String sid when CardioRun.isId(sid)) {
+      if (sid != _cardioId) return;
+      final at = _now;
+      await _ref.read(cardioRunnerProvider).watchRecords(sid, at);
+      if (_disposed) return;
+      _ref.read(cardioBeatProvider.notifier).set(CardioBeat(
+            runId: sid,
+            at: at,
+            bpm: (e['hr'] as num?)?.round(),
+            kcal: (e['kcal'] as num?)?.round() ?? 0,
+            zone: (e['zone'] as num?)?.round() ?? 0,
+            metres: (e['m'] as num?)?.toDouble() ?? 0,
+          ));
+      return;
+    }
     final id = await _sessionId(e['sid'] as String?);
     if (id == null || id != _activeId || _disposed) return;
     final at = _now;
@@ -388,6 +485,7 @@ class WatchSync {
       return true;
     }
     if (c.op == 'start') return _start(c);
+    if (c.op.startsWith('cardio') || CardioRun.isId(c.text('sid') ?? '')) return _cardio(c);
     final id = await _sessionId(c.text('sid'));
     if (id == null) return true;
     if (c.op == 'recording') {
@@ -433,9 +531,49 @@ class WatchSync {
     return true;
   }
 
+  /// A cardio session on the Watch.
+  Future<bool> _cardio(WatchCommand c) async {
+    final runner = _ref.read(cardioRunnerProvider);
+    if (c.op == 'cardioStart') {
+      final run = CardioRun.fromJson(c.data['run']);
+      if (run == null) return true;
+      // An untouched workout gives way; one with sets in it is finished first.
+      final lifting = await _repo.loadActive();
+      if (lifting != null) {
+        if (lifting.exercises.any((e) => e.sets.any((s) => s.completed))) return false;
+        await _repo.discard(lifting.session.id);
+      }
+      await runner.startedOnWatch(run);
+      return true;
+    }
+    final id = c.text('sid');
+    if (id == null) return true;
+    switch (c.op) {
+      case 'cardioPause':
+        await runner.pause(id, at: c.at);
+      case 'cardioResume':
+        await runner.resume(id, at: c.at);
+      case 'cardioSkip':
+        await runner.skip(id, seconds: c.integer('by'), at: c.at);
+      case 'cardioDiscard':
+        await runner.discard(id);
+      case 'cardioFinish':
+        final row = await runner.finish(id, at: c.at, byWatch: c.flag('rec'));
+        if (row != null) onCardioFinishedOnWatch?.call(row);
+      case 'recording':
+        await runner.watchRecords(id, c.at);
+      case 'record':
+        await runner.watchReported(id, saved: c.flag('saved'), stats: RunStats.fromJson(c.data), recorded: recordedWorkout(c));
+    }
+    return true;
+  }
+
   Future<bool> _start(WatchCommand c) async {
     final client = c.text('client') ?? c.id, clients = await _clients();
     if (clients.containsKey(client)) return true;
+    // The other way round: a cardio session still running here ends now, and what was done of it is kept.
+    final cardio = await _ref.read(cardioRunnerProvider).current();
+    if (cardio != null) await _ref.read(cardioRunnerProvider).finish(cardio.run.id, at: c.at);
     final running = await _repo.loadActive();
     if (running != null) {
       // One workout at a time. An untouched one gives way; one with sets in it is finished first.

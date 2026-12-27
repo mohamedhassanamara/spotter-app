@@ -44,14 +44,20 @@ struct SummaryView: View {
         HStack(spacing: 6) {
           Image(systemName: "checkmark.circle.fill").font(.title3).foregroundStyle(look.accent)
           VStack(alignment: .leading, spacing: 0) {
-            Text("Workout done").font(.headline)
+            Text(s.run.map { $0.active(done.end) * 2 < $0.total ? "Cardio saved" : "Cardio done" } ?? "Workout done").font(.headline)
             Text(s.name).font(.caption2).foregroundStyle(look.quiet)
           }
         }
         HStack {
-          Fact(value: Show.clock(Int(done.end.timeIntervalSince(s.start))), unit: "TIME")
-          Fact(value: "\(s.doneCount)", unit: "SETS")
-          Fact(value: "\(Int(s.volume.rounded()))", unit: "KG")
+          if let run = s.run {
+            Fact(value: Show.clock(run.active(done.end)), unit: "TIME")
+            Fact(value: "\(min(100, run.active(done.end) * 100 / max(1, run.total)))%", unit: "OF PLAN")
+            if let m = done.metres, m >= 10 { Fact(value: Show.km(m), unit: "KM") }
+          } else {
+            Fact(value: Show.clock(Int(done.end.timeIntervalSince(s.start))), unit: "TIME")
+            Fact(value: "\(s.doneCount)", unit: "SETS")
+            Fact(value: "\(Int(s.volume.rounded()))", unit: "KG")
+          }
         }
         if done.recorded {
           HeartChart(points: done.heart.steps(from: done.heart.first ?? s.start, to: done.end, count: 50), color: look.danger).frame(height: 60)

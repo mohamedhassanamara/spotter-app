@@ -35,7 +35,10 @@ import androidx.wear.compose.material3.SwitchButton
 import androidx.wear.compose.material3.lazy.TransformationSpec
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
 import androidx.wear.compose.material3.lazy.transformedHeight
+import com.hassan.spotter.wear.core.CardioPlan
+import com.hassan.spotter.wear.core.Machine
 import com.hassan.spotter.wear.core.Routine
+import com.hassan.spotter.wear.core.RunOption
 import com.hassan.spotter.wear.core.SetKind
 import com.hassan.spotter.wear.core.Show
 import java.time.LocalDate
@@ -54,12 +57,15 @@ fun Scroll(top: Any? = Unit, content: TransformingLazyColumnScope.(Transformatio
 
 /** Before a workout: the next one with its Start, the others below, and the battery saver. */
 @Composable
-fun HomeScreen(start: (Routine) -> Unit) {
+fun HomeScreen(start: (Routine) -> Unit, startRun: (CardioPlan, RunOption, Machine, String?) -> Unit) {
     val model = LocalModel.current
     val look = LocalLook.current
     var shown by remember { mutableStateOf<Routine?>(null) }
     val routines = model.deck.plan?.ordered.orEmpty()
-    if (routines.isEmpty()) return Empty()
+    val cardio = model.deck.plan?.cardio
+    var going by remember { mutableStateOf<CardioChoice?>(null) }
+    var easy by remember { mutableStateOf(false) }
+    if (routines.isEmpty() && cardio == null) return Empty()
     Scroll { edge ->
         item {
             val streak = model.deck.plan?.streak?.on(LocalDate.now()) ?: 0
@@ -68,8 +74,9 @@ fun HomeScreen(start: (Routine) -> Unit) {
                 Line(" $streak", 14.sp, color = look.streak, weight = FontWeight.Bold)
             } else Line("Spotter", 14.sp, color = look.quiet)
         }
-        item { NextCard(routines.first(), { shown = routines.first() }) { start(routines.first()) } }
-        items(routines.size - 1) { i ->
+        if (routines.isNotEmpty()) item { NextCard(routines.first(), { shown = routines.first() }) { start(routines.first()) } }
+        if (cardio != null) cardioRows(cardio, edge, look, { going = it }) { easy = true }
+        items(maxOf(0, routines.size - 1)) { i ->
             val r = routines[i + 1]
             Button(
                 onClick = { shown = r }, modifier = Modifier.fillMaxWidth().transformedHeight(this, edge), transformation = SurfaceTransformation(edge), colors = ButtonDefaults.filledTonalButtonColors(),
@@ -84,6 +91,10 @@ fun HomeScreen(start: (Routine) -> Unit) {
                 label = { Line("Battery saver", 14.sp) },
             )
         }
+    }
+    if (cardio != null) {
+        Dialog(visible = easy, onDismissRequest = { easy = false }) { EasyList(cardio) { going = CardioChoice(null, it) } }
+        Dialog(visible = going != null, onDismissRequest = { going = null }) { going?.let { CardioStart(cardio, it, startRun) } }
     }
     Dialog(visible = shown != null, onDismissRequest = { shown = null }) {
         shown?.let { r ->
@@ -110,7 +121,7 @@ private fun NextCard(r: Routine, open: () -> Unit, start: () -> Unit) {
 }
 
 @Composable
-private fun StartButton(start: () -> Unit) {
+fun StartButton(start: () -> Unit) {
     val look = LocalLook.current
     Pad(start, look.accent, Modifier.fillMaxWidth().height(48.dp), radius = 24.dp, tag = "start") {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -159,7 +170,7 @@ fun PrivacyScreen(close: () -> Unit) {
         item { Line("Heart rate and calories", 16.sp, Modifier.padding(horizontal = 16.dp), weight = FontWeight.Bold, lines = 2) }
         item {
             Line(
-                "Spotter reads them only during a workout, to show them here and in the workout's summary. They go to Spotter on your own phone, which saves them to Health Connect if you allow it, and nowhere else.",
+                "Spotter reads them only during a workout, to show them here and in the workout's summary. In cardio it also reads the distance. They go to Spotter on your own phone, which saves them to Health Connect if you allow it, and nowhere else.",
                 13.sp, Modifier.padding(horizontal = 8.dp), color = Color.White, weight = FontWeight.Medium, lines = 20,
             )
         }

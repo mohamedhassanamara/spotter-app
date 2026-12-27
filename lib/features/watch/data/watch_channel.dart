@@ -32,8 +32,8 @@ abstract interface class WatchChannel {
   Future<List<String>> inbox();
   Future<void> ack(List<String> ids);
 
-  /// Opens the Watch app in workout mode.
-  Future<bool> launch();
+  /// Opens the Watch app in workout mode: for lifting, or for the cardio [activity] (running, cycling, elliptical, stairs).
+  Future<bool> launch({String? activity, bool indoor = true});
 
   /// Saves what a Wear OS watch recorded to Health Connect, which the watch cannot do itself: {start, end, title, kcal, beats: [[at, bpm]],
   /// parts: [{from, to, reps}]}. False when it could not (an Apple Watch saves its own).
@@ -75,7 +75,7 @@ class NativeWatchChannel implements WatchChannel {
   Future<void> ack(List<String> ids) => _call<void>('ack', {'ids': ids});
 
   @override
-  Future<bool> launch() async => await _call<bool>('launch') ?? false;
+  Future<bool> launch({String? activity, bool indoor = true}) async => await _call<bool>('launch', {'activity': ?activity, 'indoor': indoor}) ?? false;
 
   @override
   Future<bool> save(Map<String, Object?> workout) async => await _call<bool>('save', workout) ?? false;

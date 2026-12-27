@@ -23,7 +23,10 @@ final pendingEngineRankUpProvider = NotifierProvider<PendingRankUp, (EngineRank,
 /// and bursts into its new form, on the frame of the shockwave and the haptic; then its rings open, its gauge fills and its name rises.
 /// 2.4 s. A tap goes to the end, and another one (or Continue) leaves. Reduce Motion: the new form and its name, at once.
 class EngineRankUpScreen extends ConsumerStatefulWidget {
-  const EngineRankUpScreen({super.key});
+  const EngineRankUpScreen({super.key, this.onDone});
+
+  /// What follows; null: back to where it was opened from.
+  final VoidCallback? onDone;
 
   static const duration = Duration(milliseconds: 2400);
 
@@ -172,6 +175,7 @@ class _EngineRankUpScreenState extends ConsumerState<EngineRankUpScreen> with Ti
   void _done(BuildContext context) {
     if (_left) return;
     _left = true;
+    if (widget.onDone case final next?) return next();
     ref.read(pendingEngineRankUpProvider.notifier).set(null);
     context.pop();
   }

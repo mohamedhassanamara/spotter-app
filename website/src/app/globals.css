@@ -166,6 +166,8 @@ section { position: relative; padding: 150px 0; }
 .head h2 { margin: 18px 0 20px; }
 .split { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; }
 .split > * { min-width: 0; }
+.split .eyebrow + h2 { margin: 18px 0 20px; }
+.split .lead + .list { margin-top: 26px; }
 
 /* phone frame (DOM) */
 .phone { position: relative; width: 300px; border-radius: 48px; padding: 10px; background: linear-gradient(145deg, #2a3446, #0d1118 60%);
@@ -174,7 +176,7 @@ section { position: relative; padding: 150px 0; }
 .phone.sm { width: 230px; border-radius: 38px; padding: 8px; }
 .phone.sm img { border-radius: 30px; }
 .story-step .mobile-shot { display: none; width: 260px; margin-top: 26px; border-radius: 34px; border: 1px solid var(--line2); box-shadow: 0 40px 80px -30px #000; }
-section { overflow-x: clip; } /* the glows never widen the page on a phone */
+section, .hero { overflow-x: clip; } /* the glows and the side phones never widen the page on a phone */
 .media.duo { position: relative; display: flex; justify-content: center; align-items: flex-start; gap: 22px; padding-bottom: 60px; }
 .halo { position: absolute; width: 460px; height: 460px; border-radius: 50%; filter: blur(90px); opacity: 0.25; z-index: -1; top: 50%; left: 50%; transform: translate(-50%, -50%); }
 
@@ -263,6 +265,13 @@ section { overflow-x: clip; } /* the glows never widen the page on a phone */
 .list li span:last-child { color: var(--t2); font-weight: 500; text-align: right; }
 .coin { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffe9a8, #ffc145 45%, #c98f1e); color: #5b3d05; font-size: 12px; font-weight: 800; font-family: var(--display); vertical-align: -4px; margin-right: 4px; }
 
+/* ---------- cardio ---------- */
+.cardio::before { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse 50% 50% at 80% 40%, rgba(124, 242, 156, 0.09), transparent 70%); pointer-events: none; }
+.wide-row { display: grid; grid-template-columns: 1.9fr 1fr; gap: 50px; align-items: center; margin-top: 40px; }
+.wide-row p { color: var(--t2); margin-top: 12px; }
+.phone.wide { width: 100%; border-radius: 52px; }
+.phone.wide img { border-radius: 42px; height: auto; }
+
 /* ---------- engine ---------- */
 .engine { overflow: hidden; }
 .engine::before { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse 50% 50% at 20% 50%, rgba(255, 110, 70, 0.1), transparent 70%); pointer-events: none; }
@@ -307,7 +316,6 @@ section { overflow-x: clip; } /* the glows never widen the page on a phone */
 /* ---------- watch and widgets ---------- */
 .watches { display: grid; grid-template-columns: repeat(2, 1fr); gap: 26px; justify-items: center; align-items: center; }
 .awatch { width: min(224px, 100%); padding: 11px; border-radius: 58px; background: linear-gradient(145deg, #39424f, #0d1118 65%); box-shadow: 0 0 0 1px #4a5568 inset, 0 40px 70px -30px #000; }
-.awatch:nth-child(3) { grid-column: 1 / -1; }
 .awatch img { display: block; width: 100%; height: auto; padding: 8px 8px 12px; border-radius: 46px; background: #000; }
 .widgets { margin-top: 70px; padding: 34px 40px; }
 .widgets img { width: 100%; height: auto; aspect-ratio: 1206 / 1360; object-fit: cover; object-position: top; border-radius: 26px; }
@@ -381,7 +389,7 @@ footer { position: relative; padding: 170px 0 50px; overflow: hidden; border-top
   .span2, .span3, .span4, .span6 { grid-column: span 2; }
   .skins { grid-template-columns: repeat(3, 1fr); }
   .skins.mythic { grid-template-columns: repeat(2, 1fr); }
-  .geared, .ach, .widgets { grid-template-columns: 1fr; gap: 26px; }
+  .geared, .ach, .widgets, .wide-row { grid-template-columns: 1fr; gap: 26px; }
   .trio { grid-template-columns: 1fr 1fr; }
   section { padding: 100px 0; }
   .story { padding: 0; }
@@ -403,6 +411,8 @@ footer { position: relative; padding: 170px 0 50px; overflow: hidden; border-top
   .ladder { grid-template-columns: repeat(3, 1fr); }
   .ach-row { grid-template-columns: repeat(3, 1fr); }
   .widgets { padding: 24px; }
+  .phone.wide { border-radius: 26px; padding: 5px; } .phone.wide img { border-radius: 21px; }
+  .watches { gap: 14px; } .awatch { padding: 7px; border-radius: 40px; } .awatch img { border-radius: 33px; }
   .divs-row .rb { width: 74px; } .divs-row { gap: 14px; } .divs-demo { padding: 26px; }
   .chip { font-size: 13px; padding: 9px 12px; } .chip .ic { width: 26px; height: 26px; }
   .chip.c4 { display: none; }

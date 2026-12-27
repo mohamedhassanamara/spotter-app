@@ -160,10 +160,10 @@ void main() {
     while (DateTime.now().isBefore(end)) {
       await h.wait(300);
       if (await has(const ValueKey('floating-tab-bar'))) break;
-      if (find.text('RANK UP').evaluate().isNotEmpty) {
+      if (find.byKey(const ValueKey('rank-up-continue')).evaluate().isNotEmpty) {
         await h.wait(1700);
         await h.snap('33-rank-up-overall');
-        await h.wait(1500);
+        await h.passRankUp();
         continue;
       }
       final cont = find.byKey(const ValueKey('after-continue'));
@@ -177,6 +177,8 @@ void main() {
         await h.wait(900);
         if (!streakShot) await h.snap('35-streak');
         streakShot = true;
+        await h.press(cont, after: 800);
+      } else if (await has(const ValueKey('credits-step'))) {
         await h.press(cont, after: 800);
       }
     }

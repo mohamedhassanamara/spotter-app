@@ -38,8 +38,13 @@ enum AchievementType {
   /// Cardio: VO2 max points gained since the first reading.
   vo2Gain,
 
-  /// Cardio: sessions imported from Apple Health.
+  /// Cardio: sessions done (the name is from when they could only be imported).
   importedSessions,
+
+  /// Cardio plans: sessions done of a plan, whole weeks, whole plans.
+  planSessions,
+  planWeeks,
+  plansDone,
 
   /// Strength Platinum or above AND Engine Blaze or above (1 when both).
   hybridAthlete,
@@ -148,6 +153,9 @@ class AchievementStats {
     this.zone2Hours = 0,
     this.vo2Gain = 0,
     this.importedSessions = 0,
+    this.planSessions = 0,
+    this.planWeeks = 0,
+    this.plansDone = 0,
     this.hybrid = false,
   });
 
@@ -171,10 +179,11 @@ class AchievementStats {
   final double zone2Hours;
   final double vo2Gain;
   final int importedSessions;
+  final int planSessions, planWeeks, plansDone;
   final bool hybrid;
 
   /// The same stats with the cardio side filled in.
-  AchievementStats withCardio({double zone2 = 0, double vo2 = 0, int imported = 0, bool hybrid = false}) => AchievementStats(
+  AchievementStats withCardio({double zone2 = 0, double vo2 = 0, int imported = 0, int planSessions = 0, int planWeeks = 0, int plansDone = 0, bool hybrid = false}) => AchievementStats(
         sessions: sessions,
         longestStreakDays: longestStreakDays,
         prs: prs,
@@ -193,6 +202,9 @@ class AchievementStats {
         zone2Hours: zone2,
         vo2Gain: vo2,
         importedSessions: imported,
+        planSessions: planSessions,
+        planWeeks: planWeeks,
+        plansDone: plansDone,
         hybrid: hybrid,
       );
 
@@ -236,6 +248,12 @@ class AchievementStats {
         return vo2Gain;
       case AchievementType.importedSessions:
         return importedSessions.toDouble();
+      case AchievementType.planSessions:
+        return planSessions.toDouble();
+      case AchievementType.planWeeks:
+        return planWeeks.toDouble();
+      case AchievementType.plansDone:
+        return plansDone.toDouble();
       case AchievementType.hybridAthlete:
         return hybrid ? 1 : 0;
     }

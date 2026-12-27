@@ -82,6 +82,7 @@ void main() {
     debugPrint('STEP back on Home: 2-day streak, trained today');
     await h.waitFor(find.byKey(const ValueKey('after-continue')), timeout: const Duration(seconds: 10), scroll: false, reason: 'Continue after the flame');
     await h.tap(find.byKey(const ValueKey('after-continue')));
+    await h.passRewards();
     await h.waitFor(find.text('2-day streak'), scroll: false);
     expect(find.text('Trained today, streak safe'), findsOneWidget);
 

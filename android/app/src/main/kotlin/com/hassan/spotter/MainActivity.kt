@@ -1,10 +1,12 @@
 package com.hassan.spotter
 
 import android.os.Bundle
+import android.view.WindowManager
 import androidx.activity.result.ActivityResultLauncher
 import androidx.health.connect.client.PermissionController
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.MethodChannel
 
 /**
  * A FlutterFragmentActivity, not a FlutterActivity: Health Connect's permission screen is an activity-result contract, which needs a
@@ -31,6 +33,12 @@ class MainActivity : FlutterFragmentActivity() {
         cardio = CardioHealthBridge(applicationContext, flutterEngine.dartExecutor.binaryMessenger) { healthPermissions }
         wear?.dispose()
         wear = WearBridge(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
+        // A cardio session followed on the phone: the screen stays on.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "spotter/screen").setMethodCallHandler { call, result ->
+            if (call.method != "keepOn") return@setMethodCallHandler result.notImplemented()
+            if (call.arguments == true) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            result.success(null)
+        }
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {

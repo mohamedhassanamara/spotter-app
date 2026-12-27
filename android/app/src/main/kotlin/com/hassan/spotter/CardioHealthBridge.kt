@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
+import android.util.Log
 import androidx.activity.result.ActivityResultLauncher
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.HealthConnectFeatures
@@ -16,6 +17,10 @@ import androidx.health.connect.client.records.HeartRateRecord
 import androidx.health.connect.client.records.Record
 import androidx.health.connect.client.records.RestingHeartRateRecord
 import androidx.health.connect.client.records.TotalCaloriesBurnedRecord
+import androidx.health.connect.client.records.SleepSessionRecord
+import androidx.health.connect.client.records.HeartRateVariabilityRmssdRecord
+import androidx.health.connect.client.records.WeightRecord
+import androidx.health.connect.client.records.NutritionRecord
 import androidx.health.connect.client.records.Vo2MaxRecord
 import androidx.health.connect.client.request.AggregateRequest
 import androidx.health.connect.client.request.ReadRecordsRequest
@@ -33,7 +38,7 @@ import kotlin.reflect.KClass
 
 /**
  * Android side of the `spotter/cardio_health` channel (the iOS side is CardioHealthBridge.swift): VO2 max, resting heart rate,
- * heart-rate samples and exercise sessions from Health Connect, read-only. Health Connect has no walking heart-rate average,
+ * heart-rate samples and exercise sessions from Health Connect, and a cardio session saved to it. Health Connect has no walking heart-rate average,
  * heart-rate recovery or date of birth / sex, so those answer empty and the app uses the values entered in Settings.
  */
 class CardioHealthBridge(
@@ -93,7 +98,7 @@ class CardioHealthBridge(
         val to = (call.argument<Number>("to"))?.toLong()?.let { Instant.ofEpochMilli(it) }
         when (call.method) {
             "requestAuthorization" -> scope.launch {
-                val wanted = readPermissions(hc)
+                val wanted = readPermissions(hc) + readinessReads + cardioWrites
                 val granted = runCatching { hc.permissionController.getGrantedPermissions() }.getOrDefault(emptySet())
                 val launcher = permissionLauncher()
                 if (granted.containsAll(wanted) || launcher == null || pendingPermission != null) {
@@ -115,7 +120,7 @@ class CardioHealthBridge(
             }
             "authStatus" -> scope.launch {
                 val granted = runCatching { hc.permissionController.getGrantedPermissions() }.getOrDefault(emptySet())
-                result.success(if (granted.containsAll(readPermissions(hc))) "unnecessary" else "shouldRequest")
+                result.success(if (granted.containsAll(readPermissions(hc) + HealthPermission.getWritePermission(ExerciseSessionRecord::class))) "unnecessary" else "shouldRequest")
             }
             "profile" -> result.success(emptyMap<String, Any>())
             "quantity" -> {
@@ -152,7 +157,7 @@ class CardioHealthBridge(
                 val withHr = call.argument<Boolean>("withHr") ?: false
                 safe(result) {
                     readAll(hc, ExerciseSessionRecord::class, TimeRangeFilter.between(from, to))
-                        .filter { kind(it.exerciseType) == "cardio" }
+                        .filter { it.exerciseType in cardioTypes }
                         .map { s ->
                             val distance = runCatching {
                                 hc.aggregate(AggregateRequest(setOf(DistanceRecord.DISTANCE_TOTAL), TimeRangeFilter.between(s.startTime, s.endTime)))[
@@ -171,31 +176,8 @@ class CardioHealthBridge(
                         }
                 }
             }
-            "allWorkouts" -> {
-                if (from == null || to == null) return result.success(emptyList<Any>())
-                safe(result) {
-                    readAll(hc, ExerciseSessionRecord::class, TimeRangeFilter.between(from, to)).map { s ->
-                        val agg = runCatching {
-                            hc.aggregate(
-                                AggregateRequest(
-                                    setOf(HeartRateRecord.BPM_AVG, ActiveCaloriesBurnedRecord.ACTIVE_CALORIES_TOTAL),
-                                    TimeRangeFilter.between(s.startTime, s.endTime),
-                                )
-                            )
-                        }.getOrNull()
-                        mapOf(
-                            "id" to s.metadata.id,
-                            "type" to typeName(s.exerciseType),
-                            "label" to (s.title?.takeIf { it.isNotBlank() } ?: typeLabel(s.exerciseType)),
-                            "kind" to kind(s.exerciseType),
-                            "start" to s.startTime.toEpochMilli().toDouble(),
-                            "end" to s.endTime.toEpochMilli().toDouble(),
-                            "avgHr" to agg?.get(HeartRateRecord.BPM_AVG)?.toDouble(),
-                            "kcal" to agg?.get(ActiveCaloriesBurnedRecord.ACTIVE_CALORIES_TOTAL)?.inKilocalories,
-                            "source" to s.metadata.dataOrigin.packageName,
-                        )
-                    }.sortedBy { it["start"] as Double }
-                }
+            "saveWorkout" -> scope.launch {
+                result.success(runCatching { saveToHealthConnect(context, call) }.onFailure { Log.w("CardioHealth", "could not save the session", it) }.getOrDefault(false))
             }
             else -> result.notImplemented()
         }
@@ -222,7 +204,7 @@ class CardioHealthBridge(
             val value = try {
                 block()
             } catch (e: Exception) {
-                android.util.Log.w("CardioHealth", "read failed: ${e.message}")
+                Log.w("CardioHealth", "read failed: ${e.message}")
                 null
             }
             result.success(value)
@@ -252,6 +234,13 @@ class CardioHealthBridge(
 
     companion object {
         private val watchWrites = setOf(ExerciseSessionRecord::class, HeartRateRecord::class, TotalCaloriesBurnedRecord::class).map { HealthPermission.getWritePermission(it) }.toSet()
+
+        /** What the `health` plugin reads for readiness and weight. Asked for here as well: one screen, not two in a row. */
+        private val readinessReads = setOf(SleepSessionRecord::class, HeartRateVariabilityRmssdRecord::class, WeightRecord::class, NutritionRecord::class)
+            .map { HealthPermission.getReadPermission(it) }.toSet()
+
+        /** Everything a cardio session can save. */
+        private val cardioWrites = watchWrites + HealthPermission.getWritePermission(DistanceRecord::class)
 
         private val strengthTypes = setOf(
             ExerciseSessionRecord.EXERCISE_TYPE_STRENGTH_TRAINING,
@@ -286,12 +275,6 @@ class CardioHealthBridge(
             ExerciseSessionRecord.EXERCISE_TYPE_SWIMMING_POOL,
         )
 
-        fun kind(t: Int) = when (t) {
-            in strengthTypes -> "strength"
-            in cardioTypes -> "cardio"
-            else -> "other"
-        }
-
         fun typeName(t: Int) = when (t) {
             ExerciseSessionRecord.EXERCISE_TYPE_RUNNING, ExerciseSessionRecord.EXERCISE_TYPE_RUNNING_TREADMILL -> "running"
             ExerciseSessionRecord.EXERCISE_TYPE_BIKING, ExerciseSessionRecord.EXERCISE_TYPE_BIKING_STATIONARY -> "cycling"
@@ -304,28 +287,6 @@ class CardioHealthBridge(
             ExerciseSessionRecord.EXERCISE_TYPE_HIGH_INTENSITY_INTERVAL_TRAINING, ExerciseSessionRecord.EXERCISE_TYPE_BOOT_CAMP -> "hiit"
             in strengthTypes -> "strength"
             else -> "other"
-        }
-
-        fun typeLabel(t: Int) = when (t) {
-            ExerciseSessionRecord.EXERCISE_TYPE_STRENGTH_TRAINING -> "Strength Training"
-            ExerciseSessionRecord.EXERCISE_TYPE_WEIGHTLIFTING -> "Weightlifting"
-            ExerciseSessionRecord.EXERCISE_TYPE_CALISTHENICS -> "Calisthenics"
-            ExerciseSessionRecord.EXERCISE_TYPE_RUNNING -> "Running"
-            ExerciseSessionRecord.EXERCISE_TYPE_RUNNING_TREADMILL -> "Treadmill Running"
-            ExerciseSessionRecord.EXERCISE_TYPE_BIKING -> "Cycling"
-            ExerciseSessionRecord.EXERCISE_TYPE_BIKING_STATIONARY -> "Stationary Bike"
-            ExerciseSessionRecord.EXERCISE_TYPE_ELLIPTICAL -> "Elliptical"
-            ExerciseSessionRecord.EXERCISE_TYPE_STAIR_CLIMBING, ExerciseSessionRecord.EXERCISE_TYPE_STAIR_CLIMBING_MACHINE -> "Stair Climbing"
-            ExerciseSessionRecord.EXERCISE_TYPE_WALKING -> "Walking"
-            ExerciseSessionRecord.EXERCISE_TYPE_HIKING -> "Hiking"
-            ExerciseSessionRecord.EXERCISE_TYPE_SWIMMING_POOL, ExerciseSessionRecord.EXERCISE_TYPE_SWIMMING_OPEN_WATER -> "Swimming"
-            ExerciseSessionRecord.EXERCISE_TYPE_ROWING, ExerciseSessionRecord.EXERCISE_TYPE_ROWING_MACHINE -> "Rowing"
-            ExerciseSessionRecord.EXERCISE_TYPE_HIGH_INTENSITY_INTERVAL_TRAINING -> "HIIT"
-            ExerciseSessionRecord.EXERCISE_TYPE_BOOT_CAMP -> "Boot Camp"
-            ExerciseSessionRecord.EXERCISE_TYPE_YOGA -> "Yoga"
-            ExerciseSessionRecord.EXERCISE_TYPE_PILATES -> "Pilates"
-            ExerciseSessionRecord.EXERCISE_TYPE_DANCING -> "Dance"
-            else -> "Workout"
         }
     }
 }

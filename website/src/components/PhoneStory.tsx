@@ -51,10 +51,10 @@ const STEPS = [
   {
     n: "06",
     title: ["Finish.", "Collect."],
-    body: "XP for honest sets and records, credits for the store, ranks that move, achievements to claim. Every workout ends with a payoff.",
-    points: ["XP, level-ups and personal records", "Credits, tasks and challenges ticked", "Rank-ups with a full-screen moment"],
-    img: "summary",
-    alt: "Workout complete summary with XP and records",
+    body: "The last set ends with a moment of its own: your Spotter goes off, the numbers land one by one, ranks move and the coins come in.",
+    points: ["Records, volume and effort, counted up", "Rank-ups with a full-screen moment", "XP into your level, credits for the store"],
+    img: "finish",
+    alt: "The moment after a workout: Spotter cheering under the words Iron moved",
   },
 ];
 

@@ -51,4 +51,26 @@ abstract final class CardioConfig {
 
   /// Workouts of this many days back are offered for import.
   static const int importWindowDays = 30;
+
+  /// The indoor bike heart rate runs lower at the same effort: its zones shift down by this many bpm.
+  static const double defaultBikeOffsetBpm = 7;
+
+  // ── Starting level ──────────────────────────────────────────────────────
+  static const List<int> runAbilityPoints = [0, 2, 4, 7, 10];
+  static const List<int> recencyPoints = [3, 2, 1, 0];
+  static const Map<String, int> smokingPoints = {'never': 2, 'quitRecently': 1, 'current': 0};
+  /// VO2 max percentile bands: <20, 20–40, 40–60, 60–80, 80+.
+  static const List<double> vo2PercentileEdges = [20, 40, 60, 80];
+  static const List<int> vo2Points = [0, 1, 2, 3, 4];
+  /// Resting HR: ≤55, 56–65, 66–75, >75.
+  static const List<double> rhrEdges = [55, 65, 75];
+  static const List<int> rhrPoints = [3, 2, 1, 0];
+  /// Average minutes of cardio per week over the last 8 weeks: 0, <60, 60–150, 150–300, 300+.
+  static const List<double> volumeEdges = [0, 60, 150, 300];
+  static const List<int> volumePoints = [0, 1, 2, 3, 4];
+  static const int volumeWeeks = 8;
+
+  /// Highest level each current run ability may reach (a points total never overrides what the
+  /// body can do today): none, <5, 5–15, 15–30, 30+ min.
+  static const List<int> runAbilityLevelCap = [2, 3, 5, 8, 10];
 }

@@ -66,6 +66,9 @@ String trackName(AchievementType t) => switch (t) {
       AchievementType.zone2Hours => 'Easy hours',
       AchievementType.vo2Gain => 'VO2 max',
       AchievementType.importedSessions => 'Cardio',
+      AchievementType.planSessions => 'Plan sessions',
+      AchievementType.planWeeks => 'Cardio weeks',
+      AchievementType.plansDone => 'Cardio plan',
       AchievementType.hybridAthlete => 'Hybrid athlete',
     };
 

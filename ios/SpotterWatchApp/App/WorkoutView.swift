@@ -355,7 +355,7 @@ private struct AllDoneView: View {
 
 // MARK: - the heart
 
-private struct HeartPage: View {
+struct HeartPage: View {
   @Environment(WatchModel.self) private var model
   @Environment(\.look) private var look
 
@@ -381,7 +381,8 @@ private struct HeartPage: View {
           Fact(value: t?.heart.average.map { "\(Int($0.rounded()))" } ?? "--", unit: "AVG")
           Fact(value: t?.heart.highest.map { "\(Int($0.rounded()))" } ?? "--", unit: "MAX")
         }
-        if let s = model.session {
+        if let m = t?.metres, m >= 10 { Fact(value: Show.km(m), unit: "KM") }
+        if let s = model.session, s.run == nil {
           HStack {
             Text(s.start, style: .timer).font(.system(size: 15, weight: .semibold, design: .rounded)).monospacedDigit()
             Spacer()
@@ -457,7 +458,17 @@ private struct ControlsPage: View {
     return s.doneCount == 0 ? "No sets logged yet" : left == 0 ? "All sets done" : left == 1 ? "1 set is still open" : "\(left) sets are still open"
   }
 
-  private func pad(_ name: String, _ icon: String, _ color: Color, _ action: @escaping () -> Void) -> some View {
+  private func pad(_ name: String, _ icon: String, _ color: Color, _ action: @escaping () -> Void) -> some View { Pad(name: name, icon: icon, color: color, action: action) }
+}
+
+/// A button of the controls page.
+struct Pad: View {
+  let name: String
+  let icon: String
+  let color: Color
+  let action: () -> Void
+
+  var body: some View {
     Button(action: action) {
       VStack(spacing: 3) {
         Image(systemName: icon).font(.system(size: 19, weight: .bold)).foregroundStyle(color)

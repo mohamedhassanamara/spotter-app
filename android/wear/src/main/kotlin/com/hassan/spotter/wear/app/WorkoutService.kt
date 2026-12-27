@@ -56,7 +56,8 @@ class WorkoutService : Service() {
         }
 
         fun update(context: Context, s: WatchSession) {
-            val what = "${s.nextKey} ${s.restEnd} ${s.doneCount} ${s.sets.size}"
+            val at = s.run?.at(System.currentTimeMillis())
+            val what = "${at?.index} ${at?.isOver} ${s.run?.pausedAt} ${s.run?.skipped} ${s.nextKey} ${s.restEnd} ${s.doneCount} ${s.sets.size}"
             if (what == shown) return
             shown = what
             context.getSystemService(NotificationManager::class.java).notify(ID, notification(context, s))
@@ -67,7 +68,10 @@ class WorkoutService : Service() {
                 .createNotificationChannel(NotificationChannel(CHANNEL, "Workout in progress", NotificationManager.IMPORTANCE_LOW))
             val open = PendingIntent.getActivity(context, 0, Intent(context, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
             val p = s?.nextKey?.let(s::position)
-            val next = if (s == null || p == null) "All sets done" else "${s.exercises[p.ex].n} ${Show.target(s.at(p))}"
+            val now = System.currentTimeMillis()
+            val run = s?.run
+            val step = run?.at(now)
+            val next = if (step != null) (if (run.isPaused) "Paused" else if (step.isOver) "All done" else step.step.n) else if (s == null || p == null) "All sets done" else "${s.exercises[p.ex].n} ${Show.target(s.at(p))}"
             val b = NotificationCompat.Builder(context, CHANNEL)
                 .setSmallIcon(R.drawable.ic_dumbbell)
                 .setContentTitle(s?.name ?: "Workout")
@@ -79,7 +83,10 @@ class WorkoutService : Service() {
             if (s != null) {
                 fun clock(at: Long) = at - System.currentTimeMillis() + SystemClock.elapsedRealtime()
                 val rest = s.restEnd?.takeIf { it > System.currentTimeMillis() }
-                val status = if (rest != null) Status.Builder().addTemplate("Rest #time#").addPart("time", Status.TimerPart(clock(rest))).build()
+                val status = if (run != null && step != null) Status.Builder().apply {
+                    if (run.isPaused || step.isOver) addTemplate("#next#") else addTemplate("#time# #next#").addPart("time", Status.TimerPart(clock(now + step.secondsLeft * 1000L)))
+                }.addPart("next", Status.TextPart(next)).build()
+                else if (rest != null) Status.Builder().addTemplate("Rest #time#").addPart("time", Status.TimerPart(clock(rest))).build()
                 else Status.Builder().addTemplate("#time# #next#").addPart("time", Status.StopwatchPart(clock(s.start))).addPart("next", Status.TextPart(next)).build()
                 OngoingActivity.Builder(context, ID, b).setStaticIcon(R.drawable.ic_dumbbell).setTouchIntent(open).setTitle(s.name).setStatus(status).build().apply(context)
             }

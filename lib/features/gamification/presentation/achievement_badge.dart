@@ -30,6 +30,9 @@ IconData _glyph(AchievementType t) => switch (t) {
       AchievementType.zone2Hours => Icons.directions_run_rounded,
       AchievementType.vo2Gain => Icons.air_rounded,
       AchievementType.importedSessions => Icons.monitor_heart_rounded,
+      AchievementType.planSessions => Icons.directions_run_rounded,
+      AchievementType.planWeeks => Icons.event_available_rounded,
+      AchievementType.plansDone => Icons.flag_rounded,
       AchievementType.hybridAthlete => Icons.all_inclusive_rounded,
     };
 

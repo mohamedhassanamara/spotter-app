@@ -18,7 +18,10 @@ import '../../../core/ui/tilt.dart';
 import '../../library/presentation/exercise_thumb.dart';
 import '../../../core/widgets/common.dart';
 import '../../../router.dart';
+import '../../cardio/data/cardio_live.dart';
+import '../../cardio/data/cardio_plan.dart';
 import '../../cardio/data/cardio_providers.dart';
+import '../../cardio/domain/session_text.dart' show sessionTitle;
 import '../../cardio/domain/engine_rank.dart';
 import '../../cardio/presentation/engine_orb.dart';
 import '../../coach/domain/suggestion_engine.dart';
@@ -572,7 +575,7 @@ class _StreakState extends ConsumerState<_Streak> {
 }
 
 
-/// The Engine rank on Home, where the cardio card used to be. Nothing without a VO2 max (no rank, nothing to show).
+/// Cardio on Home: the Engine rank, and with a plan what today asks for. Nothing without a VO2 max and without a plan.
 class _EngineCard extends ConsumerStatefulWidget {
   const _EngineCard();
 
@@ -582,6 +585,8 @@ class _EngineCard extends ConsumerStatefulWidget {
 
 class _EngineCardState extends ConsumerState<_EngineCard> {
   EngineRank? _rank;
+  String? _today;
+  bool _done = false;
 
   @override
   Widget build(BuildContext context) {
@@ -592,10 +597,20 @@ class _EngineCardState extends ConsumerState<_EngineCard> {
         final pct = snapshot.value?.vo2Percentile;
         _rank = pct == null ? null : engineRankFromPercentile(pct);
       }
+      final live = ref.watch(cardioLiveProvider).value;
+      if (live != null) {
+        _today = '${live.run.title}, running now';
+      } else if (ref.watch(cardioPlanSpecProvider).value == null) {
+        _today = null;
+      } else {
+        final d = ref.watch(cardioTodayProvider);
+        _done = d.session == null && d.doneToday;
+        _today = d.session != null ? 'Today: ${sessionTitle(d.session!.session)}' : d.doneToday ? 'Done for today' : d.open.isNotEmpty ? 'Still open: ${sessionTitle(d.open.first.session)}' : 'No cardio today';
+      }
     }
-    final rank = _rank;
+    final rank = _rank, today = _today;
     return Reveal(
-      child: rank == null
+      child: rank == null && today == null
           ? null
           : Padding(
               padding: const EdgeInsets.only(bottom: 12),
@@ -603,15 +618,20 @@ class _EngineCardState extends ConsumerState<_EngineCard> {
                 key: const ValueKey('home-engine'),
                 onTap: () => context.go(Routes.cardio),
                 child: Row(children: [
-                  Swap(id: rank.name, sized: false, child: EngineOrbPlaceholder(rank: rank, size: 48)),
+                  if (rank != null) Swap(id: rank.name, sized: false, child: EngineOrbPlaceholder(rank: rank, size: 48)) else IconChip(icon: Icons.directions_run_rounded, size: 48),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text('Engine', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-                      Swap(
+                      Text(rank == null ? 'Cardio' : 'Engine', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                      if (rank != null) Swap(
                         id: rank.name,
                         child: Text(rank.name, key: const ValueKey('home-engine-name'), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18)),
                       ),
+                      if (today != null)
+                        Row(children: [
+                          Flexible(child: Text(today, key: const ValueKey('home-cardio-today'), maxLines: 1, overflow: TextOverflow.ellipsis, style: rank == null ? AppType.title : AppType.bodyS.copyWith(color: AppColors.textSecondary))),
+                          if (_done) ...[const SizedBox(width: 4), Icon(Icons.check_circle_rounded, size: 16, color: AppColors.primary)],
+                        ]),
                     ]),
                   ),
                   const Icon(Icons.chevron_right_rounded),

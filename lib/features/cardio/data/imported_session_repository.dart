@@ -3,11 +3,14 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 
 import '../../../core/db/database.dart';
+import '../domain/max_hr.dart';
+import '../domain/plan_json.dart';
+import '../domain/plan_models.dart';
 import '../domain/session_analysis.dart';
 import '../domain/session_results.dart';
 import '../domain/session_score.dart';
 
-/// An imported session as the screens use it.
+/// A finished cardio session as the screens use it: one done with Spotter, or one an earlier version imported from Health.
 class ImportedRecord {
   const ImportedRecord(this.row);
   final ImportedSession row;
@@ -28,6 +31,28 @@ class ImportedRecord {
     } catch (_) {
       return const {};
     }
+  }
+
+  /// Done with Spotter, on the phone or the watch.
+  bool get isOwn => row.origin == 'watch' || row.origin == 'phone';
+
+  /// The session as it was planned (null for one outside a plan).
+  PlannedSession? get planned {
+    final j = row.plannedJson;
+    if (j == null) return null;
+    try {
+      return plannedSessionFromJson(jsonDecode(j) as Map<String, Object?>);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// The stored heart-rate points, spread evenly over the session.
+  List<HrSample> get heart {
+    final p = [for (final x in (row.heartPoints ?? '').split(',')) ?int.tryParse(x)];
+    if (p.length < 2) return const [];
+    final span = end.difference(start).inMilliseconds;
+    return [for (final (i, bpm) in p.indexed) if (bpm > 0) HrSample(start.add(Duration(milliseconds: (span * i / (p.length - 1)).round())), bpm.toDouble())];
   }
 
   int? get mainZone {
@@ -63,49 +88,16 @@ class ImportedSessionRepository {
   ImportedSessionRepository(this._db);
   final AppDatabase _db;
 
-  /// Inserts a session for the Health workout [healthWorkoutId]. Null (and nothing changes) when that workout was imported before: one import
-  /// per HKWorkout UUID, ever.
-  Future<int?> insert({
-    required String healthWorkoutId,
-    required String activityType,
-    required String title,
-    required DateTime start,
-    required DateTime end,
-    required SessionAnalysis analysis,
-    required DateTime importedAt,
-    double? kcal,
-    double? distanceM,
-    double? fallbackAvgHr,
-  }) async {
-    final exists = await (_db.select(_db.importedSessions)..where((t) => t.healthWorkoutId.equals(healthWorkoutId))).getSingleOrNull();
-    if (exists != null) return null;
-    try {
-      return await _db.into(_db.importedSessions).insert(
-          ImportedSessionsCompanion.insert(
-            healthWorkoutId: healthWorkoutId,
-            activityType: activityType,
-            title: title,
-            startedAt: start,
-            endedAt: end,
-            durationSec: analysis.durationSec,
-            importedAt: importedAt,
-            avgHr: Value(analysis.avgHr ?? fallbackAvgHr),
-            maxHr: Value(analysis.maxHr),
-            kcal: Value(kcal),
-            distanceM: Value(distanceM),
-            zoneSecondsJson: Value(analysis.hasHeartRate ? jsonEncode({for (final e in analysis.zoneSeconds.entries) '${e.key}': e.value}) : null),
-            hrDriftPct: Value(analysis.hrDriftPct),
-            hrRecovery1m: Value(analysis.hrRecovery1m),
-            load: Value(analysis.load),
-          ),
-        );
-    } catch (_) {
-      // The unique UUID key caught a race: it was imported a moment ago.
-      return null;
-    }
+  /// Stores a finished session, once: null when [row]'s id is there already.
+  Future<int?> insert(ImportedSessionsCompanion row) async {
+    if (await idOf(row.healthWorkoutId.value) != null) return null;
+    return _db.into(_db.importedSessions).insert(row, mode: InsertMode.insertOrIgnore);
   }
 
-  Future<Set<String>> importedHealthIds() async => {for (final r in await _db.select(_db.importedSessions).get()) r.healthWorkoutId};
+  /// The row of the run or Health workout [workoutId].
+  Future<int?> idOf(String workoutId) async => (await (_db.select(_db.importedSessions)..where((t) => t.healthWorkoutId.equals(workoutId))).getSingleOrNull())?.id;
+
+  Future<void> update(int id, ImportedSessionsCompanion values) => (_db.update(_db.importedSessions)..where((t) => t.id.equals(id))).write(values);
 
   Future<ImportedRecord?> byId(int id) async {
     final r = await (_db.select(_db.importedSessions)..where((t) => t.id.equals(id))).getSingleOrNull();

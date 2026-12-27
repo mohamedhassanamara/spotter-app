@@ -252,8 +252,8 @@ class SettingsScreen extends ConsumerWidget {
                     ? 'If you denied access, change it in ${PlatformWords.reenableAccess}.'
                     : 'If you denied access, change it in the Health app under Sharing → Apps → Spotter.'),
                 onTap: () async {
-                  final ok = await ref.read(healthSourceProvider).requestPermissions();
                   await ref.read(cardioHealthAccessProvider).ensure();
+                  final ok = await ref.read(healthSourceProvider).requestPermissions();
                   await ctrl.setHealthRequested(true);
                   await ref.read(healthSyncProvider.notifier).sync();
                   if (context.mounted && !ok) {

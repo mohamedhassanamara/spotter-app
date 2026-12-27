@@ -13,6 +13,9 @@ import '../../workout/domain/superset_rounds.dart';
 /// the same thing back as a command. A command stays queued on the Watch until the iPhone names it in `acked`.
 const watchProtocol = 1;
 
+/// How the last session ended (lifting or cardio), as the watch is told: a setting, so it hears of it however late it comes back.
+const watchLastKey = 'watch_last';
+
 /// The name of a set that both sides can work out before they have talked: the routine row, the kind of set and which one it is
 /// ("r12:s2"). A workout started on the Watch without the iPhone uses these until the iPhone's own ids arrive.
 String setAlias(ActiveExercise e, WorkoutSet s) {
@@ -100,7 +103,8 @@ class WatchCommand {
   final String id;
   final int seq;
 
-  /// start, log, unlog, edit, addSet, rest, skipRest, finish, discard, recording, record, setting
+  /// start, log, unlog, edit, addSet, rest, skipRest, finish, discard, recording, record, setting;
+  /// cardioStart, cardioPause, cardioResume, cardioSkip, cardioFinish, cardioDiscard
   final String op;
   final DateTime at;
   final Map<String, Object?> data;
