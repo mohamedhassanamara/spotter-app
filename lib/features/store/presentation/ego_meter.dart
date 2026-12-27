@@ -134,13 +134,11 @@ class EgoMeterTrack extends StatelessWidget {
               Icon(egoTierIcon(tier), size: 12, color: current.index >= tier.index ? egoTierColor(tier) : t.textTertiary),
               const SizedBox(width: 3),
               Flexible(
-                child: Text(
+                child: FittedBox(fit: BoxFit.scaleDown, child: Text(
                   tier.title.toUpperCase(),
                   maxLines: 1,
-                  overflow: TextOverflow.fade,
-                  softWrap: false,
                   style: AppType.label.copyWith(fontSize: 9, letterSpacing: 0.6, color: current.index >= tier.index ? egoTierColor(tier) : t.textTertiary),
-                ),
+                )),
               ),
             ]),
           ]),
