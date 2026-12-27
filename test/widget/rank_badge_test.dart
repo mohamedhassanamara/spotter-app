@@ -41,20 +41,27 @@ void main() {
     expect([up.up, placed.up, down.up], [true, true, false]);
   });
 
-  testWidgets('rank-up screen finishes once: on tap or after 2.6 s', (tester) async {
+  testWidgets('rank-up screen: a tap goes to its end, the next one continues, once; it never leaves by itself', (tester) async {
     var done = 0;
     await tester.pumpWidget(MaterialApp(home: RankUpScreen(changes: demoRankUps(), onDone: () => done++)));
     await tester.pump(const Duration(milliseconds: 1200));
     expect(find.text('PLATINUM 1'), findsOneWidget, reason: 'overall is the hero');
     await tester.tap(find.byType(RankUpScreen));
+    await tester.pump();
+    expect(done, 0, reason: 'the first tap shows the end');
+    await tester.tapAt(const Offset(20, 300));
     expect(done, 1);
+    await tester.tapAt(const Offset(20, 300));
     await tester.pump(const Duration(seconds: 3));
-    expect(done, 1, reason: 'no second callback when the animation ends');
+    expect(done, 1, reason: 'only once');
 
     var done2 = 0;
     await tester.pumpWidget(MaterialApp(home: RankUpScreen(key: UniqueKey(), changes: demoRankUps(), onDone: () => done2++)));
     await tester.pump(RankUpScreen.duration + const Duration(milliseconds: 50));
+    expect(done2, 0, reason: 'it waits to be looked at');
+    await tester.tap(find.byKey(const ValueKey('rank-up-continue')));
     expect(done2, 1);
+    await tester.pumpWidget(const SizedBox());
     expect(RankUpScreen.duration, lessThan(const Duration(seconds: 3)));
   });
 }

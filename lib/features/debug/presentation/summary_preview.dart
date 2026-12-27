@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app_providers.dart';
 import '../../gamification/domain/achievements.dart';
 import '../../gamification/domain/stats.dart';
+import '../../gamification/domain/xp.dart' show xpToAdvance;
 import '../../ranks/domain/ranks.dart';
 import '../../workout/data/finish_service.dart';
 import '../../workout/presentation/summary_screen.dart';
@@ -20,6 +21,8 @@ SessionSummary demoSummary() => SessionSummary(
       ],
       xpSession: 395,
       xpBonus: 140,
+      // 330 XP short of level 15.
+      xpBefore: [for (var l = 1; l < 15; l++) xpToAdvance(l)].fold(0, (a, b) => a + b) - 330,
       levelBefore: 14,
       levelAfter: 15,
       rankChanges: [

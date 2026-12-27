@@ -123,10 +123,11 @@ void main() {
     while (DateTime.now().isBefore(end)) {
       await h.wait(300);
       if (find.byKey(const ValueKey('floating-tab-bar')).evaluate().isNotEmpty) break;
-      if (find.text('RANK UP').evaluate().isNotEmpty && !upShot) {
+      if (find.byKey(const ValueKey('rank-up-continue')).evaluate().isNotEmpty && !upShot) {
         await h.wait(1500);
         await h.snap('41-rank-up');
         upShot = true;
+        await h.passRankUp();
         continue;
       }
       final cont = find.byKey(const ValueKey('after-continue'));

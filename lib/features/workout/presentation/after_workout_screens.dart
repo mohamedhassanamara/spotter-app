@@ -24,7 +24,7 @@ String routeForStep(AfterStep s) => switch (s) {
       AfterStep.congrats => Routes.summary,
       AfterStep.rank => Routes.rankSequence,
       AfterStep.streak => Routes.streak,
-      AfterStep.credits => Routes.creditsEarned,
+      AfterStep.rewards => Routes.creditsEarned,
     };
 
 /// Goes to the step after [from], or Home after the last one.
@@ -49,8 +49,7 @@ class AfterSkipButton extends StatelessWidget {
       );
 }
 
-/// Screen 2: the overall body rank first (the full-screen rank-up when its division or tier changed, otherwise its RR bar
-/// animating), then each lift one by one. Nothing advances by itself: Continue appears when the animations are done.
+/// Screen 2: the full-screen rank-up when there is one ([rankMoment]), then the overall rank and each lift one by one. Nothing advances by itself: Continue appears when the animations are done.
 class RankStepScreen extends ConsumerStatefulWidget {
   const RankStepScreen({super.key});
 
@@ -60,19 +59,23 @@ class RankStepScreen extends ConsumerStatefulWidget {
 
 class _RankStepScreenState extends ConsumerState<RankStepScreen> {
   late final SessionSummary? _summary = ref.read(lastSummaryProvider);
-  late bool _showRankUp = _summary?.overallRankUp != null;
+  late final List<RankChange> _moment = _summary == null ? const [] : rankMoment(_summary);
+  late bool _showRankUp = _moment.isNotEmpty;
 
   @override
-  Widget build(BuildContext context) => Swap(id: _showRankUp, fill: true, duration: Motion.medium, child: _step(context));
+  Widget build(BuildContext context) => ColoredBox(color: AppColors.background, child: Swap(id: _showRankUp, fill: true, duration: Motion.medium, child: _step(context)));
 
   Widget _step(BuildContext context) {
     final summary = _summary;
     final up = summary?.overallRankUp;
-    if (_showRankUp && up != null) {
-      return Stack(children: [
-        RankUpScreen(changes: [up], onDone: () => setState(() => _showRankUp = false)),
-        _spotterBar(CompanionEvent.afterRankUp, {'rank': up.to}, rankColor: tierColors[up.toScore.tier.index]),
-      ]);
+    if (_showRankUp) {
+      final hero = _moment.first;
+      return RankUpScreen(
+        changes: _moment,
+        onDone: () => setState(() => _showRankUp = false),
+        // Spotter has his say once the new badge is there: nothing covers the moment itself.
+        top: _spotterBar(CompanionEvent.afterRankUp, {'rank': hero.scope == RankChangeScope.overall ? hero.to : '${hero.name} ${hero.to}'}, rankColor: tierColors[hero.toScore.tier.index]),
+      );
     }
     final liftUp = summary?.rankUps.where((r) => r.scope == RankChangeScope.exercise).firstOrNull;
     final gains = summary?.rankGains ?? const <RankChange>[];
@@ -83,23 +86,26 @@ class _RankStepScreenState extends ConsumerState<RankStepScreen> {
         title: 'RANK PROGRESS',
         // Spotter's line (two lines beside a 52 pt mascot) and Skip sit above the title.
         topInset: 84,
-        // The overall rank leads; after its rank-up screen only the lifts follow.
+        // The overall rank leads; after its rank-up screen it stands there with its new badge while the lifts follow.
+        overall: up,
         gains: [if (up == null) ...overall, ...lifts],
         onDone: () => advanceAfterWorkout(context, summary, AfterStep.rank),
       ),
       // Spotter on the left; Skip top right, on the same line as on the other after-workout screens.
-      liftUp != null
+      // Positioned, so it is only as tall as its line: the bubble would fill the screen otherwise.
+      Positioned(
+        top: 0,
+        left: 0,
+        right: 0,
+        child: liftUp != null && _moment.isEmpty
           ? _spotterBar(CompanionEvent.afterRankUp, {'rank': '${liftUp.name} ${liftUp.to}'}, rankColor: tierColors[liftUp.toScore.tier.index])
           : _spotterBar(CompanionEvent.afterCongrats, {'sets': '${summary?.workingSets ?? 0}'}),
+      ),
     ]);
   }
 
   /// Spotter and Skip along the top of a rank screen.
-  Widget _spotterBar(CompanionEvent e, Map<String, String> values, {Color? rankColor}) => Positioned(
-        top: 0,
-        left: 0,
-        right: 0,
-        child: SafeArea(
+  Widget _spotterBar(CompanionEvent e, Map<String, String> values, {Color? rankColor}) => SafeArea(
           bottom: false,
           child: Padding(
             padding: const EdgeInsets.fromLTRB(12, 4, 16, 0),
@@ -108,7 +114,6 @@ class _RankStepScreenState extends ConsumerState<RankStepScreen> {
               const AfterSkipButton(),
             ]),
           ),
-        ),
       );
 }
 

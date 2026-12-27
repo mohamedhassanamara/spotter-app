@@ -10,11 +10,15 @@ import '../../workout/data/finish_service.dart';
 import '../domain/ranks.dart';
 import 'rank_badge.dart';
 
-/// The Finish rank sequence: the ranks in [gains] animate in turn, in the order given (rank-ups pop and buzz). Nothing
+/// The Finish rank sequence: the ranks in [gains] animate in turn, in the order given. The overall rank stays at the top; the lifts fly in
+/// below it one by one, their bars fill, and in a new division the new badge slams over the old one (with the haptic). Nothing
 /// advances by itself: a tap fast-forwards the animation and, once it is done, a Continue button appears. [onDone] is
 /// called once, by that button.
 class RankSequenceScreen extends StatefulWidget {
-  const RankSequenceScreen({super.key, required this.gains, required this.onDone, this.title = 'RANK PROGRESS', this.topInset = 52});
+  const RankSequenceScreen({super.key, required this.gains, required this.onDone, this.title = 'RANK PROGRESS', this.topInset = 52, this.overall});
+
+  /// The overall rank whose rank-up was just shown full screen: it stands at the top with its new badge, already settled.
+  final RankChange? overall;
 
   final String title;
 
@@ -104,9 +108,9 @@ class _RankSequenceScreenState extends State<RankSequenceScreen> with SingleTick
       if (ch == null) continue;
       final i = _changeIndex(r);
       final labelChanged = ch.fromScore == null || ch.fromScore!.label != ch.toScore.label;
-      // Felt as the bar stops, which is also when the badge of a new division pops.
-      final at = _start(i) + (_end(i) - _start(i)) * _GainRow.popsAt;
-      if (_c.value >= at && _buzzedRows.add(i)) {
+      // Felt on the frame the new badge slams in, or else as the bar stops.
+      final p = ((_c.value - _start(i)) / (_end(i) - _start(i))).clamp(0.0, 1.0);
+      if ((p >= _GainRow.popsAt || _GainRow.swapped(ch, p)) && _buzzedRows.add(i)) {
         if (labelChanged) {
           Haptics.milestone();
         } else {
@@ -153,6 +157,16 @@ class _RankSequenceScreenState extends State<RankSequenceScreen> with SingleTick
               const SizedBox(height: 4),
               Text(_complete ? ' ' : 'Tap to skip the animation', textAlign: TextAlign.center, style: AppType.bodyS.copyWith(color: AppColors.textTertiary)),
               const SizedBox(height: 14),
+              if (widget.overall != null) Padding(padding: const EdgeInsets.only(bottom: 4), child: _GainRow(change: widget.overall!, progress: 1, large: true)),
+              // The overall rank keeps its place at the top while the lifts come and go.
+              if (_rows.any(_pinned))
+                AnimatedBuilder(
+                  animation: _c,
+                  builder: (context, _) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    for (var r = 0; r < _rows.length; r++)
+                      if (_pinned(_rows[r])) _rowWidget(r),
+                  ]),
+                ),
               Expanded(
                 child: AnimatedBuilder(
                   animation: _c,
@@ -161,13 +175,15 @@ class _RankSequenceScreenState extends State<RankSequenceScreen> with SingleTick
                     return LayoutBuilder(
                       builder: (context, box) => SingleChildScrollView(
                         reverse: true,
-                        physics: const NeverScrollableScrollPhysics(),
+                        // Still while it plays; at the end a long list can be looked through.
+                        physics: _complete ? const ClampingScrollPhysics() : const NeverScrollableScrollPhysics(),
                         child: ConstrainedBox(
                           constraints: BoxConstraints(minHeight: box.maxHeight),
                           child: Align(
                             alignment: Alignment.topCenter,
                             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                              for (var r = 0; r < _rows.length; r++) _rowWidget(r),
+                              for (var r = 0; r < _rows.length; r++)
+                                if (!_pinned(_rows[r])) _rowWidget(r),
                             ]),
                           ),
                         ),
@@ -191,14 +207,17 @@ class _RankSequenceScreenState extends State<RankSequenceScreen> with SingleTick
     );
   }
 
+  static bool _pinned(_Row r) => r.change?.scope == RankChangeScope.overall;
+
   Widget _rowWidget(int r) {
     final row = _rows[r];
     final v = _c.value;
     if (row.header != null) {
+      if (r + 1 < _rows.length && _pinned(_rows[r + 1])) return const SizedBox.shrink(); // named on its own card
       // A header shows with the first change after it.
       final next = _changeIndex(r) + 1;
       if (v < _start(next)) return const SizedBox.shrink();
-      return _grow(v - _start(next), Padding(padding: const EdgeInsets.fromLTRB(4, 14, 4, 6), child: Text(row.header!, style: AppType.label.copyWith(color: AppColors.textSecondary))));
+      return _grow(v - _start(next), Container(width: double.infinity, padding: const EdgeInsets.fromLTRB(4, 14, 4, 6), child: Text(row.header!, style: AppType.label.copyWith(color: AppColors.textSecondary))));
     }
     final i = _changeIndex(r);
     if (v < _start(i)) return const SizedBox.shrink();
@@ -207,7 +226,7 @@ class _RankSequenceScreenState extends State<RankSequenceScreen> with SingleTick
       v - _start(i),
       Padding(
         padding: const EdgeInsets.symmetric(vertical: 4),
-        child: _GainRow(key: ValueKey('gain-${row.change!.scope.name}-${row.change!.name}'), change: row.change!, progress: p),
+        child: _GainRow(key: ValueKey('gain-${row.change!.scope.name}-${row.change!.name}'), change: row.change!, progress: p, large: _pinned(row)),
       ),
     );
   }
@@ -220,27 +239,38 @@ class _RankSequenceScreenState extends State<RankSequenceScreen> with SingleTick
       );
 }
 
-/// One rank climbing from its old score to its new one: the bar stands at the old RR, what was won shows faintly ahead of
-/// it, then the bar fills that in (and wraps at a division) with the number and the badge following; the badge pops when the division or tier changed.
+/// One rank climbing from its old score to its new one. Its card flies in from in front of the screen; the bar stands at the old RR, what was
+/// won shows faintly ahead of it, then the bar fills that in (and wraps at a division) with the number following. On the frame it crosses into
+/// a new division or tier, the new badge slams over the old one and the card lights up in its colour. [large]: the overall rank.
 class _GainRow extends StatelessWidget {
-  const _GainRow({super.key, required this.change, required this.progress});
+  const _GainRow({super.key, required this.change, required this.progress, this.large = false});
   final RankChange change;
+  final bool large;
 
-  /// Where in the row's time the bar starts to move (the row has faded in, the old value was seen), and where it has landed and the
-  /// badge of a new division pops.
+  /// Where in the row's time the bar starts to move (the row has landed, the old value was seen), and where it stops.
   static const movesAt = 0.16, popsAt = 0.78;
 
   /// 0..1 through this row's animation.
   final double progress;
 
+  static ({double ahead, double fill}) _gain(double progress) => gainPhases(((progress - movesAt) / (popsAt - movesAt)).clamp(0.0, 1.0));
+
+  /// What the row shows at [progress]. A first placement has no "from": the badge shows the new rank and only the bar fills.
+  static RankScore _at(RankChange c, double progress) => switch (c.fromScore) {
+        null => c.toScore,
+        final from => progress >= popsAt ? c.toScore : RankScore(from.value + (c.toScore.value - from.value) * _gain(progress).fill),
+      };
+
+  /// Past the edge of the old division.
+  static bool swapped(RankChange c, double progress) => c.fromScore != null && _at(c, progress).label != c.fromScore!.label;
+
   @override
   Widget build(BuildContext context) {
     final from = change.fromScore, to = change.toScore;
-    final gain = gainPhases(((progress - movesAt) / (popsAt - movesAt)).clamp(0.0, 1.0));
-    // A first placement has no "from": the badge shows the new rank and only the bar fills.
-    final shown = from == null ? to : RankScore(from.value + (to.value - from.value) * gain.fill);
-    final labelChanged = from == null || from.label != to.label;
-    final pop = labelChanged && progress > popsAt ? 1 + 0.28 * Curves.elasticOut.transform(((progress - popsAt) / (1 - popsAt)).clamp(0.0, 1.0)).clamp(0.0, 1.0) * (1 - (progress - popsAt) / (1 - popsAt)) : 1.0;
+    final gain = _gain(progress);
+    final shown = _at(change, progress);
+    final lit = swapped(change, progress) || (from == null && progress > popsAt);
+    final newTier = from != null && from.tier != to.tier;
     final color = tierColor(shown.tier);
     final gainLp = ((to.value - (from?.value ?? 0)) * 100).round();
     final barProgress = from == null ? to.divisionProgress * gain.fill : shown.divisionProgress;
@@ -248,53 +278,128 @@ class _GainRow extends StatelessWidget {
     final ghost = from == null
         ? to.divisionProgress * gain.ahead
         : (from.value + (to.value - from.value) * gain.ahead - (shown.value - shown.divisionProgress)).clamp(0.0, 1.0);
-    final appear = Curves.easeOutCubic.transform((progress * 4).clamp(0.0, 1.0));
     final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final appear = still ? 1.0 : Curves.easeOutCubic.transform((progress * 5).clamp(0.0, 1.0));
+    final badge = large ? 74.0 : 54.0;
     return Opacity(
       opacity: appear,
-      child: Transform.translate(
-      // Each row rises into place as its turn comes.
-      offset: Offset(0, still ? 0 : 16 * (1 - appear)),
-      child: Shine(
-      // A new division or tier: light sweeps over the card as the badge lands.
-      playOnBuild: false,
-      trigger: labelChanged && progress > 0.9 ? true : null,
-      child: GameCard(
-        accent: labelChanged && progress > 0.9 ? color : null,
-        glow: labelChanged && progress > 0.9,
-        padding: const EdgeInsets.fromLTRB(12, 10, 14, 10),
-        child: Row(children: [
-          Burst(
-            trigger: labelChanged && progress >= popsAt && progress < 1 ? true : null,
-            // A new tier hits harder than a new division.
-            power: from != null && from.tier != to.tier ? BurstPower.medium : BurstPower.subtle,
-            color: color,
-            radius: from != null && from.tier != to.tier ? 58 : 40,
-            child: Transform.scale(scale: pop, child: RankBadge(score: shown, size: BadgeSize.small, width: 44, animate: false)),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [
-                Expanded(child: Text(change.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppType.title.copyWith(fontSize: 16))),
-                Text(from == null ? 'NEW' : '+$gainLp RR',
-                    key: ValueKey('gain-lp-${change.name}'), style: AppType.bodyS.copyWith(fontWeight: FontWeight.w800, color: AppColors.primary)),
-              ]),
-              const SizedBox(height: 2),
-              Text(
-                from == null
-                    ? 'Placed: ${to.labelWithRr}'
-                    : (labelChanged && progress >= 0.99 ? '${from.label} → ${to.label}' : shown.labelWithRr),
-                style: AppType.bodyS.copyWith(color: color, fontWeight: FontWeight.w700),
+      child: Transform.scale(
+        // In from the front, and down onto its place.
+        scale: 1 + 0.45 * (1 - appear),
+        child: Shine(
+          // A new division or tier: light sweeps over the card as the badge lands.
+          playOnBuild: false,
+          trigger: lit && progress < 1 ? true : null,
+          child: GameCard(
+            accent: lit || large ? color : null,
+            glow: lit,
+            padding: EdgeInsets.fromLTRB(12, large ? 14 : 10, 14, large ? 14 : 10),
+            child: Row(children: [
+              Burst(
+                trigger: lit && progress < 1 ? true : null,
+                // A new tier hits harder than a new division.
+                power: newTier || large ? BurstPower.medium : BurstPower.subtle,
+                color: color,
+                radius: badge * (newTier ? 1.5 : 1.05),
+                sparks: newTier ? 24 : 12,
+                child: _BadgeSlam(score: shown, width: badge),
               ),
-              const SizedBox(height: 6),
-              RrBar(progress: barProgress, ghost: ghost, color: color, tier: shown.tier, height: 7, animate: false),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  if (large) Text('OVERALL RANK', style: AppType.label.copyWith(color: AppColors.textSecondary)),
+                  Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+                    Expanded(
+                      child: large
+                          ? _rankText(from, to, shown, color, AppType.titleL)
+                          : Text(change.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppType.title.copyWith(fontSize: 16)),
+                    ),
+                    const SizedBox(width: 8),
+                    Text(from == null ? 'NEW' : '+$gainLp RR',
+                        key: ValueKey('gain-lp-${change.name}'), style: AppType.title.copyWith(fontSize: large ? 18 : 16, fontWeight: FontWeight.w800, color: AppColors.ink(AppColors.primary))),
+                  ]),
+                  if (!large) ...[
+                    const SizedBox(height: 2),
+                    _rankText(from, to, shown, color, AppType.bodyS),
+                  ],
+                  const SizedBox(height: 7),
+                  RrBar(progress: barProgress, ghost: ghost, color: color, tier: shown.tier, height: 8, animate: false),
+                ]),
+              ),
             ]),
           ),
-        ]),
-      ),
-      ),
+        ),
       ),
     );
   }
+
+  Widget _rankText(RankScore? from, RankScore to, RankScore shown, Color color, TextStyle style) => Text(
+        from == null
+            ? 'Placed: ${to.labelWithRr}'
+            : (from.label != to.label && progress >= 0.99 ? '${from.label} → ${to.label}' : shown.labelWithRr),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: style.copyWith(color: AppColors.ink(color), fontWeight: FontWeight.w700, fontSize: style == AppType.titleL ? 19 : null),
+      );
+}
+
+/// A rank badge that is replaced with force: when [score] gets another division or tier, the old badge is knocked out of the way and the new
+/// one comes down from above and springs. It has its own time, however short the row's is.
+class _BadgeSlam extends StatefulWidget {
+  const _BadgeSlam({required this.score, required this.width});
+  final RankScore score;
+  final double width;
+
+  @override
+  State<_BadgeSlam> createState() => _BadgeSlamState();
+}
+
+class _BadgeSlamState extends State<_BadgeSlam> with SingleTickerProviderStateMixin {
+  late final AnimationController _c;
+  RankScore? _old;
+
+  @override
+  void initState() {
+    super.initState();
+    _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 750), value: 1);
+  }
+
+  @override
+  void didUpdateWidget(_BadgeSlam old) {
+    super.didUpdateWidget(old);
+    if (old.score.label != widget.score.label && !reduceMotion(context)) {
+      _old = old.score;
+      _c.forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  Widget _badge(RankScore s) => RankBadge(score: s, size: BadgeSize.small, width: widget.width, animate: false);
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+        animation: _c,
+        builder: (context, _) {
+          final v = _c.value, old = _old;
+          final fall = (v / 0.2).clamp(0.0, 1.0), spring = ((v - 0.2) / 0.8).clamp(0.0, 1.0), gone = (v / 0.45).clamp(0.0, 1.0);
+          return Stack(clipBehavior: Clip.none, alignment: Alignment.center, children: [
+            if (old != null && gone < 1)
+              Positioned.fill(
+                child: Opacity(
+                  opacity: 1 - gone,
+                  child: Transform.translate(offset: Offset(26 * gone, -34 * gone), child: Transform.rotate(angle: 0.7 * gone, child: Transform.scale(scale: 1 - 0.3 * gone, child: _badge(old)))),
+                ),
+              ),
+            Opacity(
+              opacity: fall,
+              child: Transform.scale(scale: fall < 1 ? 2.4 - 1.55 * Curves.easeIn.transform(fall) : 0.85 + 0.15 * Curves.elasticOut.transform(spring), child: _badge(widget.score)),
+            ),
+          ]);
+        },
+      );
 }

@@ -173,7 +173,7 @@ void main() {
     final end = DateTime.now().add(const Duration(seconds: 90));
     while (DateTime.now().isBefore(end) && find.byKey(const ValueKey('credits-step')).evaluate().isEmpty) {
       await h.settle(3);
-      if (find.text('RANK UP').evaluate().isNotEmpty) {
+      if (find.byKey(const ValueKey('rank-up-continue')).evaluate().isNotEmpty) {
         await tester.tapAt(const Offset(200, 400));
       } else if (find.byKey(const ValueKey('after-continue')).evaluate().isNotEmpty) {
         await tester.tap(find.byKey(const ValueKey('after-continue')));

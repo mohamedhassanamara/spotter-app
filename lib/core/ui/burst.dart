@@ -62,6 +62,9 @@ class Burst extends StatefulWidget {
   /// Loads the shader ahead of the first burst.
   static Future<void> preload() async => _program ??= await (_loading ??= ui.FragmentProgram.fromAsset('shaders/impact.frag'));
   static Future<ui.FragmentProgram>? _loading;
+  /// Every burst is a little different; a picture in a test must not be.
+  static int? testSeed;
+
   static ui.FragmentProgram? _program;
 
   @override
@@ -130,7 +133,7 @@ class _BurstState extends State<Burst> with SingleTickerProviderStateMixin {
     if (widget.sparks <= 0) return;
     final box = context.findRenderObject() as RenderBox?;
     if (box == null || !box.hasSize) return;
-    final pool = _pool ??= ParticlePool(capacity: math.max(24, widget.sparks * 2));
+    final pool = _pool ??= ParticlePool(capacity: math.max(24, widget.sparks * 2), seed: Burst.testSeed);
     final c = box.size.center(Offset.zero), edge = (widget.edge ?? box.size.shortestSide / 2) * 0.64;
     // Even around the circle, uneven in everything else; each starts at the edge of what was hit.
     final n = widget.sparks, rnd = math.Random(_seed * 7919 + 13);

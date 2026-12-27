@@ -84,8 +84,9 @@ class AppHarness {
       await settle(3);
       if (find.byKey(const ValueKey('streak-celebration')).evaluate().isNotEmpty) return;
       if (find.byKey(const ValueKey('floating-tab-bar')).evaluate().isNotEmpty) return; // Home
-      if (find.text('RANK UP').evaluate().isNotEmpty) {
-        await tester.tapAt(const Offset(200, 400));
+      if (find.byKey(const ValueKey('credits-step')).evaluate().isNotEmpty) return; // what it paid
+      if (find.byKey(const ValueKey('rank-up-continue')).evaluate().isNotEmpty) {
+        await tester.tapAt(const Offset(200, 160)); // to its end, then on
       } else if (find.byKey(const ValueKey('rank-sequence')).evaluate().isNotEmpty) {
         if (find.byKey(const ValueKey('after-continue')).evaluate().isNotEmpty) {
           await tester.tap(find.byKey(const ValueKey('after-continue')));
@@ -94,6 +95,24 @@ class AppHarness {
         }
       }
     }
+  }
+
+  /// The full-screen rank-up, when it is showing: a tap goes to its end, Continue leaves it.
+  Future<void> passRankUp() async {
+    final go = find.byKey(const ValueKey('rank-up-continue'));
+    for (var i = 0; i < 6 && go.evaluate().isNotEmpty; i++) {
+      await tester.tapAt(const Offset(200, 160));
+      await tester.pump(const Duration(milliseconds: 400));
+      await settle(2);
+    }
+  }
+
+  /// The last after-workout screen (XP, level, credits), when there is one: Done.
+  Future<void> passRewards() async {
+    await settle(6);
+    final page = find.byKey(const ValueKey('credits-step'));
+    if (page.evaluate().isEmpty) return;
+    await tap(find.descendant(of: page, matching: find.byKey(const ValueKey('after-continue'))));
   }
 
   /// Leaves the after-workout screens for Home the way a person would: Skip (top right) on the Congratulations screen.

@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spotter/app_providers.dart';
+import 'package:spotter/core/ui/ui.dart';
 import 'package:spotter/core/widgets/common.dart';
 import 'package:spotter/features/gamification/domain/stats.dart';
 import 'package:spotter/features/ranks/domain/ranks.dart';
@@ -61,13 +62,17 @@ void main() {
     streakAfter: 5,
   );
 
-  testWidgets('summary: the seal, counted stats, the level-up pill and the record cards, once everything has arrived', (tester) async {
+  testWidgets('summary: the full-screen moment first, then the struck numbers and the record cards, once everything has arrived', (tester) async {
+    await tester.runAsync(Burst.preload);
+    Burst.testSeed = 1; // the same sparks in every run
+    addTearDown(() => Burst.testSeed = null);
     useIphone(tester);
     final container = ProviderContainer();
     addTearDown(container.dispose);
     container.read(lastSummaryProvider.notifier).set(summary);
     await tester.pumpWidget(UncontrolledProviderScope(container: container, child: goldenApp(const SummaryScreen())));
-    await tester.pump(const Duration(milliseconds: 200));
+    await pass(tester, const Duration(milliseconds: 1500));
+    expect(find.text('WORKOUT COMPLETE'), findsNothing);
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/experience_summary_arriving.png'));
     await pass(tester, const Duration(seconds: 6));
     expect(find.textContaining('0 lifts'), findsNothing, reason: 'nothing is counted that did not happen');
@@ -80,7 +85,7 @@ void main() {
     await tester.pumpWidget(goldenApp(RankUpScreen(changes: demoRankUps(), onDone: () {})));
     await tester.pump(const Duration(milliseconds: 450));
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/experience_rank_up_charge.png'));
-    await tester.pump(const Duration(milliseconds: 1750));
+    await tester.pump(const Duration(milliseconds: 2500));
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/experience_rank_up_landed.png'));
     await tester.pump(const Duration(seconds: 1));
   });
@@ -94,7 +99,7 @@ void main() {
     ));
     await tester.pump();
     expect(find.text('PLATINUM 1'), findsOneWidget);
-    expect(find.text('Tap to continue'), findsOneWidget);
+    expect(find.byKey(const ValueKey('rank-up-continue')), findsOneWidget);
     await tester.tap(find.byType(RankUpScreen));
     expect(done, 1);
   });
