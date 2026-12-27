@@ -77,7 +77,7 @@ void main() {
     expect(routines!.map((r) => r.name).toSet(), {'Upper', 'Lower', 'Push', 'Pull', 'Arms'});
 
     await h.tap(find.text('Resume Push A'));
-    await h.waitFor(find.text('Barbell Bench Press - Medium Grip'), reason: 'old in-progress exercise');
+    await h.waitFor(find.text('Barbell Bench Press'), reason: 'old in-progress exercise');
     // Finish the two remaining sets from the old build, then the workout.
     for (var i = 0; i < 2; i++) {
       await h.tap(find.byTooltip('Complete set'));

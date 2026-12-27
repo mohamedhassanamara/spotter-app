@@ -21,9 +21,13 @@ Future<void> bootstrapDatabase(AppDatabase db) async {
   // Library v2: the bundled library, and on an existing install the one-time migration onto it (full export written first).
   await ExerciseRepository(db).ensureSeeded();
   await ProgramRepository.ensureMyRoutinesInstalled(db);
-  await ProgramRepository.ensureCanonicalWeek(db);
-  await ProgramRepository.ensureProgramSupersets(db);
-  await ProgramRepository.ensureRoutineSetCounts(db);
+  if ((await ProgramRepository.load()).days.isEmpty) {
+    await ProgramRepository.keepPrescriptions(db);
+  } else {
+    await ProgramRepository.ensureCanonicalWeek(db);
+    await ProgramRepository.ensureProgramSupersets(db);
+    await ProgramRepository.ensureRoutineSetCounts(db);
+  }
   await ProgramRepository.ensureSingleArmReverseFly(db);
   await DataFixes.runAll(db);
   await HistoryRepository.markSavedValuesFixed(db, DateTime.now());

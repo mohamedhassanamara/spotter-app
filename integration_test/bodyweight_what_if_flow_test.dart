@@ -55,6 +55,12 @@ void main() {
     await h.waitFor(find.byKey(const ValueKey('what-if-banner')), scroll: false);
     expect(find.textContaining('Projection at'), findsOneWidget);
 
+    // The map above the slider, back in view (the tap on the button scrolled it away).
+    Future<void> showMap() async {
+      await h.scrollToTop();
+      await h.settle();
+    }
+
     debugPrint('STEP drag the slider to the heaviest bodyweight: ranks can only fall, the banner follows');
     final slider = find.byKey(const ValueKey('what-if-slider'));
     final before = (tester.widget<Slider>(slider)).value;
@@ -63,6 +69,7 @@ void main() {
     final heavy = tester.widget<Slider>(slider).value;
     expect(heavy, greaterThan(before));
     expect(find.text('Projection at ${heavy % 1 == 0 ? heavy.toInt() : heavy} kg'), findsOneWidget);
+    await showMap();
     final heavyScores = scores();
     var lower = 0;
     for (final e in realScores.entries) {
@@ -75,9 +82,13 @@ void main() {
     await h.shot('what-if-heavy');
 
     debugPrint('STEP drag to the lightest: ranks rise');
+    await h.waitFor(slider);
+    await tester.ensureVisible(slider);
+    await h.settle(3);
     await tester.drag(slider, const Offset(-4000, 0));
     await h.settle();
     expect(tester.widget<Slider>(slider).value, lessThan(before));
+    await showMap();
     final lightScores = scores();
     expect([for (final e in realScores.entries) if (e.value != null && lightScores[e.key]!.value > e.value!.value + 1e-6) 1], isNotEmpty);
 

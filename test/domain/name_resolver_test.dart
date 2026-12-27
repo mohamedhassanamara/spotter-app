@@ -26,6 +26,15 @@ void main() {
     expect(r.resolve('Leg Press')!.exercise.id, v2('Leg_Press'));
   });
 
+  test('a substitution chosen from the Replace list counts as one, also when the library names it differently', () {
+    final catalog = v2Catalog();
+    final fly = r.resolve('DB Flye')!.exercise;
+    expect(fly.name, isNot('DB Flye'));
+    expect(isOneOf(['Cable Crossover', 'DB Flye'], fly, catalog: catalog.values), isTrue);
+    expect(isOneOf(['DB Flye'], catalog['Face_Pull']!, catalog: catalog.values), isFalse);
+    expect(isOneOf(const [], fly, catalog: catalog.values), isFalse);
+  });
+
   test('nonsense does not resolve', () {
     expect(r.resolve('Underwater basket weaving'), isNull);
   });

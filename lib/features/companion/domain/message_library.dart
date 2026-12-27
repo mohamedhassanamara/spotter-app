@@ -72,5 +72,10 @@ class MessageLibrary {
 
   static String _id(CompanionEvent e, CompanionTone t, int i) => '${e.name}.${t.name}.$i';
 
-  static String fill(String text, Map<String, String> values) => text.replaceAllMapped(_placeholder, (m) => values[m.group(1)!] ?? m.group(0)!);
+  static String fill(String text, Map<String, String> values) => text
+      .replaceAllMapped(_counted, (m) => values[m.group(1)!] == '1' ? '1 ${m.group(2)}' : m.group(0)!)
+      .replaceAllMapped(_placeholder, (m) => values[m.group(1)!] ?? m.group(0)!);
+
+  /// "{reps} reps" is "1 rep" when it is one.
+  static final _counted = RegExp(r'\{(\w+)\} (rep|set|day|PR|minute|lift)s\b');
 }

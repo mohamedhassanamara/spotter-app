@@ -134,8 +134,8 @@ void main() {
 
     debugPrint('STEP add an exercise from the library');
     await h.tap(find.text('Add exercise'));
-    await _pickFromLibrary(h, 'hammer', 'Hammer Curls');
-    await h.waitFor(find.text('Hammer Curls'), reason: 'added mid-workout');
+    await _pickFromLibrary(h, 'hammer', 'Dumbbell Hammer Curl');
+    await h.waitFor(find.text('Dumbbell Hammer Curl'), reason: 'added mid-workout');
 
     await _completeFirstOpenSet(h);
     exs = (await tester.runAsync(() => _sessionExercises(h)))!;
@@ -196,7 +196,7 @@ void main() {
     debugPrint('STEP empty workout');
     await h.goTrain();
     await h.scrollToTop();
-    await h.tap(find.text('Start empty workout'));
+    await h.tap(find.text('Empty workout'));
     await h.waitFor(find.text('Empty workout. Add your first exercise.'));
     await h.tap(find.text('Add exercise'));
     await _pickFromLibrary(h, 'barbell cur', 'Barbell Curl');

@@ -148,6 +148,7 @@ class ExportService {
                   'override_rep_min': e.overrideRepMin,
                   'override_rep_max': e.overrideRepMax,
                   'display_name': e.displayName,
+                  'warmup_sets': e.warmupSets,
                   'superset_group': e.supersetGroup,
                 },
             ],

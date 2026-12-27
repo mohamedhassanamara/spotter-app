@@ -73,13 +73,13 @@ void main() {
     await h.goLibrary();
     await h.wait(600);
     await h.snap('03-library');
-    await tester.enterText(find.byType(TextField).first, 'chest press');
+    await tester.enterText(find.byType(TextField).first, 'machine chest press');
     await h.wait(900);
     FocusManager.instance.primaryFocus?.unfocus();
     await h.wait(500);
     await h.startRecording('exercise-page');
     await h.wait(500);
-    await h.press(find.text('Chest Press').first, after: 1600);
+    await h.press(find.text('Machine Chest Press').first, after: 1600);
     await h.snap('11-exercise-about');
     await h.swipe(-320);
     await h.wait(700);

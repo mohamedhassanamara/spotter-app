@@ -63,7 +63,7 @@ class RoutinePlanner {
     var rampUp = false;
     var repMin = override?.min ?? re.repMin, repMax = override?.max ?? re.repMax, rir = re.targetRir;
 
-    if (slots.isNotEmpty) {
+    if (slots.any((id) => program.slot(id) != null)) {
       final prescriptions = [
         for (final p in prescribeSets(program: program, slotIds: slots, sets: re.targetSets)) override == null ? p : p.withRange(override),
       ];

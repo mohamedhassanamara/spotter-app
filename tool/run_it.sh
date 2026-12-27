@@ -1,9 +1,11 @@
 #!/bin/zsh
-# Usage: tool/run_it.sh out.txt test1 test2 ... : runs integration tests one by one on the booted simulator.
-out=$1; shift
+# Usage: SIM=<udid of a throwaway simulator> tool/run_it.sh out.txt test1 test2 ... : runs integration tests one by one.
+# They delete the app's data, and the app has the same id as the one people use: never point SIM at a simulator (or phone) whose data matters.
+[ -n "$SIM" ] || { echo "Set SIM to the udid of a simulator made for tests; its Spotter data is deleted."; exit 1; }
+cd "$(dirname "$0")/.."; out=$1; shift
 : > $out
 for t in "$@"; do
-  r=$(flutter test integration_test/$t.dart -d 064AB2FC-8E2E-49DB-9F6B-1D3CCBF76606 --dart-define=SHOTS_DIR=/Users/hassan/IdeaProjects/spotter-app/docs/screenshots/cardio-run 2>&1)
+  r=$(flutter test integration_test/$t.dart -d "$SIM" --dart-define=REPO=$PWD 2>&1)
   if echo "$r" | grep -q "All tests passed"; then echo "PASS $t" >> $out; else echo "FAIL $t" >> $out; echo "$r" | grep -A8 "Timed out\|Expected\|EXCEPTION" | head -14 >> $out; fi
 done
 echo DONE >> $out

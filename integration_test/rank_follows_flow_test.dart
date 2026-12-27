@@ -23,9 +23,9 @@ void main() {
     await h.waitFor(find.byType(TextField), scroll: false);
     await tester.enterText(find.byType(TextField).first, 'hammer');
     await h.settle(6);
-    await h.waitFor(find.text('Hammer Curls'));
-    await h.tap(find.text('Hammer Curls').first);
-    await h.waitFor(find.text('Hammer Curls'), reason: 'added mid-workout');
+    await h.waitFor(find.text('Dumbbell Hammer Curl'));
+    await h.tap(find.text('Dumbbell Hammer Curl').first);
+    await h.waitFor(find.text('Dumbbell Hammer Curl'), reason: 'added mid-workout');
     final hammer = (await tester.runAsync(() => (db.select(db.sessionExercises)..orderBy([(t) => OrderingTerm.desc(t.id)])).get()))!.first;
     final id = hammer.exerciseId;
     await h.waitFor(find.byKey(ValueKey('rank-strip-label-$id')));
@@ -103,14 +103,14 @@ void main() {
     await h.waitFor(find.byType(TextField), scroll: false);
     await tester.enterText(find.byType(TextField).first, 'hammer');
     await h.settle(6);
-    await h.waitFor(find.text('Hammer Curls'));
-    await h.tap(find.text('Hammer Curls').first);
+    await h.waitFor(find.text('Dumbbell Hammer Curl'));
+    await h.tap(find.text('Dumbbell Hammer Curl').first);
     await h.waitFor(find.byKey(const ValueKey('move-logged-dialog')), scroll: false);
     await h.tap(find.byKey(const ValueKey('move-logged-no')));
     await h.settle(8);
 
     final exs = (await tester.runAsync(() => (db.select(db.sessionExercises)..orderBy([(t) => OrderingTerm.asc(t.position)])).get()))!;
-    final hammer = exs.firstWhere((e) => e.displayName == 'Hammer Curls');
+    final hammer = exs.firstWhere((e) => e.displayName == 'Dumbbell Hammer Curl');
     expect((await setRow(h, fly[0].id)).sessionExerciseId, row.id, reason: 'the logged set stays on the original');
     await h.waitFor(find.byKey(ValueKey('rank-strip-label-${hammer.exerciseId}')));
     expect(label(tester, hammer.exerciseId), 'Unranked', reason: 'the new exercise ranks on its own');

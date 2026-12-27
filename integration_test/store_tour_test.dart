@@ -153,6 +153,7 @@ void main() {
     await h.shot('profile-store-entry');
     h.router.push(Routes.settings);
     await h.wait(1000);
+    await h.tap(find.byKey(const ValueKey('settings-appearance')));
     await h.waitFor(find.byKey(const ValueKey('appearance-card')));
     await tester.ensureVisible(find.byKey(const ValueKey('appearance-card')));
     await h.wait(700);

@@ -89,6 +89,7 @@ void main() {
     await h.wait(1000);
 
     // ---- Buy and wear a special Spotter ----
+    await h.scrollToTop();
     await h.waitFor(find.byKey(const ValueKey('store-item-mascot:phoenix')));
     await tester.ensureVisible(find.byKey(const ValueKey('store-item-mascot:phoenix')));
     await h.wait(600);

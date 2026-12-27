@@ -105,7 +105,9 @@ class EmptyState extends ConsumerWidget {
     final spotter = ref.watch(currentCompanionSettingsProvider);
     final chip = IconChip(icon: icon, color: AppColors.primary, size: spotter.enabled ? 38 : 76, iconSize: spotter.enabled ? 20 : 34);
     return Center(
-      child: Padding(
+      // Scrolls only where there is less room than it needs (a short sheet, large text).
+      child: SingleChildScrollView(
+        primary: false,
         padding: const EdgeInsets.all(32),
         child: Column(
           mainAxisSize: MainAxisSize.min,

@@ -170,4 +170,9 @@ void main() {
       expect(d.muted, isFalse);
     });
   });
+
+  test('one is one: "1 rep", not "1 reps"', () {
+    expect(MessageLibrary.fill('{reps} reps from {rank}', {'reps': '1', 'rank': 'Gold 2'}), '1 rep from Gold 2');
+    expect(MessageLibrary.fill('{reps} reps, {sets} sets', {'reps': '3', 'sets': '1'}), '3 reps, 1 set');
+  });
 }

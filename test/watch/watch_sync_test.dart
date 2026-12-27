@@ -322,6 +322,6 @@ void main() {
     await db.putSetting(HeartRecord.key(id), const HeartRecord(average: 1, max: 2, kcal: 3, points: [1], zoneSeconds: []).encode());
     await c.read(historyRepositoryProvider).deleteSession(id);
     expect(await db.getSetting(HeartRecord.key(id)), isNull);
-    expect(spotterBundleIds, contains('com.hassan.spotter.beta.watchkitapp'));
+    expect(spotterBundleIds, contains('com.hassan.spotter.watchkitapp'));
   });
 }

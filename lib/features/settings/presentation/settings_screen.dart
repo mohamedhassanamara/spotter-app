@@ -21,6 +21,9 @@ import 'cardio_settings_card.dart';
 import 'gym_equipment_card.dart';
 import '../../../core/platform/platform_words.dart';
 
+/// The version in pubspec.yaml (test/widget/app_version_test.dart keeps the two the same).
+const appVersion = '1.1.0';
+
 /// A short menu: what you change often is right here, the rest is one page per topic.
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -84,7 +87,7 @@ class SettingsScreen extends ConsumerWidget {
             child: Column(children: [
               ListTile(
                 leading: const Icon(Icons.info_outline_rounded),
-                title: const Text('Spotter 1.0.0'),
+                title: const Text('Spotter $appVersion'),
                 subtitle: Text('All data stays on this ${PlatformWords.device}. Long-press for the error log.'),
                 // Release builds too: the error log is how bugs get reported from the phone.
                 onLongPress: () => context.push(Routes.errorLog),
@@ -113,7 +116,7 @@ class SettingsScreen extends ConsumerWidget {
                 ListTile(
                   leading: Icon(Icons.bug_report_outlined, color: AppColors.warning),
                   title: const Text('Debug menu'),
-                  subtitle: const Text('Seed data, fake Health toggle (debug builds only)'),
+                  subtitle: const Text('Galleries and checks (debug builds only)'),
                   trailing: const Icon(Icons.chevron_right_rounded),
                   onTap: () => context.push(Routes.debug),
                 ),

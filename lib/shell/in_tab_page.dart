@@ -11,11 +11,15 @@ class InTabPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final mq = MediaQuery.of(context);
-    return Padding(
-      padding: EdgeInsets.only(bottom: mq.padding.bottom),
-      child: MediaQuery(
-        data: mq.copyWith(padding: mq.padding.copyWith(bottom: 0), viewPadding: mq.viewPadding.copyWith(bottom: 0)),
-        child: child,
+    // The page's own ground also behind the bars: without it that strip shows whatever lies under the page.
+    return ColoredBox(
+      color: Theme.of(context).scaffoldBackgroundColor,
+      child: Padding(
+        padding: EdgeInsets.only(bottom: mq.padding.bottom),
+        child: MediaQuery(
+          data: mq.copyWith(padding: mq.padding.copyWith(bottom: 0), viewPadding: mq.viewPadding.copyWith(bottom: 0)),
+          child: child,
+        ),
       ),
     );
   }

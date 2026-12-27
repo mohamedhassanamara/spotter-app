@@ -56,7 +56,7 @@ void main() {
     await h.tap(find.byKey(const ValueKey('tab-home')));
     await h.settle(10);
 
-    await h.tap(find.byKey(const ValueKey('home-primary-action')));
+    await h.tap(find.textContaining('Start ').first);
     await h.waitFor(find.byKey(const ValueKey('workout-clock')));
     await h.tap(find.byTooltip('Minimize workout'));
     await h.settle(12);

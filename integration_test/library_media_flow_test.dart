@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:spotter/features/library/domain/v2/library_meta.dart';
 import 'package:spotter/features/tutorials/data/edb_v2/edb_client.dart';
 
 import 'harness.dart';
@@ -17,17 +18,18 @@ void main() {
     debugPrint('STEP library size after the merge');
     await h.goLibrary();
     final all = await tester.runAsync(() => h.db!.select(h.db!.exercises).get());
-    expect(all!.length, greaterThan(2300));
-    await h.waitFor(find.textContaining('Search ${all.length}'), reason: 'search hint counts the merged library', scroll: false);
+    final listed = all!.where((e) => LibraryMeta.of(e.id)?.listed ?? true).length;
+    expect(listed, greaterThan(1100));
+    await h.waitFor(find.textContaining('Search $listed'), reason: 'search hint counts the library', scroll: false);
 
-    debugPrint('STEP wger exercise → Demo tab, credits with licence');
+    debugPrint('STEP an exercise: its demo, and the credit with it');
     await tester.tap(find.byType(TextField).first); // the keyboard was dismissed by tapping a result
     await tester.enterText(find.byType(TextField).first, 'Kettlebell Swing');
     await h.settle(6);
-    await h.tap(find.text('2 Handed Kettlebell Swing'));
+    await h.tap(find.text('Kettlebell Swing').last);
     await h.waitFor(find.byKey(const ValueKey('exercise-hero')), reason: 'no program video: GIF or generated demo', scroll: false);
     await h.waitFor(find.byKey(const ValueKey('exercise-credit')));
-    expect(find.textContaining('wger.de'), findsOneWidget);
+    expect(find.textContaining('gymvisual.com'), findsOneWidget);
     expect(find.byKey(const ValueKey('program-video')), findsNothing);
     await tester.pageBack();
     await h.settle();

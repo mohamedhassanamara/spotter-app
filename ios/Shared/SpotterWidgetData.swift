@@ -4,7 +4,7 @@ import SwiftUI
 /// What the app leaves for its home and lock screen widgets, in the App Group both can read. The widgets never open the database: the app
 /// writes this small file whenever something on it changes (lib/features/widgets/data/widget_sync.dart) and the system redraws them.
 struct SpotterWidgetData: Codable, Equatable {
-    static let group = "group.com.hassan.spotter.beta"
+    static let group = "group.com.hassan.spotter"
     static let file = "widgets.json"
     static let emblem = "emblem.png"
     static let spotter = "spotter.png"

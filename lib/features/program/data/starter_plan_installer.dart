@@ -32,6 +32,7 @@ class StarterPlanInstaller {
                   restSeconds: e.rest,
                   targetRir: Value(targetRir),
                   displayName: Value(e.name),
+                  warmupSets: Value(day.warmupsOf(e)),
                 ));
           }
         }

@@ -124,7 +124,7 @@ class RoutineEditorScreen extends ConsumerWidget {
                                     const SizedBox(height: 4),
                                     if (decodeSlots(e.programSlots).isEmpty)
                                       Text(
-                                        '${e.targetSets} × ${e.repMin}–${e.repMax} · RIR ${e.targetRir} · rest ${formatClock(Duration(seconds: e.restSeconds))}',
+                                        '${(e.warmupSets ?? 0) > 0 ? '${e.warmupSets} warm-up + ' : ''}${e.targetSets} × ${e.repMin}–${e.repMax} · RIR ${e.targetRir} · rest ${formatClock(Duration(seconds: e.restSeconds))}',
                                         style: TextStyle(color: AppColors.textSecondary),
                                       )
                                     else
@@ -193,12 +193,12 @@ class RoutineEditorScreen extends ConsumerWidget {
     );
     final info = id == null ? null : all[id];
     if (info == null || info.id == e.exerciseId) return;
-    await ref.read(routineRepositoryProvider).replaceExercise(e, info, program: program);
+    await ref.read(routineRepositoryProvider).replaceExercise(e, info, program: program, catalog: all.values);
   }
 
   Future<void> _editTargets(BuildContext context, WidgetRef ref, RoutineExercise e) async {
     if (decodeSlots(e.programSlots).isNotEmpty) return _editProgramRow(context, ref, e);
-    var min = e.repMin, max = e.repMax, sets = e.targetSets, rest = e.restSeconds, rir = e.targetRir;
+    var min = e.repMin, max = e.repMax, sets = e.targetSets, rest = e.restSeconds, rir = e.targetRir, warm = e.warmupSets ?? 0;
     final saved = await showAppSheet<bool>(
       context: context,
       isScrollControlled: true,
@@ -252,12 +252,26 @@ class RoutineEditorScreen extends ConsumerWidget {
                 ),
               ]),
               const SizedBox(height: 16),
-              StepperField(
-                label: 'Rest',
-                value: formatClock(Duration(seconds: rest)),
-                onMinus: () => setState(() => rest = (rest - 15).clamp(15, 900)),
-                onPlus: () => setState(() => rest = (rest + 15).clamp(15, 900)),
-              ),
+              Row(children: [
+                Expanded(
+                  child: StepperField(
+                    key: const ValueKey('edit-warmups'),
+                    label: 'Warm-up sets',
+                    value: '$warm',
+                    onMinus: () => setState(() => warm = (warm - 1).clamp(0, 3)),
+                    onPlus: () => setState(() => warm = (warm + 1).clamp(0, 3)),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: StepperField(
+                    label: 'Rest',
+                    value: formatClock(Duration(seconds: rest)),
+                    onMinus: () => setState(() => rest = (rest - 15).clamp(15, 900)),
+                    onPlus: () => setState(() => rest = (rest + 15).clamp(15, 900)),
+                  ),
+                ),
+              ]),
               const SizedBox(height: 20),
               FilledButton(onPressed: () => Navigator.of(ctx).pop(true), child: const Text('Save')),
             ],
@@ -272,6 +286,7 @@ class RoutineEditorScreen extends ConsumerWidget {
             targetSets: sets,
             restSeconds: rest,
             targetRir: rir,
+            warmupSets: warm,
           );
     }
   }

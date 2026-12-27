@@ -32,7 +32,7 @@ void main() {
     });
     await h.pumpApp();
     await h.goTrain();
-    await h.waitFor(find.text('Start empty workout'));
+    await h.waitFor(find.text('Empty workout'));
     await h.scrollToTop();
     await h.tap(find.text('Start').at(0));
     await h.waitFor(find.text('Chest Press'), reason: 'Upper opened');
@@ -50,15 +50,16 @@ void main() {
     await h.settle(6);
 
     final after = (await activeSets(h))['Chest Press']!;
-    expect(after[1].weight, lessThan(planned), reason: 'the next set moved one step lighter');
-    expect(after[1].adjustedFrom, planned);
+    final later = after.firstWhere((s) => s.id == before[1].id); // the suggested drop set now sits between the two
+    expect(later.weight, lessThan(planned), reason: 'the next set moved one step lighter');
+    expect(later.adjustedFrom, planned);
     expect(after[0].weight, planned, reason: 'the finished set stays as logged');
     final otherExercise = (await activeSets(h)).entries.firstWhere((e) => e.key != 'Chest Press');
     expect(otherExercise.value.first.adjustReason, isNull, reason: 'other exercises keep their plan');
 
     debugPrint('STEP the marker explains why');
-    await h.waitFor(find.byKey(ValueKey('adjusted-${after[1].id}')), reason: 'marker on the changed set');
-    await h.tap(find.byKey(ValueKey('adjusted-${after[1].id}')));
+    await h.waitFor(find.byKey(ValueKey('adjusted-${later.id}')), reason: 'marker on the changed set');
+    await h.tap(find.byKey(ValueKey('adjusted-${later.id}')));
     await h.waitFor(find.text('Target changed'), scroll: false);
     expect(find.textContaining('3 reps at'), findsOneWidget);
     await h.shot('target-changed-explained');

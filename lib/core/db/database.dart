@@ -63,7 +63,7 @@ class AppDatabase extends _$AppDatabase {
   }
 
   @override
-  int get schemaVersion => 17;
+  int get schemaVersion => 18;
 
   /// Every table as JSON `{table: [row, …]}`, read with plain SQL so it works on any schema version (blobs as base64).
   Future<String> exportAllTables() async {
@@ -93,8 +93,8 @@ class AppDatabase extends _$AppDatabase {
           await _storeIndexes();
         },
         onUpgrade: (m, from, to) async {
-          // Before anything changes: a full export of the app data (the cardio plan feature is removed in v14; v17 converts boosts).
-          if (from < 17 && backup != null) {
+          // Before anything changes: a full export of the app data (the cardio plan feature is removed in v14; v17 converts boosts, v18 adds warm-up sets to routines).
+          if (from < 18 && backup != null) {
             try {
               await backup!(from, await exportAllTables());
             } catch (e) {
@@ -184,6 +184,7 @@ class AppDatabase extends _$AppDatabase {
             await m.createTable(inventoryItems);
           }
           if (from < 17) await convertTimedBoosts(DateTime.now());
+          if (from < 18) await m.addColumn(routineExercises, routineExercises.warmupSets);
         },
         beforeOpen: (details) async {
           await customStatement('PRAGMA foreign_keys = ON');

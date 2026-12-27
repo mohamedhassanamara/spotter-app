@@ -1504,6 +1504,17 @@ class $RoutineExercisesTable extends RoutineExercises
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _warmupSetsMeta = const VerificationMeta(
+    'warmupSets',
+  );
+  @override
+  late final GeneratedColumn<int> warmupSets = GeneratedColumn<int>(
+    'warmup_sets',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -1522,6 +1533,7 @@ class $RoutineExercisesTable extends RoutineExercises
     overrideRepMin,
     overrideRepMax,
     supersetGroup,
+    warmupSets,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1666,6 +1678,12 @@ class $RoutineExercisesTable extends RoutineExercises
         ),
       );
     }
+    if (data.containsKey('warmup_sets')) {
+      context.handle(
+        _warmupSetsMeta,
+        warmupSets.isAcceptableOrUnknown(data['warmup_sets']!, _warmupSetsMeta),
+      );
+    }
     return context;
   }
 
@@ -1739,6 +1757,10 @@ class $RoutineExercisesTable extends RoutineExercises
         DriftSqlType.int,
         data['${effectivePrefix}superset_group'],
       ),
+      warmupSets: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}warmup_sets'],
+      ),
     );
   }
 
@@ -1778,6 +1800,9 @@ class RoutineExercise extends DataClass implements Insertable<RoutineExercise> {
 
   /// v8: superset group within the routine (A1/A2…).
   final int? supersetGroup;
+
+  /// v18: warm-up sets before the working sets of a row that follows no program. Null = none.
+  final int? warmupSets;
   const RoutineExercise({
     required this.id,
     required this.routineId,
@@ -1795,6 +1820,7 @@ class RoutineExercise extends DataClass implements Insertable<RoutineExercise> {
     this.overrideRepMin,
     this.overrideRepMax,
     this.supersetGroup,
+    this.warmupSets,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1828,6 +1854,9 @@ class RoutineExercise extends DataClass implements Insertable<RoutineExercise> {
     }
     if (!nullToAbsent || supersetGroup != null) {
       map['superset_group'] = Variable<int>(supersetGroup);
+    }
+    if (!nullToAbsent || warmupSets != null) {
+      map['warmup_sets'] = Variable<int>(warmupSets);
     }
     return map;
   }
@@ -1864,6 +1893,9 @@ class RoutineExercise extends DataClass implements Insertable<RoutineExercise> {
       supersetGroup: supersetGroup == null && nullToAbsent
           ? const Value.absent()
           : Value(supersetGroup),
+      warmupSets: warmupSets == null && nullToAbsent
+          ? const Value.absent()
+          : Value(warmupSets),
     );
   }
 
@@ -1889,6 +1921,7 @@ class RoutineExercise extends DataClass implements Insertable<RoutineExercise> {
       overrideRepMin: serializer.fromJson<int?>(json['overrideRepMin']),
       overrideRepMax: serializer.fromJson<int?>(json['overrideRepMax']),
       supersetGroup: serializer.fromJson<int?>(json['supersetGroup']),
+      warmupSets: serializer.fromJson<int?>(json['warmupSets']),
     );
   }
   @override
@@ -1911,6 +1944,7 @@ class RoutineExercise extends DataClass implements Insertable<RoutineExercise> {
       'overrideRepMin': serializer.toJson<int?>(overrideRepMin),
       'overrideRepMax': serializer.toJson<int?>(overrideRepMax),
       'supersetGroup': serializer.toJson<int?>(supersetGroup),
+      'warmupSets': serializer.toJson<int?>(warmupSets),
     };
   }
 
@@ -1931,6 +1965,7 @@ class RoutineExercise extends DataClass implements Insertable<RoutineExercise> {
     Value<int?> overrideRepMin = const Value.absent(),
     Value<int?> overrideRepMax = const Value.absent(),
     Value<int?> supersetGroup = const Value.absent(),
+    Value<int?> warmupSets = const Value.absent(),
   }) => RoutineExercise(
     id: id ?? this.id,
     routineId: routineId ?? this.routineId,
@@ -1958,6 +1993,7 @@ class RoutineExercise extends DataClass implements Insertable<RoutineExercise> {
     supersetGroup: supersetGroup.present
         ? supersetGroup.value
         : this.supersetGroup,
+    warmupSets: warmupSets.present ? warmupSets.value : this.warmupSets,
   );
   RoutineExercise copyWithCompanion(RoutineExercisesCompanion data) {
     return RoutineExercise(
@@ -1997,6 +2033,9 @@ class RoutineExercise extends DataClass implements Insertable<RoutineExercise> {
       supersetGroup: data.supersetGroup.present
           ? data.supersetGroup.value
           : this.supersetGroup,
+      warmupSets: data.warmupSets.present
+          ? data.warmupSets.value
+          : this.warmupSets,
     );
   }
 
@@ -2018,7 +2057,8 @@ class RoutineExercise extends DataClass implements Insertable<RoutineExercise> {
           ..write('displayName: $displayName, ')
           ..write('overrideRepMin: $overrideRepMin, ')
           ..write('overrideRepMax: $overrideRepMax, ')
-          ..write('supersetGroup: $supersetGroup')
+          ..write('supersetGroup: $supersetGroup, ')
+          ..write('warmupSets: $warmupSets')
           ..write(')'))
         .toString();
   }
@@ -2041,6 +2081,7 @@ class RoutineExercise extends DataClass implements Insertable<RoutineExercise> {
     overrideRepMin,
     overrideRepMax,
     supersetGroup,
+    warmupSets,
   );
   @override
   bool operator ==(Object other) =>
@@ -2061,7 +2102,8 @@ class RoutineExercise extends DataClass implements Insertable<RoutineExercise> {
           other.displayName == this.displayName &&
           other.overrideRepMin == this.overrideRepMin &&
           other.overrideRepMax == this.overrideRepMax &&
-          other.supersetGroup == this.supersetGroup);
+          other.supersetGroup == this.supersetGroup &&
+          other.warmupSets == this.warmupSets);
 }
 
 class RoutineExercisesCompanion extends UpdateCompanion<RoutineExercise> {
@@ -2081,6 +2123,7 @@ class RoutineExercisesCompanion extends UpdateCompanion<RoutineExercise> {
   final Value<int?> overrideRepMin;
   final Value<int?> overrideRepMax;
   final Value<int?> supersetGroup;
+  final Value<int?> warmupSets;
   const RoutineExercisesCompanion({
     this.id = const Value.absent(),
     this.routineId = const Value.absent(),
@@ -2098,6 +2141,7 @@ class RoutineExercisesCompanion extends UpdateCompanion<RoutineExercise> {
     this.overrideRepMin = const Value.absent(),
     this.overrideRepMax = const Value.absent(),
     this.supersetGroup = const Value.absent(),
+    this.warmupSets = const Value.absent(),
   });
   RoutineExercisesCompanion.insert({
     this.id = const Value.absent(),
@@ -2116,6 +2160,7 @@ class RoutineExercisesCompanion extends UpdateCompanion<RoutineExercise> {
     this.overrideRepMin = const Value.absent(),
     this.overrideRepMax = const Value.absent(),
     this.supersetGroup = const Value.absent(),
+    this.warmupSets = const Value.absent(),
   }) : routineId = Value(routineId),
        exerciseId = Value(exerciseId),
        position = Value(position),
@@ -2140,6 +2185,7 @@ class RoutineExercisesCompanion extends UpdateCompanion<RoutineExercise> {
     Expression<int>? overrideRepMin,
     Expression<int>? overrideRepMax,
     Expression<int>? supersetGroup,
+    Expression<int>? warmupSets,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -2158,6 +2204,7 @@ class RoutineExercisesCompanion extends UpdateCompanion<RoutineExercise> {
       if (overrideRepMin != null) 'override_rep_min': overrideRepMin,
       if (overrideRepMax != null) 'override_rep_max': overrideRepMax,
       if (supersetGroup != null) 'superset_group': supersetGroup,
+      if (warmupSets != null) 'warmup_sets': warmupSets,
     });
   }
 
@@ -2178,6 +2225,7 @@ class RoutineExercisesCompanion extends UpdateCompanion<RoutineExercise> {
     Value<int?>? overrideRepMin,
     Value<int?>? overrideRepMax,
     Value<int?>? supersetGroup,
+    Value<int?>? warmupSets,
   }) {
     return RoutineExercisesCompanion(
       id: id ?? this.id,
@@ -2196,6 +2244,7 @@ class RoutineExercisesCompanion extends UpdateCompanion<RoutineExercise> {
       overrideRepMin: overrideRepMin ?? this.overrideRepMin,
       overrideRepMax: overrideRepMax ?? this.overrideRepMax,
       supersetGroup: supersetGroup ?? this.supersetGroup,
+      warmupSets: warmupSets ?? this.warmupSets,
     );
   }
 
@@ -2250,6 +2299,9 @@ class RoutineExercisesCompanion extends UpdateCompanion<RoutineExercise> {
     if (supersetGroup.present) {
       map['superset_group'] = Variable<int>(supersetGroup.value);
     }
+    if (warmupSets.present) {
+      map['warmup_sets'] = Variable<int>(warmupSets.value);
+    }
     return map;
   }
 
@@ -2271,7 +2323,8 @@ class RoutineExercisesCompanion extends UpdateCompanion<RoutineExercise> {
           ..write('displayName: $displayName, ')
           ..write('overrideRepMin: $overrideRepMin, ')
           ..write('overrideRepMax: $overrideRepMax, ')
-          ..write('supersetGroup: $supersetGroup')
+          ..write('supersetGroup: $supersetGroup, ')
+          ..write('warmupSets: $warmupSets')
           ..write(')'))
         .toString();
   }
@@ -13768,7 +13821,7 @@ class $InventoryItemsTable extends InventoryItems
 class InventoryItem extends DataClass implements Insertable<InventoryItem> {
   final int id;
 
-  /// A consumable's id: `boost:x15_3w`, `boost:x2_24h`, `boost:x3_24h`, `shield`.
+  /// A consumable's id: `boost:x15_3w`, `boost:x2_2w`, `boost:x3_2w`, `shield` (v17 renamed the 24-hour boosts).
   final String itemId;
 
   /// The reward it came from (a [RewardClaims] key) or `store`.
@@ -15025,6 +15078,7 @@ typedef $$RoutineExercisesTableCreateCompanionBuilder =
       Value<int?> overrideRepMin,
       Value<int?> overrideRepMax,
       Value<int?> supersetGroup,
+      Value<int?> warmupSets,
     });
 typedef $$RoutineExercisesTableUpdateCompanionBuilder =
     RoutineExercisesCompanion Function({
@@ -15044,6 +15098,7 @@ typedef $$RoutineExercisesTableUpdateCompanionBuilder =
       Value<int?> overrideRepMin,
       Value<int?> overrideRepMax,
       Value<int?> supersetGroup,
+      Value<int?> warmupSets,
     });
 
 final class $$RoutineExercisesTableReferences
@@ -15166,6 +15221,11 @@ class $$RoutineExercisesTableFilterComposer
 
   ColumnFilters<int> get supersetGroup => $composableBuilder(
     column: $table.supersetGroup,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get warmupSets => $composableBuilder(
+    column: $table.warmupSets,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -15295,6 +15355,11 @@ class $$RoutineExercisesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get warmupSets => $composableBuilder(
+    column: $table.warmupSets,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$RoutinesTableOrderingComposer get routineId {
     final $$RoutinesTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -15411,6 +15476,11 @@ class $$RoutineExercisesTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<int> get warmupSets => $composableBuilder(
+    column: $table.warmupSets,
+    builder: (column) => column,
+  );
+
   $$RoutinesTableAnnotationComposer get routineId {
     final $$RoutinesTableAnnotationComposer composer = $composerBuilder(
       composer: this,
@@ -15504,6 +15574,7 @@ class $$RoutineExercisesTableTableManager
                 Value<int?> overrideRepMin = const Value.absent(),
                 Value<int?> overrideRepMax = const Value.absent(),
                 Value<int?> supersetGroup = const Value.absent(),
+                Value<int?> warmupSets = const Value.absent(),
               }) => RoutineExercisesCompanion(
                 id: id,
                 routineId: routineId,
@@ -15521,6 +15592,7 @@ class $$RoutineExercisesTableTableManager
                 overrideRepMin: overrideRepMin,
                 overrideRepMax: overrideRepMax,
                 supersetGroup: supersetGroup,
+                warmupSets: warmupSets,
               ),
           createCompanionCallback:
               ({
@@ -15540,6 +15612,7 @@ class $$RoutineExercisesTableTableManager
                 Value<int?> overrideRepMin = const Value.absent(),
                 Value<int?> overrideRepMax = const Value.absent(),
                 Value<int?> supersetGroup = const Value.absent(),
+                Value<int?> warmupSets = const Value.absent(),
               }) => RoutineExercisesCompanion.insert(
                 id: id,
                 routineId: routineId,
@@ -15557,6 +15630,7 @@ class $$RoutineExercisesTableTableManager
                 overrideRepMin: overrideRepMin,
                 overrideRepMax: overrideRepMax,
                 supersetGroup: supersetGroup,
+                warmupSets: warmupSets,
               ),
           withReferenceMapper: (p0) => p0
               .map(

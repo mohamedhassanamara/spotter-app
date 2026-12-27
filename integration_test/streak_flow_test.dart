@@ -35,7 +35,7 @@ Future<void> onlyWorkout(AppDatabase db, int daysAgo) async {
   final at = DateTime(n.year, n.month, n.day - daysAgo, 10);
   final sid = await db.into(db.sessions).insert(SessionsCompanion.insert(name: 'Upper', startedAt: at, endedAt: Value(at.add(const Duration(hours: 1))), status: const Value('active')));
   final ex = await db.into(db.sessionExercises).insert(SessionExercisesCompanion.insert(
-        sessionId: sid, exerciseId: 'Barbell_Curl', position: 0, repMin: 8, repMax: 12, targetSets: 1, restSeconds: 90));
+        sessionId: sid, exerciseId: 'edbv1_25GPyDY', position: 0, repMin: 8, repMax: 12, targetSets: 1, restSeconds: 90));
   await db.into(db.workoutSets).insert(WorkoutSetsCompanion.insert(
         sessionExerciseId: ex, position: 0, weight: const Value(30), reps: const Value(10), rpe: const Value(9), completed: const Value(true), completedAt: Value(at)));
   // Finished last, so the history reloads with its sets in place.
@@ -60,9 +60,9 @@ void main() {
     final db = h.db!;
 
     for (final (daysAgo, text, shot) in [
-      (0, 'Safe: trained today', 'streak-safe'),
-      (2, '1 rest day used', 'streak-one-rest-day'),
-      (3, 'Last chance: train today or the streak resets', 'streak-last-chance'),
+      (0, 'Trained today, streak safe', 'streak-safe'),
+      (2, '1 rest day used, still safe', 'streak-one-rest-day'),
+      (3, 'Train today or the streak resets', 'streak-last-chance'),
     ]) {
       debugPrint('STEP last workout $daysAgo day(s) ago → "$text"');
       await tester.runAsync(() => onlyWorkout(db, daysAgo));
@@ -108,7 +108,7 @@ void main() {
 
     debugPrint('STEP Settings: no weekly goal; Carried-over streak → 200; reminder toggle');
     await h.scrollToTop();
-    await h.tap(find.byTooltip('Settings'));
+    await h.openSettings('reminders');
     await h.waitFor(find.byKey(const ValueKey('streak-offset')));
     expect(find.text('Weekly goal'), findsNothing);
     await h.tap(find.byKey(const ValueKey('streak-offset')));
@@ -122,6 +122,8 @@ void main() {
     expect(await tester.runAsync(() => db.getSetting(SettingsModel.kStreakReminder)), 'true');
     await h.scrollToTop();
     await tester.pageBack();
+    await h.settle();
+    await tester.pageBack(); // Settings has one page per topic
     await h.settle();
     want = (await tester.runAsync(() => expected(h)))!;
     expect(want.days, 200);

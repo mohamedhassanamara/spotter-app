@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:spotter/app.dart';
@@ -14,6 +15,9 @@ import 'package:spotter/app_providers.dart';
 import 'package:spotter/bootstrap.dart';
 import 'package:spotter/core/content.dart';
 import 'package:spotter/core/db/database.dart';
+import 'package:spotter/core/theme/active_theme.dart';
+import 'package:spotter/core/theme/theme_pack.dart';
+import 'package:spotter/features/store/data/store_providers.dart' show shownTheme;
 import '../support/fake_health.dart';
 import 'package:spotter/core/notifications/notification_service.dart';
 import 'package:spotter/core/settings/app_settings.dart';
@@ -60,6 +64,8 @@ class AppDriver {
     DateTime? at,
     List<(int daysAgo, String exercise, double kg, int reps)> history = const [],
     Future<void> Function(AppDatabase db, DateTime now)? seed,
+    FakeHealthDataSource? health,
+    List<Override> overrides = const [],
   }) async {
     await loadGoldenFonts();
     // Text the bundle loaded in an earlier test belongs to that test's clock: waiting for it here would never end.
@@ -105,14 +111,17 @@ class AppDriver {
         await s.commit(await s.preview(csv.toString(), catalog: info, manual: {for (final (_, ex, _, _) in history) if (catalog[ex] != null) ex: catalog[ex]!}), catalog: info, settings: const SettingsModel(), now: now);
       }
       await seed?.call(db, now);
+      ActiveTheme.equip(await shownTheme(db));
     });
+    addTearDown(() => ActiveTheme.equip(ThemePack.mintDark));
     final d = AppDriver(tester, db, now, name);
     await tester.pumpWidget(ProviderScope(
       overrides: [
         databaseProvider.overrideWithValue(db),
         notificationServiceProvider.overrideWithValue(QuietNotifications()),
-        healthSourceProvider.overrideWithValue(FakeHealthDataSource()),
+        healthSourceProvider.overrideWithValue(health ?? FakeHealthDataSource()),
         clockProvider.overrideWithValue(() => now),
+        ...overrides,
       ],
       child: RepaintBoundary(key: const ValueKey('app-picture'), child: const SpotterApp()),
     ));

@@ -269,4 +269,22 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.getRect(find.byKey(const ValueKey('a'))), at);
   });
+
+  testWidgets('sliding marks: the marked widget can be removed while the mark is on it', (tester) async {
+    final key = GlobalKey();
+    Widget page(bool there) => MaterialApp(
+          home: SlidingMarks(
+            marks: [SlidingMark(target: key, decoration: const BoxDecoration(color: Color(0xFF00FF00)))],
+            child: Column(children: [
+              if (there) SizedBox(key: key, width: 50, height: 20),
+              const SizedBox(width: 50, height: 20),
+            ]),
+          ),
+        );
+    await tester.pumpWidget(page(true));
+    await tester.pumpWidget(page(false));
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(page(true));
+    expect(tester.takeException(), isNull);
+  });
 }

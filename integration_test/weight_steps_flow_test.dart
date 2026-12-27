@@ -110,6 +110,8 @@ void main() {
     await h.tap(find.byKey(ValueKey('menu-$exId')));
     await h.tap(find.text('Weight steps…').last);
     await h.waitFor(find.byKey(const ValueKey('max-load')), scroll: false);
+    final beforeMax = {for (final s in now) s.id: s.weight};
+    expect(beforeMax.values.skip(1).any((w) => w > 50), isTrue, reason: 'an open set the limit applies to');
     await tester.enterText(find.byKey(const ValueKey('max-load')), '50');
     await h.tap(find.byKey(const ValueKey('stack-save')));
     for (var i = 0; i < 40; i++) {
@@ -121,7 +123,7 @@ void main() {
     for (final s in now.skip(1)) {
       expect(s.weight, 47);
       expect(s.adjustedFrom, 60, reason: 'the marker keeps what it was when the workout started');
-      expect(s.adjustReason, contains('max load is 50'));
+      expect(s.adjustReason, contains(beforeMax[s.id]! > 50 ? 'max load is 50' : 'nearest weight on the new steps'), reason: 'a set already under the limit is not touched');
     }
 
     await h.expectNoLoggedErrors();

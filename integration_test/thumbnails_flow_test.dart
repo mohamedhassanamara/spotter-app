@@ -35,7 +35,7 @@ void main() {
     }
     final catalog = (await tester.runAsync(() => ExerciseRepository(db).watchCatalog().first))!;
     final matches = {for (final m in (await tester.runAsync(() => db.select(db.mediaMatches).get()))!) m.exerciseId: m};
-    final withGif = catalog['Barbell_Curl']!;
+    final withGif = catalog['edbv1_25GPyDY']!;
     expect(matches[withGif.id]?.gifUrl, isNotNull);
     // A custom exercise (no faithful library entry): the silhouette everywhere.
     final photoOnly = catalog.values.firstWhere((e) => e.isCustom && !e.name.contains('('));

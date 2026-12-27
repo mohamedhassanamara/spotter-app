@@ -25,13 +25,13 @@ void main() {
     expect(find.text('Leverage Chest Press'), findsWidgets, reason: 'the Library tab kept its search');
 
     debugPrint('STEP the row\'s thumbnail is a hero that flies into the exercise page');
-    await h.tap(find.text('Leverage Chest Press').last);
+    await h.tap(find.text('Machine Chest Press').last);
     await h.settle(4); // mid-flight
     await h.waitFor(find.byKey(const ValueKey('exercise-hero')), scroll: false, reason: 'the exercise page');
     await h.shot('motion-exercise-page');
     await tester.pageBack();
     await h.settle(10);
-    expect(find.text('Leverage Chest Press'), findsWidgets, reason: 'back on the library list');
+    expect(find.text('Machine Chest Press'), findsWidgets, reason: 'back on the library list');
 
     await h.expectNoLoggedErrors();
     await h.dispose();

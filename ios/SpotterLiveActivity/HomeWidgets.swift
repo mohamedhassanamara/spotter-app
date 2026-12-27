@@ -134,7 +134,7 @@ private struct OpenApp: View {
     }
 }
 
-private func link(_ path: String) -> URL? { URL(string: "spotterbeta://app/\(path)") }
+private func link(_ path: String) -> URL? { URL(string: "spotter://app/\(path)") }
 
 // MARK: - next workout
 

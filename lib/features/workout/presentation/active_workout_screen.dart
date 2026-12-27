@@ -816,6 +816,7 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
   /// top of its range looks like a deliberate step down: offer a form reset, once per exercise.
   Future<void> _maybeOfferFormReset(ActiveExercise ex, WorkoutSet s) async {
     if (!s.isWorkingSet || !mounted) return;
+    if (s.suggestedWeight != null && s.weight >= s.suggestedWeight! - 0.01) return; // the lighter weight was the app's own suggestion
     final gym = ref.read(gymRepositoryProvider);
     if ((await gym.formResetOffered()).contains(ex.row.id) || !mounted) return;
     final logs = ref.read(historyProvider).value?.logsFor(ex.row.exerciseId).where((l) => l.hasWorkingSets).toList() ?? const [];

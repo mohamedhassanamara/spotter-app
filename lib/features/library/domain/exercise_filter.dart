@@ -74,11 +74,17 @@ class ExerciseFilter {
     return null;
   }
 
-  /// Filters and orders: favorites first, then my routine exercises, then name; with a muscle, exercises where it is a prime mover first.
+  /// Filters and orders: the exercise that is called what was typed (or starts with it, from two words on) first, then favorites,
+  /// then my routine exercises, then name; with a muscle, exercises where it is a prime mover first.
   List<ExerciseInfo> apply(Iterable<ExerciseInfo> all, {Map<String, Set<String>> aliases = const {}, Set<String> routineIds = const {}}) {
     final out = all.where((e) => matches(e, aliases: aliases, routineIds: routineIds)).toList();
+    final words = searchTokens(query), typed = words.join(' ');
     int rank(ExerciseInfo e) {
       var r = 0;
+      if (typed.isNotEmpty) {
+        final name = searchTokens(e.name).join(' ');
+        if (name != typed) r += words.length > 1 && name.startsWith(typed) ? 8 : 16;
+      }
       if (!e.isFavorite) r += 4;
       if (!routineIds.contains(e.id)) r += 2;
       if (muscle != null && (e.targets.weights[muscle] ?? 0) < MuscleTargets.primaryThreshold) r += 1;

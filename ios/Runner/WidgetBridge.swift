@@ -11,9 +11,9 @@ final class WidgetBridge {
   private static weak var current: WidgetBridge?
   private static var link: String?
 
-  /// A widget was tapped (spotterbeta://app/workout). The app may still be starting, so the place waits until it is asked for.
+  /// A widget was tapped (spotter://app/workout). The app may still be starting, so the place waits until it is asked for.
   static func open(_ contexts: Set<UIOpenURLContext>) {
-    guard let url = contexts.first(where: { $0.url.scheme == "spotterbeta" })?.url else { return }
+    guard let url = contexts.first(where: { $0.url.scheme == "spotter" })?.url else { return }
     link = url.path
     current?.channel.invokeMethod("opened", arguments: nil)
   }

@@ -272,6 +272,7 @@ class SessionRepository {
             program: program,
             programSlots: decodeSlots(re.programSlots),
             warmupOverride: warmupOverride,
+            warmups: re.warmupSets ?? 0,
             displayName: re.displayName,
             routineExerciseId: re.id,
             overrideRange: re.overrideRepMin != null && re.overrideRepMax != null ? RepRange(re.overrideRepMin!, re.overrideRepMax!) : null,
@@ -352,6 +353,7 @@ class SessionRepository {
     Program? program,
     List<String> programSlots = const [],
     int? warmupOverride,
+    int warmups = 0,
     String? displayName,
     int? routineExerciseId,
     RepRange? overrideRange,
@@ -369,6 +371,7 @@ class SessionRepository {
       program: program,
       programSlots: programSlots,
       warmupOverride: warmupOverride,
+      warmups: warmups,
       displayName: displayName,
       overrideRange: overrideRange,
     );
@@ -391,10 +394,11 @@ class SessionRepository {
     Program? program,
     List<String> programSlots = const [],
     int? warmupOverride,
+    int warmups = 0,
     String? displayName,
     RepRange? overrideRange,
   }) async {
-    if (program != null && programSlots.isNotEmpty) {
+    if (program != null && programSlots.any((id) => program.slot(id) != null)) {
       return _insertProgramExercise(
         overrideRange: overrideRange,
         sessionId: sessionId,
@@ -424,10 +428,14 @@ class SessionRepository {
           suggestedReps: Value(s.reps),
           suggestedSets: Value(s.sets),
           suggestionJson: Value(StoredSuggestion.encode(s)),
+          displayName: Value(displayName),
         ));
     // Calibration sets ramp freely, so they carry no suggested weight (no override detection).
     final targets = s.perSet;
-    var pos = 0;
+    // The first time there is no weight to work up to yet, and the sets ramp up themselves: one light set is enough.
+    final warm = warmupOverride ?? warmups;
+    var pos = await _insertWarmups(exId,
+        info: info, coach: coach, program: program ?? Program.none, count: s.rampUp && warm > 1 ? 1 : warm, working: s.weight);
     for (var i = 0; i < s.sets; i++) {
       final t = targets[math.min(i, targets.length - 1)];
       await _db.into(_db.workoutSets).insert(WorkoutSetsCompanion.insert(
@@ -441,6 +449,32 @@ class SessionRepository {
       if (i < targets.length && t.drop != null) await _insertSuggestedDrop(exId, pos++, t.drop!);
     }
     return exId;
+  }
+
+  /// The warm-up sets of an exercise, first in it, up to [working]. Returns the position after them.
+  Future<int> _insertWarmups(int exId, {required ExerciseInfo info, required CoachContext coach, required Program program, required int count, required double working}) async {
+    final warm = warmupSets(program: program, count: count, workingWeight: working, increment: coach.increments.of(info.equipmentKind));
+    final grid = coach.gridFor(info);
+    // Plate-loaded equipment: weights that only ever add plates, from the first warm-up up to the working loadout, as close to the
+    // program's percentages as the plates allow. Stacks, cables and dumbbells snap to the nearest weight that exists.
+    final model = coach.modelFor(info);
+    final path = model.plateBased && working > 0 && warm.isNotEmpty
+        ? PlateMath.addOnlyPath(working, [for (final w in warm) working * w.pct / 100], model.plate!, model.inventory)
+        : null;
+    for (var i = 0; i < warm.length; i++) {
+      final w = warm[i];
+      await _db.into(_db.workoutSets).insert(WorkoutSetsCompanion.insert(
+            sessionExerciseId: exId,
+            position: i,
+            isWarmup: const Value(true),
+            // Warm-ups land on weights that exist too.
+            weight: Value(path != null ? path[i].weight : (working > 0 ? grid.snap(w.weight) : w.weight)),
+            reps: Value(w.reps),
+            targetRepMin: Value(w.repRange.min),
+            targetRepMax: Value(w.repRange.max),
+          ));
+    }
+    return warm.length;
   }
 
   /// How many times [exerciseId] already appears earlier in the workout (for the same-workout correction when a slot is re-anchored).
@@ -560,32 +594,7 @@ class SessionRepository {
     // Warm-ups (not for calibration, where the lifter ramps up anyway).
     if (!main.rampUp) {
       final count = warmupOverride ?? warmupCountFor(firstSlot, firstOfDay: position == 0, compound: info.isCompound);
-      final warm = warmupSets(
-        program: program,
-        count: count,
-        workingWeight: main.weight,
-        increment: coach.increments.of(info.equipmentKind),
-      );
-      final grid = coach.gridFor(info);
-      // Plate-loaded equipment: weights that only ever add plates, from the first warm-up up to the working loadout, as close to the
-      // program's percentages as the plates allow. Stacks, cables and dumbbells snap to the nearest weight that exists.
-      final model = coach.modelFor(info);
-      final path = model.plateBased && main.weight > 0 && warm.isNotEmpty
-          ? PlateMath.addOnlyPath(main.weight, [for (final w in warm) main.weight * w.pct / 100], model.plate!, model.inventory)
-          : null;
-      for (var i = 0; i < warm.length; i++) {
-        final w = warm[i];
-        await _db.into(_db.workoutSets).insert(WorkoutSetsCompanion.insert(
-              sessionExerciseId: exId,
-              position: pos++,
-              isWarmup: const Value(true),
-              // Warm-ups land on weights that exist too.
-              weight: Value(path != null ? path[i].weight : (main.weight > 0 ? grid.snap(w.weight) : w.weight)),
-              reps: Value(w.reps),
-              targetRepMin: Value(w.repRange.min),
-              targetRepMax: Value(w.repRange.max),
-            ));
-      }
+      pos = await _insertWarmups(exId, info: info, coach: coach, program: program, count: count, working: main.weight);
     }
     for (var g = 0; g < groups.length; g++) {
       final s = suggestions[g];
@@ -661,6 +670,7 @@ class SessionRepository {
         sessionId: row.sessionId,
         info: info,
         position: keepOld ? row.position + 1 : row.position,
+        warmups: old.sets.where((s) => s.isWarmup && !s.completed).length,
         range: RepRange(row.repMin, row.repMax),
         targetSets: row.targetSets,
         restSeconds: restSeconds ?? row.restSeconds,

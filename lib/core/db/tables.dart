@@ -72,6 +72,9 @@ class RoutineExercises extends Table {
 
   /// v8: superset group within the routine (A1/A2…).
   IntColumn get supersetGroup => integer().nullable()();
+
+  /// v18: warm-up sets before the working sets of a row that follows no program. Null = none.
+  IntColumn get warmupSets => integer().nullable()();
 }
 
 class Sessions extends Table {

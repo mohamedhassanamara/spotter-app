@@ -171,7 +171,8 @@ void main() {
     await _finish(h);
     final all = (await tester.runAsync(() => h.db!.select(h.db!.workoutSets).get()))!;
     final pushSets = all.where((x) => x.completedAt != null && x.completedAt!.isAfter(DateTime.now().subtract(const Duration(hours: 1)))).toList();
-    expect(pushSets.where((x) => x.setType == 'drop'), hasLength(1));
+    // (A drop the coach suggested after a missed range may stand beside it.)
+    expect(pushSets.where((x) => x.setType == 'drop').map((x) => x.id), contains(added.id));
     expect(pushSets.where((x) => !x.completed), isEmpty);
     expect(pushSets.any((x) => x.rpe == effortRpe), isTrue, reason: 'cycled effort stored');
     await h.leaveSummary();
@@ -250,7 +251,7 @@ void main() {
     await h.tap(find.text('Replace'));
     await h.waitFor(find.text('PROGRAM SUBSTITUTION'));
     await h.tap(find.text('DB Flye'));
-    await h.waitFor(find.text('Dumbbell Flyes'), reason: 'replaced exercise');
+    await h.waitFor(find.text('Dumbbell Fly'), reason: 'replaced exercise');
     expect(find.text('Machine Chest Fly'), findsNothing);
 
     debugPrint('STEP background mid-workout and resume');
@@ -262,7 +263,7 @@ void main() {
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await h.settle();
-    expect(find.text('Dumbbell Flyes'), findsOneWidget);
+    expect(find.text('Dumbbell Fly'), findsOneWidget);
 
     debugPrint('STEP cold restart: resume from Home');
     await h.pumpApp();

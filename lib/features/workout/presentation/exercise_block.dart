@@ -1189,9 +1189,9 @@ class _SetRow extends ConsumerWidget {
                   // Follow-ups hang under their set: a colored rail on the left.
                   border: follow ? Border(left: BorderSide(color: kindColor(kind), width: 3)) : null,
                 ),
-                child: Stack(children: [
-                  // Where the sliding mint accent sits on this row.
-                  Positioned(left: 0, top: 6, bottom: 6, child: SizedBox(key: mark.accent, width: 3)),
+                child: Stack(clipBehavior: Clip.none, children: [
+                  // Where the sliding mint accent sits on this row: at its edge, over the colored rail of a follow-up, never on its label.
+                  Positioned(left: follow ? -13 : 0, top: 6, bottom: 6, child: SizedBox(key: mark.accent, width: 3)),
                   Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Row(children: [
                 Stack(clipBehavior: Clip.none, children: [

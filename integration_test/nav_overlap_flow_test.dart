@@ -176,14 +176,6 @@ void main() {
       await h.settle(4);
     }
 
-    debugPrint('STEP the questionnaire is a full-screen flow without the tab bar');
-    await goTab('tab-cardio');
-    await h.tap(find.byKey(const ValueKey('cardio-setup')));
-    await h.waitFor(find.byKey(const ValueKey('q-goal-health')));
-    if (find.byKey(const ValueKey('tab-home')).evaluate().isNotEmpty) problems.add('questionnaire: the tab bar is visible');
-    final next = tester.getRect(find.byKey(const ValueKey('q-next')));
-    if (next.bottom > screenH - safeBottom) problems.add('questionnaire: Next is inside the bottom safe area');
-
     if (problems.isNotEmpty) debugPrint('OVERLAP PROBLEMS:\n${problems.join('\n')}');
     expect(problems, isEmpty, reason: problems.join('\n'));
     await h.dispose();

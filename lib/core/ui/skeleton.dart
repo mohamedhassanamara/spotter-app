@@ -63,7 +63,8 @@ class _ShimmerPainter extends CustomPainter {
     if (!still && at is RenderBox) {
       // The frame's own time: the same for every box drawn in it. The light leans, so rows further down get it a little later.
       final t = (SchedulerBinding.instance.currentSystemFrameTimeStamp.inMilliseconds % _period) / _period;
-      final o = at.localToGlobal(Offset.zero);
+      // (In the middle of a transition a box can have no finite position: count it as the corner.)
+      final place = at.localToGlobal(Offset.zero), o = place.isFinite ? place : Offset.zero;
       final x = -wide * 0.5 + wide * 2.2 * t - o.dx - o.dy * 0.18;
       paint.shader = LinearGradient(colors: [base, Color.lerp(base, light, 0.9)!, base]).createShader(Rect.fromLTWH(x - wide * 0.3, 0, wide * 0.6, size.height));
     }

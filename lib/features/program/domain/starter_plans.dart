@@ -19,8 +19,17 @@ class StarterDay {
 
   int get sets => exercises.fold(0, (n, e) => n + e.sets);
 
-  /// About how long it takes: 40 s a set, the rests, and a minute to change stations.
-  int get minutes => (exercises.fold(0, (n, e) => n + e.sets * (40 + e.rest)) / 60 + exercises.length).round();
+  /// Warm-up sets before [e], lighter to heavier: three before a heavy lift that opens the day, two before the other big ones and
+  /// whatever comes first, one before a middling one, none before small ones (what came before has warmed them up).
+  int warmupsOf(StarterExercise e) => switch (e.rest) {
+        >= 180 => identical(e, exercises.first) ? 3 : 2,
+        >= 150 => 2,
+        >= 120 => identical(e, exercises.first) ? 2 : 1,
+        _ => identical(e, exercises.first) ? 1 : 0,
+      };
+
+  /// About how long it takes: 40 s a set, the rests, a minute for each warm-up set and one to change stations.
+  int get minutes => (exercises.fold(0, (n, e) => n + e.sets * (40 + e.rest)) / 60 + exercises.fold(0, (n, e) => n + warmupsOf(e)) + exercises.length).round();
 }
 
 class StarterPlan {

@@ -9,10 +9,12 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:spotter/app.dart';
+import 'package:spotter/core/content.dart';
 import 'package:spotter/core/db/database.dart';
 import 'package:spotter/core/diagnostics/error_log.dart';
 import 'package:spotter/core/providers.dart';
 import 'package:spotter/bootstrap.dart';
+import 'package:spotter/features/import/data/liftoff_import_service.dart' show liftoffStreakDays;
 
 /// Shared helpers for the tap-driven flows. Every flow starts from a fresh install.
 class AppHarness {
@@ -27,7 +29,13 @@ class AppHarness {
   Future<void> launchFresh({List<Override> overrides = const []}) async {
     this.overrides = overrides;
     driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+    // The owner's routines, which no build carries, straight from the repository (as test/flutter_test_config.dart does).
+    const repo = String.fromEnvironment('REPO');
+    if (repo.isNotEmpty) Content.ownerFile = (path) => File('$repo/$path').readAsString();
+    liftoffStreakDays = 177;
     final docs = await getApplicationDocumentsDirectory();
+    // Fresh means deleting the app's data: only ever on a simulator, never on somebody's phone.
+    if (Platform.isIOS && !docs.path.contains('/CoreSimulator/')) fail('These flows delete the Spotter data on the device: run them on a simulator.');
     for (final suffix in ['', '-wal', '-shm', '-journal']) {
       final f = File('${docs.path}/spotter.sqlite$suffix');
       if (f.existsSync()) f.deleteSync();
@@ -97,6 +105,13 @@ class AppHarness {
     }
   }
 
+  /// Opens one page of Settings (`spotter`, `gym`, `reminders`, `data`…) from a screen with the gear.
+  Future<void> openSettings(String page) async {
+    await tap(find.byTooltip('Settings'));
+    await tap(find.byKey(ValueKey('settings-$page')));
+    await settle(8);
+  }
+
   /// Pumps frames (with real async gaps for DB work) without waiting for repeating animations.
   Future<void> settle([int frames = 12]) async {
     for (var i = 0; i < frames; i++) {
@@ -156,6 +171,14 @@ class AppHarness {
     await settle();
   }
 
+  /// Taps what a moving page is about to show (nothing to scroll to).
+  Future<void> tapNow(Finder finder) async {
+    await waitFor(finder, scroll: false);
+    await settle(10);
+    await tester.tap(finder.first, warnIfMissed: false);
+    await settle();
+  }
+
   Future<void> longPress(Finder finder) async {
     await waitFor(finder);
     await tester.ensureVisible(finder.first);
@@ -166,12 +189,16 @@ class AppHarness {
 
   /// Onboarding with a bodyweight (needed for ranks and assisted lifts), no Health.
   Future<void> onboard({String bodyweight = '80'}) async {
-    await waitFor(find.text('Spotter'), reason: 'onboarding');
-    await tester.enterText(find.byType(TextField).first, bodyweight);
+    Finder key(String k) => find.byKey(ValueKey(k));
+    await tapNow(key('onboarding-start'));
+    await tapNow(key('onboarding-weight'));
+    await tester.enterText(find.byType(EditableText).last, bodyweight);
     await settle(3);
-    await tap(find.text('Next'));
-    await tap(find.text('Not now'));
-    await tap(find.text("Let's lift"));
+    await tapNow(find.text('OK'));
+    await tapNow(key('onboarding-next'));
+    await tapNow(key('onboarding-own-plan'));
+    await tapNow(key('onboarding-next')); // Health and alerts: not now.
+    await tapNow(key('onboarding-look'));
     await waitFor(find.byKey(const ValueKey('tab-train')), reason: 'home after onboarding');
     // Program routines install right after the first frame.
     for (var i = 0; i < 30; i++) {

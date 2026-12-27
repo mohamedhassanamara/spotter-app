@@ -20,7 +20,7 @@ for w in "${words[@]}"; do
 done
 
 [ -f "$app/PrivacyInfo.xcprivacy" ] || fail "no privacy manifest"
-/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$app/Info.plist" | grep -q '^com\.hassan\.spotter\.beta$' || fail "wrong bundle id"
+/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$app/Info.plist" | grep -q '^com\.hassan\.spotter$' || fail "wrong bundle id"
 du -sh "$app" | cut -f1 | sed 's/^/size  /'
 [ $bad = 0 ] && echo "OK    nothing private in the bundle"
 exit $bad

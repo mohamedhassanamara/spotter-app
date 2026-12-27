@@ -118,7 +118,8 @@ void main() {
     await h.settle(6);
     await h.scrollToTop();
     await h.tap(find.text('Start').at(2));
-    await h.waitFor(find.text('Pec Deck'), reason: 'Push opened');
+    final replacement = (await tester.runAsync(() => (db.select(db.exercises)..where((t) => t.id.equals(row.exerciseId))).getSingle()))!;
+    await h.waitFor(find.text(replacement.name), scroll: false, reason: 'Push opened');
     final started = (await tester.runAsync(() => (db.select(db.sessionExercises)..orderBy([(t) => OrderingTerm.asc(t.position)])).get()))!;
     expect(started.first.exerciseId, row.exerciseId);
     await h.expectNoLoggedErrors();
@@ -152,6 +153,7 @@ void main() {
     }
 
     Future<void> checkChart(String what) async {
+      await h.waitFor(plot, reason: '$what: the chart'); // it can still be loading after the range changed
       await Scrollable.ensureVisible(tester.element(find.byKey(const ValueKey('rank-evolution'))), alignment: 0.1);
       await h.settle(3);
       await tester.ensureVisible(plot);

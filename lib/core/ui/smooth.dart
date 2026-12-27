@@ -916,7 +916,8 @@ class _RenderMarks extends RenderProxyBox {
   }
 
   Rect? _rectOf(GlobalKey? key) {
-    final o = key?.currentContext?.findRenderObject();
+    // Not findRenderObject(): a widget removed in this very frame still answers to its key while this paints. It is no longer attached.
+    final o = (key?.currentContext as Element?)?.renderObject;
     if (o is! RenderBox || !o.attached || !o.hasSize) return null;
     for (RenderObject? p = o; p != this; p = p.parent) {
       if (p == null) return null; // not inside this box

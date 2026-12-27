@@ -33,7 +33,7 @@ void main() {
     await h.onboard();
 
     debugPrint('STEP Home → Settings → Import from Liftoff');
-    await h.tap(find.byTooltip('Settings'));
+    await h.openSettings('data');
     await h.tap(find.text('Import from Liftoff'));
     await h.tap(find.text('Choose CSV file'));
 
@@ -51,7 +51,7 @@ void main() {
     await h.waitFor(find.byType(TextField), reason: 'exercise picker');
     await tester.enterText(find.byType(TextField).first, 'Good Morning');
     await h.settle(4);
-    await h.tap(find.text('Good Morning').last);
+    await h.tap(find.text('Barbell Good Morning').last);
     await h.waitFor(find.text('PICKED'), reason: 'manual pick applied');
     expect(find.textContaining('CHECK THESE'), findsNothing);
 
@@ -69,9 +69,9 @@ void main() {
     expect(sessions!.map((s) => s.source).toSet(), {'liftoff'});
     final bw = await tester.runAsync(() => h.db!.select(h.db!.bodyWeights).get());
     expect(bw!.single.kg, 107);
-    // The picked exercise is whichever "Good Morning" the list showed (the merged library has variants).
+    // The picked exercise is the Barbell Good Morning.
     final picked = await tester.runAsync(() => h.db!.customSelect(
-        "SELECT se.id FROM session_exercises se JOIN exercises e ON e.id = se.exercise_id WHERE e.name = 'Good Morning'").get());
+        "SELECT se.id FROM session_exercises se JOIN exercises e ON e.id = se.exercise_id WHERE e.name = 'Barbell Good Morning'").get());
     expect(picked, hasLength(1));
     final pullSets = await tester.runAsync(() => h.db!.customSelect(
           'SELECT ws.weight AS w FROM workout_sets ws JOIN session_exercises se ON se.id = ws.session_exercise_id '
@@ -87,6 +87,8 @@ void main() {
     await tester.pageBack();
     await h.settle();
     await tester.pageBack();
+    await h.settle();
+    await tester.pageBack(); // Settings has one page per topic
     await h.settle();
 
     debugPrint('STEP start Upper: Chest Press suggestion comes from the imported sessions');

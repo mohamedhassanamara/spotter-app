@@ -137,6 +137,19 @@ class Program {
     progressionFallback: '',
   );
 
+  /// What the routines on this phone prescribe, read back from the phone itself (see `ProgramRepository.keepPrescriptions`).
+  static Program kept(List<ProgramSlot> slots, Map<int, List<WarmupStep>> warmups) => Program(
+        id: 'kept',
+        name: '',
+        canonicalWeek: 0,
+        weekLayout: const [],
+        days: [ProgramDay(id: 'kept', name: '', slots: slots)],
+        techniques: const {},
+        warmupByCount: {...none.warmupByCount, ...warmups},
+        progressionRule: '',
+        progressionFallback: '',
+      );
+
   final String id;
   final String name;
 

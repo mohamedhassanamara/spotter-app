@@ -46,7 +46,7 @@
       "Psst. {reps} more reps and {exercise} hits {nextRank}.",
       "{exercise} is knocking on {nextRank}'s door. {reps} reps to go.",
       "Rank alert: {nextRank} is {reps} reps out. Go get it.",
-      "You're {reps} reps short of {nextRank}. I'd go get them."
+      "You're {reps} reps short of {nextRank}. Go get it."
     ],
     "calm": [
       "{nextRank} is {reps} reps away. No rush, it'll still be there next week.",

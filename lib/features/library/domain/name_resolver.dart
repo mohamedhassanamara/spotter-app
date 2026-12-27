@@ -2,6 +2,16 @@ import '../../tutorials/domain/media_matcher.dart';
 import 'exercise_info.dart';
 import 'v2/library_meta.dart';
 
+/// Is [info] one of [names] (a program slot's substitutions)? Matched as the Replace list shows them: by name, then resolved against
+/// [catalog], since the library's names are not always the program's.
+bool isOneOf(Iterable<String> names, ExerciseInfo info, {Iterable<ExerciseInfo>? catalog}) {
+  final own = info.name.toLowerCase();
+  if (names.any((x) => x.toLowerCase() == own)) return true;
+  if (catalog == null || names.isEmpty) return false;
+  final resolver = ExerciseNameResolver(catalog);
+  return names.any((x) => resolver.resolve(x)?.exercise.id == info.id);
+}
+
 class NameMatch {
   const NameMatch(this.exercise, this.score);
   final ExerciseInfo exercise;

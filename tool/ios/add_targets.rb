@@ -6,7 +6,7 @@ project = Xcodeproj::Project.open(File.join(root, 'Runner.xcodeproj'))
 runner = project.targets.find { |t| t.name == 'Runner' }
 widgets = project.targets.find { |t| t.name == 'SpotterLiveActivity' }
 TEAM = 'QJ8YWCRWY5'
-APP = 'com.hassan.spotter.beta'
+APP = 'com.hassan.spotter'
 
 group = lambda do |path|
   path.split('/').inject(project.main_group) { |g, part| g.children.find { |c| c.is_a?(Xcodeproj::Project::Object::PBXGroup) && (c.path || c.name) == part } || g.new_group(part, part) }
@@ -17,6 +17,8 @@ file = lambda do |path|
 end
 source = lambda { |target, path| target.add_file_references([file.call(path)]) unless target.source_build_phase.files.any? { |f| f.file_ref == file.call(path) } }
 
+privacy = file.call('Runner/PrivacyInfo.xcprivacy')
+runner.resources_build_phase.add_file_reference(privacy) unless runner.resources_build_phase.files.any? { |f| f.file_ref == privacy }
 %w[Runner/WidgetBridge.swift Runner/WatchBridge.swift Shared/SpotterWidgetData.swift].each { |f| source.call(runner, f) }
 %w[SpotterLiveActivity/HomeWidgets.swift Shared/SpotterWidgetData.swift].each { |f| source.call(widgets, f) }
 widgets.build_configurations.each { |c| c.build_settings['CODE_SIGN_ENTITLEMENTS'] = 'SpotterLiveActivity/SpotterLiveActivity.entitlements' }

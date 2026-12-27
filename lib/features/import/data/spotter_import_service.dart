@@ -157,6 +157,7 @@ class SpotterImportService {
                 restSeconds: _i(e['rest_s'])!,
                 targetRir: Value(_i(e['target_rir']) ?? 2),
                 displayName: Value(e['display_name'] as String?),
+                warmupSets: Value(_i(e['warmup_sets'])),
               ));
           final g = _i(e['superset_group']);
           if (g != null) {

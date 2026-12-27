@@ -13,6 +13,7 @@ void main() {
     await tester.tap(find.byType(TextField).first);
     await tester.enterText(find.byType(TextField).first, query);
     await h.settle(8);
+    await h.waitFor(find.text(name), scroll: false, reason: 'the search finds $name');
     await h.tap(find.text(name).last);
     await h.waitFor(find.byKey(const ValueKey('exercise-hero')), scroll: false, reason: 'exercise page');
   }
@@ -23,7 +24,7 @@ void main() {
     await h.onboard();
 
     debugPrint('STEP About: demo hero, How to log? first');
-    await openFromLibrary(h, tester, 'leverage chest press', 'Leverage Chest Press');
+    await openFromLibrary(h, tester, 'leverage chest press', 'Machine Chest Press');
     for (final t in ['tab-about', 'tab-rank', 'tab-stats', 'tab-history']) {
       expect(find.byKey(ValueKey(t)), findsOneWidget, reason: t);
     }
@@ -80,7 +81,7 @@ void main() {
     await h.settle(8);
 
     debugPrint('STEP dumbbell exercise: one dumbbell; stack exercise: stack weight');
-    await openFromLibrary(h, tester, 'one-arm dumbbell row', 'One-Arm Dumbbell Row');
+    await openFromLibrary(h, tester, 'one-arm dumbbell row', 'Dumbbell Single-Arm Bent-Over Row');
     await h.tap(find.byKey(const ValueKey('how-to-log')));
     await h.waitFor(find.text('Log the weight of ONE dumbbell'), scroll: false);
     await tester.tapAt(const Offset(200, 60));

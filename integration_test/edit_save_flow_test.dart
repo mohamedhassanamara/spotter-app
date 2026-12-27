@@ -158,7 +158,7 @@ void main() {
       final id = await db.into(db.sessions).insert(SessionsCompanion.insert(
           name: 'Upper', startedAt: before, endedAt: Value(before.add(const Duration(hours: 1))), status: const Value('finished')));
       final ex = await db.into(db.sessionExercises).insert(SessionExercisesCompanion.insert(
-          sessionId: id, exerciseId: 'Barbell_Curl', displayName: const Value('Barbell Curl'), position: 0, repMin: 6, repMax: 8, targetSets: 2, restSeconds: 90));
+          sessionId: id, exerciseId: 'edbv1_25GPyDY', displayName: const Value('Barbell Curl'), position: 0, repMin: 6, repMax: 8, targetSets: 2, restSeconds: 90));
       for (var i = 0; i < 2; i++) {
         await db.into(db.workoutSets).insert(WorkoutSetsCompanion.insert(
             sessionExerciseId: ex,

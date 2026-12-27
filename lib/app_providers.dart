@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter/services.dart' show rootBundle;
+import 'core/content.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/db/database.dart';
@@ -106,7 +106,9 @@ final exerciseAliasesProvider = FutureProvider<Map<String, Set<String>>>((ref) a
   final db = ref.watch(databaseProvider);
   Future<Map<String, dynamic>?> asset(String path) async {
     try {
-      return jsonDecode(await rootBundle.loadString(path)) as Map<String, dynamic>;
+      // The programme files are only there in the owner's tests, never in a build.
+      final text = path.startsWith('assets/programs/') ? await Content.ownerText(path) : await Content.text(path);
+      return text == null ? null : jsonDecode(text) as Map<String, dynamic>;
     } catch (_) {
       return null;
     }
@@ -670,6 +672,6 @@ final recoveryProvider = Provider<RecoveryState?>((ref) {
 
 final programRepositoryProvider = Provider((ref) => ProgramRepository(ref.watch(databaseProvider)));
 
-final programProvider = FutureProvider<Program>((ref) => ProgramRepository.load());
+final programProvider = FutureProvider<Program>((ref) => ProgramRepository(ref.watch(databaseProvider)).current());
 
 

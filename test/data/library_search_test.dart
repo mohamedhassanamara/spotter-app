@@ -83,4 +83,18 @@ void main() {
     expect(const ExerciseFilter(query: 'cable cross').matchedAlias(catalog['Cable_Crossover']!, aliases), isNull, reason: 'its own name matched');
     expect(const ExerciseFilter(query: 'high-to').apply(catalog.values).map((e) => e.id), isNot(contains('Cable_Crossover')), reason: 'without aliases it is not found (the bug)');
   });
+
+  test('the exercise that is called what was typed comes first; one word keeps favorites and my routines first', () async {
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    await bootstrapDatabase(db);
+    final catalog = await ExerciseRepository(db).watchCatalog().first;
+    final ez = catalog.values.firstWhere((e) => e.name == 'EZ-Bar Curl').id;
+    List<String> names(String q) => [for (final e in ExerciseFilter(query: q).apply(catalog.values, aliases: aliases, routineIds: {ez})) e.name];
+    for (final q in ['barbell cur', 'Barbell curl', 'barbell curls']) {
+      expect(names(q).first, 'Barbell Curl', reason: q);
+    }
+    expect(names('barbell curl'), contains('Barbell Alternating Biceps Curl'), reason: 'nothing is hidden');
+    expect(names('curl').first, 'EZ-Bar Curl', reason: 'one word: my routine first, as before');
+  });
 }

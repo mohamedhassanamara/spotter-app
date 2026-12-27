@@ -16,7 +16,7 @@ Future<void> onlyWorkout(AppDatabase db, int daysAgo) async {
   final at = DateTime(n.year, n.month, n.day - daysAgo, 10);
   final sid = await db.into(db.sessions).insert(SessionsCompanion.insert(name: 'Upper', startedAt: at, endedAt: Value(at.add(const Duration(hours: 1))), status: const Value('active')));
   final ex = await db.into(db.sessionExercises).insert(SessionExercisesCompanion.insert(
-        sessionId: sid, exerciseId: 'Barbell_Curl', position: 0, repMin: 8, repMax: 12, targetSets: 1, restSeconds: 90));
+        sessionId: sid, exerciseId: 'edbv1_25GPyDY', position: 0, repMin: 8, repMax: 12, targetSets: 1, restSeconds: 90));
   await db.into(db.workoutSets).insert(WorkoutSetsCompanion.insert(
         sessionExerciseId: ex, position: 0, weight: const Value(30), reps: const Value(10), rpe: const Value(9), completed: const Value(true), completedAt: Value(at)));
   await (db.update(db.sessions)..where((t) => t.id.equals(sid))).write(const SessionsCompanion(status: Value('finished')));
@@ -47,11 +47,11 @@ void main() {
     await h.pumpApp();
     await h.waitFor(find.byKey(const ValueKey('streak-card')), reason: 'Home streak card');
     await h.waitFor(find.text('1-day streak'), scroll: false);
-    expect(find.textContaining('today counts when you finish a workout'), findsOneWidget);
+    expect(find.text('Safe today. Train to add a day'), findsOneWidget);
 
     debugPrint('STEP finish a workout: the celebration ticks 1 → 2');
     await h.goTrain();
-    await h.waitFor(find.text('Start empty workout'));
+    await h.waitFor(find.text('Empty workout'));
     await h.scrollToTop();
     await h.tap(find.text('Start').at(0));
     await h.waitFor(find.text('Chest Press'), reason: 'Upper opened');
@@ -83,7 +83,7 @@ void main() {
     await h.waitFor(find.byKey(const ValueKey('after-continue')), timeout: const Duration(seconds: 10), scroll: false, reason: 'Continue after the flame');
     await h.tap(find.byKey(const ValueKey('after-continue')));
     await h.waitFor(find.text('2-day streak'), scroll: false);
-    expect(find.text('Safe: trained today'), findsOneWidget);
+    expect(find.text('Trained today, streak safe'), findsOneWidget);
 
     debugPrint('STEP a second workout the same day: no celebration');
     await h.goTrain();

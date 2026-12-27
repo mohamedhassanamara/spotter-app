@@ -60,6 +60,7 @@ void main() {
     // ---- Settings → Spotter ----
     h.router.push(Routes.settings);
     await h.wait(700);
+    await h.press(find.byKey(const ValueKey('settings-spotter')), after: 700);
     await h.waitFor(find.byKey(const ValueKey('spotter-enabled')));
     await tester.ensureVisible(find.byKey(const ValueKey('spotter-enabled')));
     await h.wait(300);
