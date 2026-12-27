@@ -1,4 +1,4 @@
-# Apple Watch and widgets
+# Apple Watch, Wear OS and widgets
 
 The iPhone owns the workout. The Watch shows it, changes it and records it; it never keeps a second version of its own.
 
@@ -32,9 +32,40 @@ It is computed, never stored, so it cannot stay on by mistake.
 `lib/features/widgets/data/widget_sync.dart` writes one JSON and two pictures (emblem, Spotter) to the app group, only when they changed.
 Links use the `spotter://app/…` scheme and are opened by the app itself, over the tabs.
 
+## Wear OS
+`android/wear` is the same app for Android watches, in Kotlin with Compose. The phone's side in Dart, the commands and their rules are the
+ones above; `core` has no UI and is the twin of the Swift `Core` (`./gradlew :wear:testDebugUnitTest`).
+
+| | Apple Watch | Wear OS |
+|---|---|---|
+| Carrier | application context, messages, queued transfers | Wearable Data Layer: items `/spotter/live`, `/spotter/plan`, `/spotter/commands`; messages `/spotter/hello`, `/spotter/beat` |
+| Phone app closed | iOS wakes the app | `WearLinkService` starts Dart without a screen (`watchMain` in `lib/main.dart`). Opening the app stops it first: only one of the two may have the database |
+| Recording | `HKWorkoutSession` | Health Services in a foreground service; taken up again when the app was closed or crashed |
+| Health record | saved by the Watch | Health Connect does not exist on watches: the watch sends every reading, the phone writes session, sets, heart rate and calories under fixed ids, so sending twice changes nothing |
+| Watch face | complications | tile with Start, two complications |
+
+- The phone needs "Save heart rate to Health Connect" allowed (Settings → Watch). Without it a plain workout is saved.
+- Both apps must have the same application id and be **signed with the same key**, or Android does not let them talk.
+- The version is the phone's; the code is 30,000,000 + build, so both fit in one Play listing.
+- Battery Saver cannot be switched by an app here either, and there is no public Water Lock.
+
+### Testing on emulators
+Emulators can only be paired with a Google account. Debug builds can use a plain socket instead (`DebugWire`, only in `src/debug`):
+
+    adb -s <watch> shell settings put global spotter_wire 1
+    adb -s <phone> shell settings put global spotter_wire 1
+    adb -s <watch> forward tcp:47601 tcp:47601
+    adb -s <phone> shell cmd deviceidle whitelist +com.hassan.spotter     # else Android cuts the socket in the background
+    adb -s <phone> shell settings put global cached_apps_freezer disabled
+    adb -s <watch> shell am broadcast -a whs.USE_SYNTHETIC_PROVIDERS com.google.android.wearable.healthservices   # made-up pulse
+
+Start the watch app first. The phone app closed: `am force-stop`, then `am start-service -n com.hassan.spotter/.WearLinkService`.
+
 ## Building
 `tool/ios/add_targets.rb` adds the targets and files to the Xcode project (safe to run again; run it after adding a Swift file).
 A simulator build needs a device: `flutter -d <simulator> build ios --simulator --debug`.
 
 ## Only a real Watch can show
 Heart rate from the sensor, haptics, Always-On, Water Lock, real battery use, the watch-face complications in daily use, and signing.
+On Wear OS also: the real link through Google Play services, the watch opening by itself when a workout starts on the phone, and the system's
+Battery Saver (the emulator has none).

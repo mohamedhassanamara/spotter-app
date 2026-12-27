@@ -108,9 +108,12 @@ class _SpotterAppState extends ConsumerState<SpotterApp> {
       });
     });
     // Home and lock screen widgets.
+    // Listened to, not only read: what a provider without listeners listens to is paused, and it would go on with old values.
+    ref.listenManual(widgetSyncProvider, (_, _) {});
     ref.read(widgetSyncProvider).start();
     ref.read(widgetWriterProvider).onLink((path) => _step(() => _openWidget(path)));
     // The Apple Watch: a workout finished there shows its summary here, now or when the app is opened.
+    ref.listenManual(watchSyncProvider, (_, _) {});
     ref.read(watchSyncProvider)
       ..onFinishedOnWatch = _showWatchSummary
       ..start();

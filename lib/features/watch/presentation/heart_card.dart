@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/platform/platform_words.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/ui/ui.dart';
 import '../../../core/widgets/common.dart';
@@ -37,13 +38,13 @@ class HeartRecordView extends StatelessWidget {
           Icon(Icons.favorite_rounded, size: 18, color: AppColors.danger),
           const SizedBox(width: 8),
           const Expanded(child: Text('Heart rate', style: AppType.title)),
-          Text('from your Watch', style: AppType.caption.copyWith(color: AppColors.textSecondary)),
+          Text('from your ${PlatformWords.watchShort}', style: AppType.caption.copyWith(color: AppColors.textSecondary)),
         ]),
         const SizedBox(height: 12),
         Row(children: [
           Expanded(child: _Fact(value: r.average == 0 ? '—' : '${r.average}', label: 'average bpm')),
           Expanded(child: _Fact(value: r.max == 0 ? '—' : '${r.max}', label: 'highest bpm')),
-          Expanded(child: _Fact(value: r.kcal == 0 ? '—' : '${r.kcal}', label: 'active kcal')),
+          Expanded(child: _Fact(value: r.kcal == 0 ? '—' : '${r.kcal}', label: PlatformWords.isAndroid ? 'kcal' : 'active kcal')),
         ]),
         if (beats.length > 2) ...[
           const SizedBox(height: 14),
@@ -178,7 +179,7 @@ class HeartNow extends ConsumerWidget {
               key: const ValueKey('heart-now'),
               padding: EdgeInsets.fromLTRB(context.tokens.screenMargin, 8, context.tokens.screenMargin, 0),
               child: Semantics(
-                label: 'Heart rate $bpm, ${beat!.kcal} active calories, from your Watch',
+                label: 'Heart rate $bpm, ${beat!.kcal} ${PlatformWords.isAndroid ? '' : 'active '}calories, from your ${PlatformWords.watchShort}',
                 child: ExcludeSemantics(
                   child: Row(children: [
                     Icon(Icons.favorite_rounded, size: 15, color: beat.zone > 0 ? heartZoneColor(beat.zone) : AppColors.danger),

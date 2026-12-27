@@ -15,6 +15,7 @@ import androidx.health.connect.client.records.ExerciseSessionRecord
 import androidx.health.connect.client.records.HeartRateRecord
 import androidx.health.connect.client.records.Record
 import androidx.health.connect.client.records.RestingHeartRateRecord
+import androidx.health.connect.client.records.TotalCaloriesBurnedRecord
 import androidx.health.connect.client.records.Vo2MaxRecord
 import androidx.health.connect.client.request.AggregateRequest
 import androidx.health.connect.client.request.ReadRecordsRequest
@@ -101,6 +102,16 @@ class CardioHealthBridge(
                     pendingPermission = result
                     launcher.launch(wanted)
                 }
+            }
+            // Heart rate and calories from a Wear OS watch (Settings → Watch asks for it).
+            "canSaveWatch" -> scope.launch {
+                result.success(runCatching { hc.permissionController.getGrantedPermissions() }.getOrDefault(emptySet()).containsAll(watchWrites))
+            }
+            "requestSaveWatch" -> {
+                val launcher = permissionLauncher()
+                if (launcher == null || pendingPermission != null) return result.success(false)
+                pendingPermission = result
+                launcher.launch(watchWrites)
             }
             "authStatus" -> scope.launch {
                 val granted = runCatching { hc.permissionController.getGrantedPermissions() }.getOrDefault(emptySet())
@@ -240,6 +251,8 @@ class CardioHealthBridge(
     }
 
     companion object {
+        private val watchWrites = setOf(ExerciseSessionRecord::class, HeartRateRecord::class, TotalCaloriesBurnedRecord::class).map { HealthPermission.getWritePermission(it) }.toSet()
+
         private val strengthTypes = setOf(
             ExerciseSessionRecord.EXERCISE_TYPE_STRENGTH_TRAINING,
             ExerciseSessionRecord.EXERCISE_TYPE_WEIGHTLIFTING,

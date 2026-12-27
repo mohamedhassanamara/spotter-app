@@ -1,0 +1,109 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-feature android:name="android.hardware.type.watch"/>
+
+    <uses-permission android:name="android.permission.WAKE_LOCK"/>
+    <uses-permission android:name="android.permission.VIBRATE"/>
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_HEALTH"/>
+    <!-- Lets the workout (its rest timer, too) run in the background also when the two below are refused. -->
+    <uses-permission android:name="android.permission.HIGH_SAMPLING_RATE_SENSORS"/>
+    <!-- Heart rate and calories in a workout; asked at the first Start. Wear OS 6 has a permission of its own for heart rate. -->
+    <uses-permission android:name="android.permission.BODY_SENSORS" android:maxSdkVersion="35"/>
+    <uses-permission android:name="android.permission.health.READ_HEART_RATE"/>
+    <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION"/>
+
+    <queries>
+        <package android:name="com.google.android.wearable.healthservices"/>
+    </queries>
+
+    <application
+        android:name=".app.SpotterWear"
+        android:label="Spotter"
+        android:icon="@mipmap/ic_launcher"
+        android:allowBackup="false"
+        android:theme="@style/SpotterTheme">
+        <!-- The workouts come from the phone app. -->
+        <meta-data android:name="com.google.android.wearable.standalone" android:value="false"/>
+        <uses-library android:name="com.google.android.wearable" android:required="true"/>
+
+        <activity
+            android:name=".app.MainActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:taskAffinity="">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+            <!-- The phone opens the app here when a workout starts there. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="spotter" android:host="watch"/>
+            </intent-filter>
+        </activity>
+
+        <!-- Wear OS 6 links here from the heart-rate permission: what the data is used for. -->
+        <activity-alias
+            android:name="ViewPermissionUsageActivity"
+            android:exported="true"
+            android:targetActivity=".app.MainActivity"
+            android:permission="android.permission.START_VIEW_PERMISSION_USAGE">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW_PERMISSION_USAGE"/>
+                <category android:name="android.intent.category.HEALTH_PERMISSIONS"/>
+            </intent-filter>
+        </activity-alias>
+
+        <service android:name=".app.WorkoutService" android:exported="false" android:foregroundServiceType="health"/>
+
+        <service android:name=".app.LinkService" android:exported="true">
+            <intent-filter>
+                <action android:name="com.google.android.gms.wearable.DATA_CHANGED"/>
+                <data android:scheme="wear" android:host="*" android:pathPrefix="/spotter/live"/>
+                <data android:scheme="wear" android:host="*" android:pathPrefix="/spotter/plan"/>
+            </intent-filter>
+        </service>
+
+        <service
+            android:name=".face.NextTile"
+            android:exported="true"
+            android:label="Next workout"
+            android:description="@string/tile_description"
+            android:icon="@drawable/ic_dumbbell"
+            android:permission="com.google.android.wearable.permission.BIND_TILE_PROVIDER">
+            <intent-filter>
+                <action android:name="androidx.wear.tiles.action.BIND_TILE_PROVIDER"/>
+            </intent-filter>
+            <meta-data android:name="androidx.wear.tiles.PREVIEW" android:resource="@drawable/tile_preview"/>
+        </service>
+
+        <service
+            android:name=".face.NextComplication"
+            android:exported="true"
+            android:label="Next workout"
+            android:icon="@drawable/ic_dumbbell"
+            android:permission="com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER">
+            <intent-filter>
+                <action android:name="android.support.wearable.complications.ACTION_COMPLICATION_UPDATE_REQUEST"/>
+            </intent-filter>
+            <meta-data android:name="android.support.wearable.complications.SUPPORTED_TYPES" android:value="SHORT_TEXT,LONG_TEXT,MONOCHROMATIC_IMAGE"/>
+            <meta-data android:name="android.support.wearable.complications.UPDATE_PERIOD_SECONDS" android:value="0"/>
+        </service>
+        <service
+            android:name=".face.StreakComplication"
+            android:exported="true"
+            android:label="Streak"
+            android:icon="@drawable/ic_flame"
+            android:permission="com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER">
+            <intent-filter>
+                <action android:name="android.support.wearable.complications.ACTION_COMPLICATION_UPDATE_REQUEST"/>
+            </intent-filter>
+            <meta-data android:name="android.support.wearable.complications.SUPPORTED_TYPES" android:value="SHORT_TEXT,LONG_TEXT"/>
+            <!-- A streak changes at midnight without anyone training. -->
+            <meta-data android:name="android.support.wearable.complications.UPDATE_PERIOD_SECONDS" android:value="3600"/>
+        </service>
+    </application>
+</manifest>

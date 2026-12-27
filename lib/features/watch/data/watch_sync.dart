@@ -73,7 +73,7 @@ class WatchSync {
   WatchSync(this._ref);
   final Ref _ref;
 
-  static const _kAcked = 'watch_acked', _kClient = 'watch_client', _kLast = 'watch_last';
+  static const _kAcked = 'watch_acked', _kClient = 'watch_client', _kLast = 'watch_last', _kZones = 'watch_zones';
   static const liveDelay = Duration(milliseconds: 120), planDelay = Duration(seconds: 2);
 
   /// Called when a workout was finished on the Watch: the app shows its summary once it is on screen.
@@ -82,6 +82,9 @@ class WatchSync {
   StreamSubscription<Map<String, Object?>>? _events;
   Timer? _live, _plan, _beatEnd;
   Future<void> _queue = Future.value();
+
+  /// Android: the watch woke the app without a screen ([watchMain] in main.dart). Health is out of reach then, so what it said last counts.
+  bool background = false;
   bool _started = false, _disposed = false;
   int _rev = 0;
   int? _activeId;
@@ -155,7 +158,7 @@ class WatchSync {
       await _step(() => _ended(before));
       replan();
     }
-    if (s != null && !first && !_fromWatch.contains(s.session.id) && _there && (_ref.read(watchSettingsProvider).value?.follow ?? true)) {
+    if (s != null && !first && !_fromWatch.contains(s.session.id) && _there && (await _settings()).follow) {
       await send();
       await _channel.launch();
     }
@@ -219,9 +222,10 @@ class WatchSync {
   @visibleForTesting
   Future<Map<String, Object?>> buildLive() async {
     final session = await _repo.loadActive();
-    final settings = _ref.read(currentSettingsProvider), watch = _ref.read(watchSettingsProvider).value ?? const WatchSettings();
+    final settings = _ref.read(currentSettingsProvider), watch = await _settings();
     final client = session == null ? null : await _clientOf(session.session.id);
     final now = _now, rest = settings.restEndsAt, last = await _db.getSetting(_kLast);
+    final zones = await _zones();
     _rev = now.millisecondsSinceEpoch > _rev ? now.millisecondsSinceEpoch : _rev + 1;
     return {
       'v': watchProtocol,
@@ -231,10 +235,7 @@ class WatchSync {
       'haptics': watch.haptics,
       'follow': watch.follow,
       'reasons': [for (final r in OverrideReason.values) {'id': r.name, 'label': r.label}],
-      'zones': [
-        if (_ref.read(cardioSnapshotProvider).value case final body?)
-          for (final z in body.zones().zones) z.low,
-      ],
+      'zones': zones,
       if (session != null)
         'active': {
           ...watchSession(session, nameOf: _nameOf, gridOf: (id) => _ref.read(exerciseGridProvider(id)), lastOf: _lastOf),
@@ -244,6 +245,21 @@ class WatchSync {
       if (last != null) 'last': jsonDecode(last),
       'acked': await _ackedIds(),
     };
+  }
+
+  /// As stored, not as last heard: the state that confirms a change made on the Watch must carry it.
+  Future<WatchSettings> _settings() async => WatchSettings.fromMap({
+        for (final k in const [WatchSettings.kFollow, WatchSettings.kSaver, WatchSettings.kHaptics]) k: ?await _db.getSetting(k),
+      });
+
+  /// The lower bounds of the heart-rate zones; empty while unknown.
+  Future<List<int>> _zones() async {
+    final kept = await _db.getSetting(_kZones) ?? '';
+    final body = background ? null : _ref.read(cardioSnapshotProvider).value;
+    if (body == null) return [for (final z in kept.split(',')) ?int.tryParse(z)];
+    final zones = [for (final z in body.zones().zones) z.low];
+    if (zones.join(',') != kept) await _db.putSetting(_kZones, zones.join(','));
+    return zones;
   }
 
   /// Every routine, planned exactly as Start would plan it, for starting on the Watch with the iPhone out of reach.
@@ -379,7 +395,7 @@ class WatchSync {
       return true;
     }
     if (c.op == 'record') {
-      await _ref.read(watchRecordsProvider).arrived(id, saved: c.flag('saved'), heart: HeartRecord.fromCommand(c));
+      await _ref.read(watchRecordsProvider).arrived(id, saved: c.flag('saved'), heart: HeartRecord.fromCommand(c), recorded: recordedWorkout(c));
       return true;
     }
     final session = await _repo.loadActive();

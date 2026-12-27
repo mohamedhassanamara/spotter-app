@@ -20,6 +20,9 @@ abstract final class PlatformWords {
   /// "Apple Watch" / "watch".
   static String get watch => isAndroid ? 'watch' : 'Apple Watch';
 
+  /// "Watch" / "watch", as in "on your Watch".
+  static String get watchShort => isAndroid ? 'watch' : 'Watch';
+
   /// "your Apple Watch" / "your watch or fitness tracker".
   static String get yourWatch => isAndroid ? 'your watch or fitness tracker' : 'your Apple Watch';
 

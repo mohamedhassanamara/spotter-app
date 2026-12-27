@@ -77,7 +77,7 @@ class SettingsScreen extends ConsumerWidget {
           ]),
           const SectionHeader('Your data'),
           ListCard(children: [
-            if (!PlatformWords.isAndroid) row('watch', Icons.watch_rounded, 'Apple Watch', 'Train from your wrist', (_, _) => const [WatchSettingsCard()]),
+            row('watch', Icons.watch_rounded, PlatformWords.isAndroid ? 'Watch' : 'Apple Watch', 'Train from your wrist', (_, _) => const [WatchSettingsCard()]),
             row('health', Icons.favorite_border_rounded, PlatformWords.health, 'Sync and permissions', _health),
             row('data', Icons.folder_open_rounded, 'Export and import', 'Keep a copy, or bring your history', _data),
           ]),

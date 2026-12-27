@@ -19,7 +19,7 @@ class WatchStatus {
   int get hashCode => Object.hash(supported, paired, installed, reachable);
 }
 
-/// The native end of the Watch link (ios/Runner/WatchBridge.swift).
+/// The native end of the Watch link (ios/Runner/WatchBridge.swift; android/app/…/WearBridge.kt for Wear OS).
 abstract interface class WatchChannel {
   /// {type: status, …} · {type: inbox} · {type: beat, …}
   Stream<Map<String, Object?>> get events;
@@ -34,13 +34,17 @@ abstract interface class WatchChannel {
 
   /// Opens the Watch app in workout mode.
   Future<bool> launch();
+
+  /// Saves what a Wear OS watch recorded to Health Connect, which the watch cannot do itself: {start, end, title, kcal, beats: [[at, bpm]],
+  /// parts: [{from, to, reps}]}. False when it could not (an Apple Watch saves its own).
+  Future<bool> save(Map<String, Object?> workout);
 }
 
 class NativeWatchChannel implements WatchChannel {
   const NativeWatchChannel();
   static const _channel = MethodChannel('spotter/watch');
   static const _events = EventChannel('spotter/watch/events');
-  static bool get _on => !kIsWeb && Platform.isIOS;
+  static bool get _on => !kIsWeb && (Platform.isIOS || Platform.isAndroid);
 
   Future<T?> _call<T>(String method, [Object? args]) async {
     if (!_on) return null;
@@ -72,6 +76,19 @@ class NativeWatchChannel implements WatchChannel {
 
   @override
   Future<bool> launch() async => await _call<bool>('launch') ?? false;
+
+  @override
+  Future<bool> save(Map<String, Object?> workout) async => await _call<bool>('save', workout) ?? false;
 }
 
 final watchChannelProvider = Provider<WatchChannel>((ref) => const NativeWatchChannel());
+
+/// Android: whether what a watch recorded may be written to Health Connect; with [ask], after asking. True where nothing has to be asked.
+Future<bool> watchSaveAccess({required bool ask}) async {
+  if (kIsWeb || !Platform.isAndroid) return true;
+  try {
+    return await const MethodChannel('spotter/cardio_health').invokeMethod<bool>(ask ? 'requestSaveWatch' : 'canSaveWatch') ?? true;
+  } on PlatformException {
+    return true; // No Health Connect on this phone.
+  }
+}

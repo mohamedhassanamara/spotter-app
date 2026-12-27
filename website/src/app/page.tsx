@@ -12,7 +12,7 @@ import { asset, shot } from "@/lib/asset";
 const MARQUEE = [
   "Suggested sets",
   "Warm-ups included",
-  "Apple Watch app",
+  "Apple Watch and Wear OS apps",
   "Home & lock screen widgets",
   "Ego Meter",
   "9 rank tiers",
@@ -30,7 +30,7 @@ const MARQUEE = [
 const FAQ = [
   {
     q: "Which phones will Spotter run on?",
-    a: "iPhone and Android. Spotter is built with Flutter, so both get the same coach, ranks, Ego Meter, Spotter and store. On iPhone you also get the Apple Watch app, home and lock screen widgets, and a Live Activity for your rest timer.",
+    a: "iPhone and Android. Spotter is built with Flutter, so both get the same coach, ranks, Ego Meter, Spotter and store. Both have a watch app: Apple Watch with iPhone, Wear OS with Android. On iPhone you also get home and lock screen widgets, and a Live Activity for your rest timer.",
   },
   {
     q: "Does it cost money? Are there in-app purchases?",
@@ -50,7 +50,7 @@ const FAQ = [
   },
   {
     q: "Can I leave my phone in the locker?",
-    a: "With an Apple Watch, yes. Start a workout on your wrist, see the current set and the next one, change weight, reps and effort with the Digital Crown, and finish it there. It is recorded in Apple Health as a strength workout with your heart rate, and your phone has it all when you're back.",
+    a: "With an Apple Watch or a Wear OS watch, yes. Start a workout on your wrist, see the current set and the next one, change weight, reps and effort with a tap or the crown, and finish it there. It is recorded in Apple Health or Health Connect as a strength workout with your heart rate, and your phone has it all when you're back.",
   },
   {
     q: "What happens if I lift with my ego?",
@@ -688,7 +688,7 @@ export default function Home() {
                 </span>
               </div>
               <h3>On Android</h3>
-              <p>The full app: coach, ranks, Spotter, store, seasons and rewards, with recovery from Health Connect.</p>
+              <p>The full app: coach, ranks, Spotter, store, seasons and rewards, with recovery from Health Connect and the full workout on Wear OS.</p>
             </div>
           </div>
         </div>

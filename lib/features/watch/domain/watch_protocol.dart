@@ -7,7 +7,7 @@ import '../../workout/domain/rest_rules.dart';
 import '../../workout/domain/set_kinds.dart';
 import '../../workout/domain/superset_rounds.dart';
 
-/// What the iPhone and the Watch say to each other (ios/SpotterWatchApp/Core reads and writes the same; docs/WATCH.md).
+/// What the phone and the watch say to each other (ios/SpotterWatchApp/Core and android/wear/…/core read and write the same; docs/WATCH.md).
 ///
 /// The iPhone owns the workout. It sends its state; the Watch shows it, applies what is done on the wrist to its own copy at once, and sends
 /// the same thing back as a command. A command stays queued on the Watch until the iPhone names it in `acked`.
@@ -160,6 +160,20 @@ class HeartRecord {
     if (points.isEmpty && average == 0 && kcal == 0) return null;
     return HeartRecord(average: average, max: c.integer('max') ?? 0, kcal: kcal, points: points.take(maxPoints).toList(), zoneSeconds: list('zones'), seconds: c.integer('secs') ?? 0);
   }
+}
+
+/// What a Wear OS watch recorded, as Health Connect gets it from this phone. Null from an Apple Watch, which saves its workouts itself.
+Map<String, Object?>? recordedWorkout(WatchCommand c) {
+  final first = c.integer('beatsFrom'), flat = [for (final x in (c.data['beats'] as List<Object?>? ?? const [])) if (x is num) x.round()];
+  final parts = [for (final p in (c.data['parts'] as List<Object?>? ?? const [])) if (p is Map) p.cast<String, Object?>()];
+  if (c.data['beats'] == null) return null;
+  final beats = <List<int>>[];
+  // Seconds since the reading before, then beats per minute.
+  for (var i = 0, at = first ?? 0; first != null && i + 1 < flat.length; i += 2) {
+    at += flat[i] * 1000;
+    beats.add([at, flat[i + 1]]);
+  }
+  return {'kcal': c.integer('kcal') ?? 0, 'beats': beats, 'parts': parts};
 }
 
 /// The heart rate as it is now, while the Watch records.

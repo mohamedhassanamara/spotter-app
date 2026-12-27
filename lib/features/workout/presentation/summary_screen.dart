@@ -580,7 +580,7 @@ class _HealthLine extends ConsumerWidget {
         Expanded(
           child: Text(
             byWatch
-                ? (arrived ? 'Recorded by your Apple Watch, with heart rate and calories.' : 'Your Apple Watch is saving this workout to ${PlatformWords.health}.')
+                ? (arrived ? 'Recorded by your ${PlatformWords.watch}, with heart rate and calories.' : 'Your ${PlatformWords.watch} is ${PlatformWords.isAndroid ? 'sending its recording for' : 'saving this workout to'} ${PlatformWords.health}.')
                 : ok
                 ? 'Saved to ${PlatformWords.health} as ${PlatformWords.isAndroid ? 'Strength Training' : 'Traditional Strength Training'}.'
                 : 'Not saved to ${PlatformWords.health} (no write permission or Health unavailable).',

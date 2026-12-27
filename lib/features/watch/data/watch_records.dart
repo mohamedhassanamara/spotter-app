@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app_providers.dart';
 import '../../../core/db/database.dart';
 import '../domain/watch_protocol.dart';
+import 'watch_channel.dart';
 
 final watchRecordsProvider = Provider<WatchRecords>((ref) => WatchRecords(ref));
 
@@ -67,15 +68,16 @@ class WatchRecords {
 
   Future<bool> isExpected(int sessionId) async => (await _waiting()).any((x) => x['sid'] == sessionId);
 
-  /// The Watch finished recording [sessionId]: keep its heart rate, and save the workout from here when it could not.
-  Future<void> arrived(int sessionId, {required bool saved, HeartRecord? heart}) async {
+  /// The Watch finished recording [sessionId]: keep its heart rate, and save the workout from here when it could not. [recorded] is what a Wear OS
+  /// watch measured, which goes to Health Connect with it.
+  Future<void> arrived(int sessionId, {required bool saved, HeartRecord? heart, Map<String, Object?>? recorded}) async {
     if (heart != null) await _db.putSetting(HeartRecord.key(sessionId), heart.encode());
     final list = await _waiting();
     final mine = list.where((x) => x['sid'] == sessionId).firstOrNull;
     if (saved) {
       await _synced(sessionId);
     } else if (mine != null) {
-      await _write(mine);
+      await _write(mine, recorded);
     }
     if (mine != null) await _saveWaiting(list..remove(mine));
   }
@@ -91,7 +93,10 @@ class WatchRecords {
     await _saveWaiting(list..removeWhere(late.contains));
   }
 
-  Future<void> _write(Map<String, Object?> x) async {
+  Future<void> _write(Map<String, Object?> x, [Map<String, Object?>? recorded]) async {
+    if (recorded != null && await _ref.read(watchChannelProvider).save({'start': x['start'], 'end': x['end'], 'title': x['name'], ...recorded})) {
+      return _synced(x['sid']! as int);
+    }
     final ok = await _ref.read(healthSourceProvider).writeStrengthWorkout(
           start: DateTime.fromMillisecondsSinceEpoch(x['start']! as int),
           end: DateTime.fromMillisecondsSinceEpoch(x['end']! as int),

@@ -65,6 +65,14 @@ class _Watch implements WatchChannel {
     return true;
   }
 
+  final saved = <Map<String, Object?>>[];
+  bool canSave = true;
+  @override
+  Future<bool> save(Map<String, Object?> workout) async {
+    if (canSave) saved.add(workout);
+    return canSave;
+  }
+
   Map<String, Object?> command(String op, DateTime at, Map<String, Object?> data) => {'id': 'c${++_seq}', 'seq': _seq, 'op': op, 'at': at.millisecondsSinceEpoch, ...data};
   void put(Map<String, Object?> c) => box.add(jsonEncode(c));
 }
@@ -280,6 +288,45 @@ void main() {
     expect(health.written, hasLength(3), reason: 'never heard of again: the iPhone does');
   });
 
+  test('what a Wear OS watch recorded goes to Health Connect from here, once; without that, a plain workout', () async {
+    Future<int> workout() async {
+      final s = await startHere(), sid = '${s.session.id}';
+      await does('recording', {'sid': sid});
+      await does('log', {'sid': sid, 'set': '${s.exercises.first.sets.firstWhere((x) => !x.isWarmup).id}', 'w': 25.0, 'r': 12, 'e': 2});
+      await c.read(workoutFinisherProvider).finish((await active())!);
+      await pumpEventQueue();
+      return s.session.id;
+    }
+
+    final at = now.millisecondsSinceEpoch;
+    Map<String, Object?> record(int id) => {
+          'sid': '$id', 'saved': false, 'avg': 110, 'max': 130, 'kcal': 90, 'secs': 60, 'hr': [100, 130], 'zones': [60, 0, 0, 0, 0],
+          'beatsFrom': at, 'beats': [0, 100, 5, 110, 6, 130], 'parts': [{'from': at, 'to': at + 1000, 'reps': 12}], //
+        };
+    final first = await workout();
+    await does('record', record(first));
+    expect(health.written, isEmpty);
+    expect(watch.saved.single['beats'], [[at, 100], [at + 5000, 110], [at + 11000, 130]]);
+    expect(watch.saved.single['kcal'], 90);
+    expect(watch.saved.single['title'], 'Arms');
+    expect((await db.select(db.sessions).get()).last.healthSynced, isTrue);
+    await does('record', record(first));
+    expect(watch.saved, hasLength(1), reason: 'the same recording twice is one workout');
+
+    now = now.add(const Duration(days: 1));
+    watch.canSave = false;
+    final second = await workout();
+    await does('record', record(second));
+    expect(health.written, ['Arms']);
+    expect(HeartRecord.decode(await db.getSetting(HeartRecord.key(second)))!.average, 110, reason: 'the graph is kept all the same');
+  });
+
+  test('woken without a screen, the zones are the ones the phone knew last', () async {
+    await db.putSetting('watch_zones', '98,117,137,156,176');
+    sync.background = true;
+    expect((await sync.buildLive())['zones'], [98, 117, 137, 156, 176]);
+  });
+
   test('the Watch opens for a workout started here, not for its own, and not when that is off', () async {
     await startHere();
     expect(watch.launches, 1);
@@ -306,6 +353,17 @@ void main() {
     expect(b['rev']! as int, greaterThan(a['rev']! as int));
     await does('setting', {'saver': true});
     expect((await sync.buildLive())['saver'], isTrue);
+  });
+
+  test('the state that confirms a change made on the Watch already carries it', () async {
+    for (final on in [true, false, true]) {
+      watch.sent.clear();
+      watch.put(watch.command('setting', now, {'saver': on}));
+      await sync.drain();
+      await Future<void>.delayed(WatchSync.liveDelay * 3);
+      expect(watch.sent, isNotEmpty);
+      expect([for (final s in watch.sent) s['saver']], everyElement(on));
+    }
   });
 
   test('broken messages are skipped, not stuck', () async {

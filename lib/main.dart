@@ -11,7 +11,23 @@ import 'app.dart';
 import 'core/db/database.dart';
 import 'core/diagnostics/error_log.dart';
 import 'core/providers.dart';
+import 'features/watch/data/watch_sync.dart';
 import 'bootstrap.dart';
+
+/// Android starts this without a screen when the watch has news and the app is closed (WearHub.kt): it carries out what was done on the wrist,
+/// answers, and is stopped when the app is opened.
+@pragma('vm:entry-point')
+Future<void> watchMain() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await ErrorLog.instance.init();
+  final db = AppDatabase.open();
+  await bootstrapDatabase(db);
+  final container = ProviderContainer(overrides: [databaseProvider.overrideWithValue(db)]);
+  container.listen(watchSyncProvider, (_, _) {});
+  container.read(watchSyncProvider)
+    ..background = true
+    ..start();
+}
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
