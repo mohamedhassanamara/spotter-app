@@ -7,7 +7,10 @@ import '../../../app_providers.dart';
 import '../../../core/ui/ui.dart';
 import '../../../core/widgets/common.dart';
 import '../../../router.dart';
+import '../../gamification/domain/achievement_tracks.dart';
 import '../../gamification/domain/stats.dart';
+import '../../gamification/presentation/achievement_badge.dart';
+import '../../store/data/reward_providers.dart' show achievementTracksProvider;
 import '../../gamification/domain/xp.dart' show levelFor;
 import '../../ranks/presentation/rank_badge.dart';
 import '../domain/after_workout.dart';
@@ -502,15 +505,16 @@ class _GuardrailSection extends StatelessWidget {
   }
 }
 
-class _UnlocksSection extends StatelessWidget {
+class _UnlocksSection extends ConsumerWidget {
   const _UnlocksSection({required this.s});
   final SessionSummary s;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tracks = ref.watch(achievementTracksProvider) ?? const <AchievementTrack>[];
     // Struck one after the other, after the records.
     final first = 520 + 180 * s.prs.length.clamp(0, 4);
-    Widget tile(int i, IconData icon, Color color, String title, String? subtitle, String? trailing) => Padding(
+    Widget tile(int i, IconData icon, Color color, String title, String? subtitle, String? trailing, {Widget? art}) => Padding(
           padding: const EdgeInsets.only(bottom: 8),
           child: Shine(
             delay: Duration(milliseconds: first + 200 + 180 * i),
@@ -518,7 +522,7 @@ class _UnlocksSection extends StatelessWidget {
             accent: color,
             padding: const EdgeInsets.all(12),
             child: Row(children: [
-              Strike(delay: Duration(milliseconds: first + 180 * i), color: color, radius: 36, sparks: 10, onImpact: Haptics.tap, child: Icon(icon, color: color, size: 28)),
+              Strike(delay: Duration(milliseconds: first + 180 * i), color: color, radius: 36, sparks: 10, onImpact: Haptics.tap, child: art ?? Icon(icon, color: color, size: 28)),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -537,7 +541,13 @@ class _UnlocksSection extends StatelessWidget {
       children: [
         if (s.achievements.isNotEmpty) ...[
           const SectionLabel('Achievements unlocked', padding: EdgeInsets.fromLTRB(4, 8, 4, 10)),
-          for (final (i, a) in s.achievements.indexed) tile(i, Icons.military_tech_rounded, AppColors.xp, a.title, 'Claim its credits on Profile', null),
+          for (final (i, a) in s.achievements.indexed) () {
+              final track = tracks.where((t) => t.type == a.type).firstOrNull;
+              final stage = track == null ? 0 : track.steps.indexWhere((x) => x.def.key == a.key) + 1;
+              return tile(i, Icons.military_tech_rounded, AppColors.xp, a.title,
+                  track == null || track.stages < 2 ? 'Claim its credits on Profile' : '${track.name} · stage $stage of ${track.stages}', null,
+                  art: track == null || stage == 0 ? null : AchievementBadge(track: track, stage: stage, size: 56));
+            }(),
         ],
         if (s.questsCompleted.isNotEmpty) ...[
           const SectionLabel('Challenges completed', padding: EdgeInsets.fromLTRB(4, 8, 4, 10)),

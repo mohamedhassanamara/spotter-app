@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../gamification/domain/achievement_tracks.dart';
 import '../../../app_providers.dart';
 import '../../../core/db/database.dart';
 import '../../../core/domain/dates.dart';
@@ -138,6 +139,22 @@ final achievementClaimsProvider = Provider<Map<String, AchievementClaim>>((ref) 
   };
 });
 
+/// The achievements as the lifter sees them: one per metric, levelling up through its steps.
+final achievementTracksProvider = Provider<List<AchievementTrack>?>((ref) {
+  final list = ref.watch(achievementsProvider).value;
+  return list == null ? null : buildTracks([for (final a in list) TrackStep(a.def, a.unlockedAt, a.progress)]);
+});
+
+/// The equipped badges that are (still) earned, in the order they were put on.
+final equippedTracksProvider = Provider<List<AchievementTrack>>((ref) {
+  final tracks = ref.watch(achievementTracksProvider) ?? const <AchievementTrack>[];
+  return [
+    for (final id in ref.watch(profileLookProvider).value?.badges ?? const <String>[])
+      for (final t in tracks)
+        if (t.id == id && t.started) t,
+  ];
+});
+
 // ───────────────────────────── Level checkpoints ─────────────────────────────
 
 class LevelCheckpoint {
@@ -218,8 +235,11 @@ final pastSeasonsProvider = Provider<List<SeasonState>>((ref) {
 // ───────────────────────────── Profile look ─────────────────────────────
 
 class ProfileLook {
-  const ProfileLook({this.title, this.cover, this.border, this.name, this.photo});
+  const ProfileLook({this.title, this.cover, this.border, this.name, this.photo, this.badges = const []});
   final String? title, cover, border, name, photo;
+
+  /// Equipped achievement badges (track ids), at most [maxEquippedBadges].
+  final List<String> badges;
 }
 
 final profileLookProvider = StreamProvider<ProfileLook>((ref) => ref.watch(databaseProvider).watchSettings().map((m) => ProfileLook(
@@ -228,6 +248,7 @@ final profileLookProvider = StreamProvider<ProfileLook>((ref) => ref.watch(datab
       border: m[StoreKeys.equippedBorder],
       name: m[StoreKeys.profileName],
       photo: m[StoreKeys.profilePhoto],
+      badges: parseBadges(m[StoreKeys.equippedBadges]),
     )));
 
 /// Something to claim anywhere (the red dot on Profile's rewards and quests).
@@ -279,6 +300,33 @@ class RewardActions {
         detail: _describe(r),
         creditSource: c.alreadyPaid > 0 ? '$key:topup' : key);
     return r;
+  }
+
+  /// Every achievement step waiting, claimed one by one (each with its own row in the wallet), shown as one reward.
+  Future<RewardBundle> claimAllAchievements() async {
+    final claims = _ref.read(achievementClaimsProvider);
+    final list = _ref.read(achievementsProvider).value ?? const <AchievementState>[];
+    var total = 0;
+    for (final a in list) {
+      final c = claims[a.def.key];
+      if (c == null || c.due <= 0) continue;
+      total += (await claimAchievement(a.def, c)).credits;
+    }
+    if (total == 0) throw const ClaimRefusal('Already claimed');
+    return RewardBundle(credits: total);
+  }
+
+  /// Puts a badge on My Card or takes it off. A full card keeps what it has.
+  Future<void> toggleBadge(String id) async {
+    final now = [for (final t in _ref.read(equippedTracksProvider)) t.id];
+    if (now.contains(id)) {
+      now.remove(id);
+    } else if (now.length < maxEquippedBadges) {
+      now.add(id);
+    } else {
+      return;
+    }
+    await setProfile(StoreKeys.equippedBadges, now.isEmpty ? null : now.join(','));
   }
 
   Future<RewardBundle> claimLevel(int level) async {

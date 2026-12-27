@@ -45,6 +45,7 @@ import 'features/workout/presentation/summary_screen.dart';
 import 'features/store/presentation/credits_step_screen.dart';
 import 'features/store/presentation/my_card_screen.dart';
 import 'features/store/presentation/progression_screens.dart';
+import 'features/profile/presentation/achievements_screen.dart';
 import 'features/store/presentation/season_screens.dart';
 import 'features/store/presentation/rewards_screens.dart';
 import 'features/store/presentation/store_screen.dart';
@@ -82,6 +83,7 @@ abstract final class Routes {
   static const wallet = '/store/wallet';
   static const inventory = '/inventory';
   static const season = '/season';
+  static const achievements = '/achievements';
   static const myCard = '/my-card';
   static const rewardHistory = '/store/rewards';
   static String storePreview(String themeId) => '/store/preview/$themeId';
@@ -226,6 +228,7 @@ GoRouter buildRouter(ValueListenable<bool> onboarded) {
         pageBuilder: (_, state) => _fadePage(state, const SummaryScreen()),
       ),
       GoRoute(path: Routes.inventory, parentNavigatorKey: rootNavigatorKey, pageBuilder: _screen((_, _) => const InventoryScreen())),
+      GoRoute(path: Routes.achievements, parentNavigatorKey: rootNavigatorKey, pageBuilder: _screen((_, _) => const AchievementsScreen())),
       GoRoute(path: Routes.season, parentNavigatorKey: rootNavigatorKey, pageBuilder: _screen((_, _) => const SeasonScreen())),
       GoRoute(path: Routes.myCard, parentNavigatorKey: rootNavigatorKey, pageBuilder: _screen((_, _) => const MyCardScreen())),
       GoRoute(

@@ -448,8 +448,8 @@ class SeasonCard extends ConsumerWidget {
             RollingText('${s.count}', style: AppType.titleL.copyWith(color: look.light, fontFeatures: AppType.tabular)),
             const SizedBox(width: 6),
             Text('days trained', style: AppType.bodyS.copyWith(color: t.textSecondary)),
-            const Spacer(),
-            Flexible(
+            const SizedBox(width: 12),
+            Expanded(
               child: Text(
                 past > 0
                     ? '$past chest${past == 1 ? '' : 's'} to open'

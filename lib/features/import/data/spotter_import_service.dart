@@ -402,6 +402,7 @@ class SpotterImportService {
       'profile_cover': profile['cover'],
       'profile_border': profile['border'],
       'profile_name': profile['name'],
+      'profile_badges': profile['badges'],
       'daily_tasks_done': store['daily_tasks_done'] == null ? null : jsonEncode(store['daily_tasks_done']),
       if (doc['settings'] case final Map<String, dynamic> moved)
         for (final e in moved.entries)

@@ -27,7 +27,8 @@ Widget rankBadgeFlight(BuildContext context, Animation<double> animation, HeroFl
 /// pair of blades and every rank up to Platinum adds one; Diamond floats splinters around the stone. The top three each have an idea of their own:
 /// Champion an emerald in a golden laurel wreath with a crown; Olympian a sapphire on a star of golden
 /// blades; Immortal a black ruby with a star burning inside, circled by rings for ever. The division (1–3) is that many lit
-/// stones under the emblem; division 2 adds a stone on each shoulder and division 3 a crest on top.
+/// stones under the emblem; division 2 adds a stone on each shoulder and division 3 a crest on top (Champion: the full crown and a jewelled
+/// wreath; Olympian: the full star, its sapphire blades edged in gold).
 ///
 /// Big badges catch the light once when they appear; Immortal keeps glowing. Neither moves under Reduce Motion.
 class RankBadge extends StatefulWidget {
@@ -125,6 +126,22 @@ class EmblemPainter extends CustomPainter {
   final double sweep;
 
   static const _w = 120.0, _h = 130.0;
+
+  // What the achievement badges share with the emblems: the metals and stones, the wreath and the cut gem.
+  static const boxAspect = _h / _w;
+  static List<Color> metalOf(Tier t) => _metal(t);
+  static List<Color> stoneOf(Tier t) => _stone(t);
+  static Color shadeOf(List<Color> ramp, double f) => _at(ramp, f);
+  static void paintGem(Canvas canvas, Offset c, double rx, double ry, List<Color> stone, List<Color> metal) =>
+      EmblemPainter(tier: null, division: 0)._gem(canvas, c, rx, ry, stone, metal);
+  static void paintLaurel(Canvas canvas, Tier t, {bool fine = true}) {
+    final p = EmblemPainter(tier: t, division: 0).._fine = fine;
+    p._laurel(canvas, t, false);
+    canvas.save();
+    canvas.transform(_flip);
+    p._laurel(canvas, t, true);
+    canvas.restore();
+  }
 
   /// Fine lines are left out where they would only be noise (badges in lists).
   bool _fine = true;
@@ -270,8 +287,15 @@ class EmblemPainter extends CustomPainter {
     if (division >= 2) _studs(canvas, t);
     if (t == Tier.champion) {
       _crown(canvas, t);
+      // Division 3: the wreath carries a stone on each branch.
+      if (division >= 3) {
+        for (final x in const [-1.0, 1.0]) {
+          _gem(canvas, Offset(60 + 46 * x, 64), 5.0, 7.0, _stone(t), _metal(t));
+        }
+      }
     } else if (t == Tier.olympian) {
-      _gem(canvas, const Offset(60, 10), 6.6, 9.4, _stone(t), _metal(t));
+      final g = division >= 3 ? 1.25 : 1.0;
+      _gem(canvas, const Offset(60, 10), 6.6 * g, 9.4 * g, _stone(t), _metal(t));
     } else if (t == Tier.immortal) {
       _orbits(canvas, front: true);
     } else if (division >= 3) {
@@ -363,8 +387,11 @@ class EmblemPainter extends CustomPainter {
     }
 
     for (final (a, len) in const [(18.0, 56.0), (52.0, 55.0), (86.0, 49.0), (119.0, 46.0)]) {
-      blade(a, len, 4.6, blue);
-      blade(-a, len, 4.6, blue);
+      // Division 3: the splinters grow into full sapphire blades edged in gold, and the star closes all around.
+      for (final d in [a, -a]) {
+        if (division >= 3) blade(d, len + 11, 8.4, gold);
+        blade(d, division >= 3 ? len + 5 : len, division >= 3 ? 5.8 : 4.6, blue);
+      }
     }
     for (final (a, len) in const [(136.0, 52.0), (102.0, 57.0), (69.0, 63.0), (35.0, 66.0)]) {
       blade(a, len, 7.0, gold);
@@ -599,14 +626,14 @@ class EmblemPainter extends CustomPainter {
   /// The crown grows out of the setting: cut spikes fanned along its two upper edges, on a band that follows them, with a stone at the peak.
   void _crown(Canvas canvas, Tier t) {
     final m = _metal(t);
-    const n = 1; // spikes on each side of the middle one
+    final n = division >= 3 ? 2 : 1; // spikes on each side of the middle one: division 3 wears the full crown
     for (var k = n; k >= 0; k--) {
       for (final side in k == 0 ? const [1.0] : const [-1.0, 1.0]) {
         const step = 11.0;
         final base = Offset(60 + side * k * step, 13 + k * step * 0.79);
         final a = side * k * 0.24;
         final up = Offset(math.sin(a), -math.cos(a)), out = Offset(math.cos(a), math.sin(a));
-        final len = (k == 0 ? 25.0 : 21.0 - (k - 1) * 3.0) , w = k == 0 ? 4.6 : 3.8;
+        final len = (k == 0 ? 25.0 : 21.0 + (k - 1) * 4.0) , w = k == 0 ? 4.6 : 3.8;
         final tip = base + up * len, l = base + up * (len * 0.36) - out * w, r = base + up * (len * 0.36) + out * w;
         final all = _poly([base, l, tip, r]);
         canvas.drawPath(all.shift(const Offset(0, 1.4)), Paint()..color = Colors.black.withValues(alpha: 0.4));

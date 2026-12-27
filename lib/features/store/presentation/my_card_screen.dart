@@ -12,6 +12,8 @@ import '../../gamification/presentation/fire_streak.dart';
 import '../../../app_providers.dart';
 import '../../../core/theme/theme_registry.dart';
 import '../../../core/ui/ui.dart';
+import '../../gamification/domain/achievement_tracks.dart';
+import '../../gamification/presentation/achievement_badge.dart';
 import '../../gamification/presentation/level_frame.dart';
 import '../../ranks/presentation/rank_badge.dart';
 import '../data/reward_providers.dart';
@@ -122,6 +124,7 @@ class _MyCardScreenState extends ConsumerState<MyCardScreen> {
           const SizedBox(height: 10),
           SButton(key: const ValueKey('my-card-share'), label: 'Save or share image', icon: Icons.ios_share_rounded, busy: _busy, onPressed: _share),
           const SizedBox(height: 20),
+          const _BadgePicker(),
           _Picker(
             label: 'Title',
             items: ownedOf(StoreItemKind.title),
@@ -147,6 +150,70 @@ class _MyCardScreenState extends ConsumerState<MyCardScreen> {
           Text('Get more titles, borders and covers in the store, from level rewards and from season chests.', style: AppType.caption.copyWith(color: t.textSecondary)),
         ],
       ),
+    );
+  }
+}
+
+/// Three places for achievement badges, then the earned ones to fill them with.
+class _BadgePicker extends ConsumerWidget {
+  const _BadgePicker();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = context.tokens;
+    final on = ref.watch(equippedTracksProvider);
+    final ids = {for (final x in on) x.id};
+    final earned = [for (final x in ref.watch(achievementTracksProvider) ?? const <AchievementTrack>[]) if (x.started) x];
+    final full = on.length >= maxEquippedBadges;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 18),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Expanded(child: Text('Badges', style: AppType.title)),
+          Text('${on.length} of $maxEquippedBadges', key: const ValueKey('my-card-badge-count'), style: AppType.bodyS.copyWith(color: t.textSecondary, fontFeatures: AppType.tabular)),
+        ]),
+        const SizedBox(height: 8),
+        if (earned.isEmpty)
+          Text('Earn an achievement to put its badge on your card.', style: AppType.bodyS.copyWith(color: t.textTertiary))
+        else ...[
+          Text(full ? 'Your card is full. Tap one that is on it to take it off.' : 'Tap a badge to put it on your card.', style: AppType.caption.copyWith(color: t.textSecondary)),
+          const SizedBox(height: 10),
+          SizedBox(
+            height: 92,
+            child: ListView.separated(
+              key: const ValueKey('my-card-badges'),
+              scrollDirection: Axis.horizontal,
+              clipBehavior: Clip.none,
+              itemCount: earned.length,
+              separatorBuilder: (_, _) => const SizedBox(width: 8),
+              itemBuilder: (context, i) {
+                final x = earned[i], selected = ids.contains(x.id);
+                return AnimatedOpacity(
+                  duration: motion(context, Motion.fast),
+                  opacity: full && !selected ? 0.4 : 1,
+                  child: Pressable(
+                    key: ValueKey('my-card-badge-${x.id}'),
+                    haptic: true,
+                    semanticLabel: '${x.name} badge${selected ? ', on your card' : ''}',
+                    onTap: full && !selected ? null : () => ref.read(rewardActionsProvider).toggleBadge(x.id),
+                    child: AnimatedContainer(
+                      duration: motion(context, Motion.fast),
+                      width: 80,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: selected ? t.mint.withValues(alpha: 0.12) : t.raised.withValues(alpha: 0.6),
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: selected ? t.mint.withValues(alpha: 0.8) : AppColors.outline, width: selected ? 1.5 : 1),
+                      ),
+                      child: AchievementBadge(track: x, size: 66),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ]),
     );
   }
 }
@@ -234,7 +301,9 @@ class ProfileCard extends ConsumerWidget {
     final streak = ref.watch(dayStreakProvider);
     final level = ref.watch(levelProvider);
     final overall = ref.watch(ranksProvider).value?.overall;
-    final h = width * 1.25;
+    final badges = ref.watch(equippedTracksProvider);
+    // Room for a row of badges when there are any.
+    final h = width * 1.25 + (badges.isEmpty ? 0 : width * 0.25);
     return ClipRRect(
       borderRadius: BorderRadius.circular(28),
       child: SizedBox(
@@ -268,6 +337,12 @@ class ProfileCard extends ConsumerWidget {
             child: Column(children: [
               RollingText(look.name ?? 'Lifter', align: TextAlign.center, textKey: const ValueKey('card-name'), style: AppType.displayL.copyWith(fontSize: 30, color: AppColors.textPrimary)),
               Swap(id: look.title ?? '', alignment: Alignment.bottomCenter, child: look.title == null ? const SizedBox.shrink() : TitleText(look.title!, size: 18)),
+              if (badges.isNotEmpty) ...[
+                const SizedBox(height: 10),
+                Row(key: const ValueKey('card-badges'), mainAxisAlignment: MainAxisAlignment.center, children: [
+                  for (final b in badges) Padding(padding: const EdgeInsets.symmetric(horizontal: 6), child: AchievementBadge(track: b, size: width * 0.21)),
+                ]),
+              ],
               const SizedBox(height: 14),
               Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
                 _Stat(icon: StreakIcon(days: streak?.days ?? 0, size: 32), value: '${streak?.days ?? 0}', label: 'day streak'),

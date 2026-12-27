@@ -285,6 +285,7 @@ class ExportService {
         'cover': settings['profile_cover'],
         'border': settings['profile_border'],
         'name': settings['profile_name'],
+        'badges': settings['profile_badges'],
       },
       'daily_tasks_done': settings['daily_tasks_done'] == null ? null : jsonDecode(settings['daily_tasks_done']!),
     };

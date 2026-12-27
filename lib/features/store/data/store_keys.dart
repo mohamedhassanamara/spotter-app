@@ -27,6 +27,9 @@ abstract final class StoreKeys {
   static const profileName = 'profile_name';
   static const profilePhoto = 'profile_photo';
 
+  /// The achievement badges on My Card: up to three track ids, comma separated (`sessions,prs`).
+  static const equippedBadges = 'profile_badges';
+
   /// The Monday of the week the Phoenix Spotter last gave a shield.
   static const phoenixWeek = 'store_phoenix_week';
 }
