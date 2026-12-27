@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/ui/overlays.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_theme.dart';
@@ -24,7 +25,7 @@ Future<String?> pickReplacement(
   required List<(String, ExerciseInfo?)> options,
 }) async {
   if (options.isEmpty) return context.push<String>(Routes.pickExercise);
-  final picked = await showModalBottomSheet<String>(
+  final picked = await showAppSheet<String>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,

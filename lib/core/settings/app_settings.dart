@@ -17,7 +17,6 @@ class SettingsModel {
     this.defaultRir = 2,
     this.defaultRestCompound = 150,
     this.defaultRestIsolation = 90,
-    this.useFakeHealth = false,
     this.healthPermissionsRequested = false,
     this.restEndsAt,
     this.restTotalSeconds,
@@ -39,8 +38,6 @@ class SettingsModel {
   final int defaultRestCompound;
   final int defaultRestIsolation;
 
-  /// Debug builds only: read Health data from the deterministic fake source.
-  final bool useFakeHealth;
   final bool healthPermissionsRequested;
 
   /// Running rest timer (survives app restarts).
@@ -57,7 +54,6 @@ class SettingsModel {
   static const kDefaultRir = 'default_rir';
   static const kRestCompound = 'rest_compound';
   static const kRestIsolation = 'rest_isolation';
-  static const kFakeHealth = 'fake_health';
   static const kHealthRequested = 'health_requested';
   static const kRestEndsAt = 'rest_ends_at';
   static const kRestTotal = 'rest_total';
@@ -95,7 +91,6 @@ class SettingsModel {
       defaultRir: int.tryParse(m[kDefaultRir] ?? '') ?? 2,
       defaultRestCompound: int.tryParse(m[kRestCompound] ?? '') ?? 150,
       defaultRestIsolation: int.tryParse(m[kRestIsolation] ?? '') ?? 90,
-      useFakeHealth: m[kFakeHealth] == 'true',
       healthPermissionsRequested: m[kHealthRequested] == 'true',
       restEndsAt: restEnds == null ? null : DateTime.tryParse(restEnds),
       restTotalSeconds: int.tryParse(m[kRestTotal] ?? ''),

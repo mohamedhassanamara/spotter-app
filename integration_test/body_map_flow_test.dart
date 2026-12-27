@@ -106,7 +106,7 @@ void main() {
     await h.shot('body-map-volume');
 
     debugPrint('STEP start Push: one-line heads-up, dismissable, never blocking');
-    await h.goTab(Icons.fitness_center_outlined);
+    await h.goTrain();
     await h.waitFor(find.text('Push'));
     await h.tap(find.text('Start').at(2));
     await h.waitFor(find.byKey(const ValueKey('fatigue-heads-up')), reason: 'chest still fatigued');

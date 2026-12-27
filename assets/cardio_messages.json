@@ -1,0 +1,185 @@
+{
+ "version": 2,
+ "messages": [
+  {
+   "category": "mostly_easy",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "Mostly easy: {easy_pct}% of {minutes} minutes in Zones 1–2. This is the kind of work that builds your engine without costing you tomorrow."
+  },
+  {
+   "category": "mostly_easy",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "{minutes} minutes, {easy_pct}% of it easy. Easy sessions like this are what the fitness numbers on this tab are built from."
+  },
+  {
+   "category": "mostly_easy",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "Nice and controlled. {easy_pct}% in the easy zones, average {avg_hr} bpm. You can do this again soon."
+  },
+  {
+   "category": "mostly_easy",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "Easy effort, {minutes} minutes, average {avg_hr} bpm. Time spent here is what grows your Zone 2 hours."
+  },
+  {
+   "category": "hard_session",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "A hard one: {minutes} minutes with most of it in Zone {zone}, average {avg_hr} bpm. Take it easy next time."
+  },
+  {
+   "category": "hard_session",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "That was real work. Score {score}, load {load}. Give your legs a day before the next hard effort."
+  },
+  {
+   "category": "hard_session",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "Hard session. {zone_pct}% of the time in Zone {zone}, peak {max_hr} bpm. Recover well."
+  },
+  {
+   "category": "hard_session",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "You pushed: average {avg_hr} bpm for {minutes} minutes. Easy movement tomorrow will help it sink in."
+  },
+  {
+   "category": "high_drift",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "Your heart rate drifted up {drift}% from the first half to the second at the same effort. Heat, hydration or tiredness could be behind it."
+  },
+  {
+   "category": "high_drift",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "{drift}% heart-rate drift over {minutes} minutes. A little is normal; this much says the effort was costing you more by the end."
+  },
+  {
+   "category": "high_drift",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "Drift of {drift}%: your heart rate climbed while the effort stayed steady. It often means you were tired, warm or short on fluids."
+  },
+  {
+   "category": "good_recovery",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "Your heart rate dropped {hrr} bpm in the first minute after you stopped. That is a good sign of recovery fitness."
+  },
+  {
+   "category": "good_recovery",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "{hrr} bpm of heart-rate recovery in the first minute. The faster it falls, the fitter the engine."
+  },
+  {
+   "category": "good_recovery",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "Strong recovery: down {hrr} bpm one minute after stopping."
+  },
+  {
+   "category": "long_session",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "{minutes} minutes is a long one. Eat and drink, and keep the next day light."
+  },
+  {
+   "category": "long_session",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "A long session: {minutes} minutes at an average of {avg_hr} bpm. Staying power like this counts."
+  },
+  {
+   "category": "long_session",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "Big time on your feet: {minutes} minutes. Long efforts build the base everything else sits on."
+  },
+  {
+   "category": "comeback",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "Welcome back. {days} days since your last session, and you did {minutes} minutes. Starting again is the hard part."
+  },
+  {
+   "category": "comeback",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "First session in {days} days. {minutes} minutes in the bank, and the streak of work starts again here."
+  },
+  {
+   "category": "comeback",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "{days} days off, then {minutes} minutes today. Keep it going."
+  },
+  {
+   "category": "personal_best",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "A new personal best: {pb}. Look at how the session compares on the details page."
+  },
+  {
+   "category": "personal_best",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "Personal best for this type of workout: {pb}."
+  },
+  {
+   "category": "personal_best",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "That is your best yet: {pb}. Nicely done."
+  },
+  {
+   "category": "solid",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "Solid session: {minutes} minutes, average {avg_hr} bpm, load {load}."
+  },
+  {
+   "category": "solid",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "{minutes} minutes done. Most of it in Zone {zone} ({zone_pct}%), average {avg_hr} bpm."
+  },
+  {
+   "category": "solid",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "Logged: {minutes} minutes at an average of {avg_hr} bpm. It adds to your month."
+  },
+  {
+   "category": "solid",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "Another one in the book. Score {score}, {label}."
+  },
+  {
+   "category": "no_hr",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "{minutes} minutes logged. There was no heart rate in this workout, so the zones and score are estimated."
+  },
+  {
+   "category": "no_hr",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "Imported without heart rate: {minutes} minutes. Record with a heart-rate sensor next time to see zones, drift and recovery."
+  },
+  {
+   "category": "no_hr",
+   "sessionType": "any",
+   "trend": "any",
+   "text": "No heart rate came with this workout, so the score is a rough estimate from the time alone ({minutes} min)."
+  }
+ ]
+}

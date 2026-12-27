@@ -6,10 +6,8 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spotter/bootstrap.dart';
 import 'package:spotter/core/db/database.dart';
-import 'package:spotter/features/library/data/exercise_repository.dart';
 import 'package:spotter/features/program/data/program_repository.dart';
 import 'package:spotter/features/program/domain/program.dart';
-import 'package:spotter/features/program/domain/program_videos.dart';
 import 'package:spotter/features/ranks/data/rank_exclusions.dart';
 
 void main() {
@@ -25,7 +23,7 @@ void main() {
         .get();
   }
 
-  test('a fresh install has Machine Single-Arm Reverse Fly in Pull, same slot, with the program prescription and Jeff\'s video', () async {
+  test('a fresh install has Machine Single-Arm Reverse Fly in Pull, same slot, with the program prescription', () async {
     final db = AppDatabase(NativeDatabase.memory());
     addTearDown(db.close);
     await bootstrapDatabase(db);
@@ -48,21 +46,6 @@ void main() {
     expect(second.rir, [0]);
     expect((first.rest!.minSeconds, first.rest!.maxSeconds), (60, 120));
 
-    final catalog = await ExerciseRepository(db).watchCatalog().first;
-    final videos = programVideos(
-      program: program,
-      rows: [
-        for (final r in rows)
-          RoutineVideoRow(
-              exerciseId: r.exerciseId,
-              name: r.displayName ?? r.exerciseId,
-              relation: r.programRelation,
-              programExercise: r.programExercise,
-              slotIds: (jsonDecode(r.programSlots ?? '[]') as List<dynamic>).cast<String>()),
-      ],
-      catalog: catalog,
-    );
-    expect(videos[newId]?.programName, '1-Arm Reverse Pec Deck');
   });
 
   test('an existing install is migrated in place (once), keeping your edits and the position', () async {

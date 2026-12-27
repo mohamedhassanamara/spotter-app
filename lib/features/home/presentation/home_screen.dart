@@ -1,3 +1,5 @@
+import '../../gamification/presentation/fire_streak.dart';
+import '../../companion/presentation/home_spotter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -5,16 +7,42 @@ import 'package:intl/intl.dart';
 
 import '../../../app_providers.dart';
 import '../../../core/domain/dates.dart';
+import '../../../core/domain/history.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/ui/entrance.dart';
+import '../../../core/ui/smooth.dart';
+import '../../../core/ui/overlays.dart';
+import '../../../core/ui/pressable.dart';
+import '../../../core/ui/surfaces.dart' show IconChip, ListCard, ListRow, SLabel;
+import '../../../core/ui/tilt.dart';
+import '../../library/presentation/exercise_thumb.dart';
 import '../../../core/widgets/common.dart';
 import '../../../router.dart';
+import '../../cardio/data/cardio_providers.dart';
+import '../../cardio/domain/engine_rank.dart';
+import '../../cardio/presentation/engine_orb.dart';
 import '../../coach/domain/suggestion_engine.dart';
+import '../../coach/presentation/deload_card.dart';
 import '../../gamification/domain/streaks.dart';
+import '../../gamification/domain/xp.dart' show LevelInfo;
+import '../../gamification/presentation/level_borders_sheet.dart';
+import '../../gamification/presentation/level_frame.dart';
 import '../../ranks/presentation/progress_screen.dart' show enterBodyweight;
+import '../../ranks/domain/ranks.dart' show RankScore;
 import '../../ranks/presentation/rank_badge.dart';
+import '../../ranks/presentation/rank_hero_card.dart';
 import '../../readiness/presentation/readiness_card.dart';
 import '../../recovery/presentation/recovery_card.dart';
+import '../../store/data/reward_providers.dart';
+import '../../store/data/store_providers.dart' show egoPenaltyProvider;
+import '../../store/domain/rewards.dart';
+import '../../store/presentation/reward_widgets.dart';
+import '../../store/presentation/ego_meter.dart';
+import '../../store/presentation/spotter_sheet.dart';
+import '../../store/presentation/store_widgets.dart' show AwayIncomeNotice, CreditsChip, DailyTasksCard, ShieldUsedNotice;
+import '../../workout/data/routine_repository.dart' show RoutineWithExercises;
 import '../../workout/presentation/workout_actions.dart';
+import '../../../core/platform/platform_words.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -31,6 +59,8 @@ class HomeScreen extends ConsumerWidget {
           Text(DateFormat('d MMMM').format(now), style: AppType.titleL),
         ]),
         actions: [
+          const CreditsChip(),
+          const SizedBox(width: 4),
           IconButton(
             tooltip: 'Settings',
             iconSize: 26,
@@ -43,30 +73,45 @@ class HomeScreen extends ConsumerWidget {
       body: RefreshIndicator(
         onRefresh: () => ref.read(healthSyncProvider.notifier).sync(),
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
+          padding: EdgeInsets.fromLTRB(16, 4, 16, 28 + MediaQuery.paddingOf(context).bottom),
+          // The cards arrive one after the other (once: coming back to the tab does not replay it).
           children: [
-            const _HeroCard(),
+            Entrance(index: 0, child: HomeSpotter(key: const ValueKey('home-spotter'), onTap: () => showSpotterSheet(context))),
+            const Entrance(index: 0, child: _HeroCard()),
+            Reveal(
+              child: !(bodyweight.hasValue && bodyweight.value == null)
+                  ? null
+                  : Padding(
+                      padding: const EdgeInsets.only(top: 12),
+                      child: GameCard(
+                        accent: AppColors.warning,
+                        onTap: () => enterBodyweight(context, ref),
+                        child: Row(children: [
+                          Icon(Icons.monitor_weight_outlined, color: AppColors.warning),
+                          const SizedBox(width: 12),
+                          Expanded(child: Text('No bodyweight in ${PlatformWords.health}. Tap to enter it so your lifts can be ranked.')),
+                        ]),
+                      ),
+                    ),
+            ),
             const SizedBox(height: 12),
-            const ReadinessCard(),
+            const Entrance(index: 1, child: ReadinessCard()),
             const SizedBox(height: 12),
-            const RecoveryCard(),
-            if (bodyweight.hasValue && bodyweight.value == null) ...[
-              const SizedBox(height: 12),
-              GameCard(
-                accent: AppColors.warning,
-                onTap: () => enterBodyweight(context, ref),
-                child: const Row(children: [
-                  Icon(Icons.monitor_weight_outlined, color: AppColors.warning),
-                  SizedBox(width: 12),
-                  Expanded(child: Text('No bodyweight in Apple Health. Tap to enter it so your lifts can be ranked.')),
-                ]),
-              ),
-            ],
-            const SizedBox(height: 16),
-            const _PrimaryAction(),
-            const _EgoFlags(),
-            const _Quests(),
-            const _Streak(),
+            const Entrance(index: 1, child: _PrimaryAction()),
+            const ShieldUsedNotice(),
+            const AwayIncomeNotice(),
+            const SizedBox(height: 12),
+            const Entrance(index: 2, child: _EgoFlags()),
+            const SizedBox(height: 4),
+            const Entrance(index: 3, child: RecoveryCard()),
+            const Entrance(index: 3, child: DeloadCard()),
+            const SizedBox(height: 12),
+            const Entrance(index: 4, child: _Streak()),
+            const SizedBox(height: 12),
+            const Entrance(index: 4, child: _EngineCard()),
+            const Entrance(index: 5, child: DailyTasksCard()),
+            // The weekly challenges close the page.
+            const Entrance(index: 6, child: _Quests()),
           ],
         ),
       ),
@@ -83,60 +128,100 @@ class _HeroCard extends ConsumerWidget {
     final level = ref.watch(levelProvider);
     final overall = ranks.value?.overall;
     final color = overall == null ? AppColors.unranked : tierColors[overall.tier.index];
-    if (ranks.isLoading && !ranks.hasValue) return const Skeleton(height: 190, radius: Radii.card);
-    return GameCard(
-      accent: color,
-      glow: overall != null,
+    // Rank and level arrive together: neither is ever shown as "Unranked" or "Level 1" while it is still loading.
+    final loading = (ranks.isLoading && !ranks.hasValue) || ref.watch(totalXpProvider.select((x) => x.isLoading && !x.hasValue));
+    return StableSlot(id: 'home-hero', estimate: 226, child: loading ? null : _card(context, overall, level, color));
+  }
+
+  Widget _card(BuildContext context, RankScore? overall, LevelInfo level, Color color) {
+    return RankHeroFrame(
+      tierColor: overall == null ? null : color,
       onTap: () => context.go(Routes.progress),
       child: Column(
         children: [
           Row(
             children: [
-              RankBadge(score: overall, size: BadgeSize.medium, width: 92),
+              // Press and hold the badge to pick it up and turn it in the light; tap the rank to see the whole ladder.
+              GestureDetector(
+                key: const ValueKey('home-rank-ladder'),
+                onTap: () => context.push(Routes.ladder),
+                child: Tilt(child: Hero(tag: rankLadderHero, flightShuttleBuilder: rankBadgeFlight, child: RankBadge(score: overall, size: BadgeSize.medium, width: 80))),
+              ),
               const SizedBox(width: 16),
               Expanded(
-                child: Column(
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => context.push(Routes.ladder),
+                  child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text('OVERALL RANK', style: AppType.label.copyWith(color: AppColors.textSecondary)),
                     const SizedBox(height: 2),
-                    Text(
-                      overall?.label ?? 'Unranked',
-                      style: AppType.displayL.copyWith(fontSize: 28, color: overall == null ? AppColors.textSecondary : color),
+                    Swap(
+                      id: overall?.label ?? '',
+                      child: Text(
+                        overall?.label ?? 'Unranked',
+                        style: AppType.displayL.copyWith(fontSize: 28, color: overall == null ? AppColors.textSecondary : AppColors.ink(color)),
+                      ),
                     ),
                     const SizedBox(height: 10),
-                    if (overall != null)
-                      RrBar(progress: overall.divisionProgress, color: color, tier: overall.tier, rr: overall.rr)
-                    else
-                      const Text('Log a ranked lift to place on the ladder.', style: TextStyle(color: AppColors.textSecondary)),
+                    Swap(
+                      id: overall != null,
+                      child: overall != null
+                          ? RrBar(progress: overall.divisionProgress, color: color, tier: overall.tier, rr: overall.rr)
+                          : Text('Log a ranked lift to place on the ladder.', style: TextStyle(color: AppColors.textSecondary)),
+                    ),
+                    const SizedBox(height: 10),
+                    Container(
+                      key: const ValueKey('home-see-ladder'),
+                      padding: const EdgeInsets.fromLTRB(12, 7, 8, 7),
+                      decoration: BoxDecoration(color: AppColors.textPrimary.withValues(alpha: 0.08), borderRadius: BorderRadius.circular(Radii.pill)),
+                      child: Row(mainAxisSize: MainAxisSize.min, children: [
+                        Text('See the ladder', style: AppType.caption.copyWith(fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+                        const SizedBox(width: 2),
+                        Icon(Icons.chevron_right_rounded, size: 18, color: AppColors.textPrimary),
+                      ]),
+                    ),
                   ],
+                ),
                 ),
               ),
             ],
           ),
-          const Padding(padding: EdgeInsets.symmetric(vertical: 14), child: Divider()),
-          Row(
+          const SizedBox(height: 12),
+          // The level opens its borders, as on Profile (the card around it opens Progress).
+          Pressable(
+            key: const ValueKey('home-level'),
+            semanticLabel: 'Level ${level.level}, ${(level.progress * 100).round()}% to level ${level.level + 1}. See level borders',
+            onTap: () => showLevelBordersSheet(context, level: level.level),
+            child: Row(
             children: [
-              ProgressRing(
-                value: level.progress,
-                color: AppColors.xp,
-                size: 52,
-                stroke: 6,
-                child: Text('${level.level}', style: AppType.number.copyWith(fontSize: 18)),
+              LevelFrame(
+                level: level.level,
+                size: 54,
+                childSize: 38,
+                child: LevelBadge(level: level.level, size: 38),
               ),
-              const SizedBox(width: 14),
+              const SizedBox(width: 10),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('Level ${level.level}', style: AppType.title),
-                  Text(
-                    '${level.xpIntoLevel} / ${level.xpForNext} XP to level ${level.level + 1}',
-                    style: AppType.bodyS.copyWith(color: AppColors.textSecondary, fontFeatures: AppType.tabular),
-                  ),
+                  Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
+                    RollingText('Level ${level.level}', style: AppType.title.copyWith(fontSize: 16)),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: RollingText(
+                        '${level.xpIntoLevel} / ${level.xpForNext} XP',
+                        align: TextAlign.end,
+                        style: AppType.bodyS.copyWith(fontSize: 13, color: AppColors.textSecondary, fontFeatures: AppType.tabular),
+                      ),
+                    ),
+                  ]),
+                  const SizedBox(height: 6),
+                  RrBar(progress: level.progress, color: AppColors.xp, trailing: '${(level.progress * 100).round()}%'),
                 ]),
               ),
-              Text('${level.totalXp} XP',
-                  style: AppType.bodyS.copyWith(fontFamily: AppType.display, color: AppColors.xp, fontWeight: FontWeight.w700)),
             ],
+          ),
           ),
         ],
       ),
@@ -150,46 +235,112 @@ class _PrimaryAction extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final active = ref.watch(activeSessionProvider).value;
-    if (active != null) {
-      return BigButton(
-        label: 'Resume ${active.session.name}',
-        icon: Icons.play_arrow_rounded,
-        onPressed: () => context.push(Routes.workout),
-      );
-    }
-    final routines = ref.watch(routinesProvider).value ?? const [];
+    final session = ref.watch(activeSessionProvider);
+    final active = session.value;
+    final planned = ref.watch(routinesProvider).value;
     final history = ref.watch(historyProvider).value;
+    // Nothing is offered until it is known what to offer: a running workout, the next routine, or creating the first one.
+    final ready = active != null || (session.hasValue && planned != null && history != null);
+    final (id, child) = active != null ? ('resume', _resume(active.session.name)) : _next(context, ref, planned ?? const [], history);
+    return StableSlot(id: 'home-action', estimate: 178, child: ready ? Swap(id: id, duration: Motion.medium, child: child) : null);
+  }
+
+  // The logger grows out of the card that was tapped.
+  Widget _resume(String name) => Builder(
+        builder: (context) => BigButton(
+          label: 'Resume $name',
+          icon: Icons.play_arrow_rounded,
+          onPressed: () {
+            workoutPlace.from(context);
+            context.push(Routes.workout);
+          },
+        ),
+      );
+
+  (String, Widget) _next(BuildContext context, WidgetRef ref, List<RoutineWithExercises> routines, TrainingHistory? history) {
     final catalog = ref.watch(catalogProvider).value ?? const {};
     final lastRoutineId = history?.sessions.reversed.where((s) => s.routineId != null).firstOrNull?.routineId;
     final next = nextRoutine(routines, lastRoutineId);
     if (next == null) {
-      return BigButton(label: 'Create your first routine', icon: Icons.add_rounded, onPressed: () => context.go(Routes.train));
+      return ('create', BigButton(label: 'Create your first routine', icon: Icons.add_rounded, onPressed: () => context.go(Routes.train)));
     }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        BigButton(
-          label: 'Start ${next.routine.name}',
-          icon: Icons.play_arrow_rounded,
-          onPressed: next.exercises.isEmpty ? null : () => startWorkout(context, ref, routine: next),
-        ),
-        const SizedBox(height: 8),
-        Row(
-          children: [
+    // The next workout as a card of its own: what it is, what is in it, and the one mint button of the screen.
+    final card = GameCard(
+      accent: AppColors.primary,
+      glow: true,
+      padding: const EdgeInsets.fromLTRB(18, 14, 18, 18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(children: [
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                SLabel('Next workout', color: AppColors.primary),
+                const SizedBox(height: 2),
+                Text(next.routine.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppType.titleL),
+              ]),
+            ),
+            // Builder: the logger grows out of this card, whichever routine is picked.
+            Builder(
+              builder: (context) => TextButton(
+                key: const ValueKey('home-other'),
+                onPressed: () => _pickOther(context, ref, routines, next),
+                child: const Text('Change'),
+              ),
+            ),
+          ]),
+          const SizedBox(height: 10),
+          Row(children: [
+            ExerciseThumbStrip(exercises: [for (final e in next.exercises) ?catalog[e.exerciseId]], size: 38, max: 4),
+            const SizedBox(width: 12),
             Expanded(
               child: Text(
                 next.exercises.map((e) => e.displayName ?? catalog[e.exerciseId]?.name ?? e.exerciseId).join(' · '),
-                maxLines: 1,
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: AppType.bodyS.copyWith(color: AppColors.textSecondary),
+                style: AppType.bodyS.copyWith(fontSize: 13, color: AppColors.textSecondary),
               ),
             ),
-            TextButton(onPressed: () => context.go(Routes.train), child: const Text('Other')),
-          ],
-        ),
-      ],
+          ]),
+          const SizedBox(height: 16),
+          BigButton(
+            label: 'Start ${next.routine.name}',
+            icon: Icons.play_arrow_rounded,
+            onPressed: next.exercises.isEmpty ? null : () => startWorkout(context, ref, routine: next),
+          ),
+        ],
+      ),
     );
+    return ('next-${next.routine.id}', card);
+  }
+
+  /// Any other routine, or an empty workout, started right from Home.
+  Future<void> _pickOther(BuildContext context, WidgetRef ref, List<RoutineWithExercises> routines, RoutineWithExercises next) async {
+    final picked = await showAppSheet<({RoutineWithExercises? routine})>(
+      context: context,
+      builder: (context) => AppSheet(title: 'What are you training?', children: [
+        ListCard(children: [
+          for (final r in routines)
+            if (r.routine.id != next.routine.id && r.exercises.isNotEmpty)
+              ListRow(
+                key: ValueKey('home-pick-${r.routine.id}'),
+                leading: const IconChip(icon: Icons.play_arrow_rounded, size: 34),
+                title: Text(r.routine.name),
+                subtitle: Text('${r.exercises.length} exercise${r.exercises.length == 1 ? '' : 's'}'),
+                onTap: () => Navigator.of(context).pop((routine: r)),
+              ),
+          ListRow(
+            key: const ValueKey('home-pick-empty'),
+            leading: IconChip(icon: Icons.bolt_rounded, color: AppColors.textSecondary, size: 34),
+            title: const Text('Empty workout'),
+            subtitle: const Text('Add exercises as you go'),
+            onTap: () => Navigator.of(context).pop((routine: null)),
+          ),
+        ]),
+      ]),
+    );
+    if (picked == null || !context.mounted) return;
+    await startWorkout(context, ref, routine: picked.routine);
   }
 }
 
@@ -199,23 +350,31 @@ class _EgoFlags extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final freezes = ref.watch(activeFreezesProvider);
-    if (freezes.isEmpty) return const SizedBox.shrink();
+    final penalty = ref.watch(egoPenaltyProvider).value;
     final catalog = ref.watch(catalogProvider).value ?? const {};
     final now = ref.watch(clockProvider)();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SectionLabel('Ego flags'),
-        for (final f in freezes.values)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: GuardrailBanner(
-              tone: GuardrailTone.egoFlag,
-              title: '${catalog[f.exerciseId]?.name ?? f.exerciseId}: frozen ${_daysLeft(f.until, now)}, '
-                  'suggestions 5% below ${formatKg(f.baseWeight)} kg',
-              details: f.reason,
+        // Always there, so everyone knows the rules before they cost anything.
+        Padding(
+          key: const ValueKey('ego-penalty-card'),
+          padding: const EdgeInsets.only(bottom: 8),
+          child: StableSlot(id: 'home-ego', estimate: 214, child: penalty == null ? null : EgoMeterCard(state: penalty)),
+        ),
+        SmoothColumn(children: [
+          for (final f in freezes.values)
+            Padding(
+              key: ValueKey('freeze-${f.exerciseId}'),
+              padding: const EdgeInsets.only(bottom: 8),
+              child: GuardrailBanner(
+                tone: GuardrailTone.egoFlag,
+                title: '${catalog[f.exerciseId]?.name ?? f.exerciseId}: frozen ${_daysLeft(f.until, now)}, '
+                    'suggestions 5% below ${formatKg(f.baseWeight)} kg',
+                details: f.reason,
+              ),
             ),
-          ),
+        ]),
       ],
     );
   }
@@ -231,65 +390,92 @@ class _Quests extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final quests = ref.watch(questsProvider);
+    final quests = ref.watch(questClaimsProvider);
+    final error = ref.watch(questsProvider).error;
+    final now = ref.watch(clockProvider)();
+    final daysLeft = 7 - now.weekday + 1;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SectionLabel('Weekly challenges',
-            trailing: Text('+40 XP each', style: TextStyle(color: AppColors.xp, fontWeight: FontWeight.w700))),
-        quests.when(
-          loading: () => const Skeleton(height: 170, radius: Radii.card),
-          error: (e, _) => Text('$e'),
-          data: (list) => GameCard(
-            padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
-            child: Column(
+        SectionLabel('Weekly challenges',
+            trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+              Icon(Icons.timer_outlined, size: 16, color: AppColors.textSecondary),
+              const SizedBox(width: 4),
+              Text(daysLeft == 1 ? 'Last day' : '$daysLeft days', style: TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.w700)),
+            ])),
+        StableSlot(
+          id: 'home-quests',
+          estimate: 268,
+          child: error != null ? Text('$error') : (quests == null ? null : _card(context, ref, quests)),
+        ),
+      ],
+    );
+  }
+
+  Widget _card(BuildContext context, WidgetRef ref, List<QuestClaimState> quests) => GameCard(
+            padding: const EdgeInsets.fromLTRB(16, 10, 12, 10),
+            child: SmoothColumn(
               children: [
-                for (final q in list)
+                for (final q in quests)
                   Padding(
+                    key: ValueKey('quest-${q.q.quest.row.id}'),
                     padding: const EdgeInsets.symmetric(vertical: 10),
                     child: Row(
                       children: [
-                        Container(
-                          width: 36,
-                          height: 36,
-                          decoration: BoxDecoration(
-                            color: (q.done ? AppColors.primary : AppColors.accent).withValues(alpha: 0.14),
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: Icon(q.done ? Icons.check_rounded : Icons.flag_rounded,
-                              color: q.done ? AppColors.primary : AppColors.accent, size: 20),
-                        ),
+                        DoneTile(done: q.q.done, icon: Icons.flag_rounded, color: AppColors.accent, size: 36),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
-                                q.quest.def.title,
-                                style: AppType.bodyS.copyWith(
-                                  fontWeight: FontWeight.w700,
-                                  color: q.done ? AppColors.textSecondary : AppColors.textPrimary,
-                                  decoration: q.done ? TextDecoration.lineThrough : null,
+                              Row(children: [
+                                Flexible(
+                                  child: ClaimTitle(q.q.quest.def.title, claimed: q.claimed),
                                 ),
-                              ),
+                              ]),
                               const SizedBox(height: 6),
                               RrBar(
-                                progress: q.progress / q.quest.def.target,
-                                color: q.done ? AppColors.primary : AppColors.accent,
+                                progress: q.q.progress / q.q.quest.def.target,
+                                color: q.q.done ? AppColors.primary : AppColors.accent,
                                 height: 7,
-                                trailing: '${q.progress.clamp(0, q.quest.def.target)}/${q.quest.def.target}',
+                                trailing: '${q.q.progress.clamp(0, q.q.quest.def.target)}/${q.q.quest.def.target}',
                               ),
+                              const SizedBox(height: 6),
+                              Row(children: [
+                                _DifficultyTag(q.difficulty),
+                                const SizedBox(width: 8),
+                                Flexible(child: RewardChips(q.reward, dim: q.claimed, size: 12)),
+                              ]),
                             ],
                           ),
+                        ),
+                        const SizedBox(width: 10),
+                        ClaimButton(
+                          key: ValueKey('quest-claim-${q.q.quest.row.id}'),
+                          claimable: q.claimable,
+                          claimed: q.claimed,
+                          lockedLabel: 'CLAIM',
+                          onClaim: () => runClaim(context, () => ref.read(rewardActionsProvider).claimQuest(q), title: 'Challenge complete'),
                         ),
                       ],
                     ),
                   ),
               ],
             ),
-          ),
-        ),
-      ],
+          );
+}
+
+class _DifficultyTag extends StatelessWidget {
+  const _DifficultyTag(this.d);
+  final QuestDifficulty d;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = switch (d) { QuestDifficulty.easy => AppColors.green, QuestDifficulty.medium => AppColors.warning, QuestDifficulty.hard => AppColors.danger };
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+      decoration: BoxDecoration(color: color.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(5)),
+      child: Text(d.name.toUpperCase(), style: AppType.label.copyWith(fontSize: 9, fontWeight: FontWeight.w900, color: color)),
     );
   }
 }
@@ -326,9 +512,15 @@ class _StreakState extends ConsumerState<_Streak> {
     if (days != null && days.lost) WidgetsBinding.instance.addPostFrameCallback((_) => _announceLoss(days));
     final history = ref.watch(historyProvider).value;
     final now = ref.watch(clockProvider)();
-    if (days == null || history == null) {
-      return const Padding(padding: EdgeInsets.only(top: 22), child: Skeleton(height: 120, radius: Radii.card));
-    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        StableSlot(id: 'home-streak', estimate: 128, child: days == null || history == null ? null : _card(context, days, history, now)),
+      ],
+    );
+  }
+
+  Widget _card(BuildContext context, DayStreak days, TrainingHistory history, DateTime now) {
     final monday = weekStart(now);
     final trained = {for (final s in history.inWeek(now)) dateOnly(s.startedAt)};
     final marks = ref.watch(streakMarksProvider);
@@ -342,18 +534,14 @@ class _StreakState extends ConsumerState<_Streak> {
     }
 
     final (text, color) = switch (days.safety) {
-      StreakSafety.trainedToday => ('Safe: trained today', AppColors.green),
-      StreakSafety.safe => ('Safe: trained yesterday, no rest days used', AppColors.green),
-      StreakSafety.oneRestDay => ('1 rest day used', AppColors.warning),
-      StreakSafety.lastChance => ('Last chance: train today or the streak resets', AppColors.danger),
+      StreakSafety.trainedToday => ('Trained today, streak safe', AppColors.green),
+      StreakSafety.safe => ('Safe today. Train to add a day', AppColors.green),
+      StreakSafety.oneRestDay => ('1 rest day used, still safe', AppColors.warning),
+      StreakSafety.lastChance => ('Train today or the streak resets', AppColors.danger),
       StreakSafety.none => ('Your next workout starts a new streak', AppColors.textSecondary),
       StreakSafety.lost => (DayStreak.lostMessage, AppColors.danger),
     };
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const SectionLabel('Streak'),
-        GameCard(
+    return GameCard(
           key: const ValueKey('streak-card'),
           onTap: () => context.go(Routes.profile),
           accent: days.days > 0 ? color : null,
@@ -361,39 +549,75 @@ class _StreakState extends ConsumerState<_Streak> {
             children: [
               Row(
                 children: [
-                  const Icon(Icons.local_fire_department_rounded, color: AppColors.warning, size: 34),
+                  StreakIcon(days: days.days, size: 36),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text('${days.days}-day streak', key: const ValueKey('day-streak'), style: AppType.title),
-                      Text(
-                        days.days > 0 && !days.earnedToday
-                            ? 'Longest ${days.longestDays} days · today counts when you finish a workout'
-                            : 'Longest ${days.longestDays} days',
-                        style: AppType.bodyS.copyWith(color: AppColors.textSecondary),
+                      RollingText('${days.days}-day streak', textKey: const ValueKey('day-streak'), style: AppType.title),
+                      Swap(
+                        id: days.safety,
+                        child: Text(text, key: const ValueKey('streak-safety'), style: AppType.bodyS.copyWith(fontSize: 13, color: color, fontWeight: FontWeight.w600)),
                       ),
                     ]),
                   ),
+                  Icon(Icons.chevron_right_rounded, size: 22, color: AppColors.textSecondary),
                 ],
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 12),
               DayDots(states: [for (var i = 0; i < 7; i++) stateFor(addDays(monday, i))]),
-              const SizedBox(height: 10),
-              Row(children: [
-                Icon(
-                  days.safety == StreakSafety.lastChance ? Icons.warning_amber_rounded : Icons.shield_outlined,
-                  size: 18,
-                  color: color,
-                ),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Text(text, key: const ValueKey('streak-safety'), style: AppType.bodyS.copyWith(color: color, fontWeight: FontWeight.w700)),
-                ),
-              ]),
             ],
           ),
-        ),
-      ],
+        );
+  }
+}
+
+
+/// The Engine rank on Home, where the cardio card used to be. Nothing without a VO2 max (no rank, nothing to show).
+class _EngineCard extends ConsumerStatefulWidget {
+  const _EngineCard();
+
+  @override
+  ConsumerState<_EngineCard> createState() => _EngineCardState();
+}
+
+class _EngineCardState extends ConsumerState<_EngineCard> {
+  EngineRank? _rank;
+
+  @override
+  Widget build(BuildContext context) {
+    // Offstage (another tab is showing): subscribe to nothing, and keep the last rank so the card is still there on the way back.
+    if (TickerMode.valuesOf(context).enabled) {
+      final snapshot = ref.watch(cardioSnapshotProvider);
+      if (snapshot.hasValue) {
+        final pct = snapshot.value?.vo2Percentile;
+        _rank = pct == null ? null : engineRankFromPercentile(pct);
+      }
+    }
+    final rank = _rank;
+    return Reveal(
+      child: rank == null
+          ? null
+          : Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: GameCard(
+                key: const ValueKey('home-engine'),
+                onTap: () => context.go(Routes.cardio),
+                child: Row(children: [
+                  Swap(id: rank.name, sized: false, child: EngineOrbPlaceholder(rank: rank, size: 48)),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text('Engine', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                      Swap(
+                        id: rank.name,
+                        child: Text(rank.name, key: const ValueKey('home-engine-name'), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18)),
+                      ),
+                    ]),
+                  ),
+                  const Icon(Icons.chevron_right_rounded),
+                ]),
+              ),
+            ),
     );
   }
 }

@@ -19,7 +19,7 @@ void main() {
     const structure = {'head', 'hair', 'hands', 'feet', 'knees', 'ankles'};
     for (final s in slugs) {
       expect(
-        bodySlugToMuscle.containsKey(s) || splitBodySlugs.contains(s) || neutralBodySlugs.contains(s) || structure.contains(s),
+        bodySlugToMuscle.containsKey(s) || neutralBodySlugs.contains(s) || structure.contains(s),
         isTrue,
         reason: s,
       );
@@ -41,8 +41,10 @@ void main() {
     // Upper chest sits above lower chest; middle delts are outside the front delts.
     final upper = m.front.boundsOf(Muscle.upperChest)!, lower = m.front.boundsOf(Muscle.lowerChest)!;
     expect(upper.center.dy, lessThan(lower.center.dy));
-    final abductors = m.back.boundsOf(Muscle.abductors)!, glutes = m.back.boundsOf(Muscle.glutes)!;
-    expect(abductors.center.dy, lessThan(glutes.center.dy));
+    // Glutes sit above the hamstrings; the abductors run down the outside of the thigh.
+    final abductors = m.back.boundsOf(Muscle.abductors)!, glutes = m.back.boundsOf(Muscle.glutes)!, hams = m.back.boundsOf(Muscle.hamstrings)!;
+    expect(glutes.center.dy, lessThan(hams.center.dy));
+    expect(abductors.width, greaterThan(hams.width));
     for (final mu in Muscle.values) {
       expect(m.viewFor(mu).boundsOf(mu), isNotNull, reason: '${mu.label} has a thumbnail');
     }

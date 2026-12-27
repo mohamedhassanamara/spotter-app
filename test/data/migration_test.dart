@@ -1,6 +1,7 @@
+import 'dart:convert';
 import 'dart:io';
 
-import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/drift.dart' show driftRuntimeOptions, OrderingTerm;
 import 'package:drift_dev/api/migrations_native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spotter/core/db/database.dart';
@@ -12,8 +13,13 @@ import '../generated_migrations/schema_v2.dart' as v2;
 import '../generated_migrations/schema_v3.dart' as v3;
 import '../generated_migrations/schema_v4.dart' as v4;
 import '../generated_migrations/schema_v6.dart' as v6;
+import '../generated_migrations/schema_v12.dart' as v12;
+import '../generated_migrations/schema_v14.dart' as v14;
+import '../generated_migrations/schema_v15.dart' as v15;
+import '../generated_migrations/schema_v16.dart' as v16;
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   late SchemaVerifier verifier;
 
@@ -29,7 +35,7 @@ void main() {
     await old.close();
 
     final db = AppDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 12);
+    await verifier.migrateAndValidate(db, 18);
     expect((await db.select(db.sessions).get()).single.name, 'Push A');
     expect(await db.getSetting('weekly_goal'), '5');
     expect(await db.select(db.mediaMatches).get(), isEmpty);
@@ -42,7 +48,7 @@ void main() {
     await old.customStatement("INSERT INTO routines (name, position, created_at) VALUES ('Push A', 0, 1760000000)");
     await old.close();
     final db = AppDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 12);
+    await verifier.migrateAndValidate(db, 18);
     final r = (await db.select(db.routines).get()).single;
     expect(r.name, 'Push A');
     expect(r.programDay, isNull);
@@ -55,7 +61,7 @@ void main() {
     await old.customStatement("INSERT INTO sessions (name, started_at, status) VALUES ('Upper', 1760000000, 'finished')");
     await old.close();
     final db = AppDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 12);
+    await verifier.migrateAndValidate(db, 18);
     final s = (await db.select(db.sessions).get()).single;
     expect(s.source, 'app');
     expect(s.externalId, isNull);
@@ -76,7 +82,7 @@ void main() {
     await old.customStatement('INSERT INTO workout_sets (session_exercise_id, position, weight, reps) VALUES (1, 0, 60, 8)');
     await old.close();
     final db = AppDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 12);
+    await verifier.migrateAndValidate(db, 18);
     final e = (await db.select(db.sessionExercises).get()).single;
     expect(e.restEnabled, isTrue);
     expect(e.supersetGroup, isNull);
@@ -87,7 +93,7 @@ void main() {
   test('v5 → v6 adds the ExerciseDB V2 mapping table', () async {
     final schema = await verifier.schemaAt(5);
     final db = AppDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 12);
+    await verifier.migrateAndValidate(db, 18);
     expect(await db.select(db.edbV2Maps).get(), isEmpty);
     await db.close();
   });
@@ -102,19 +108,15 @@ void main() {
     await old.customStatement("INSERT INTO app_settings (key, value) VALUES ('exercise_dataset_version', '3')");
     await old.close();
     final db = AppDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 12);
-    await ExerciseRepository(db).ensureSeeded(
-      jsonOverride: File('assets/exercises.json').readAsStringSync(),
-      extraJsonOverride: File('assets/extra_exercises.json').readAsStringSync(),
-      sourcesJsonOverride: File('assets/library_sources.json').readAsStringSync(),
-    );
+    await verifier.migrateAndValidate(db, 18);
+    await ExerciseRepository(db).ensureSeeded();
     final bench = await (db.select(db.exercises)..where((t) => t.id.equals('Barbell_Bench_Press_-_Medium_Grip'))).getSingle();
     expect(bench.isFavorite, isTrue, reason: 'favorites survive the reseed');
-    expect(bench.source, 'fedb');
+    expect(bench.source, 'library', reason: 'the exercise I use keeps its id and is a library v2 entry');
     expect((await db.select(db.sessionExercises).get()).single.exerciseId, 'Barbell_Bench_Press_-_Medium_Grip');
     final all = await db.select(db.exercises).get();
-    expect(all.length, greaterThan(2000), reason: 'free sources merged in');
-    expect(all.where((e) => e.id.startsWith('wger_')), isNotEmpty);
+    final library = ((jsonDecode(File('assets/library/library.json').readAsStringSync()) as Map<String, dynamic>)['exercises'] as List).length;
+    expect(all.where((e) => e.source == 'library').length, library, reason: 'the whole v2 library is installed');
     expect(all.where((e) => e.id.startsWith('edbv1_')), isNotEmpty);
     await db.close();
   });
@@ -122,42 +124,129 @@ void main() {
   test('v7 → v8 adds routine overrides, routine supersets and the session→routine link', () async {
     final schema = await verifier.schemaAt(7);
     final db = AppDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 12);
+    await verifier.migrateAndValidate(db, 18);
     await db.close();
   });
 
   test('v8 → v9 adds the partials flag (false for existing sets)', () async {
     final schema = await verifier.schemaAt(8);
     final db = AppDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 12);
+    await verifier.migrateAndValidate(db, 18);
     await db.close();
   });
 
   test('v9 → v10 adds daily food energy and protein', () async {
     final schema = await verifier.schemaAt(9);
     final db = AppDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 12);
+    await verifier.migrateAndValidate(db, 18);
     await db.close();
   });
 
   test('v10 → v11 adds the set plan-adjustment columns', () async {
     final schema = await verifier.schemaAt(10);
     final db = AppDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 12);
+    await verifier.migrateAndValidate(db, 18);
     await db.close();
   });
 
   test('v11 → v12 adds the actual rest taken per set (null for existing sets)', () async {
     final schema = await verifier.schemaAt(11);
     final db = AppDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 12);
+    await verifier.migrateAndValidate(db, 18);
     await db.close();
   });
 
-  test('v1 → v12 in one go', () async {
+  test('v12 → v14 keeps lifting data (a v12 install never had cardio sessions)', () async {
+    final schema = await verifier.schemaAt(12);
+    final old = v12.DatabaseAtV12(schema.newConnection());
+    await old.customStatement("INSERT INTO sessions (name, started_at, status) VALUES ('Push A', 1760000000, 'finished')");
+    await old.close();
+    final db = AppDatabase(schema.newConnection());
+    await verifier.migrateAndValidate(db, 18);
+    expect((await db.select(db.sessions).get()).single.name, 'Push A');
+    expect(await db.select(db.importedSessions).get(), isEmpty, reason: 'a v12 install never had cardio data');
+    await db.close();
+  });
+
+  test('v1 → v15 in one go', () async {
     final schema = await verifier.schemaAt(1);
     final db = AppDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 12);
+    await verifier.migrateAndValidate(db, 18);
+    await db.close();
+  });
+
+  test('v14 → v15 adds the empty store tables (wallet, purchases, boosts, shields, rewards) and keeps data', () async {
+    final schema = await verifier.schemaAt(14);
+    final old = v14.DatabaseAtV14(schema.newConnection());
+    await old.customStatement("INSERT INTO sessions (name, started_at, status) VALUES ('Push A', 1760000000, 'finished')");
+    await old.close();
+    final db = AppDatabase(schema.newConnection());
+    await verifier.migrateAndValidate(db, 18);
+    expect((await db.select(db.sessions).get()).single.name, 'Push A');
+    expect(await db.select(db.creditLedger).get(), isEmpty);
+    expect(await db.select(db.ownedItems).get(), isEmpty);
+    expect(await db.select(db.xpBoosts).get(), isEmpty);
+    expect(await db.select(db.streakShields).get(), isEmpty);
+    expect(await db.select(db.realRewards).get(), isEmpty);
+    expect(await db.select(db.rewardRedemptions).get(), isEmpty);
+    // The idempotency index came with the migration: the same source event cannot be paid twice.
+    Future<void> earn() => db.customStatement(
+        "INSERT INTO credit_ledger (at, amount, kind, reason, source_event_id, generation, note) VALUES (1760000000, 20, 'earn', 'workout', 'workout:1', 0, '')");
+    await earn();
+    await expectLater(earn(), throwsA(anything));
+    await db.close();
+  });
+
+  test('v15 → v16 adds the empty reward-claims and inventory tables and keeps the wallet', () async {
+    final schema = await verifier.schemaAt(15);
+    final old = v15.DatabaseAtV15(schema.newConnection());
+    await old.customStatement(
+        "INSERT INTO credit_ledger (at, amount, kind, reason, source_event_id, generation, note) VALUES (1760000000, 20, 'earn', 'workout', 'workout:1', 0, '')");
+    await old.close();
+    final db = AppDatabase(schema.newConnection());
+    await verifier.migrateAndValidate(db, 18);
+    expect((await db.select(db.creditLedger).get()).single.amount, 20);
+    expect(await db.select(db.rewardClaims).get(), isEmpty);
+    expect(await db.select(db.inventoryItems).get(), isEmpty);
+    await db.close();
+  });
+
+  test('v16 → v17 turns the 24-hour boosts into workout boosts: held ones renamed, a running one keeps going, ended ones closed', () async {
+    final now = DateTime.now();
+    int sec(DateTime d) => d.millisecondsSinceEpoch ~/ 1000;
+    final schema = await verifier.schemaAt(16);
+    final old = v16.DatabaseAtV16(schema.newConnection());
+    for (final (id, used) in [('boost:x2_24h', null), ('boost:x3_24h', null), ('boost:x3_24h', sec(now.subtract(const Duration(days: 3)))), ('boost:x15_3w', null), ('shield', null)]) {
+      await old.customStatement('INSERT INTO inventory_items (item_id, source, acquired_at, used_at) VALUES (?, ?, ?, ?)', [id, 'level:20', sec(now) - 86400 * 5, used]);
+    }
+    // Running: started 2 h ago, already boosted one workout. Ended: two days ago. A workout boost: untouched.
+    final started = now.subtract(const Duration(hours: 2));
+    await old.customStatement('INSERT INTO xp_boosts (id, item_id, multiplier, started_at, expires_at, workouts_left) VALUES (1, ?, 2, ?, ?, NULL)',
+        ['boost:x2_24h', sec(started), sec(started.add(const Duration(hours: 24)))]);
+    await old.customStatement('INSERT INTO xp_boosts (id, item_id, multiplier, started_at, expires_at, workouts_left) VALUES (2, ?, 3, ?, ?, NULL)',
+        ['boost:x3_24h', sec(now) - 86400 * 3, sec(now) - 86400 * 2]);
+    await old.customStatement('INSERT INTO xp_boosts (id, item_id, multiplier, started_at, expires_at, workouts_left) VALUES (3, ?, 1.5, ?, NULL, 0)',
+        ['boost:x15_3w', sec(now) - 86400 * 9]);
+    await old.customStatement("INSERT INTO xp_events (at, amount, reason, session_id) VALUES (?, 120, 'boost', 7)", [sec(started) + 1800]);
+    await old.customStatement("INSERT INTO xp_events (at, amount, reason, session_id) VALUES (?, 300, 'boost', 4)", [sec(now) - 86400 * 3 + 60]);
+    await old.close();
+
+    final db = AppDatabase(schema.newConnection());
+    await verifier.migrateAndValidate(db, 18);
+    Future<void> check() async {
+      final inv = await (db.select(db.inventoryItems)..orderBy([(t) => OrderingTerm.asc(t.id)])).get();
+      expect(inv.map((i) => i.itemId), ['boost:x2_2w', 'boost:x3_2w', 'boost:x3_2w', 'boost:x15_3w', 'shield']);
+      expect(inv.where((i) => i.usedAt == null).length, 4, reason: 'nothing held is lost or used up');
+      final b = {for (final r in await db.select(db.xpBoosts).get()) r.id: r};
+      expect((b[1]!.itemId, b[1]!.workoutsLeft, b[1]!.expiresAt), ('boost:x2_2w', 1, null), reason: '2 workouts, 1 already boosted');
+      expect((b[2]!.itemId, b[2]!.workoutsLeft), ('boost:x3_2w', 0));
+      expect(b[2]!.expiresAt, isNotNull, reason: 'kept for the history');
+      expect((b[3]!.itemId, b[3]!.workoutsLeft, b[3]!.expiresAt), ('boost:x15_3w', 0, null));
+    }
+
+    await check();
+    await db.convertTimedBoosts(now.add(const Duration(minutes: 1)));
+    await check();
     await db.close();
   });
 }

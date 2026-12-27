@@ -2,8 +2,12 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:spotter/features/library/domain/v2/library_meta.dart';
 import 'package:spotter/features/tutorials/domain/media_matcher.dart';
 import 'package:spotter/features/tutorials/domain/youtube.dart';
+
+import '../support/library_ids.dart';
+import '../support/v2_catalog.dart';
 
 void main() {
   group('YouTube links', () {
@@ -36,19 +40,12 @@ void main() {
   });
 
   group('media matcher', () {
-    final edb = ((jsonDecode(File('assets/exercisedb_v1.json').readAsStringSync()) as Map<String, dynamic>)['exercises']
-            as List<dynamic>)
-        .map((e) => EdbExercise.fromJson(e as Map<String, dynamic>))
-        .toList();
+    // Library v2: the dataset records behind the library (same ExerciseDB media ids) and the v2 catalogue.
+    loadLibraryMeta();
+    final edb = [for (final e in libraryEntries) datasetEdb(e)];
     final lib = {
-      for (final e in (jsonDecode(File('assets/exercises.json').readAsStringSync()) as List<dynamic>).cast<Map<String, dynamic>>())
-        e['id'] as String: LibraryExerciseKey(
-          id: e['id'] as String,
-          name: e['name'] as String,
-          equipment: e['equipment'] as String?,
-          primaryMuscles: (e['primaryMuscles'] as List<dynamic>).cast<String>(),
-          secondaryMuscles: (e['secondaryMuscles'] as List<dynamic>).cast<String>(),
-        ),
+      for (final e in v2Catalog().values)
+        e.id: LibraryExerciseKey(id: e.id, name: e.name, equipment: e.equipment, primaryMuscles: e.primaryMuscles, secondaryMuscles: e.secondaryMuscles),
     };
     final matcher = MediaMatcher(edb);
 
@@ -60,21 +57,23 @@ void main() {
     });
 
     test('key lifts match the right animation with high confidence', () {
-      const expected = {
+      final expected = {
         'Barbell_Bench_Press_-_Medium_Grip': 'barbell bench press',
         'Pullups': 'pull-up',
         'Barbell_Deadlift': 'barbell deadlift',
         'Dumbbell_Bench_Press': 'dumbbell bench press',
-        'Barbell_Curl': 'barbell curl',
+        v2('Barbell_Curl'): 'barbell curl',
         'Bent_Over_Barbell_Row': 'barbell bent over row',
         'Seated_Cable_Rows': 'cable seated row',
-        'Dips_-_Triceps_Version': 'triceps dip',
-        'Front_Barbell_Squat': 'barbell front squat',
+        v2('Dips_-_Triceps_Version'): 'triceps dip',
+        v2('Front_Barbell_Squat'): 'barbell front squat',
       };
       for (final e in expected.entries) {
         final m = matcher.match(lib[e.key]!);
         expect(m.best!.edb.name.toLowerCase(), e.value, reason: e.key);
         expect(m.confidence, MatchConfidence.high, reason: e.key);
+        // And it is the entry's own media.
+        expect(m.best!.edb.id, LibraryMeta.of(e.key)!.media, reason: e.key);
       }
     });
 
@@ -89,25 +88,29 @@ void main() {
       expect(MediaMatcher.muscleScore(['lower back'], ['erector spinae']), 1);
     });
 
-    test('dead GIFs (HTTP 404) are never matched, and no override points at one', () {
+    test('GIFs missing upstream (HTTP 404, tool/library/verify_media.dart) are never matched and are marked "no animation"', () {
+      final missing = ((jsonDecode(File('tool/library/missing_gifs.json').readAsStringSync()) as Map<String, dynamic>)['missing'] as List<dynamic>)
+          .cast<String>()
+          .toSet();
+      for (final e in libraryEntries) {
+        expect(LibraryMeta.byMedia(e['media'] as String)!.hasGif, !missing.contains(e['media']) && e['reject_gif'] != true, reason: '${e['id']}');
+      }
       final dead = edb.where((e) => !e.gifAvailable).map((e) => e.id).toSet();
-      expect(dead.length, 176);
+      expect(dead, missing);
       for (final k in lib.values) {
         for (final c in matcher.match(k).candidates) {
           expect(dead.contains(c.edb.id), isFalse, reason: k.id);
         }
       }
-      final overrides = (jsonDecode(File('assets/media_overrides.json').readAsStringSync()) as Map<String, dynamic>)['overrides']
-          as Map<String, dynamic>;
-      expect(overrides.values.whereType<String>().where(dead.contains), isEmpty);
     });
 
-    test('most of the library gets a usable demo', () {
+    test('every library exercise has its own demo, and most of the catalogue matches one', () {
+      expect(LibraryMeta.items.where((i) => i.hasThumb).length, LibraryMeta.items.length, reason: 'a still for every library entry');
       var usable = 0;
       for (final k in lib.values) {
         if (matcher.match(k).confidence != MatchConfidence.none) usable++;
       }
-      // The strict rule (same movement and equipment, else no GIF) drops the loose matches that used to count: 74 % keep a demo.
+      // The strict rule (same movement and equipment, else no GIF) still finds a demo for most names.
       expect(usable / lib.length, greaterThan(0.7));
     });
   });

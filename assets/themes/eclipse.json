@@ -1,0 +1,138 @@
+{
+  "id": "eclipse",
+  "name": "Eclipse",
+  "tagline": "Mythic. The sun swallowed whole: violet midnight, a corona of gold at noon, blood-red dusk, blue night. Moves with the hour.",
+  "tier": "mythic",
+  "colors": {
+    "warning": "#FFC145",
+    "danger": "#FF6B78",
+    "streak": "#FF9447",
+    "textPrimary": "#FFFFFF",
+    "textSecondary": "#A9AEBB",
+    "textTertiary": "#9BA0AD",
+    "green": "#4BE38F",
+    "yellow": "#FFC145",
+    "red": "#FF6B78",
+    "volumeUnder": "#7A6BDC",
+    "volumeLow": "#B7A8FF",
+    "unranked": "#3A4255",
+    "background": "#08060F",
+    "surface": "#17151D",
+    "surfaceHigh": "#211F27",
+    "surfaceTop": "#34333A",
+    "outline": "#201931",
+    "outlineBright": "#35294D",
+    "cardLight": "#12B48CFF",
+    "cardEdge": "#47B48CFF",
+    "pressHighlight": "#1AB48CFF",
+    "primary": "#B48CFF",
+    "onPrimary": "#0A0A10",
+    "xp": "#FFD25C",
+    "hold": "#7FE7FF",
+    "shadow": "#73B48CFF",
+    "bodyBase": "#1C1A22",
+    "bodyStructure": "#191327"
+  },
+  "style": {
+    "card": {
+      "surface": "glass",
+      "radius": 22,
+      "border": "accent",
+      "shadow": "glow"
+    },
+    "nav": {
+      "look": "glass",
+      "radius": 30
+    },
+    "hero": "foil",
+    "bar": "glow",
+    "celebration": {
+      "effect": "confetti",
+      "colors": [
+        "#B48CFF",
+        "#FFC94D",
+        "#FF5E7A",
+        "#6FB8FF"
+      ]
+    },
+    "effect": "eclipse"
+  },
+  "gradient": {
+    "drive": "timeOfDay",
+    "loop": true,
+    "stops": [
+      {
+        "background": "#08060F",
+        "surface": "#17151D",
+        "surfaceHigh": "#211F27",
+        "surfaceTop": "#34333A",
+        "outline": "#201931",
+        "outlineBright": "#35294D",
+        "cardLight": "#12B48CFF",
+        "cardEdge": "#47B48CFF",
+        "pressHighlight": "#1AB48CFF",
+        "primary": "#B48CFF",
+        "onPrimary": "#0A0A10",
+        "xp": "#FFD25C",
+        "hold": "#7FE7FF",
+        "shadow": "#73B48CFF",
+        "bodyBase": "#1C1A22",
+        "bodyStructure": "#191327"
+      },
+      {
+        "background": "#0E0905",
+        "surface": "#1C1814",
+        "surfaceHigh": "#26221E",
+        "surfaceTop": "#393532",
+        "outline": "#30240F",
+        "outlineBright": "#4D3B18",
+        "cardLight": "#12FFC94D",
+        "cardEdge": "#47FFC94D",
+        "pressHighlight": "#1AFFC94D",
+        "primary": "#FFC94D",
+        "onPrimary": "#1A1000",
+        "xp": "#B48CFF",
+        "hold": "#FFF0B8",
+        "shadow": "#73FFC94D",
+        "bodyBase": "#211D19",
+        "bodyStructure": "#261C0C"
+      },
+      {
+        "background": "#120608",
+        "surface": "#201517",
+        "surfaceHigh": "#2A1F21",
+        "surfaceTop": "#3D3334",
+        "outline": "#331218",
+        "outlineBright": "#501D26",
+        "cardLight": "#12FF5E7A",
+        "cardEdge": "#47FF5E7A",
+        "pressHighlight": "#1AFF5E7A",
+        "primary": "#FF5E7A",
+        "onPrimary": "#0A0A10",
+        "xp": "#FFC94D",
+        "hold": "#FFB3C0",
+        "shadow": "#73FF5E7A",
+        "bodyBase": "#251A1C",
+        "bodyStructure": "#2A0F13"
+      },
+      {
+        "background": "#04070F",
+        "surface": "#13161D",
+        "surfaceHigh": "#1D2027",
+        "surfaceTop": "#31343A",
+        "outline": "#132031",
+        "outlineBright": "#20354D",
+        "cardLight": "#126FB8FF",
+        "cardEdge": "#476FB8FF",
+        "pressHighlight": "#1A6FB8FF",
+        "primary": "#6FB8FF",
+        "onPrimary": "#0A0A10",
+        "xp": "#FF5E7A",
+        "hold": "#C9F5FF",
+        "shadow": "#736FB8FF",
+        "bodyBase": "#181B22",
+        "bodyStructure": "#0F1927"
+      }
+    ]
+  }
+}

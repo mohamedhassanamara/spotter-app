@@ -19,9 +19,9 @@ void main() {
     final first = rows.first;
 
     debugPrint('STEP Train tab preview: the name is plain text, a tap opens the routine, not the exercise page');
-    await h.goTab(Icons.fitness_center_outlined);
+    await h.goTrain();
     await h.scrollToTop();
-    final previewName = find.byKey(ValueKey('preview-${push.id}-${first.exerciseId}'));
+    final previewName = find.byKey(ValueKey('preview-${push.id}'));
     await h.waitFor(previewName, reason: 'preview entry');
     expect(find.descendant(of: previewName, matching: find.byType(InkWell)), findsNothing, reason: 'no tap target of its own');
     await h.tap(previewName);
@@ -59,7 +59,7 @@ void main() {
     await tester.pageBack();
     await h.settle(8);
     await h.scrollToTop();
-    final card = find.ancestor(of: find.byKey(ValueKey('preview-${push.id}-${first.exerciseId}')), matching: find.byType(AppCard)).first;
+    final card = find.ancestor(of: find.byKey(ValueKey('preview-${push.id}')), matching: find.byType(AppCard)).first;
     await h.tap(find.descendant(of: card, matching: find.text('Start')));
     final workoutName = find.byWidgetPredicate((w) => w.key is ValueKey<String> && (w.key! as ValueKey<String>).value.startsWith('exercise-name-') && !(w.key! as ValueKey<String>).value.contains('-tap-')).first;
     await h.waitFor(workoutName, scroll: false, reason: 'the workout is open');

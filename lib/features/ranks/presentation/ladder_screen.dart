@@ -7,6 +7,8 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/common.dart';
 import '../../coach/domain/suggestion_engine.dart' show formatKg;
 import '../domain/ranks.dart';
+import '../../../core/ui/ui.dart' show Pressable;
+import 'badge_viewer.dart';
 import 'rank_badge.dart';
 
 /// Every tier of the ladder with its badges (all divisions), what each one asks for at your bodyweight, where you
@@ -29,11 +31,21 @@ class LadderScreen extends ConsumerWidget {
         key: const ValueKey('ladder-list'),
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: [
-          Text(
-            'Nine tiers, Iron to Immortal. Iron to Olympian have three divisions each (1 → 3, 3 is the highest), each worth 37.5 strength; '
-            'Immortal has none, only RR. Every lift is scored from its best valid set in the last 90 days against a strength standard.',
-            style: AppType.bodyS.copyWith(color: AppColors.textSecondary),
-          ),
+          Row(children: [
+            // Home's badge lands here.
+            Pressable(
+              semanticLabel: 'Open your badge large',
+              onTap: overall == null ? null : () => showBadgeViewer(context, points: overall.value, overall: overall, asks: (p) => _asks(standards, bw, p)),
+              child: Hero(tag: rankLadderHero, flightShuttleBuilder: rankBadgeFlight, child: RankBadge(score: overall, size: BadgeSize.medium, width: 96)),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Text(
+                'Nine tiers, Iron to Immortal, three divisions each; Immortal has only RR. Your best set of the last 90 days counts. Tap a badge to see it large.',
+                style: AppType.bodyS.copyWith(color: AppColors.textSecondary),
+              ),
+            ),
+          ]),
           const SizedBox(height: 14),
           for (final t in Tier.values.reversed) ...[
             _TierCard(tier: t, overall: overall, standards: standards, bodyweight: bw, exercises: summary?.exercises ?? const []),
@@ -50,6 +62,15 @@ class LadderScreen extends ConsumerWidget {
     );
   }
 }
+
+String _askedKg(StrengthStandard s, double bodyweight, double points) => '${(s.ratioForPoints(points) * s.normalizer(bodyweight)).round()} kg';
+
+/// What [points] takes on each reference lift at [bodyweight] (nothing without one).
+List<(String, String)> _asks(List<StrengthStandard> standards, double bodyweight, double points) => [
+      if (bodyweight > 0)
+        for (final id in LadderScreen.referenceStandards)
+          for (final s in standards.where((s) => s.id == id).take(1)) (s.name, _askedKg(s, bodyweight, points)),
+    ];
 
 class _TierCard extends StatelessWidget {
   const _TierCard({required this.tier, required this.overall, required this.standards, required this.bodyweight, required this.exercises});
@@ -89,10 +110,27 @@ class _TierCard extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(Radii.chip)),
               child: Text('YOU ARE HERE · ${overall!.label} · ${overall!.rr} RR',
-                  style: AppType.label.copyWith(fontSize: 11, color: const Color(0xFF10131A))),
+                  style: AppType.label.copyWith(fontSize: 11, color: AppColors.onPrimary)),
             ),
         ]),
-        const SizedBox(height: 10),
+        const SizedBox(height: 12),
+        // Large enough to see what each division adds; a tap opens it over the whole screen.
+        Row(children: [
+          for (final p in starts)
+            Expanded(
+              child: Pressable(
+                key: ValueKey('ladder-badge-${p.toInt()}'),
+                semanticLabel: '${RankScore(p).label} badge, open it large',
+                onTap: () => showBadgeViewer(context, points: p, overall: overall, asks: (x) => _asks(standards, bodyweight, x)),
+                child: Column(children: [
+                  RankBadge(score: RankScore(p), size: BadgeSize.medium, width: tier.isApex ? 120 : 84, animate: false),
+                  const SizedBox(height: 4),
+                  if (!tier.isApex) Text(RankScore(p).label, style: AppType.caption.copyWith(fontWeight: FontWeight.w700, color: overall?.label == RankScore(p).label ? color : AppColors.textSecondary)),
+                ]),
+              ),
+            ),
+        ]),
+        const SizedBox(height: 14),
         if (bodyweight <= 0)
           Text('Add your bodyweight to see what it takes.', style: AppType.bodyS.copyWith(color: AppColors.textSecondary))
         else ...[
@@ -106,10 +144,7 @@ class _TierCard extends StatelessWidget {
               TableRow(children: [
                 const SizedBox.shrink(),
                 for (final p in starts)
-                  Column(children: [
-                    RankBadge(score: RankScore(p), size: BadgeSize.small, width: 34, animate: false),
-                    Text(tier.isApex ? '' : RankScore(p).divisionLabel, style: AppType.label.copyWith(fontSize: 11, color: AppColors.textSecondary)),
-                  ]),
+                  Text(tier.isApex ? '' : RankScore(p).divisionLabel, textAlign: TextAlign.center, style: AppType.label.copyWith(fontSize: 11, color: AppColors.textSecondary)),
               ]),
               for (final s in lifts)
                 TableRow(children: [
@@ -118,8 +153,9 @@ class _TierCard extends StatelessWidget {
                 ]),
             ],
           ),
-          const SizedBox(height: 6),
-          for (final s in lifts)
+          // Your own lifts once, on the tier you are in.
+          if (here) const SizedBox(height: 6),
+          if (here) for (final s in lifts)
             Text('${s.name}: ${_mine(s)}', style: AppType.bodyS.copyWith(color: AppColors.textSecondary, fontFeatures: AppType.tabular)),
         ],
       ]),
@@ -159,7 +195,7 @@ class _TierCard extends StatelessWidget {
     );
   }
 
-  String _kg(StrengthStandard s, double points) => '${(s.ratioForPoints(points) * s.normalizer(bodyweight)).round()} kg';
+  String _kg(StrengthStandard s, double points) => _askedKg(s, bodyweight, points);
 }
 
 class _MuscleOnLadder extends StatelessWidget {

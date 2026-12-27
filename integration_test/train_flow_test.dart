@@ -49,9 +49,8 @@ Future<List<(SessionExercise, WorkoutSet)>> _activeSets(AppHarness h) async {
 Future<void> _finish(AppHarness h) async {
   await h.scrollToTop();
   await h.tap(find.text('Finish'));
-  if (find.text('Finish workout?').evaluate().isNotEmpty) {
-    await h.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Finish')));
-  }
+ await h.confirmFinish();
+  await h.confirmFinish();
   await h.settle(6);
   // Edited sessions offer to update the routine (covered by routine_edit_flow_test).
   if (find.text('Update routine?').evaluate().isNotEmpty) await h.tap(find.byKey(const ValueKey('keep-routine')));
@@ -87,7 +86,7 @@ void main() {
     await h.pumpApp();
 
     debugPrint('STEP Train → Push');
-    await h.goTab(Icons.fitness_center_outlined);
+    await h.goTrain();
     await h.waitFor(find.text('Push'));
     await h.tap(find.text('Start').at(2));
     await h.waitFor(find.text('High-to-Low Cable Fly'), reason: 'Push opened');
@@ -164,7 +163,7 @@ void main() {
     await h.scrollToTop();
     await h.tap(find.byTooltip('Minimize workout'));
     await h.waitFor(find.byKey(const ValueKey('mini-workout-bar')), reason: 'mini bar over the tabs');
-    await h.goTab(Icons.menu_book_outlined);
+    await h.goLibrary();
     expect(find.byKey(const ValueKey('mini-workout-bar')), findsOneWidget, reason: 'visible on other tabs');
     await h.tap(find.byKey(const ValueKey('mini-workout-bar')));
     await h.waitFor(find.text('High-to-Low Cable Fly'), reason: 'resumed');
@@ -172,7 +171,8 @@ void main() {
     await _finish(h);
     final all = (await tester.runAsync(() => h.db!.select(h.db!.workoutSets).get()))!;
     final pushSets = all.where((x) => x.completedAt != null && x.completedAt!.isAfter(DateTime.now().subtract(const Duration(hours: 1)))).toList();
-    expect(pushSets.where((x) => x.setType == 'drop'), hasLength(1));
+    // (A drop the coach suggested after a missed range may stand beside it.)
+    expect(pushSets.where((x) => x.setType == 'drop').map((x) => x.id), contains(added.id));
     expect(pushSets.where((x) => !x.completed), isEmpty);
     expect(pushSets.any((x) => x.rpe == effortRpe), isTrue, reason: 'cycled effort stored');
     await h.leaveSummary();
@@ -186,7 +186,7 @@ void main() {
     await h.launchFresh();
     await h.onboard();
 
-    await h.goTab(Icons.fitness_center_outlined);
+    await h.goTrain();
     await h.waitFor(find.text('Pull'));
     await h.tap(find.text('Start').at(3));
     await h.waitFor(find.text('Assisted Pull-Ups'));
@@ -224,7 +224,7 @@ void main() {
     await h.launchFresh();
     await h.onboard();
 
-    await h.goTab(Icons.fitness_center_outlined);
+    await h.goTrain();
     await h.waitFor(find.text('Upper'));
     await h.tap(find.text('Start'));
     await h.waitFor(find.text('Chest Press'), reason: 'workout opened with my names');
@@ -249,9 +249,9 @@ void main() {
     debugPrint('STEP replace Machine Chest Fly via the program substitutions');
     await h.tap(_inBlock('Machine Chest Fly', find.byTooltip('Exercise menu')));
     await h.tap(find.text('Replace'));
-    await h.waitFor(find.text('FROM THE PROGRAM'));
+    await h.waitFor(find.text('PROGRAM SUBSTITUTION'));
     await h.tap(find.text('DB Flye'));
-    await h.waitFor(find.text('Dumbbell Flyes'), reason: 'replaced exercise');
+    await h.waitFor(find.text('Dumbbell Fly'), reason: 'replaced exercise');
     expect(find.text('Machine Chest Fly'), findsNothing);
 
     debugPrint('STEP background mid-workout and resume');
@@ -263,7 +263,7 @@ void main() {
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await h.settle();
-    expect(find.text('Dumbbell Flyes'), findsOneWidget);
+    expect(find.text('Dumbbell Fly'), findsOneWidget);
 
     debugPrint('STEP cold restart: resume from Home');
     await h.pumpApp();

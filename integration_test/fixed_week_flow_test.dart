@@ -22,8 +22,8 @@ void main() {
     await h.onboard();
 
     expect(_anyWeekText(), isFalse, reason: 'Home');
-    await h.goTab(Icons.fitness_center_outlined);
-    await h.waitFor(find.text('Start empty workout'));
+    await h.goTrain();
+    await h.waitFor(find.text('Empty workout'));
     for (final (i, name) in ['Upper', 'Lower', 'Push', 'Pull', 'Arms'].indexed) {
       debugPrint('STEP start $name');
       await h.scrollToTop();
@@ -44,15 +44,15 @@ void main() {
       await h.scrollToTop();
       await h.tap(find.text('Discard workout'));
       await h.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Discard')));
-      await h.goTab(Icons.fitness_center_outlined);
+      await h.goTrain();
       await h.scrollToTop();
-      await h.waitFor(find.text('Start empty workout'), scroll: false);
+      await h.waitFor(find.text('Empty workout'), scroll: false);
     }
 
     debugPrint('STEP Settings → Program');
     await h.goTab(Icons.home_outlined);
     await h.tap(find.byTooltip('Settings'));
-    await h.waitFor(find.textContaining('One fixed weekly template'), reason: 'Program tile');
+    await h.waitFor(find.byKey(const ValueKey('settings-defaults')));
     expect(_anyWeekText(), isFalse, reason: 'Settings');
 
     await h.expectNoLoggedErrors();

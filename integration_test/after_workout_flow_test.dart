@@ -10,7 +10,7 @@ void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   Future<void> startUpperAndTick(AppHarness h, {int start = 0}) async {
-    await h.goTab(Icons.fitness_center_outlined);
+    await h.goTrain();
     await h.scrollToTop();
     await h.waitFor(find.text('Start'));
     await h.tap(find.text('Start').at(start));
@@ -23,9 +23,7 @@ void main() {
   Future<void> tapFinish(AppHarness h) async {
     await h.scrollToTop();
     await h.tap(find.text('Finish'));
-    if (find.text('Finish workout?').evaluate().isNotEmpty) {
-      await h.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Finish')));
-    }
+    await h.confirmFinish();
     await h.settle(6);
     if (find.text('Update routine?').evaluate().isNotEmpty) await h.tap(find.byKey(const ValueKey('keep-routine')));
   }
@@ -38,23 +36,16 @@ void main() {
     await tester.runAsync(() => onlyWorkout(h.db!, 1)); // trained yesterday: today's workout grows the streak
     await h.pumpApp();
 
-    debugPrint('STEP Finish: the "Calculating your results…" loader first');
+    debugPrint('STEP Finish: straight to the results');
     await startUpperAndTick(h);
     await h.scrollToTop();
     await tester.tap(find.text('Finish'));
     await tester.pump(const Duration(milliseconds: 400));
-    if (find.text('Finish workout?').evaluate().isNotEmpty) {
-      await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Finish')));
-      await tester.pump(const Duration(milliseconds: 400));
-    }
+    await h.confirmFinish();
     if (find.text('Update routine?').evaluate().isNotEmpty) {
       await tester.tap(find.byKey(const ValueKey('keep-routine')));
       await tester.pump(const Duration(milliseconds: 400));
     }
-    expect(find.byKey(const ValueKey('calculating-results')), findsOneWidget, reason: 'the loader comes right after Finish');
-    expect(find.textContaining('Calculating your results'), findsOneWidget);
-    expect(find.text('WORKOUT COMPLETE'), findsNothing, reason: 'nothing else before the loader is done');
-    await h.shot('after-0-loader');
 
     debugPrint('STEP Congratulations: duration, effort, volume, PRs, XP');
     await h.waitForSummary(reason: 'Congratulations after the loader');
@@ -80,13 +71,18 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('rank-sequence'))); // fast-forward
       await h.settle(6);
       expect(find.byKey(const ValueKey('rank-sequence')), findsOneWidget, reason: 'a tap does not leave');
-      await h.tap(find.byKey(const ValueKey('after-continue')));
+      await h.waitFor(find.byKey(const ValueKey('after-continue')), timeout: const Duration(seconds: 15), scroll: false);
+      await tester.tap(find.byKey(const ValueKey('after-continue')));
     }
 
     debugPrint('STEP Streak: the flame, then Continue → Home');
-    await h.waitFor(find.byKey(const ValueKey('streak-celebration')), scroll: false, reason: 'the Streak screen');
-    await tester.pump(const Duration(milliseconds: 900)); // transition done, the flame still burning
-    expect(find.byKey(const ValueKey('after-continue')), findsNothing, reason: 'Continue waits for the flame');
+    // Looked at the moment it opens: the show takes about two seconds, and a busy simulator can be slow to get round to it.
+    for (var i = 0; i < 200 && find.byKey(const ValueKey('streak-celebration')).evaluate().isEmpty; i++) {
+      await tester.pump(const Duration(milliseconds: 40));
+    }
+    // On its own page: the Rank page is still sliding away with its button.
+    final streakPage = find.ancestor(of: find.byKey(const ValueKey('streak-celebration')), matching: find.byType(Scaffold)).first;
+    expect(find.descendant(of: streakPage, matching: find.byKey(const ValueKey('after-continue'))), findsNothing, reason: 'Continue waits for the flame');
     await h.settle(10);
     await h.shot('after-3-streak');
     await h.waitFor(find.byKey(const ValueKey('after-continue')), timeout: const Duration(seconds: 10), scroll: false, reason: 'Continue after the flame');

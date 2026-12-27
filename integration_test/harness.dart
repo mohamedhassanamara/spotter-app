@@ -9,10 +9,12 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:spotter/app.dart';
+import 'package:spotter/core/content.dart';
 import 'package:spotter/core/db/database.dart';
 import 'package:spotter/core/diagnostics/error_log.dart';
 import 'package:spotter/core/providers.dart';
 import 'package:spotter/bootstrap.dart';
+import 'package:spotter/features/import/data/liftoff_import_service.dart' show liftoffStreakDays;
 
 /// Shared helpers for the tap-driven flows. Every flow starts from a fresh install.
 class AppHarness {
@@ -27,7 +29,13 @@ class AppHarness {
   Future<void> launchFresh({List<Override> overrides = const []}) async {
     this.overrides = overrides;
     driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+    // The owner's routines, which no build carries, straight from the repository (as test/flutter_test_config.dart does).
+    const repo = String.fromEnvironment('REPO');
+    if (repo.isNotEmpty) Content.ownerFile = (path) => File('$repo/$path').readAsString();
+    liftoffStreakDays = 177;
     final docs = await getApplicationDocumentsDirectory();
+    // Fresh means deleting the app's data: only ever on a simulator, never on somebody's phone.
+    if (Platform.isIOS && !docs.path.contains('/CoreSimulator/')) fail('These flows delete the Spotter data on the device: run them on a simulator.');
     for (final suffix in ['', '-wal', '-shm', '-journal']) {
       final f = File('${docs.path}/spotter.sqlite$suffix');
       if (f.existsSync()) f.deleteSync();
@@ -55,6 +63,15 @@ class AppHarness {
     await db?.close();
   }
 
+  /// The Finish confirmation sheet (a quick summary): confirms it when it is showing.
+  Future<void> confirmFinish() async {
+    final confirm = find.byKey(const ValueKey('finish-confirm'));
+    for (var i = 0; i < 10 && confirm.evaluate().isEmpty; i++) {
+      await settle(2);
+    }
+    if (confirm.evaluate().isNotEmpty) await tap(confirm);
+  }
+
   /// After Finish: waits for the first after-workout screen (Congratulations).
   Future<void> waitForSummary({String? reason}) =>
       waitFor(find.text('WORKOUT COMPLETE'), timeout: const Duration(seconds: 45), reason: reason ?? 'summary', scroll: false);
@@ -66,7 +83,7 @@ class AppHarness {
     while (DateTime.now().isBefore(end)) {
       await settle(3);
       if (find.byKey(const ValueKey('streak-celebration')).evaluate().isNotEmpty) return;
-      if (find.byType(NavigationBar).evaluate().isNotEmpty) return; // Home
+      if (find.byKey(const ValueKey('floating-tab-bar')).evaluate().isNotEmpty) return; // Home
       if (find.text('RANK UP').evaluate().isNotEmpty) {
         await tester.tapAt(const Offset(200, 400));
       } else if (find.byKey(const ValueKey('rank-sequence')).evaluate().isNotEmpty) {
@@ -86,6 +103,13 @@ class AppHarness {
     } else {
       await tap(find.text('Done'));
     }
+  }
+
+  /// Opens one page of Settings (`spotter`, `gym`, `reminders`, `data`…) from a screen with the gear.
+  Future<void> openSettings(String page) async {
+    await tap(find.byTooltip('Settings'));
+    await tap(find.byKey(ValueKey('settings-$page')));
+    await settle(8);
   }
 
   /// Pumps frames (with real async gaps for DB work) without waiting for repeating animations.
@@ -147,6 +171,14 @@ class AppHarness {
     await settle();
   }
 
+  /// Taps what a moving page is about to show (nothing to scroll to).
+  Future<void> tapNow(Finder finder) async {
+    await waitFor(finder, scroll: false);
+    await settle(10);
+    await tester.tap(finder.first, warnIfMissed: false);
+    await settle();
+  }
+
   Future<void> longPress(Finder finder) async {
     await waitFor(finder);
     await tester.ensureVisible(finder.first);
@@ -157,13 +189,17 @@ class AppHarness {
 
   /// Onboarding with a bodyweight (needed for ranks and assisted lifts), no Health.
   Future<void> onboard({String bodyweight = '80'}) async {
-    await waitFor(find.text('Spotter'), reason: 'onboarding');
-    await tester.enterText(find.byType(TextField).first, bodyweight);
+    Finder key(String k) => find.byKey(ValueKey(k));
+    await tapNow(key('onboarding-start'));
+    await tapNow(key('onboarding-weight'));
+    await tester.enterText(find.byType(EditableText).last, bodyweight);
     await settle(3);
-    await tap(find.text('Next'));
-    await tap(find.text('Not now'));
-    await tap(find.text("Let's lift"));
-    await waitFor(find.byIcon(Icons.fitness_center_outlined), reason: 'home after onboarding');
+    await tapNow(find.text('OK'));
+    await tapNow(key('onboarding-next'));
+    await tapNow(key('onboarding-own-plan'));
+    await tapNow(key('onboarding-next')); // Health and alerts: not now.
+    await tapNow(key('onboarding-look'));
+    await waitFor(find.byKey(const ValueKey('tab-train')), reason: 'home after onboarding');
     // Program routines install right after the first frame.
     for (var i = 0; i < 30; i++) {
       final routines = await tester.runAsync(() => db!.select(db!.routines).get());
@@ -172,7 +208,32 @@ class AppHarness {
     }
   }
 
-  Future<void> goTab(IconData icon) => tap(find.byIcon(icon));
+  /// Taps a bottom tab, named by its (old) outlined icon; the tabs are custom-drawn now, so they are found by key.
+  Future<void> goTab(IconData icon) {
+    final key = switch (icon) {
+      Icons.home_outlined => 'tab-home',
+      Icons.fitness_center_outlined => 'tab-train',
+      Icons.local_fire_department_outlined => 'tab-cardio',
+      Icons.insights_outlined => 'tab-progress',
+      Icons.person_outline_rounded => 'tab-profile',
+      _ => throw ArgumentError('not a tab icon: $icon'),
+    };
+    return tap(find.byKey(ValueKey(key)));
+  }
+
+  /// The Train tab on its Routines segment (also when Train is already the current tab).
+  Future<void> goTrain() async {
+    if (find.byKey(const ValueKey('train-seg-routines')).evaluate().isEmpty) await tap(find.byKey(const ValueKey('tab-train')));
+    final seg = find.byKey(const ValueKey('train-seg-routines'));
+    if (seg.evaluate().isNotEmpty) await tap(seg);
+  }
+
+  /// The Library lives inside Train (a "Routines | Library" segment).
+  Future<void> goLibrary() async {
+    // Tap the tab only when we are elsewhere (tapping the current tab resets its stack).
+    if (find.byKey(const ValueKey('train-seg-library')).evaluate().isEmpty) await tap(find.byKey(const ValueKey('tab-train')));
+    await tap(find.byKey(const ValueKey('train-seg-library')));
+  }
 
   /// Saves what's on screen as [name].png in `--dart-define=SHOTS_DIR=<host folder>` (simulator runs
   /// can write there), else in the app's Documents/screenshots.

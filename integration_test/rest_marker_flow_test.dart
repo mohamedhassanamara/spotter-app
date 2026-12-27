@@ -12,8 +12,8 @@ void main() {
     final h = AppHarness(tester);
     await h.launchFresh();
     await h.onboard();
-    await h.goTab(Icons.fitness_center_outlined);
-    await h.waitFor(find.text('Start empty workout'));
+    await h.goTrain();
+    await h.waitFor(find.text('Empty workout'));
     await h.scrollToTop();
     await h.tap(find.text('Start').at(0));
     await h.waitFor(find.text('Chest Press'), reason: 'Upper opened');

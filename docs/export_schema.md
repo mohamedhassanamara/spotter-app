@@ -38,8 +38,10 @@ Start an export from **Settings → Export**. The files go to the iOS share shee
 | `readiness_days` | array | |
 | `custom_exercises` | array | user-created exercises |
 | `ego_freezes` | array | progression freezes caused by ego flags |
+| `cardio_sessions` | array | finished cardio sessions (additive field, schema stays `1`); see below |
 | `xp_events` | array | XP ledger |
 | `achievements` | array | unlocked achievements |
+| `settings` | object | the settings that move with a person (`movableSettings` in `export_schema.dart`), as stored strings |
 
 ### `bodyweights[]`
 | Field | Type | Null | Notes |
@@ -56,7 +58,7 @@ Start an export from **Settings → Export**. The files go to the iOS share shee
 | `name` | string | no | |
 | `position` | int | no | display order |
 | `created_at` | timestamp | no | |
-| `exercises[]` | array | no | each item has `exercise_id`, `exercise_name`, `position`, `rep_min`, `rep_max`, `target_sets`, `target_rir`, `rest_s` |
+| `exercises[]` | array | no | each item has `exercise_id`, `exercise_name`, `position`, `rep_min`, `rep_max`, `target_sets`, `target_rir`, `rest_s`, `override_rep_min`, `override_rep_max`, `display_name`, `superset_group` |
 
 ### `sessions[]`
 | Field | Type | Null | Notes |
@@ -72,6 +74,8 @@ Start an export from **Settings → Export**. The files go to the iOS share shee
 | `readiness_band` | string | yes | `green`, `yellow` or `red` |
 | `xp_earned` | int | no | session XP plus bonuses (weekly goal, quests) |
 | `health_synced` | bool | no | the workout was written to Apple Health |
+| `source` | string | no | `app`, or where the workout was imported from |
+| `external_id` | string | yes | its id there |
 | `exercises[]` | array | no | see below |
 
 ### `sessions[].exercises[]`
@@ -111,6 +115,8 @@ Start an export from **Settings → Export**. The files go to the iOS share shee
 | `e1rm_kg` | number | yes | Epley on effective reps, `weight × (1 + (reps + RIR)/30)`, with RPE 9 assumed when it's missing. Working sets only. External load only, so bodyweight is not added. |
 | `set_type` | string | no | `warmup`, `working` or `drop` (drop sets count for volume, never for e1RM, ranks or PRs). |
 | `rest_seconds` | int | yes | rest actually taken before this set: previous set's ✓ to this ✓, or to the moment the rest timer was skipped. Null for a first set or a set not done. |
+| `target_rep_min` | int | yes | the set's own rep target, when it had one |
+| `target_rep_max` | int | yes | |
 | `is_ego_set` | bool | no | override (load > 5 % above the suggestion) whose reps fell below the set's target range. Excluded from ranks and PRs. |
 
 ### `readiness_days[]`
@@ -185,3 +191,18 @@ Booleans are `true` or `false`. Nulls are empty fields. Column names match the J
   `session_id, session_started_at, session_exercise_id, exercise_id, exercise_name, exercise_position, rep_min, rep_max, target_rir, suggestion_kind, set_id, position, is_warmup, weight_kg, reps, rpe, rir, completed, completed_at, suggested_weight_kg, suggested_reps, is_override, override_reason, e1rm_kg, set_type, is_ego_set`
 - `spotter-readiness-days-<stamp>.csv`, one row per day:
   `date, hrv_ms, resting_hr_bpm, sleep_minutes, active_energy_kcal, readiness_score, readiness_band, calibrating, explanation`
+
+## Cardio sessions (additive)
+
+`cardio_sessions` in the JSON, and `spotter-cardio-<stamp>.csv` (one row per imported cardio session, oldest first). These are workouts imported from Apple Health (and, for old installs, sessions converted from the removed cardio plan feature).
+Columns (CSV) / fields (JSON): `id, health_workout_id, activity_type, title, started_at, ended_at, duration_s, avg_hr_bpm, max_hr_bpm, kcal, distance_m, hr_drift_pct, hr_recovery_1m_bpm, load, rating, xp_earned, origin, zone_seconds`
+
+| Field | Meaning |
+|---|---|
+| `health_workout_id` | HKWorkout UUID (unique: one import per workout), or `legacy-<id>` for a converted session that never had one |
+| `activity_type` | `running, walking, hiking, cycling, swimming, elliptical, stairs, rowing, hiit, mixed, other` |
+| `hr_drift_pct` | Steady sessions ≥ 20 min: heart-rate rise between the first and second half at the same effort |
+| `load` | Simplified TRIMP: minutes in each zone × zone number |
+| `rating` | `easy, justRight, hard, couldntFinish` (optional) |
+| `origin` | `health` or `legacy` |
+| `zone_seconds` | `{ "1": seconds, … "5": seconds }` (null without heart rate) |

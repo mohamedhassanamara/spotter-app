@@ -8,6 +8,7 @@ import '../../../app_providers.dart';
 import '../../../core/db/database.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/common.dart';
+import '../../library/presentation/exercise_thumb.dart';
 import '../../library/domain/exercise_info.dart';
 import '../../tutorials/data/edb_v2/edb_client.dart';
 import '../../tutorials/data/edb_v2/edb_mapping_repository.dart';
@@ -47,7 +48,7 @@ class EdbV2Review extends ConsumerWidget {
         Text(
           '$done mapped · ${queued.length} to review · ${maps.where((m) => m.status == 'none').length} without a match'
           '${budget == null ? '' : ' · API ${budget.used}/2000 this month'}',
-          style: const TextStyle(color: AppColors.textSecondary),
+          style: TextStyle(color: AppColors.textSecondary),
         ),
         const SizedBox(height: 8),
         Row(children: [
@@ -63,7 +64,7 @@ class EdbV2Review extends ConsumerWidget {
           ),
         ]),
         const SectionLabel('Review queue'),
-        if (queued.isEmpty) const Text('Nothing to review.', style: TextStyle(color: AppColors.textSecondary)),
+        if (queued.isEmpty) Text('Nothing to review.', style: TextStyle(color: AppColors.textSecondary)),
         for (final m in queued) _QueueCard(row: m, info: catalog[m.exerciseId]),
       ],
     );
@@ -88,12 +89,11 @@ class _QueueCard extends ConsumerWidget {
             for (final c in scoreCandidates(info!, [for (final h in fresh) (id: h.exerciseId, name: h.name)]))
               (id: c.edbId, name: c.name, score: c.score, image: fresh.firstWhere((h) => h.exerciseId == c.edbId).imageUrl),
           ];
-    final ours = info?.imageUrls.firstOrNull;
     return AppCard(
       padding: const EdgeInsets.all(12),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          _Thumb(url: ours),
+          if (info != null) ExerciseThumb(exercise: info!, size: 56) else const _Thumb(url: null),
           const SizedBox(width: 10),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

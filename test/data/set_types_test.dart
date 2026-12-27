@@ -17,7 +17,10 @@ import 'package:spotter/features/workout/data/session_repository.dart';
 import 'package:spotter/features/workout/domain/set_kinds.dart';
 import 'package:spotter/features/workout/domain/superset_rounds.dart';
 
+import '../support/library_ids.dart';
+
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   final now = DateTime(2026, 10, 12, 18);
   final coach = CoachContext(
@@ -68,11 +71,7 @@ void main() {
     setUp(() async {
       db = AppDatabase(NativeDatabase.memory());
       final ex = ExerciseRepository(db);
-      await ex.ensureSeeded(
-        jsonOverride: File('assets/exercises.json').readAsStringSync(),
-        extraJsonOverride: File('assets/extra_exercises.json').readAsStringSync(),
-        sourcesJsonOverride: File('assets/library_sources.json').readAsStringSync(),
-      );
+      await ex.ensureSeeded();
       catalog = await ex.watchCatalog().first;
       sessions = SessionRepository(db);
     });
@@ -85,7 +84,7 @@ void main() {
       for (final e in ids) {
         await sessions.addExercise(
           sessionId: id,
-          info: catalog[e]!,
+          info: catalog[v2(e)]!,
           range: const RepRange(8, 12),
           targetSets: 2,
           restSeconds: 90,
@@ -159,7 +158,7 @@ void main() {
     });
 
     test('superset: sets alternate A1, A2 by round; rest only when the round is done', () async {
-      var s = await startWith(['Barbell_Curl', 'Hammer_Curls']);
+      var s = await startWith(['Barbell_Curl', dumbbellHammerCurl]);
       await sessions.superset(s.exercises[0], s.exercises[1]);
       s = await active();
       final a = s.exercises[0], b = s.exercises[1];

@@ -43,7 +43,7 @@ void main() {
     final h = AppHarness(tester);
     await h.launchFresh();
     await h.onboard();
-    await h.goTab(Icons.fitness_center_outlined);
+    await h.goTrain();
     await h.waitFor(find.text('Push'));
     await h.tap(find.text('Start').at(2));
     await h.waitFor(find.text('High-to-Low Cable Fly'), reason: 'Push opened');
@@ -80,7 +80,7 @@ void main() {
     await h.launchFresh();
     await h.onboard();
     final db = h.db!;
-    await h.goTab(Icons.fitness_center_outlined);
+    await h.goTrain();
     await h.waitFor(find.text('Push'));
     final push = (await tester.runAsync(() => (db.select(db.routines)..where((t) => t.name.equals('Push'))).getSingle()))!;
     Future<List<RoutineExercise>> rows() => (db.select(db.routineExercises)
@@ -118,7 +118,8 @@ void main() {
     await h.settle(6);
     await h.scrollToTop();
     await h.tap(find.text('Start').at(2));
-    await h.waitFor(find.text('Pec Deck'), reason: 'Push opened');
+    final replacement = (await tester.runAsync(() => (db.select(db.exercises)..where((t) => t.id.equals(row.exerciseId))).getSingle()))!;
+    await h.waitFor(find.text(replacement.name), scroll: false, reason: 'Push opened');
     final started = (await tester.runAsync(() => (db.select(db.sessionExercises)..orderBy([(t) => OrderingTerm.asc(t.position)])).get()))!;
     expect(started.first.exerciseId, row.exerciseId);
     await h.expectNoLoggedErrors();
@@ -152,6 +153,7 @@ void main() {
     }
 
     Future<void> checkChart(String what) async {
+      await h.waitFor(plot, reason: '$what: the chart'); // it can still be loading after the range changed
       await Scrollable.ensureVisible(tester.element(find.byKey(const ValueKey('rank-evolution'))), alignment: 0.1);
       await h.settle(3);
       await tester.ensureVisible(plot);
@@ -209,7 +211,7 @@ void main() {
       await h.settle(2);
       await tester.tap(find.byKey(ValueKey(chip)));
       await h.settle(4);
-      await h.waitFor(find.byKey(ValueKey(chart)), scroll: false);
+      await h.waitFor(find.byKey(const ValueKey('evolution-plot')), scroll: false);
       if (find.byKey(const ValueKey('evolution-empty')).evaluate().isNotEmpty) continue;
       await checkChart(chart);
     }

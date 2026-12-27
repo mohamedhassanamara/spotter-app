@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
@@ -12,16 +13,28 @@ import '../data/routine_repository.dart';
 Future<void> startWorkout(BuildContext context, WidgetRef ref, {RoutineWithExercises? routine}) async {
   final sessions = ref.read(sessionRepositoryProvider);
   if (await sessions.activeSession() != null) {
-    if (context.mounted) context.push(Routes.workout);
+    if (context.mounted) _open(context);
     return;
   }
-  final catalog = await ref.read(catalogProvider.future);
-  final coach = await ref.read(coachContextBuilderProvider)();
-  final name = routine?.routine.name ?? '${DateFormat('EEEE').format(coach.now)} workout';
-  final program = await ref.read(programProvider.future);
-  final id = await sessions.start(name: name, coach: coach, catalog: catalog, routine: routine, program: program);
-  ref.read(frozenCoachProvider.notifier).freeze(id, coach); // the plan stays as it was at the start
-  if (context.mounted) context.push(Routes.workout);
+  await prepareWorkout(ref.read, routine: routine);
+  if (context.mounted) _open(context);
+}
+
+/// Creates the running workout without opening it, and returns its id.
+Future<int> prepareWorkout(T Function<T>(ProviderListenable<T>) read, {RoutineWithExercises? routine, String? name}) async {
+  final catalog = await read(catalogProvider.future);
+  final coach = await read(coachContextBuilderProvider)();
+  final title = routine?.routine.name ?? name ?? '${DateFormat('EEEE').format(coach.now)} workout';
+  final program = await read(programProvider.future);
+  final id = await read(sessionRepositoryProvider).start(name: title, coach: coach, catalog: catalog, routine: routine, program: program);
+  read(frozenCoachProvider.notifier).freeze(id, coach); // the plan stays as it was at the start
+  return id;
+}
+
+/// The logger grows out of the card (or row) whose [context] this is.
+void _open(BuildContext context) {
+  workoutPlace.from(context);
+  context.push(Routes.workout);
 }
 
 /// The routine after the one used most recently (cycling), or the first routine.

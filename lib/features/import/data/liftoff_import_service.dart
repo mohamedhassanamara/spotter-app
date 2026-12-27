@@ -9,7 +9,6 @@ import '../../../core/domain/training.dart';
 import '../../../core/settings/app_settings.dart';
 import '../../gamification/domain/achievements.dart';
 import '../../gamification/domain/streaks.dart';
-import '../../library/data/exercise_merger.dart';
 import '../../library/domain/exercise_info.dart';
 import '../../library/domain/load_kinds.dart';
 import '../../workout/data/finish_service.dart';
@@ -24,7 +23,7 @@ const liftoffImportedAtKey = 'liftoff_imported_at';
 
 /// The owner's Liftoff day streak on the day of the import (section 4). It becomes a
 /// [StreakOffset] on the first import; Settings → Streak can change it.
-const int liftoffStreakDays = 177;
+int liftoffStreakDays = 0;
 
 /// Exercises Liftoff logged as the total of both dumbbells. The app logs every dumbbell exercise per
 /// dumbbell, so their imported weight is halved.
@@ -213,13 +212,11 @@ class LiftoffImportService {
       }
       if (sessions > 0 && await _db.getSetting(liftoffImportedAtKey) == null) {
         await _db.putSetting(liftoffImportedAtKey, now.toIso8601String());
-        if (await _db.getSetting(StreakOffset.settingKey) == null) {
+        if (liftoffStreakDays > 0 && await _db.getSetting(StreakOffset.settingKey) == null) {
           await _db.putSetting(StreakOffset.settingKey, StreakOffset(date: now, days: liftoffStreakDays).encode());
         }
       }
     });
-    // Customs made by the import may duplicate library entries the owner already logged: merge them now.
-    await ExerciseMerger(_db).apply();
 
     final achievements = sessions == 0
         ? const <AchievementDef>[]

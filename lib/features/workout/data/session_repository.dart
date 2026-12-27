@@ -1,9 +1,11 @@
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:drift/drift.dart';
 
 import '../../../core/db/database.dart';
 import '../../../core/domain/gym.dart';
+import '../../../core/domain/plates.dart';
 import '../../../core/domain/training.dart';
 import '../../coach/data/coach_context.dart';
 import '../../coach/domain/guardrail.dart';
@@ -16,6 +18,7 @@ import '../../ranks/data/rank_exclusions.dart';
 import '../domain/equipment_resnap.dart';
 import '../domain/set_kinds.dart';
 import 'routine_repository.dart';
+import '../domain/drop_suggestions.dart';
 
 /// Suggestion as stored with a session exercise.
 extension on String {
@@ -37,6 +40,15 @@ class StoredSuggestion {
     this.maxReached = false,
     this.downNote,
     this.lighterOption,
+    this.setTargets = const [],
+    this.repBand,
+    this.fastTrack = false,
+    this.stepAdvice,
+    this.redOption,
+    this.recoveryInfo,
+    this.repeat,
+    this.dropNote,
+    this.readyLine,
   });
 
   final SuggestionKind kind;
@@ -62,6 +74,32 @@ class StoredSuggestion {
   /// A lighter weight the lifter may choose after three sessions below the range (never applied for them).
   final double? lighterOption;
 
+  /// The target of every working set of the exercise, in order (across its slots); empty for suggestions stored before per-set targets.
+  final List<SetTarget> setTargets;
+
+  /// The band a single-number slot is judged by (20 → 18–22).
+  final RepRange? repBand;
+  final bool fastTrack;
+
+  /// The jump to the next weight would put set 1 more than 2 under the range (hard cap): what to do.
+  final String? stepAdvice;
+
+  /// Red day: the option to stop one rep short.
+  final String? redOption;
+
+  /// Muscles named Fatigued when recovery is information only.
+  final String? recoveryInfo;
+  final String? repeat;
+
+  /// A big jump on a lift that is never taken to failure: rest and repeat instead of a drop set.
+  final String? dropNote;
+
+  /// Holding before a big jump: "Ready for 40 kg: 22 / 25 effective reps" (one line per slot that holds).
+  final String? readyLine;
+
+  /// The target of working set [i] (0-based), or null for stored suggestions without per-set targets.
+  SetTarget? target(int i) => i >= 0 && i < setTargets.length ? setTargets[i] : null;
+
   static String encode(Suggestion s) => jsonEncode({
         'headline': s.headline,
         'why': s.why,
@@ -72,6 +110,15 @@ class StoredSuggestion {
         if (s.maxReached) 'max': true,
         if (s.downNote != null) 'down': s.downNote,
         if (s.lighterOption != null) 'lighter': s.lighterOption,
+        if (s.setTargets.isNotEmpty) 'sets': [for (final t in s.setTargets) t.toJson()],
+        if (s.repBand != null) 'band_reps': [s.repBand!.min, s.repBand!.max],
+        if (s.fastTrack) 'fast': true,
+        'advice': ?s.stepAdvice,
+        'red': ?s.redOption,
+        'recovery_info': ?s.recoveryInfo,
+        'repeat': ?s.repeat,
+        'drop_note': ?s.dropNote,
+        'ready': ?(s.jumpReady?.line ?? s.readyLineOverride),
       });
 
   static StoredSuggestion? fromRow(SessionExercise e) {
@@ -92,6 +139,15 @@ class StoredSuggestion {
       maxReached: j['max'] as bool? ?? false,
       downNote: j['down'] as String?,
       lighterOption: (j['lighter'] as num?)?.toDouble(),
+      setTargets: [for (final t in (j['sets'] as List<dynamic>? ?? const [])) SetTarget.fromJson(t as Map<String, dynamic>)],
+      repBand: j['band_reps'] == null ? null : RepRange((j['band_reps'] as List)[0] as int, (j['band_reps'] as List)[1] as int),
+      fastTrack: j['fast'] as bool? ?? false,
+      stepAdvice: j['advice'] as String?,
+      redOption: j['red'] as String?,
+      recoveryInfo: j['recovery_info'] as String?,
+      repeat: j['repeat'] as String?,
+      dropNote: j['drop_note'] as String?,
+      readyLine: j['ready'] as String?,
     );
   }
 }
@@ -111,6 +167,18 @@ class ActiveSession {
   final List<ActiveExercise> exercises;
 
   int get completedWorkingSets => exercises.expand((e) => e.sets).where((s) => s.completed && !s.isWarmup).length;
+  int get plannedWorkingSets => exercises.expand((e) => e.sets).where((s) => !s.isWarmup).length;
+}
+
+/// How far through its working sets [s] is (0 outside a workout): what moves a workout-driven legendary theme.
+double workoutProgress(ActiveSession? s) {
+  if (s == null || s.session.status != 'active') return 0;
+  final planned = s.plannedWorkingSets;
+  return planned == 0 ? 0 : s.completedWorkingSets / planned;
+}
+
+class _OnlyAPlan implements Exception {
+  const _OnlyAPlan();
 }
 
 class SessionRepository {
@@ -204,6 +272,7 @@ class SessionRepository {
             program: program,
             programSlots: decodeSlots(re.programSlots),
             warmupOverride: warmupOverride,
+            warmups: re.warmupSets ?? 0,
             displayName: re.displayName,
             routineExerciseId: re.id,
             overrideRange: re.overrideRepMin != null && re.overrideRepMax != null ? RepRange(re.overrideRepMin!, re.overrideRepMax!) : null,
@@ -219,6 +288,35 @@ class SessionRepository {
       return id;
     });
   }
+
+  /// The workout [start] would create now, without creating it: the same code runs and the database takes it back.
+  Future<ActiveSession> plan({
+    required String name,
+    required CoachContext coach,
+    required Map<String, ExerciseInfo> catalog,
+    RoutineWithExercises? routine,
+    Program? program,
+  }) async {
+    ActiveSession? out;
+    try {
+      await _db.transaction(() async {
+        final id = await start(name: name, coach: coach, catalog: catalog, routine: routine, program: program);
+        final rows = await (_db.select(_db.sessionExercises)..where((t) => t.sessionId.equals(id))..orderBy([(t) => OrderingTerm.asc(t.position)])).get();
+        out = ActiveSession(
+          session: await (_db.select(_db.sessions)..where((t) => t.id.equals(id))).getSingle(),
+          exercises: [for (final e in rows) ActiveExercise(row: e, sets: await _setsOf(e.id), suggestion: StoredSuggestion.fromRow(e))],
+        );
+        throw const _OnlyAPlan();
+      });
+    } on _OnlyAPlan {
+      // Taken back, as meant.
+    }
+    return out!;
+  }
+
+  /// When a workout began, for one that was started on the Watch before the iPhone heard of it.
+  Future<void> setStartedAt(int sessionId, DateTime at) =>
+      (_db.update(_db.sessions)..where((t) => t.id.equals(sessionId))).write(SessionsCompanion(startedAt: Value(at)));
 
   Future<int> addExercise({
     required int sessionId,
@@ -255,6 +353,7 @@ class SessionRepository {
     Program? program,
     List<String> programSlots = const [],
     int? warmupOverride,
+    int warmups = 0,
     String? displayName,
     int? routineExerciseId,
     RepRange? overrideRange,
@@ -272,6 +371,7 @@ class SessionRepository {
       program: program,
       programSlots: programSlots,
       warmupOverride: warmupOverride,
+      warmups: warmups,
       displayName: displayName,
       overrideRange: overrideRange,
     );
@@ -294,10 +394,11 @@ class SessionRepository {
     Program? program,
     List<String> programSlots = const [],
     int? warmupOverride,
+    int warmups = 0,
     String? displayName,
     RepRange? overrideRange,
   }) async {
-    if (program != null && programSlots.isNotEmpty) {
+    if (program != null && programSlots.any((id) => program.slot(id) != null)) {
       return _insertProgramExercise(
         overrideRange: overrideRange,
         sessionId: sessionId,
@@ -312,7 +413,7 @@ class SessionRepository {
         displayName: displayName,
       );
     }
-    final s = coach.suggest(info, range, targetSets, targetRir);
+    final s = coach.suggest(info, range, targetSets, targetRir, earlierToday: await _earlierToday(sessionId, info.id, position));
     final exId = await _db.into(_db.sessionExercises).insert(SessionExercisesCompanion.insert(
           sessionId: sessionId,
           exerciseId: info.id,
@@ -327,20 +428,61 @@ class SessionRepository {
           suggestedReps: Value(s.reps),
           suggestedSets: Value(s.sets),
           suggestionJson: Value(StoredSuggestion.encode(s)),
+          displayName: Value(displayName),
         ));
     // Calibration sets ramp freely, so they carry no suggested weight (no override detection).
-    final suggested = s.rampUp ? null : s.weight;
+    final targets = s.perSet;
+    // The first time there is no weight to work up to yet, and the sets ramp up themselves: one light set is enough.
+    final warm = warmupOverride ?? warmups;
+    var pos = await _insertWarmups(exId,
+        info: info, coach: coach, program: program ?? Program.none, count: s.rampUp && warm > 1 ? 1 : warm, working: s.weight);
     for (var i = 0; i < s.sets; i++) {
+      final t = targets[math.min(i, targets.length - 1)];
+      await _db.into(_db.workoutSets).insert(WorkoutSetsCompanion.insert(
+            sessionExerciseId: exId,
+            position: pos++,
+            weight: Value(t.weight),
+            reps: Value(t.reps),
+            suggestedWeight: Value(s.rampUp ? null : t.weight),
+            suggestedReps: Value(t.reps),
+          ));
+      if (i < targets.length && t.drop != null) await _insertSuggestedDrop(exId, pos++, t.drop!);
+    }
+    return exId;
+  }
+
+  /// The warm-up sets of an exercise, first in it, up to [working]. Returns the position after them.
+  Future<int> _insertWarmups(int exId, {required ExerciseInfo info, required CoachContext coach, required Program program, required int count, required double working}) async {
+    final warm = warmupSets(program: program, count: count, workingWeight: working, increment: coach.increments.of(info.equipmentKind));
+    final grid = coach.gridFor(info);
+    // Plate-loaded equipment: weights that only ever add plates, from the first warm-up up to the working loadout, as close to the
+    // program's percentages as the plates allow. Stacks, cables and dumbbells snap to the nearest weight that exists.
+    final model = coach.modelFor(info);
+    final path = model.plateBased && working > 0 && warm.isNotEmpty
+        ? PlateMath.addOnlyPath(working, [for (final w in warm) working * w.pct / 100], model.plate!, model.inventory)
+        : null;
+    for (var i = 0; i < warm.length; i++) {
+      final w = warm[i];
       await _db.into(_db.workoutSets).insert(WorkoutSetsCompanion.insert(
             sessionExerciseId: exId,
             position: i,
-            weight: Value(s.weight),
-            reps: Value(s.reps),
-            suggestedWeight: Value(suggested),
-            suggestedReps: Value(s.reps),
+            isWarmup: const Value(true),
+            // Warm-ups land on weights that exist too.
+            weight: Value(path != null ? path[i].weight : (working > 0 ? grid.snap(w.weight) : w.weight)),
+            reps: Value(w.reps),
+            targetRepMin: Value(w.repRange.min),
+            targetRepMax: Value(w.repRange.max),
           ));
     }
-    return exId;
+    return warm.length;
+  }
+
+  /// How many times [exerciseId] already appears earlier in the workout (for the same-workout correction when a slot is re-anchored).
+  Future<int> _earlierToday(int sessionId, String exerciseId, int position) async {
+    final rows = await (_db.select(_db.sessionExercises)
+          ..where((t) => t.sessionId.equals(sessionId) & t.exerciseId.equals(exerciseId) & t.position.isSmallerThanValue(position)))
+        .get();
+    return rows.length;
   }
 
   /// A routine row that follows a program: per-set prescriptions from the canonical week (rep range, RIR,
@@ -370,8 +512,20 @@ class SessionRepository {
       if (groups.isEmpty || groups.last.first.slotId != p.slotId) groups.add([]);
       groups.last.add(p);
     }
+    final earlier = await _earlierToday(sessionId, info.id, position);
+    final slotRanges = [for (final g in groups) g.first.repRange];
     final suggestions = [
-      for (final g in groups) coach.suggest(info, g.first.repRange, g.length, g.first.targetRir ?? 0),
+      for (var gi = 0; gi < groups.length; gi++)
+        coach.suggest(
+          info,
+          groups[gi].first.repRange,
+          groups[gi].length,
+          groups[gi].first.targetRir ?? 0,
+          efforts: [for (final p in groups[gi]) p.targetRir ?? 0],
+          earlierToday: earlier + gi,
+          slots: slotRanges,
+          slotAllowsFailure: program.slot(groups[gi].first.slotId)?.rir0AttemptFailure ?? true,
+        ),
     ];
     final main = suggestions.first;
     final firstSlot = program.slot(groups.first.first.slotId)!;
@@ -381,6 +535,11 @@ class SessionRepository {
       final s = suggestions[i];
       headline.write(' · then ${formatKg(s.weight)} kg × ${groups[i].first.repRange}');
       why.add('${groups[i].first.repRange} set(s): ${s.headline}');
+      // The slot's own rule, big-jump readiness and drop set, so the why sheet explains every slot (e.g. the ×20 hold).
+      for (final w in s.why) {
+        final m = RegExp(r'^(Rule|Ready|Drop set|Target): ').firstMatch(w);
+        if (m != null) why.add('${m.group(1)}: [${groups[i].first.repRange} sets] ${w.substring(m.end)}');
+      }
     }
     final combined = Suggestion(
       kind: main.kind,
@@ -390,7 +549,6 @@ class SessionRepository {
       rir: main.rir,
       headline: headline.toString(),
       why: why,
-      techniqueDay: main.techniqueDay,
       rampUp: main.rampUp,
       band: main.band,
       formResetHint: main.formResetHint,
@@ -401,6 +559,19 @@ class SessionRepository {
           if (suggestions[i].downNote != null) '${groups[i].first.repRange} sets: ${suggestions[i].downNote}',
       ].join('\n').ifEmpty(),
       lighterOption: main.lighterOption,
+      setTargets: [for (final x in suggestions) ...x.perSet],
+      repBand: main.repBand,
+      fastTrack: main.fastTrack,
+      stepAdvice: main.stepAdvice,
+      redOption: main.redOption,
+      repeat: main.repeat,
+      recoveryInfo: main.recoveryInfo,
+      techniqueDay: main.techniqueDay,
+      dropNote: [for (final x in suggestions) ?x.dropNote].firstOrNull,
+      readyLineOverride: [
+        for (var i = 0; i < groups.length; i++)
+          if (suggestions[i].jumpReady != null) '${groups.length > 1 ? '${groups[i].length}×${groups[i].first.repRange} · ' : ''}${suggestions[i].jumpReady!.line}',
+      ].join('\n').ifEmpty(),
     );
     final exId = await _db.into(_db.sessionExercises).insert(SessionExercisesCompanion.insert(
           sessionId: sessionId,
@@ -423,44 +594,44 @@ class SessionRepository {
     // Warm-ups (not for calibration, where the lifter ramps up anyway).
     if (!main.rampUp) {
       final count = warmupOverride ?? warmupCountFor(firstSlot, firstOfDay: position == 0, compound: info.isCompound);
-      for (final w in warmupSets(
-        program: program,
-        count: count,
-        workingWeight: main.weight,
-        increment: coach.increments.of(info.equipmentKind),
-      )) {
-        await _db.into(_db.workoutSets).insert(WorkoutSetsCompanion.insert(
-              sessionExerciseId: exId,
-              position: pos++,
-              isWarmup: const Value(true),
-              // Warm-ups land on weights that exist too.
-              weight: Value(main.weight > 0 ? coach.gridFor(info).snap(w.weight) : w.weight),
-              reps: Value(w.reps),
-              targetRepMin: Value(w.repRange.min),
-              targetRepMax: Value(w.repRange.max),
-            ));
-      }
+      pos = await _insertWarmups(exId, info: info, coach: coach, program: program, count: count, working: main.weight);
     }
     for (var g = 0; g < groups.length; g++) {
       final s = suggestions[g];
+      final targets = s.perSet;
       // Every prescribed set, always: coaching inputs change targets, never the routine's volume.
       for (var i = 0; i < groups[g].length; i++) {
         final p = groups[g][i];
+        final t = targets[math.min(i, targets.length - 1)];
         await _db.into(_db.workoutSets).insert(WorkoutSetsCompanion.insert(
               sessionExerciseId: exId,
               position: pos++,
-              weight: Value(s.weight),
-              reps: Value(s.reps),
-              suggestedWeight: Value(s.rampUp ? null : s.weight),
-              suggestedReps: Value(s.reps),
+              weight: Value(t.weight),
+              reps: Value(t.reps),
+              suggestedWeight: Value(s.rampUp ? null : t.weight),
+              suggestedReps: Value(t.reps),
               targetRepMin: Value(p.repRange.min),
               targetRepMax: Value(p.repRange.max),
               targetRir: Value(p.targetRir),
             ));
+        if (i < targets.length && t.drop != null) await _insertSuggestedDrop(exId, pos++, t.drop!);
       }
     }
     return exId;
   }
+
+  /// A suggested drop row (big jump): a drop set under the working set before it, untouched until ticked; ignored ones are pruned
+  /// at Finish and never count against you.
+  Future<void> _insertSuggestedDrop(int exId, int position, DropTarget d) => _db.into(_db.workoutSets).insert(WorkoutSetsCompanion.insert(
+        sessionExerciseId: exId,
+        position: position,
+        setType: Value(SetKind.drop.setType),
+        technique: const Value(suggestedDropTechnique),
+        weight: Value(d.weight),
+        reps: Value(d.reps),
+        suggestedReps: Value(d.reps),
+        targetRir: const Value(0),
+      ));
 
   /// Swaps a session exercise for [info] in the same position, keeping its program slots, set count
   /// and (unless [restSeconds] says otherwise) rest: the replacement inherits the prescription; its sets, warm-ups and suggestion are
@@ -499,6 +670,7 @@ class SessionRepository {
         sessionId: row.sessionId,
         info: info,
         position: keepOld ? row.position + 1 : row.position,
+        warmups: old.sets.where((s) => s.isWarmup && !s.completed).length,
         range: RepRange(row.repMin, row.repMax),
         targetSets: row.targetSets,
         restSeconds: restSeconds ?? row.restSeconds,
@@ -681,9 +853,9 @@ class SessionRepository {
       !set.isFollowUp && _guardrail.isOverride(weight: weight, suggested: set.suggestedWeight, isWarmup: isWarmup ?? set.isWarmup);
 
   /// Section 7: a reason is asked for only when the set was too heavy, i.e. an override whose reps also
-  /// fell below the bottom of its range. Failure inside the range is never flagged.
+  /// fell below the extended range (more than [LoggedSet.egoRepSlack] under the bottom). Failure inside the range is never flagged.
   bool needsReason(WorkoutSet set, {required double weight, required int reps, required int exerciseRepMin}) =>
-      wouldOverride(set, weight) && reps < (set.targetRepMin ?? exerciseRepMin);
+      wouldOverride(set, weight) && reps < (set.targetRepMin ?? exerciseRepMin) - LoggedSet.egoRepSlack;
 
   /// Marks a set done. Ego sets (see [needsReason]) must carry a reason.
   Future<void> completeSet(
@@ -699,7 +871,7 @@ class SessionRepository {
   }) async {
     final override = wouldOverride(set, weight, isWarmup: isWarmup);
     if (exerciseRepMin != null && needsReason(set, weight: weight, reps: reps, exerciseRepMin: exerciseRepMin) && reason == null) {
-      throw StateError('A set that was too heavy (override below the rep range) needs a reason');
+      throw StateError('A set that was too heavy (override below the extended rep range) needs a reason');
     }
     // The rest actually taken before this set: from the previous done set of the exercise to this ✓, or to the moment the
     // rest timer was skipped (then it is over, whatever came after).
@@ -764,6 +936,60 @@ class SessionRepository {
     return changed;
   }
 
+  /// Logger v3, missed minimum: right after a working set ends below the bottom of its range (or band), a suggested drop goes
+  /// directly under it, about 20–25 % lighter on an easy change, taken to failure, with an e1RM rep aim ("aim 8+"). It carries
+  /// the "target changed" marker with [missedRangeDropReason]. Never after warm-ups or follow-ups, never twice (a set that already
+  /// has a follow-up keeps it), and never where failure is forbidden: then nothing is added and [restAndRepeatNote] is returned
+  /// for the logger to show. Returns the new set's id, or null.
+  Future<({int? id, String? note})> suggestMissedDrop(WorkoutSet done,
+      {required WeightGrid? grid,
+      LoadModel? model,
+      Loadout? loaded,
+      required int exerciseRepMin,
+      bool failureAllowed = true,
+      double bodyweight = 0}) async {
+    const none = (id: null, note: null);
+    if (done.isWarmup || done.isFollowUp || done.weight <= 0 || done.reps <= 0 || grid == null) return none;
+    final min = done.targetRepMin ?? exerciseRepMin;
+    if (done.reps >= min) return none;
+    if (!failureAllowed) return (id: null, note: restAndRepeatNote);
+    final drop = missedRangeDrop(weight: done.weight, reps: done.reps, rangeMin: min, grid: grid, model: model, bodyweight: bodyweight, loaded: loaded);
+    if (drop == null) return none;
+    return _db.transaction(() async {
+      final sets = await _setsOf(done.sessionExerciseId);
+      final i = sets.indexWhere((s) => s.id == done.id);
+      if (i < 0) return none;
+      final next = i + 1 < sets.length ? sets[i + 1] : null;
+      if (next != null && next.isFollowUp) {
+        // A planned suggested drop (big jump) that is not done yet takes the missed-range weight and aim instead.
+        if (next.technique != suggestedDropTechnique || next.completed) return none;
+        await (_db.update(_db.workoutSets)..where((t) => t.id.equals(next.id))).write(WorkoutSetsCompanion(
+          weight: Value(drop.weight),
+          reps: Value(drop.aim),
+          suggestedReps: Value(drop.aim),
+          adjustedFrom: Value(next.adjustedFrom ?? next.weight),
+          adjustReason: const Value(missedRangeDropReason),
+        ));
+        return (id: next.id, note: null);
+      }
+      await _shiftAfter(done.sessionExerciseId, done.position, 1);
+      final id = await _db.into(_db.workoutSets).insert(WorkoutSetsCompanion.insert(
+            sessionExerciseId: done.sessionExerciseId,
+            position: done.position + 1,
+            setType: Value(SetKind.drop.setType),
+            technique: const Value(suggestedDropTechnique),
+            weight: Value(drop.weight),
+            reps: Value(drop.aim),
+            suggestedReps: Value(drop.aim),
+            targetRir: const Value(0),
+            adjustedFrom: Value(done.weight),
+            adjustReason: const Value(missedRangeDropReason),
+          ));
+      await _renumber(done.sessionExerciseId);
+      return (id: id, note: null);
+    });
+  }
+
   /// SET-cell menu: working, warm-up (W), drop (D), myo-rep cycle (M), static hold (H), or a program technique.
   Future<void> setSetKind(WorkoutSet set, {required String kind}) async {
     final k = kind.startsWith('technique:') ? SetKind.working : SetKind.fromId(kind);
@@ -821,7 +1047,7 @@ class SessionRepository {
         for (final s in sets.skip(sets.indexWhere((x) => x.id == parent.id) + 1)) {
           if (!s.isFollowUp) break;
           if (s.setType != 'drop') continue;
-          if (!s.completed) {
+          if (!s.completed && s.technique != suggestedDropTechnique) {
             final pct = s.technique == dropTechnique ? programDropPct : defaultDropPct;
             final w = _drop(from, pct, increment, grid);
             await (_db.update(_db.workoutSets)..where((t) => t.id.equals(s.id))).write(WorkoutSetsCompanion(weight: Value(w)));

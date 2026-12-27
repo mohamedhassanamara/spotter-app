@@ -1,16 +1,17 @@
+
 import 'package:drift/drift.dart' hide Column;
 import 'package:flutter/material.dart';
+import '../../cardio/data/health_access.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app_providers.dart';
-import '../../../core/theme/app_theme.dart';
+import '../../../core/ui/ui.dart';
 import '../../../core/widgets/common.dart';
 import '../../../router.dart';
 import '../../tutorials/data/edb_v2/edb_budget.dart';
 import '../../tutorials/data/edb_v2/edb_client.dart';
 import '../../tutorials/data/edb_v2/edb_providers.dart';
-import '../data/seed_generator.dart';
 
 final _tableCountsProvider = FutureProvider.autoDispose<Map<String, int>>((ref) async {
   final db = ref.watch(databaseProvider);
@@ -57,50 +58,8 @@ class _DebugMenuScreenState extends ConsumerState<DebugMenuScreen> {
     }
   }
 
-  Future<void> _seed() async {
-    final ok = await confirm(
-      context,
-      title: 'Seed 12 weeks?',
-      message: 'This wipes all sessions, routines, XP, achievements, quests, freezes, Health metrics and bodyweights, '
-          'then generates 12 weeks of PPL history with fake Health data. The exercise library and settings are kept.',
-      action: 'Wipe & seed',
-      destructive: true,
-    );
-    if (!ok) return;
-    await _run('Seeding', () async {
-      final catalog = await ref.read(catalogProvider.future);
-      final settings = ref.read(currentSettingsProvider);
-      final report = await SeedGenerator(ref.read(databaseProvider)).seed(
-        now: DateTime.now(),
-        catalog: catalog,
-        settings: settings,
-        onProgress: (m) {
-          if (mounted) setState(() => _status = m);
-        },
-      );
-      await ref.read(settingsControllerProvider).setOnboarded(true);
-      return 'Seeded: $report';
-    });
-  }
-
-  Future<void> _wipe() async {
-    final ok = await confirm(
-      context,
-      title: 'Wipe training data?',
-      message: 'Deletes all sessions, routines, XP, achievements, quests, freezes, Health metrics and bodyweights.',
-      action: 'Wipe',
-      destructive: true,
-    );
-    if (!ok) return;
-    await _run('Wiping', () async {
-      await SeedGenerator(ref.read(databaseProvider)).wipeTrainingData();
-      return 'Training data wiped';
-    });
-  }
-
   @override
   Widget build(BuildContext context) {
-    final settings = ref.watch(currentSettingsProvider);
     final counts = ref.watch(_tableCountsProvider);
     return Scaffold(
       appBar: AppBar(title: const Text('Debug menu')),
@@ -125,19 +84,6 @@ class _DebugMenuScreenState extends ConsumerState<DebugMenuScreen> {
           AppCard(
             padding: const EdgeInsets.symmetric(vertical: 4),
             child: Column(children: [
-              SwitchListTile(
-                title: const Text('Use fake Health data'),
-                subtitle: const Text('Deterministic HRV, resting HR, sleep and body mass'),
-                value: settings.useFakeHealth,
-                onChanged: _busy
-                    ? null
-                    : (v) => _run('Switching source', () async {
-                          await ref.read(settingsControllerProvider).setUseFakeHealth(v);
-                          await ref.read(settingsProvider.future);
-                          await ref.read(healthSyncProvider.notifier).sync();
-                          return v ? 'Fake Health data on and synced' : 'Apple Health on and synced';
-                        }),
-              ),
               ListTile(
                 leading: const Icon(Icons.calculate_outlined),
                 title: const Text('Recompute readiness'),
@@ -150,28 +96,57 @@ class _DebugMenuScreenState extends ConsumerState<DebugMenuScreen> {
                         }),
               ),
               ListTile(
-                leading: const Icon(Icons.error_outline_rounded, color: AppColors.danger),
+                leading: Icon(Icons.error_outline_rounded, color: AppColors.danger),
                 title: const Text('Error log'),
                 subtitle: const Text('Every recorded error, with Copy all'),
                 onTap: () => context.push(Routes.errorLog),
               ),
               ListTile(
-                leading: const Icon(Icons.view_in_ar_rounded),
-                title: const Text('Media matching'),
-                subtitle: const Text('Unmatched and low-confidence 3D demos'),
-                onTap: () => context.push(Routes.mediaMatching),
+                key: const ValueKey('library-review-tile'),
+                leading: const Icon(Icons.fact_check_outlined),
+                title: const Text('Library review'),
+                subtitle: const Text('My routine exercises and the review queue: rename, primary muscle, reject GIF'),
+                onTap: () => context.push(Routes.libraryReview),
               ),
               ListTile(
-                key: const ValueKey('exercise-audit'),
-                leading: const Icon(Icons.fact_check_outlined),
-                title: const Text('Exercise audit'),
-                subtitle: const Text('Every exercise I use: GIF, name source, ranking entry, with one-tap fixes'),
-                onTap: () => context.push(Routes.exerciseAudit),
+                key: const ValueKey('vo2-diagnostics-tile'),
+                leading: const Icon(Icons.monitor_heart_outlined),
+                title: const Text('VO2 max diagnostics'),
+                subtitle: const Text('Permission request result, samples found, latest sample'),
+                onTap: () => showVo2Diagnostics(context, ref),
+              ),
+              ListTile(
+                key: const ValueKey('animation-lab-tile'),
+                leading: const Icon(Icons.whatshot_rounded),
+                title: const Text('Animation lab'),
+                subtitle: const Text('The three streak flames, at 32 and 300 pt'),
+                onTap: () => context.push(Routes.animationLab),
+              ),
+              ListTile(
+                key: const ValueKey('component-gallery-tile'),
+                leading: const Icon(Icons.widgets_rounded),
+                title: const Text('Component gallery'),
+                subtitle: const Text('Every component of the redesign'),
+                onTap: () => context.push(Routes.gallery),
               ),
               ListTile(
                 leading: const Icon(Icons.shield_rounded),
                 title: const Text('Rank badges & rank-up preview'),
                 onTap: () => context.push(Routes.badgeGallery),
+              ),
+              ListTile(
+                key: const ValueKey('mascot-lab-tile'),
+                leading: const Icon(Icons.emoji_emotions_rounded),
+                title: const Text('Mascot lab'),
+                subtitle: const Text('Spotter concepts, every state, live rig'),
+                onTap: () => context.push(Routes.mascotLab),
+              ),
+              ListTile(
+                key: const ValueKey('engine-gallery-tile'),
+                leading: const Icon(Icons.local_fire_department_rounded),
+                title: const Text('Engine forms'),
+                subtitle: const Text('All seven Engine orbs and the three levels'),
+                onTap: () => context.push(Routes.engineGallery),
               ),
               ListTile(
                 key: const ValueKey('badge-sheet-tile'),
@@ -195,23 +170,6 @@ class _DebugMenuScreenState extends ConsumerState<DebugMenuScreen> {
           ),
           const SizedBox(height: 8),
           const AppCard(child: _EdbUsage()),
-          const SectionHeader('Data'),
-          AppCard(
-            padding: const EdgeInsets.symmetric(vertical: 4),
-            child: Column(children: [
-              ListTile(
-                leading: const Icon(Icons.auto_awesome_rounded, color: AppColors.primary),
-                title: const Text('Seed 12 weeks of history'),
-                subtitle: const Text('6 sessions/week PPL, progression, override episodes, varied recovery'),
-                onTap: _busy ? null : _seed,
-              ),
-              ListTile(
-                leading: const Icon(Icons.delete_forever_rounded, color: AppColors.danger),
-                title: const Text('Wipe training data'),
-                onTap: _busy ? null : _wipe,
-              ),
-            ]),
-          ),
           const SectionHeader('Table row counts'),
           AppCard(
             child: AsyncBody(
@@ -221,7 +179,7 @@ class _DebugMenuScreenState extends ConsumerState<DebugMenuScreen> {
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 4),
                     child: Row(children: [
-                      Expanded(child: Text(e.key, style: const TextStyle(color: AppColors.textSecondary))),
+                      Expanded(child: Text(e.key, style: TextStyle(color: AppColors.textSecondary))),
                       Text('${e.value}', style: const TextStyle(fontWeight: FontWeight.w800)),
                     ]),
                   ),

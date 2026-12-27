@@ -8,11 +8,12 @@ void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   Future<void> openFromLibrary(AppHarness h, WidgetTester tester, String query, String name) async {
-    if (find.byType(TextField).evaluate().isEmpty) await h.goTab(Icons.menu_book_outlined);
+    if (find.byType(TextField).evaluate().isEmpty) await h.goLibrary();
     await h.waitFor(find.byType(TextField), scroll: false);
     await tester.tap(find.byType(TextField).first);
     await tester.enterText(find.byType(TextField).first, query);
     await h.settle(8);
+    await h.waitFor(find.text(name), scroll: false, reason: 'the search finds $name');
     await h.tap(find.text(name).last);
     await h.waitFor(find.byKey(const ValueKey('exercise-hero')), scroll: false, reason: 'exercise page');
   }
@@ -22,12 +23,13 @@ void main() {
     await h.launchFresh();
     await h.onboard();
 
-    debugPrint('STEP About: demo hero, Jeff thumbnail, How to log? first');
-    await openFromLibrary(h, tester, 'leverage chest press', 'Leverage Chest Press');
+    debugPrint('STEP About: demo hero, How to log? first');
+    await openFromLibrary(h, tester, 'leverage chest press', 'Machine Chest Press');
     for (final t in ['tab-about', 'tab-rank', 'tab-stats', 'tab-history']) {
       expect(find.byKey(ValueKey(t)), findsOneWidget, reason: t);
     }
-    await h.waitFor(find.byKey(const ValueKey('jeff-video-card')), scroll: false, reason: 'program exercise: Jeff thumbnail on the demo');
+    await h.waitFor(find.byKey(const ValueKey('exercise-hero')), scroll: false);
+    expect(find.byKey(const ValueKey('jeff-video-card')), findsNothing, reason: 'no program video: every exercise page is the same');
     expect(find.byKey(const ValueKey('how-to-log')), findsOneWidget);
     await h.shot('exercise-about-top');
 
@@ -51,6 +53,8 @@ void main() {
     final tiles = find.byWidgetPredicate((w) => w.key is ValueKey && (w.key! as ValueKey).value.toString().startsWith('muscle-tile-'));
     await h.waitFor(tiles, reason: 'muscle tiles');
     await h.shot('exercise-about-muscles');
+    await tester.ensureVisible(tiles.first);
+    await h.settle(3);
     await tester.tap(tiles.first);
     await h.settle(10);
     expect(find.byType(DraggableScrollableSheet), findsOneWidget, reason: "the muscle's rank sheet");
@@ -77,7 +81,7 @@ void main() {
     await h.settle(8);
 
     debugPrint('STEP dumbbell exercise: one dumbbell; stack exercise: stack weight');
-    await openFromLibrary(h, tester, 'one-arm dumbbell row', 'One-Arm Dumbbell Row');
+    await openFromLibrary(h, tester, 'one-arm dumbbell row', 'Dumbbell Single-Arm Bent-Over Row');
     await h.tap(find.byKey(const ValueKey('how-to-log')));
     await h.waitFor(find.text('Log the weight of ONE dumbbell'), scroll: false);
     await tester.tapAt(const Offset(200, 60));

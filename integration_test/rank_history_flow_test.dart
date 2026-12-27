@@ -56,7 +56,7 @@ void _flow() {
     await h.waitFor(find.byKey(const ValueKey('rank-evolution')), reason: 'evolution card');
     await h.waitFor(find.byKey(const ValueKey('evolution-now')), scroll: false, reason: 'a line was drawn (overall ranked)');
     expect(find.text('Overall'), findsWidgets);
-    expect(find.byKey(const ValueKey('chart-overall')), findsOneWidget);
+    expect(find.byKey(const ValueKey('evolution-plot')), findsOneWidget);
     await h.shot('rank-evolution-overall');
 
     debugPrint('STEP the range switch: Week · Month · 3 Months · Year · All, the axis adapts, the line stays');
@@ -74,7 +74,7 @@ void _flow() {
     for (final key in ['week', 'month', 'threeMonths', 'year']) {
       await h.tap(find.byKey(ValueKey('evolution-range-$key')));
       await h.settle(6);
-      expect(find.byKey(const ValueKey('chart-overall')), findsOneWidget, reason: 'the overall line draws in the $key range');
+      expect(find.byKey(const ValueKey('evolution-plot')), findsOneWidget, reason: 'the overall line draws in the $key range');
       expect(find.byKey(const ValueKey('evolution-empty')), findsNothing);
       await h.shot('rank-evolution-range-$key');
     }
@@ -92,31 +92,32 @@ void _flow() {
     }
 
     await pick('evolution-region-chest');
-    await h.waitFor(find.byKey(const ValueKey('chart-region-chest')), scroll: false);
+    await h.waitFor(find.byKey(const ValueKey('evolution-plot')), scroll: false);
     expect(tester.widget<Text>(find.byKey(const ValueKey('evolution-series'))).data, 'Chest');
     await pick('evolution-muscle-quadriceps');
-    await h.waitFor(find.byKey(const ValueKey('chart-muscle-quadriceps')), scroll: false);
+    await h.waitFor(find.byKey(const ValueKey('evolution-plot')), scroll: false);
     expect(tester.widget<Text>(find.byKey(const ValueKey('evolution-series'))).data, 'Quadriceps');
     await h.shot('rank-evolution-muscle');
     await h.tap(find.byKey(const ValueKey('evolution-range-all')));
     await h.settle(6);
-    expect(find.byKey(const ValueKey('chart-muscle-quadriceps')), findsOneWidget);
+    expect(find.byKey(const ValueKey('evolution-plot')), findsOneWidget);
 
     debugPrint('STEP the ladder: every tier, every division, where I sit, each muscle');
     await h.tap(find.byKey(const ValueKey('open-ladder')));
     await h.waitFor(find.byKey(const ValueKey('ladder-tier-immortal')), scroll: false);
     expect(find.byKey(const ValueKey('ladder-you-are-here')), findsNothing, reason: 'Immortal is not where I am');
     final list = find.descendant(of: find.byKey(const ValueKey('ladder-list')), matching: find.byType(Scrollable)).first;
-    var sawYouAreHere = false;
+    var sawYouAreHere = false, sawMyLifts = false;
     for (final t in ['immortal', 'olympian', 'champion', 'diamond', 'platinum', 'gold', 'silver', 'bronze', 'iron']) {
       await tester.scrollUntilVisible(find.byKey(ValueKey('ladder-tier-$t')), 200, scrollable: list);
       await h.settle(2);
       expect(find.byKey(ValueKey('ladder-tier-$t')), findsOneWidget, reason: 'tier $t on the ladder');
       sawYouAreHere = sawYouAreHere || find.byKey(const ValueKey('ladder-you-are-here')).evaluate().isNotEmpty;
+      sawMyLifts = sawMyLifts || find.textContaining('Bench press: You:').evaluate().isNotEmpty;
     }
     expect(sawYouAreHere, isTrue, reason: 'my tier is marked');
     expect(find.byType(Table), findsWidgets, reason: 'what each tier asks for, as a table');
-    expect(find.textContaining('Bench press: You:'), findsWidgets, reason: 'my e1RM under each table');
+    expect(sawMyLifts, isTrue, reason: 'my e1RM, on the tier I am in');
     await tester.scrollUntilVisible(find.byKey(const ValueKey('ladder-muscle-quadriceps')), 200, scrollable: list);
     await h.shot('ladder');
     await h.expectNoLoggedErrors();

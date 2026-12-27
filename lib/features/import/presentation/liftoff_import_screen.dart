@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../../../core/ui/ui.dart';
 import '../../../app_providers.dart';
 import '../../../core/diagnostics/error_log.dart';
 import '../../../core/theme/app_theme.dart';
@@ -13,6 +14,7 @@ import '../../../core/widgets/common.dart';
 import '../../../router.dart';
 import '../data/liftoff_import_service.dart';
 import '../domain/liftoff_mapping.dart';
+import '../../../core/platform/platform_words.dart';
 
 /// The picked CSV's text, or null when the picker was cancelled. Integration tests replace it with
 /// a fixture, since the iOS document picker can't be driven from a test.
@@ -85,7 +87,7 @@ class _LiftoffImportScreenState extends ConsumerState<LiftoffImportScreen> {
       context,
       title: 'Your bodyweight',
       suffix: 'kg',
-      message: 'Apple Health has no weight for you. Ranks compare your lifts to your bodyweight, '
+      message: '${PlatformWords.health} has no weight for you. Ranks compare your lifts to your bodyweight, '
           'so enter it once (you can change it in Settings).',
     );
     if (kg == null || kg < 30 || kg > 300) {
@@ -123,13 +125,21 @@ class _LiftoffImportScreenState extends ConsumerState<LiftoffImportScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('Import from Liftoff')),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(Space.l, Space.s, Space.l, Space.xxxl),
+        padding: EdgeInsets.fromLTRB(Space.l, Space.s, Space.l, Space.xxxl + MediaQuery.paddingOf(context).bottom),
         children: [
-          if (r != null) ..._done(r) else if (p == null) ..._intro() else ..._previewView(p),
+          Swap(
+            id: r != null ? 2 : p == null ? 0 : 1,
+            alignment: Alignment.topCenter,
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: r != null ? _done(r) : p == null ? _intro() : _previewView(p)),
+          ),
         ],
       ),
     );
   }
+
+  Widget _errorLine() => Reveal(
+        child: _error == null ? null : Padding(padding: const EdgeInsets.only(bottom: Space.l), child: Text(_error!, style: AppType.bodyS.copyWith(color: AppColors.danger))),
+      );
 
   List<Widget> _intro() => [
         const AppCard(
@@ -140,10 +150,7 @@ class _LiftoffImportScreenState extends ConsumerState<LiftoffImportScreen> {
           ),
         ),
         const SizedBox(height: Space.l),
-        if (_error != null) ...[
-          Text(_error!, style: AppType.bodyS.copyWith(color: AppColors.danger)),
-          const SizedBox(height: Space.l),
-        ],
+        _errorLine(),
         BigButton(label: 'Choose CSV file', icon: Icons.upload_file_rounded, busy: _busy, onPressed: _pick),
       ];
 
@@ -187,7 +194,11 @@ class _LiftoffImportScreenState extends ConsumerState<LiftoffImportScreen> {
       AppCard(
         padding: const EdgeInsets.symmetric(vertical: 4),
         child: Column(children: [
-          for (final m in _showAll ? p.mappings : p.mappings.take(8)) _MappingTile(m, onTap: () => _pickFor(m)),
+          for (final m in p.mappings.take(8)) _MappingTile(m, onTap: () => _pickFor(m)),
+          Reveal(
+            duration: Motion.medium,
+            child: !_showAll || p.mappings.length <= 8 ? null : Column(children: [for (final m in p.mappings.skip(8)) _MappingTile(m, onTap: () => _pickFor(m))]),
+          ),
           if (p.mappings.length > 8)
             TextButton(
               onPressed: () => setState(() => _showAll = !_showAll),
@@ -196,10 +207,7 @@ class _LiftoffImportScreenState extends ConsumerState<LiftoffImportScreen> {
         ]),
       ),
       const SizedBox(height: Space.xl),
-      if (_error != null) ...[
-        Text(_error!, style: AppType.bodyS.copyWith(color: AppColors.danger)),
-        const SizedBox(height: Space.l),
-      ],
+      _errorLine(),
       BigButton(
         label: p.newSessions.isEmpty ? 'Nothing new to import' : 'Import ${p.newSessions.length} sessions',
         icon: Icons.download_done_rounded,
@@ -214,7 +222,7 @@ class _LiftoffImportScreenState extends ConsumerState<LiftoffImportScreen> {
   List<Widget> _done(LiftoffImportResult r) => [
         AppCard(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Icon(Icons.check_circle_rounded, color: AppColors.primary, size: 40),
+            Icon(Icons.check_circle_rounded, color: AppColors.primary, size: 40),
             const SizedBox(height: Space.m),
             Text('IMPORT COMPLETE', style: AppType.titleL.copyWith(color: AppColors.primary)),
             const SizedBox(height: Space.s),

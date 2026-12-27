@@ -10,6 +10,7 @@ import 'package:spotter/features/library/data/exercise_repository.dart';
 import 'package:spotter/features/library/domain/load_kinds.dart';
 import 'package:spotter/features/program/data/program_repository.dart';
 import 'package:spotter/features/program/domain/program.dart';
+import 'package:spotter/features/workout/domain/drop_suggestions.dart';
 
 import 'harness.dart';
 
@@ -96,7 +97,7 @@ void main() {
     for (final (ri, routine) in (mine['routines'] as List).cast<Map<String, dynamic>>().indexed) {
       final name = routine['name'] as String;
       debugPrint('STEP $name');
-      await h.goTab(Icons.fitness_center_outlined);
+      await h.goTrain();
       await h.scrollToTop();
       await h.tap(find.text('Start').at(ri));
       await h.waitFor(find.text('Finish'), scroll: false);
@@ -123,7 +124,7 @@ void main() {
         final label = first.superset;
         final pairEnd = label != null && slots.first.rest != null;
         final expRest = label == null
-            ? 'Rest Timer ${_clock(first.rest!.maxSeconds)}'
+            ? _clock(first.rest!.maxSeconds)
             : (pairEnd ? 'Rest ${_clock(first.rest!.maxSeconds)} after the round' : 'No rest →');
 
         // What the logger renders, read off the widgets.
@@ -138,6 +139,8 @@ void main() {
         var warmShown = 0;
         final working = <String>[];
         for (final s in sets) {
+          // The app's own drop after a big jump in weight: an offer on top of the prescription, never part of it.
+          if (s.technique == suggestedDropTechnique) continue;
           await h.waitFor(find.byKey(ValueKey('set-label-${s.id}')));
           final setLabel = _text(find.descendant(of: find.byKey(ValueKey('set-label-${s.id}')), matching: find.byType(Text)).first);
           if (setLabel == 'W') {

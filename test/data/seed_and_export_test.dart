@@ -7,7 +7,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spotter/core/db/database.dart';
 import 'package:spotter/core/settings/app_settings.dart';
-import 'package:spotter/features/debug/data/seed_generator.dart';
+import '../support/seed_generator.dart';
 import 'package:spotter/features/export/data/export_service.dart';
 import 'package:spotter/features/library/data/exercise_repository.dart';
 
@@ -19,7 +19,7 @@ void main() {
     final db = AppDatabase(NativeDatabase.memory());
     addTearDown(db.close);
     final exercises = ExerciseRepository(db);
-    await exercises.ensureSeeded(jsonOverride: File('assets/exercises.json').readAsStringSync());
+    await exercises.ensureSeeded();
     final catalog = await exercises.watchCatalog().first;
 
     final now = DateTime(2026, 10, 12, 9);
@@ -82,7 +82,7 @@ void main() {
     expect((json['readiness_days'] as List<dynamic>).length, greaterThan(80));
 
     final csv = await export.writeCsv(dir, now);
-    expect(csv.length, 3);
+    expect(csv.length, 4);
     final setsFile = csv.firstWhere((f) => f.path.contains('spotter-sets-'));
     final lines = (await setsFile.readAsString()).split('\r\n').where((l) => l.isNotEmpty).toList();
     expect(lines.first, startsWith('session_id,session_started_at,session_exercise_id,exercise_id'));

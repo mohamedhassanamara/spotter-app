@@ -9,24 +9,23 @@ import 'package:spotter/features/library/data/exercise_repository.dart';
 import 'package:spotter/features/program/data/program_repository.dart';
 import 'package:spotter/features/program/domain/program.dart';
 
+import '../support/library_ids.dart';
+
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   final program = Program.fromJson(jsonDecode(File('assets/programs/min_max_canonical.json').readAsStringSync()) as Map<String, dynamic>);
   final now = DateTime(2026, 10, 13, 9);
 
   test('12-week state → one fixed week: week setting gone, routine RIR canonical, auto technique sets cleaned, history kept', () async {
     final db = AppDatabase(NativeDatabase.memory());
-    await ExerciseRepository(db).ensureSeeded(
-      jsonOverride: File('assets/exercises.json').readAsStringSync(),
-      extraJsonOverride: File('assets/extra_exercises.json').readAsStringSync(),
-      sourcesJsonOverride: File('assets/library_sources.json').readAsStringSync(),
-    );
+    await ExerciseRepository(db).ensureSeeded();
     // Old state: a program start date (week tracking) and a Hack Squat row with week-2 RIR 1.
     await db.putSetting(programStartKey, '2026-09-07');
     final rid = await db.into(db.routines).insert(RoutinesCompanion.insert(name: 'Lower', createdAt: now));
     final hack = await db.into(db.routineExercises).insert(RoutineExercisesCompanion.insert(
           routineId: rid,
-          exerciseId: 'Hack_Squat',
+          exerciseId: v2('Hack_Squat'),
           position: 0,
           repMin: 4,
           repMax: 6,
@@ -80,11 +79,7 @@ void main() {
 
   test('the program supersets (S1/S2/S3 on Arms) are built into existing routines once, rest rule applied', () async {
     final db = AppDatabase(NativeDatabase.memory());
-    await ExerciseRepository(db).ensureSeeded(
-      jsonOverride: File('assets/exercises.json').readAsStringSync(),
-      extraJsonOverride: File('assets/extra_exercises.json').readAsStringSync(),
-      sourcesJsonOverride: File('assets/library_sources.json').readAsStringSync(),
-    );
+    await ExerciseRepository(db).ensureSeeded();
     final rid = await db.into(db.routines).insert(RoutinesCompanion.insert(name: 'Arms', createdAt: now));
     Future<int> row(int pos, String slot, String ex, {int rest = 90, int sets = 2}) => db.into(db.routineExercises).insert(RoutineExercisesCompanion.insert(
           routineId: rid,
@@ -98,7 +93,7 @@ void main() {
         ));
     final curl = await row(0, 'arms_01', 'EZ-Bar_Curl');
     final ext = await row(1, 'arms_02', 'Cable_Rope_Overhead_Triceps_Extension', sets: 3);
-    final hammer = await row(2, 'arms_03', 'Hammer_Curls');
+    final hammer = await row(2, 'arms_03', dumbbellHammerCurl);
     final push = await row(3, 'arms_04', 'Triceps_Pushdown');
     final lat = await row(4, 'arms_07', 'Side_Lateral_Raise');
 
@@ -118,11 +113,7 @@ void main() {
 
   test('set counts a Red day saved into a routine are restored; my own changes are not', () async {
     final db = AppDatabase(NativeDatabase.memory());
-    await ExerciseRepository(db).ensureSeeded(
-      jsonOverride: File('assets/exercises.json').readAsStringSync(),
-      extraJsonOverride: File('assets/extra_exercises.json').readAsStringSync(),
-      sourcesJsonOverride: File('assets/library_sources.json').readAsStringSync(),
-    );
+    await ExerciseRepository(db).ensureSeeded();
     final def = jsonDecode(File('assets/programs/my_routines.json').readAsStringSync()) as Map<String, dynamic>;
     final rid = await db.into(db.routines).insert(RoutinesCompanion.insert(name: 'Upper', createdAt: now));
     Future<int> row(String slot, String ex, int sets) => db.into(db.routineExercises).insert(RoutineExercisesCompanion.insert(

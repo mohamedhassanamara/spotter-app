@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app_providers.dart';
 import '../../../core/live_activity/live_activity_service.dart';
+import '../../../core/theme/active_theme.dart';
 import '../domain/workout_activity.dart';
 import '../presentation/rest_timer.dart';
 
@@ -16,14 +17,24 @@ final workoutActivitySyncProvider = Provider<WorkoutActivitySync>((ref) {
 /// The only writer of the workout's Live Activity: it rebuilds the activity from the active session and the running rest
 /// whenever either changes, and sends it when it differs from what is already showing.
 class WorkoutActivitySync {
-  WorkoutActivitySync(this._ref);
+  WorkoutActivitySync(this._ref) {
+    // The lock screen is drawn in the theme's colors: a theme equipped mid-workout redraws it.
+    ActiveTheme.notifier.addListener(_onTheme);
+  }
   final Ref _ref;
+
+  void _onTheme() {
+    if (_last != null) refresh(force: true);
+  }
 
   WorkoutActivity? _last;
   bool _ended = false;
   Timer? _restEnd;
 
-  void dispose() => _restEnd?.cancel();
+  void dispose() {
+    _restEnd?.cancel();
+    ActiveTheme.notifier.removeListener(_onTheme);
+  }
 
   /// [force] re-sends even when nothing changed (back in the foreground: iOS may have dropped the activity).
   void refresh({bool force = false}) {

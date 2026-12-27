@@ -1,7 +1,8 @@
 /// Pure training models shared by the coach, ranks and gamification logic.
 library;
 
-/// RPE assumed when the lifter didn't log one.
+/// RPE assumed when the lifter didn't log one, for a set outside a program slot. A set of a program slot that was logged without
+/// effort counts at the slot's prescribed effort instead ([LoggedSet.slotRir]: failure for an F slot).
 const double defaultRpe = 9.0;
 
 /// RPE at or above which an override set counts as an ego set.
@@ -18,6 +19,16 @@ class RepRange {
   const RepRange(this.min, this.max) : assert(min <= max);
   final int min;
   final int max;
+
+  /// How far [reps] is outside this range, relative to the nearest end (0 inside): 20 reps against 4–6 is 2.3, 5 reps against 20 is 0.75.
+  double distanceTo(int reps) {
+    if (reps < min) return (min - reps) / (min < 1 ? 1 : min);
+    if (reps > max) return (reps - max) / (max < 1 ? 1 : max);
+    return 0;
+  }
+
+  /// A set with no stored range of its own belongs to a slot only when its reps are within this distance of it.
+  static const double slotTolerance = 0.5;
 
   static const compound = RepRange(6, 10);
   static const isolation = RepRange(10, 15);
@@ -49,6 +60,7 @@ class LoggedSet {
     this.targetMin,
     this.targetMax,
     this.targetRir,
+    this.slotRir,
   });
 
   final double weight;
@@ -84,16 +96,31 @@ class LoggedSet {
   /// Reps in reserve prescribed for this set (0 = to failure), when known.
   final int? targetRir;
 
+  /// The reps in reserve prescribed by the program slot this set belongs to (its own stored value; null outside a program slot).
+  /// It is what a set logged without effort counts as.
+  final int? slotRir;
+
   /// Completed, not a warm-up (drop sets included: they count for volume).
   bool get isWorking => !isWarmup && completed;
 
-  double get effectiveRpe => rpe ?? defaultRpe;
+  /// The logged effort; when none was logged, the slot's prescribed effort (failure for an F slot), else [defaultRpe] (outside a program slot).
+  double get effectiveRpe => rpe ?? (slotRir != null ? (10 - slotRir!).toDouble() : defaultRpe);
 
   bool get belowRange => targetMin != null && reps < targetMin!;
 
-  /// Ego lifting (section 7): load above the suggestion *and* reps below the bottom of the range,
-  /// i.e. it was too heavy. Going to failure inside the range is never ego lifting.
-  bool get isEgoSet => isOverride && belowRange;
+  /// Reps under the bottom of the range that are still allowed: a 10-rep target accepts 9–11.
+  static const int egoRepSlack = 1;
+
+  /// Below the extended range: more than [egoRepSlack] reps under the bottom (8 on a 10-rep target).
+  bool get belowExtendedRange => targetMin != null && reps < targetMin! - egoRepSlack;
+
+  /// Ego lifting (section 7): load above the suggestion *and* reps below the extended range, i.e. it was too heavy.
+  /// One rep short of the range is fine; going to failure inside the range is never ego lifting. Penalized (ego_penalty.dart).
+  bool get isEgoSet => isOverride && belowExtendedRange;
+
+  /// A clean override: heavier than the suggestion and still inside the rep range (or above it), whatever the effort.
+  /// A real gain: it earns bonus XP ([XpRules.perCleanOverride]) and eases the ego penalty.
+  bool get isCleanOverride => isOverride && isWorking && !isFollowUp && targetMin != null && !belowRange;
 
   /// A good override: heavier than the suggestion (more than 5 %) and still inside the rep range (or above it) at the
   /// prescribed effort. It counts as disciplined, progression accepts the weight, and it is never an ego flag.
@@ -104,7 +131,7 @@ class LoggedSet {
   bool get isValidForRecords => isWorking && !isFollowUp && !isEgoSet;
 
   /// e1RM including [bodyweight] for bodyweight-loaded lifts.
-  double e1rm({double bodyweight = 0}) => estimateOneRm(weight + bodyweight, reps, rpe);
+  double e1rm({double bodyweight = 0}) => estimateOneRm(weight + bodyweight, reps, effectiveRpe);
 
   /// Discipline: load within ±5 % of the suggestion and reps inside the prescribed range, or a good override.
   bool get isDisciplined => followedSuggestion || isGoodOverride;

@@ -1,0 +1,67 @@
+"""PNGs of tool/website_art.sh -> the website's WebP files. The app's pictures get the clock and battery a phone shows on top."""
+import glob, os, sys
+from PIL import Image, ImageDraw, ImageFont
+
+src, public = sys.argv[1], sys.argv[2]
+
+
+def save(im, name, width, quality=86):
+    f = f'{public}/{name}.webp'
+    os.makedirs(os.path.dirname(f), exist_ok=True)
+    im.resize((width, round(im.height * width / im.width)), Image.LANCZOS).save(f, quality=quality, method=4)
+
+
+# ---- art: only what the page shows
+WIDTH = {'ranks': 360, 'spotters': 360, 'seasons': 480, 'achievements': 200}
+BADGES = {'sessions', 'streakDays', 'prs', 'bestExerciseTier', 'totalVolumeKg', 'zone2Hours'}
+for f in glob.glob(f'{src}/art/*/*.png'):
+    group, name = os.path.basename(os.path.dirname(f)), os.path.basename(f)[:-4]
+    if group == 'achievements' and name.split('-')[0] not in BADGES:
+        continue
+    save(Image.open(f), f'{group}/{name}', WIDTH[group])
+
+# ---- screenshots
+SHOTS = {
+    'theme-mint': 'theme-mint', 'theme-ocean': 'theme-ocean', 'theme-ember': 'theme-ember', 'theme-volt': 'theme-volt', 'theme-light': 'theme-light',
+    'theme-neon': 'theme-neon', 'theme-gold': 'theme-gold', 'theme-midnight': 'theme-midnight', 'home-aurora': 'home-aurora',
+    'home-eclipse': 'home-eclipse', 'home-celestial': 'home-celestial', 'home-2': 'ego-home', 'home-3': 'home-tasks', 'ego-rules': 'ego-rules',
+    'train': 'train', 'progress': 'body', 'ladder': 'ranks', 'profile': 'profile-hub', 'store': 'store', 'store-2': 'store-themes',
+    'season': 'season', 'card': 'my-card', 'how-to-earn': 'how-to-earn', 'rankup': 'rankup', 'engine': 'engine', 'engine-2': 'engine-forms',
+    'volume': 'volume', 'lifts': 'lifts', 'history': 'rank-history',
+}
+
+
+def status_bar(im):
+    k = im.width / 402
+    d = ImageDraw.Draw(im)
+    dark = sum(im.getpixel((round(20 * k), round(30 * k)))[:3]) < 384
+    ink = (255, 255, 255) if dark else (0, 0, 0)
+    font = ImageFont.truetype('assets/fonts/Barlow-SemiBold.ttf', round(18 * k))
+    d.text((60 * k, 31 * k), '9:41', font=font, fill=ink, anchor='mm')
+    for i in range(4):  # signal
+        d.rounded_rectangle([(298 + i * 5) * k, (33 - i * 2.6) * k, (301.4 + i * 5) * k, 37 * k], 1 * k, fill=ink)
+    d.rounded_rectangle([326 * k, 25 * k, 350 * k, 37 * k], 4 * k, outline=ink, width=max(1, round(1.2 * k)))
+    d.rounded_rectangle([328 * k, 27 * k, 348 * k, 35 * k], 2.4 * k, fill=ink)
+    d.rounded_rectangle([351.4 * k, 29 * k, 352.8 * k, 33 * k], 0.7 * k, fill=ink)
+    d.rounded_rectangle([140 * k, 13 * k, 262 * k, 49 * k], 18 * k, fill=(0, 0, 0))
+    return im
+
+
+for f in glob.glob(f'{src}/shots/site-*.png'):
+    name = os.path.basename(f)[8:-4]
+    if name in SHOTS:
+        save(status_bar(Image.open(f).convert('RGB')), f'shots/{SHOTS[name]}', 640, 82)
+
+
+# ---- pictures taken on simulators with the demo app (tool/demo): the logger, the widgets and the Watch.
+# DEVICE=<folder>: <name>.png for the phone, watch-<name>.png for the Watch.
+if os.environ.get('DEVICE'):
+    for f in glob.glob(f"{os.environ['DEVICE']}/*.png"):
+        name = os.path.basename(f)[:-4]
+        im = Image.open(f).convert('RGB')
+        if name.startswith('watch-'):  # the simulator's "no iPhone" sign and its clock go, 9:41 comes
+            k = im.width / 374
+            d = ImageDraw.Draw(im)
+            d.rectangle([225 * k, 22 * k, im.width, 66 * k], fill=(0, 0, 0))
+            d.text((346 * k, 45 * k), '9:41', font=ImageFont.truetype('assets/fonts/Barlow-SemiBold.ttf', round(31 * k)), fill=(255, 255, 255), anchor='rm')
+        save(im, f'shots/{name}', 374 if name.startswith('watch-') else 640, 86)

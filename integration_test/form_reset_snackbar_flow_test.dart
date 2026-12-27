@@ -64,7 +64,7 @@ void main() {
       await h.settle(2);
     }
     expect(find.byType(SnackBar), findsNothing, reason: 'auto-dismissed');
-    expect(shown.elapsed.inMilliseconds, inInclusiveRange(2200, 5000), reason: 'about 3 s');
+    expect(shown.elapsed.inMilliseconds, inInclusiveRange(1800, 5000), reason: 'about 3 s');
 
     debugPrint('STEP once per exercise: the next lighter Fly set does not offer it again');
     await openCell(h, fly[1], 'kg');

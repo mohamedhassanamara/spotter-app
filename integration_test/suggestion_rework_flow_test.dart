@@ -55,7 +55,7 @@ void main() {
     expect(find.textContaining('No nutrition data in Apple Health'), findsOneWidget);
 
     debugPrint('STEP Settings → My gym equipment');
-    await h.tap(find.byTooltip('Settings'));
+    await h.openSettings('gym');
     await h.waitFor(find.byKey(const ValueKey('gym-dumbbells')));
     expect(find.textContaining('2.5–50 kg, 2.5 kg steps'), findsOneWidget);
     await h.tap(find.byKey(const ValueKey('gym-dumbbells')));
@@ -73,9 +73,11 @@ void main() {
     await h.scrollToTop();
     await tester.pageBack();
     await h.settle();
+    await tester.pageBack(); // Settings has one page per topic
+    await h.settle();
 
     debugPrint('STEP Upper: Y Raise suggests 7.5 kg (not 6), with the chain');
-    await h.goTab(Icons.fitness_center_outlined);
+    await h.goTrain();
     await h.waitFor(find.text('Upper'));
     await h.tap(find.text('Start').at(0));
     await h.waitFor(find.text('Dumbbell Incline Y Raise'));

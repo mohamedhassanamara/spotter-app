@@ -6,18 +6,21 @@ import WidgetKit
 struct WorkoutLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: WorkoutActivityAttributes.self) { context in
+            let pal = ActivityPalette(context.state)
             ActivityLockScreen(workout: context.attributes.workoutName, state: context.state)
-                .activityBackgroundTint(activityPanel)
-                .activitySystemActionForegroundColor(activityAccent)
+                .activityBackgroundTint(pal.panel)
+                .activitySystemActionForegroundColor(pal.accent)
+                .environment(\.colorScheme, pal.dark ? .dark : .light)
         } dynamicIsland: { context in
             let s = context.state
+            let pal = ActivityPalette(s)
             return DynamicIsland {
                 // Expanded: the same three rows as the lock screen.
                 DynamicIslandExpandedRegion(.leading) {
                     VStack(alignment: .leading, spacing: 2) {
                         Label(phaseTitle(s.phase), systemImage: phaseIcon(s.phase))
                             .font(.system(size: 12, weight: .heavy))
-                            .foregroundStyle(phaseTint(s.phase))
+                            .foregroundStyle(pal.tint(s.phase))
                         Text(s.exerciseName).font(.system(size: 16, weight: .bold)).lineLimit(1).minimumScaleFactor(0.7)
                         if !s.setLabel.isEmpty {
                             Text(s.setLabel).font(.system(size: 12)).foregroundStyle(activitySecondary).lineLimit(1)
@@ -34,13 +37,13 @@ struct WorkoutLiveActivity: Widget {
                     }
                 }
             } compactLeading: {
-                Image(systemName: phaseIcon(s.phase)).foregroundStyle(phaseTint(s.phase))
+                Image(systemName: phaseIcon(s.phase)).foregroundStyle(pal.tint(s.phase))
             } compactTrailing: {
                 ActivityTimer(state: s, size: 14).frame(maxWidth: 48)
             } minimal: {
-                Image(systemName: phaseIcon(s.phase)).foregroundStyle(phaseTint(s.phase))
+                Image(systemName: phaseIcon(s.phase)).foregroundStyle(pal.tint(s.phase))
             }
-            .keylineTint(phaseTint(s.phase))
+            .keylineTint(pal.tint(s.phase))
         }
     }
 }

@@ -213,10 +213,14 @@ Importing the same file again only adds sessions that aren't already in the app.
 
 - Program exercises (your routines and the program's listed substitutions) play Jeff Nippard's demo video
   from the Min-Max PDF, embedded in the app.
-- Everything else shows the ExerciseDB V1 GIF, or photos, plus the Steps tab.
-- Lists show a static thumbnail.
-- **Fix a wrong or missing GIF:** debug build → Settings → Debug menu → **Media matching**. Pick the right
-  animation, tap the copy icon, and paste the JSON into `assets/media_overrides.json`.
+- Every library exercise shows its own animation from the library (exercises-dataset, animations © Gym visual).
+  Custom exercises, and any GIF rejected in review, show a body silhouette with the exercise's muscles lit.
+  There are no photos of real people.
+- Media is never hotlinked at view time. Every thumbnail (`assets/library/thumbs/`) and the GIFs of the routine
+  exercises (`assets/library/gifs/`) are bundled. Any other GIF is downloaded once, on first view, from the dataset's
+  pinned commit into a permanent cache (Application Support/library_gifs).
+- **Fix a name, primary muscle or GIF:** debug build → Settings → Debug menu → **Library review**. Fixes apply at
+  once. To keep them through rebuilds, tap the copy icon and paste the JSON into `tool/library/overrides.json`.
 
 ## Editable data
 
@@ -235,26 +239,30 @@ Importing the same file again only adds sessions that aren't already in the app.
 - **Muscle mapping for the rest of the library:** `lib/features/library/domain/muscle_mapping.dart`
   derives contributions from the dataset's muscles plus name keywords (incline → upper chest, lateral
   raise → middle delt…).
-- **Exercise library:** `assets/exercises.json` comes from
-  [yuhonas/free-exercise-db](https://github.com/yuhonas/free-exercise-db) (public domain). Images are
-  loaded from the repo at runtime and cached. To refresh the file, download `dist/exercises.json`
-  again and bump `exerciseDatasetVersion` in `lib/features/library/data/exercise_repository.dart`.
+- **Exercise library (v2):** `assets/library/library.json` is built from
+  [hasaneyldrm/exercises-dataset](https://github.com/hasaneyldrm/exercises-dataset), pinned to one commit, by
+  `LIBRARY_DATASET=<clone> flutter test test/tool/library_v2_build_test.dart`. The build applies the naming rules
+  (`docs/library/NAMING.md`), maps muscles and validates them (failures go to a review queue), deduplicates, and
+  writes `assets/library/id_map.json` (old id → v2 id). It applies the hand decisions for my exercises in
+  `tool/library/pins.json` and the review fixes in `tool/library/overrides.json`. Bump `libraryVersion` in that tool
+  when the output changes, so installs re-apply it. The audit, migration table and review grid are in
+  `docs/library/`.
 - **Liftoff names:** `assets/liftoff_name_map.json` maps Liftoff exercise names to library ids, or defines
   a custom exercise for them.
 - **Gym equipment, rep ranges, RIR, rest times and the streak reminder:** in the app's Settings.
 
 ## Credits
 
-- Exercise library: [free-exercise-db](https://github.com/yuhonas/free-exercise-db) (public domain) and
-  [wger](https://wger.de) exercise data and images (CC-BY-SA 3.0/4.0, CC-BY 4.0, CC0; licence and author
-  per exercise, shown on its page), merged by `tool/library/build_library.py`.
+- Exercise animations © Gym visual — https://gymvisual.com/ (redistributed in exercises-dataset with the rights
+  holder's permission, at 180×180; not covered by the MIT license; see `docs/library/LICENSES.md`).
+- Exercise data (names, equipment, targets, instructions):
+  [hasaneyldrm/exercises-dataset](https://github.com/hasaneyldrm/exercises-dataset), MIT License © 2026 Hasan Emir
+  Yıldırım. Names were normalized and muscles remapped for this app.
 - Program demo videos: Jeff Nippard, The Min-Max Program (links extracted from your own PDF by
   `tool/program/extract_videos.py`).
 - Anatomical body map paths: [react-native-body-highlighter](https://github.com/HichamELBSI/react-native-body-highlighter)
   by ELABBASSI Hicham, MIT License (`docs/licenses/react-native-body-highlighter-LICENSE.txt`).
-- Exercise animations: [ExerciseDB](https://exercisedb.dev) V1 free dataset (non-commercial personal use,
-  attribution required). Only metadata is bundled; GIFs download on first view. ExerciseDB V2 (paid,
-  RapidAPI) is off by default (Settings → Debug).
+- ExerciseDB V2 (paid, RapidAPI) is off by default (Settings → Debug).
 - Fonts: [Oxanium](https://fonts.google.com/specimen/Oxanium) and [Barlow](https://fonts.google.com/specimen/Barlow) (SIL Open Font License, `docs/licenses/`).
 - Rank emblems: original artwork drawn in code for this app.
 

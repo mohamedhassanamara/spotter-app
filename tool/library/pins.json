@@ -1,0 +1,458 @@
+{
+ "schema_version": 1,
+ "description": "Library v2: one hand decision per exercise that has my data (history, routines, settings). media = the dataset entry (ExerciseDB media id) that is the same movement on the same equipment; custom = no such entry, the exercise stays (or becomes) a custom one with its history. Read by test/tool/library_v2_build_test.dart; see docs/library/MIGRATION.md.",
+ "pins": {
+  "Leverage_Chest_Press": {
+   "media": "DOoWcnA",
+   "reason": "lever chest press: same machine press"
+  },
+  "Straight-Arm_Pulldown": {
+   "media": "x69MAlq",
+   "reason": "cable straight arm pulldown (bar)"
+  },
+  "Butterfly": {
+   "media": "v3xmPAR",
+   "reason": "lever seated fly = pec deck"
+  },
+  "Lying_T-Bar_Row": {
+   "custom": true,
+   "reason": "chest-supported (lying) T-bar row: the source's lever T-bar row is the standing bent-over variant (GIF checked)"
+  },
+  "sp_db_incline_y_raise": {
+   "media": "PbzNu7c",
+   "reason": "dumbbell incline y-raise"
+  },
+  "Lying_Leg_Curls": {
+   "media": "17lJ1kr",
+   "reason": "lever lying leg curl"
+  },
+  "sp_pendulum_squat": {
+   "custom": true,
+   "reason": "no pendulum squat in the source"
+  },
+  "Leg_Extensions": {
+   "media": "my33uHU",
+   "reason": "lever leg extension"
+  },
+  "sp_db_walking_lunge": {
+   "custom": true,
+   "reason": "only a bodyweight walking lunge in the source (different equipment)"
+  },
+  "Calf_Press_On_The_Leg_Press_Machine": {
+   "media": "ykHcWme",
+   "reason": "sled calf press on leg press"
+  },
+  "Hyperextensions_Back_Extensions": {
+   "media": "zhMwOwE",
+   "reason": "hyperextension (45° bench, bodyweight + optional load)"
+  },
+  "Cable_Crossover": {
+   "media": "0CXGHya",
+   "reason": "cable cross-over from the high pulleys (my high-to-low fly)"
+  },
+  "Smith_Machine_Overhead_Shoulder_Press": {
+   "media": "xUwnBMT",
+   "reason": "smith seated shoulder press (I do it seated)"
+  },
+  "Smith_Machine_Bench_Press": {
+   "media": "trqKQv2",
+   "reason": "smith bench press"
+  },
+  "Single-Leg_Leg_Extension": {
+   "custom": true,
+   "reason": "no single-leg extension in the source (two-leg is a different variant)"
+  },
+  "sp_standing_machine_lateral_raise": {
+   "media": "dRTfGZT",
+   "reason": "lever lateral raise"
+  },
+  "sp_assisted_pull_up_machine": {
+   "media": "kiJ4Z2K",
+   "reason": "assisted pull-up (lever machine)"
+  },
+  "Stiff-Legged_Barbell_Deadlift": {
+   "media": "hrVQWvE",
+   "reason": "barbell straight leg deadlift = stiff-leg deadlift"
+  },
+  "Close-Grip_Front_Lat_Pulldown": {
+   "custom": true,
+   "reason": "no close-grip straight-bar cable pulldown; the pro lat bar / V-bar GIFs are other handles"
+  },
+  "One-Arm_Dumbbell_Row": {
+   "media": "C0MA9bC",
+   "reason": "dumbbell one arm bent-over row"
+  },
+  "liftoff_one_arm_machine_reverse_fly": {
+   "custom": true,
+   "reason": "no single-arm machine reverse fly in the source"
+  },
+  "Decline_Crunch": {
+   "media": "9Ap7miY",
+   "reason": "decline crunch"
+  },
+  "EZ-Bar_Curl": {
+   "media": "6TG6x2w",
+   "reason": "ez barbell curl"
+  },
+  "Cable_Rope_Overhead_Triceps_Extension": {
+   "media": "2IxROQ1",
+   "reason": "cable overhead triceps extension (rope)"
+  },
+  "Preacher_Hammer_Dumbbell_Curl": {
+   "media": "F1KxjBa",
+   "reason": "dumbbell preacher hammer curl (source spells it \"peacher\")"
+  },
+  "Triceps_Pushdown": {
+   "media": "3ZflifB",
+   "reason": "cable pushdown (straight bar)"
+  },
+  "Cable_Wrist_Curl": {
+   "media": "LrV4s90",
+   "reason": "cable wrist curl"
+  },
+  "sp_cable_reverse_wrist_curl": {
+   "media": "eYmsEPR",
+   "reason": "cable reverse wrist curl"
+  },
+  "sp_cable_lateral_raise": {
+   "media": "goJ6ezq",
+   "reason": "cable lateral raise"
+  },
+  "Barbell_Squat": {
+   "media": "qXTaZnJ",
+   "reason": "barbell full squat (back squat)"
+  },
+  "Barbell_Full_Squat": {
+   "media": "qXTaZnJ",
+   "reason": "same exercise as Barbell Squat"
+  },
+  "Barbell_Bench_Press_-_Medium_Grip": {
+   "media": "EIeI8Vf",
+   "reason": "barbell bench press"
+  },
+  "Reverse_Machine_Flyes": {
+   "media": "myfUsKf",
+   "reason": "lever seated reverse fly = reverse pec deck"
+  },
+  "Incline_Dumbbell_Press": {
+   "media": "ns0SIbU",
+   "reason": "dumbbell incline bench press"
+  },
+  "Seated_Cable_Rows": {
+   "media": "fUBheHs",
+   "reason": "cable seated row"
+  },
+  "Triceps_Pushdown_-_Rope_Attachment": {
+   "media": "dU605di",
+   "reason": "cable pushdown (rope)"
+  },
+  "Wide-Grip_Lat_Pulldown": {
+   "media": "eYnzaCm",
+   "reason": "cable bar lateral pulldown = wide-grip bar pulldown"
+  },
+  "Lying_Triceps_Press": {
+   "custom": true,
+   "reason": "EZ-bar: the source has only barbell and dumbbell lying triceps extensions"
+  },
+  "EZ-Bar_Skullcrusher": {
+   "custom": true,
+   "reason": "EZ-bar: the source has only barbell and dumbbell lying triceps extensions"
+  },
+  "Romanian_Deadlift": {
+   "media": "wQ2c4XD",
+   "reason": "barbell romanian deadlift"
+  },
+  "Seated_Dumbbell_Press": {
+   "media": "znQUdHY",
+   "reason": "dumbbell seated shoulder press"
+  },
+  "Standing_Dumbbell_Calf_Raise": {
+   "media": "dPmaUaU",
+   "reason": "dumbbell standing calf raise"
+  },
+  "Dumbbell_Bench_Press": {
+   "media": "SpYC0Kp",
+   "reason": "dumbbell bench press"
+  },
+  "One_Arm_Dumbbell_Preacher_Curl": {
+   "custom": true,
+   "reason": "no plain single-arm dumbbell preacher curl (only hammer, reverse and Zottman variants)"
+  },
+  "sp_assisted_dip_machine": {
+   "media": "J60bN17",
+   "reason": "assisted triceps dip (kneeling) on the lever machine"
+  },
+  "Leg_Press": {
+   "media": "10Z2DXU",
+   "reason": "sled 45° leg press"
+  },
+  "Face_Pull": {
+   "media": "wqNPGCg",
+   "reason": "second pass: cable rear delt row (with rope) is the face pull: high pulley, rope pulled to the face, standing (GIF checked)"
+  },
+  "Cable_Crunch": {
+   "media": "WW95auq",
+   "reason": "cable kneeling crunch"
+  },
+  "liftoff_one_arm_cable_reverse_fly": {
+   "custom": true,
+   "reason": "no single-arm cable reverse fly in the source"
+  },
+  "Side_Lateral_Raise": {
+   "media": "DsgkuIt",
+   "reason": "dumbbell lateral raise"
+  },
+  "Dumbbell_Shrug": {
+   "media": "NJzBsGJ",
+   "reason": "dumbbell shrug"
+  },
+  "Smith_Machine_Calf_Raise": {
+   "media": "6MaEjVA",
+   "reason": "smith standing calf raise"
+  },
+  "Underhand_Cable_Pulldowns": {
+   "media": "xBYcQHj",
+   "reason": "cable underhand pulldown"
+  },
+  "Barbell_Deadlift": {
+   "media": "ila4NZS",
+   "reason": "barbell deadlift"
+  },
+  "Cable_Hammer_Curls_-_Rope_Attachment": {
+   "media": "HPlPoQA",
+   "reason": "cable hammer curl (rope)"
+  },
+  "Barbell_Incline_Bench_Press_-_Medium_Grip": {
+   "media": "3TZduzM",
+   "reason": "barbell incline bench press"
+  },
+  "Barbell_Shoulder_Press": {
+   "media": "kTbSH9h",
+   "reason": "barbell seated overhead press"
+  },
+  "Standing_Biceps_Cable_Curl": {
+   "media": "G08RZcQ",
+   "reason": "cable curl (standing, bar)"
+  },
+  "liftoff_cable_standing_hip_abduction": {
+   "custom": true,
+   "reason": "no cable hip abduction in the source"
+  },
+  "Barbell_Hip_Thrust": {
+   "custom": true,
+   "reason": "no barbell hip thrust (only glute bridges, another movement)"
+  },
+  "T-Bar_Row_with_Handle": {
+   "custom": true,
+   "reason": "no landmine / Meadows row in the source"
+  },
+  "edbv1_CggQhII": {
+   "media": "CggQhII",
+   "reason": "lever military press (its own ExerciseDB entry)"
+  },
+  "Dumbbell_Lunges": {
+   "media": "RRWFUcw",
+   "reason": "dumbbell lunge"
+  },
+  "Reverse_Crunch": {
+   "media": "nCU1Ekp",
+   "reason": "reverse crunch"
+  },
+  "Cable_One_Arm_Tricep_Extension": {
+   "media": "qRZ5S1N",
+   "reason": "cable one arm triceps pushdown (my name: Single Arm Tricep Pushdown)"
+  },
+  "Split_Squat_with_Dumbbells": {
+   "media": "qx4fgX7",
+   "reason": "dumbbell single leg split squat (rear foot elevated)"
+  },
+  "Flat_Bench_Lying_Leg_Raise": {
+   "media": "WhuFnR7",
+   "reason": "lying leg raise flat bench"
+  },
+  "liftoff_dumbbell_romanian_deadlift": {
+   "media": "rR0LJzx",
+   "reason": "dumbbell romanian deadlift (the source has it: custom no longer needed)"
+  },
+  "Standing_One-Arm_Cable_Curl": {
+   "media": "YTur5nR",
+   "reason": "cable one arm curl (my Bayesian curl)"
+  },
+  "Close-Grip_Dumbbell_Press": {
+   "media": "RxayqAZ",
+   "reason": "dumbbell close-grip press"
+  },
+  "Palms-Down_Dumbbell_Wrist_Curl_Over_A_Bench": {
+   "media": "BLCvwr2",
+   "reason": "dumbbell reverse wrist curl (palms down)"
+  },
+  "Palms-Up_Dumbbell_Wrist_Curl_Over_A_Bench": {
+   "media": "D1xYJAU",
+   "reason": "dumbbell over bench wrist curl"
+  },
+  "liftoff_machine_row": {
+   "media": "7I6LNUG",
+   "reason": "lever seated row"
+  },
+  "Reverse_Flyes": {
+   "media": "EAs3xL9",
+   "reason": "dumbbell reverse fly"
+  },
+  "Standing_Barbell_Calf_Raise": {
+   "media": "8ozhUIZ",
+   "reason": "barbell standing calf raise"
+  },
+  "liftoff_side_lying_hip_adduction": {
+   "media": "c8f5cSY",
+   "reason": "side lying hip adduction"
+  },
+  "Cable_Rear_Delt_Fly": {
+   "media": "aqvSOQE",
+   "reason": "cable cross-over reverse fly (two-arm)"
+  },
+  "Cross_Body_Hammer_Curl": {
+   "media": "Qyk5J3p",
+   "reason": "dumbbell cross body hammer curl"
+  },
+  "Crunches": {
+   "media": "TFqbd8t",
+   "reason": "crunch floor"
+  },
+  "edbv1_veXwo0D": {
+   "media": "veXwo0D",
+   "reason": "its own ExerciseDB entry"
+  },
+  "liftoff_machine_hip_thrust": {
+   "custom": true,
+   "reason": "no machine hip thrust in the source"
+  },
+  "Barbell_Lunge": {
+   "media": "t8iSghb",
+   "reason": "barbell lunge"
+  },
+  "Bent_Over_Barbell_Row": {
+   "media": "eZyBC3j",
+   "reason": "barbell bent over row"
+  },
+  "Dumbbell_Bicep_Curl": {
+   "media": "NbVPDMW",
+   "reason": "dumbbell biceps curl"
+  },
+  "Dumbbell_Side_Bend": {
+   "media": "IpONWYv",
+   "reason": "dumbbell side bend"
+  },
+  "Front_Cable_Raise": {
+   "media": "u2X71Np",
+   "reason": "cable front raise"
+  },
+  "Hanging_Leg_Raise": {
+   "media": "I3tsCnC",
+   "reason": "hanging leg raise"
+  },
+  "Incline_Hammer_Curls": {
+   "media": "ByX0WxV",
+   "reason": "dumbbell incline hammer curl"
+  },
+  "Incline_Dumbbell_Curl": {
+   "media": "ae9UoXQ",
+   "reason": "dumbbell incline curl"
+  },
+  "Leverage_Incline_Chest_Press": {
+   "media": "jHAnWmT",
+   "reason": "lever incline chest press"
+  },
+  "Leverage_Iso_Row": {
+   "custom": true,
+   "reason": "iso-lateral (plate-loaded) row: lever seated row is a stack machine, and merging would mix two machines' loads"
+  },
+  "Machine_Triceps_Extension": {
+   "media": "Ser9eQp",
+   "reason": "lever triceps extension"
+  },
+  "Pallof_Press": {
+   "custom": true,
+   "reason": "only band Pallof presses in the source"
+  },
+  "Palms-Up_Barbell_Wrist_Curl_Over_A_Bench": {
+   "media": "SJAA2IQ",
+   "reason": "barbell palms up wrist curl over a bench"
+  },
+  "Side_Leg_Raises": {
+   "media": "7WaDzyL",
+   "reason": "second pass: side hip abduction is the side-lying leg raise, bodyweight (GIF checked)"
+  },
+  "Smith_Machine_Squat": {
+   "media": "jFtipLl",
+   "reason": "smith squat"
+  },
+  "Standing_Cable_Wood_Chop": {
+   "media": "fhZQPlV",
+   "reason": "second pass: cable twist (up-down) is the standing high-to-low cable wood chop (GIF checked)"
+  },
+  "Standing_Calf_Raises": {
+   "media": "ykUOVze",
+   "reason": "lever standing calf raise"
+  },
+  "Thigh_Abductor": {
+   "media": "CHpahtl",
+   "reason": "lever seated hip abduction"
+  },
+  "Thigh_Adductor": {
+   "media": "oHsrypV",
+   "reason": "lever seated hip adduction"
+  },
+  "Upright_Cable_Row": {
+   "media": "cALKspW",
+   "reason": "cable upright row"
+  },
+  "V-Bar_Pulldown": {
+   "media": "4c9BhzB",
+   "reason": "cable lateral pulldown with v-bar"
+  },
+  "liftoff_dragon_flag": {
+   "custom": true,
+   "reason": "the source's \"flag\" is a human flag, not a dragon flag"
+  },
+  "liftoff_roman_chair_side_bend": {
+   "media": "Hy9D21L",
+   "reason": "45° side bend = Roman chair side bend"
+  },
+  "liftoff_standing_cable_crunch": {
+   "media": "jpgqxiS",
+   "reason": "cable standing crunch"
+  },
+  "liftoff_supine_bench_press": {
+   "custom": true,
+   "reason": "no supine (squeeze) dumbbell press in the source"
+  },
+  "Leverage_High_Row": {
+   "media": "nZZZy9m",
+   "reason": "lever high row"
+  },
+  "Palms-Down_Wrist_Curl_Over_A_Bench": {
+   "media": "yzYH9pI",
+   "reason": "barbell palms down wrist curl over a bench"
+  },
+  "Smith_Single-Leg_Split_Squat": {
+   "media": "wWFspEi",
+   "reason": "smith single leg split squat"
+  },
+  "wger_1193": {
+   "custom": true,
+   "reason": "dumbbell Russian twist: the source has bodyweight and weighted-plate versions only"
+  },
+  "One-Legged_Cable_Kickback": {
+   "media": "Kpajagk",
+   "reason": "second pass: cable standing hip extension is the one-legged glute kickback (ankle cable, leg driven back; GIF checked)"
+  },
+  "liftoff_hand_grippers": {
+   "custom": true,
+   "reason": "hand grippers: the source's gripper is a lever machine"
+  },
+  "liftoff_side_lunge": {
+   "custom": true,
+   "reason": "only a barbell lateral lunge in the source"
+  }
+ }
+}

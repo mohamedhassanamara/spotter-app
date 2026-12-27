@@ -1,8 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart' show rootBundle;
+import 'core/content.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/db/database.dart';
@@ -10,15 +9,18 @@ import 'core/diagnostics/error_log.dart';
 import 'core/domain/dates.dart';
 import 'core/domain/history.dart';
 import 'core/domain/muscles.dart';
-import 'core/health/fake_health_data_source.dart';
 import 'core/health/health_data_source.dart';
-import 'core/health/healthkit_data_source.dart';
+import 'core/health/platform_health_data_source.dart';
 import 'core/live_activity/live_activity_service.dart';
 import 'core/notifications/notification_service.dart';
 import 'core/providers.dart';
+import 'features/store/data/store_providers.dart';
+import 'features/cardio/data/imported_providers.dart';
+import 'features/cardio/data/cardio_rewards.dart';
 import 'core/domain/gym.dart';
 import 'core/domain/weight_step.dart';
 import 'features/coach/data/gym_repository.dart';
+import 'features/coach/domain/deload.dart';
 import 'features/coach/domain/energy.dart';
 import 'features/coach/domain/suggestion_engine.dart' show FormReset;
 import 'features/recovery/domain/recovery.dart';
@@ -30,6 +32,7 @@ import 'features/gamification/domain/stats.dart';
 import 'features/gamification/domain/streaks.dart';
 import 'features/gamification/domain/xp.dart';
 import 'features/library/domain/exercise_aliases.dart';
+import 'features/library/domain/v2/library_meta.dart';
 import 'features/library/data/exercise_repository.dart';
 import 'features/library/domain/exercise_info.dart';
 import 'features/program/data/program_repository.dart';
@@ -58,16 +61,10 @@ export 'core/providers.dart';
 final notificationServiceProvider = Provider<NotificationService>((ref) => NotificationService());
 
 /// The rest timer's lock-screen Live Activity (iOS).
-final liveActivityProvider = Provider<LiveActivityService>((ref) => defaultLiveActivityService());
+final liveActivityProvider = Provider<LiveActivityService>((ref) => defaultLiveActivityService(ref.watch(notificationServiceProvider)));
 
-final _healthKitProvider = Provider<HealthDataSource>((ref) => HealthKitDataSource());
-final _fakeHealthProvider = Provider<HealthDataSource>((ref) => FakeHealthDataSource());
-
-/// Real HealthKit, or the fake source when toggled in the debug menu (debug builds only).
-final healthSourceProvider = Provider<HealthDataSource>((ref) {
-  final fake = kDebugMode && ref.watch(currentSettingsProvider).useFakeHealth;
-  return fake ? ref.watch(_fakeHealthProvider) : ref.watch(_healthKitProvider);
-});
+/// Apple Health or Health Connect.
+final healthSourceProvider = Provider<HealthDataSource>((ref) => PlatformHealthDataSource());
 
 final exerciseRepositoryProvider = Provider((ref) => ExerciseRepository(ref.watch(databaseProvider)));
 final routineRepositoryProvider = Provider((ref) => RoutineRepository(ref.watch(databaseProvider)));
@@ -109,7 +106,9 @@ final exerciseAliasesProvider = FutureProvider<Map<String, Set<String>>>((ref) a
   final db = ref.watch(databaseProvider);
   Future<Map<String, dynamic>?> asset(String path) async {
     try {
-      return jsonDecode(await rootBundle.loadString(path)) as Map<String, dynamic>;
+      // The programme files are only there in the owner's tests, never in a build.
+      final text = path.startsWith('assets/programs/') ? await Content.ownerText(path) : await Content.text(path);
+      return text == null ? null : jsonDecode(text) as Map<String, dynamic>;
     } catch (_) {
       return null;
     }
@@ -119,12 +118,18 @@ final exerciseAliasesProvider = FutureProvider<Map<String, Set<String>>>((ref) a
     for (final r in await db.select(db.routineExercises).get()) (exerciseId: r.exerciseId, displayName: r.displayName),
     for (final r in await db.select(db.sessionExercises).get()) (exerciseId: r.exerciseId, displayName: r.displayName),
   ];
-  return buildAliases(
+  final out = buildAliases(
     usedNames: used,
     myRoutines: await asset('assets/programs/my_routines.json'),
     canonicalProgram: await asset('assets/programs/min_max_canonical.json'),
     liftoffMap: await asset('assets/liftoff_name_map.json'),
   );
+  // Library v2: the dataset's original name, the names of merged duplicates and my old names for the exercise.
+  for (final i in LibraryMeta.items) {
+    final names = {...i.aliases, ...i.merged}..remove(i.name);
+    if (names.isNotEmpty) (out[i.id] ??= {}).addAll(names);
+  }
+  return out;
 });
 
 final routinesProvider = StreamProvider<List<RoutineWithExercises>>(
@@ -234,8 +239,38 @@ final coachContextBuilderProvider = Provider<Future<CoachContext> Function()>((r
       now: now,
       bodyweight: (await ref.read(bodyWeightRepositoryProvider).latest())?.kg ?? 0,
       bodyweightLoaded: await ref.read(bodyweightLoadedIdsProvider.future),
+      deload: _deloadRunning(await ref.read(databaseProvider).getSetting(GymRepository.deloadUntilKey), now),
     );
   };
+});
+
+bool _deloadRunning(String? until, DateTime now) {
+  final end = DateTime.tryParse(until ?? '');
+  return end != null && now.isBefore(end);
+}
+
+/// The deload week state (accepted until / quiet until), live from the settings.
+final deloadStateProvider = StreamProvider<({DateTime? until, DateTime? quiet})>(
+  (ref) => ref.watch(databaseProvider).watchSettings().map(GymRepository.deloadFrom),
+);
+
+/// A deload week worth suggesting now (3+ exercises stalled or regressed this week, or Red three days in a row); null otherwise.
+final deloadAdviceProvider = Provider<DeloadAdvice?>((ref) {
+  final history = ref.watch(historyProvider).value;
+  final rows = ref.watch(dailyMetricsProvider).value;
+  final state = ref.watch(deloadStateProvider).value;
+  if (history == null) return null;
+  final now = ref.watch(clockProvider)();
+  if (state?.until != null && now.isBefore(state!.until!)) return null;
+  final repo = ref.watch(readinessRepositoryProvider);
+  final bands = <ReadinessBand?>[];
+  if (rows != null) {
+    for (var i = DeloadAdvisor.redDays - 1; i >= 0; i--) {
+      final r = repo.computeFor(addDays(now, -i), rows);
+      bands.add(r.calibrating || r.missing.length == 3 ? null : r.band);
+    }
+  }
+  return DeloadAdvisor.advise(history: history, now: now, redStreakBands: bands, quietUntil: state?.quiet);
 });
 
 /// The coach inputs (readiness, recovery, nutrition, freezes…) a workout was planned with, kept for the
@@ -411,9 +446,10 @@ final dayStreakProvider = Provider<DayStreak?>((ref) {
   final history = ref.watch(historyProvider).value;
   if (history == null) return null;
   return const DayStreakCalculator().compute(
-    workoutStarts: streakWorkoutStarts(history),
+    workoutStarts: [...streakWorkoutStarts(history), ...importedStarts(ref)],
     now: ref.watch(clockProvider)(),
     offset: ref.watch(streakOffsetProvider).value,
+    shieldDays: ref.watch(shieldDaysProvider),
   );
 });
 
@@ -423,9 +459,10 @@ final streakMarksProvider = Provider<Map<DateTime, StreakDayMark>>((ref) {
   final history = ref.watch(historyProvider).value;
   if (history == null) return const {};
   return streakDayMarks(
-    workoutStarts: streakWorkoutStarts(history),
+    workoutStarts: [...streakWorkoutStarts(history), ...importedStarts(ref)],
     now: ref.watch(clockProvider)(),
     offset: ref.watch(streakOffsetProvider).value,
+    shieldDays: ref.watch(shieldDaysProvider),
   );
 });
 
@@ -506,6 +543,7 @@ final achievementStatsProvider = FutureProvider<AchievementStats>((ref) async {
   final bwIds = await ref.watch(bodyweightLoadedIdsProvider.future);
   final bw = ref.watch(latestBodyWeightProvider).value?.kg ?? 0;
   final routines = await ref.watch(routinesProvider.future);
+  final cardio = await ref.watch(cardioAchievementStatsProvider.future);
   return buildAchievementStats(
     history: history,
     longestStreakDays: ref.watch(dayStreakProvider)?.longestDays ?? 0,
@@ -514,6 +552,11 @@ final achievementStatsProvider = FutureProvider<AchievementStats>((ref) async {
     ranks: ranks,
     sleepMinutesByDay: sleepByDay(ref.watch(dailyMetricsProvider).value ?? const <DailyMetric>[]),
     routineIds: {for (final r in routines) r.routine.id},
+  ).withCardio(
+    zone2: cardio.zone2Hours,
+    vo2: cardio.vo2Gain,
+    imported: cardio.importedSessions,
+    hybrid: ref.watch(hybridAthleteProvider),
   );
 });
 
@@ -620,7 +663,7 @@ final recoveryProvider = Provider<RecoveryState?>((ref) {
   final history = ref.watch(historyProvider).value;
   if (history == null) return null;
   final r = ref.watch(todayReadinessProvider);
-  return computeRecovery(history, now: ref.watch(clockProvider)(), readinessBand: r == null || r.calibrating ? null : r.band.name);
+  return computeRecovery(history, now: ref.watch(clockProvider)(), readinessBand: r == null || r.calibrating ? null : r.band.name, cardio: ref.watch(cardioFatigueProvider));
 });
 
 // ---------------------------------------------------------------------------
@@ -629,6 +672,6 @@ final recoveryProvider = Provider<RecoveryState?>((ref) {
 
 final programRepositoryProvider = Provider((ref) => ProgramRepository(ref.watch(databaseProvider)));
 
-final programProvider = FutureProvider<Program>((ref) => ProgramRepository.load());
+final programProvider = FutureProvider<Program>((ref) => ProgramRepository(ref.watch(databaseProvider)).current());
 
 

@@ -1,21 +1,32 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import '../../watch/data/watch_records.dart';
+import '../../watch/presentation/heart_card.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../app_providers.dart';
-import '../../../core/theme/app_theme.dart';
+import '../../../core/ui/ui.dart';
 import '../../../core/widgets/common.dart';
 import '../../../router.dart';
+import '../../gamification/domain/achievement_tracks.dart';
 import '../../gamification/domain/stats.dart';
+import '../../gamification/presentation/achievement_badge.dart';
+import '../../store/data/reward_providers.dart' show achievementTracksProvider;
+import '../../gamification/domain/xp.dart' show levelFor;
 import '../../ranks/presentation/rank_badge.dart';
 import '../domain/after_workout.dart';
 import 'after_workout_screens.dart';
+import '../../store/presentation/ego_meter.dart';
 import '../data/finish_service.dart';
+import '../../companion/application/workout_spotter.dart';
+import '../../companion/domain/companion.dart';
+import '../../companion/presentation/spotter_reaction.dart';
+import '../../../core/platform/platform_words.dart';
 
 /// Celebration after finishing a workout: XP counts up, then PRs, rank changes, discipline and
 /// guardrail notes, with a staggered entrance.
+
 class SummaryScreen extends ConsumerWidget {
   const SummaryScreen({super.key});
 
@@ -36,13 +47,30 @@ class SummaryScreen extends ConsumerWidget {
 
     final sections = <Widget>[
       _Hero(s: s),
+      SpotterReaction(
+        key: const ValueKey('spotter-summary'),
+        event: CompanionEvent.workoutFinished,
+        fallback: CompanionEvent.afterCongrats,
+        situation: CompanionSituation(
+          readiness: switch (ref.read(todayReadinessProvider)) { final r? when !r.calibrating => r.band, _ => null },
+          wins: s.prs.length + WorkoutSpotter.beatsIn(s.sessionId),
+        ),
+        values: {
+          'sets': '${s.workingSets}',
+          // Lines that count these are for two or more: fewer, or not known (sets logged on the Watch), leaves such a line out.
+          'prs': s.prs.length > 1 ? '${s.prs.length}' : '',
+          'beats': WorkoutSpotter.beatsIn(s.sessionId) > 1 ? '${WorkoutSpotter.beatsIn(s.sessionId)}' : '',
+          'minutes': '${s.duration.inMinutes}',
+        },
+      ),
       _XpCard(s: s),
-      _StatsRow(s: s),
       if (s.prs.isNotEmpty) _PrSection(prs: s.prs),
+      _StatsRow(s: s),
       if (s.rankDowns.isNotEmpty) _RankSection(s: s),
-      if (s.flags.isNotEmpty || s.overrideSets > 0) _GuardrailSection(s: s),
+      if (s.flags.isNotEmpty || s.overrideSets > 0 || s.egoSets > 0 || s.penaltyAfter != s.penaltyBefore) _GuardrailSection(s: s),
       if (s.achievements.isNotEmpty || s.questsCompleted.isNotEmpty) _UnlocksSection(s: s),
-      _HealthLine(saved: s.healthSaved),
+      HeartCard(sessionId: s.sessionId),
+      _HealthLine(saved: s.healthSaved, sessionId: s.sessionId, byWatch: s.healthByWatch),
     ];
 
     return Scaffold(
@@ -107,7 +135,7 @@ class _Stagger extends StatelessWidget {
     final total = delay + 320;
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
-      duration: Duration(milliseconds: total),
+      duration: motion(context, Duration(milliseconds: total)),
       builder: (context, v, child) {
         final t = Curves.easeOutCubic.transform(((v * total - delay) / 320).clamp(0.0, 1.0));
         return Opacity(opacity: t, child: Transform.translate(offset: Offset(0, (1 - t) * 18), child: child));
@@ -125,7 +153,15 @@ class _Hero extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        const Icon(Icons.verified_rounded, color: AppColors.primary, size: 44),
+        // The seal is struck: one success beat on the frame it lands (the records, if any, get theirs a moment later).
+        Strike(
+          delay: const Duration(milliseconds: 120),
+          radius: 84,
+          sparks: 18,
+          power: BurstPower.medium,
+          onImpact: Haptics.success,
+          child: Icon(Icons.verified_rounded, color: AppColors.primary, size: 56),
+        ),
         const SizedBox(height: 8),
         Text('WORKOUT COMPLETE', textAlign: TextAlign.center, style: AppType.displayL.copyWith(letterSpacing: 1.5, fontSize: 30)),
         const SizedBox(height: 4),
@@ -145,42 +181,129 @@ class _XpCard extends StatelessWidget {
     return GameCard(
       accent: AppColors.xp,
       glow: true,
-      child: Row(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Row(
         children: [
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                CountUp(value: s.xpTotal, prefix: '+', suffix: ' XP', style: AppType.displayXL.copyWith(color: AppColors.xp)),
+                CountUp(value: s.xpTotal, duration: const Duration(milliseconds: 900), prefix: '+', suffix: ' XP', style: AppType.displayXL.copyWith(color: AppColors.xp)),
                 const SizedBox(height: 4),
                 Text(
                   [
-                    '${s.xpSession} from sets and PRs',
-                    if (s.xpBonus > 0) '${s.xpBonus} bonus',
+                    '${s.xpSession - s.xpPerk - s.xpGear - s.xpOverride + s.xpPenalty} from sets and PRs',
+                    if (s.xpOverride > 0) '${s.xpOverride} clean overrides',
+                    if (s.xpPenalty > 0) '−${s.xpPenalty} ego penalty',
+                    if (s.creditsPenalty > 0) '−${s.creditsPenalty} credits ego penalty',
+                    if (s.xpPerk > 0) '${s.xpPerk} ${s.perk?.label ?? 'Spotter'}',
+                    if (s.xpGear > 0) '${s.xpGear} gear',
+                    if (s.xpStreak > 0) '${s.xpStreak} streak bonus (${s.streakAfter} days)',
+                    if (s.xpBonus - s.xpStreak > 0) '${s.xpBonus - s.xpStreak} bonus',
                   ].join(' · '),
                   style: AppType.bodyS.copyWith(color: AppColors.textSecondary),
                 ),
               ],
             ),
           ),
-          if (s.levelAfter > s.levelBefore)
-            TweenAnimationBuilder<double>(
-              tween: Tween(begin: 0, end: 1),
-              duration: const Duration(milliseconds: 900),
-              curve: const Interval(0.45, 1, curve: Curves.easeOutBack),
-              builder: (_, v, child) => Transform.scale(scale: v, child: child),
+        ],
+      ),
+        if (s.levelAfter > s.levelBefore) ...[const SizedBox(height: 14), _LevelUp(s: s)],
+      ]),
+    );
+  }
+}
+
+/// A new level: the bar stands where it was, the XP won shows faintly up to its end, then the bar runs there and breaks into sparks; on
+/// that frame the number turns over and the haptic lands, and the bar starts again on the new level.
+class _LevelUp extends ConsumerStatefulWidget {
+  const _LevelUp({required this.s});
+  final SessionSummary s;
+
+  @override
+  ConsumerState<_LevelUp> createState() => _LevelUpState();
+}
+
+class _LevelUpState extends ConsumerState<_LevelUp> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 2000));
+  static const _starts = 0.2, _breaks = 0.62;
+  bool _started = false, _broke = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_started) return;
+    _started = true;
+    if (reduceMotion(context)) {
+      _c.value = 1;
+      _broke = true;
+      return;
+    }
+    _c.addListener(() {
+      if (!_broke && _c.value >= _breaks) setState(() => _broke = true);
+    });
+    _c.forward();
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // Where the bar stood before this workout and where it stands now. (The live total can still be the old one on the first frames.)
+    final known = widget.s.xpBefore;
+    final now = known == null ? ref.watch(levelProvider) : levelFor(known + widget.s.xpTotal);
+    final before = levelFor(known ?? now.totalXp - widget.s.xpTotal);
+    final from = before.level == widget.s.levelBefore ? before.progress : 0.0;
+    final to = now.level == widget.s.levelAfter ? now.progress : 0.0;
+    return Semantics(
+      label: 'Level up: level ${widget.s.levelAfter}',
+      child: ExcludeSemantics(
+        child: Row(children: [
+          Bump(
+            trigger: _broke,
+            scale: 1.35,
+            child: Burst(
+              trigger: _broke && _c.isAnimating ? true : null,
+              power: BurstPower.medium,
+              color: AppColors.xp,
+              radius: 74,
+              sparks: 20,
+              onImpact: Haptics.milestone,
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                decoration: BoxDecoration(
-                  color: AppColors.xp,
-                  borderRadius: BorderRadius.circular(Radii.control),
-                  boxShadow: [BoxShadow(color: AppColors.xp.withValues(alpha: 0.5), blurRadius: 14)],
-                ),
-                child: Text('LEVEL UP → ${s.levelAfter}',
-                    style: AppType.bodyS.copyWith(fontFamily: AppType.display, fontWeight: FontWeight.w800, color: const Color(0xFF1B0B33))),
+                width: 46,
+                height: 46,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(color: AppColors.xp, shape: BoxShape.circle, boxShadow: [BoxShadow(color: AppColors.xp.withValues(alpha: 0.5), blurRadius: 14)]),
+                child: RollingText('${_broke ? widget.s.levelAfter : widget.s.levelBefore}', align: TextAlign.center, style: AppType.number.copyWith(fontSize: 20, color: AppColors.onPrimary)),
               ),
             ),
-        ],
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Swap(
+                id: _broke,
+                sized: false,
+                child: Text(_broke ? 'LEVEL UP' : 'LEVEL ${widget.s.levelBefore}', style: AppType.label.copyWith(fontWeight: FontWeight.w800, letterSpacing: 1.2, color: AppColors.xp)),
+              ),
+              const SizedBox(height: 6),
+              AnimatedBuilder(
+                animation: _c,
+                builder: (_, _) {
+                  final v = _c.value;
+                  final old = v < _breaks;
+                  final p = gainPhases((old ? (v - _starts) / (_breaks - _starts) : (v - _breaks) / (1 - _breaks)).clamp(0.0, 1.0));
+                  double at(double t) => old ? from + (1 - from) * t : to * t;
+                  return SProgressBar(value: at(p.fill), ghost: at(p.ahead), color: AppColors.xp, height: 8, animate: false);
+                },
+              ),
+            ]),
+          ),
+        ]),
       ),
     );
   }
@@ -192,7 +315,7 @@ class _StatsRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget stat(String label, String value, {Color? color, required String key}) => Expanded(
+    Widget stat(String label, String value, {Color? color, required String key, num? count, String Function(double)? format}) => Expanded(
           key: ValueKey(key),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -202,7 +325,10 @@ class _StatsRow extends StatelessWidget {
               FittedBox(
                 fit: BoxFit.scaleDown,
                 alignment: Alignment.centerLeft,
-                child: Text(value, style: AppType.number.copyWith(color: color ?? AppColors.textPrimary)),
+                // Numbers count up to their value (same text at the end).
+                child: count == null
+                    ? Text(value, style: AppType.number.copyWith(color: color ?? AppColors.textPrimary))
+                    : CountUpText(count, from: 0, format: format, duration: const Duration(milliseconds: 900), style: AppType.number.copyWith(color: color ?? AppColors.textPrimary)),
               ),
             ],
           ),
@@ -218,8 +344,8 @@ class _StatsRow extends StatelessWidget {
           ]),
           const SizedBox(height: 14),
           Row(children: [
-            stat('Volume', formatVolume(s.volume), key: 'stat-volume'),
-            stat('PRs', '${s.prs.length}', key: 'stat-prs', color: s.prs.isEmpty ? null : const Color(0xFFFFC93C)),
+            stat('Volume', formatVolume(s.volume), key: 'stat-volume', count: s.volume, format: formatVolume),
+            stat('PRs', '${s.prs.length}', key: 'stat-prs', color: s.prs.isEmpty ? null : AppColors.warning, count: s.prs.length),
           ]),
         ],
       ),
@@ -227,47 +353,41 @@ class _StatsRow extends StatelessWidget {
   }
 }
 
-class _PrSection extends StatefulWidget {
+class _PrSection extends StatelessWidget {
   const _PrSection({required this.prs});
   final List<PrRecord> prs;
 
   @override
-  State<_PrSection> createState() => _PrSectionState();
-}
-
-class _PrSectionState extends State<_PrSection> {
-  @override
-  void initState() {
-    super.initState();
-    // Two heavy taps when the PRs appear.
-    Future<void>.delayed(const Duration(milliseconds: 450), () async {
-      if (!mounted) return;
-      await HapticFeedback.heavyImpact();
-      await Future<void>.delayed(const Duration(milliseconds: 120));
-      if (mounted) await HapticFeedback.heavyImpact();
-    });
-  }
-
-  @override
   Widget build(BuildContext context) {
-    const gold = Color(0xFFFFC93C);
+    final gold = AppColors.warning;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SectionLabel('Personal records', padding: EdgeInsets.fromLTRB(4, 8, 4, 10)),
-        for (final p in widget.prs)
+        for (final (i, p) in prs.indexed)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
+            // One after the other: the medal is struck (the first with the two beats of a record), then light runs over the card.
+            child: Shine(
+            delay: Duration(milliseconds: 640 + 180 * i),
             child: GameCard(
               accent: gold,
               glow: true,
               padding: const EdgeInsets.all(14),
               child: Row(children: [
-                Container(
-                  width: 48,
-                  height: 48,
-                  decoration: BoxDecoration(color: gold.withValues(alpha: 0.16), shape: BoxShape.circle),
-                  child: const Icon(Icons.emoji_events_rounded, color: gold, size: 28),
+                Strike(
+                  delay: Duration(milliseconds: 420 + 180 * i),
+                  color: gold,
+                  power: BurstPower.medium,
+                  radius: 58,
+                  sparks: 16,
+                  onImpact: i == 0 ? Haptics.celebrate : Haptics.tap,
+                  child: Container(
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(color: gold.withValues(alpha: 0.16), shape: BoxShape.circle),
+                    child: Icon(Icons.emoji_events_rounded, color: gold, size: 28),
+                  ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -281,6 +401,7 @@ class _PrSectionState extends State<_PrSection> {
                 ),
                 Text('+50 XP', style: AppType.bodyS.copyWith(fontFamily: AppType.display, fontWeight: FontWeight.w800, color: AppColors.xp)),
               ]),
+            ),
             ),
           ),
       ],
@@ -316,7 +437,7 @@ class _RankSection extends StatelessWidget {
                             style: AppType.bodyS.copyWith(color: tierColors[r.toScore.tier.index])),
                       ]),
                     ),
-                    const Icon(Icons.trending_up_rounded, color: AppColors.primary),
+                    Icon(Icons.trending_up_rounded, color: AppColors.primary),
                   ]),
                 ),
             ]),
@@ -346,14 +467,29 @@ class _GuardrailSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SectionLabel('Guardrail', padding: EdgeInsets.fromLTRB(4, 8, 4, 10)),
+        const SectionLabel('Honest lifting', padding: EdgeInsets.fromLTRB(4, 8, 4, 10)),
         if (s.overrideSets > 0)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
             child: GuardrailBanner(
               tone: GuardrailTone.override,
               title: '${s.overrideSets} override set${s.overrideSets == 1 ? '' : 's'} today',
-              details: 'Override sets earn no XP. If they also fell below the rep range they don\'t count for ranks or PRs.',
+              details: [
+                if (s.xpOverride > 0) 'Clean overrides (heavier, still in your rep range) earned +${s.xpOverride} bonus XP.',
+                'One rep under your range is fine. Lower than that with a heavier weight is ego lifting: it doesn\'t count for ranks or PRs and adds to the ego penalty.',
+              ].join('\n'),
+            ),
+          ),
+        if (s.egoSets > 0 || s.penaltyAfter != s.penaltyBefore)
+          Padding(
+            key: const ValueKey('summary-ego-penalty'),
+            padding: const EdgeInsets.only(bottom: 8),
+            child: EgoMeterResult(
+              egoSets: s.egoSets,
+              before: s.penaltyBefore,
+              after: s.penaltyAfter,
+              xpLost: s.xpPenalty,
+              creditsLost: s.creditsPenalty,
             ),
           ),
         for (final f in s.flags)
@@ -373,19 +509,24 @@ class _GuardrailSection extends StatelessWidget {
   }
 }
 
-class _UnlocksSection extends StatelessWidget {
+class _UnlocksSection extends ConsumerWidget {
   const _UnlocksSection({required this.s});
   final SessionSummary s;
 
   @override
-  Widget build(BuildContext context) {
-    Widget tile(IconData icon, Color color, String title, String? subtitle, String? trailing) => Padding(
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tracks = ref.watch(achievementTracksProvider) ?? const <AchievementTrack>[];
+    // Struck one after the other, after the records.
+    final first = 520 + 180 * s.prs.length.clamp(0, 4);
+    Widget tile(int i, IconData icon, Color color, String title, String? subtitle, String? trailing, {Widget? art}) => Padding(
           padding: const EdgeInsets.only(bottom: 8),
-          child: GameCard(
+          child: Shine(
+            delay: Duration(milliseconds: first + 200 + 180 * i),
+            child: GameCard(
             accent: color,
             padding: const EdgeInsets.all(12),
             child: Row(children: [
-              Icon(icon, color: color, size: 28),
+              Strike(delay: Duration(milliseconds: first + 180 * i), color: color, radius: 36, sparks: 10, onImpact: Haptics.tap, child: art ?? Icon(icon, color: color, size: 28)),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -397,30 +538,40 @@ class _UnlocksSection extends StatelessWidget {
                 Text(trailing, style: AppType.bodyS.copyWith(fontFamily: AppType.display, fontWeight: FontWeight.w800, color: AppColors.xp)),
             ]),
           ),
+          ),
         );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (s.achievements.isNotEmpty) ...[
           const SectionLabel('Achievements unlocked', padding: EdgeInsets.fromLTRB(4, 8, 4, 10)),
-          for (final a in s.achievements) tile(Icons.military_tech_rounded, AppColors.xp, a.title, a.description, null),
+          for (final (i, a) in s.achievements.indexed) () {
+              final track = tracks.where((t) => t.type == a.type).firstOrNull;
+              final stage = track == null ? 0 : track.steps.indexWhere((x) => x.def.key == a.key) + 1;
+              return tile(i, Icons.military_tech_rounded, AppColors.xp, a.title,
+                  track == null || track.stages < 2 ? 'Claim its credits on Profile' : '${track.name} · stage $stage of ${track.stages}', null,
+                  art: track == null || stage == 0 ? null : AchievementBadge(track: track, stage: stage, size: 56));
+            }(),
         ],
         if (s.questsCompleted.isNotEmpty) ...[
-          const SectionLabel('Quests completed', padding: EdgeInsets.fromLTRB(4, 8, 4, 10)),
-          for (final q in s.questsCompleted) tile(Icons.flag_rounded, AppColors.accent, q, null, '+40 XP'),
+          const SectionLabel('Challenges completed', padding: EdgeInsets.fromLTRB(4, 8, 4, 10)),
+          for (final (i, q) in s.questsCompleted.indexed) tile(s.achievements.length + i, Icons.flag_rounded, AppColors.accent, q, 'Ready to claim on Home', null),
         ],
       ],
     );
   }
 }
 
-class _HealthLine extends StatelessWidget {
-  const _HealthLine({required this.saved});
+class _HealthLine extends ConsumerWidget {
+  const _HealthLine({required this.saved, required this.sessionId, required this.byWatch});
   final bool? saved;
+  final int sessionId;
+  final bool byWatch;
 
   @override
-  Widget build(BuildContext context) {
-    final ok = saved == true;
+  Widget build(BuildContext context, WidgetRef ref) {
+    final arrived = byWatch && ref.watch(heartRecordProvider(sessionId)).value != null;
+    final ok = saved == true || arrived;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
       child: Row(children: [
@@ -428,9 +579,11 @@ class _HealthLine extends StatelessWidget {
         const SizedBox(width: 8),
         Expanded(
           child: Text(
-            ok
-                ? 'Saved to Apple Health as Traditional Strength Training.'
-                : 'Not saved to Apple Health (no write permission or Health unavailable).',
+            byWatch
+                ? (arrived ? 'Recorded by your ${PlatformWords.watch}, with heart rate and calories.' : 'Your ${PlatformWords.watch} is ${PlatformWords.isAndroid ? 'sending its recording for' : 'saving this workout to'} ${PlatformWords.health}.')
+                : ok
+                ? 'Saved to ${PlatformWords.health} as ${PlatformWords.isAndroid ? 'Strength Training' : 'Traditional Strength Training'}.'
+                : 'Not saved to ${PlatformWords.health} (no write permission or Health unavailable).',
             style: AppType.bodyS.copyWith(color: AppColors.textSecondary),
           ),
         ),

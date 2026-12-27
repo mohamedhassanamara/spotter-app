@@ -1,0 +1,137 @@
+{
+  "id": "aurora",
+  "name": "Aurora",
+  "tagline": "Northern lights that move with you: violet at the first set, through cyan and green, gold when the last set is done.",
+  "tier": "legendary",
+  "colors": {
+    "warning": "#FFC145",
+    "danger": "#FF6B78",
+    "streak": "#FF9447",
+    "textPrimary": "#FFFFFF",
+    "textSecondary": "#A9AEBB",
+    "textTertiary": "#9BA0AD",
+    "green": "#4BE38F",
+    "yellow": "#FFC145",
+    "red": "#FF6B78",
+    "volumeUnder": "#7A6BDC",
+    "volumeLow": "#B7A8FF",
+    "unranked": "#3A4255",
+    "background": "#0C0A18",
+    "surface": "#181624",
+    "surfaceHigh": "#22202D",
+    "surfaceTop": "#35343F",
+    "outline": "#281F3D",
+    "outlineBright": "#3C2E59",
+    "cardLight": "#12B98CFF",
+    "cardEdge": "#47B98CFF",
+    "pressHighlight": "#1AB98CFF",
+    "primary": "#B98CFF",
+    "onPrimary": "#0A0A10",
+    "xp": "#7FE7FF",
+    "hold": "#6CFFB0",
+    "shadow": "#73B98CFF",
+    "bodyBase": "#1D1B28",
+    "bodyStructure": "#1D172F"
+  },
+  "style": {
+    "card": {
+      "surface": "glass",
+      "radius": 18,
+      "border": "accent",
+      "shadow": "glow"
+    },
+    "nav": {
+      "look": "glass",
+      "radius": 26
+    },
+    "hero": "neon",
+    "bar": "glow",
+    "celebration": {
+      "effect": "confetti",
+      "colors": [
+        "#B98CFF",
+        "#4FE3FF",
+        "#6CFF9E",
+        "#FFD25C"
+      ]
+    }
+  },
+  "gradient": {
+    "drive": "workout",
+    "loop": false,
+    "stops": [
+      {
+        "background": "#0C0A18",
+        "surface": "#181624",
+        "surfaceHigh": "#22202D",
+        "surfaceTop": "#35343F",
+        "outline": "#281F3D",
+        "outlineBright": "#3C2E59",
+        "cardLight": "#12B98CFF",
+        "cardEdge": "#47B98CFF",
+        "pressHighlight": "#1AB98CFF",
+        "primary": "#B98CFF",
+        "onPrimary": "#0A0A10",
+        "xp": "#7FE7FF",
+        "hold": "#6CFFB0",
+        "shadow": "#73B98CFF",
+        "bodyBase": "#1D1B28",
+        "bodyStructure": "#1D172F"
+      },
+      {
+        "background": "#071219",
+        "surface": "#131E24",
+        "surfaceHigh": "#1D272E",
+        "surfaceTop": "#313A40",
+        "outline": "#13333E",
+        "outlineBright": "#1B4D59",
+        "cardLight": "#124FE3FF",
+        "cardEdge": "#474FE3FF",
+        "pressHighlight": "#1A4FE3FF",
+        "primary": "#4FE3FF",
+        "onPrimary": "#0A0A10",
+        "xp": "#C3A6FF",
+        "hold": "#6CFFB0",
+        "shadow": "#734FE3FF",
+        "bodyBase": "#182329",
+        "bodyStructure": "#0E2730"
+      },
+      {
+        "background": "#06150F",
+        "surface": "#12211B",
+        "surfaceHigh": "#1C2A25",
+        "surfaceTop": "#303D38",
+        "outline": "#163A26",
+        "outlineBright": "#235737",
+        "cardLight": "#126CFF9E",
+        "cardEdge": "#476CFF9E",
+        "pressHighlight": "#1A6CFF9E",
+        "primary": "#6CFF9E",
+        "onPrimary": "#0A0A10",
+        "xp": "#7FE7FF",
+        "hold": "#C3A6FF",
+        "shadow": "#736CFF9E",
+        "bodyBase": "#172520",
+        "bodyStructure": "#102C1D"
+      },
+      {
+        "background": "#15110A",
+        "surface": "#211D16",
+        "surfaceHigh": "#2A2620",
+        "surfaceTop": "#3D3934",
+        "outline": "#3A3017",
+        "outlineBright": "#574721",
+        "cardLight": "#12FFD25C",
+        "cardEdge": "#47FFD25C",
+        "pressHighlight": "#1AFFD25C",
+        "primary": "#FFD25C",
+        "onPrimary": "#0A0A10",
+        "xp": "#7FE7FF",
+        "hold": "#6CFF9E",
+        "shadow": "#73FFD25C",
+        "bodyBase": "#25221B",
+        "bodyStructure": "#2C2412"
+      }
+    ]
+  }
+}

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:spotter/core/settings/app_settings.dart';
-import 'package:spotter/features/gamification/domain/achievements.dart';
 import 'package:spotter/features/import/data/liftoff_import_service.dart';
 import 'package:spotter/features/library/data/exercise_repository.dart';
 
@@ -21,7 +20,7 @@ String _csv() {
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('Achievements in six categories with bronze/silver/gold levels; three weekly challenges; nothing about suggestions',
+  testWidgets('Achievements level up, pay and can be worn; three weekly challenges; nothing about suggestions',
       (tester) async {
     final h = AppHarness(tester);
     await h.launchFresh();
@@ -50,25 +49,25 @@ void main() {
     debugPrint('STEP Profile: the discipline card is information only');
     await h.goTab(Icons.person_outline_rounded);
     await h.waitFor(find.text('DISCIPLINE'));
-    expect(find.textContaining('Information only'), findsOneWidget);
+    expect(find.textContaining('For your information only'), findsOneWidget);
 
-    debugPrint('STEP Profile: achievements by category, with levels');
-    await h.waitFor(find.byKey(const ValueKey('achievements-count')), reason: 'achievements section');
-    for (final c in AchievementCategory.values) {
-      await h.waitFor(find.byKey(ValueKey('achievements-${c.name}')), reason: 'category ${c.label}');
-    }
+    debugPrint('STEP Profile: one achievement per thing measured, levelling up');
     final unlocked = await tester.runAsync(() => h.db!.select(h.db!.achievementsUnlocked).get());
     final keys = unlocked!.map((r) => r.key).toSet();
     expect(keys, containsAll(['first_workout', 'sessions_25']), reason: '30 workouts imported');
     expect(keys, isNot(contains('sessions_100')));
     expect(keys.where((k) => const {'patience', 'monk_mode', 'disciplined'}.contains(k)), isEmpty);
-    await h.waitFor(find.byKey(const ValueKey('level-sessions_25')), reason: 'Bronze tag on the 25 workouts achievement');
-    expect(tester.widget<Text>(find.byKey(const ValueKey('level-sessions_25'))).data, 'BRONZE');
+    await h.scrollToTop();
+    await h.tap(find.byKey(const ValueKey('achievements-card')));
+    await h.waitFor(find.byKey(const ValueKey('achievements-screen')), scroll: false);
     await h.shot('achievements');
-    await h.tap(find.byKey(const ValueKey('level-sessions_100')));
-    await h.waitFor(find.textContaining('Workouts · Silver'), scroll: false, reason: 'tapping a tile explains its family and level');
-    expect(find.text('Finish 100 workouts.'), findsOneWidget);
-    await h.tap(find.text('Close'));
+    await h.tap(find.byKey(const ValueKey('achievement-sessions')));
+    await h.waitFor(find.byKey(const ValueKey('achievement-step-sessions_100')), scroll: false, reason: 'the steps of Workouts, reached and still ahead');
+    expect(find.byKey(const ValueKey('achievement-step-first_workout')), findsOneWidget);
+    expect(find.byKey(const ValueKey('achievement-claim-sessions_100')), findsNothing, reason: 'nothing to claim before it is reached');
+    await h.tap(find.byKey(const ValueKey('achievement-equip')));
+    await h.settle(6);
+    expect(await tester.runAsync(() => h.db!.getSetting('profile_badges')), 'sessions', reason: 'worn on My Card');
     await h.expectNoLoggedErrors();
     await h.dispose();
   });

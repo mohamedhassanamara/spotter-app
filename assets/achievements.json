@@ -540,6 +540,108 @@
    "category": "program",
    "family": "Level",
    "level": "gold"
+  },
+  {
+   "key": "zone2_5",
+   "title": "Easy Hours",
+   "description": "Spend 5 hours at an easy heart rate.",
+   "icon": "cardio",
+   "type": "zone2Hours",
+   "threshold": 5,
+   "category": "cardio",
+   "family": "Easy hours",
+   "level": "bronze"
+  },
+  {
+   "key": "zone2_25",
+   "title": "Deep Base",
+   "description": "Spend 25 hours at an easy heart rate.",
+   "icon": "cardio",
+   "type": "zone2Hours",
+   "threshold": 25,
+   "category": "cardio",
+   "family": "Easy hours",
+   "level": "silver"
+  },
+  {
+   "key": "zone2_100",
+   "title": "Engine Builder",
+   "description": "Spend 100 hours at an easy heart rate.",
+   "icon": "cardio",
+   "type": "zone2Hours",
+   "threshold": 100,
+   "category": "cardio",
+   "family": "Easy hours",
+   "level": "gold"
+  },
+  {
+   "key": "vo2_plus2",
+   "title": "Fitter",
+   "description": "Raise your VO2 max by 2 points.",
+   "icon": "cardio",
+   "type": "vo2Gain",
+   "threshold": 2,
+   "category": "cardio"
+  },
+  {
+   "key": "vo2_plus5",
+   "title": "Bigger Engine",
+   "description": "Raise your VO2 max by 5 points.",
+   "icon": "cardio",
+   "type": "vo2Gain",
+   "threshold": 5,
+   "category": "cardio"
+  },
+  {
+   "key": "first_import",
+   "title": "First Session In",
+   "description": "Import your first cardio session from Apple Health.",
+   "icon": "cardio",
+   "type": "importedSessions",
+   "threshold": 1,
+   "category": "cardio"
+  },
+  {
+   "key": "imports_10",
+   "title": "Regular",
+   "description": "Import 10 cardio sessions.",
+   "icon": "cardio",
+   "type": "importedSessions",
+   "threshold": 10,
+   "category": "cardio",
+   "family": "Cardio sessions",
+   "level": "bronze"
+  },
+  {
+   "key": "imports_25",
+   "title": "Steady Engine",
+   "description": "Import 25 cardio sessions.",
+   "icon": "cardio",
+   "type": "importedSessions",
+   "threshold": 25,
+   "category": "cardio",
+   "family": "Cardio sessions",
+   "level": "silver"
+  },
+  {
+   "key": "imports_100",
+   "title": "Cardio Centurion",
+   "description": "Import 100 cardio sessions.",
+   "icon": "cardio",
+   "type": "importedSessions",
+   "threshold": 100,
+   "category": "cardio",
+   "family": "Cardio sessions",
+   "level": "gold"
+  },
+  {
+   "key": "hybrid_athlete",
+   "title": "Hybrid Athlete",
+   "description": "Strength Platinum or above, and Engine Blaze or above.",
+   "icon": "cardio",
+   "type": "hybridAthlete",
+   "threshold": 1,
+   "category": "cardio"
   }
  ]
 }

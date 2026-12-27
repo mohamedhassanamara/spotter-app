@@ -4,6 +4,7 @@ import '../../../core/db/database.dart';
 import '../../../core/domain/training.dart';
 import '../../../core/settings/app_settings.dart';
 import '../../library/domain/exercise_info.dart';
+import '../../library/domain/name_resolver.dart';
 import '../../program/data/program_repository.dart';
 import '../../program/domain/program.dart';
 
@@ -74,13 +75,14 @@ class RoutineRepository {
         ));
   }
 
-  Future<void> updateExercise(int id, {RepRange? range, int? targetSets, int? restSeconds, int? targetRir}) =>
+  Future<void> updateExercise(int id, {RepRange? range, int? targetSets, int? restSeconds, int? targetRir, int? warmupSets}) =>
       (_db.update(_db.routineExercises)..where((t) => t.id.equals(id))).write(RoutineExercisesCompanion(
         repMin: range == null ? const Value.absent() : Value(range.min),
         repMax: range == null ? const Value.absent() : Value(range.max),
         targetSets: targetSets == null ? const Value.absent() : Value(targetSets),
         restSeconds: restSeconds == null ? const Value.absent() : Value(restSeconds),
         targetRir: targetRir == null ? const Value.absent() : Value(targetRir),
+        warmupSets: warmupSets == null ? const Value.absent() : Value(warmupSets),
       ));
 
   /// Program rows: a personal rep range, set count or rest on top of the program's prescription.
@@ -109,17 +111,16 @@ class RoutineRepository {
   /// Swaps the exercise of a routine row for [info], keeping its slot: position, sets, reps, rest, RIR, superset and program slots.
   /// A program row whose slot lists [info] (or names it) is a "substitution" (or the program's own); anything else is the owner's "swap".
   /// Past sessions are untouched; the next workout started from the routine uses the new exercise.
-  Future<void> replaceExercise(RoutineExercise row, ExerciseInfo info, {Program? program}) {
+  Future<void> replaceExercise(RoutineExercise row, ExerciseInfo info, {Program? program, Iterable<ExerciseInfo>? catalog}) {
     final slots = decodeSlots(row.programSlots);
     var relation = row.programRelation;
     var base = RepRange(row.repMin, row.repMax);
     if (slots.isNotEmpty && program != null) {
       final slot = program.slot(slots.first);
-      final name = info.name.toLowerCase();
       if (slot != null) {
-        relation = slot.exercise.toLowerCase() == name
+        relation = isOneOf([slot.exercise], info, catalog: catalog)
             ? 'program'
-            : slot.substitutions.any((x) => x.toLowerCase() == name)
+            : isOneOf(slot.substitutions, info, catalog: catalog)
                 ? 'substitution'
                 : 'swap';
         base = slot.repRange; // the program's prescription for the slot

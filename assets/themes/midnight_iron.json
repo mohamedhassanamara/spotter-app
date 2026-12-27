@@ -1,0 +1,59 @@
+{
+  "id": "midnight_iron",
+  "name": "Midnight Iron",
+  "tagline": "Raw steel after hours: square plates, bold edges, engraved ranks, embers that rise.",
+  "tier": "premium",
+  "colors": {
+    "background": "#090B0F",
+    "surface": "#13161C",
+    "surfaceHigh": "#1B1F27",
+    "surfaceTop": "#2A303B",
+    "outline": "#2C323D",
+    "outlineBright": "#46505F",
+    "cardLight": "#06FFFFFF",
+    "cardEdge": "#2EAFC3DC",
+    "pressHighlight": "#14AFC3DC",
+    "primary": "#AFC3DC",
+    "onPrimary": "#0B0D11",
+    "warning": "#FFB547",
+    "danger": "#FF5D6C",
+    "streak": "#FF8A3D",
+    "textPrimary": "#FFFFFF",
+    "textSecondary": "#A0A7B2",
+    "textTertiary": "#9097A2",
+    "xp": "#C6A6FF",
+    "hold": "#4FD8C4",
+    "green": "#3DDC84",
+    "yellow": "#FFC145",
+    "red": "#FF5D6C",
+    "volumeUnder": "#7A6BDC",
+    "volumeLow": "#B7A8FF",
+    "bodyStructure": "#1F242E",
+    "unranked": "#3A414F",
+    "bodyBase": "#161A22",
+    "shadow": "#99000000"
+  },
+  "style": {
+    "card": {
+      "surface": "flat",
+      "radius": 8,
+      "border": "bold",
+      "shadow": "none"
+    },
+    "nav": {
+      "look": "block",
+      "radius": 14
+    },
+    "hero": "engraved",
+    "bar": "segmented",
+    "celebration": {
+      "effect": "embers",
+      "colors": [
+        "#FF8A3D",
+        "#FFB547",
+        "#FFE2B0"
+      ]
+    },
+    "spotterOutfit": "top_iron"
+  }
+}

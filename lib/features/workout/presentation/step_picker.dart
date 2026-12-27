@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import '../../../core/ui/ui.dart';
 
 import '../../../core/domain/weight_step.dart';
-import '../../../core/theme/app_theme.dart';
 
 /// What the step picker returned: a new [stepKg], or [reset] to the equipment default.
 class StepChoice {
@@ -22,7 +22,7 @@ Future<StepChoice?> showStepPicker(
   required double defaultKg,
   WeightUnit unit = WeightUnit.kg,
 }) =>
-    showModalBottomSheet<StepChoice>(
+    showAppSheet<StepChoice>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
@@ -66,7 +66,7 @@ class _StepPickerBodyState extends State<_StepPickerBody> {
         const SizedBox(height: 12),
         Wrap(spacing: 8, runSpacing: 8, children: [
           for (final p in stepPresets)
-            ChoiceChip(
+            SChip(
               key: ValueKey('step-preset-${formatNumber(p)}'),
               label: Text(formatNumber(toUnit(p, u))),
               selected: (p - widget.currentKg).abs() < 1e-6,

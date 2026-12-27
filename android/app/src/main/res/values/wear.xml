@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- How the watch app recognises a phone that has Spotter. Read by Google Play services; raw/spotter_keep.xml keeps it in release builds. -->
+<resources>
+    <string-array name="android_wear_capabilities" translatable="false">
+        <item>spotter_phone</item>
+    </string-array>
+</resources>

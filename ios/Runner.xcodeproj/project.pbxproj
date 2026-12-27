@@ -8,25 +8,49 @@
 
 /* Begin PBXBuildFile section */
 		1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */ = {isa = PBXBuildFile; fileRef = 1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */; };
+		17615E9083093B064FC22B5B /* Deck.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4EC8CC7127B1E586DCDE368 /* Deck.swift */; };
 		1B82E438250E65E9D61E54D5 /* ActivityKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 839D52FD3FA344A8AADAA252 /* ActivityKit.framework */; };
 		1C29D484D9C2F70779BA9A1B /* WorkoutActivityViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57FFFD60B006203018C39821 /* WorkoutActivityViews.swift */; };
 		331C808B294A63AB00263BE5 /* RunnerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 331C807B294A618700263BE5 /* RunnerTests.swift */; };
+		3515E72D5DBF9B4F99180707 /* SpotterWidgetData.swift in Sources */ = {isa = PBXBuildFile; fileRef = B42717D13DEA8BDB40718F5C /* SpotterWidgetData.swift */; };
+		38C4C87C9D904F48BE0B2F69 /* SpotterWidgetData.swift in Sources */ = {isa = PBXBuildFile; fileRef = B42717D13DEA8BDB40718F5C /* SpotterWidgetData.swift */; };
+		3AFFFA446016334F1E932A44 /* WorkoutView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F8A9D1D6C537760686BE160 /* WorkoutView.swift */; };
 		3B3967161E833CAA004F5970 /* AppFrameworkInfo.plist in Resources */ = {isa = PBXBuildFile; fileRef = 3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */; };
+		42102CC77FD6FE0B33ACC5B4 /* SpotterWatchApp.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = 55B60A053315230E8887E7AD /* SpotterWatchApp.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		480EFC30B2A1697AD65B85C9 /* SpotterWidgetData.swift in Sources */ = {isa = PBXBuildFile; fileRef = B42717D13DEA8BDB40718F5C /* SpotterWidgetData.swift */; };
+		51BA6797173AD9D33B62E8EC /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 2E115443413AF6F2FF485AFF /* Assets.xcassets */; };
 		542849C5138ED4B5033188D0 /* SpotterLiveActivity.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 661C478D4C9849B2F928308D /* SpotterLiveActivity.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		63CD34D50C5BCDD3E31E2BE6 /* SpotterLiveActivityBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 08B5EED38E73019C9F87B094 /* SpotterLiveActivityBundle.swift */; };
+		64CE4C143E3CAF1111D364AF /* PhoneLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD91A5FCCC01E48E6AE3F830 /* PhoneLink.swift */; };
+		658B73FCBC6C72188F65EDBF /* Messages.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48A28C11C35E0A2449918807 /* Messages.swift */; };
+		66131111CFE8174B5FDD1E18 /* SummaryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC3E0763EBB16A5F01A0648D /* SummaryView.swift */; };
 		6624C11A121D9CBF69F6401B /* ActivityKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 25B473FBC8138BE012CB2555 /* ActivityKit.framework */; };
+		680E5C5EDE0EE879C775F484 /* Heart.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF5C3370EFE4375CCE97D7BC /* Heart.swift */; };
+		6D177EB0EB7657EDF7C81DDE /* SpotterWidgetData.swift in Sources */ = {isa = PBXBuildFile; fileRef = B42717D13DEA8BDB40718F5C /* SpotterWidgetData.swift */; };
 		74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74858FAE1ED2DC5600515810 /* AppDelegate.swift */; };
+		74FE66810D9D869FE503A1EF /* WatchBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63BF5D347FDB675AD603F3CC /* WatchBridge.swift */; };
 		7884E8682EC3CC0700C636F2 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */; };
 		78A318202AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage in Frameworks */ = {isa = PBXBuildFile; productRef = 78A3181F2AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage */; };
+		7CFB8A7F76DBE458A26241F9 /* Look.swift in Sources */ = {isa = PBXBuildFile; fileRef = 897A02EC347465D7CE9C3436 /* Look.swift */; };
 		80D185D8A83E8CB33ED87FB0 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 93DF41D474DC4DE39B4C88C6 /* Foundation.framework */; };
 		830EA84C94F5D04213199EDE /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 41D0B47220417AB4D72012BF /* SwiftUI.framework */; };
+		85523C0A9245B840783723B8 /* SpotterWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0F730C5DA4A93DFAF22DC3F /* SpotterWatchApp.swift */; };
+		8F4185EEE918EE0F6F5CC3FC /* SpotterWatchWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7AFE549DA85CAB10DA44D432 /* SpotterWatchWidgets.swift */; };
 		9475172381AB739C47CC7DFB /* WorkoutLiveActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17059738E5BC96DC30B29B3B /* WorkoutLiveActivity.swift */; };
 		97C146FC1CF9000F007C117D /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FA1CF9000F007C117D /* Main.storyboard */; };
 		97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FD1CF9000F007C117D /* Assets.xcassets */; };
 		97C147011CF9000F007C117D /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */; };
+		9C73CAFDA6D8AD96E6BB3553 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 684AAD6BD72F1F63CB8A8DE9 /* PrivacyInfo.xcprivacy */; };
 		B0D5CB9B7838B2255148E5EF /* WorkoutActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44E67856AC614D2B86740FA1 /* WorkoutActivityAttributes.swift */; };
+		BEC4F74FBB41819099CB8878 /* HomeWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000FBB7FEE50DFE6DE595B8D /* HomeWidgets.swift */; };
+		CA2D10000000000000000001 /* CardioHealthBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA2D10000000000000000002 /* CardioHealthBridge.swift */; };
+		CAC410F2406A8FAC6852B000 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1051F7890B2D5D99B36C2B2 /* HomeView.swift */; };
 		CC529BCCE5D715CC19422C2E /* LiveActivityBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2780BFA469E29CFA597A3DF1 /* LiveActivityBridge.swift */; };
+		CD67D1112DE86788D6398177 /* SpotterWatchWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A19AABC76FE948E68FD7F4FC /* SpotterWatchWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		CF9913A18F027305C080EAA3 /* WatchModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 371FB10F8737A6DE897CD68C /* WatchModel.swift */; };
+		D23DB2BABA3D750F83C0E36A /* WidgetBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6DBCB06B3D33E2201C16D9BF /* WidgetBridge.swift */; };
 		D3110497FDEE3EE2CF93C554 /* WorkoutActivityViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57FFFD60B006203018C39821 /* WorkoutActivityViews.swift */; };
+		E60B72D3171F6723736C2490 /* Recorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC1C4F27DA0DC03CCA65733A /* Recorder.swift */; };
 		FAC2058639327E03C1C83F8C /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D1A4CE0D88E50199DC587802 /* WidgetKit.framework */; };
 		FC24E45EA9A4BE8B684CBBB0 /* WorkoutActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44E67856AC614D2B86740FA1 /* WorkoutActivityAttributes.swift */; };
 /* End PBXBuildFile section */
@@ -46,6 +70,20 @@
 			remoteGlobalIDString = 97C146ED1CF9000F007C117D;
 			remoteInfo = Runner;
 		};
+		B209A41AA92701A6032F2BE8 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 97C146E61CF9000F007C117D /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = BF11ED5CD436137267FF2F4C;
+			remoteInfo = SpotterWatchApp;
+		};
+		DE58EC8C07B890C016C9F97B /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 97C146E61CF9000F007C117D /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 64671CCB588C328FA8FF9BB8;
+			remoteInfo = SpotterWatchWidgets;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -60,6 +98,17 @@
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		93FEFBC6A60003B50A6A20B3 /* Embed Watch Content */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "$(CONTENTS_FOLDER_PATH)/Watch";
+			dstSubfolderSpec = 16;
+			files = (
+				42102CC77FD6FE0B33ACC5B4 /* SpotterWatchApp.app in Embed Watch Content */,
+			);
+			name = "Embed Watch Content";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		9705A1C41CF9048500538489 /* Embed Frameworks */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
@@ -70,28 +119,52 @@
 			name = "Embed Frameworks";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		D3146F96FC69715FF59FCA47 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				CD67D1112DE86788D6398177 /* SpotterWatchWidgets.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		000FBB7FEE50DFE6DE595B8D /* HomeWidgets.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HomeWidgets.swift; sourceTree = "<group>"; };
 		08B5EED38E73019C9F87B094 /* SpotterLiveActivityBundle.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SpotterLiveActivityBundle.swift; sourceTree = "<group>"; };
 		1498D2321E8E86230040F4C2 /* GeneratedPluginRegistrant.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = GeneratedPluginRegistrant.h; sourceTree = "<group>"; };
 		1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = GeneratedPluginRegistrant.m; sourceTree = "<group>"; };
 		17059738E5BC96DC30B29B3B /* WorkoutLiveActivity.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WorkoutLiveActivity.swift; sourceTree = "<group>"; };
 		25B473FBC8138BE012CB2555 /* ActivityKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = ActivityKit.framework; path = System/Library/Frameworks/ActivityKit.framework; sourceTree = SDKROOT; };
 		2780BFA469E29CFA597A3DF1 /* LiveActivityBridge.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LiveActivityBridge.swift; sourceTree = "<group>"; };
+		2E115443413AF6F2FF485AFF /* Assets.xcassets */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		32892DCFAEBD41152D2BEDEB /* SpotterWatchApp.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = SpotterWatchApp.entitlements; sourceTree = "<group>"; };
 		331C807B294A618700263BE5 /* RunnerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunnerTests.swift; sourceTree = "<group>"; };
 		331C8081294A63A400263BE5 /* RunnerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RunnerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		371FB10F8737A6DE897CD68C /* WatchModel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WatchModel.swift; sourceTree = "<group>"; };
 		3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = AppFrameworkInfo.plist; path = Flutter/AppFrameworkInfo.plist; sourceTree = "<group>"; };
 		41D0B47220417AB4D72012BF /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
+		442C23F9BDF6612F216E414F /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/WatchOS.platform/Developer/SDKs/WatchOS11.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
 		44E67856AC614D2B86740FA1 /* WorkoutActivityAttributes.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WorkoutActivityAttributes.swift; sourceTree = "<group>"; };
+		477BC30085627A5ED2199C04 /* SpotterWatchWidgets.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = SpotterWatchWidgets.entitlements; sourceTree = "<group>"; };
+		48A28C11C35E0A2449918807 /* Messages.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Messages.swift; sourceTree = "<group>"; };
+		55B60A053315230E8887E7AD /* SpotterWatchApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SpotterWatchApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		57FFFD60B006203018C39821 /* WorkoutActivityViews.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WorkoutActivityViews.swift; sourceTree = "<group>"; };
+		63BF5D347FDB675AD603F3CC /* WatchBridge.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WatchBridge.swift; sourceTree = "<group>"; };
 		661C478D4C9849B2F928308D /* SpotterLiveActivity.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = SpotterLiveActivity.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		684AAD6BD72F1F63CB8A8DE9 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		6DBCB06B3D33E2201C16D9BF /* WidgetBridge.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WidgetBridge.swift; sourceTree = "<group>"; };
 		74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Runner-Bridging-Header.h"; sourceTree = "<group>"; };
 		74858FAE1ED2DC5600515810 /* AppDelegate.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		78E0A7A72DC9AD7400C4905E /* FlutterGeneratedPluginSwiftPackage */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = FlutterGeneratedPluginSwiftPackage; path = Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage; sourceTree = "<group>"; };
 		7AFA3C8E1D35360C0083082E /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Release.xcconfig; path = Flutter/Release.xcconfig; sourceTree = "<group>"; };
+		7AFE549DA85CAB10DA44D432 /* SpotterWatchWidgets.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SpotterWatchWidgets.swift; sourceTree = "<group>"; };
 		839D52FD3FA344A8AADAA252 /* ActivityKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = ActivityKit.framework; path = System/Library/Frameworks/ActivityKit.framework; sourceTree = SDKROOT; };
+		897A02EC347465D7CE9C3436 /* Look.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Look.swift; sourceTree = "<group>"; };
 		93DF41D474DC4DE39B4C88C6 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
 		9740EEB21CF90195004384FC /* Debug.xcconfig */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xcconfig; name = Debug.xcconfig; path = Flutter/Debug.xcconfig; sourceTree = "<group>"; };
 		9740EEB31CF90195004384FC /* Generated.xcconfig */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xcconfig; name = Generated.xcconfig; path = Flutter/Generated.xcconfig; sourceTree = "<group>"; };
@@ -100,8 +173,22 @@
 		97C146FD1CF9000F007C117D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		97C147001CF9000F007C117D /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		97C147021CF9000F007C117D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		9F8A9D1D6C537760686BE160 /* WorkoutView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WorkoutView.swift; sourceTree = "<group>"; };
+		A0F730C5DA4A93DFAF22DC3F /* SpotterWatchApp.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SpotterWatchApp.swift; sourceTree = "<group>"; };
+		A1051F7890B2D5D99B36C2B2 /* HomeView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+		A19AABC76FE948E68FD7F4FC /* SpotterWatchWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = SpotterWatchWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		A4EC8CC7127B1E586DCDE368 /* Deck.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Deck.swift; sourceTree = "<group>"; };
+		A60575D15CECC5B2299594A6 /* SpotterLiveActivity.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = SpotterLiveActivity.entitlements; sourceTree = "<group>"; };
+		B42717D13DEA8BDB40718F5C /* SpotterWidgetData.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SpotterWidgetData.swift; sourceTree = "<group>"; };
+		BF5C3370EFE4375CCE97D7BC /* Heart.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Heart.swift; sourceTree = "<group>"; };
+		CA2D10000000000000000002 /* CardioHealthBridge.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CardioHealthBridge.swift; sourceTree = "<group>"; };
 		CA63960B5A2BF9710C19709D /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		CC03865C8A3EA2EA5AAA49A2 /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		CC1C4F27DA0DC03CCA65733A /* Recorder.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Recorder.swift; sourceTree = "<group>"; };
+		CC3E0763EBB16A5F01A0648D /* SummaryView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SummaryView.swift; sourceTree = "<group>"; };
+		D16B1574B327578AE57AE5DE /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		D1A4CE0D88E50199DC587802 /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
+		FD91A5FCCC01E48E6AE3F830 /* PhoneLink.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PhoneLink.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -116,12 +203,26 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		8B39A7563B4E3B457B74DF04 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		97C146EB1CF9000F007C117D /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 				78A318202AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage in Frameworks */,
 				6624C11A121D9CBF69F6401B /* ActivityKit.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		ABAC6CAEAB8A4DCB35921273 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -142,9 +243,22 @@
 				08B5EED38E73019C9F87B094 /* SpotterLiveActivityBundle.swift */,
 				17059738E5BC96DC30B29B3B /* WorkoutLiveActivity.swift */,
 				CA63960B5A2BF9710C19709D /* Info.plist */,
+				000FBB7FEE50DFE6DE595B8D /* HomeWidgets.swift */,
+				A60575D15CECC5B2299594A6 /* SpotterLiveActivity.entitlements */,
 			);
 			name = SpotterLiveActivity;
 			path = SpotterLiveActivity;
+			sourceTree = "<group>";
+		};
+		72C647D0FEAF831E02980204 /* Core */ = {
+			isa = PBXGroup;
+			children = (
+				48A28C11C35E0A2449918807 /* Messages.swift */,
+				A4EC8CC7127B1E586DCDE368 /* Deck.swift */,
+				BF5C3370EFE4375CCE97D7BC /* Heart.swift */,
+			);
+			name = Core;
+			path = Core;
 			sourceTree = "<group>";
 		};
 		8CAB7117F866C73C18773E28 /* Frameworks */ = {
@@ -155,6 +269,7 @@
 				41D0B47220417AB4D72012BF /* SwiftUI.framework */,
 				839D52FD3FA344A8AADAA252 /* ActivityKit.framework */,
 				25B473FBC8138BE012CB2555 /* ActivityKit.framework */,
+				A4E921FA17D6656935F67666 /* watchOS */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -181,6 +296,8 @@
 				8CAB7117F866C73C18773E28 /* Frameworks */,
 				6E0B1E043E38CC884442E5D2 /* SpotterLiveActivity */,
 				DFFA4E562B1635B366151B62 /* Shared */,
+				C6E960D700C3CB98815EA0AE /* SpotterWatchWidgets */,
+				E329B0A7D1F6CB3A0997950A /* SpotterWatchApp */,
 			);
 			sourceTree = "<group>";
 		};
@@ -190,6 +307,8 @@
 				97C146EE1CF9000F007C117D /* Runner.app */,
 				331C8081294A63A400263BE5 /* RunnerTests.xctest */,
 				661C478D4C9849B2F928308D /* SpotterLiveActivity.appex */,
+				A19AABC76FE948E68FD7F4FC /* SpotterWatchWidgets.appex */,
+				55B60A053315230E8887E7AD /* SpotterWatchApp.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -207,6 +326,10 @@
 				7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */,
 				74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */,
 				2780BFA469E29CFA597A3DF1 /* LiveActivityBridge.swift */,
+				CA2D10000000000000000002 /* CardioHealthBridge.swift */,
+				6DBCB06B3D33E2201C16D9BF /* WidgetBridge.swift */,
+				63BF5D347FDB675AD603F3CC /* WatchBridge.swift */,
+				684AAD6BD72F1F63CB8A8DE9 /* PrivacyInfo.xcprivacy */,
 			);
 			path = Runner;
 			sourceTree = "<group>";
@@ -219,14 +342,63 @@
 			name = iOS;
 			sourceTree = "<group>";
 		};
+		A4E921FA17D6656935F67666 /* watchOS */ = {
+			isa = PBXGroup;
+			children = (
+				442C23F9BDF6612F216E414F /* Foundation.framework */,
+			);
+			name = watchOS;
+			sourceTree = "<group>";
+		};
+		C6E960D700C3CB98815EA0AE /* SpotterWatchWidgets */ = {
+			isa = PBXGroup;
+			children = (
+				7AFE549DA85CAB10DA44D432 /* SpotterWatchWidgets.swift */,
+				D16B1574B327578AE57AE5DE /* Info.plist */,
+				477BC30085627A5ED2199C04 /* SpotterWatchWidgets.entitlements */,
+			);
+			name = SpotterWatchWidgets;
+			path = SpotterWatchWidgets;
+			sourceTree = "<group>";
+		};
 		DFFA4E562B1635B366151B62 /* Shared */ = {
 			isa = PBXGroup;
 			children = (
 				44E67856AC614D2B86740FA1 /* WorkoutActivityAttributes.swift */,
 				57FFFD60B006203018C39821 /* WorkoutActivityViews.swift */,
+				B42717D13DEA8BDB40718F5C /* SpotterWidgetData.swift */,
 			);
 			name = Shared;
 			path = Shared;
+			sourceTree = "<group>";
+		};
+		E1A4487C87356B0A7A549504 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				A1051F7890B2D5D99B36C2B2 /* HomeView.swift */,
+				897A02EC347465D7CE9C3436 /* Look.swift */,
+				FD91A5FCCC01E48E6AE3F830 /* PhoneLink.swift */,
+				CC1C4F27DA0DC03CCA65733A /* Recorder.swift */,
+				A0F730C5DA4A93DFAF22DC3F /* SpotterWatchApp.swift */,
+				CC3E0763EBB16A5F01A0648D /* SummaryView.swift */,
+				371FB10F8737A6DE897CD68C /* WatchModel.swift */,
+				9F8A9D1D6C537760686BE160 /* WorkoutView.swift */,
+			);
+			name = App;
+			path = App;
+			sourceTree = "<group>";
+		};
+		E329B0A7D1F6CB3A0997950A /* SpotterWatchApp */ = {
+			isa = PBXGroup;
+			children = (
+				72C647D0FEAF831E02980204 /* Core */,
+				E1A4487C87356B0A7A549504 /* App */,
+				CC03865C8A3EA2EA5AAA49A2 /* Info.plist */,
+				32892DCFAEBD41152D2BEDEB /* SpotterWatchApp.entitlements */,
+				2E115443413AF6F2FF485AFF /* Assets.xcassets */,
+			);
+			name = SpotterWatchApp;
+			path = SpotterWatchApp;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -266,6 +438,23 @@
 			productReference = 331C8081294A63A400263BE5 /* RunnerTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
+		64671CCB588C328FA8FF9BB8 /* SpotterWatchWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 2C6D925607602C7C9C0C9A62 /* Build configuration list for PBXNativeTarget "SpotterWatchWidgets" */;
+			buildPhases = (
+				B8FABEB08F3553D92A80FF6D /* Sources */,
+				8B39A7563B4E3B457B74DF04 /* Frameworks */,
+				0F86013DF11775BB0DCBD462 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = SpotterWatchWidgets;
+			productName = SpotterWatchWidgets;
+			productReference = A19AABC76FE948E68FD7F4FC /* SpotterWatchWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 		97C146ED1CF9000F007C117D /* Runner */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 97C147051CF9000F007C117D /* Build configuration list for PBXNativeTarget "Runner" */;
@@ -276,12 +465,14 @@
 				97C146EC1CF9000F007C117D /* Resources */,
 				9705A1C41CF9048500538489 /* Embed Frameworks */,
 				1A7E8C27B86E19847D2B5A6A /* Embed Foundation Extensions */,
+				93FEFBC6A60003B50A6A20B3 /* Embed Watch Content */,
 				3B06AD1E1E4923F5004D2608 /* Thin Binary */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 				7A8B612229D68DE97A68E0D4 /* PBXTargetDependency */,
+				1C5BA979C49F5987A51E5B84 /* PBXTargetDependency */,
 			);
 			name = Runner;
 			packageProductDependencies = (
@@ -289,6 +480,25 @@
 			);
 			productName = Runner;
 			productReference = 97C146EE1CF9000F007C117D /* Runner.app */;
+			productType = "com.apple.product-type.application";
+		};
+		BF11ED5CD436137267FF2F4C /* SpotterWatchApp */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = CAF9CE0F6CCBB60EE8F2B132 /* Build configuration list for PBXNativeTarget "SpotterWatchApp" */;
+			buildPhases = (
+				F71B373C8ADE2B04C970CA39 /* Sources */,
+				ABAC6CAEAB8A4DCB35921273 /* Frameworks */,
+				5C9B5F6B23758EEB36C119B7 /* Resources */,
+				D3146F96FC69715FF59FCA47 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				3FA5CD72D257E4CDE268D99E /* PBXTargetDependency */,
+			);
+			name = SpotterWatchApp;
+			productName = SpotterWatchApp;
+			productReference = 55B60A053315230E8887E7AD /* SpotterWatchApp.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -330,15 +540,32 @@
 				97C146ED1CF9000F007C117D /* Runner */,
 				331C8080294A63A400263BE5 /* RunnerTests */,
 				1B184386B64AB7835A22E2EE /* SpotterLiveActivity */,
+				64671CCB588C328FA8FF9BB8 /* SpotterWatchWidgets */,
+				BF11ED5CD436137267FF2F4C /* SpotterWatchApp */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		0F86013DF11775BB0DCBD462 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		331C807F294A63A400263BE5 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5C9B5F6B23758EEB36C119B7 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				51BA6797173AD9D33B62E8EC /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -350,6 +577,7 @@
 				3B3967161E833CAA004F5970 /* AppFrameworkInfo.plist in Resources */,
 				97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */,
 				97C146FC1CF9000F007C117D /* Main.storyboard in Resources */,
+				9C73CAFDA6D8AD96E6BB3553 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -414,7 +642,20 @@
 				7884E8682EC3CC0700C636F2 /* SceneDelegate.swift in Sources */,
 				FC24E45EA9A4BE8B684CBBB0 /* WorkoutActivityAttributes.swift in Sources */,
 				CC529BCCE5D715CC19422C2E /* LiveActivityBridge.swift in Sources */,
+				CA2D10000000000000000001 /* CardioHealthBridge.swift in Sources */,
 				D3110497FDEE3EE2CF93C554 /* WorkoutActivityViews.swift in Sources */,
+				D23DB2BABA3D750F83C0E36A /* WidgetBridge.swift in Sources */,
+				74FE66810D9D869FE503A1EF /* WatchBridge.swift in Sources */,
+				3515E72D5DBF9B4F99180707 /* SpotterWidgetData.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B8FABEB08F3553D92A80FF6D /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				8F4185EEE918EE0F6F5CC3FC /* SpotterWatchWidgets.swift in Sources */,
+				480EFC30B2A1697AD65B85C9 /* SpotterWidgetData.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -426,16 +667,49 @@
 				9475172381AB739C47CC7DFB /* WorkoutLiveActivity.swift in Sources */,
 				B0D5CB9B7838B2255148E5EF /* WorkoutActivityAttributes.swift in Sources */,
 				1C29D484D9C2F70779BA9A1B /* WorkoutActivityViews.swift in Sources */,
+				BEC4F74FBB41819099CB8878 /* HomeWidgets.swift in Sources */,
+				38C4C87C9D904F48BE0B2F69 /* SpotterWidgetData.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F71B373C8ADE2B04C970CA39 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				658B73FCBC6C72188F65EDBF /* Messages.swift in Sources */,
+				17615E9083093B064FC22B5B /* Deck.swift in Sources */,
+				680E5C5EDE0EE879C775F484 /* Heart.swift in Sources */,
+				CAC410F2406A8FAC6852B000 /* HomeView.swift in Sources */,
+				7CFB8A7F76DBE458A26241F9 /* Look.swift in Sources */,
+				64CE4C143E3CAF1111D364AF /* PhoneLink.swift in Sources */,
+				E60B72D3171F6723736C2490 /* Recorder.swift in Sources */,
+				85523C0A9245B840783723B8 /* SpotterWatchApp.swift in Sources */,
+				66131111CFE8174B5FDD1E18 /* SummaryView.swift in Sources */,
+				CF9913A18F027305C080EAA3 /* WatchModel.swift in Sources */,
+				3AFFFA446016334F1E932A44 /* WorkoutView.swift in Sources */,
+				6D177EB0EB7657EDF7C81DDE /* SpotterWidgetData.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		1C5BA979C49F5987A51E5B84 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = SpotterWatchApp;
+			target = BF11ED5CD436137267FF2F4C /* SpotterWatchApp */;
+			targetProxy = B209A41AA92701A6032F2BE8 /* PBXContainerItemProxy */;
+		};
 		331C8086294A63A400263BE5 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = 97C146ED1CF9000F007C117D /* Runner */;
 			targetProxy = 331C8085294A63A400263BE5 /* PBXContainerItemProxy */;
+		};
+		3FA5CD72D257E4CDE268D99E /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = SpotterWatchWidgets;
+			target = 64671CCB588C328FA8FF9BB8 /* SpotterWatchWidgets */;
+			targetProxy = DE58EC8C07B890C016C9F97B /* PBXContainerItemProxy */;
 		};
 		7A8B612229D68DE97A68E0D4 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
@@ -470,6 +744,7 @@
 			baseConfigurationReference = 7AFA3C8E1D35360C0083082E /* Release.xcconfig */;
 			buildSettings = {
 				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = SpotterLiveActivity/SpotterLiveActivity.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				DEVELOPMENT_TEAM = QJ8YWCRWY5;
@@ -612,6 +887,93 @@
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 5.0;
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Runner.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Runner";
+			};
+			name = Profile;
+		};
+		4705D823970CCE2CFC9571D1 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 7AFA3C8E1D35360C0083082E /* Release.xcconfig */;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = SpotterWatchWidgets/SpotterWatchWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
+				DEVELOPMENT_TEAM = QJ8YWCRWY5;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = SpotterWatchWidgets/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.hassan.spotter.watchkitapp.widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Release;
+		};
+		594A5A4547819A49FB041A0B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 9740EEB21CF90195004384FC /* Debug.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = SpotterWatchApp/SpotterWatchApp.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
+				DEVELOPMENT_TEAM = QJ8YWCRWY5;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = SpotterWatchApp/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.hassan.spotter.watchkitapp;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Debug;
+		};
+		8AF8DD1F5D43BC8CCD1F10D8 /* Profile */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 7AFA3C8E1D35360C0083082E /* Release.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = SpotterWatchApp/SpotterWatchApp.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
+				DEVELOPMENT_TEAM = QJ8YWCRWY5;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = SpotterWatchApp/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.hassan.spotter.watchkitapp;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
 			};
 			name = Profile;
 		};
@@ -773,11 +1135,99 @@
 			};
 			name = Release;
 		};
+		A2D3E285B2C74005125FDEFE /* Profile */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 7AFA3C8E1D35360C0083082E /* Release.xcconfig */;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = SpotterWatchWidgets/SpotterWatchWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
+				DEVELOPMENT_TEAM = QJ8YWCRWY5;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = SpotterWatchWidgets/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.hassan.spotter.watchkitapp.widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Profile;
+		};
+		AD9B039E42364B18DB27199F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 9740EEB21CF90195004384FC /* Debug.xcconfig */;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = SpotterWatchWidgets/SpotterWatchWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
+				DEVELOPMENT_TEAM = QJ8YWCRWY5;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = SpotterWatchWidgets/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.hassan.spotter.watchkitapp.widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Debug;
+		};
+		B4804BCF0BAADAEA49012DD7 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 7AFA3C8E1D35360C0083082E /* Release.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = SpotterWatchApp/SpotterWatchApp.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
+				DEVELOPMENT_TEAM = QJ8YWCRWY5;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = SpotterWatchApp/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.hassan.spotter.watchkitapp;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Release;
+		};
 		E1FBBB6C37F8DA5A64B2D5BF /* Debug */ = {
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 9740EEB21CF90195004384FC /* Debug.xcconfig */;
 			buildSettings = {
 				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = SpotterLiveActivity/SpotterLiveActivity.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				DEVELOPMENT_TEAM = QJ8YWCRWY5;
@@ -805,6 +1255,7 @@
 			baseConfigurationReference = 7AFA3C8E1D35360C0083082E /* Release.xcconfig */;
 			buildSettings = {
 				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = SpotterLiveActivity/SpotterLiveActivity.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				DEVELOPMENT_TEAM = QJ8YWCRWY5;
@@ -831,6 +1282,16 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		2C6D925607602C7C9C0C9A62 /* Build configuration list for PBXNativeTarget "SpotterWatchWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4705D823970CCE2CFC9571D1 /* Release */,
+				AD9B039E42364B18DB27199F /* Debug */,
+				A2D3E285B2C74005125FDEFE /* Profile */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		331C8087294A63A400263BE5 /* Build configuration list for PBXNativeTarget "RunnerTests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
@@ -857,6 +1318,16 @@
 				97C147061CF9000F007C117D /* Debug */,
 				97C147071CF9000F007C117D /* Release */,
 				249021D4217E4FDB00AE95B9 /* Profile */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		CAF9CE0F6CCBB60EE8F2B132 /* Build configuration list for PBXNativeTarget "SpotterWatchApp" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B4804BCF0BAADAEA49012DD7 /* Release */,
+				594A5A4547819A49FB041A0B /* Debug */,
+				8AF8DD1F5D43BC8CCD1F10D8 /* Profile */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

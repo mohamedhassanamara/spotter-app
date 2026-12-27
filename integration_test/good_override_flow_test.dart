@@ -7,6 +7,7 @@ import 'package:spotter/app_providers.dart';
 import 'package:spotter/core/db/database.dart' show WorkoutSet;
 import 'package:spotter/core/settings/app_settings.dart';
 import 'package:spotter/features/coach/domain/praise.dart';
+import 'package:spotter/features/companion/data/companion_settings.dart';
 import 'package:spotter/features/import/data/liftoff_import_service.dart';
 import 'package:spotter/features/library/data/exercise_repository.dart';
 
@@ -44,12 +45,13 @@ void main() {
       final s = LiftoffImportService(db);
       await s.commit(await s.preview(_csv(), catalog: catalog), catalog: catalog, settings: const SettingsModel(), now: DateTime.now());
     });
+    await tester.runAsync(() => db.putSetting(CompanionSettings.kEnabled, 'false')); // Spotter off: with it on, praise is said in its own voice
     await h.pumpApp();
     final container = ProviderScope.containerOf(tester.element(find.byType(SpotterApp)));
     int praised() => container.read(praiseProvider).values.fold<int>(0, (n, s) => n + s.count);
 
-    await h.goTab(Icons.fitness_center_outlined);
-    await h.waitFor(find.text('Start empty workout'));
+    await h.goTrain();
+    await h.waitFor(find.text('Empty workout'));
     await h.scrollToTop();
     await h.tap(find.text('Start').at(0));
     await h.waitFor(find.text('Chest Press'), reason: 'Upper opened');

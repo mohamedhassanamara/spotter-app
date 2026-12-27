@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../../core/ui/ui.dart';
+import '../../../core/ui/overlays.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -46,7 +48,7 @@ class RoutineEditorScreen extends ConsumerWidget {
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 Flexible(child: Text(r.routine.name, overflow: TextOverflow.ellipsis)),
                 const SizedBox(width: 6),
-                const Icon(Icons.edit_rounded, size: 18, color: AppColors.textSecondary),
+                Icon(Icons.edit_rounded, size: 18, color: AppColors.textSecondary),
               ]),
             ),
             actions: [
@@ -72,30 +74,31 @@ class RoutineEditorScreen extends ConsumerWidget {
             icon: const Icon(Icons.add_rounded),
             label: const Text('Exercise'),
           ),
-          body: r.exercises.isEmpty
+          body: Swap(id: r.exercises.isEmpty, fill: true, child: r.exercises.isEmpty
               ? const EmptyState(
                   icon: Icons.playlist_add_rounded,
                   title: 'Add exercises',
                   message: 'Compounds default to 6–10 reps, isolations to 10–15, with a target of 2 reps in reserve.',
                 )
-              : ReorderableListView(
+              : HeldOrder<RoutineExercise>(items: r.exercises, idOf: (e) => e.id, onReorder: (next) => repo.reorder([for (final e in next) e.id]), builder: (context, ordered, reorder) => PresenceBuilder<RoutineExercise>(items: ordered, idOf: (e) => e.id, builder: (context, shown) => ReorderableListView(
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
                   onReorderItem: (from, to) {
-                    final ids = r.exercises.map((e) => e.id).toList();
-                    ids.insert(to, ids.removeAt(from));
-                    repo.reorder(ids);
+                    // (What is on its way out still has a place here, but not in the new order.)
+                    final moved = [...shown];
+                    moved.insert(to, moved.removeAt(from));
+                    reorder([for (final p in moved) if (!p.leaving) p.item]);
                   },
                   children: [
-                    for (final (i, e) in r.exercises.indexed)
-                      Padding(
-                        key: ValueKey(e.id),
+                    for (final (:p, :e, :i) in [for (final p in shown) (p: p, e: p.item, i: r.exercises.indexWhere((x) => x.id == p.item.id))])
+                      PresenceItem(key: ValueKey(e.id), presence: p, child: Padding(
                         padding: const EdgeInsets.only(bottom: 10),
                         child: AppCard(
                           padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
                           onTap: () => context.push(Routes.exercise(e.exerciseId)), // the exercise page; the sliders button edits targets
                           child: Row(
                             children: [
-                              if (labels[e.id] case final l?) ...[
+                              // The superset's mark slides in and pushes the row aside.
+                              Reveal(axis: Axis.horizontal, child: labels[e.id] == null ? null : Builder(builder: (context) { final l = labels[e.id]!; return Row(mainAxisSize: MainAxisSize.min, children: [
                                 Container(
                                   key: ValueKey('routine-superset-${e.id}'),
                                   width: 4,
@@ -107,7 +110,7 @@ class RoutineEditorScreen extends ConsumerWidget {
                                   width: 24,
                                   child: Text(l.label, style: AppType.label.copyWith(color: l.color, letterSpacing: 0)),
                                 ),
-                              ],
+                              ]); })),
                               if (catalog[e.exerciseId] != null) ...[
                                 ExerciseThumb(exercise: catalog[e.exerciseId]!, size: 44, radius: 10),
                                 const SizedBox(width: 12),
@@ -121,15 +124,15 @@ class RoutineEditorScreen extends ConsumerWidget {
                                     const SizedBox(height: 4),
                                     if (decodeSlots(e.programSlots).isEmpty)
                                       Text(
-                                        '${e.targetSets} × ${e.repMin}–${e.repMax} · RIR ${e.targetRir} · rest ${formatClock(Duration(seconds: e.restSeconds))}',
-                                        style: const TextStyle(color: AppColors.textSecondary),
+                                        '${(e.warmupSets ?? 0) > 0 ? '${e.warmupSets} warm-up + ' : ''}${e.targetSets} × ${e.repMin}–${e.repMax} · RIR ${e.targetRir} · rest ${formatClock(Duration(seconds: e.restSeconds))}',
+                                        style: TextStyle(color: AppColors.textSecondary),
                                       )
                                     else
                                       _ProgramRowInfo(row: e),
                                   ],
                                 ),
                               ),
-                              if (i + 1 < r.exercises.length)
+                              if (i >= 0 && i + 1 < r.exercises.length)
                                 IconButton(
                                   key: ValueKey('link-${e.id}'),
                                   tooltip: 'Superset with next',
@@ -162,13 +165,13 @@ class RoutineEditorScreen extends ConsumerWidget {
                                 icon: const Icon(Icons.close_rounded),
                                 onPressed: () => repo.removeExercise(e.id),
                               ),
-                              const Icon(Icons.drag_handle_rounded, color: AppColors.textSecondary),
+                              Icon(Icons.drag_handle_rounded, color: AppColors.textSecondary),
                             ],
                           ),
                         ),
-                      ),
+                      )),
                   ],
-                ),
+                )))),
         );
       },
     );
@@ -190,13 +193,13 @@ class RoutineEditorScreen extends ConsumerWidget {
     );
     final info = id == null ? null : all[id];
     if (info == null || info.id == e.exerciseId) return;
-    await ref.read(routineRepositoryProvider).replaceExercise(e, info, program: program);
+    await ref.read(routineRepositoryProvider).replaceExercise(e, info, program: program, catalog: all.values);
   }
 
   Future<void> _editTargets(BuildContext context, WidgetRef ref, RoutineExercise e) async {
     if (decodeSlots(e.programSlots).isNotEmpty) return _editProgramRow(context, ref, e);
-    var min = e.repMin, max = e.repMax, sets = e.targetSets, rest = e.restSeconds, rir = e.targetRir;
-    final saved = await showModalBottomSheet<bool>(
+    var min = e.repMin, max = e.repMax, sets = e.targetSets, rest = e.restSeconds, rir = e.targetRir, warm = e.warmupSets ?? 0;
+    final saved = await showAppSheet<bool>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
@@ -249,12 +252,26 @@ class RoutineEditorScreen extends ConsumerWidget {
                 ),
               ]),
               const SizedBox(height: 16),
-              StepperField(
-                label: 'Rest',
-                value: formatClock(Duration(seconds: rest)),
-                onMinus: () => setState(() => rest = (rest - 15).clamp(15, 900)),
-                onPlus: () => setState(() => rest = (rest + 15).clamp(15, 900)),
-              ),
+              Row(children: [
+                Expanded(
+                  child: StepperField(
+                    key: const ValueKey('edit-warmups'),
+                    label: 'Warm-up sets',
+                    value: '$warm',
+                    onMinus: () => setState(() => warm = (warm - 1).clamp(0, 3)),
+                    onPlus: () => setState(() => warm = (warm + 1).clamp(0, 3)),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: StepperField(
+                    label: 'Rest',
+                    value: formatClock(Duration(seconds: rest)),
+                    onMinus: () => setState(() => rest = (rest - 15).clamp(15, 900)),
+                    onPlus: () => setState(() => rest = (rest + 15).clamp(15, 900)),
+                  ),
+                ),
+              ]),
               const SizedBox(height: 20),
               FilledButton(onPressed: () => Navigator.of(ctx).pop(true), child: const Text('Save')),
             ],
@@ -269,6 +286,7 @@ class RoutineEditorScreen extends ConsumerWidget {
             targetSets: sets,
             restSeconds: rest,
             targetRir: rir,
+            warmupSets: warm,
           );
     }
   }
@@ -283,7 +301,7 @@ Future<void> _editProgramRow(BuildContext context, WidgetRef ref, RoutineExercis
   final slot = program.slot(decodeSlots(e.programSlots).first);
   final base = slot?.repRange ?? RepRange(e.repMin, e.repMax);
   var min = e.overrideRepMin ?? base.min, max = e.overrideRepMax ?? base.max, sets = e.targetSets, rest = e.restSeconds;
-  final action = await showModalBottomSheet<_ProgramEdit>(
+  final action = await showAppSheet<_ProgramEdit>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
@@ -296,7 +314,7 @@ Future<void> _editProgramRow(BuildContext context, WidgetRef ref, RoutineExercis
             Text(e.displayName ?? ref.read(catalogProvider).value?[e.exerciseId]?.name ?? e.exerciseId, style: Theme.of(ctx).textTheme.titleLarge),
             const SizedBox(height: 4),
             Text('Program: ${slot?.workingSets ?? '–'} × $base reps · rest ${slot?.rest?.text ?? 'none'}',
-                style: const TextStyle(color: AppColors.textSecondary)),
+                style: TextStyle(color: AppColors.textSecondary)),
             const SizedBox(height: 16),
             Row(children: [
               Expanded(
@@ -401,7 +419,7 @@ class _ProgramRowInfo extends ConsumerWidget {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text(
         '${parts.join(' + ')} reps · warm-up ${first?.warmupSets} · rest ${first?.rest?.text ?? 'none (superset)'}',
-        style: const TextStyle(color: AppColors.textSecondary),
+        style: TextStyle(color: AppColors.textSecondary),
       ),
       Text(
         'Effort ${pres.map((p) => p.targetRir == null ? '–' : (p.targetRir == 0 ? 'F' : 'RIR ${p.targetRir}')).join(' / ')}',

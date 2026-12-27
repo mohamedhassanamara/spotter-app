@@ -27,6 +27,18 @@ struct WorkoutActivityAttributes: ActivityAttributes {
         /// The current exercise's warm-up sets (at most 4 shown) and how many more there are.
         var warmups: [WarmupLine]
         var warmupsMore: Int
+        /// The app theme's colors (ARGB), so the lock screen matches the theme in use. Optional: older states decode without them.
+        var palette: ActivityPaletteData? = nil
+    }
+
+    /// Theme colors as 0xAARRGGBB numbers.
+    struct ActivityPaletteData: Codable, Hashable {
+        var accent: UInt32
+        var warm: UInt32
+        var panel: UInt32
+        var text: UInt32
+        var secondary: UInt32
+        var dark: Bool
     }
 
     var workoutName: String

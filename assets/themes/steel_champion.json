@@ -1,0 +1,59 @@
+{
+  "id": "steel_champion",
+  "name": "Steel Champion",
+  "tagline": "Brushed steel and a crimson edge. Earned, not bought: level 30 with an overall Platinum rank.",
+  "tier": "premium",
+  "colors": {
+    "warning": "#FFC145",
+    "danger": "#FF6B78",
+    "streak": "#FF9447",
+    "textPrimary": "#FFFFFF",
+    "textSecondary": "#A9AEBB",
+    "textTertiary": "#9BA0AD",
+    "green": "#4BE38F",
+    "yellow": "#FFC145",
+    "red": "#FF6B78",
+    "volumeUnder": "#7A6BDC",
+    "volumeLow": "#B7A8FF",
+    "unranked": "#3A4255",
+    "background": "#0B0D11",
+    "surface": "#1A1C1F",
+    "surfaceHigh": "#232529",
+    "surfaceTop": "#37393C",
+    "outline": "#26292E",
+    "outlineBright": "#3C4148",
+    "cardLight": "#12C9D4E3",
+    "cardEdge": "#47C9D4E3",
+    "pressHighlight": "#1AC9D4E3",
+    "primary": "#C9D4E3",
+    "onPrimary": "#0A0A10",
+    "xp": "#FF5468",
+    "hold": "#7FE7FF",
+    "shadow": "#73C9D4E3",
+    "bodyBase": "#1F2024",
+    "bodyStructure": "#1E2126"
+  },
+  "style": {
+    "card": {
+      "surface": "sheen",
+      "radius": 16,
+      "border": "bold",
+      "shadow": "soft"
+    },
+    "nav": {
+      "look": "metal",
+      "radius": 22
+    },
+    "hero": "engraved",
+    "bar": "segmented",
+    "celebration": {
+      "effect": "sparks",
+      "colors": [
+        "#C9D4E3",
+        "#FF5468",
+        "#FFFFFF",
+        "#8FA3BF"
+      ]
+    }
+  }
+}

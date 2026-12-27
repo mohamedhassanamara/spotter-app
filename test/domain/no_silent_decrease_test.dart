@@ -130,7 +130,7 @@ void main() {
         energy: rng.nextBool() ? const EnergyContext(avg7: 100, slopePerWeek: -0.5) : EnergyContext.none,
         fatigued: rng.nextBool() ? const ['Chest'] : const [],
       ));
-      final last = history.last.topWeight;
+      final last = history.last.workingSets.first.weight; // progression reads from set 1
       if (s.weight < last - 0.01 && matched) {
         decreases++;
         expect(s.downNote, isNotNull, reason: 'case $i: ${info.id} $last → ${s.weight}');

@@ -1,5 +1,16 @@
 import '../../tutorials/domain/media_matcher.dart';
 import 'exercise_info.dart';
+import 'v2/library_meta.dart';
+
+/// Is [info] one of [names] (a program slot's substitutions)? Matched as the Replace list shows them: by name, then resolved against
+/// [catalog], since the library's names are not always the program's.
+bool isOneOf(Iterable<String> names, ExerciseInfo info, {Iterable<ExerciseInfo>? catalog}) {
+  final own = info.name.toLowerCase();
+  if (names.any((x) => x.toLowerCase() == own)) return true;
+  if (catalog == null || names.isEmpty) return false;
+  final resolver = ExerciseNameResolver(catalog);
+  return names.any((x) => resolver.resolve(x)?.exercise.id == info.id);
+}
 
 class NameMatch {
   const NameMatch(this.exercise, this.score);
@@ -10,13 +21,20 @@ class NameMatch {
 }
 
 /// Resolves free-text exercise names (program substitutions, Liftoff names) to library exercises:
-/// exact case-insensitive name first, then token similarity (Dice on normalised tokens, the same
+/// exact case-insensitive name first (the current name, then a library alias: the names an exercise had before library v2,
+/// so "Face Pull" still finds the exercise now named after its dataset entry), then token similarity (Dice on normalised tokens, the same
 /// normalisation as the media matcher: plurals, "pull-up" spellings, stop-words).
 class ExerciseNameResolver {
   ExerciseNameResolver(Iterable<ExerciseInfo> catalog) : _all = catalog.toList() {
     for (final e in _all) {
       _exact[_key(e.name)] = e;
       _tokens[e.id] = MediaMatcher.normalizeTokens(_expand(e.name)).toSet();
+    }
+    // Aliases never take a name from another exercise's current name.
+    for (final e in _all) {
+      for (final a in LibraryMeta.of(e.id)?.aliases ?? const <String>[]) {
+        _exact.putIfAbsent(_key(a), () => e);
+      }
     }
   }
 

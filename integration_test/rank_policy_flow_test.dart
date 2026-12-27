@@ -26,9 +26,9 @@ void main() {
     await h.waitFor(find.byType(TextField), scroll: false);
     await tester.enterText(find.byType(TextField).first, 'hammer');
     await h.settle(6);
-    await h.waitFor(find.text('Hammer Curls'));
-    await h.tap(find.text('Hammer Curls').first);
-    await h.waitFor(find.text('Hammer Curls'), reason: 'added mid-workout');
+    await h.waitFor(find.text('Dumbbell Hammer Curl'));
+    await h.tap(find.text('Dumbbell Hammer Curl').first);
+    await h.waitFor(find.text('Dumbbell Hammer Curl'), reason: 'added mid-workout');
     final hammer = (await tester.runAsync(() => (db.select(db.sessionExercises)..orderBy([(t) => OrderingTerm.desc(t.id)])).get()))!.first;
     expect((await policy()).sourceOf(hammer.exerciseId), RankSource.workout, reason: 'no manual step');
     expect((await policy()).auto.contains(hammer.exerciseId), isFalse);

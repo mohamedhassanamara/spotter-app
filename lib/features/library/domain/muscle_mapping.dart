@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:math' as math;
 
 import '../../../core/domain/muscles.dart';
+import 'v2/library_meta.dart';
 
 /// All dataset muscle names, in a stable display order (used by filters and the custom-exercise form).
 const List<String> datasetMuscles = [
@@ -50,9 +51,15 @@ class ExerciseMuscleTable {
   static Iterable<String> get ids => _table.keys;
 }
 
-/// Contributions for an exercise: the hand-authored table, else derived from its dataset muscles.
-MuscleTargets targetsFor(String id, String name, Iterable<String> primaryMuscles, Iterable<String> secondaryMuscles) =>
-    ExerciseMuscleTable.lookup(id) ?? deriveTargets(name, primaryMuscles, secondaryMuscles);
+/// Contributions for an exercise: the hand-authored table (always wins), else the v2 library's mapping, else derived from
+/// its dataset muscles (customs).
+MuscleTargets targetsFor(String id, String name, Iterable<String> primaryMuscles, Iterable<String> secondaryMuscles) {
+  final hand = ExerciseMuscleTable.lookup(id);
+  if (hand != null) return hand;
+  final lib = LibraryMeta.of(id)?.targets;
+  if (lib != null && !lib.isEmpty) return lib;
+  return deriveTargets(name, primaryMuscles, secondaryMuscles);
+}
 
 /// Default contributions: dataset primary muscles at 1.0 and secondary at 0.3, split into the 20
 /// ranking muscles by name keywords (incline → upper chest, decline/dip → lower chest, lateral raise

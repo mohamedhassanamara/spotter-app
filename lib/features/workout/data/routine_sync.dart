@@ -3,6 +3,7 @@ import 'package:drift/drift.dart';
 import '../../../core/db/database.dart';
 import '../../../core/domain/training.dart';
 import '../../library/domain/exercise_info.dart';
+import '../../library/domain/name_resolver.dart';
 import '../../program/data/program_repository.dart';
 import '../../program/domain/program.dart';
 import 'session_repository.dart';
@@ -112,8 +113,8 @@ Future<void> updateRoutineFromSession({
           String? relation = r.programRelation;
           if (replacedWith && r.programSlots != null && program != null) {
             final slot = program.slot(decodeSlots(r.programSlots).first);
-            final name = (catalog[e.row.exerciseId]?.name ?? '').toLowerCase();
-            relation = slot != null && slot.substitutions.any((x) => x.toLowerCase() == name) ? 'substitution' : 'swap';
+            final info = catalog[e.row.exerciseId];
+            relation = slot != null && info != null && isOneOf(slot.substitutions, info, catalog: catalog.values) ? 'substitution' : 'swap';
           }
           await (db.update(db.routineExercises)..where((t) => t.id.equals(r.id))).write(RoutineExercisesCompanion(
             exerciseId: Value(e.row.exerciseId),

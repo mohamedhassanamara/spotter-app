@@ -58,10 +58,10 @@ void main() {
     await h.tap(_tab('Body'));
     await h.waitFor(find.byKey(const ValueKey('body-front')), scroll: false);
 
-    debugPrint('STEP legend: every tier + Unranked');
-    for (final t in Tier.values) {
-      expect(find.text(t.label), findsWidgets, reason: t.label);
-    }
+    debugPrint('STEP legend: only the tiers on the map + Unranked');
+    final shown = Tier.values.where((t) => find.text(t.label).evaluate().isNotEmpty);
+    expect(shown, isNotEmpty);
+    expect(shown.length, lessThan(Tier.values.length), reason: 'no tier that is not on the body');
     expect(find.text('Unranked'), findsWidgets);
 
     debugPrint('STEP tap Lower Chest: callout first, then the sheet');

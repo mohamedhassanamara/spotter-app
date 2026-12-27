@@ -56,7 +56,7 @@ void main() {
     final h = AppHarness(tester);
     await h.launchFresh();
     await h.onboard();
-    await h.goTab(Icons.fitness_center_outlined);
+    await h.goTrain();
     await h.waitFor(find.text('Push'));
     await h.tap(find.text('Start').at(2));
     await h.waitFor(find.text('High-to-Low Cable Fly'));
@@ -149,7 +149,7 @@ void main() {
     final h = AppHarness(tester);
     await h.launchFresh();
     await h.onboard();
-    await h.goTab(Icons.fitness_center_outlined);
+    await h.goTrain();
     await h.waitFor(find.text('Push'));
     final push = (await tester.runAsync(() => (h.db!.select(h.db!.routines)..where((t) => t.name.equals('Push'))).getSingle()))!;
     final rows = (await tester.runAsync(() => (h.db!.select(h.db!.routineExercises)

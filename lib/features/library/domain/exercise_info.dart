@@ -3,8 +3,6 @@ import '../../../core/domain/muscles.dart';
 import '../../../core/domain/training.dart';
 import 'muscle_mapping.dart';
 
-const String exerciseImageBaseUrl = 'https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/';
-
 /// Pure view of an exercise from the catalogue.
 class ExerciseInfo {
   ExerciseInfo({
@@ -42,16 +40,16 @@ class ExerciseInfo {
   final bool isFavorite;
   final String? notes;
 
-  /// Full image URLs from other free sources (wger), shown after the free-exercise-db photos.
+  /// Legacy (v1 libraries' photo URLs); always empty since library v2: no photos of real people.
   final List<String> extraImages;
 
-  /// fedb | wger | edb_v1 | custom (null for older rows: free-exercise-db).
+  /// library (v2) | custom.
   final String? source;
 
-  /// Its own ExerciseDB V1 GIF, when it came from (or was merged with) a V1 entry.
+  /// The library entry's media id (same ids as ExerciseDB V1).
   final String? edbV1Id;
 
-  /// Licence/author credits of the merged sources, e.g. {source: wger.de, license: CC-BY-SA 4.0, author}.
+  /// Legacy per-exercise credits (empty since library v2; the library's credits are in Settings → About).
   final List<Map<String, dynamic>> credits;
 
   final MuscleTargets targets;
@@ -60,14 +58,13 @@ class ExerciseInfo {
   /// Compounds default to 6–10 reps, everything else to 10–15.
   bool get isCompound => mechanic == 'compound';
 
-  /// free-exercise-db photos first, then other sources' images.
-  List<String> get imageUrls => [for (final p in images) p.startsWith('http') ? p : '$exerciseImageBaseUrl$p', ...extraImages];
-
   RepRange defaultRange({RepRange compound = RepRange.compound, RepRange isolation = RepRange.isolation}) =>
       isCompound ? compound : isolation;
 
 
+  /// The main muscles, in the app's 20-muscle vocabulary (strongest first).
   String get muscleSummary {
+    if (!targets.isEmpty) return targets.ranked.take(3).map((m) => m.key.label).join(', ');
     final all = [...primaryMuscles, ...secondaryMuscles];
     return all.isEmpty ? 'No muscles listed' : all.take(3).join(', ');
   }

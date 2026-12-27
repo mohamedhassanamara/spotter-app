@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:path_provider/path_provider.dart';
@@ -78,18 +77,19 @@ void main() {
     expect(routines!.map((r) => r.name).toSet(), {'Upper', 'Lower', 'Push', 'Pull', 'Arms'});
 
     await h.tap(find.text('Resume Push A'));
-    await h.waitFor(find.text('Barbell Bench Press - Medium Grip'), reason: 'old in-progress exercise');
+    await h.waitFor(find.text('Barbell Bench Press'), reason: 'old in-progress exercise');
     // Finish the two remaining sets from the old build, then the workout.
     for (var i = 0; i < 2; i++) {
       await h.tap(find.byTooltip('Complete set'));
       if (find.text('Skip').evaluate().isNotEmpty) await h.tap(find.text('Skip'));
     }
     await h.tap(find.text('Finish'));
+    await h.confirmFinish();
     await h.waitForSummary(reason: 'summary after upgrade');
     await h.leaveSummary();
 
     // Train now shows my five routines and can start one.
-    await h.goTab(Icons.fitness_center_outlined);
+    await h.goTrain();
     await h.waitFor(find.text('Upper'));
     expect(find.text('Push A'), findsNothing);
     await h.tap(find.text('Start'));

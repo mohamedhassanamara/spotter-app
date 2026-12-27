@@ -1,7 +1,7 @@
 name: spotter
 description: "Spotter — personal gamified strength training with an anti-ego-lifting coach."
 publish_to: 'none'
-version: 1.0.0+1
+version: 1.1.0+2
 
 environment:
   sdk: ^3.12.0
@@ -23,14 +23,16 @@ dependencies:
   path: 1.9.1
   timezone: 0.11.1
   flutter_timezone: 5.1.1
-  intl: 0.20.2
+  intl: 0.20.3
   collection: 1.19.1
   shared_preferences: 2.5.6
   path_parsing: 1.1.0
   flutter_cache_manager: 3.4.5
-  youtube_player_iframe: 6.0.2
   http: 1.6.0
   file_picker: 13.1.0
+  animations: 3.0.0
+  flutter_animate: 4.5.2
+  image_picker: 1.2.4
 
 dev_dependencies:
   flutter_test:
@@ -45,8 +47,22 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
-    - assets/
-    - assets/programs/
+    # Named one by one: assets/programs/ and assets/edb_v2_map.json are private and must never be bundled.
+    - assets/achievements.json
+    - assets/body_map.json
+    - assets/cardio_messages.json
+    - assets/exercise_muscles.json
+    - assets/liftoff_name_map.json
+    - assets/strength_standards.json
+    - assets/companion/
+    - assets/themes/
+    - assets/library/
+    - assets/library/thumbs/
+    - assets/library/gifs/
+  shaders:
+    - shaders/flame.frag
+    - shaders/impact.frag
+    - shaders/orb.frag
   fonts:
     - family: Barlow
       fonts:
