@@ -14,6 +14,7 @@ import 'package:spotter/core/theme/app_theme.dart';
 import 'package:spotter/core/theme/theme_registry.dart';
 import 'package:spotter/features/store/data/store_repository.dart';
 import 'package:spotter/features/store/domain/store_catalog.dart';
+import 'package:spotter/features/store/presentation/appearance_card.dart';
 import 'package:spotter/features/store/presentation/store_screen.dart';
 import 'package:spotter/features/store/presentation/store_widgets.dart' show ThemeSwatch, formatCredits;
 import 'package:spotter/features/store/presentation/theme_preview_screen.dart';
@@ -56,6 +57,8 @@ void main() {
 
     final cap = StoreCatalog.cosmetics.firstWhere((c) => c.id == 'cos:shaker');
     final card = find.byKey(ValueKey('store-item-${cap.id}'));
+    await tester.tap(find.byKey(const ValueKey('store-tab-gear')));
+    await settle(tester);
     await tester.scrollUntilVisible(card, 300, scrollable: find.byType(Scrollable).first);
     await tester.ensureVisible(card);
     await tester.pump();
@@ -86,6 +89,8 @@ void main() {
     await tester.pumpWidget(app(db, const StoreScreen()));
     await settle(tester);
     final card = find.byKey(const ValueKey('store-item-cos:shaker'));
+    await tester.tap(find.byKey(const ValueKey('store-tab-gear')));
+    await settle(tester);
     await tester.scrollUntilVisible(card, 300, scrollable: find.byType(Scrollable).first);
     await tester.ensureVisible(card);
     await tester.pump();
@@ -134,5 +139,31 @@ void main() {
       ));
       expect(tester.takeException(), isNull, reason: 'no overflow at $size');
     }
+  });
+
+  testWidgets('AppearanceCard shows default and owned themes, not unclaimed free-unlock themes', (tester) async {
+    tester.view.physicalSize = const Size(430, 932);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final db = AppDatabase(NativeDatabase.memory());
+    final store = StoreRepository(db);
+    await tester.runAsync(() => store.credits.debugAdjustTo(500, now));
+    await tester.runAsync(() => store.buyUnlock(StoreCatalog.themeItem(ThemeRegistry.byId('ocean')), at: now));
+    await tester.pumpWidget(app(db, const Scaffold(body: AppearanceCard())));
+    await settle(tester);
+
+    expect(find.byKey(const ValueKey('appearance-mint_dark')), findsOneWidget);
+    expect(find.byKey(const ValueKey('appearance-ocean')), findsOneWidget);
+    expect(find.byKey(const ValueKey('appearance-steel_champion')), findsNothing);
+    expect(find.byKey(const ValueKey('appearance-apex')), findsNothing);
+
+    await tester.runAsync(() => store.buyUnlock(StoreCatalog.themeItem(ThemeRegistry.byId('steel_champion')), at: now));
+    await settle(tester);
+    expect(find.byKey(const ValueKey('appearance-steel_champion')), findsOneWidget);
+    expect(find.byKey(const ValueKey('appearance-apex')), findsNothing);
+
+    await tester.pumpWidget(const SizedBox());
+    await settle(tester, 3);
+    await tester.runAsync(db.close);
   });
 }

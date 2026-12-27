@@ -45,7 +45,7 @@ A live workout with 6+ working sets on a 2+ day streak adds `min(300, 20 + 3 × 
 
 ## The inventory
 
-Profile → Inventory. Tabs: Items (boosts and shields from rewards, grouped by rarity: common, rare, epic, legendary, mythic; tap to use), Titles, Covers, Borders, Looks (owned themes and Spotters). A boost starts when used (one at a time); a shield joins the held ones (at most 2). The ×3 XP boost is a reward only, never sold.
+Profile → Inventory. On top the lifter's Spotter with everything it has on, before the equipped cover, and what the outfit gives. Below, one category at a time, with how much is owned: Boosts (boosts and shields from rewards, rarest first; tap to use), Spotters, Gear, Themes, Titles, Covers, Borders. It opens at the first one with something in it; an empty one leads to its part of the store. A boost starts when used (one at a time); a shield joins the held ones (at most 2). The ×3 XP boost is a reward only, never sold.
 
 ## Seasons
 

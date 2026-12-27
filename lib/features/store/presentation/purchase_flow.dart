@@ -16,6 +16,7 @@ import '../domain/store_catalog.dart';
 import 'coin_flight.dart';
 import 'cosmetic_art.dart';
 import 'how_to_earn_sheet.dart';
+import 'item_cards.dart';
 import 'profile_cosmetics.dart';
 import 'store_widgets.dart';
 
@@ -57,13 +58,7 @@ Widget itemVisual(StoreItem i, {double size = 72}) {
       return ProfileAvatar(size: size * 1.2, borderId: i.id);
     case StoreItemKind.boost:
     case StoreItemKind.shield:
-      return Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(shape: BoxShape.circle, color: (i.kind == StoreItemKind.boost ? AppColors.xp : AppColors.streak).withValues(alpha: 0.16)),
-        alignment: Alignment.center,
-        child: Text(i.emoji, style: TextStyle(fontSize: size * 0.48)),
-      );
+      return ConsumableArt.of(i, size: size);
   }
 }
 

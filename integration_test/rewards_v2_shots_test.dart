@@ -74,9 +74,13 @@ void main() {
     // ---- The store: mythic themes, Spotters ----
     h.router.push(Routes.store);
     await h.wait(1500);
+    await h.scrollToTop();
+    await h.tap(find.byKey(const ValueKey('store-tab-themes')));
     await h.waitFor(find.byKey(const ValueKey('store-item-theme:eclipse')));
     await h.wait(1500);
     await h.shot('v2-store-mythic-themes');
+    await h.scrollToTop();
+    await h.tap(find.byKey(const ValueKey('store-tab-spotters')));
     await h.waitFor(find.byKey(const ValueKey('store-item-mascot:titan')));
     await h.wait(1200);
     await h.shot('v2-store-spotters');

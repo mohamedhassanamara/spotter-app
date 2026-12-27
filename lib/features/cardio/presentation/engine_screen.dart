@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/ui/ui.dart';
 import '../../../core/theme/app_theme.dart';
@@ -7,15 +8,18 @@ import '../../../core/widgets/common.dart';
 import '../data/cardio_engine_providers.dart';
 import '../data/cardio_providers.dart';
 import '../data/health_access.dart';
-import '../domain/engine_rank.dart';
 import 'engine_chart.dart';
 import 'engine_orb.dart';
 import 'fitness_snapshot.dart';
 import '../../../core/platform/platform_words.dart';
+import '../../../router.dart';
+import '../../ranks/presentation/ladder_pill.dart';
 
 /// The Engine: your cardio rank. VO2 max percentile for age and sex is the main part.
 class EngineScreen extends ConsumerWidget {
   const EngineScreen({super.key});
+
+  static const _hero = 'engine-screen-orb';
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -46,43 +50,30 @@ class EngineScreen extends ConsumerWidget {
             ]),
           )
           : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Center(child: EngineOrb(rank: rank, size: 250)),
+          Center(
+            child: Pressable(
+              semanticLabel: 'See the Engine ladder',
+              onTap: () => context.push(Routes.engineLadderFrom(_hero)),
+              child: Hero(tag: _hero, child: EngineOrb(rank: rank, size: 220)),
+            ),
+          ),
           Center(child: RollingText(rank.progressLabel, textKey: const ValueKey('engine-label'), style: AppType.titleL)),
           if (peak != null) Center(child: Text('Peak: ${peak.name}', key: const ValueKey('engine-peak'), style: TextStyle(color: AppColors.textSecondary))),
           const SizedBox(height: 4),
           Center(child: Text('VO2 max percentile ${snap?.vo2Percentile?.round() ?? '–'} for your age and sex', style: TextStyle(fontSize: 12, color: AppColors.textTertiary))),
         ])),
+        const SizedBox(height: 14),
+        Center(
+          child: Pressable(
+            key: const ValueKey('engine-ladder'),
+            onTap: () => context.push(Routes.engineLadderFrom(_hero)),
+            child: const LadderPill(),
+          ),
+        ),
         const SectionHeader('Your numbers'),
         const FitnessSnapshot(),
         const SectionHeader('History'),
         const EngineHistoryCard(),
-        const SectionHeader('The seven forms'),
-        _Ladder(rank: rank, percentile: snap?.vo2Percentile),
-      ]),
-    );
-  }
-}
-
-class _Ladder extends StatelessWidget {
-  const _Ladder({required this.rank, required this.percentile});
-  final EngineRank? rank;
-  final double? percentile;
-
-  @override
-  Widget build(BuildContext context) {
-    return AppCard(
-      key: const ValueKey('engine-ladder'),
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Column(children: [
-        for (final t in EngineTier.values.reversed)
-          ListTile(
-            key: ValueKey('ladder-${t.name}'),
-            dense: true,
-            leading: SizedBox(width: 40, height: 40, child: EngineOrb(rank: engineRankFromPercentile(t.percentileFrom + (t.percentileTo - t.percentileFrom) * 0.5), size: 40, gauge: false, animate: false)),
-            title: Text(t.label, style: TextStyle(fontWeight: FontWeight.w800, color: rank?.tier == t ? engineColor(t) : AppColors.textPrimary)),
-            subtitle: Text(t == EngineTier.supernova ? 'VO2 max in the top 3% for your age and sex' : 'VO2 max percentile ${t.percentileFrom.round()}–${t.percentileTo.round()}'),
-            trailing: rank?.tier == t ? Text('You', style: TextStyle(color: AppColors.warning, fontWeight: FontWeight.w800)) : null,
-          ),
       ]),
     );
   }

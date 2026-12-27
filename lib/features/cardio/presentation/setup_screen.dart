@@ -32,6 +32,7 @@ enum _Page {
   about,
   days,
   machines,
+  start,
   review;
 
   static _Page? named(String? n) => n == null ? null : values.where((p) => p.name == n).firstOrNull;
@@ -55,6 +56,9 @@ class _CardioSetupScreenState extends ConsumerState<CardioSetupScreen> {
   bool? _distance;
   RunAbility? _ability;
   CardioRecency? _recency;
+
+  /// The day the plan begins: always asked, never assumed.
+  DateTime? _start;
   bool _loaded = false, _saving = false;
   final _age = TextEditingController();
 
@@ -132,11 +136,12 @@ class _CardioSetupScreenState extends ConsumerState<CardioSetupScreen> {
   /// The button of the page; none where the answer itself moves on.
   (String, VoidCallback?)? get _next => _only != null ? ('Save', _q.preferredWeekdays.length < 2 || _q.validate().isNotEmpty ? null : _adjust) : switch (_page) {
         _Page.kind || _Page.ability || _Page.recency => null,
+        _Page.start => _start == null ? null : ('Show my plan', () => _go(1)),
         _Page.goal => _distance! ? null : ('Continue', _q.healthGoals.isEmpty ? null : () => _go(1)),
         _Page.date => (_q.targetDate == null ? 'No date, take the time I need' : 'Continue', () => _go(1)),
         _Page.about => ('Continue', () => _go(1)),
         _Page.days => ('Continue', _q.preferredWeekdays.length < 2 ? null : () => _go(1)),
-        _Page.machines => ('Show my plan', _q.validate().isEmpty ? () => _go(1) : null),
+        _Page.machines => ('Continue', _q.validate().isEmpty ? () => _go(1) : null),
         _Page.review => (ref.read(cardioPlanSpecProvider).value == null ? 'Start this plan' : 'Replace my plan', _create),
       };
 
@@ -186,7 +191,11 @@ class _CardioSetupScreenState extends ConsumerState<CardioSetupScreen> {
             onTap: () async {
               final now = ref.read(todayProvider);
               final picked = await showDatePicker(context: context, initialDate: d ?? addDays(now, 84), firstDate: addDays(now, 7), lastDate: addDays(now, 730));
-              if (picked != null) setState(() => _q = _q.copyWith(targetDate: picked));
+              if (picked == null) return;
+              setState(() {
+                _q = _q.copyWith(targetDate: picked);
+                if (_start case final s? when s.isAfter(addDays(picked, -7))) _start = null;
+              });
             },
             child: Row(children: [
               const IconChip(icon: Icons.event_rounded),
@@ -244,6 +253,21 @@ class _CardioSetupScreenState extends ConsumerState<CardioSetupScreen> {
           for (final m in CardioModality.values)
             _option('setup-machine-${m.name}', m.label, e.has(m), () => setState(() => _q = _q.copyWith(equipment: Equipment.fromJson({...e.toJson(), m.name: !e.has(m)}))), multi: true),
           for (final i in _q.validate()) Text(i, style: AppType.body.copyWith(color: AppColors.danger)),
+        ];
+      case _Page.start:
+        final today = ref.watch(todayProvider), monday = addDays(weekStart(today), 7), s = _start;
+        // A race needs at least a week before it.
+        final last = _q.targetDate == null ? addDays(today, 180) : addDays(_q.targetDate!, -7);
+        final options = [(today, 'Today'), (addDays(today, 1), 'Tomorrow'), if (monday != addDays(today, 1)) (monday, 'Next Monday')].where((o) => !o.$1.isAfter(last)).toList();
+        final other = s != null && !options.any((o) => o.$1 == s);
+        return [
+          _title('When do you start?', 'Week 1 begins with your first training day from then on.'),
+          for (final (d, name) in options)
+            _option('setup-start-${name.split(' ').last.toLowerCase()}', name, s == d, () => _answer(() => _start = d), sub: DateFormat('EEEE d MMMM').format(d)),
+          _option('setup-start-other', other ? DateFormat('EEEE d MMMM').format(s) : 'Another day', other, () async {
+            final picked = await showDatePicker(context: context, initialDate: other ? s : (addDays(today, 7).isAfter(last) ? last : addDays(today, 7)), firstDate: today, lastDate: last);
+            if (picked != null && mounted) await _answer(() => _start = picked);
+          }, sub: other ? 'Tap to change' : 'Pick it in the calendar'),
         ];
       case _Page.review:
         return _review(snap);
@@ -312,10 +336,11 @@ class _CardioSetupScreenState extends ConsumerState<CardioSetupScreen> {
   bool _base(CardioSnapshot? snap) => aerobicBase(snap, ref.read(importedSessionsProvider).value ?? const []);
 
   List<Widget> _review(CardioSnapshot? snap) {
-    final level = _level(snap), today = ref.watch(todayProvider), race = _q.raceGoal;
-    final fits = race == null ? null : checkFeasibility(goal: race, level: level.level, runAbility: _q.runAbility, sessionsPerWeek: _q.sessionsPerWeek, start: today, targetDate: _q.targetDate);
-    final plan = generatePlan(PlanInput(questionnaire: _q, level: level.level, start: weekStart(today), bodyKg: ref.watch(latestBodyWeightProvider).value?.kg, baseReady: _base(snap)));
-    final first = plan.weeks.first.sessions.where((s) => !plan.dateOf(s).isBefore(today)).firstOrNull ?? plan.weeks.elementAtOrNull(1)?.sessions.firstOrNull;
+    final DateTime from = _start!;
+    final level = _level(snap), race = _q.raceGoal;
+    final fits = race == null ? null : checkFeasibility(goal: race, level: level.level, runAbility: _q.runAbility, sessionsPerWeek: _q.sessionsPerWeek, start: from, targetDate: _q.targetDate);
+    final plan = generatePlan(PlanInput(questionnaire: _q, level: level.level, start: CardioPlanSpec.firstWeek(_q, from), bodyKg: ref.watch(latestBodyWeightProvider).value?.kg, baseReady: _base(snap)));
+    final first = plan.weeks.first.sessions.where((s) => !plan.dateOf(s).isBefore(from)).firstOrNull ?? plan.weeks.elementAtOrNull(1)?.sessions.firstOrNull;
     final last = plan.weeks.last;
     int longest(PlanWeek w) => w.sessions.fold(0, (a, s) => s.minutes > a ? s.minutes : a);
     return [
@@ -406,7 +431,7 @@ class _CardioSetupScreenState extends ConsumerState<CardioSetupScreen> {
         builder: (ctx) => AppDialog(
           stacked: true,
           title: 'Replace your plan?',
-          message: 'A new plan starts today, at week 1. The sessions you did stay in your history.',
+          message: 'The new one starts ${DateFormat('EEEE d MMMM').format(_start!)}, at week 1, and the old one ends now. The sessions you did stay in your history.',
           actions: [
             SButton(key: const ValueKey('setup-replace'), label: 'Replace it', onPressed: () => Navigator.pop(ctx, true)),
             SButton(label: 'Keep the old one', variant: SButtonVariant.secondary, background: ctx.tokens.track, onPressed: () => Navigator.pop(ctx, false)),
@@ -417,7 +442,7 @@ class _CardioSetupScreenState extends ConsumerState<CardioSetupScreen> {
     }
     setState(() => _saving = true);
     final snap = ref.read(cardioSnapshotProvider).value;
-    await ref.read(cardioPlanControllerProvider).create(_q, level: _level(snap).level, now: ref.read(clockProvider)(), bodyKg: ref.read(latestBodyWeightProvider).value?.kg, baseReady: _base(snap));
+    await ref.read(cardioPlanControllerProvider).create(_q, level: _level(snap).level, now: ref.read(clockProvider)(), from: _start!, bodyKg: ref.read(latestBodyWeightProvider).value?.kg, baseReady: _base(snap));
     Haptics.success();
     if (mounted) context.go(Routes.cardio);
   }

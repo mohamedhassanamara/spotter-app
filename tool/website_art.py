@@ -25,8 +25,8 @@ SHOTS = {
     'theme-mint': 'theme-mint', 'theme-ocean': 'theme-ocean', 'theme-ember': 'theme-ember', 'theme-volt': 'theme-volt', 'theme-light': 'theme-light',
     'theme-neon': 'theme-neon', 'theme-gold': 'theme-gold', 'theme-midnight': 'theme-midnight', 'home-aurora': 'home-aurora',
     'home-eclipse': 'home-eclipse', 'home-celestial': 'home-celestial', 'home-2': 'ego-home', 'home-3': 'home-tasks', 'ego-rules': 'ego-rules',
-    'train': 'train', 'progress': 'body', 'ladder': 'ranks', 'profile': 'profile-hub', 'store': 'store', 'store-2': 'store-themes',
-    'season': 'season', 'card': 'my-card', 'how-to-earn': 'how-to-earn', 'rankup': 'rankup', 'engine': 'engine', 'engine-2': 'engine-forms',
+    'train': 'train', 'progress': 'body', 'ladder': 'ranks', 'profile': 'profile-hub', 'store': 'store', 'store-themes': 'store-themes',
+    'season': 'season', 'card': 'my-card', 'how-to-earn': 'how-to-earn', 'rankup': 'rankup', 'engine': 'engine', 'engine-ladder': 'engine-forms',
     'volume': 'volume', 'lifts': 'lifts', 'history': 'rank-history', 'cardio-plan': 'cardio-plan', 'cardio-live': 'cardio-live', 'finish': 'finish',
 }
 

@@ -61,3 +61,15 @@ EngineRank engineRankFromPercentile(double percentile) {
   final lvl = within.floor().clamp(0, 2);
   return EngineRank(tier: tier, level: lvl + 1, heat: ((within - lvl) * 100).clamp(0, 100), position: position);
 }
+
+/// Every step of the Engine ladder, lowest first: Spark I … Nova III, Supernova.
+final List<EngineRank> engineSteps = [
+  for (final t in EngineTier.values)
+    if (t == EngineTier.supernova) EngineRank(tier: t, level: null, heat: 0, position: t.index * 3.0) else for (var l = 1; l <= 3; l++) EngineRank(tier: t, level: l, heat: 0, position: t.index * 3.0 + l - 1),
+];
+
+/// The VO2 max percentile at which [step] begins.
+double enginePercentileFrom(EngineRank step) {
+  final t = step.tier;
+  return t.percentileFrom + (t.percentileTo - t.percentileFrom) * ((step.level ?? 1) - 1) / 3;
+}

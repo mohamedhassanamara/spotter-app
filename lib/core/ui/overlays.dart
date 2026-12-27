@@ -35,7 +35,8 @@ Future<T?> showAppSheet<T>({
   );
 }
 
-/// The content frame of a sheet: an optional title, content that scrolls when tall, bottom safe area.
+/// The content frame of a sheet: an optional title that stays put with a Close beside it (pulling it down closes too, however long the content is),
+/// content that scrolls when tall, bottom safe area.
 class AppSheet extends StatelessWidget {
   const AppSheet({super.key, this.title, this.subtitle, required this.children, this.maxHeightFactor = 0.85});
   final String? title;
@@ -49,15 +50,33 @@ class AppSheet extends StatelessWidget {
     final mq = MediaQuery.of(context);
     return ConstrainedBox(
       constraints: BoxConstraints(maxHeight: mq.size.height * maxHeightFactor),
-      child: SingleChildScrollView(
-        padding: EdgeInsets.fromLTRB(t.screenMargin, 4, t.screenMargin, 16 + mq.viewPadding.bottom + mq.viewInsets.bottom),
-        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          if (title != null) Text(title!, style: AppType.titleL.copyWith(fontSize: 22)),
-          if (subtitle != null) Padding(padding: const EdgeInsets.only(top: 4), child: Text(subtitle!, style: AppType.bodyS.copyWith(color: t.textSecondary))),
-          if (title != null) const SizedBox(height: 16),
-          ...children,
-        ]),
-      ),
+      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        if (title != null)
+          Padding(
+            padding: EdgeInsets.fromLTRB(t.screenMargin, 0, t.screenMargin - 8, 12),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(title!, style: AppType.titleL.copyWith(fontSize: 22)),
+                    if (subtitle != null) Padding(padding: const EdgeInsets.only(top: 4), child: Text(subtitle!, style: AppType.bodyS.copyWith(color: t.textSecondary))),
+                  ]),
+                ),
+              ),
+              IconButton(key: const ValueKey('sheet-close'), tooltip: 'Close', onPressed: () => Navigator.of(context).pop(), icon: Icon(Icons.close_rounded, color: t.textSecondary)),
+            ]),
+          ),
+        Flexible(
+          child: SingleChildScrollView(
+            padding: EdgeInsets.fromLTRB(t.screenMargin, 4, t.screenMargin, 16 + mq.viewPadding.bottom + mq.viewInsets.bottom),
+            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              if (title == null && subtitle != null) Padding(padding: const EdgeInsets.only(bottom: 4), child: Text(subtitle!, style: AppType.bodyS.copyWith(color: t.textSecondary))),
+              ...children,
+            ]),
+          ),
+        ),
+      ]),
     );
   }
 }

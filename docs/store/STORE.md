@@ -143,7 +143,7 @@ The level ring on Home and Profile sits in a border that changes with the level,
 ## Store UI
 
 - Entry: the credits chip on Home (top right) and the Store card on Profile. No sixth tab.
-- Store: balance (counts up), How to earn, Wallet; Deal of the day; Featured (legendary items first); Themes (tap opens the live preview); Legendary Spotters (perk on each card); Spotter (tap to buy, or to put on/take off owned pieces; the cape is locked below overall Diamond); Boosts and shields; My rewards.
+- Store: one category at a time from the drawn tiles on top, which scroll away with the page (For you, Spotters, Gear, Themes, Profile, Boosts, My rewards; `Routes.storeAt` opens one). For you: balance (counts up), How to earn, Wallet, the deal of the day, what the balance is enough for now, and the big ones to save for. Elsewhere the balance is in the app bar. A price's button fills up as the balance gets near it; gear is shown close up where it is worn; themes open the live preview; the inventory uses the same cards (`item_cards.dart`).
 - Purchase: confirm sheet (price, balance, after) → coins fly into the item, the theme's celebration plays → Equip now / Wear it now / Later (or "Enjoy it!" for a reward).
 - Theme preview: for a legendary theme, a slider walks its gradient (first set → last set, midnight → midnight, day 1 → 60 days). The real Home (with the theme's tab bar) and the real logger on a demo workout in an in-memory database, drawn in the theme. Leaving gives the equipped theme back.
 - After a workout that earned credits: a credits step last, the total counting up, then each line.

@@ -396,7 +396,7 @@ export default function Home() {
         <div className="wrap split">
           <div className="media duo">
             <div className="phone sm" data-parallax="50">
-              <img decoding="async" src={shot("engine-forms")} alt="Engine history and its seven forms" loading="lazy" />
+              <img decoding="async" src={shot("engine-forms")} alt="The Engine ladder: every form with the VO2 max it takes" loading="lazy" />
             </div>
             <div className="phone sm" style={{ marginTop: 80, ["--glow" as string]: "rgba(255,93,60,.45)" }} data-parallax="-30">
               <img decoding="async" src={shot("engine")} alt="Engine rank Inferno III with VO2 max and heart numbers" loading="lazy" />
@@ -569,10 +569,10 @@ export default function Home() {
             <div className="media duo">
               <div className="halo" style={{ background: "var(--gold)", opacity: 0.18 }} />
               <div className="phone sm" data-parallax="40" style={{ marginTop: 60 }}>
-                <img decoding="async" src={shot("store-themes")} alt="Themes in the store, from everyday to legendary" loading="lazy" />
+                <img decoding="async" src={shot("store-themes")} alt="Themes in the store, each in its own colors" loading="lazy" />
               </div>
               <div className="phone sm" data-parallax="-40" style={{ ["--glow" as string]: "rgba(255,193,69,.4)" }}>
-                <img decoding="async" src={shot("store")} alt="Store with credits balance" loading="lazy" />
+                <img decoding="async" src={shot("store")} alt="Store: the credits balance and the deal of the day" loading="lazy" />
               </div>
             </div>
           </div>
@@ -596,7 +596,7 @@ export default function Home() {
               <h3>Treat yourself, for real</h3>
               <p>Create your own rewards (a cheat meal, a movie night, a new shirt) and price them in credits. Buying one is a promise to enjoy it.</p>
               <div className="shot">
-                <img decoding="async" src={shot("boosts")} alt="Boosts and real-life rewards in the store" loading="lazy" />
+                <img decoding="async" src={shot("boosts")} alt="Real-life rewards in the store, priced in credits" loading="lazy" />
               </div>
             </div>
             <div className="card span3 crop" data-reveal>

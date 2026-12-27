@@ -126,8 +126,8 @@ void main() {
     d.router.pop();
     await d.settle(8);
     for (final (what, route, pages) in const [
-      ('ladder', '/ladder', 1), ('store', '/store', 2), ('season', '/season', 2), ('achievements', '/achievements', 2), ('card', '/my-card', 1), //
-      ('engine', '/cardio/engine', 2), ('inventory', '/inventory', 1),
+      ('ladder', '/ladder', 1), ('store', '/store', 1), ('store-themes', '/store?shelf=themes', 1), ('store-spotters', '/store?shelf=spotters', 1), ('season', '/season', 2), ('achievements', '/achievements', 2), ('card', '/my-card', 1), //
+      ('engine', '/cardio/engine', 1), ('engine-ladder', '/ladder/engine', 1), ('inventory', '/inventory', 1),
     ]) {
       await d.push(route);
       await d.shot(what);

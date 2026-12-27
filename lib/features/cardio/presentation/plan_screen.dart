@@ -9,6 +9,7 @@ import '../../../core/ui/ui.dart';
 import '../../../router.dart';
 import '../data/cardio_plan.dart';
 import '../domain/plan_models.dart';
+import '../domain/cardio_goal.dart';
 import '../domain/schedule.dart';
 import '../domain/session_text.dart';
 import '../domain/week_model.dart';
@@ -24,6 +25,9 @@ class CardioPlanScreen extends ConsumerStatefulWidget {
 
 class _CardioPlanScreenState extends ConsumerState<CardioPlanScreen> {
   int? _open;
+
+  /// The phase that is explained; the current one until another is tapped.
+  String? _phase;
 
   Future<void> _menu() async {
     final pick = await showAppSheet<String>(
@@ -62,26 +66,26 @@ class _CardioPlanScreenState extends ConsumerState<CardioPlanScreen> {
     final plan = ref.watch(cardioPlanProvider);
     if (plan == null) return Scaffold(appBar: AppBar(), body: const SizedBox());
     final t = context.tokens, all = ref.watch(scheduledSessionsProvider), today = ref.watch(todayProvider);
-    final now = currentWeekIndex(plan, today), open = _open ?? now, done = planProgress(all);
+    final now = currentWeekIndex(plan, today), open = _open ?? now, done = planProgress(all), first = ref.watch(cardioPlanSpecProvider).value?.firstDay ?? plan.start, started = !today.isBefore(first);
+    final goals = ref.watch(cardioPlanSpecProvider).value?.questionnaire.healthGoals ?? const <HealthGoal>{};
+    final phase = plan.phases.where((p) => p.name == _phase).firstOrNull ?? plan.phases.where((p) => now >= p.firstWeek && now <= p.lastWeek).firstOrNull ?? plan.phases.first;
     return Scaffold(
-      appBar: AppBar(title: const Text('Cardio plan'), actions: [SIconButton(key: const ValueKey('plan-menu'), icon: Icons.more_horiz_rounded, label: 'Change or end the plan', filled: false, onPressed: _menu), const SizedBox(width: 8)]),
+      appBar: AppBar(title: const Text('Cardio plan'), actions: [TextButton(key: const ValueKey('plan-menu'), onPressed: _menu, child: const Text('Change')), const SizedBox(width: 8)]),
       body: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 32), children: [
         Text(plan.title, key: const ValueKey('plan-title'), style: AppType.titleL.copyWith(fontSize: 28)),
+        if (goals.length > 1) Padding(padding: const EdgeInsets.only(top: 4), child: Text(goals.map((g) => g.label).join(', '), key: const ValueKey('plan-goals'), style: AppType.bodyS.copyWith(color: t.textSecondary))),
         const SizedBox(height: 4),
-        Text('Week $now of ${plan.weeks.length} · ${done.done} of ${done.planned} sessions · ${formatMinutes(done.minutes)}', key: const ValueKey('plan-progress'), style: AppType.bodyS.copyWith(color: t.textSecondary)),
+        Text('${started ? 'Week $now of ${plan.weeks.length}' : 'Starts ${DateFormat('EEEE d MMMM').format(first)}'} · ${done.done} of ${done.planned} sessions done', key: const ValueKey('plan-progress'), style: AppType.bodyS.copyWith(color: t.textSecondary)),
         const SizedBox(height: 14),
         SCard(
           key: const ValueKey('plan-phases'),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            PhaseBar(phases: plan.phases, weeks: plan.weeks.length, week: now),
-            for (final p in plan.phases)
-              Padding(
-                padding: const EdgeInsets.only(top: 12),
-                child: Text.rich(TextSpan(children: [
-                  TextSpan(text: '${p.name}  ', style: AppType.body.copyWith(fontWeight: FontWeight.w700, color: now >= p.firstWeek && now <= p.lastWeek ? AppColors.ink(AppColors.primary) : null)),
-                  TextSpan(text: '${weeksText(p)}. ${p.purpose}', style: AppType.bodyS.copyWith(color: t.textSecondary)),
-                ])),
-              ),
+            PhaseBar(phases: plan.phases, weeks: plan.weeks.length, week: now, picked: phase, onPick: (p) => setState(() => _phase = p.name)),
+            const SizedBox(height: 12),
+            Swap(
+              id: phase.name,
+              child: Text('${weeksText(phase)}. ${phase.purpose}', key: const ValueKey('plan-phase-text'), style: AppType.bodyS.copyWith(color: t.textSecondary)),
+            ),
           ]),
         ),
         const SizedBox(height: 4),
@@ -94,7 +98,8 @@ class _CardioPlanScreenState extends ConsumerState<CardioPlanScreen> {
               days: [for (final s in all) if (s.session.week == w.index) s],
               today: today,
               open: open == w.index,
-              isNow: now == w.index,
+              isNow: started && now == w.index,
+              startable: now == w.index,
               onTap: () => setState(() => _open = open == w.index ? 0 : w.index),
             ),
           ),
@@ -104,12 +109,15 @@ class _CardioPlanScreenState extends ConsumerState<CardioPlanScreen> {
 }
 
 class _Week extends StatelessWidget {
-  const _Week({required this.plan, required this.week, required this.days, required this.today, required this.open, required this.isNow, required this.onTap});
+  const _Week({required this.plan, required this.week, required this.days, required this.today, required this.open, required this.isNow, required this.startable, required this.onTap});
   final CardioPlan plan;
   final PlanWeek week;
   final List<ScheduledSession> days;
   final DateTime today;
   final bool open, isNow;
+
+  /// The week to train in: this one, or the first one while the plan has yet to begin.
+  final bool startable;
   final VoidCallback onTap;
 
   @override
@@ -138,7 +146,7 @@ class _Week extends StatelessWidget {
               ? null
               : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   if (week.note != null) Padding(padding: const EdgeInsets.only(top: 10), child: Text(week.note!, style: AppType.bodyS.copyWith(color: t.textSecondary))),
-                  for (final d in days) SessionLine(day: d, today: today),
+                  for (final d in days) SessionLine(day: d, today: today, first: d == days.where((x) => x.openOn(today)).firstOrNull, onTap: startable && d.openOn(today) && !(d.session.isGoalEvent && d.date.isAfter(today)) ? () => context.push(Routes.cardioPrep(d.session.key)) : null),
                 ]),
         ),
       ]),
@@ -148,9 +156,15 @@ class _Week extends StatelessWidget {
 
 /// One planned session in a list: its day, what it is, and where it stands.
 class SessionLine extends StatelessWidget {
-  const SessionLine({super.key, required this.day, required this.today});
+  const SessionLine({super.key, required this.day, required this.today, this.onTap, this.first = false});
   final ScheduledSession day;
   final DateTime today;
+
+  /// Opens it, ready to start: the open sessions of this week.
+  final VoidCallback? onTap;
+
+  /// The one to do next.
+  final bool first;
 
   @override
   Widget build(BuildContext context) {
@@ -161,7 +175,7 @@ class SessionLine extends StatelessWidget {
       PlanStatus.skipped => (Icons.remove_circle_outline_rounded, t.textTertiary),
       PlanStatus.planned => (Icons.circle_outlined, day.date == today ? AppColors.primary : t.textTertiary),
     };
-    return Padding(
+    final line = Padding(
       key: ValueKey('line-${s.key}'),
       padding: const EdgeInsets.only(top: 14),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -174,8 +188,9 @@ class SessionLine extends StatelessWidget {
           ]),
         ),
         const SizedBox(width: 8),
-        Icon(icon, size: 22, color: color, semanticLabel: status.name),
+        if (onTap != null && first) Icon(Icons.play_circle_rounded, key: const ValueKey('plan-next'), size: 26, color: AppColors.primary, semanticLabel: 'Do it now') else if (onTap != null && status == PlanStatus.planned) Icon(Icons.chevron_right_rounded, size: 26, color: t.textTertiary) else Icon(icon, size: 22, color: color, semanticLabel: status.name),
       ]),
     );
+    return onTap == null ? line : Pressable(onTap: onTap, child: line);
   }
 }

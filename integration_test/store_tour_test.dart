@@ -66,16 +66,13 @@ void main() {
     await h.waitFor(find.byKey(const ValueKey('store-screen')), scroll: false);
     await h.wait(1600);
     await h.shot('store-1-top');
-    for (final (i, name) in ['store-2-themes', 'store-3-spotter', 'store-4-boosts', 'store-5-rewards'].indexed) {
-      await h.swipe(-560, ms: 450);
+    for (final (i, tab) in ['spotters', 'gear', 'themes', 'profile', 'boosts', 'rewards'].indexed) {
+      await h.tap(find.byKey(ValueKey('store-tab-$tab')));
       await h.wait(900);
-      await h.shot(name);
-      if (i == 3) {
-        await h.swipe(-560, ms: 450);
-        await h.wait(700);
-        await h.shot('store-6-end');
-      }
+      await h.shot('store-${i + 2}-$tab');
     }
+    await h.tap(find.byKey(const ValueKey('store-tab-today')));
+    await h.wait(600);
     await h.scrollToTop();
     await h.tap(find.byKey(const ValueKey('how-to-earn')));
     await h.wait(1000);
@@ -95,6 +92,8 @@ void main() {
 
     // ---- A purchase: Spotter's protein shaker ----
     final cap = find.byKey(const ValueKey('store-item-cos:shaker'));
+    await h.scrollToTop();
+    await h.tap(find.byKey(const ValueKey('store-tab-gear')));
     await h.waitFor(cap);
     await tester.ensureVisible(cap);
     await h.wait(500);
@@ -114,6 +113,8 @@ void main() {
 
     // ---- A real-life reward ----
     final movie = find.text('Movie night');
+    await h.scrollToTop();
+    await h.tap(find.byKey(const ValueKey('store-tab-rewards')));
     await h.waitFor(movie);
     await tester.ensureVisible(movie);
     await h.wait(400);

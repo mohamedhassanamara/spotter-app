@@ -43,6 +43,31 @@ final class CardioTests: XCTestCase {
     XCTAssertEqual(plan.open(on: "2027-01-17").map { $0.key }.first, "w1-d2", "after midnight, without a word from the iPhone")
   }
 
+  func testTheWeekIsThereToLookAtAndToStartFrom() {
+    var p = plan
+    func day(_ key: String, _ date: String) -> CardioDay { CardioDay(key: key, day: "", date: date, title: "Easy", minutes: 30) }
+    p.days = [day("w1-d0", "2027-01-13"), day("w1-d1", "2027-01-15"), day("w1-d2", "2027-01-17")]
+    XCTAssertEqual(p.days!.map { p.startable($0, on: "2027-01-14")?.key }, ["w1-d0", "w1-d1", "w1-d2"], "any of them on a day without one")
+    p.days![0].done = true
+    p.days![1].skipped = true
+    p.days![2].race = true
+    XCTAssertEqual(p.days!.compactMap { p.startable($0, on: "2027-01-14") }.count, 0)
+    XCTAssertNotNil(p.startable(p.days![2], on: "2027-01-17"), "a race on its day")
+  }
+
+  func testStartIsThereOnARestDayToo() {
+    var p = plan
+    XCTAssertEqual(p.offer(on: "2027-01-15")?.key, "w1-d1")
+    p.sessions = [plan.sessions[2]]
+    XCTAssertNil(p.offer(on: "2027-01-15"), "not said to be early: an easy one is offered")
+    XCTAssertEqual(p.usual?.id, "planned")
+    p.sessions[0].early = true
+    XCTAssertEqual(p.offer(on: "2027-01-15")?.key, "w1-d2")
+    p.doneToday = true
+    XCTAssertNil(p.offer(on: "2027-01-15"), "one a day")
+    XCTAssertEqual(p.offer(on: "2027-01-16")?.key, "w1-d2")
+  }
+
   func testASessionRunsWithoutThePhoneAndIsHandedOver() throws {
     var d = Deck()
     XCTAssertNotNil(d.start(ride(), now: t0))

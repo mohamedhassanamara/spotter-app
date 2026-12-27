@@ -51,6 +51,10 @@ void main() {
     await h.tap(key('setup-next'));
     await h.tap(key('setup-machine-treadmill'));
     await h.tap(key('setup-next'));
+    // The start is always asked; nothing is chosen beforehand.
+    await h.waitFor(key('setup-start-today'));
+    expect(key('setup-next'), findsNothing);
+    await h.tap(key('setup-start-today'));
     await h.waitFor(key('setup-phases'));
     await h.tap(key('setup-next'));
 

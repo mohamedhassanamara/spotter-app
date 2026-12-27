@@ -4,104 +4,119 @@ import 'package:go_router/go_router.dart';
 
 import '../../../app_providers.dart';
 import '../../../core/db/database.dart';
-import '../../../core/theme/theme_pack.dart';
 import '../../../core/theme/theme_registry.dart';
 import '../../../core/ui/ui.dart';
 import '../../../router.dart';
-import '../../companion/rig/mascot_pose.dart';
-import '../data/reward_providers.dart';
+import '../../profile/presentation/hub_art.dart';
 import '../data/store_providers.dart';
 import '../domain/boosts_shields.dart';
 import '../domain/deal_of_day.dart';
-import '../../../core/theme/rarity_palette.dart';
 import '../domain/rewards.dart';
 import '../domain/store_catalog.dart';
-import 'cosmetic_art.dart';
-import 'profile_cosmetics.dart';
-import 'reward_widgets.dart';
+import 'item_cards.dart';
 import 'how_to_earn_sheet.dart';
 import 'purchase_flow.dart';
 import 'rewards_screens.dart';
 import 'store_widgets.dart';
 
-/// The store: the credits balance, then Featured, Themes, Spotter, Boosts and My rewards. Reached from Profile and Home's credits chip.
-class StoreScreen extends ConsumerWidget {
-  const StoreScreen({super.key});
+/// The store's categories.
+enum StoreShelf { today, spotters, gear, themes, profile, boosts, rewards }
+
+/// The store, one category at a time: what is on today, special Spotters, gear, themes, the Profile's looks, boosts and my own rewards.
+/// Reached from Profile, Home's credits chip and the inventory (which opens it at a category).
+class StoreScreen extends ConsumerStatefulWidget {
+  const StoreScreen({super.key, this.shelf});
+
+  /// The category to open at (a [StoreShelf] name).
+  final String? shelf;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<StoreScreen> createState() => _StoreScreenState();
+}
+
+class _StoreScreenState extends ConsumerState<StoreScreen> {
+  late StoreShelf _shelf = StoreShelf.values.where((s) => s.name == widget.shelf && (s != StoreShelf.gear || StoreFlags.spotterCosmetics)).firstOrNull ?? StoreShelf.today;
+
+  static List<Shelf<StoreShelf>> get _shelves => [
+        (id: StoreShelf.today, label: 'For you', art: const HubArt(HubObject.store, size: 42), color: AppColors.primary, count: null),
+        (id: StoreShelf.spotters, label: 'Spotters', art: ShelfArt.spotters, color: AppColors.credit, count: null),
+        if (StoreFlags.spotterCosmetics) (id: StoreShelf.gear, label: 'Gear', art: ShelfArt.gear, color: AppColors.hold, count: null),
+        (id: StoreShelf.themes, label: 'Themes', art: ShelfArt.themes, color: AppColors.primary, count: null),
+        (id: StoreShelf.profile, label: 'Profile', art: ShelfArt.borders, color: AppColors.hold, count: null),
+        (id: StoreShelf.boosts, label: 'Boosts', art: ShelfArt.boosts, color: AppColors.xp, count: null),
+        (id: StoreShelf.rewards, label: 'My rewards', art: const HubArt(HubObject.gift, size: 42), color: AppColors.streak, count: null),
+      ];
+
+  @override
+  Widget build(BuildContext context) {
     final t = context.tokens;
-    final owned = ref.watch(ownedItemsProvider).value ?? const <String>{};
-    final now = ref.watch(clockProvider)();
-    final themes = [for (final i in StoreCatalog.themes(ThemeRegistry.all)) withDeal(ref, i)];
-    final equippedTheme = ActiveTheme.equipped.id;
-    final featured = [
-      ...themes.where((i) => ThemeRegistry.byId(i.themeId).mythic && !owned.contains(i.id)),
-      ...themes.where((i) => ThemeRegistry.byId(i.themeId).tier == ThemeTier.legendary && !owned.contains(i.id)),
-      ...themes.where((i) => ThemeRegistry.byId(i.themeId).premium && !owned.contains(i.id)),
-      ...StoreCatalog.cosmetics.where((c) => c.season != null && c.inSeason(now) && !owned.contains(c.id)).map((c) => withDeal(ref, c)),
-    ];
     return Scaffold(
       key: const ValueKey('store-screen'),
       appBar: AppBar(
         title: const Text('Store'),
         actions: [
-          IconButton(tooltip: 'Wallet history', icon: const Icon(Icons.receipt_long_rounded), onPressed: () => context.push(Routes.wallet)),
-          const SizedBox(width: 4),
+          // The balance stays in sight in every category; For you has it large.
+          if (_shelf != StoreShelf.today) const PopIn(child: _BalanceChip()),
+          SizedBox(width: t.screenMargin - 4),
         ],
       ),
-      body: ListView(
-        padding: EdgeInsets.fromLTRB(t.screenMargin, 4, t.screenMargin, 32 + MediaQuery.paddingOf(context).bottom),
-        children: [
-          const Entrance(index: 0, child: _BalanceCard()),
-          const _ActiveBoostAndShields(),
-          const _DealOfTheDay(),
-          if (featured.isNotEmpty) ...[
-            const SectionTitle('Featured'),
-            const SizedBox(height: 10),
-            SizedBox(
-              height: 214,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                clipBehavior: Clip.none,
-                itemCount: featured.length,
-                separatorBuilder: (_, _) => const SizedBox(width: 12),
-                itemBuilder: (_, i) => _FeaturedCard(item: featured[i]),
-              ),
+      body: CustomScrollView(key: const ValueKey('store-scroll'), slivers: [
+        SliverToBoxAdapter(child: ShelfBar<StoreShelf>(shelves: _shelves, picked: _shelf, keyPrefix: 'store-tab', onPick: (s) => setState(() => _shelf = s))),
+        SliverPadding(
+          padding: EdgeInsets.fromLTRB(t.screenMargin, 6, t.screenMargin, 32 + MediaQuery.paddingOf(context).bottom),
+          sliver: SliverToBoxAdapter(
+            child: Swap(
+              id: _shelf,
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: switch (_shelf) {
+                StoreShelf.today => [
+                    const Entrance(index: 0, child: _BalanceCard()),
+                    const _ActiveBoostAndShields(),
+                    const _DealOfTheDay(),
+                    _Highlights(onAll: (s) => setState(() => _shelf = s)),
+                  ],
+                StoreShelf.spotters => const [_SpottersShelf()],
+                StoreShelf.gear => const [_GearShelf()],
+                StoreShelf.themes => const [_ThemesShelf()],
+                StoreShelf.profile => const [
+                    _ProfileSection(kind: StoreItemKind.title, title: 'Titles', blurb: 'Shown under your name on Profile and My Card.'),
+                    SizedBox(height: 14),
+                    _ProfileSection(kind: StoreItemKind.cover, title: 'Covers', blurb: 'The picture across the top of your Profile and My Card.'),
+                    SizedBox(height: 14),
+                    _ProfileSection(kind: StoreItemKind.border, title: 'Borders', blurb: 'A frame around your picture.'),
+                  ],
+                StoreShelf.boosts => const [_BoostsShelf()],
+                StoreShelf.rewards => const [MyRewardsSection()],
+              }),
             ),
-          ],
-          const SectionTitle('Themes'),
-          const SizedBox(height: 10),
-          _Grid(children: [
-            for (final i in themes)
-              _ItemCard(
-                key: ValueKey('store-item-${i.id}'),
-                item: i,
-                visual: ThemeSwatch(pack: ThemeRegistry.byId(i.themeId), height: 104),
-                owned: isOwned(i, owned),
-                equipped: equippedTheme == i.themeId,
-                requirements: isOwned(i, owned) ? null : lockParts(ref, i),
-                badge: i.freeUnlock
-                    ? 'FREE UNLOCK'
-                    : switch (ThemeRegistry.byId(i.themeId).tier) {
-                        ThemeTier.premium => 'PREMIUM',
-                        ThemeTier.legendary => 'LEGENDARY',
-                        ThemeTier.mythic => 'MYTHIC',
-                        _ => null,
-                      },
-                onTap: () => context.push(Routes.storePreview(i.themeId!)),
-              ),
-          ]),
-          if (StoreFlags.spotterCosmetics) const _SpotterSection(),
-          const _MascotsSection(),
-          const _ProfileSection(kind: StoreItemKind.title, title: 'Titles', blurb: 'Shown under your name on Profile and My Card. Owned: tap to wear, tap again to take off.'),
-          const _ProfileSection(kind: StoreItemKind.cover, title: 'Profile covers', blurb: 'The picture across the top of your Profile and My Card.'),
-          const _ProfileSection(kind: StoreItemKind.border, title: 'Special borders', blurb: 'A frame around your picture on Profile and My Card.'),
-          const SectionTitle('Boosts'),
-          const SizedBox(height: 10),
-          const _BoostsSection(),
-          const MyRewardsSection(),
-        ],
+          ),
+        ),
+      ]),
+    );
+  }
+}
+
+/// The balance in the app bar; opens the wallet.
+class _BalanceChip extends ConsumerWidget {
+  const _BalanceChip();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = context.tokens, balance = ref.watch(creditsBalanceProvider).value;
+    return Pressable(
+      key: const ValueKey('store-balance-chip'),
+      onTap: () => context.push(Routes.wallet),
+      semanticLabel: 'Wallet, ${balance ?? 0} credits',
+      child: SizedBox(
+        height: 48,
+        child: Center(
+          widthFactor: 1,
+          child: Container(
+            height: 36,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            decoration: BoxDecoration(color: t.raised, borderRadius: BorderRadius.circular(Radii.pill)),
+            child: balance == null ? const CoinIcon(size: 16) : CreditAmount(balance, animate: true),
+          ),
+        ),
       ),
     );
   }
@@ -116,17 +131,23 @@ class _BalanceCard extends ConsumerWidget {
     final balance = ref.watch(creditsBalanceProvider).value;
     return SCard(
       key: const ValueKey('store-balance'),
+      accent: AppColors.credit,
+      glow: true,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        SLabel('Credits'),
-        const SizedBox(height: 6),
         Row(children: [
-          const CoinIcon(size: 34),
-          const SizedBox(width: 10),
-          // (Until it is known: a space, never a wrong 0.)
-          balance == null ? Text(' ', style: AppType.displayXL) : CountUpText(balance, duration: Motion.emphasized, format: (v) => formatCredits(v.round()), style: AppType.displayXL.copyWith(color: t.text)),
+          const CoinIcon(size: 40),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              // (Until it is known: a space, never a wrong 0.)
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: balance == null ? Text(' ', style: AppType.displayXL) : CountUpText(balance, duration: Motion.emphasized, format: (v) => formatCredits(v.round()), style: AppType.displayXL.copyWith(color: t.text)),
+              ),
+              Text('Earned by training. No real money, ever.', style: AppType.caption.copyWith(color: t.textSecondary)),
+            ]),
+          ),
         ]),
-        const SizedBox(height: 4),
-        Text('Earned by training. No real money, ever.', style: AppType.caption.copyWith(color: t.textSecondary)),
         const SizedBox(height: 14),
         Row(children: [
           Expanded(child: SButton(key: const ValueKey('how-to-earn'), label: 'How to earn', compact: true, variant: SButtonVariant.secondary, onPressed: () => showHowToEarn(context))),
@@ -158,240 +179,165 @@ class _ActiveBoostAndShields extends ConsumerWidget {
 
 String _mult(double m) => m == m.roundToDouble() ? m.toStringAsFixed(0) : m.toString();
 
-class _Grid extends StatelessWidget {
-  const _Grid({required this.children});
-  final List<Widget> children;
+/// Opens a theme's live preview, or starts the purchase of anything else.
+void _open(BuildContext context, WidgetRef ref, StoreItem i) => i.themeId != null ? context.push(Routes.storePreview(i.themeId!)) : acquireOrEquip(context, ref, i, equipped: false);
 
-  @override
-  Widget build(BuildContext context) => LayoutBuilder(builder: (context, c) {
-        final w = (c.maxWidth - 12) / 2;
-        return Wrap(spacing: 12, runSpacing: 12, children: [for (final ch in children) SizedBox(width: w, child: ch)]);
-      });
-}
-
-class _ItemCard extends StatelessWidget {
-  const _ItemCard({super.key, required this.item, required this.visual, required this.onTap, this.owned = false, this.equipped = false, this.requirements, this.badge, this.note});
-  final StoreItem item;
-  final Widget visual;
-  final VoidCallback onTap;
-  final bool owned, equipped;
-  final List<(String, bool)>? requirements;
-  final String? badge;
-
-  /// A line under the name: a piece's small bonus.
-  final String? note;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.tokens;
-    return SCard(
-      onTap: onTap,
-      padding: const EdgeInsets.all(10),
-      accent: equipped ? t.mint : null,
-      semanticLabel: item.name,
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Stack(children: [
-          Center(child: visual),
-          if (item.listPrice != null && !owned) Positioned(top: 6, left: 6, child: DealBadge(item.percentOff)),
-          if (badge != null)
-            Positioned(
-              top: 6,
-              right: 6,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                decoration: BoxDecoration(
-                  color: badge == 'MYTHIC' ? null : (badge == 'FREE UNLOCK' ? AppColors.primary : AppColors.credit),
-                  gradient: badge == 'MYTHIC' ? const LinearGradient(colors: RarityPalette.mythicSheen) : null,
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: Text(badge!, style: AppType.label.copyWith(fontSize: 9, color: AppColors.onPrimary)),
-              ),
-            ),
-        ]),
-        const SizedBox(height: 10),
-        Text(item.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppType.title.copyWith(fontSize: 15)),
-        if (note != null) ...[
-          const SizedBox(height: 2),
-          Row(children: [
-            Icon(Icons.auto_awesome_rounded, size: 12, color: AppColors.credit),
-            const SizedBox(width: 4),
-            Expanded(child: Text(note!, key: ValueKey('gear-bonus-${item.id}'), maxLines: 1, overflow: TextOverflow.ellipsis, style: AppType.caption.copyWith(fontSize: 12, color: t.textSecondary))),
-          ]),
-        ],
-        const SizedBox(height: 6),
-        Align(alignment: Alignment.centerLeft, child: ItemStateTag(price: item.price, listPrice: item.listPrice, owned: owned, equipped: equipped, requirements: requirements)),
-      ]),
-    );
-  }
-}
-
-class _FeaturedCard extends ConsumerWidget {
-  const _FeaturedCard({required this.item});
-  final StoreItem item;
+/// Today's picks: what the balance is enough for right now, then the big ones to save for.
+class _Highlights extends ConsumerWidget {
+  const _Highlights({required this.onAll});
+  final ValueChanged<StoreShelf> onAll;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t = context.tokens;
-    final pack = item.themeId == null ? null : ThemeRegistry.byId(item.themeId);
-    return SizedBox(
-      width: 280,
-      child: SCard(
-        key: ValueKey('featured-${item.id}'),
-        padding: const EdgeInsets.all(12),
-        onTap: () => pack != null ? context.push(Routes.storePreview(pack.id)) : runPurchase(context, ref, PurchaseSubject.item(item)),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Expanded(
-            child: pack != null
-                ? Row(children: [
-                    Expanded(child: ThemeSwatch(pack: pack, height: 120)),
-                    const SizedBox(width: 8),
-                    if (pack.spotterOutfit != null)
-                      CosmeticPreview(item: StoreCatalog.cosmetics.firstWhere((c) => c.id == pack.spotterOutfit), size: 92),
-                  ])
-                : Center(child: itemVisual(item, size: 110)),
-          ),
-          const SizedBox(height: 8),
-          Row(children: [
-            Expanded(child: Text(item.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppType.title)),
-            ItemStateTag(price: item.price, listPrice: item.listPrice),
-          ]),
-          const SizedBox(height: 2),
-          Text(item.description, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppType.caption.copyWith(color: t.textSecondary)),
+    final owned = ref.watch(ownedItemsProvider).value, balance = ref.watch(creditsBalanceProvider).value;
+    final now = ref.watch(clockProvider)();
+    ref.watch(levelProvider);
+    ref.watch(ranksProvider);
+    if (owned == null || balance == null) return const SizedBox.shrink();
+    final deal = ref.watch(dealOfDayProvider).value?.itemId;
+    final all = [
+      for (final i in [...StoreCatalog.mascots, ...StoreCatalog.themes(ThemeRegistry.all), if (StoreFlags.spotterCosmetics) ...StoreCatalog.cosmetics, ...StoreCatalog.borders, ...StoreCatalog.covers, ...StoreCatalog.titles])
+        if (i.id != deal && !isOwned(i, owned) && !i.rewardOnly && i.bundledWith == null && i.inSeason(now)) i,
+    ];
+    // The best of each kind first, so the picks are not four of the same.
+    final free = [for (final i in all) if (lockReason(ref, i) == null && (i.freeUnlock || i.price <= balance)) i]
+      ..sort((a, b) => a.freeUnlock != b.freeUnlock ? (a.freeUnlock ? -1 : 1) : b.price.compareTo(a.price));
+    final kinds = <StoreItemKind>{}, picks = <StoreItem>[
+      for (final i in free) if (kinds.add(i.kind)) i,
+    ];
+    for (final i in free) {
+      if (picks.length >= 4) break;
+      if (!picks.contains(i)) picks.add(i);
+    }
+    final big = [for (final i in all) if (i.mythic || i.tierRarity == Rarity.legendary && i.kind == StoreItemKind.theme) if (!picks.contains(i)) i]..sort((a, b) => b.price.compareTo(a.price));
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      if (picks.isNotEmpty) ...[
+        const SizedBox(height: 6),
+        const SectionTitle('You can get these now'),
+        const ShelfIntro('You have the credits, or the level, for them.'),
+        // Special Spotters have a wide card of their own.
+        ShelfGrid(children: [
+          for (final i in picks.take(4))
+            ItemCard(
+              key: ValueKey('store-pick-${i.id}'),
+              item: i,
+              note: i.perk?.label ?? StoreCatalog.gear[i.id]?.label ?? _kindName(i.kind),
+              onTap: () => _open(context, ref, i),
+            ),
         ]),
-      ),
-    );
+      ],
+      if (big.isNotEmpty) ...[
+        const SizedBox(height: 6),
+        const SectionTitle('Worth saving for'),
+        const SizedBox(height: 10),
+        SizedBox(
+          height: ItemStage.stageHeight + 36 + MediaQuery.textScalerOf(context).scale(102),
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            clipBehavior: Clip.none,
+            itemCount: big.length,
+            separatorBuilder: (_, _) => const SizedBox(width: 12),
+            itemBuilder: (_, n) => SizedBox(
+              width: 184,
+              child: ItemCard(key: ValueKey('featured-${big[n].id}'), item: big[n], locks: lockParts(ref, big[n]), note: big[n].perk?.label ?? _kindName(big[n].kind), onTap: () => _open(context, ref, big[n])),
+            ),
+          ),
+        ),
+      ],
+      const SizedBox(height: 18),
+      SButton(key: const ValueKey('store-browse'), label: 'Browse all Spotters', variant: SButtonVariant.secondary, onPressed: () => onAll(StoreShelf.spotters)),
+    ]);
   }
+
+  static String _kindName(StoreItemKind k) => switch (k) {
+        StoreItemKind.theme => 'Theme',
+        StoreItemKind.cosmetic => 'Gear',
+        StoreItemKind.mascot => 'Special Spotter',
+        StoreItemKind.title => 'Title',
+        StoreItemKind.cover => 'Profile cover',
+        StoreItemKind.border => 'Border',
+        _ => '',
+      };
 }
 
-class _SpotterSection extends ConsumerWidget {
-  const _SpotterSection();
+/// Special Spotters: a new look for whichever character is picked, an aura, and a perk while equipped. One at a time.
+class _SpottersShelf extends ConsumerWidget {
+  const _SpottersShelf();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final owned = ref.watch(ownedItemsProvider).value ?? const <String>{};
-    final worn = ref.watch(equippedCosmeticsProvider).value ?? const {};
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      ShelfIntro('A new look for your Spotter, with a power while it is on. Tap an owned one to switch, again for the original.', owned: StoreCatalog.mascots.where((m) => owned.contains(m.id)).length, of: StoreCatalog.mascots.length),
+      for (final m in StoreCatalog.mascots)
+        Padding(padding: const EdgeInsets.only(bottom: 12), child: LiveItemCard(withDeal(ref, m), key: ValueKey('store-item-${m.id}'))),
+    ]);
+  }
+}
+
+class _GearShelf extends ConsumerWidget {
+  const _GearShelf();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final owned = ref.watch(ownedItemsProvider).value ?? const <String>{};
     final now = ref.watch(clockProvider)();
-    ref.watch(levelProvider);
-    ref.watch(ranksProvider);
     final items = [
       for (final c in StoreCatalog.cosmetics)
         if ((c.bundledWith == null || owned.contains(c.id)) && (c.inSeason(now) || owned.contains(c.id))) withDeal(ref, c),
     ];
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      const SectionTitle('Spotter'),
-      Padding(
-        padding: const EdgeInsets.fromLTRB(4, 4, 4, 10),
-        child: Text('Gym gear, one piece per spot, so you can wear it all at once. Owned: tap to put on or take off. Each gives a small bonus (up to +${GearBonus.maxXpPct}% XP and +${GearBonus.maxCredits} credits a workout in all). A special Spotter hides gear, but the bonuses stay.', style: AppType.caption.copyWith(color: context.tokens.textSecondary)),
-      ),
-      _Grid(children: [
-        for (final c in items)
-          _ItemCard(
-            key: ValueKey('store-item-${c.id}'),
-            item: c,
-            // The piece on its own, so each card shows what it adds.
-            visual: CosmeticPreview(item: c, size: 104),
-            owned: owned.contains(c.id),
-            equipped: worn[c.slot] == c.id,
-            badge: owned.contains(c.id) ? null : (c.mythic ? 'MYTHIC' : (c.freeUnlock ? 'FREE UNLOCK' : null)),
-            note: StoreCatalog.gear[c.id]?.label,
-            requirements: owned.contains(c.id) ? null : lockParts(ref, c),
-            onTap: () => acquireOrEquip(context, ref, c, equipped: worn[c.slot] == c.id),
-          ),
+      ShelfIntro('One piece per spot, all worn at once. Bonuses count per workout, up to +${GearBonus.maxXpPct}% XP and +${GearBonus.maxCredits} credits in all. A special Spotter hides gear, but the bonuses stay.', owned: items.where((c) => owned.contains(c.id)).length, of: items.length),
+      ShelfGrid(children: [for (final c in items) LiveItemCard(c, key: ValueKey('store-item-${c.id}'))]),
+    ]);
+  }
+}
+
+class _ThemesShelf extends ConsumerWidget {
+  const _ThemesShelf();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final owned = ref.watch(ownedItemsProvider).value ?? const <String>{};
+    final themes = [for (final i in StoreCatalog.themes(ThemeRegistry.all)) withDeal(ref, i)];
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      ShelfIntro('The whole app in new colors. Tap one to try it before you buy.', owned: themes.where((i) => isOwned(i, owned)).length, of: themes.length),
+      ShelfGrid(children: [
+        for (final i in themes) 
+          // Yours: the button does what it says. The rest are tried on first.
+          LiveItemCard(i, key: ValueKey('store-item-${i.id}'), onTap: isOwned(i, owned) && ActiveTheme.equipped.id != i.themeId ? null : () => context.push(Routes.storePreview(i.themeId!))),
       ]),
     ]);
   }
 }
 
-/// Special Spotters: a new look for whichever character is picked, an aura, and a perk while equipped. One at a time.
-class _MascotsSection extends ConsumerWidget {
-  const _MascotsSection();
+class _BoostsShelf extends ConsumerWidget {
+  const _BoostsShelf();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t = context.tokens;
-    final owned = ref.watch(ownedItemsProvider).value ?? const <String>{};
-    final skin = (ref.watch(equippedCosmeticsProvider).value ?? const {})[CosmeticSlot.skin];
+    final b = ref.watch(activeBoostProvider), shields = ref.watch(heldShieldsProvider), now = ref.watch(clockProvider)();
+    final full = shields >= StoreCatalog.maxShields;
+    void buy(StoreItem i) => runPurchase(context, ref, PurchaseSubject.item(i));
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      const SectionTitle('Special Spotters'),
-      Padding(
-        padding: const EdgeInsets.fromLTRB(4, 4, 4, 10),
-        child: Text('A new look for your Spotter, with a power while it\'s on. Owned: tap to switch, tap again for the original.', style: AppType.caption.copyWith(color: t.textSecondary)),
-      ),
-      for (final m in [for (final m in StoreCatalog.mascots) withDeal(ref, m)])
-        Padding(
-          padding: const EdgeInsets.only(bottom: 12),
-          child: SCard(
-            key: ValueKey('store-item-${m.id}'),
-            onTap: () => acquireOrEquip(context, ref, m, equipped: skin == m.id),
-            accent: skin == m.id ? t.mint : (m.mythic ? rarityColor(Rarity.mythic) : null),
-            glow: m.mythic && !owned.contains(m.id),
-            semanticLabel: m.name,
-            padding: const EdgeInsets.all(12),
-            child: Row(children: [
-              SkinPreview(item: m, size: 88, state: skin == m.id ? MascotState.hyped : MascotState.idle),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  // The tag moves under the name when both don't fit ("Equipped" is wider than a price).
-                  Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                    Text(m.name, style: AppType.title.copyWith(fontSize: 16)),
-                    if (m.mythic) RarityTag(m.tierRarity),
-                    if (m.freeUnlock && !owned.contains(m.id)) FreeUnlockTag(key: ValueKey('free-unlock-${m.id}')),
-                    ItemStateTag(price: m.price, listPrice: m.listPrice, owned: owned.contains(m.id), equipped: skin == m.id, requirements: owned.contains(m.id) ? null : lockParts(ref, m)),
-                  ]),
-                  const SizedBox(height: 2),
-                  Text(m.description, style: AppType.caption.copyWith(color: t.textSecondary)),
-                  if (m.perk != null) ...[
-                    const SizedBox(height: 6),
-                    Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Icon(Icons.auto_awesome_rounded, size: 14, color: AppColors.credit),
-                      const SizedBox(width: 4),
-                      Expanded(
-                        child: Text.rich(TextSpan(children: [
-                          TextSpan(text: '${m.perk!.label}. ', style: const TextStyle(fontWeight: FontWeight.w700)),
-                          TextSpan(text: m.perk!.blurb),
-                        ]), style: AppType.caption.copyWith(color: t.text)),
-                      ),
-                    ]),
-                  ],
-                ]),
-              ),
-            ]),
+      const ShelfIntro('Boosts raise XP and level only, never ranks. One runs at a time, and it starts when you buy it.'),
+      ShelfGrid(children: [
+        for (final i in StoreCatalog.boosts)
+          ItemCard(
+            key: ValueKey('store-item-${i.id}'),
+            item: i,
+            note: b != null && b.itemId == i.id ? 'Running: ${b.remainingLabel(now)}' : 'Starts right away',
+            busy: b == null ? null : (b.itemId == i.id ? 'Running' : 'One at a time'),
+            onTap: b != null ? null : () => buy(i),
           ),
+        ItemCard(
+          key: const ValueKey('store-item-shield'),
+          item: StoreCatalog.shield,
+          note: 'Covers one missed day. $shields of ${StoreCatalog.maxShields} held',
+          busy: full ? 'Full' : null,
+          onTap: full ? null : () => buy(StoreCatalog.shield),
         ),
-    ]);
-  }
-}
-
-class _BoostsSection extends ConsumerWidget {
-  const _BoostsSection();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final boost = ref.watch(activeBoostProvider);
-    final shields = ref.watch(heldShieldsProvider);
-    final now = ref.watch(clockProvider)();
-    final BoostState? b = boost;
-    return ListCard(children: [
-      for (final i in StoreCatalog.boosts)
-        ListRow(
-          key: ValueKey('store-item-${i.id}'),
-          leading: Text(i.emoji, style: const TextStyle(fontSize: 24)),
-          title: Text(i.name),
-          subtitle: Text(b != null && b.itemId == i.id ? 'Running: ${b.remainingLabel(now)}' : (b != null ? 'One boost at a time' : 'XP and level only')),
-          chevron: false,
-          trailing: ItemStateTag(price: i.price, locked: b != null ? 'Busy' : null),
-          onTap: b != null ? null : () => runPurchase(context, ref, PurchaseSubject.item(i)),
-        ),
-      ListRow(
-        key: const ValueKey('store-item-shield'),
-        leading: Text(StoreCatalog.shield.emoji, style: const TextStyle(fontSize: 24)),
-        title: Text(StoreCatalog.shield.name),
-        subtitle: Text('$shields of ${StoreCatalog.maxShields} held · covers one missed day'),
-        chevron: false,
-        trailing: ItemStateTag(price: StoreCatalog.shield.price, locked: shields >= StoreCatalog.maxShields ? 'Full' : null),
-        onTap: shields >= StoreCatalog.maxShields ? null : () => runPurchase(context, ref, PurchaseSubject.item(StoreCatalog.shield)),
-      ),
+      ]),
     ]);
   }
 }
@@ -412,7 +358,7 @@ class _DealOfTheDay extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final deal = ref.watch(dealOfDayProvider);
     // Its place is kept while it loads: the page opens with everything below where it stays.
-    return StableSlot(id: 'store-deal', estimate: 176, child: deal.isLoading && !deal.hasValue ? null : Reveal(child: _deal(context, ref, deal.value)));
+    return StableSlot(id: 'store-deal', estimate: 306, child: deal.isLoading && !deal.hasValue ? null : Reveal(child: _deal(context, ref, deal.value)));
   }
 
   Widget? _deal(BuildContext context, WidgetRef ref, DealOfDay? deal) {
@@ -432,36 +378,38 @@ class _DealOfTheDay extends ConsumerWidget {
         key: const ValueKey('deal-of-the-day'),
         accent: bought ? t.mint : AppColors.credit,
         glow: !bought,
-        padding: const EdgeInsets.all(12),
-        onTap: bought
-            ? null
-            : () => item.themeId != null ? context.push(Routes.storePreview(item.themeId!)) : runPurchase(context, ref, PurchaseSubject.item(item)),
-        child: Row(children: [
-          SizedBox(
-            width: 116,
-            height: 104,
+        padding: EdgeInsets.zero,
+        semanticLabel: '${item.name}, ${deal.percent} percent off',
+        onTap: bought ? null : () => _open(context, ref, item),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          ClipRRect(
+            borderRadius: BorderRadius.vertical(top: Radius.circular(t.cardRadius - 1)),
             child: Stack(children: [
-              Center(child: item.kind == StoreItemKind.theme ? ThemeSwatch(pack: ThemeRegistry.byId(item.themeId), height: 92) : itemVisual(item, size: 96)),
-              Positioned(top: 0, left: 0, child: DealBadge(deal.percent, big: true)),
+              ItemStage(item, height: 156, closeUp: false),
+              Positioned(top: 10, left: 10, child: DealBadge(deal.percent, big: true)),
+              Positioned(
+                top: 10,
+                right: 10,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+                  decoration: BoxDecoration(color: AppColors.background.withValues(alpha: 0.72), borderRadius: BorderRadius.circular(Radii.pill)),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    Icon(Icons.schedule_rounded, size: 13, color: t.text),
+                    const SizedBox(width: 4),
+                    Text(bought ? 'A new deal at midnight' : ends, style: AppType.caption.copyWith(color: t.text)),
+                  ]),
+                ),
+              ),
             ]),
           ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(item.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppType.title),
-              const SizedBox(height: 4),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Text(item.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppType.title.copyWith(fontSize: 18)),
+              const SizedBox(height: 2),
               Text(item.description, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppType.caption.copyWith(color: t.textSecondary)),
-              const SizedBox(height: 8),
-              Swap(
-                id: bought,
-                child: bought ? Pill('Bought today', icon: Icons.check_rounded, color: t.mint) : DealPrice(price: item.price, listPrice: item.listPrice!, big: true),
-              ),
-              const SizedBox(height: 6),
-              Row(children: [
-                Icon(Icons.schedule_rounded, size: 13, color: t.textSecondary),
-                const SizedBox(width: 4),
-                Text(bought ? 'A new deal at midnight' : ends, style: AppType.caption.copyWith(color: t.textSecondary)),
-              ]),
+              const SizedBox(height: 12),
+              Swap(id: bought, child: bought ? Pill('Bought today', icon: Icons.check_rounded, color: t.mint) : ItemAction(item)),
             ]),
           ),
         ]),
@@ -480,37 +428,11 @@ class _ProfileSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final owned = ref.watch(ownedItemsProvider).value ?? const <String>{};
-    final look = ref.watch(profileLookProvider).value ?? const ProfileLook();
-    final equippedId = switch (kind) { StoreItemKind.title => look.title, StoreItemKind.cover => look.cover, _ => look.border };
     final items = switch (kind) { StoreItemKind.title => StoreCatalog.titles, StoreItemKind.cover => StoreCatalog.covers, _ => StoreCatalog.borders };
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      SectionTitle(title),
-      Padding(
-        padding: const EdgeInsets.fromLTRB(4, 4, 4, 10),
-        child: Text(blurb, style: AppType.caption.copyWith(color: context.tokens.textSecondary)),
-      ),
-      _Grid(children: [
-        for (final i in items)
-          _ItemCard(
-            key: ValueKey('store-item-${i.id}'),
-            item: i,
-            visual: SizedBox(
-              height: 104,
-              child: Center(
-                child: switch (kind) {
-                  StoreItemKind.title => TitlePlaque(i.id, width: 150),
-                  StoreItemKind.cover => ClipRRect(borderRadius: BorderRadius.circular(12), child: SizedBox(width: 160, height: 96, child: CoverArt(id: i.id))),
-                  _ => ProfileAvatar(size: 100, borderId: i.id, photoPath: look.photo, name: look.name),
-                },
-              ),
-            ),
-            owned: owned.contains(i.id),
-            equipped: equippedId == i.id,
-            requirements: owned.contains(i.id) ? null : lockParts(ref, i),
-            badge: i.mythic ? 'MYTHIC' : (i.freeUnlock ? 'FREE UNLOCK' : null),
-            onTap: () => acquireOrEquip(context, ref, i, equipped: equippedId == i.id),
-          ),
-      ]),
+      SectionTitle(title, padding: const EdgeInsets.fromLTRB(4, 4, 4, 0)),
+      ShelfIntro(blurb, owned: items.where((i) => owned.contains(i.id)).length, of: items.length),
+      ShelfGrid(children: [for (final i in items) LiveItemCard(withDeal(ref, i), key: ValueKey('store-item-${i.id}'))]),
     ]);
   }
 }

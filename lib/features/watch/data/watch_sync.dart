@@ -23,7 +23,7 @@ import '../../cardio/domain/conversion.dart';
 import '../../cardio/domain/intensity_options.dart';
 import '../../cardio/domain/modality.dart';
 import '../../cardio/domain/plan_models.dart';
-import '../../cardio/domain/schedule.dart' show dayName;
+import '../../cardio/domain/schedule.dart' show PlanStatus, dayAway, dayName;
 import '../../coach/domain/guardrail.dart';
 import '../../widgets/data/widget_sync.dart' show recentTrainedDays, routineMinutes;
 import '../../workout/data/session_repository.dart';
@@ -335,6 +335,9 @@ class WatchSync {
     await _ref.read(cardioSettingsProvider.future);
     final body = _ref.read(bodyZonesProvider), zones = body.of(CardioModality.outdoorRun), plan = _ref.read(cardioPlanProvider);
     final spec = _ref.read(cardioPlanSpecProvider).value, today = _ref.read(cardioTodayProvider), week = _ref.read(cardioWeekProvider(null));
+    // The name of the day while it is clear which one is meant, else its date.
+    String dayText(DateTime d) => d.isBefore(addDays(_ref.read(todayProvider), 7)) ? dayName(d) : dayAway(d, _ref.read(todayProvider));
+    final soon = [?today.session, ...today.open, ?today.next];
     final own = spec == null ? CardioModality.values : modalityOptions(spec.questionnaire);
     Map<String, Object?> option(PlannedSession s, String id, String label, {double bias = 0}) => {
           'id': id,
@@ -347,22 +350,40 @@ class WatchSync {
       if (plan != null && week != null) ...{
         'title': plan.title,
         'week': {'n': week.index, 'of': week.total, 'done': week.doneCount, 'planned': week.plannedCount},
+        // The whole week to look at; what of it can be started is in `sessions` under the same key.
+        'days': [
+          for (final s in week.sessions)
+            {
+              'key': s.session.key,
+              'day': dayText(s.date),
+              'date': dayKey(s.date),
+              'title': runTitle(s.session),
+              'minutes': s.session.minutes,
+              if (s.done) 'done': true,
+              if (s.statusOn(_ref.read(todayProvider)) == PlanStatus.skipped) 'skipped': true,
+              if (s.session.isGoalEvent) 'race': true,
+            },
+        ],
       },
       'doneToday': today.doneToday,
       'date': dayKey(_ref.read(todayProvider)),
       'sessions': [
         // The next one too: after midnight the Watch may start it before it has heard from the phone again.
-        for (final s in [?today.session, ...today.open, ?today.next])
+        // Then the rest of the week, which can be started from its list.
+        for (final s in {?today.session, ...today.open, ?today.next, ...?week?.sessions.where((s) => s.openOn(_ref.read(todayProvider)))})
           {
             'key': s.session.key,
-            'day': dayName(s.date),
+            'day': dayText(s.date),
             'date': dayKey(s.date),
             'machine': s.session.modality.name,
+            // On a day without one it can be done now, as on the phone.
+            if (s == today.next && today.canDoNext) 'early': true,
             if (_ref.read(intensityOptionsProvider(s.session.key)) case final o?) ...{
-              'pick': o.defaultKind.name,
+              'pick': soon.contains(s) ? o.defaultKind.name : Intensity.planned.name,
               'options': [
                 for (final x in o.options)
-                  if (!(x.kind == Intensity.push && x.capped))
+                  // Of days further ahead only what is planned: how today feels says nothing about them, and the message stays small.
+                  if ((x.kind == Intensity.planned || soon.contains(s)) && !(x.kind == Intensity.push && x.capped))
                     option(x.session, x.kind.name, switch (x.kind) { Intensity.planned => 'As planned', Intensity.optimized => 'Eased for today', Intensity.push => 'A bit more' }, bias: x.rangeBias),
               ],
             },

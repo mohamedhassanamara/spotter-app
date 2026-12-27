@@ -269,24 +269,45 @@ String weeksText(PlanPhase p) => p.weeks == 1 ? 'Week ${p.firstWeek}' : 'Weeks $
 
 /// The phases of a plan side by side, each as long as it lasts; [week] marks where it is.
 class PhaseBar extends StatelessWidget {
-  const PhaseBar({super.key, required this.phases, required this.weeks, this.week});
+  const PhaseBar({super.key, required this.phases, required this.weeks, this.week, this.picked, this.onPick});
   final List<PlanPhase> phases;
   final int weeks;
   final int? week;
 
+  /// With [onPick] every part carries its name and can be tapped; [picked] is the one being explained.
+  final PlanPhase? picked;
+  final ValueChanged<PlanPhase>? onPick;
+
   @override
-  Widget build(BuildContext context) => Row(children: [
+  Widget build(BuildContext context) => Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         for (final (i, p) in phases.indexed) ...[
           if (i > 0) const SizedBox(width: 4),
-          Expanded(
-            flex: p.weeks,
-            child: SProgressBar(
-              value: week == null ? 1 : ((week! - p.firstWeek) / p.weeks).clamp(0.0, 1.0),
-              height: 10,
-              color: AppColors.primary.withValues(alpha: week == null ? 0.45 + 0.55 * (i + 1) / phases.length : 1),
-              semanticLabel: p.name,
-            ),
-          ),
+          Expanded(flex: p.weeks, child: onPick == null ? _bar(i, p) : _named(context, i, p)),
         ],
       ]);
+
+  Widget _bar(int i, PlanPhase p) => SProgressBar(
+        value: week == null ? 1 : ((week! - p.firstWeek) / p.weeks).clamp(0.0, 1.0),
+        height: 10,
+        color: AppColors.primary.withValues(alpha: week == null ? 0.45 + 0.55 * (i + 1) / phases.length : 1),
+        semanticLabel: p.name,
+      );
+
+  Widget _named(BuildContext context, int i, PlanPhase p) {
+    final on = p.name == picked?.name;
+    return Pressable(
+      key: ValueKey('phase-${p.name}'),
+      semanticLabel: '${p.name}, ${weeksText(p)}',
+      onTap: () => onPick!(p),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        _bar(i, p),
+        const SizedBox(height: 10),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: Text(p.name, maxLines: 1, style: AppType.body.copyWith(fontWeight: FontWeight.w700, color: on ? AppColors.ink(AppColors.primary) : context.tokens.textSecondary)),
+        ),
+      ]),
+    );
+  }
 }

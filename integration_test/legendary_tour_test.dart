@@ -64,10 +64,14 @@ void main() {
     await h.waitFor(find.byKey(const ValueKey('store-screen')), scroll: false);
     await h.wait(1200);
     await h.shot('legendary-5-store-featured');
+    await h.scrollToTop();
+    await h.tap(find.byKey(const ValueKey('store-tab-themes')));
     await h.waitFor(find.byKey(const ValueKey('store-item-theme:aurora')));
     await tester.ensureVisible(find.byKey(const ValueKey('store-item-theme:aurora')));
     await h.wait(1200);
     await h.shot('legendary-6-store-legendary-themes');
+    await h.scrollToTop();
+    await h.tap(find.byKey(const ValueKey('store-tab-spotters')));
     await h.waitFor(find.byKey(const ValueKey('store-item-mascot:gilded')));
     await tester.ensureVisible(find.byKey(const ValueKey('store-item-mascot:gilded')));
     await h.swipe(-200, ms: 300);

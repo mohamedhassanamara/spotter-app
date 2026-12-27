@@ -320,6 +320,7 @@ class _OptionSheet extends StatelessWidget {
               child: Row(children: [
                 Expanded(child: Text(title, style: Theme.of(context).textTheme.titleLarge)),
                 if (selected != null) TextButton(onPressed: () => Navigator.of(context).pop(''), child: const Text('Any')),
+                IconButton(key: const ValueKey('sheet-close'), tooltip: 'Close', onPressed: () => Navigator.of(context).pop(), icon: Icon(Icons.close_rounded, color: AppColors.textSecondary)),
               ]),
             ),
             Flexible(

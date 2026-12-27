@@ -421,6 +421,34 @@ void main() {
       expect((options.first['steps']! as List).first, containsPair('k', 'warmup'));
       expect((p['machines']! as List).cast<Map<Object?, Object?>>().where((m) => m['plan'] == true).map((m) => m['id']), containsAll(['treadmill', 'bike']));
       expect(p['zones'], hasLength(5));
+      // The week to look at, and every session of it to start.
+      expect((p['days']! as List).map((d) => (d as Map)['day']), ['Tuesday', 'Friday']);
+      expect((p['sessions']! as List).map((s) => (s as Map)['key']), containsAll((p['days']! as List).map((d) => (d as Map)['key'])));
+      expect((p['sessions']! as List).where((s) => (s as Map)['early'] == true), isEmpty, reason: 'today has its own');
+    });
+
+    test('a day without cardio still has the week and the next session to start on the Watch', () async {
+      const q = Questionnaire(healthGoals: {HealthGoal.generalHealth}, runAbility: RunAbility.fiveTo15, preferredWeekdays: {3, 5, 6, 7}, equipment: Equipment(treadmill: true));
+      await c.read(cardioPlanControllerProvider).create(q, level: 3, now: now);
+      await pumpEventQueue();
+      final p = cardioOf(await sync.buildPlan()), sessions = (p['sessions']! as List).cast<Map<String, Object?>>();
+      expect((sessions.first['day'], sessions.first['early']), ('Wednesday', true));
+      expect((p['days']! as List).length, 4);
+      expect(sessions.map((s) => s['key']).toSet().length, 4);
+      expect((sessions.last['options']! as List).length, 1, reason: 'further ahead only as planned');
+      expect(jsonEncode(p).length, lessThan(40000));
+      // The last of the week, done today from the week's list: it counts as that one.
+      final id = '${sessions.last['key']}';
+      await does('cardioStart', {'sid': 'c-9', 'client': 'c-9', 'run': run(id: 'c-9', key: id)});
+      await does('recording', {'sid': 'c-9'});
+      now = now.add(const Duration(minutes: 21));
+      watch.put(watch.command('cardioFinish', now, {'sid': 'c-9', 'rec': true}));
+      await sync.drain();
+      await pumpEventQueue();
+      final after = cardioOf(await sync.buildPlan());
+      expect((after['days']! as List).where((d) => (d as Map)['done'] == true).map((d) => (d as Map)['key']), [id]);
+      expect(after['doneToday'], isTrue);
+      expect((after['sessions']! as List).where((s) => (s as Map)['early'] == true), isEmpty, reason: 'one a day is enough');
     });
 
     test('done entirely on the Watch: pause, skip, end; saved by it with its type, so not again from here', () async {

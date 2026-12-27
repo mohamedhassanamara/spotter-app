@@ -228,6 +228,11 @@ class ThemeSwatch extends StatelessWidget {
             padding: const EdgeInsets.all(8),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
               Row(children: [
+                // With room: a ring like Readiness on Home.
+                if (height >= 100) ...[
+                  Container(width: 20, height: 20, decoration: BoxDecoration(shape: BoxShape.circle, color: c.primary.withValues(alpha: 0.18), border: Border.all(color: c.primary, width: 3))),
+                  const SizedBox(width: 8),
+                ],
                 Container(width: 26, height: 6, decoration: BoxDecoration(color: c.textPrimary, borderRadius: BorderRadius.circular(3))),
                 const SizedBox(width: 6),
                 Container(width: 16, height: 6, decoration: BoxDecoration(color: c.textSecondary, borderRadius: BorderRadius.circular(3))),
@@ -357,15 +362,16 @@ class CosmeticPreview extends ConsumerWidget {
 
 /// A special Spotter: the lifter's own character in that skin, alive (its aura moves).
 class SkinPreview extends ConsumerWidget {
-  const SkinPreview({super.key, required this.item, this.size = 96, this.state = MascotState.idle});
+  const SkinPreview({super.key, required this.item, this.size = 96, this.state = MascotState.idle, this.animate = true});
   final StoreItem item;
   final double size;
   final MascotState state;
+  final bool animate;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final concept = ref.watch(currentCompanionSettingsProvider).character;
-    return MascotView(concept: concept, state: state, size: size, outfit: MascotOutfit(skin: item.id));
+    return MascotView(concept: concept, state: state, size: size, animate: animate, outfit: MascotOutfit(skin: item.id));
   }
 }
 

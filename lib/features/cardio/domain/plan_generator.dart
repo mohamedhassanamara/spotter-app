@@ -728,7 +728,8 @@ class _PlanGenerator {
       ));
     }
 
-    final title = goals.length == 1 ? goals.first.label : goals.map((g) => g.label).join(' + ');
+    // Several goals make one name; the plan's screen lists them.
+    final title = goals.length == 1 ? goals.first.label : 'Fitness plan';
     return CardioPlan(
       start: input.start,
       title: '$title · $total weeks',

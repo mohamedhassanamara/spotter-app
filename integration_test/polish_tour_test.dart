@@ -366,6 +366,8 @@ void main() {
       h.router.push(Routes.store);
       await h.wait(1500);
       final item = key('store-item-cos:shaker');
+      await h.scrollToTop();
+      await h.tap(key('store-tab-gear'));
       await h.waitFor(item);
       await tester.ensureVisible(item);
       await h.wait(400);

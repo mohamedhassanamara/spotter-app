@@ -33,14 +33,14 @@ import 'imported_session_repository.dart';
 /// from these and the weekly re-plans, so it is the same on every launch, and weeks that have passed never change.
 @immutable
 class CardioPlanSpec {
-  const CardioPlanSpec({required this.id, required this.questionnaire, required this.level, required this.created, this.bodyKg, this.baseReady = false, this.events = const []});
+  const CardioPlanSpec({required this.id, required this.questionnaire, required this.level, required this.created, this.begins, this.bodyKg, this.baseReady = false, this.events = const []});
 
   /// Sessions carry it, so a new plan never counts what was done in the one before.
   final String id;
   final Questionnaire questionnaire;
   final int level;
 
-  /// Sessions of the first week that fall before this day are not part of the plan (never "missed").
+  /// The day it begins, as chosen. Sessions of the first week that fall before it are not part of the plan (never "missed").
   final DateTime created;
   final double? bodyKg;
   final bool baseReady;
@@ -48,13 +48,25 @@ class CardioPlanSpec {
   /// Weekly re-plans so far, oldest first.
   final List<ReplanEvent> events;
 
+  /// The Monday of its first week, when that is not the week it was made in (see [firstWeek]).
+  final DateTime? begins;
+
   /// Plan weeks are calendar weeks, Monday to Sunday.
-  DateTime get start => weekStart(created);
+  DateTime get start => begins ?? weekStart(created);
+
+  /// The first day of the plan.
+  DateTime get firstDay => created.isAfter(start) ? created : start;
+
+  /// The week a plan beginning on [today] has as its first: this one, or the next when none of the chosen days is left (an empty first week would be a week lost).
+  static DateTime firstWeek(Questionnaire q, DateTime today) {
+    final week = weekStart(today), days = q.preferredWeekdays;
+    return days.isEmpty || days.any((d) => d >= today.weekday) ? week : addDays(week, 7);
+  }
 
   PlanInput get input => PlanInput(questionnaire: questionnaire, level: level, start: start, bodyKg: bodyKg, baseReady: baseReady);
 
-  CardioPlanSpec copyWith({Questionnaire? questionnaire, List<ReplanEvent>? events}) =>
-      CardioPlanSpec(id: id, questionnaire: questionnaire ?? this.questionnaire, level: level, created: created, bodyKg: bodyKg, baseReady: baseReady, events: events ?? this.events);
+  CardioPlanSpec copyWith({Questionnaire? questionnaire, List<ReplanEvent>? events, DateTime? begins}) =>
+      CardioPlanSpec(id: id, questionnaire: questionnaire ?? this.questionnaire, level: level, created: created, begins: begins ?? this.begins, bodyKg: bodyKg, baseReady: baseReady, events: events ?? this.events);
 
   static const setting = 'cardio_plan';
 
@@ -64,6 +76,7 @@ class CardioPlanSpec {
         'q': questionnaire.toJson(),
         'level': level,
         'created': created.toIso8601String(),
+        'begins': ?begins?.toIso8601String(),
         'kg': ?bodyKg,
         'base': baseReady,
         'events': [for (final e in events) e.toJson()],
@@ -78,6 +91,7 @@ class CardioPlanSpec {
         questionnaire: Questionnaire.fromJson(j['q']! as Map<String, Object?>),
         level: (j['level']! as num).toInt(),
         created: DateTime.parse(j['created']! as String),
+        begins: DateTime.tryParse(j['begins'] as String? ?? ''),
         bodyKg: (j['kg'] as num?)?.toDouble(),
         baseReady: j['base'] == true,
         events: [for (final e in (j['events'] as List<Object?>? ?? const [])) ReplanEvent.fromJson(e! as Map<String, Object?>)],
@@ -97,9 +111,10 @@ class CardioPlanController {
   CardioPlanController(this._db);
   final AppDatabase _db;
 
-  /// A new plan from [now]: earlier re-plans and skips belonged to the old one.
-  Future<CardioPlanSpec> create(Questionnaire q, {required int level, required DateTime now, double? bodyKg, bool baseReady = false}) async {
-    final spec = CardioPlanSpec(id: 'p${now.millisecondsSinceEpoch}', questionnaire: q, level: level, created: dateOnly(now), bodyKg: bodyKg, baseReady: baseReady);
+  /// A new plan, made [now] and beginning on [from] (that day when not given): earlier re-plans and skips belonged to the old one.
+  Future<CardioPlanSpec> create(Questionnaire q, {required int level, required DateTime now, DateTime? from, double? bodyKg, bool baseReady = false}) async {
+    final first = dateOnly(from ?? now);
+    final spec = CardioPlanSpec(id: 'p${now.millisecondsSinceEpoch}', questionnaire: q, level: level, created: first, begins: CardioPlanSpec.firstWeek(q, first), bodyKg: bodyKg, baseReady: baseReady);
     await _db.transaction(() async {
       await _db.putSetting(CardioPlanSpec.setting, spec.encode());
       await _db.deleteSetting(CardioSettings.kSkipped);
@@ -129,6 +144,9 @@ class CardioPlanController {
       await _db.putSetting(CardioPlanSpec.setting, next.encode());
     });
   }
+
+  /// A plan made before [CardioPlanSpec.firstWeek] was asked, still in its empty first week, begins next Monday too.
+  Future<void> settleStart(CardioPlanSpec spec, DateTime begins) => _db.putSetting(CardioPlanSpec.setting, spec.copyWith(begins: begins).encode());
 
   Future<void> addReplan(CardioPlanSpec spec, ReplanEvent e) => _db.putSetting(CardioPlanSpec.setting, spec.copyWith(events: [...spec.events, e]).encode());
 
@@ -205,7 +223,9 @@ final todayProvider = Provider<DateTime>((ref) {
 
 /// What today looks like.
 class CardioToday {
-  const CardioToday({this.session, this.doneToday = false, this.open = const [], this.next, this.legNote});
+  const CardioToday({this.session, this.doneToday = false, this.open = const [], this.next, this.legNote, bool near = true}) : _near = near;
+
+  final bool _near;
 
   /// Today's session, still to do.
   final ScheduledSession? session;
@@ -219,6 +239,10 @@ class CardioToday {
   /// The next one after today.
   final ScheduledSession? next;
 
+  /// On a day without a session the next one may be done already, when it is less than a week away; a race stays on its day, and one session a day
+  /// is enough.
+  bool get canDoNext => next != null && _near && session == null && !doneToday && !next!.session.isGoalEvent;
+
   /// Said on a hard session when legs were trained today or yesterday.
   final String? legNote;
 }
@@ -227,11 +251,13 @@ final cardioTodayProvider = Provider<CardioToday>((ref) {
   final today = ref.watch(todayProvider), all = ref.watch(scheduledSessionsProvider);
   final mine = all.where((s) => s.date == today).firstOrNull;
   final open = mine != null && mine.openOn(today) ? mine : null;
+  final next = all.where((s) => s.date.isAfter(today) && s.openOn(today)).firstOrNull;
   return CardioToday(
     session: open,
+    near: next != null && next.date.isBefore(addDays(today, 7)),
     doneToday: all.any((s) => s.doneOn == today),
     open: [for (final s in all) if (s.statusOn(today) == PlanStatus.missed) s],
-    next: all.where((s) => s.date.isAfter(today) && s.openOn(today)).firstOrNull,
+    next: next,
     legNote: open != null && open.session.isHard && ref.watch(legsTrainedProvider) ? 'You trained legs in the last day. The easier version is fine today.' : null,
   );
 });
@@ -343,6 +369,11 @@ class CardioReplanner {
     final spec = await _ref.read(cardioPlanSpecProvider.future), all = await _ref.read(importedSessionsProvider.future);
     final plan = _ref.read(cardioPlanProvider);
     if (spec == null || plan == null) return false;
+    final first = CardioPlanSpec.firstWeek(spec.questionnaire, spec.created);
+    if (spec.begins == null && spec.events.isEmpty && first != spec.start && _ref.read(todayProvider).isBefore(first) && _ref.read(planRecordsProvider).isEmpty) {
+      await _ref.read(cardioPlanControllerProvider).settleStart(spec, first);
+      return true;
+    }
     final today = _ref.read(todayProvider), week = today.difference(plan.start).inDays ~/ 7 + 1;
     final last = spec.events.isEmpty ? 1 : spec.events.map((e) => e.fromWeek).reduce(math.max);
     if (week < 2 || week > plan.weeks.length || week <= last) return false;

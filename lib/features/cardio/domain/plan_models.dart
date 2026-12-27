@@ -174,6 +174,9 @@ class CardioPlan {
   final List<PlanWeek> weeks;
   final List<String> notes;
   final int startLevel;
+  /// The title without its length.
+  String get name => title.split(' · ').first;
+
   DateTime weekStart(int week) => DateTime(start.year, start.month, start.day + 7 * (week - 1));
   DateTime dateOf(PlannedSession s) => DateTime(start.year, start.month, start.day + 7 * (s.week - 1) + s.dayOffset);
 }

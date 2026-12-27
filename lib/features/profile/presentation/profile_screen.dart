@@ -23,6 +23,7 @@ import '../../gamification/presentation/level_borders_sheet.dart';
 import '../../gamification/presentation/level_frame.dart';
 import '../../ranks/domain/ranks.dart';
 import '../../ranks/presentation/progress_screen.dart' show enterBodyweight;
+import '../../ranks/presentation/ladder_pill.dart';
 import '../../ranks/presentation/rank_badge.dart';
 import '../../../core/platform/platform_words.dart';
 import '../../store/data/store_providers.dart' show creditsBalanceProvider;
@@ -35,7 +36,7 @@ class _StrengthAndEngine extends StatelessWidget {
   final RankScore? overall;
 
   @override
-  Widget build(BuildContext context) => OnceShown(height: 150, builder: (_) => _StrengthAndEngineCard(overall: overall));
+  Widget build(BuildContext context) => OnceShown(height: 210, builder: (_) => _StrengthAndEngineCard(overall: overall));
 }
 
 class _StrengthAndEngineCard extends ConsumerWidget {
@@ -46,32 +47,46 @@ class _StrengthAndEngineCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final engine = ref.watch(engineRankProvider);
     final hybrid = ref.watch(hybridAthleteProvider);
+    // One half each: its badge, its name, and a tap for its own ladder.
+    Widget half({required String id, required String label, required String name, required Widget art, required String ladder}) => Expanded(
+          child: Pressable(
+            key: ValueKey('profile-$id-ladder'),
+            semanticLabel: '$label: $name. See the ladder',
+            onTap: () => context.push(ladder),
+            child: Column(children: [
+              SizedBox(height: 96, child: Center(child: art)),
+              const SizedBox(height: 6),
+              Text(label, style: AppType.label.copyWith(color: AppColors.textSecondary)),
+              RollingText(name, textKey: ValueKey('profile-$id-name'), style: const TextStyle(fontWeight: FontWeight.w800)),
+              const SizedBox(height: 10),
+              const FittedBox(fit: BoxFit.scaleDown, child: LadderPill()),
+            ]),
+          ),
+        );
     return AppCard(
       key: const ValueKey('profile-strength-engine'),
-      onTap: () => context.go(Routes.cardioEngine),
       child: Column(children: [
-        Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
-          Column(children: [
-            RankBadge(score: overall, size: BadgeSize.small, width: 70, animate: false),
-            const SizedBox(height: 6),
-            Text('Strength', style: AppType.label.copyWith(color: AppColors.textSecondary)),
-            RollingText(overall?.label ?? 'Unranked', textKey: const ValueKey('profile-strength-name'), style: const TextStyle(fontWeight: FontWeight.w800)),
-          ]),
-          Container(width: 1, height: 90, color: AppColors.outline),
-          Column(children: [
-            SizedBox.square(
-              dimension: 84,
-              child: Swap(
-                id: engine?.tier ?? 'none',
-                sized: false,
-                alignment: Alignment.center,
-                child: engine == null ? Center(child: Icon(Icons.local_fire_department_outlined, size: 40, color: AppColors.textTertiary)) : EngineOrb(rank: engine, size: 84, gauge: false),
-              ),
+        Row(children: [
+          half(
+            id: 'strength',
+            label: 'Strength',
+            name: overall?.label ?? 'Unranked',
+            ladder: Routes.ladderFrom('profile-badge'),
+            art: Hero(tag: 'profile-badge', flightShuttleBuilder: rankBadgeFlight, child: RankBadge(score: overall, size: BadgeSize.small, width: 70, animate: false)),
+          ),
+          Container(width: 1, height: 120, color: AppColors.outline),
+          half(
+            id: 'engine',
+            label: 'Engine',
+            name: engine?.name ?? 'No Engine yet',
+            ladder: Routes.engineLadderFrom('profile-orb'),
+            art: Swap(
+              id: engine?.tier ?? 'none',
+              sized: false,
+              alignment: Alignment.center,
+              child: engine == null ? Icon(Icons.local_fire_department_outlined, size: 40, color: AppColors.textTertiary) : Hero(tag: 'profile-orb', child: EngineOrb(rank: engine, size: 92, gauge: false)),
             ),
-            const SizedBox(height: 6),
-            Text('Engine', style: AppType.label.copyWith(color: AppColors.textSecondary)),
-            RollingText(engine?.name ?? 'No Engine yet', textKey: const ValueKey('profile-engine-name'), style: const TextStyle(fontWeight: FontWeight.w800)),
-          ]),
+          ),
         ]),
         Reveal(
           child: !hybrid
@@ -116,6 +131,8 @@ class ProfileScreen extends ConsumerWidget {
         padding: EdgeInsets.fromLTRB(16, 8, 16, 24 + MediaQuery.paddingOf(context).bottom),
         children: [
           const _ProfileHeader(),
+          const SizedBox(height: 12),
+          _StrengthAndEngine(overall: overall),
           const SizedBox(height: 12),
           const _RewardsHub(),
           const SizedBox(height: 12),
@@ -212,7 +229,7 @@ class ProfileScreen extends ConsumerWidget {
           ),
           ),
           const SizedBox(height: 12),
-          // Bodyweight + overall rank
+          // Bodyweight
           AppCard(
             padding: const EdgeInsets.fromLTRB(18, 14, 12, 14),
             onTap: () => enterBodyweight(context, ref),
@@ -237,12 +254,10 @@ class ProfileScreen extends ConsumerWidget {
                     ],
                   ),
                 ),
-                RankBadge(score: overall, size: BadgeSize.small, width: 44, animate: false),
+                Icon(Icons.chevron_right_rounded, color: AppColors.textTertiary),
               ],
             ),
           ),
-          const SizedBox(height: 12),
-          _StrengthAndEngine(overall: overall),
           const SizedBox(height: 12),
           _DisciplineCard(pct: discipline),
         ],
