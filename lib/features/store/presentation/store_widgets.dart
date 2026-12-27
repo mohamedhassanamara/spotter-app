@@ -167,15 +167,14 @@ class DealPrice extends StatelessWidget {
 
 /// The deal's "−30%" badge.
 class DealBadge extends StatelessWidget {
-  const DealBadge(this.percent, {super.key, this.big = false});
+  const DealBadge(this.percent, {super.key});
   final int percent;
-  final bool big;
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: EdgeInsets.symmetric(horizontal: big ? 9 : 6, vertical: big ? 4 : 2),
-        decoration: BoxDecoration(color: context.tokens.danger, borderRadius: BorderRadius.circular(big ? 8 : 6)),
-        child: Text('−$percent%', style: AppType.label.copyWith(fontSize: big ? 13 : 10, color: AppColors.onPrimary, fontWeight: FontWeight.w900)),
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+        decoration: BoxDecoration(color: context.tokens.danger, borderRadius: BorderRadius.circular(6)),
+        child: Text('−$percent%', style: AppType.label.copyWith(fontSize: 10, color: AppColors.onPrimary, fontWeight: FontWeight.w900)),
       );
 }
 

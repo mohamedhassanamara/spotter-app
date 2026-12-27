@@ -151,7 +151,7 @@ abstract final class ShelfArt {
   static Widget get gear => metal(Icons.fitness_center_rounded, AppColors.textSecondary);
   static Widget get boosts => ConsumableArt(color: AppColors.xp, boost: true, size: 42);
   static Widget get titles => metal(Icons.workspace_premium_rounded, AppColors.credit);
-  static Widget get covers => ClipRRect(borderRadius: BorderRadius.circular(8), child: SizedBox(width: 50, height: 33, child: CoverArt(id: StoreCatalog.covers.first.id)));
+  static Widget get covers => ClipRRect(borderRadius: BorderRadius.circular(8), child: SizedBox(width: 50, height: 33, child: CoverArt(id: StoreCatalog.covers.first.id, animate: false)));
   static Widget get borders => ProfileAvatar(size: 42, borderId: StoreCatalog.borders.first.id, animate: false);
 
   /// Four themes, a quarter of a disc each.
@@ -347,11 +347,12 @@ class ItemStage extends ConsumerWidget {
     final onFloor = i.kind == StoreItemKind.cosmetic && i.slot == null || i.kind == StoreItemKind.mascot;
     final Widget art = switch (i.kind) {
       StoreItemKind.theme => Padding(padding: const EdgeInsets.fromLTRB(8, 8, 8, 0), child: ThemeSwatch(pack: ThemeRegistry.byId(i.themeId), height: h - 8)),
-      StoreItemKind.cover => SizedBox.expand(child: CoverArt(id: i.id)),
+      // Covers and borders stand still in a list (many at once, all glow); they move where one is looked at on its own.
+      StoreItemKind.cover => SizedBox.expand(child: CoverArt(id: i.id, animate: false)),
       StoreItemKind.cosmetic => Center(child: closeUp ? GearCloseUp(item: i, size: h) : CosmeticPreview(item: i, size: h * 0.94)),
       StoreItemKind.mascot => Center(child: SkinPreview(item: i, size: h * 0.92)),
       StoreItemKind.title => Center(child: Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: TitlePlaque(i.id, width: 150))),
-      StoreItemKind.border => Center(child: ProfileAvatar(size: h * 0.86, borderId: i.id, photoPath: look?.photo, name: look?.name)),
+      StoreItemKind.border => Center(child: ProfileAvatar(size: h * 0.86, borderId: i.id, photoPath: look?.photo, name: look?.name, animate: false)),
       StoreItemKind.boost || StoreItemKind.shield => Center(child: ConsumableArt.of(i, size: h * 0.66)),
     };
     return SizedBox(

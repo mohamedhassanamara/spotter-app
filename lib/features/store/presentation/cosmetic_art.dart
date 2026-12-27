@@ -1,4 +1,6 @@
+import 'dart:collection';
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/widgets.dart';
 import 'package:spotter/core/theme/cosmetic_palette.dart';
@@ -64,7 +66,12 @@ class _CoverArtState extends _LoopState<CoverArt> {
 
   @override
   Widget build(BuildContext context) => RepaintBoundary(
-    child: CustomPaint(painter: _CoverPainter(widget.id, motion), child: const SizedBox.expand()),
+    child: CustomPaint(
+      painter: _run
+          ? _CoverPainter(widget.id, motion)
+          : _StillPainter(widget.id, MediaQuery.devicePixelRatioOf(context), 0, _CoverPainter(widget.id, _still)),
+      child: const SizedBox.expand(),
+    ),
   );
 }
 
@@ -88,12 +95,19 @@ class _SpecialBorderState extends _LoopState<SpecialBorder> {
   @override
   Widget build(BuildContext context) {
     final plain = context.tokens.textTertiary;
+    final id = widget.id, dpr = MediaQuery.devicePixelRatioOf(context);
+    CustomPainter layer({required bool front}) {
+      final live = _BorderPainter(id, motion, plain, front: front);
+      // The plain ring is one stroke: nothing to save there.
+      return _run || !borderIds.contains(id) ? live : _StillPainter('$id-$front', dpr, 0.3, live);
+    }
+
     return RepaintBoundary(
       child: SizedBox.square(
         dimension: widget.size,
         child: CustomPaint(
-          painter: _BorderPainter(widget.id, motion, plain, front: false),
-          foregroundPainter: _BorderPainter(widget.id, motion, plain, front: true),
+          painter: layer(front: false),
+          foregroundPainter: layer(front: true),
           child: Center(
             child: ClipOval(child: SizedBox.square(dimension: widget.size * 0.72, child: widget.child)),
           ),
@@ -144,6 +158,85 @@ abstract class _LoopState<T extends StatefulWidget> extends State<T> with Single
     _controller.dispose();
     super.dispose();
   }
+}
+
+// ───────────────────────────── stills ─────────────────────────────
+
+/// A piece that stands still, kept as a finished picture. These paintings are full of soft glows, and drawing them again on every
+/// frame of a scroll is what makes a list of them stutter.
+class _Still {
+  ui.Image? image;
+
+  static const _kept = 48;
+  static final LinkedHashMap<(String, Size, double), _Still> _all = LinkedHashMap();
+
+  static _Still of(String id, Size size, double dpr) {
+    final key = (id, size, dpr);
+    final s = _all.remove(key) ?? _Still();
+    _all[key] = s;
+    // (Not disposed: a piece still on screen may be holding it.)
+    if (_all.length > _kept) _all.remove(_all.keys.first);
+    return s;
+  }
+
+  bool _asked = false;
+
+  void make(CustomPainter painter, Size size, double dpr, double margin) {
+    if (_asked) return;
+    _asked = true;
+    final rec = ui.PictureRecorder();
+    final canvas = Canvas(rec)
+      ..scale(dpr)
+      ..translate(margin, margin);
+    painter.paint(canvas, size);
+    final picture = rec.endRecording();
+    picture.toImage(((size.width + margin * 2) * dpr).ceil(), ((size.height + margin * 2) * dpr).ceil()).then((i) {
+      image = i;
+      _StillPainter._ready.tell();
+    }, onError: (Object _) {
+      // No picture: it goes on being painted.
+    }).whenComplete(picture.dispose);
+  }
+}
+
+/// Tells the pieces on screen that a picture is ready.
+class _StillsReady extends ChangeNotifier {
+  void tell() => notifyListeners();
+}
+
+/// Draws [painter] from its kept picture once there is one; painted as usual until then.
+class _StillPainter extends CustomPainter {
+  _StillPainter(this.id, this.dpr, this.bleed, this.painter) : super(repaint: _ready);
+
+  static final _ready = _StillsReady();
+
+  final String id;
+  final double dpr;
+
+  /// How far it may reach out of its box, as a part of it.
+  final double bleed;
+  final CustomPainter painter;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (size.isEmpty) return;
+    final margin = (size.shortestSide * bleed).ceilToDouble();
+    final still = _Still.of(id, size, dpr), image = still.image;
+    if (image == null) {
+      painter.paint(canvas, size);
+      still.make(painter, size, dpr, margin);
+      return;
+    }
+    canvas.drawImageRect(
+      image,
+      Offset.zero & Size(image.width.toDouble(), image.height.toDouble()),
+      Offset(-margin, -margin) & Size(image.width / dpr, image.height / dpr),
+      Paint()..filterQuality = FilterQuality.medium,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_StillPainter old) => old.id != id || old.dpr != dpr || painter.shouldRepaint(old.painter);
 }
 
 // ───────────────────────────── helpers ─────────────────────────────
