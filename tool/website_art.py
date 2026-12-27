@@ -12,7 +12,7 @@ def save(im, name, width, quality=86):
 
 
 # ---- art: only what the page shows
-WIDTH = {'ranks': 360, 'spotters': 360, 'seasons': 480, 'achievements': 200}
+WIDTH = {'ranks': 360, 'engine': 320, 'spotters': 360, 'seasons': 480, 'achievements': 200}
 BADGES = {'sessions', 'streakDays', 'prs', 'bestExerciseTier', 'totalVolumeKg', 'zone2Hours'}
 for f in glob.glob(f'{src}/art/*/*.png'):
     group, name = os.path.basename(os.path.dirname(f)), os.path.basename(f)[:-4]

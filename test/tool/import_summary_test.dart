@@ -1,5 +1,5 @@
 // Imports the owner's real Liftoff export into an in-memory database and writes
-// docs/IMPORT_SUMMARY.md. Skipped unless LIFTOFF_CSV points at the file (never committed):
+// test/fixtures/private/IMPORT_SUMMARY.md. Skipped unless LIFTOFF_CSV points at the file (never committed):
 //
 //   LIFTOFF_CSV=~/Desktop/DOCS/liftoff_workout_data.csv LIFTOFF_BW=108@2026-04-19,106@2026-10-11 \
 //     flutter test test/tool/import_summary_test.dart
@@ -38,7 +38,7 @@ void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   final path = Platform.environment['LIFTOFF_CSV']?.replaceFirst('~', Platform.environment['HOME'] ?? '~');
 
-  test('import the real Liftoff export and write docs/IMPORT_SUMMARY.md', () async {
+  test('import the real Liftoff export and write test/fixtures/private/IMPORT_SUMMARY.md', () async {
     final now = DateTime(2026, 10, 12, 9);
     final bwSpec = Platform.environment['LIFTOFF_BW'];
     if (bwSpec == null) fail('Set LIFTOFF_BW (e.g. 108@2026-04-19,106@2026-10-11): ranks depend on bodyweight.');
@@ -292,7 +292,9 @@ void main() {
       await sessions.discard(id);
     }
 
-    File('docs/IMPORT_SUMMARY.md').writeAsStringSync(out.toString());
+    File('test/fixtures/private/IMPORT_SUMMARY.md')
+      ..createSync(recursive: true)
+      ..writeAsStringSync(out.toString());
     // Owner's rule: highest − lowest ranked exercise (hidden excluded) ≤ 2 tiers, except justified outliers.
     expect(core.reduce(math.max) - core.reduce(math.min), lessThanOrEqualTo(2), reason: 'rank spread');
     final decisions = File('docs/DECISIONS.md').readAsStringSync();
@@ -304,8 +306,8 @@ void main() {
       expect(decisions.contains(r.name) || liftoffNames.any(decisions.contains), isTrue, reason: '${r.name} must be justified in DECISIONS.md');
     }
     // ignore: avoid_print
-    print('Wrote docs/IMPORT_SUMMARY.md: ${result.sessions} sessions, ${result.sets} sets');
-  }, skip: path == null ? 'set LIFTOFF_CSV to the Liftoff export to regenerate docs/IMPORT_SUMMARY.md' : false, timeout: const Timeout(Duration(minutes: 5)));
+    print('Wrote test/fixtures/private/IMPORT_SUMMARY.md: ${result.sessions} sessions, ${result.sets} sets');
+  }, skip: path == null ? 'set LIFTOFF_CSV to the Liftoff export to regenerate test/fixtures/private/IMPORT_SUMMARY.md' : false, timeout: const Timeout(Duration(minutes: 5)));
 }
 
 extension on String {

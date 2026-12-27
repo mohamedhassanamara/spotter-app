@@ -323,7 +323,7 @@ barbell RDL, machine vs barbell hip thrust, one-arm vs two-arm reverse fly, cabl
 abduction, standing vs kneeling cable crunch). Otherwise one history would mix 37.5 kg dumbbells with
 an 85 kg barbell. Three near-identical pairs do share one: Cable Fly + High to Low Cable Fly, Machine
 Lateral Raise + Standing Machine Lateral Raise, Seated Cable Row + Wide Grip Seated Cable Row. The full
-mapping is in `docs/IMPORT_SUMMARY.md`.
+mapping is in `test/fixtures/private/IMPORT_SUMMARY.md` (generated, not in the repo).
 
 **What imported sessions count for.** They're finished sessions with `source = 'liftoff'`, named after
 the routine they share most exercises with ("Liftoff workout" otherwise). Sets carry no suggested
@@ -460,7 +460,7 @@ region. Media matching keeps its own private coarse grouping, so 3D demo matches
 - The top lift is Walking Lunge at Diamond III (35 kg × 10 per leg). It's on the per-dumbbell
   standard, so if Liftoff's 35 kg meant both dumbbells together, it's over-ranked by about one tier.
   Flagged to the owner.
-- Overall is Silver I. The full table is in `docs/IMPORT_SUMMARY.md` under "Rank sanity check".
+- Overall is Silver I. The full table is in `test/fixtures/private/IMPORT_SUMMARY.md` (generated, not in the repo) under "Rank sanity check".
 
 **Liftoff per-leg reps.** Walking Lunge sets noted "10 per leg" were logged in Liftoff as 20 reps
 (both legs). With a per-leg scheme, a set at 1.5× the target or more is now imported as reps per leg

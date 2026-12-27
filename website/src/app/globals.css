@@ -268,7 +268,7 @@ section { overflow-x: clip; } /* the glows never widen the page on a phone */
 .engine::before { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse 50% 50% at 20% 50%, rgba(255, 110, 70, 0.1), transparent 70%); pointer-events: none; }
 .forms { display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; margin-top: 34px; }
 .form { text-align: center; }
-.form i { display: block; aspect-ratio: 1; border-radius: 50%; margin-bottom: 8px; background: radial-gradient(circle at 50% 50%, var(--c1) 0 18%, var(--c2) 40%, transparent 68%); box-shadow: 0 0 0 2px color-mix(in srgb, var(--c2) 45%, transparent) inset, 0 0 30px -6px var(--c2); animation: pulse 3s ease-in-out infinite; animation-delay: calc(var(--i) * -0.4s); }
+.form img { display: block; width: 124%; max-width: none; height: auto; margin: -8% -12% -10%; animation: pulse 3s ease-in-out infinite; animation-delay: calc(var(--i) * -0.4s); }
 .form b { font-family: var(--display); font-size: 13px; font-weight: 800; }
 .form span { display: block; font-size: 11px; color: var(--t3); font-weight: 600; }
 @keyframes pulse { 50% { transform: scale(1.07); } }

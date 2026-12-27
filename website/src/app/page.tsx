@@ -352,17 +352,9 @@ export default function Home() {
               health app and every session gets zones, drift, recovery and a score.
             </p>
             <div className="forms" data-reveal>
-              {[
-                ["Spark", "#fff4d0", "#c9b88a"],
-                ["Ember", "#ffd0a0", "#d0502a"],
-                ["Flame", "#ffe0a0", "#e08a20"],
-                ["Blaze", "#fff0b0", "#f0a020"],
-                ["Inferno", "#ffb0a0", "#e0302a"],
-                ["Nova", "#e0f4ff", "#3a9aff"],
-                ["Supernova", "#f4e8ff", "#9a5aff"],
-              ].map(([n, c1, c2], i) => (
-                <div className="form" key={n} style={{ ["--c1" as string]: c1, ["--c2" as string]: c2, ["--i" as string]: i }}>
-                  <i />
+              {["Spark", "Ember", "Flame", "Blaze", "Inferno", "Nova", "Supernova"].map((n, i) => (
+                <div className="form" key={n} style={{ ["--i" as string]: i }}>
+                  <img src={asset(`/engine/${n.toLowerCase()}.webp`)} alt="" width={320} height={320} loading="lazy" decoding="async" />
                   <b>{n}</b>
                 </div>
               ))}
