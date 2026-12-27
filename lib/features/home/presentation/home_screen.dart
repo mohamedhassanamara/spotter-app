@@ -12,7 +12,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/ui/entrance.dart';
 import '../../../core/ui/smooth.dart';
 import '../../../core/ui/overlays.dart';
-import '../../../core/ui/progress.dart' show SProgressBar;
+import '../../../core/ui/pressable.dart';
 import '../../../core/ui/surfaces.dart' show IconChip, ListCard, ListRow, SLabel;
 import '../../../core/ui/tilt.dart';
 import '../../library/presentation/exercise_thumb.dart';
@@ -25,6 +25,7 @@ import '../../coach/domain/suggestion_engine.dart';
 import '../../coach/presentation/deload_card.dart';
 import '../../gamification/domain/streaks.dart';
 import '../../gamification/domain/xp.dart' show LevelInfo;
+import '../../gamification/presentation/level_borders_sheet.dart';
 import '../../gamification/presentation/level_frame.dart';
 import '../../ranks/presentation/progress_screen.dart' show enterBodyweight;
 import '../../ranks/domain/ranks.dart' show RankScore;
@@ -188,7 +189,12 @@ class _HeroCard extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: 12),
-          Row(
+          // The level opens its borders, as on Profile (the card around it opens Progress).
+          Pressable(
+            key: const ValueKey('home-level'),
+            semanticLabel: 'Level ${level.level}, ${(level.progress * 100).round()}% to level ${level.level + 1}. See level borders',
+            onTap: () => showLevelBordersSheet(context, level: level.level),
+            child: Row(
             children: [
               LevelFrame(
                 level: level.level,
@@ -211,10 +217,11 @@ class _HeroCard extends ConsumerWidget {
                     ),
                   ]),
                   const SizedBox(height: 6),
-                  SProgressBar(value: level.progress, color: AppColors.xp, height: 6, semanticLabel: 'Progress to level ${level.level + 1}'),
+                  RrBar(progress: level.progress, color: AppColors.xp, trailing: '${(level.progress * 100).round()}%'),
                 ]),
               ),
             ],
+          ),
           ),
         ],
       ),

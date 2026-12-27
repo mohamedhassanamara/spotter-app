@@ -115,7 +115,7 @@ class FloatingTabBar extends StatelessWidget {
                             child: FittedBox(
                               fit: BoxFit.scaleDown,
                               child: Row(mainAxisSize: MainAxisSize.min, children: [
-                                TabIcon(tabs[j].glyph, size: 24 - 3 * w[j], color: Color.lerp(t.textSecondary, activeInk, w[j])!),
+                                TabIcon(tabs[j].glyph, size: 28 - 4 * w[j], color: Color.lerp(t.textSecondary, activeInk, w[j])!),
                                 ClipRect(
                                   child: Align(
                                     alignment: Alignment.centerLeft,

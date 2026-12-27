@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app_providers.dart';
 import '../../../core/ui/ui.dart';
 import '../domain/level_borders.dart';
 import 'level_frame.dart';
 
-/// Profile → tap the level: every level border, the ones reached and the ones still ahead (with the level that unlocks them).
+/// Home or Profile → tap the level: how far the next one is, then every level border, the ones reached and the ones still ahead (with the level that unlocks them).
 Future<void> showLevelBordersSheet(BuildContext context, {required int level}) => showAppSheet<void>(
       context: context,
       useSafeArea: true,
@@ -29,6 +31,8 @@ class LevelBordersSheet extends StatelessWidget {
         controller: scroll,
         padding: EdgeInsets.fromLTRB(20, 8, 20, 24 + MediaQuery.paddingOf(context).bottom),
         children: [
+          const _LevelNow(),
+          const SizedBox(height: 22),
           Text('Level borders', style: t.titleL),
           const SizedBox(height: 4),
           Text(
@@ -44,7 +48,7 @@ class LevelBordersSheet extends StatelessWidget {
             crossAxisCount: 3,
             mainAxisSpacing: 12,
             crossAxisSpacing: 8,
-            childAspectRatio: 0.78,
+            childAspectRatio: 0.74,
             children: [
               for (final b in LevelBorder.all)
                 _BorderTile(border: b, unlocked: level >= b.minLevel, current: identical(b, current), level: level),
@@ -53,6 +57,34 @@ class LevelBordersSheet extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+/// The level now, in its border, with the way to the next one in percent.
+class _LevelNow extends ConsumerWidget {
+  const _LevelNow();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = context.tokens;
+    final level = ref.watch(levelProvider);
+    return Row(children: [
+      LevelFrame(level: level.level, size: 104, childSize: 75, child: LevelBadge(level: level.level, size: 75, label: true)),
+      const SizedBox(width: 14),
+      Expanded(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
+            Text('${(level.progress * 100).round()}%', key: const ValueKey('level-percent'), style: AppType.displayL.copyWith(color: AppColors.xp)),
+            const SizedBox(width: 6),
+            Flexible(child: Text('to level ${level.level + 1}', style: AppType.bodyS.copyWith(color: t.textSecondary))),
+          ]),
+          const SizedBox(height: 8),
+          SProgressBar(value: level.progress, color: AppColors.xp, height: 8, semanticLabel: 'Progress to level ${level.level + 1}'),
+          const SizedBox(height: 6),
+          Text('${level.xpIntoLevel} / ${level.xpForNext} XP', style: AppType.bodyS.copyWith(color: t.textSecondary, fontFeatures: AppType.tabular)),
+        ]),
+      ),
+    ]);
   }
 }
 
