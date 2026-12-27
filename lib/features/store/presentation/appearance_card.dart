@@ -11,6 +11,7 @@ import '../../../core/widgets/common.dart' show AppCard;
 import '../../../router.dart';
 import '../data/store_providers.dart';
 import '../domain/store_catalog.dart';
+import 'purchase_flow.dart' show isOwned;
 import 'store_widgets.dart';
 
 /// Settings → Appearance: the themes owned, tap one to switch to it. The others are in the Store.
@@ -20,7 +21,7 @@ class AppearanceCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final owned = ref.watch(ownedItemsProvider).value ?? const <String>{};
-    final themes = [for (final p in ThemeRegistry.all) if (StoreCatalog.themeItem(p).price == 0 || owned.contains(StoreCatalog.themeItem(p).id)) p];
+    final themes = [for (final p in ThemeRegistry.all) if (isOwned(StoreCatalog.themeItem(p), owned)) p];
     final equipped = ActiveTheme.equipped.id;
     final t = context.tokens;
     return AppCard(
