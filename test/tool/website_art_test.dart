@@ -5,6 +5,8 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:spotter/features/cardio/domain/engine_rank.dart';
+import 'package:spotter/features/cardio/presentation/engine_orb.dart';
 import 'package:spotter/features/companion/rig/mascot_painter.dart';
 import 'package:spotter/features/companion/rig/mascot_pose.dart';
 import 'package:spotter/features/companion/rig/mascot_skins.dart';
@@ -19,7 +21,7 @@ import 'package:spotter/features/store/presentation/season_screens.dart';
 
 import '../golden/golden_helpers.dart';
 
-/// The website's emblems, badges, Spotters, gear and seasons, drawn by the app itself so the two never differ. Writes PNGs with a clear
+/// The website's emblems, Engine forms, badges, Spotters, gear and seasons, drawn by the app itself so the two never differ. Writes PNGs with a clear
 /// background to WEBSITE_ART (a folder); tool/website_art.sh turns them into the site's WebP files. Skipped without it.
 void main() {
   final out = Platform.environment['WEBSITE_ART'];
@@ -54,6 +56,15 @@ void main() {
           EmblemPainter(tier: t, division: t == Tier.immortal ? 0 : d).paint(c, const Size(384, 416));
         });
       }
+    }
+    // The Engine's seven forms, with the orbits of level II, at a moment when the flames stand tall.
+    await tester.runAsync(EngineOrbPainter.preload);
+    for (final t in EngineTier.values) {
+      await save('engine/${t.name}', const Size(552, 552), (c) {
+        c.scale(3);
+        c.translate(-8, -8);
+        EngineOrbPainter(shader: EngineOrbPainter.newShader(), tier: t, level: t == EngineTier.supernova ? null : 2, heat: 0, t: () => 2.22, gauge: false).paint(c, const Size(200, 200));
+      });
     }
     for (final concept in MascotConcept.values) {
       for (final skin in <MascotSkin?>[null, ...MascotSkin.values]) {
