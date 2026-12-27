@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../watch/data/watch_records.dart';
+import '../../watch/presentation/heart_card.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -66,7 +68,8 @@ class SummaryScreen extends ConsumerWidget {
       if (s.rankDowns.isNotEmpty) _RankSection(s: s),
       if (s.flags.isNotEmpty || s.overrideSets > 0 || s.egoSets > 0 || s.penaltyAfter != s.penaltyBefore) _GuardrailSection(s: s),
       if (s.achievements.isNotEmpty || s.questsCompleted.isNotEmpty) _UnlocksSection(s: s),
-      _HealthLine(saved: s.healthSaved),
+      HeartCard(sessionId: s.sessionId),
+      _HealthLine(saved: s.healthSaved, sessionId: s.sessionId, byWatch: s.healthByWatch),
     ];
 
     return Scaffold(
@@ -558,13 +561,16 @@ class _UnlocksSection extends ConsumerWidget {
   }
 }
 
-class _HealthLine extends StatelessWidget {
-  const _HealthLine({required this.saved});
+class _HealthLine extends ConsumerWidget {
+  const _HealthLine({required this.saved, required this.sessionId, required this.byWatch});
   final bool? saved;
+  final int sessionId;
+  final bool byWatch;
 
   @override
-  Widget build(BuildContext context) {
-    final ok = saved == true;
+  Widget build(BuildContext context, WidgetRef ref) {
+    final arrived = byWatch && ref.watch(heartRecordProvider(sessionId)).value != null;
+    final ok = saved == true || arrived;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
       child: Row(children: [
@@ -572,7 +578,9 @@ class _HealthLine extends StatelessWidget {
         const SizedBox(width: 8),
         Expanded(
           child: Text(
-            ok
+            byWatch
+                ? (arrived ? 'Recorded by your Apple Watch, with heart rate and calories.' : 'Your Apple Watch is saving this workout to ${PlatformWords.health}.')
+                : ok
                 ? 'Saved to ${PlatformWords.health} as ${PlatformWords.isAndroid ? 'Strength Training' : 'Traditional Strength Training'}.'
                 : 'Not saved to ${PlatformWords.health} (no write permission or Health unavailable).',
             style: AppType.bodyS.copyWith(color: AppColors.textSecondary),

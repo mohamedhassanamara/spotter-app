@@ -76,6 +76,7 @@ class SessionSummary {
     required this.achievements,
     required this.questsCompleted,
     required this.healthSaved,
+    this.healthByWatch = false,
     this.rankGains = const [],
     this.xpBefore,
     this.disciplinePct,
@@ -117,6 +118,9 @@ class SessionSummary {
   final List<AchievementDef> achievements;
   final List<String> questsCompleted;
   final bool? healthSaved;
+
+  /// The Watch recorded this workout and saves it to Apple Health itself.
+  final bool healthByWatch;
 
   /// Average RPE of the working sets that have one (null when none was logged).
   final double? avgEffort;
@@ -274,6 +278,7 @@ class FinishService {
     required Map<String, ExerciseInfo> catalog,
     required SettingsModel settings,
     HealthDataSource? health,
+    bool healthByWatch = false,
     DateTime? endedAt,
   }) async {
     // [now] is the real present (ranks, streak and freezes are worked out as of now); [endedAt] is when the workout ended, which is earlier for
@@ -508,6 +513,7 @@ class FinishService {
       achievements: newAchievements,
       questsCompleted: questsDone,
       healthSaved: saved,
+      healthByWatch: healthByWatch,
       disciplinePct: _guardrail.disciplinePct(session.workingSets),
       avgEffort: () {
         final r = [for (final x in session.workingSets) if (x.rpe != null) x.rpe!];

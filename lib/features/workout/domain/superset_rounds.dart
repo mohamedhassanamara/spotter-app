@@ -63,3 +63,13 @@ bool supersetRoundDone(List<ActiveExercise> members, int exerciseId, int setId) 
   }
   return true;
 }
+
+/// Is [setId] the last set of its superset round when the round is done in order?
+bool supersetRoundLast(List<ActiveExercise> members, int setId) {
+  final all = [for (final m in members) _rounds(m)];
+  for (final rounds in all) {
+    final i = rounds.indexWhere((r) => r.any((s) => s.id == setId));
+    if (i >= 0) return all.lastWhere((r) => i < r.length)[i].last.id == setId;
+  }
+  return true;
+}

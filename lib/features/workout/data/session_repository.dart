@@ -177,6 +177,10 @@ double workoutProgress(ActiveSession? s) {
   return planned == 0 ? 0 : s.completedWorkingSets / planned;
 }
 
+class _OnlyAPlan implements Exception {
+  const _OnlyAPlan();
+}
+
 class SessionRepository {
   SessionRepository(this._db);
   final AppDatabase _db;
@@ -283,6 +287,35 @@ class SessionRepository {
       return id;
     });
   }
+
+  /// The workout [start] would create now, without creating it: the same code runs and the database takes it back.
+  Future<ActiveSession> plan({
+    required String name,
+    required CoachContext coach,
+    required Map<String, ExerciseInfo> catalog,
+    RoutineWithExercises? routine,
+    Program? program,
+  }) async {
+    ActiveSession? out;
+    try {
+      await _db.transaction(() async {
+        final id = await start(name: name, coach: coach, catalog: catalog, routine: routine, program: program);
+        final rows = await (_db.select(_db.sessionExercises)..where((t) => t.sessionId.equals(id))..orderBy([(t) => OrderingTerm.asc(t.position)])).get();
+        out = ActiveSession(
+          session: await (_db.select(_db.sessions)..where((t) => t.id.equals(id))).getSingle(),
+          exercises: [for (final e in rows) ActiveExercise(row: e, sets: await _setsOf(e.id), suggestion: StoredSuggestion.fromRow(e))],
+        );
+        throw const _OnlyAPlan();
+      });
+    } on _OnlyAPlan {
+      // Taken back, as meant.
+    }
+    return out!;
+  }
+
+  /// When a workout began, for one that was started on the Watch before the iPhone heard of it.
+  Future<void> setStartedAt(int sessionId, DateTime at) =>
+      (_db.update(_db.sessions)..where((t) => t.id.equals(sessionId))).write(SessionsCompanion(startedAt: Value(at)));
 
   Future<int> addExercise({
     required int sessionId,

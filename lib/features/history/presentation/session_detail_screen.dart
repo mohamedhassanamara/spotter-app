@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../watch/presentation/heart_card.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -114,6 +115,7 @@ class SessionDetailScreen extends ConsumerWidget {
                   ]),
                 ]),
               ),
+              HeartCard(sessionId: sessionId, margin: const EdgeInsets.only(top: 12)),
               Reveal(child: suspects.isEmpty ? null : Padding(
                 padding: const EdgeInsets.only(top: 12),
                 child: AppCard(

@@ -51,12 +51,15 @@ class RestTimerController {
     return a != null && a.endsAt.isAfter(_ref.read(clockProvider)()) ? a : null;
   }
 
-  /// No-op for 0 s (first exercise of a superset: go straight to the partner).
-  Future<void> start(int seconds, {RestPreview? preview, int? setId}) async {
+  /// No-op for 0 s (first exercise of a superset: go straight to the partner). [from] is when the rest began, for a set logged on the Watch
+  /// a moment ago; a rest that would be over already is not started.
+  Future<void> start(int seconds, {RestPreview? preview, int? setId, DateTime? from}) async {
     if (seconds <= 0) return;
-    _restSetId = setId;
-    final now = _ref.read(clockProvider)();
+    final clock = _ref.read(clockProvider)();
+    final now = from != null && from.isBefore(clock) ? from : clock;
     final endsAt = now.add(Duration(seconds: seconds));
+    if (!endsAt.isAfter(clock)) return stop();
+    _restSetId = setId;
     await _ref.read(settingsControllerProvider).setRestTimer(endsAt, seconds);
     await _ref.read(notificationServiceProvider).scheduleRestDone(endsAt);
     if (preview == null) {

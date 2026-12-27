@@ -16,17 +16,6 @@ let activitySecondary = Color(red: 0.604, green: 0.627, blue: 0.651) // AppColor
 
 typealias ActivityState = WorkoutActivityAttributes.ContentState
 
-extension Color {
-    /// 0xAARRGGBB.
-    init(argb: UInt32) {
-        self.init(.sRGB,
-                  red: Double((argb >> 16) & 0xFF) / 255,
-                  green: Double((argb >> 8) & 0xFF) / 255,
-                  blue: Double(argb & 0xFF) / 255,
-                  opacity: Double((argb >> 24) & 0xFF) / 255)
-    }
-}
-
 /// The colors the activity is drawn in: the app's theme when it sent one (every store theme), else Mint Dark.
 struct ActivityPalette {
     let accent: Color, warm: Color, panel: Color, text: Color, secondary: Color

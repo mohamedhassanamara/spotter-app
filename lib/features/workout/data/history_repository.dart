@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 
 import '../../../core/db/database.dart';
+import '../../watch/domain/watch_protocol.dart' show HeartRecord;
 import '../../store/data/credits_repository.dart';
 import '../../../core/domain/equipment.dart';
 import '../../../core/domain/history.dart';
@@ -186,5 +187,6 @@ class HistoryRepository {
         await (_db.delete(_db.sessionExercises)..where((t) => t.sessionId.equals(id))).go();
         await (_db.delete(_db.xpEvents)..where((t) => t.sessionId.equals(id))).go();
         await (_db.delete(_db.sessions)..where((t) => t.id.equals(id))).go();
+        await _db.deleteSetting(HeartRecord.key(id));
       });
 }

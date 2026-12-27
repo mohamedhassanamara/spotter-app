@@ -20,14 +20,15 @@ Future<void> startWorkout(BuildContext context, WidgetRef ref, {RoutineWithExerc
   if (context.mounted) _open(context);
 }
 
-/// Creates the running workout without opening it.
-Future<void> prepareWorkout(T Function<T>(ProviderListenable<T>) read, {RoutineWithExercises? routine}) async {
+/// Creates the running workout without opening it, and returns its id.
+Future<int> prepareWorkout(T Function<T>(ProviderListenable<T>) read, {RoutineWithExercises? routine, String? name}) async {
   final catalog = await read(catalogProvider.future);
   final coach = await read(coachContextBuilderProvider)();
-  final name = routine?.routine.name ?? '${DateFormat('EEEE').format(coach.now)} workout';
+  final title = routine?.routine.name ?? name ?? '${DateFormat('EEEE').format(coach.now)} workout';
   final program = await read(programProvider.future);
-  final id = await read(sessionRepositoryProvider).start(name: name, coach: coach, catalog: catalog, routine: routine, program: program);
+  final id = await read(sessionRepositoryProvider).start(name: title, coach: coach, catalog: catalog, routine: routine, program: program);
   read(frozenCoachProvider.notifier).freeze(id, coach); // the plan stays as it was at the start
+  return id;
 }
 
 /// The logger grows out of the card (or row) whose [context] this is.

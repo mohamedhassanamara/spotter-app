@@ -16,7 +16,7 @@ const _kSnoozed = 'health_snoozed';
 const _kHiddenReset = 'health_hidden_reset_v1';
 
 /// Spotter's own app id: the strength workouts it saved to Health are never offered.
-const spotterBundleIds = {'com.hassan.spotter', 'com.hassan.spotter.beta'};
+const spotterBundleIds = {'com.hassan.spotter', 'com.hassan.spotter.beta', 'com.hassan.spotter.beta.watchkitapp'};
 
 /// Imports Health workouts as cardio sessions. Spotter only reads Health: it never writes a workout for an imported one.
 class HealthImportService {

@@ -20,6 +20,8 @@ import 'features/workout/data/session_repository.dart' show workoutProgress;
 import 'features/workout/data/workout_activity_sync.dart';
 import 'features/workout/presentation/rest_timer.dart';
 import 'features/store/data/store_providers.dart';
+import 'features/watch/data/watch_sync.dart';
+import 'features/widgets/data/widget_sync.dart';
 import 'features/companion/rig/mascot_pose.dart';
 import 'features/ranks/domain/weight_rank_change.dart';
 import 'features/ranks/presentation/weight_change_popup.dart';
@@ -104,6 +106,12 @@ class _SpotterAppState extends ConsumerState<SpotterApp> {
         return null;
       });
     });
+    // Home and lock screen widgets.
+    ref.read(widgetSyncProvider).start();
+    // The Apple Watch: a workout finished there shows its summary here, now or when the app is opened.
+    ref.read(watchSyncProvider)
+      ..onFinishedOnWatch = _showWatchSummary
+      ..start();
     _syncHour();
     _hourTick = Timer.periodic(const Duration(minutes: 5), (_) => _syncHour());
     // Midnight while the app is open: a missed day may need a streak shield.
@@ -111,6 +119,8 @@ class _SpotterAppState extends ConsumerState<SpotterApp> {
     _lifecycle = AppLifecycleListener(onPause: () {
       _step(() => ref.read(storeRepositoryProvider).markAway(ref.read(clockProvider)()));
     }, onResume: () {
+      if (_summaryWaiting) _showWatchSummary();
+      _step(() => ref.read(watchSyncProvider).drain());
       _syncHour();
       ref.read(dayTickProvider.notifier).bump();
       _step(() => ref.read(healthImportProvider).onLaunch());
@@ -131,6 +141,13 @@ class _SpotterAppState extends ConsumerState<SpotterApp> {
         return ref.read(streakRecomputeProvider).run();
       });
     });
+  }
+
+  bool _summaryWaiting = false;
+
+  void _showWatchSummary() {
+    _summaryWaiting = WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed;
+    if (!_summaryWaiting) _router?.go(Routes.summary);
   }
 
   Future<void> _step(Future<Object?> Function() f) async {

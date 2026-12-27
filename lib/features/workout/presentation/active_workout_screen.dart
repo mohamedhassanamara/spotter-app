@@ -26,7 +26,8 @@ import '../../recovery/domain/recovery.dart';
 import '../../recovery/presentation/recovery_card.dart' show muscleNames;
 import '../data/routine_sync.dart';
 import '../data/session_repository.dart';
-import '../domain/drop_suggestions.dart' show failureAllowed;
+import '../data/set_logger.dart';
+import '../data/workout_finisher.dart';
 import '../domain/set_kinds.dart';
 import '../domain/superset_rounds.dart';
 import 'calculating_results.dart';
@@ -38,7 +39,6 @@ import '../../../core/domain/weight_step.dart';
 import '../../coach/domain/praise.dart';
 import '../data/history_repository.dart' show loggedSetFromRow;
 import '../domain/rest_preview.dart';
-import '../domain/rest_rules.dart';
 import 'rest_flight.dart';
 import 'rest_timer.dart';
 import 'replace_sheet.dart';
@@ -47,6 +47,7 @@ import '../../companion/application/companion_controller.dart';
 import '../../companion/application/workout_spotter.dart';
 import '../../companion/presentation/spotter_strip.dart';
 import '../../companion/rig/mascot_pose.dart';
+import '../../watch/presentation/heart_card.dart' show HeartNow;
 
 /// The active workout, Liftoff-style: compact set rows, a custom keypad for KG/REPS, rest shown in the
 /// header (never full screen), and a minimize button that leaves a mini bar over the tabs.
@@ -265,6 +266,7 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
                   child: SProgressBar(value: setsDone / allSets.length, height: 3, track: t.raised, semanticLabel: 'Workout progress, $setsDone of ${allSets.length} sets'),
                 ),
         ),
+        const HeartNow(),
         SpotterStrip(
           height: ExerciseNavigator.height,
           resting: resting,
@@ -714,7 +716,7 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
   /// The reason sheet appears only for a set that was too heavy: load above the suggestion and reps
   /// below the bottom of the range (section 7).
   Future<void> _complete(ActiveSession session, ActiveExercise ex, WorkoutSet tapped, {bool quiet = false}) async {
-    final repo = ref.read(sessionRepositoryProvider);
+    final repo = ref.read(sessionRepositoryProvider), logger = ref.read(setLoggerProvider);
     if (_target?.setId == tapped.id) {
       await _closeKeypad();
     } else {
@@ -724,12 +726,7 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
     // commit above, and ✓ would log those instead of what was just typed.
     final s = await repo.workoutSet(tapped.id) ?? tapped;
     if (s.completed) {
-      await repo.uncompleteSet(s.id);
-      // Its rest timer goes with it (in-app, Live Activity, pending notification).
-      final done = session.exercises.expand((e) => e.sets).where((x) => x.completed && x.completedAt != null && x.id != s.id).toList()
-        ..sort((a, b) => a.completedAt!.compareTo(b.completedAt!));
-      final latest = s.completedAt != null && (done.isEmpty || !done.last.completedAt!.isAfter(s.completedAt!));
-      await ref.read(restTimerProvider).cancelIfFor(s.id, latestDone: latest);
+      await ref.read(setLoggerProvider).unlog(session, s);
       return;
     }
     final rpe = s.isWarmup || s.kind == SetKind.hold ? null : (s.rpe ?? Effort.fromRir(s.targetRir ?? ex.row.targetRir).rpe);
@@ -751,14 +748,15 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
       reason: reason,
       now: ref.read(clockProvider)(),
       exerciseRepMin: ex.row.repMin,
-      restEndedAt: _skippedRestEnd(ex, s),
+      restEndedAt: logger.skippedRestEnd(ex, s),
     );
     if (quiet) return;
     // Missed reps change the later sets of this exercise (and only those).
-    await repo.adaptLaterSets(s,
-        grid: ref.read(exerciseGridProvider(ex.row.exerciseId)), exerciseRepMin: ex.row.repMin);
+    await logger.adaptLater(ex, s);
     // A working set below the range gets a suggested drop right under it (or the rest-and-repeat note where failure is unsafe).
-    final dropped = await _suggestMissedDrop(ex, s);
+    final drop = await logger.suggestMissedDrop(ex, s);
+    if (drop.note != null && mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(drop.note!)));
+    final dropped = drop.id != null;
     await _maybePraise(session, ex, s.id);
     final logged = await repo.workoutSet(s.id);
     if (logged != null && mounted) unawaited(_spotter.setDone(session, ex, logged, ref.read(catalogProvider).value ?? const {}, dropped: dropped));
@@ -766,7 +764,7 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
     if (dropped) {
       await ref.read(restTimerProvider).stop();
     } else {
-      await _startRest(session, ex, s);
+      await logger.startRest(session, ex, s);
       _flyRest(s.id);
     }
     await _maybeOfferFormReset(ex, s);
@@ -778,36 +776,6 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
     if (!mounted || from == null || !ref.read(restTimerProvider).isFor(setId)) return;
     if (!TickerMode.valuesOf(context).enabled || !(ModalRoute.of(context)?.isCurrent ?? true)) return;
     RestFlight.launch(context, from: from, to: _restRing);
-  }
-
-  Future<bool> _suggestMissedDrop(ActiveExercise ex, WorkoutSet s) async {
-    final info = ref.read(catalogProvider).value?[ex.row.exerciseId];
-    final gym = ref.read(gymEquipmentProvider).value;
-    final model = info == null || gym == null
-        ? null
-        : gym.modelFor(info.id, gym.resolveType(info.id, kind: info.equipmentKind, type: loadTypeOf(info), assisted: isAssisted(info.id)));
-    // The plates on the machine now: the loadouts the logger built up set by set, up to this one (follow-ups never move them).
-    final upTo = [for (final x in ex.sets) if (!x.isFollowUp && x.weight > 0 && x.position <= s.position) x.id == s.id ? s.weight : x.weight];
-    final loaded = model == null || !model.plateBased || upTo.isEmpty ? null : model.chain(upTo).last?.to;
-    final slots = decodeSlots(ex.row.programSlots);
-    final program = slots.isEmpty ? null : await ref.read(programProvider.future);
-    final slotOk = program?.slot(slots.first)?.rir0AttemptFailure ?? true;
-    final r = await ref.read(sessionRepositoryProvider).suggestMissedDrop(
-          s,
-          grid: ref.read(exerciseGridProvider(ex.row.exerciseId)),
-          model: model,
-          loaded: loaded,
-          exerciseRepMin: ex.row.repMin,
-          failureAllowed: failureAllowed(exerciseName: ex.row.displayName ?? info?.name ?? '', slotAllowsFailure: slotOk),
-        );
-    if (r.note != null && mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(r.note!)));
-    return r.id != null;
-  }
-
-  /// When the rest before [s] was skipped, if it was: the previous done set of the exercise is where that rest started.
-  DateTime? _skippedRestEnd(ActiveExercise ex, WorkoutSet s) {
-    final before = ex.sets.where((x) => x.completed && x.completedAt != null && x.setType == null && x.position < s.position).lastOrNull;
-    return before == null ? null : ref.read(restTimerProvider).takeSkip(before.completedAt!);
   }
 
   /// A good override (heavier than suggested, inside the range at the prescribed effort): a short, varied word of praise,
@@ -880,46 +848,6 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
     final catalog = ref.read(catalogProvider).value;
     if (session == null || ex == null || catalog == null) return;
     await _exerciseMenu(session, ex, catalog, action);
-  }
-
-  /// Rest after working sets (section 6): none before a drop set or a hold, 5 s before a myo-rep cycle,
-  /// and in a superset none until the round is done (one set of each partner), then the longest rest of
-  /// the group.
-  Future<void> _startRest(ActiveSession session, ActiveExercise ex, WorkoutSet s) async {
-    final timer = ref.read(restTimerProvider);
-    // Completing a set means the next one started: a rest still running from the one before is over (its
-    // Live Activity with it), whether or not this set starts a rest of its own.
-    if (!ex.row.restEnabled) return timer.stop();
-    if (s.isWarmup) {
-      // Warm-ups: no timer between them; one 1:30 rest after the last one, before the first working set.
-      final rest = WarmupRest.after(ex.sets, s);
-      return rest == null ? timer.stop() : timer.start(rest, preview: _restPreview(session, ex, s), setId: s.id);
-    }
-    final idx = ex.sets.indexWhere((x) => x.id == s.id);
-    final nextSet = idx >= 0 && idx + 1 < ex.sets.length ? ex.sets[idx + 1] : null;
-    if (nextSet != null && nextSet.isFollowUp) {
-      return nextSet.kind == SetKind.myo ? timer.start(myoRestSeconds, preview: _restPreview(session, ex, s), setId: s.id) : timer.stop();
-    }
-    var seconds = ex.row.restSeconds;
-    final group = ex.row.supersetGroup;
-    if (group != null) {
-      final members = session.exercises.where((e) => e.row.supersetGroup == group).toList();
-      if (!supersetRoundDone(members, ex.row.id, s.id)) return timer.stop();
-      seconds = members.map((e) => e.row.restSeconds).reduce((a, b) => a > b ? a : b);
-    }
-    await timer.start(seconds, preview: _restPreview(session, ex, s), setId: s.id);
-  }
-
-  /// The Live Activity's text: the exercise and set that come after this rest.
-  RestPreview _restPreview(ActiveSession session, ActiveExercise ex, WorkoutSet done) {
-    final catalog = ref.read(catalogProvider).value ?? const {};
-    String nameOf(ActiveExercise e) => e.row.displayName ?? catalog[e.row.exerciseId]?.name ?? e.row.exerciseId;
-    final next = nextSetAfter(session, ex, done);
-    return RestPreview(
-      workoutName: session.session.name,
-      exerciseName: next == null ? 'Workout' : nameOf(next.exercise),
-      nextTarget: next == null ? 'Last set done. Finish when ready.' : nextLabel(next.exercise, next.set),
-    );
   }
 
   Future<OverrideReason?> _askReason(WorkoutSet s) => showAppSheet<OverrideReason>(
@@ -1362,7 +1290,7 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
     if (!await _confirmFinish(current, catalog)) return;
     if (!mounted) return;
     if (!await _offerRoutineUpdate(current, catalog) || !mounted) return;
-    final saving = _save(current, catalog);
+    final saving = _save(current);
     setState(() {
       _finishing = true;
       _last = current;
@@ -1382,16 +1310,8 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
     }
   }
 
-  Future<void> _save(ActiveSession current, Map<String, ExerciseInfo> catalog) async {
-    await ref.read(restTimerProvider).stop();
-    final summary = await ref.read(finishServiceProvider).finish(
-          sessionId: current.session.id,
-          now: ref.read(clockProvider)(),
-          catalog: catalog,
-          settings: ref.read(currentSettingsProvider),
-          health: ref.read(healthSourceProvider),
-        );
-    ref.read(lastSummaryProvider.notifier).set(summary);
+  Future<void> _save(ActiveSession current) async {
+    await ref.read(workoutFinisherProvider).finish(current);
   }
 }
 
