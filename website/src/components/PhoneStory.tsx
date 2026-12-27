@@ -20,7 +20,7 @@ const STEPS = [
     n: "02",
     title: ["Every set,", "already figured out."],
     body: "Open a workout and the weight, reps and sets are waiting. The coach reads your history and recovery and picks today's load. Not a template: yours.",
-    points: ["Weight × reps × sets for every exercise", "Per-set targets and rep ranges", "Warm-ups that only ever add plates"],
+    points: ["Weight × reps × sets for every exercise", "Per-set targets and rep ranges", "Warm-up sets built in, that only ever add plates"],
     img: "logger",
     alt: "Workout logger with suggested sets",
   },
@@ -130,7 +130,7 @@ export default function PhoneStory() {
                 </div>
               </div>
               <span className="story-tag t1">✓ Suggested for today</span>
-              <span className="story-tag t2">+110 XP</span>
+              <span className="story-tag t2">+80 XP</span>
               <div className="story-dots">
                 {STEPS.map((s, i) => (
                   <i key={s.n} className={i === active ? "on" : ""} />

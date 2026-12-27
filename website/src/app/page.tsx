@@ -11,6 +11,9 @@ import { asset, shot } from "@/lib/asset";
 
 const MARQUEE = [
   "Suggested sets",
+  "Warm-ups included",
+  "Apple Watch app",
+  "Home & lock screen widgets",
   "Ego Meter",
   "9 rank tiers",
   "Muscle body map",
@@ -19,7 +22,7 @@ const MARQUEE = [
   "Seasons & chests",
   "Plate math",
   "Your own Spotter",
-  "15 themes",
+  "16 themes",
   "Gear & perks",
   "iPhone & Android",
 ];
@@ -27,7 +30,7 @@ const MARQUEE = [
 const FAQ = [
   {
     q: "Which phones will Spotter run on?",
-    a: "iPhone and Android. Spotter is built with Flutter, so both get the same coach, ranks, Ego Meter, Spotter and store. Apple Watch and Live Activities are extras on iPhone.",
+    a: "iPhone and Android. Spotter is built with Flutter, so both get the same coach, ranks, Ego Meter, Spotter and store. On iPhone you also get the Apple Watch app, home and lock screen widgets, and a Live Activity for your rest timer.",
   },
   {
     q: "Does it cost money? Are there in-app purchases?",
@@ -40,6 +43,14 @@ const FAQ = [
   {
     q: "Can I import my old workouts?",
     a: "Yes. Import your history from a Liftoff CSV export, and cardio sessions from your phone's health app. Past workouts also give you a starting grant of credits.",
+  },
+  {
+    q: "I've never followed a program. Where do I start?",
+    a: "Pick a ready-made plan when you open Spotter: full body, upper/lower or push/pull/legs. Exercises, sets, rest times and warm-up sets are in. Change anything you like, or build your own.",
+  },
+  {
+    q: "Can I leave my phone in the locker?",
+    a: "With an Apple Watch, yes. Start a workout on your wrist, see the current set and the next one, change weight, reps and effort with the Digital Crown, and finish it there. It is recorded in Apple Health as a strength workout with your heart rate, and your phone has it all when you're back.",
   },
   {
     q: "What happens if I lift with my ego?",
@@ -70,6 +81,7 @@ export default function Home() {
           <a href="#coach">Coach</a>
           <a href="#ego">Ego Meter</a>
           <a href="#ranks">Ranks</a>
+          <a href="#watch">Watch</a>
           <a href="#spotter">Your Spotter</a>
           <a href="#store">Store</a>
           <a href="#faq">FAQ</a>
@@ -133,7 +145,7 @@ export default function Home() {
             </div>
             <div className="chip c4">
               <span className="ic">
-                <RankBadge tier={4} division={1} uid="chip" />
+                <RankBadge tier={4} division={1} />
               </span>
               <span>
                 <b>Platinum 1</b> reached
@@ -184,7 +196,7 @@ export default function Home() {
               <img decoding="async" src={shot("ego-home")} alt="Home showing the Ego Meter at Marked" loading="lazy" />
             </div>
             <div className="phone sm p3" data-parallax="80">
-              <img decoding="async" src={shot("ego-summary")} alt="Summary showing ego sets and clean workouts" loading="lazy" />
+              <img decoding="async" src={shot("logger-drop")} alt="The next set adjusted after a missed one" loading="lazy" />
             </div>
           </div>
         </div>
@@ -209,7 +221,7 @@ export default function Home() {
             {TIERS.map((t, i) => (
               <li key={t.name} data-reveal style={{ ["--i" as string]: i }}>
                 <div className="lb">
-                  <RankBadge tier={i} division={i === 8 ? 0 : 3} uid={`l${i}`} title={`${t.name} badge`} />
+                  <RankBadge tier={i} division={i === 8 ? 0 : 3} title={`${t.name} badge`} />
                 </div>
                 <b style={{ color: t.a }}>{t.name}</b>
                 <span>{i === 8 ? "Apex" : "I · II · III"}</span>
@@ -219,12 +231,12 @@ export default function Home() {
           <div className="divs-demo" data-reveal>
             <div className="divs-copy">
               <h3>Climb the divisions</h3>
-              <p>Each tier has three divisions. The badge grows with you: an inlay and studs at II, a glowing edge and crest at III.</p>
+              <p>Each tier has three divisions. The badge grows with you: a stone on each shoulder at II, a crest on top at III.</p>
             </div>
             <div className="divs-row">
               {[1, 2, 3].map((d) => (
                 <figure key={d}>
-                  <RankBadge tier={3} division={d} uid={`d${d}`} title={`Gold ${"I".repeat(d)} badge`} />
+                  <RankBadge tier={3} division={d} title={`Gold ${"I".repeat(d)} badge`} />
                   <figcaption>Gold {"I".repeat(d)}</figcaption>
                 </figure>
               ))}
@@ -242,7 +254,7 @@ export default function Home() {
               <h3>Your rank, over time</h3>
               <p>A glowing line that takes the color of every tier it crosses.</p>
               <div className="shot">
-                <img decoding="async" src={shot("ranks")} alt="Overall rank and rank evolution chart" loading="lazy" />
+                <img decoding="async" src={shot("rank-history")} alt="Overall rank and rank evolution chart" loading="lazy" />
               </div>
             </div>
             <div className="card span2 crop" data-reveal>
@@ -268,7 +280,7 @@ export default function Home() {
           <div className="bento">
             <div className="card span3 crop" data-reveal>
               <h3>Your body, ranked</h3>
-              <p>A muscle map that lights up by rank, recovery or weekly volume. Find the weak spot in one look.</p>
+              <p>A detailed muscle map that lights up by rank, recovery or weekly volume. Find the weak spot in one look.</p>
               <div className="shot">
                 <img decoding="async" src={shot("body")} alt="Body map colored by muscle rank" loading="lazy" />
               </div>
@@ -281,8 +293,8 @@ export default function Home() {
               </div>
             </div>
             <div className="card span2" data-reveal>
-              <div className="k" style={{ color: "var(--mint)" }} data-count="2355">
-                2,355
+              <div className="k" style={{ color: "var(--mint)" }} data-count="1168">
+                1,168
               </div>
               <h3 style={{ marginTop: 14 }}>Exercises</h3>
               <p>A searchable library with muscles, equipment and demos. Routines and programs on top.</p>
@@ -302,8 +314,8 @@ export default function Home() {
               <p>Estimated 1-rep max, records and history per exercise, with sparklines that draw themselves.</p>
             </div>
             <div className="card span3 crop" data-reveal>
-              <h3>Train, your way</h3>
-              <p>Routines, programs, an empty workout, or log one you forgot to track.</p>
+              <h3>A plan from day one</h3>
+              <p>Ready-made plans with warm-up sets, rest times and rep ranges. Or your own routines, an empty workout, or one you forgot to track.</p>
               <div className="shot">
                 <img decoding="async" src={shot("train")} alt="Train tab with routines" loading="lazy" />
               </div>
@@ -324,10 +336,10 @@ export default function Home() {
         <div className="wrap split">
           <div className="media duo">
             <div className="phone sm" data-parallax="50">
-              <img decoding="async" src={shot("engine-forms")} alt="Engine forms gallery" loading="lazy" />
+              <img decoding="async" src={shot("engine-forms")} alt="Engine history and its seven forms" loading="lazy" />
             </div>
             <div className="phone sm" style={{ marginTop: 80, ["--glow" as string]: "rgba(255,93,60,.45)" }} data-parallax="-30">
-              <img decoding="async" src={shot("engine-rankup")} alt="Engine rank-up to Inferno III" loading="lazy" />
+              <img decoding="async" src={shot("engine")} alt="Engine rank Inferno III with VO2 max and heart numbers" loading="lazy" />
             </div>
           </div>
           <div>
@@ -364,6 +376,56 @@ export default function Home() {
         </div>
       </section>
 
+      {/* WATCH + WIDGETS */}
+      <section className="watch" id="watch">
+        <div className="wrap split">
+          <div>
+            <span className="eyebrow" style={{ color: "var(--mint)" }} data-reveal>
+              Apple Watch
+            </span>
+            <Lines lines={["The whole workout", <span className="grad" key="w">on your wrist.</span>]} />
+            <p className="lead" data-reveal>
+              Start, log and finish without touching your phone. The set you&apos;re on, the one after, your rest and your heart rate, in sync with
+              the iPhone both ways.
+            </p>
+            <ul className="list" data-reveal>
+              <li>
+                <span>Weight, reps and effort</span>
+                <span>Turn the Crown</span>
+              </li>
+              <li>
+                <span>Rest timer</span>
+                <span>Taps your wrist</span>
+              </li>
+              <li>
+                <span>Recorded in Apple Health</span>
+                <span>Heart rate, zones, energy</span>
+              </li>
+              <li>
+                <span>Battery saver for long days</span>
+                <span>Fewer updates, same workout</span>
+              </li>
+            </ul>
+          </div>
+          <div className="watches">
+            {["watch-set", "watch-rest", "watch-heart"].map((w, i) => (
+              <div className="awatch" key={w} data-parallax={[30, -30, 50][i]}>
+                <img src={shot(w)} alt={["The current set on Apple Watch, with weight, reps and effort", "Rest timer with the next set", "Heart rate zones during the workout"][i]} loading="lazy" decoding="async" />
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="wrap">
+          <div className="card span6 widgets" data-reveal>
+            <div>
+              <h3>Widgets that start your workout</h3>
+              <p>Your next routine with a Start button, your streak, readiness and rank: on the home screen, the lock screen and the watch face.</p>
+            </div>
+            <img src={shot("widgets")} alt="Spotter widgets on the iPhone home screen" loading="lazy" decoding="async" />
+          </div>
+        </div>
+      </section>
+
       {/* SPOTTER */}
       <section className="spotter" id="spotter">
         <div className="wrap">
@@ -390,25 +452,14 @@ export default function Home() {
           </div>
           <SpotterPicker />
           <div className="bento" style={{ marginTop: 22 }}>
-            <div className="card span4" data-reveal>
-              <h3>Mythic Spotters, earned not bought</h3>
-              <p>
-                Titan (level 40, Platinum), Olympian (level 60, Olympian, never sold), Dragon (+20% XP, double finish reward) and Celestial (+15% XP,
-                double streak XP). The rarest need a level and an overall rank.
-              </p>
-              <div className="tags">
-                <span className="tag y">Titan · 3,000</span>
-                <span className="tag g">Olympian · earned</span>
-                <span className="tag r">Dragon · 6,000</span>
-                <span className="tag p">Celestial · 7,500</span>
+            <div className="card span6 geared" data-reveal>
+              <div>
+                <h3>Gear for every spot</h3>
+                <p>Headband, earbuds, belt, sleeves, shoes, shaker, medal. Wear it all at once: each piece is a small bonus, up to +6% XP and +6 credits a workout.</p>
               </div>
-            </div>
-            <div className="card span2" data-reveal>
-              <h3>Gear for every spot</h3>
-              <p>Wear it all at once, each piece a small bonus (up to +6% XP and +6 credits a workout).</p>
-              <div className="gear">
-                {["🎽 Headband", "🎧 Earbuds", "🏅 Gold medal", "🧺 Towel", "💪 Sweatbands", "🥤 Shaker", "🥋 Belt", "🦵 Knee sleeves", "👟 Shoes"].map((g) => (
-                  <span key={g}>{g}</span>
+              <div className="gear-row">
+                {["blob", "robot", "coach"].map((c) => (
+                  <img key={c} src={asset(`/spotters/${c}-geared.webp`)} alt={`${c} wearing every piece of gear`} width={360} height={360} loading="lazy" decoding="async" />
                 ))}
               </div>
             </div>
@@ -462,7 +513,7 @@ export default function Home() {
             <div className="media duo">
               <div className="halo" style={{ background: "var(--gold)", opacity: 0.18 }} />
               <div className="phone sm" data-parallax="40" style={{ marginTop: 60 }}>
-                <img decoding="async" src={shot("deal")} alt="Store with the deal of the day" loading="lazy" />
+                <img decoding="async" src={shot("store-themes")} alt="Themes in the store, from everyday to legendary" loading="lazy" />
               </div>
               <div className="phone sm" data-parallax="-40" style={{ ["--glow" as string]: "rgba(255,193,69,.4)" }}>
                 <img decoding="async" src={shot("store")} alt="Store with credits balance" loading="lazy" />
@@ -527,32 +578,46 @@ export default function Home() {
               <h3>Four seasons a year</h3>
               <p>Train days in the season to open chests when it ends. Diamond gets the season&apos;s title.</p>
               <div className="seasons">
-                <div className="season">
-                  <i>❄️</i>Frost
-                </div>
-                <div className="season">
-                  <i>🌸</i>Bloom
-                </div>
-                <div className="season">
-                  <i>☀️</i>Blaze
-                </div>
-                <div className="season">
-                  <i>🍂</i>Harvest
-                </div>
+                {["Frost", "Bloom", "Blaze", "Harvest"].map((n, i) => (
+                  <div className="season" key={n} style={{ backgroundImage: `url(${asset(`/seasons/season-${i + 1}.webp`)})` }}>
+                    {n}
+                  </div>
+                ))}
               </div>
               <div className="chests">
-                <div className="chest" style={{ color: "#D1B085", borderColor: "#7C5522" }}>
-                  <b>12</b>days · Bronze
-                </div>
-                <div className="chest" style={{ color: "#E6EBEB", borderColor: "#8E9696" }}>
-                  <b>25</b>days · Silver
-                </div>
-                <div className="chest" style={{ color: "#F7E9A2", borderColor: "#C98F1E" }}>
-                  <b>38</b>days · Gold
-                </div>
-                <div className="chest" style={{ color: "#DDBDEB", borderColor: "#763BAF" }}>
-                  <b>50</b>days · Diamond
-                </div>
+                {[
+                  ["Bronze", 12],
+                  ["Silver", 25],
+                  ["Gold", 38],
+                  ["Diamond", 50],
+                ].map(([n, d], i) => (
+                  <div className="chest" key={n}>
+                    <img src={asset(`/seasons/chest-${i}.webp`)} alt="" width={260} height={260} loading="lazy" decoding="async" />
+                    <b>{d} days</b>
+                    {n}
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className="card span6 ach" data-reveal>
+              <div>
+                <h3>Achievements that level up</h3>
+                <p>One badge per goal, growing stage by stage from bronze to a golden wreath. Put your three favourites on your card.</p>
+              </div>
+              <div className="ach-row">
+                {[
+                  ["sessions", "Workouts", 4],
+                  ["streakDays", "Streak", 3],
+                  ["prs", "Records", 4],
+                  ["totalVolumeKg", "Volume", 3],
+                  ["bestExerciseTier", "Best lift", 7],
+                  ["zone2Hours", "Easy hours", 3],
+                ].map(([id, n, stage]) => (
+                  <figure key={id}>
+                    <img src={asset(`/achievements/${id}-${stage}.webp`)} alt={`${n} badge, final stage`} width={200} height={213} loading="lazy" decoding="async" />
+                    <figcaption>{n}</figcaption>
+                  </figure>
+                ))}
               </div>
             </div>
             <div className="card span2" data-reveal>
@@ -571,7 +636,7 @@ export default function Home() {
             </div>
             <div className="card span2 crop" data-reveal>
               <h3>My Card</h3>
-              <p>Your title, border and cover. Save or share it as an image.</p>
+              <p>Your title, border, cover and three badges. Save or share it as an image.</p>
               <div className="shot">
                 <img decoding="async" src={shot("my-card")} alt="My Card with title picker" loading="lazy" />
               </div>
@@ -584,8 +649,8 @@ export default function Home() {
               </div>
             </div>
             <div className="card span3 crop" data-reveal>
-              <h3>Your profile hub</h3>
-              <p>Store, inventory, season, card and rewards, one tap each.</p>
+              <h3>Everything you earned</h3>
+              <p>Store, inventory, season and rewards, one tap each from your profile.</p>
               <div className="shot">
                 <img decoding="async" src={shot("profile-hub")} alt="Profile hub" loading="lazy" />
               </div>
@@ -614,7 +679,7 @@ export default function Home() {
                 </span>
               </div>
               <h3>On iPhone</h3>
-              <p>Readiness from Apple Health, a Live Activity on your lock screen, and Spotter on your Apple Watch.</p>
+              <p>Readiness from Apple Health, widgets on your home and lock screen, a Live Activity while you train, and the full workout on Apple Watch.</p>
             </div>
             <div className="card span3" data-reveal>
               <div className="ic" style={{ color: "#7CF29C" }}>

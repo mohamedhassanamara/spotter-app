@@ -11,10 +11,11 @@ npm run build        # static export in out/
 
 - Stack: Next.js (App Router, `output: "export"`), CSS 3D transforms (hero stage, theme ring, card tilt),
   GSAP ScrollTrigger (pinned phone story, theme ring, scroll-driven hero), Lenis (smooth scroll). No WebGL.
-- Rank badges: `src/components/RankBadge.tsx` is an SVG port of the app's `EmblemPainter`
-  (`lib/features/ranks/presentation/rank_badge.dart`); keep the two in step when the emblem changes.
+- Rank badges, achievement badges, Spotters, chests and seasons (`public/ranks`, `achievements`, `spotters`, `seasons`) are drawn by the
+  app itself: `tool/website_art.sh art` in the repo root writes them again after the app's art changes.
 - Reveals use `data-reveal` (CSS `translate` + IntersectionObserver), so they never clash with transforms.
 - `NEXT_PUBLIC_BASE_PATH` sets the path prefix (the workflow passes `/spotter-app`); always build asset
   URLs with `asset()` / `shot()` from `src/lib/asset.ts`.
-- Screenshots live in `public/shots` (WebP, 640 px wide), cut from the app's docs screenshots; the Spotter
-  tiles in `public/spotters` are cut from `docs/store/shots/spotter-skins.png`.
+- Screenshots live in `public/shots` (WebP, 640 px wide): `tool/website_art.sh shots` takes most of them from the app with made-up
+  training in it. The logger, plates, summary, widgets and Watch ones come from simulators running the demo app
+  (`tool/demo/main_demo.dart`).

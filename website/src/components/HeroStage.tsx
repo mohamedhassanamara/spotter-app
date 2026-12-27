@@ -89,7 +89,7 @@ export default function HeroStage() {
               key={tier}
               style={{ left: `${x}%`, top: `${y}%`, width: size, ["--z" as string]: `${z}px`, ["--d" as string]: `${i * -1.1}s` }}
             >
-              <RankBadge tier={tier} uid={`h${tier}`} />
+              <RankBadge tier={tier} />
             </div>
           ))}
         </div>

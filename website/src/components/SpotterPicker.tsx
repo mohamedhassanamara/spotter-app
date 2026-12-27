@@ -17,6 +17,13 @@ const SKINS = [
   { id: "tycoon", name: "Tycoon", perk: "Earns 1 credit an hour while you're away, up to 8 a day.", price: "3,500", rar: "Legendary", c: "#E0B44C" },
 ];
 
+const MYTHIC = [
+  { id: "titan", name: "Titan", perk: "A Spartan in bronze. Needs level 40 and Platinum.", price: "3,000", rar: "Mythic", c: "#D98A4A" },
+  { id: "olympian", name: "Olympian", perk: "Lightning at hand. Level 60 and Olympian: earned, never sold.", price: "Earned", rar: "Mythic", c: "#5C86F0" },
+  { id: "dragon", name: "Dragon", perk: "+20% XP and a double reward for finishing a workout.", price: "6,000", rar: "Mythic", c: "#3DDC84" },
+  { id: "celestial", name: "Celestial", perk: "+15% XP and double streak XP.", price: "7,500", rar: "Mythic", c: "#F3D98B" },
+];
+
 function tilt(e: React.PointerEvent<HTMLElement>) {
   const el = e.currentTarget;
   const r = el.getBoundingClientRect();
@@ -39,8 +46,9 @@ export default function SpotterPicker() {
           </button>
         ))}
       </div>
-      <div className="skins">
-        {SKINS.map((s, i) => (
+      {[SKINS, MYTHIC].map((row) => (
+      <div className={row === MYTHIC ? "skins mythic" : "skins"} key={row[0].id}>
+        {row.map((s) => (
           <article
             className="skin"
             key={s.id}
@@ -57,12 +65,13 @@ export default function SpotterPicker() {
             <h3>{s.name}</h3>
             <p>{s.perk}</p>
             <span className="price">
-              {i > 0 && <span className="coin">C</span>}
+              {/\d/.test(s.price) && <span className="coin">C</span>}
               {s.price}
             </span>
           </article>
         ))}
       </div>
+      ))}
     </div>
   );
 }
