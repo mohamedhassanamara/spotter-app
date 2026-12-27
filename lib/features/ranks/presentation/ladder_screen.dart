@@ -14,7 +14,10 @@ import 'rank_badge.dart';
 /// Every tier of the ladder with its badges (all divisions), what each one asks for at your bodyweight, where you
 /// sit now, and where each muscle sits.
 class LadderScreen extends ConsumerWidget {
-  const LadderScreen({super.key});
+  const LadderScreen({super.key, this.hero = rankLadderHero});
+
+  /// The badge that flies here from the screen before.
+  final String hero;
 
   /// The reference lifts the requirements are quoted for.
   static const referenceStandards = ['bench_press', 'back_squat', 'deadlift'];
@@ -36,7 +39,7 @@ class LadderScreen extends ConsumerWidget {
             Pressable(
               semanticLabel: 'Open your badge large',
               onTap: overall == null ? null : () => showBadgeViewer(context, points: overall.value, overall: overall, asks: (p) => _asks(standards, bw, p)),
-              child: Hero(tag: rankLadderHero, flightShuttleBuilder: rankBadgeFlight, child: RankBadge(score: overall, size: BadgeSize.medium, width: 96)),
+              child: Hero(tag: hero, flightShuttleBuilder: rankBadgeFlight, child: RankBadge(score: overall, size: BadgeSize.medium, width: 96)),
             ),
             const SizedBox(width: 14),
             Expanded(

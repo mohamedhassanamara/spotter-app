@@ -192,7 +192,7 @@ class _TrainScreenState extends ConsumerState<TrainScreen> {
 Future<void> showPlanSheet(BuildContext context, WidgetRef ref) async {
   final plan = await showAppSheet<StarterPlan>(
     context: context,
-    builder: (context) => AppSheet(title: 'Ready-made plans', subtitle: 'They become your own: change anything.', maxHeightFactor: 0.9, children: [
+    builder: (context) => AppSheet(title: 'Ready-made plans', subtitle: 'They become your own: change anything.', children: [
       for (final p in StarterPlan.all)
         Padding(
           padding: const EdgeInsets.only(bottom: 12),

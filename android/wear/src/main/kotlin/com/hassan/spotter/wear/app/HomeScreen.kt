@@ -65,6 +65,7 @@ fun HomeScreen(start: (Routine) -> Unit, startRun: (CardioPlan, RunOption, Machi
     val cardio = model.deck.plan?.cardio
     var going by remember { mutableStateOf<CardioChoice?>(null) }
     var easy by remember { mutableStateOf(false) }
+    var week by remember { mutableStateOf(false) }
     if (routines.isEmpty() && cardio == null) return Empty()
     Scroll { edge ->
         item {
@@ -75,7 +76,7 @@ fun HomeScreen(start: (Routine) -> Unit, startRun: (CardioPlan, RunOption, Machi
             } else Line("Spotter", 14.sp, color = look.quiet)
         }
         if (routines.isNotEmpty()) item { NextCard(routines.first(), { shown = routines.first() }) { start(routines.first()) } }
-        if (cardio != null) cardioRows(cardio, edge, look, { going = it }) { easy = true }
+        if (cardio != null) cardioRows(cardio, edge, look, model.lastMachine, startRun, { going = it }, { week = true }) { easy = true }
         items(maxOf(0, routines.size - 1)) { i ->
             val r = routines[i + 1]
             Button(
@@ -93,6 +94,7 @@ fun HomeScreen(start: (Routine) -> Unit, startRun: (CardioPlan, RunOption, Machi
         }
     }
     if (cardio != null) {
+        Dialog(visible = week, onDismissRequest = { week = false }) { WeekList(cardio) { going = it } }
         Dialog(visible = easy, onDismissRequest = { easy = false }) { EasyList(cardio) { going = CardioChoice(null, it) } }
         Dialog(visible = going != null, onDismissRequest = { going = null }) { going?.let { CardioStart(cardio, it, startRun) } }
     }

@@ -39,27 +39,33 @@ import java.time.LocalDate
 /** What was opened: a session of the plan, or an easy one. */
 data class CardioChoice(val session: PlannedCardio?, val easy: RunOption? = null)
 
-/** Cardio on the first page: the session of the plan, else a way to an easy one. */
-fun TransformingLazyColumnScope.cardioRows(plan: CardioPlan, edge: TransformationSpec, look: Look, open: (CardioChoice) -> Unit, easy: () -> Unit) {
+/** Cardio on the first page: the session of the plan (or an easy one) with its Start, like the next workout; a tap on the card opens what can be changed. */
+fun TransformingLazyColumnScope.cardioRows(
+    plan: CardioPlan, edge: TransformationSpec, look: Look, last: String?, start: (CardioPlan, RunOption, Machine, String?) -> Unit, open: (CardioChoice) -> Unit, week: () -> Unit, easy: () -> Unit,
+) {
     val today = LocalDate.now().toString()
     val sessions = plan.open(today)
     val done = plan.doneToday && plan.date == today
-    sessions.firstOrNull()?.let { s ->
-        val o = s.picked ?: return@let
-        val m = plan.machine(s.machine)
-        item {
-            Pad({ open(CardioChoice(s)) }, look.warm.copy(alpha = 0.14f), Modifier.fillMaxWidth(), radius = 26.dp, tag = "cardio-today") {
-                Column(Modifier.padding(horizontal = 14.dp, vertical = 11.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Line(if (s.date == today) "CARDIO TODAY" else "CARDIO FROM ${s.day.uppercase()}", 11.sp, color = look.warm, weight = FontWeight.Bold)
-                    Line(o.title(m), 17.sp, weight = FontWeight.Bold, lines = 2)
-                    Line("${o.minutes} min · ${m.label}", 12.sp, color = look.quiet, weight = FontWeight.Medium)
-                }
+    val s = plan.offer(today)
+    val o = if (s != null) s.picked else if (done) null else plan.usual
+    if (o != null) item {
+        val m = plan.machine(s?.machine ?: last)
+        Pad({ open(CardioChoice(s, if (s == null) o else null)) }, look.warm.copy(alpha = 0.14f), Modifier.fillMaxWidth(), radius = 28.dp, tag = "cardio-today") {
+            Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Line(if (s == null) "CARDIO" else if (s.date == today) "CARDIO TODAY" else if (s.date < today) "CARDIO FROM ${s.day.uppercase()}" else "NEXT CARDIO, ${s.day.uppercase()}", 11.sp, color = look.warm, weight = FontWeight.Bold)
+                Line(o.title(m), 17.sp, weight = FontWeight.Bold, lines = 2)
+                Line("${o.minutes} min · ${m.label}", 12.sp, color = look.quiet, weight = FontWeight.Medium)
+                Spacer(Modifier.height(8.dp))
+                StartButton { start(plan, o, m, s?.key) }
             }
         }
     }
     items(maxOf(0, sessions.size - 1)) { i ->
         val s = sessions[i + 1]
         CardioButton("From ${s.day}", "${s.picked?.minutes ?: 0} min · ${plan.machine(s.machine).label}", false, Modifier.transformedHeight(this, edge), SurfaceTransformation(edge)) { open(CardioChoice(s)) }
+    }
+    plan.week?.takeIf { plan.days.isNotEmpty() }?.let { w ->
+        item { CardioButton("Week plan", "${w.done} of ${w.planned} done", false, Modifier.transformedHeight(this, edge), SurfaceTransformation(edge), week) }
     }
     item { CardioButton("Easy cardio", if (done) "Today's session is done" else "Any machine", done, Modifier.transformedHeight(this, edge), SurfaceTransformation(edge), easy) }
 }
@@ -73,6 +79,27 @@ private fun CardioButton(title: String, detail: String, done: Boolean, modifier:
         secondaryLabel = { Line(detail, 12.sp, color = look.quiet, weight = FontWeight.Medium) },
         label = { Line(title, 15.sp) },
     )
+}
+
+/** The week of the plan: what is done, what is coming; a tap opens a session with its Start. */
+@Composable
+fun WeekList(plan: CardioPlan, open: (CardioChoice) -> Unit) {
+    val look = LocalLook.current
+    val today = LocalDate.now().toString()
+    Scroll { edge ->
+        item { Line(plan.week?.let { "Week ${it.n} of ${it.of}" } ?: "Week plan", 16.sp, weight = FontWeight.Bold) }
+        items(plan.days.size) { i ->
+            val d = plan.days[i]
+            val s = plan.startable(d, today)
+            Button(
+                onClick = { s?.let { open(CardioChoice(it)) } }, enabled = s != null, modifier = Modifier.fillMaxWidth().transformedHeight(this, edge), transformation = SurfaceTransformation(edge),
+                colors = ButtonDefaults.filledTonalButtonColors(),
+                icon = { Glyph(if (d.done) Icons.check else if (s != null) Icons.play else Icons.minus, 20.dp, if (d.done || s != null) look.accent else look.quiet) },
+                secondaryLabel = { Line(d.title, 12.sp, color = look.quiet, weight = FontWeight.Medium, lines = 2) },
+                label = { Line("${if (d.date == today) "Today" else d.day} · ${if (d.done) "done" else if (d.skipped) "skipped" else "${d.minutes} min"}", 15.sp) },
+            )
+        }
+    }
 }
 
 @Composable

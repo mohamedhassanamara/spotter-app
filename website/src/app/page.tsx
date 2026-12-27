@@ -396,7 +396,7 @@ export default function Home() {
         <div className="wrap split">
           <div className="media duo">
             <div className="phone sm" data-parallax="50">
-              <img decoding="async" src={shot("engine-forms")} alt="Engine history and its seven forms" loading="lazy" />
+              <img decoding="async" src={shot("engine-forms")} alt="The Engine ladder: every form with the VO2 max it takes" loading="lazy" />
             </div>
             <div className="phone sm" style={{ marginTop: 80, ["--glow" as string]: "rgba(255,93,60,.45)" }} data-parallax="-30">
               <img decoding="async" src={shot("engine")} alt="Engine rank Inferno III with VO2 max and heart numbers" loading="lazy" />

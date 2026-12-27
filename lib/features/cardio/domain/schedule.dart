@@ -60,6 +60,14 @@ class ScheduledSession {
 }
 
 String dayName(DateTime d) => const ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'][d.weekday - 1];
+
+/// "tomorrow", "Monday", and from a week away the date: "Mon 11 Jan".
+String dayAway(DateTime d, DateTime today) {
+  if (d == addDays(today, 1)) return 'tomorrow';
+  if (d.isBefore(addDays(today, 7))) return dayName(d);
+  return '${dayShort(d)} ${d.day} ${const ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.month - 1]}';
+}
+
 String dayShort(DateTime d) => const ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][d.weekday - 1];
 
 /// Every planned session on its planned day, with where it stands.

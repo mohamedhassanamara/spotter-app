@@ -30,7 +30,9 @@ import 'features/import/presentation/spotter_import_screen.dart';
 import 'features/onboarding/presentation/onboarding_screen.dart';
 import 'features/profile/presentation/profile_screen.dart';
 import 'features/ranks/presentation/rank_up_screen.dart';
+import 'features/cardio/presentation/engine_ladder_screen.dart';
 import 'features/ranks/presentation/ladder_screen.dart';
+import 'features/ranks/presentation/rank_badge.dart' show rankLadderHero;
 import 'features/ranks/presentation/progress_screen.dart';
 import 'features/settings/presentation/error_log_screen.dart';
 import 'features/settings/presentation/settings_screen.dart';
@@ -81,6 +83,11 @@ abstract final class Routes {
   static const libraryReview = '/settings/debug/library-review';
   static const pickExercise = '/pick-exercise';
   static const ladder = '/ladder';
+  static const engineLadder = '/ladder/engine';
+
+  /// The same, with the tag of the badge that flies there.
+  static String ladderFrom(String hero) => '$ladder?from=$hero';
+  static String engineLadderFrom(String hero) => '$engineLadder?from=$hero';
   static const newExercise = '/exercise-new';
   static const settings = '/settings';
   static const store = '/store';
@@ -248,7 +255,12 @@ GoRouter buildRouter(ValueListenable<bool> onboarded) {
       GoRoute(
         path: Routes.ladder,
         parentNavigatorKey: rootNavigatorKey,
-        pageBuilder: _screen((_, _) => const LadderScreen()),
+        pageBuilder: _screen((_, s) => LadderScreen(hero: s.uri.queryParameters['from'] ?? rankLadderHero)),
+      ),
+      GoRoute(
+        path: Routes.engineLadder,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: _screen((_, s) => EngineLadderScreen(hero: s.uri.queryParameters['from'] ?? '')),
       ),
       GoRoute(
         path: Routes.pickExercise,

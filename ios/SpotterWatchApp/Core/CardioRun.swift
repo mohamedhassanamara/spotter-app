@@ -140,14 +140,30 @@ public struct PlannedCardio: Codable, Equatable, Identifiable, Sendable {
   public var machine: String
   public var pick: String?
   public var options: [RunOption]?
+  /// The next one, which may be done on a day without a session.
+  public var early: Bool?
   public var id: String { key }
   public var picked: RunOption? { options?.first { $0.id == pick } ?? options?.first }
+}
+
+/// A session of this week, to look at.
+public struct CardioDay: Codable, Equatable, Identifiable, Sendable {
+  public var key: String
+  public var day: String
+  public var date: String
+  public var title: String
+  public var minutes: Int
+  public var done: Bool?
+  public var skipped: Bool?
+  public var race: Bool?
+  public var id: String { key }
 }
 
 public struct CardioPlan: Codable, Equatable, Sendable {
   public struct Week: Codable, Equatable, Sendable { public var n: Int; public var of: Int; public var done: Int; public var planned: Int }
   public var title: String?
   public var week: Week?
+  public var days: [CardioDay]?
   public var doneToday: Bool
   /// The day the iPhone wrote this.
   public var date: String
@@ -161,6 +177,22 @@ public struct CardioPlan: Codable, Equatable, Sendable {
     let all = sessions.filter { $0.date <= day && !($0.options ?? []).isEmpty }
     return all.filter { $0.date == day } + all.filter { $0.date != day }
   }
+
+  /// The session Start is for on [day]: what is open, else the next one when it may be done early. Nil: an easy one.
+  public func offer(on day: String) -> PlannedCardio? {
+    if let s = open(on: day).first { return s }
+    if doneToday && date == day { return nil }
+    return sessions.first { $0.early == true && $0.date > day && !($0.options ?? []).isEmpty }
+  }
+
+  /// What the week's list starts when [d] is tapped: any session still open; a race only from its day on.
+  public func startable(_ d: CardioDay, on day: String) -> PlannedCardio? {
+    if d.done == true || d.skipped == true || (d.race == true && d.date > day) { return nil }
+    return sessions.first { $0.key == d.key && !($0.options ?? []).isEmpty }
+  }
+
+  /// The easy session offered first.
+  public var usual: RunOption? { easy.first { $0.id == "30" } ?? easy.first }
 
   /// The machines of the plan first.
   public var ordered: [Machine] { machines.filter { $0.plan } + machines.filter { !$0.plan } }

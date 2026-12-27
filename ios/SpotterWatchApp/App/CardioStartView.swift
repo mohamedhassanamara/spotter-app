@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Cardio on the Watch's first page: the session of the plan, else a way to an easy one.
+/// Cardio on the Watch's first page: the session of the plan (or an easy one) with its Start, like the next workout; below it the other ways.
 struct CardioRows: View {
   @Environment(WatchModel.self) private var model
   @Environment(\.look) private var look
@@ -8,23 +8,38 @@ struct CardioRows: View {
 
   var body: some View {
     let today = WatchModel.day(), open = plan.open(on: today), done = plan.doneToday && plan.date == today
-    if let s = open.first, let o = s.picked {
-      NavigationLink { CardioStartView(plan: plan, session: s) } label: {
-        VStack(alignment: .leading, spacing: 2) {
-          Text(s.date == today ? "CARDIO TODAY" : "CARDIO FROM \(s.day.uppercased())").font(.system(size: 11, weight: .bold)).foregroundStyle(look.warm)
-          Text(o.title(on: plan.machine(s.machine))).font(.headline).lineLimit(2).minimumScaleFactor(0.8)
-          Text("\(o.minutes) min · \(plan.machine(s.machine).label)").font(.caption2).foregroundStyle(look.quiet)
-        }
-        .padding(.vertical, 3)
-      }
-      .listRowBackground(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(look.warm.opacity(0.14)))
-      .accessibilityIdentifier("cardio-today")
+    if let s = plan.offer(on: today), let o = s.picked {
+      card(s.date == today ? "CARDIO TODAY" : s.date < today ? "CARDIO FROM \(s.day.uppercased())" : "NEXT CARDIO, \(s.day.uppercased())", o, on: plan.machine(s.machine), key: s.key)
+      NavigationLink { CardioStartView(plan: plan, session: s) } label: { row("Session options", "Effort, machine, parts", "slider.horizontal.3") }
+        .accessibilityIdentifier("cardio-today")
       ForEach(open.dropFirst()) { s in
         NavigationLink { CardioStartView(plan: plan, session: s) } label: { row("From \(s.day)", "\(s.picked?.minutes ?? 0) min · \(plan.machine(s.machine).label)", "figure.run") }
       }
+    } else if !done, let o = plan.usual {
+      card("CARDIO", o, on: plan.machine(model.lastMachine ?? ""), key: nil)
+    }
+    if let week = plan.week, !(plan.days ?? []).isEmpty {
+      NavigationLink { WeekList(plan: plan) } label: { row("Week plan", "\(week.done) of \(week.planned) done", "calendar") }
+        .accessibilityIdentifier("cardio-week")
     }
     NavigationLink { EasyList(plan: plan) } label: { row("Easy cardio", done ? "Today's session is done" : "20 to 60 min, any machine", done ? "checkmark.circle.fill" : "figure.run") }
       .accessibilityIdentifier("cardio-easy")
+  }
+
+  private func card(_ over: String, _ o: RunOption, on m: Machine, key: String?) -> some View {
+    VStack(alignment: .leading, spacing: 8) {
+      VStack(alignment: .leading, spacing: 1) {
+        Text(over).font(.system(size: 11, weight: .bold)).foregroundStyle(look.warm).lineLimit(1).minimumScaleFactor(0.7)
+        Text(o.title(on: m)).font(.title3.weight(.bold)).lineLimit(2).minimumScaleFactor(0.7)
+        Text("\(o.minutes) min · \(m.label)").font(.caption2).foregroundStyle(look.quiet)
+      }
+      Button { model.start(plan, o, on: m, key: key) } label: { Label("Start", systemImage: "play.fill").font(.headline) }
+        .buttonStyle(PadStyle(fill: look.accent, ink: look.onAccent))
+        .frame(height: 42)
+        .accessibilityIdentifier("cardio-go")
+    }
+    .padding(.vertical, 6)
+    .listRowBackground(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(look.warm.opacity(0.14)))
   }
 
   private func row(_ title: String, _ detail: String, _ icon: String) -> some View {
@@ -35,6 +50,39 @@ struct CardioRows: View {
         Text(detail).font(.caption2).foregroundStyle(look.quiet).lineLimit(2)
       }
     }
+  }
+}
+
+/// The week of the plan: what is done, what is coming; a tap opens a session with its Start.
+private struct WeekList: View {
+  @Environment(\.look) private var look
+  let plan: CardioPlan
+
+  var body: some View {
+    let today = WatchModel.day()
+    List {
+      ForEach(plan.days ?? []) { d in
+        if let s = plan.startable(d, on: today) {
+          NavigationLink { CardioStartView(plan: plan, session: s) } label: { line(d, today, "play.circle.fill", look.accent) }.accessibilityIdentifier("day-\(d.key)")
+        } else {
+          line(d, today, d.done == true ? "checkmark.circle.fill" : d.skipped == true ? "minus.circle" : "flag.checkered", d.done == true ? look.accent : look.quiet)
+        }
+      }
+    }
+    .navigationTitle(plan.week.map { "Week \($0.n) of \($0.of)" } ?? "Week plan")
+  }
+
+  private func line(_ d: CardioDay, _ today: String, _ icon: String, _ color: Color) -> some View {
+    HStack(spacing: 7) {
+      VStack(alignment: .leading, spacing: 1) {
+        Text(d.date == today ? "TODAY" : d.day.uppercased()).font(.system(size: 11, weight: .bold)).foregroundStyle(d.date == today ? look.warm : look.quiet)
+        Text(d.title).font(.footnote.weight(.semibold)).lineLimit(2)
+        Text(d.skipped == true ? "Skipped" : "\(d.minutes) min").font(.caption2).foregroundStyle(look.quiet)
+      }
+      Spacer(minLength: 0)
+      Image(systemName: icon).font(.system(size: 18, weight: .semibold)).foregroundStyle(color).accessibilityHidden(d.done != true)
+    }
+    .padding(.vertical, 2)
   }
 }
 

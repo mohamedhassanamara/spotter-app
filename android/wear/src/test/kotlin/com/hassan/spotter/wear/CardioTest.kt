@@ -52,6 +52,25 @@ class CardioTest {
         assertEquals("after midnight, without a word from the phone", "w1-d2", plan.open("2027-01-17").first().key)
     }
 
+    @Test fun theWeekIsThereToLookAtAndToStartFrom() {
+        val days = listOf("w1-d0" to "2027-01-13", "w1-d1" to "2027-01-15", "w1-d2" to "2027-01-17").map { CardioDay(it.first, "", it.second, "Easy", 30) }
+        assertEquals("any of them on a day without one", listOf("w1-d0", "w1-d1", "w1-d2"), days.map { plan.startable(it, "2027-01-14")?.key })
+        assertNull(plan.startable(days[0].copy(done = true), "2027-01-14"))
+        assertNull(plan.startable(days[1].copy(skipped = true), "2027-01-14"))
+        assertNull(plan.startable(days[2].copy(race = true), "2027-01-14"))
+        assertEquals("a race on its day", "w1-d2", plan.startable(days[2].copy(race = true), "2027-01-17")?.key)
+    }
+
+    @Test fun startIsThereOnARestDayToo() {
+        assertEquals("w1-d1", plan.offer("2027-01-15")?.key)
+        val later = plan.sessions.first { it.key == "w1-d2" }
+        assertNull("not said to be early: an easy one is offered", plan.copy(sessions = listOf(later)).offer("2027-01-15"))
+        val rest = plan.copy(sessions = listOf(later.copy(early = true)))
+        assertEquals("w1-d2", rest.offer("2027-01-15")?.key)
+        assertNull("one a day", rest.copy(doneToday = true).offer("2027-01-15"))
+        assertEquals("w1-d2", rest.copy(doneToday = true).offer("2027-01-16")?.key)
+    }
+
     @Test fun aSessionRunsWithoutThePhoneAndIsHandedOver() {
         var d = Deck().start(ride(), t0)!!
         assertNull("one at a time", d.start(ride(), t0))

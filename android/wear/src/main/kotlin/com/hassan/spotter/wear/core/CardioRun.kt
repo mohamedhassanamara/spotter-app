@@ -137,14 +137,30 @@ data class PlannedCardio(
     val machine: String,
     val pick: String? = null,
     val options: List<RunOption>? = null,
+    /** The next one, which may be done on a day without a session. */
+    val early: Boolean = false,
 ) {
     val picked get() = options?.firstOrNull { it.id == pick } ?: options?.firstOrNull()
 }
+
+/** A session of this week, to look at. */
+@Serializable
+data class CardioDay(
+    val key: String,
+    val day: String,
+    val date: String,
+    val title: String,
+    val minutes: Int,
+    val done: Boolean = false,
+    val skipped: Boolean = false,
+    val race: Boolean = false,
+)
 
 @Serializable
 data class CardioPlan(
     val title: String? = null,
     val week: Week? = null,
+    val days: List<CardioDay> = emptyList(),
     val doneToday: Boolean = false,
     /** The day the phone wrote this. */
     val date: String,
@@ -158,6 +174,17 @@ data class CardioPlan(
 
     /** What can be done on [day]: today's first, then what is still open from before. */
     fun open(day: String): List<PlannedCardio> = sessions.filter { it.date <= day && !it.options.isNullOrEmpty() }.partition { it.date == day }.let { it.first + it.second }
+
+    /** The session Start is for on [day]: what is open, else the next one when it may be done early. Null: an easy one. */
+    fun offer(day: String): PlannedCardio? = open(day).firstOrNull()
+        ?: if (doneToday && date == day) null else sessions.firstOrNull { it.early && it.date > day && !it.options.isNullOrEmpty() }
+
+    /** What the week's list starts when [d] is tapped: any session still open; a race only from its day on. */
+    fun startable(d: CardioDay, day: String): PlannedCardio? =
+        if (d.done || d.skipped || (d.race && d.date > day)) null else sessions.firstOrNull { it.key == d.key && !it.options.isNullOrEmpty() }
+
+    /** The easy session offered first. */
+    val usual get() = easy.firstOrNull { it.id == "30" } ?: easy.firstOrNull()
 
     fun machine(id: String?) = machines.firstOrNull { it.id == id } ?: ordered.firstOrNull() ?: Machine("treadmill", "Treadmill", "running", indoor = true, run = true)
 

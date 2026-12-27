@@ -30,6 +30,7 @@ import '../../gamification/domain/streaks.dart';
 import '../../gamification/domain/xp.dart' show LevelInfo;
 import '../../gamification/presentation/level_borders_sheet.dart';
 import '../../gamification/presentation/level_frame.dart';
+import '../../ranks/presentation/ladder_pill.dart';
 import '../../ranks/presentation/progress_screen.dart' show enterBodyweight;
 import '../../ranks/domain/ranks.dart' show RankScore;
 import '../../ranks/presentation/rank_badge.dart';
@@ -175,16 +176,7 @@ class _HeroCard extends ConsumerWidget {
                           : Text('Log a ranked lift to place on the ladder.', style: TextStyle(color: AppColors.textSecondary)),
                     ),
                     const SizedBox(height: 10),
-                    Container(
-                      key: const ValueKey('home-see-ladder'),
-                      padding: const EdgeInsets.fromLTRB(12, 7, 8, 7),
-                      decoration: BoxDecoration(color: AppColors.textPrimary.withValues(alpha: 0.08), borderRadius: BorderRadius.circular(Radii.pill)),
-                      child: Row(mainAxisSize: MainAxisSize.min, children: [
-                        Text('See the ladder', style: AppType.caption.copyWith(fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
-                        const SizedBox(width: 2),
-                        Icon(Icons.chevron_right_rounded, size: 18, color: AppColors.textPrimary),
-                      ]),
-                    ),
+                    const LadderPill(key: ValueKey('home-see-ladder')),
                   ],
                 ),
                 ),

@@ -39,7 +39,7 @@ void main() {
     await h.waitFor(find.byKey(const ValueKey('cardio-no-plan')), reason: 'the way to a plan');
     await h.waitFor(find.byKey(const ValueKey('cardio-quick')), reason: 'an easy session');
     await h.waitFor(find.byKey(const ValueKey('cardio-engine')), reason: 'Engine');
-    await h.waitFor(find.byKey(const ValueKey('stat-vo2')), reason: 'Fitness snapshot');
+    await h.waitFor(find.byKey(const ValueKey('cardio-numbers')), reason: 'the way to the fitness numbers');
     await h.waitFor(find.byKey(const ValueKey('cardio-empty')), reason: 'no sessions yet');
     await h.expectNoLoggedErrors();
     await h.dispose();

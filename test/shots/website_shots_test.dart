@@ -127,7 +127,7 @@ void main() {
     await d.settle(8);
     for (final (what, route, pages) in const [
       ('ladder', '/ladder', 1), ('store', '/store', 2), ('season', '/season', 2), ('achievements', '/achievements', 2), ('card', '/my-card', 1), //
-      ('engine', '/cardio/engine', 2), ('inventory', '/inventory', 1),
+      ('engine', '/cardio/engine', 1), ('engine-ladder', '/ladder/engine', 1), ('inventory', '/inventory', 1),
     ]) {
       await d.push(route);
       await d.shot(what);

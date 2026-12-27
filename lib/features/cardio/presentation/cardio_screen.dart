@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
-import '../../../core/domain/dates.dart';
 import '../../../core/platform/platform_words.dart';
 import '../../../core/ui/ui.dart';
 import '../../../core/widgets/common.dart';
@@ -19,12 +18,12 @@ import '../domain/plan_models.dart';
 import '../domain/schedule.dart';
 import '../domain/session_text.dart';
 import '../domain/week_model.dart';
+import '../../ranks/presentation/ladder_pill.dart';
 import 'engine_orb.dart';
-import 'fitness_snapshot.dart';
 import 'imported_widgets.dart';
 import 'run_widgets.dart';
 
-/// The Cardio tab: what to do today, the week and the plan; then the Engine, the fitness numbers and what was done.
+/// The Cardio tab: what to do today and this week, the Engine, and what was done. The fitness numbers are in the Engine, the phases in the plan.
 class CardioScreen extends ConsumerWidget {
   const CardioScreen({super.key});
 
@@ -37,8 +36,6 @@ class CardioScreen extends ConsumerWidget {
         _Program(),
         SectionHeader('Engine'),
         _EngineCard(),
-        SectionHeader('Fitness snapshot'),
-        FitnessSnapshot(),
         SectionHeader('Sessions'),
         _SessionList(),
       ]),
@@ -134,10 +131,10 @@ class _QuickCard extends StatelessWidget {
   Widget build(BuildContext context) => ListCard(children: [
         ListRow(
           key: const ValueKey('cardio-quick'),
-          icon: Icons.bolt_rounded,
+          icon: Icons.play_arrow_rounded,
           iconColor: AppColors.primary,
-          title: const Text('Easy cardio'),
-          subtitle: const Text('Any machine, as long as you like'),
+          title: const Text('Start easy cardio'),
+          subtitle: const Text('Outside the plan, any machine'),
           onTap: () => context.push(Routes.cardioPrep()),
         ),
       ]);
@@ -176,7 +173,10 @@ class _Today extends ConsumerWidget {
       );
     } else {
       final next = d.next;
+      // The next one can be looked at, and done today.
+      final early = d.canDoNext;
       card = GameCard(
+        onTap: early ? () => context.push(Routes.cardioPrep(next!.session.key)) : null,
         key: ValueKey(d.doneToday ? 'cardio-done-today' : 'cardio-rest'),
         child: Row(children: [
           IconChip(icon: d.doneToday ? Icons.check_rounded : Icons.bedtime_rounded, color: d.doneToday ? AppColors.primary : AppColors.textSecondary, size: 44),
@@ -186,12 +186,13 @@ class _Today extends ConsumerWidget {
               Text(d.doneToday ? 'Done for today' : 'No cardio today', style: AppType.titleL.copyWith(fontSize: 20)),
               const SizedBox(height: 2),
               Text(
-                next == null ? 'Nothing left in this plan.' : 'Next: ${sessionTitle(next.session)}, ${next.date == addDays(today, 1) ? 'tomorrow' : dayName(next.date)}',
+                next == null ? 'Nothing left in this plan.' : 'Next: ${sessionTitle(next.session)}, ${dayAway(next.date, today)}',
                 key: const ValueKey('cardio-next'),
                 style: AppType.bodyS.copyWith(color: AppColors.textSecondary),
               ),
             ]),
           ),
+          if (early) Icon(Icons.chevron_right_rounded, color: AppColors.textTertiary),
         ]),
       );
     }
@@ -228,7 +229,7 @@ class _Today extends ConsumerWidget {
   }
 }
 
-/// The plan's week, Monday to Sunday, and where it is in the whole.
+/// The plan's week, Monday to Sunday, and the way to the whole plan.
 class _WeekCard extends ConsumerWidget {
   const _WeekCard({required this.plan});
   final CardioPlan plan;
@@ -237,7 +238,7 @@ class _WeekCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final w = ref.watch(cardioWeekProvider(null));
     if (w == null) return const SizedBox();
-    final today = ref.watch(todayProvider), t = context.tokens, note = plan.weeks[w.index - 1].note;
+    final today = ref.watch(todayProvider), first = ref.watch(cardioPlanSpecProvider).value?.firstDay, t = context.tokens, note = plan.weeks[w.index - 1].note;
     return GameCard(
       key: const ValueKey('cardio-week'),
       onTap: () => context.push(Routes.cardioPlan),
@@ -245,19 +246,17 @@ class _WeekCard extends ConsumerWidget {
         Row(children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(plan.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppType.title),
-              Text('Week ${w.index} of ${w.total} · ${w.phase}', key: const ValueKey('cardio-week-title'), style: AppType.bodyS.copyWith(color: t.textSecondary)),
+              Text(first != null && today.isBefore(first) ? 'Your plan starts ${dayAway(first, today)}' : 'This week', style: AppType.title),
+              Text('${plan.name} · week ${w.index} of ${w.total}', key: const ValueKey('cardio-week-title'), maxLines: 1, overflow: TextOverflow.ellipsis, style: AppType.bodyS.copyWith(color: t.textSecondary)),
             ]),
           ),
-          Text('${w.doneCount} of ${w.plannedCount}', key: const ValueKey('cardio-week-count'), style: AppType.title),
-          const SizedBox(width: 4),
-          Icon(Icons.chevron_right_rounded, color: t.textTertiary),
+          Text('${w.doneCount} of ${w.plannedCount} done', key: const ValueKey('cardio-week-count'), style: AppType.title),
         ]),
         const SizedBox(height: 14),
         Row(children: [for (final d in w.days) Expanded(child: _Day(day: d, today: today))]),
-        const SizedBox(height: 14),
-        PhaseBar(phases: plan.phases, weeks: plan.weeks.length, week: w.index),
         if (note != null) Padding(padding: const EdgeInsets.only(top: 12), child: Text(note, key: const ValueKey('cardio-week-note'), style: AppType.bodyS.copyWith(color: t.textSecondary))),
+        const SizedBox(height: 14),
+        const LadderPill(key: ValueKey('cardio-see-plan'), label: 'See the whole plan'),
       ]),
     );
   }
@@ -300,6 +299,7 @@ class _Day extends StatelessWidget {
 
 class _EngineCard extends ConsumerWidget {
   const _EngineCard();
+  static const _hero = 'cardio-orb';
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -308,37 +308,62 @@ class _EngineCard extends ConsumerWidget {
     final loading = snapshot.isLoading && !snapshot.hasValue;
     final pct = snapshot.value?.vo2Percentile;
     final rank = pct == null ? null : engineRankFromPercentile(pct);
+    final vo2 = snapshot.value?.vo2Max, rest = snapshot.value?.restingHrKnown == true ? snapshot.value!.restingHr.round() : null;
+    final color = rank == null ? AppColors.textSecondary : AppColors.ink(engineColor(rank.tier));
+    void ladder() => context.push(Routes.engineLadderFrom(_hero));
+    // Built like the rank on Home: the badge and the pill open the ladder, the card opens the numbers behind it.
     return GameCard(
       key: const ValueKey('cardio-engine'),
       onTap: () => context.push(Routes.cardioEngine),
-      child: Row(children: [
-        SizedBox.square(
-          dimension: 72,
-          child: Swap(
-            id: loading ? 'loading' : rank?.tier ?? 'none',
-            sized: false,
-            alignment: Alignment.center,
-            child: loading
-                ? const SkeletonBox(height: 72, width: 72, radius: 36)
-                : rank != null
-                    ? EngineOrbPlaceholder(rank: rank)
-                    : Center(child: Icon(Icons.local_fire_department_outlined, size: 40, color: AppColors.textTertiary)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          GestureDetector(
+            onTap: rank == null ? null : ladder,
+            child: SizedBox.square(
+              dimension: 96,
+              child: Swap(
+                id: loading ? 'loading' : rank?.tier ?? 'none',
+                sized: false,
+                alignment: Alignment.center,
+                child: loading
+                    ? const SkeletonBox(height: 72, width: 72, radius: 36)
+                    : rank != null
+                        ? Hero(tag: _hero, child: EngineOrbPlaceholder(rank: rank, size: 96))
+                        : Center(child: Icon(Icons.local_fire_department_outlined, size: 40, color: AppColors.textTertiary)),
+              ),
+            ),
           ),
-        ),
-        const SizedBox(width: 16),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            RollingText(loading ? ' ' : rank?.name ?? 'No Engine yet', textKey: const ValueKey('cardio-engine-name'), style: AppType.titleL),
-            RollingText(loading ? ' ' : rank == null ? 'Needs a VO2 max reading' : '${rank.heat.round()}° / 100° to the next level', style: TextStyle(color: AppColors.textSecondary)),
-          ]),
-        ),
-        const Icon(Icons.chevron_right_rounded),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              RollingText(loading ? ' ' : rank?.name ?? 'No Engine yet', textKey: const ValueKey('cardio-engine-name'), style: AppType.displayL.copyWith(fontSize: 26, color: color)),
+              const SizedBox(height: 8),
+              if (rank != null) RrBar(progress: rank.heat / 100, color: color, trailing: '${rank.heat.round()}°') else Text(loading ? ' ' : 'Needs a VO2 max reading', style: AppType.bodyS.copyWith(color: AppColors.textSecondary)),
+              const SizedBox(height: 10),
+              Pressable(key: const ValueKey('cardio-see-ladder'), onTap: ladder, child: const LadderPill()),
+            ]),
+          ),
+        ]),
+        Divider(height: 25, color: AppColors.outline),
+        Row(children: [
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('Your fitness numbers', style: AppType.body.copyWith(fontWeight: FontWeight.w600)),
+              Text(
+                [if (vo2 != null) 'VO2 max ${vo2.toStringAsFixed(1)}', if (rest != null) 'resting heart rate $rest', if (vo2 == null && rest == null) 'VO2 max, resting heart rate, HRV, recovery'].join(' · '),
+                key: const ValueKey('cardio-numbers'),
+                style: AppType.bodyS.copyWith(color: AppColors.textSecondary),
+              ),
+            ]),
+          ),
+          Icon(Icons.chevron_right_rounded, color: AppColors.textTertiary),
+        ]),
       ]),
     );
   }
 }
 
-/// What was done, newest first, filterable by type.
+/// What was done, newest first: the last few, then all of it with a filter by type.
 class _SessionList extends ConsumerStatefulWidget {
   const _SessionList();
 
@@ -347,7 +372,9 @@ class _SessionList extends ConsumerStatefulWidget {
 }
 
 class _SessionListState extends ConsumerState<_SessionList> {
+  static const _few = 3;
   String? _type;
+  bool _all = false;
 
   @override
   Widget build(BuildContext context) {
@@ -361,9 +388,9 @@ class _SessionListState extends ConsumerState<_SessionList> {
       return AppCard(key: const ValueKey('cardio-empty'), child: Text('Nothing yet. Your sessions show here with their zones and score.', style: TextStyle(color: AppColors.textSecondary)));
     }
     final types = <String, String>{for (final r in all) r.type: r.title};
-    final shown = [for (final r in all) if (_type == null || r.type == _type) r];
+    final shown = [for (final r in all) if (!_all || _type == null || r.type == _type) r].take(_all ? all.length : _few);
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      if (types.length > 1)
+      if (_all && types.length > 1)
         SizedBox(
           height: 44,
           child: ListView(scrollDirection: Axis.horizontal, children: [
@@ -377,6 +404,11 @@ class _SessionListState extends ConsumerState<_SessionList> {
         padding: const EdgeInsets.symmetric(vertical: 4),
         child: SmoothColumn(children: [for (final r in shown) _SessionRow(key: ValueKey('row-${r.id}'), rec: r)]),
       ),
+      if (all.length > _few)
+        Padding(
+          padding: const EdgeInsets.only(top: 10),
+          child: SButton(key: const ValueKey('cardio-all-sessions'), compact: true, variant: SButtonVariant.secondary, label: _all ? 'Show fewer' : 'Show all ${all.length}', onPressed: () => setState(() => _all = !_all)),
+        ),
     ]);
   }
 }

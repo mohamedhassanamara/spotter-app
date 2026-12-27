@@ -2185,6 +2185,15 @@ them is new. Where the older section below disagrees (importing, "read-only Heal
   A race on a Monday or Tuesday makes the week before ease off.
 - **Landscape is a button**, on the live session only, not how the phone is held: it works with the phone's rotation lock on and does not flip on a
   treadmill. Leaving the screen turns the app upright; coming back to the same session keeps it. Tablets turn by themselves.
+- **A plan begins in a week that has one of its days left**, otherwise next Monday (`CardioPlanSpec.firstWeek`): an empty first week was a week lost.
+  Plans made before this move by themselves while they are still in that empty week.
+- **The start is always asked** when a plan is made, with nothing chosen beforehand; week 1 is the first week from then with a training day in it.
+- **Any open session of this week can be started on any day**, from the plan on the phone and from Week plan on the watches. Only a race keeps its day.
+- **Several goals are one "Fitness plan"**; the plan's screen lists them. The Cardio tab holds today, the week, the Engine and the last three
+  sessions. The fitness numbers are in the Engine, the phases in the plan, each reached by a named button.
+- **The Engine has its own ladder** (`/ladder/engine`), built like the one of the lifts and sharing its full-screen viewer (`showLadderViewer`).
+  Profile opens each rank's ladder over itself. "Ahead of 7%" and not "top 93%": a low step is not dressed up.
+- **Every titled sheet has a Close that stays put** (`AppSheet`): long content, such as the ready-made plans, left no visible way out.
 - **Importing from Health is gone.** Sessions imported earlier stay, with their XP and achievements. Workouts in Health are still read for the
   highest heart rate only.
 

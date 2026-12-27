@@ -21,6 +21,9 @@ Code: `lib/features/watch`, `ios/Runner/WatchBridge.swift`, `ios/SpotterWatchApp
 The same link carries cardio sessions. `live.cardio` is the running session (`CardioRun`: steps, start, pauses, skips), `plan.cardio` what can be
 started here: today's session with its ways to do it, what is still open this week, easy ones, and the machines.
 
+- Cardio has its own card with Start under the next workout, every day: the session that is due, on a day without one the next (`early`), else an easy
+  30 minutes. Only once today's session is done is it just a row.
+- `days` is the week to look at (`Week plan`), done and coming; a tap opens a session with its Start on any day, a race only from its day on.
 - Where a session stands is worked out from the clock on each device, so both turn over on the same second and nothing is sent per second.
 - Its id starts with `c-`; that is how `recording`, `record` and the heart-rate messages find it.
 - Heart-rate ranges are sent for running; the machine's offset is taken off on the watch, so the machine can be changed without the phone.
