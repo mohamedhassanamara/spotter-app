@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -10,7 +9,6 @@ import 'core/diagnostics/error_log.dart';
 import 'core/domain/dates.dart';
 import 'core/domain/history.dart';
 import 'core/domain/muscles.dart';
-import 'core/health/fake_health_data_source.dart';
 import 'core/health/health_data_source.dart';
 import 'core/health/platform_health_data_source.dart';
 import 'core/live_activity/live_activity_service.dart';
@@ -65,14 +63,8 @@ final notificationServiceProvider = Provider<NotificationService>((ref) => Notif
 /// The rest timer's lock-screen Live Activity (iOS).
 final liveActivityProvider = Provider<LiveActivityService>((ref) => defaultLiveActivityService(ref.watch(notificationServiceProvider)));
 
-final _healthKitProvider = Provider<HealthDataSource>((ref) => PlatformHealthDataSource());
-final _fakeHealthProvider = Provider<HealthDataSource>((ref) => FakeHealthDataSource());
-
-/// Real HealthKit, or the fake source when toggled in the debug menu (debug builds only).
-final healthSourceProvider = Provider<HealthDataSource>((ref) {
-  final fake = kDebugMode && ref.watch(currentSettingsProvider).useFakeHealth;
-  return fake ? ref.watch(_fakeHealthProvider) : ref.watch(_healthKitProvider);
-});
+/// Apple Health or Health Connect.
+final healthSourceProvider = Provider<HealthDataSource>((ref) => PlatformHealthDataSource());
 
 final exerciseRepositoryProvider = Provider((ref) => ExerciseRepository(ref.watch(databaseProvider)));
 final routineRepositoryProvider = Provider((ref) => RoutineRepository(ref.watch(databaseProvider)));

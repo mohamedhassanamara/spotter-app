@@ -12,9 +12,10 @@ import '../../../core/diagnostics/error_log.dart';
 import '../../../core/domain/dates.dart';
 import '../../../core/domain/training.dart';
 import '../../../core/theme/active_theme.dart';
+import '../../../core/theme/native_palette.dart';
 import '../../cardio/data/cardio_providers.dart';
 import '../../coach/domain/guardrail.dart';
-import '../../widgets/data/widget_sync.dart' show nativePalette, recentTrainedDays, routineMinutes;
+import '../../widgets/data/widget_sync.dart' show recentTrainedDays, routineMinutes;
 import '../../workout/data/session_repository.dart';
 import '../../workout/data/set_logger.dart';
 import '../../workout/data/workout_finisher.dart';
@@ -112,7 +113,9 @@ class WatchSync {
     _ref.listen(lastSummaryProvider, (_, s) {
       if (s != null && s.sessionId != _activeId) unawaited(_step(() => _ended(s.sessionId)));
     });
-    for (final ProviderListenable<Object?> p in [routinesProvider, historyProvider, gymEquipmentProvider, catalogProvider, dayStreakProvider, todayReadinessProvider]) {
+    // Listening also keeps them running with no screen open: a provider nobody listens to pauses, and waiting for it would never end.
+    _ref.listen(settingsProvider, (_, _) {});
+    for (final ProviderListenable<Object?> p in [routinesProvider, historyProvider, gymEquipmentProvider, catalogProvider, dayStreakProvider, todayReadinessProvider, bodyweightLoadedIdsProvider, programProvider, streakMarksProvider, cardioSnapshotProvider]) {
       _ref.listen(p, (_, _) => replan());
     }
     ActiveTheme.notifier.addListener(sendSoon);
@@ -223,7 +226,7 @@ class WatchSync {
     return {
       'v': watchProtocol,
       'rev': _rev,
-      'palette': nativePalette(ActiveTheme.pack),
+      'palette': nativePalette(),
       'saver': watch.saver,
       'haptics': watch.haptics,
       'follow': watch.follow,

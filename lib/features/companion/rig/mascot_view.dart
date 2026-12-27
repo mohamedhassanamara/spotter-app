@@ -10,6 +10,7 @@ import '../../../core/ui/ui.dart';
 import '../../../core/motion.dart';
 import 'mascot_painter.dart';
 import 'mascot_pose.dart';
+import '../application/companion_controller.dart' show companionRandom;
 
 /// Spotter, alive: idle breathing, random blinks, per-state motion (waving hand, hype hops, sleepy sway) and a smooth blend
 /// into every new [state]. Under Reduce Motion it holds the key pose and cross-fades between states.
@@ -55,7 +56,7 @@ class MascotView extends StatefulWidget {
 
 class _MascotViewState extends State<MascotView> with SingleTickerProviderStateMixin {
   late final Ticker _ticker = createTicker(_tick);
-  final _rnd = math.Random();
+  final _rnd = companionRandom();
   Duration _last = Duration.zero;
   double _t = 0; // seconds, scaled by speed
   double _blendFrom = 1; // 0 → 1 while blending into the new state

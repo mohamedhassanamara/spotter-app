@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app_providers.dart';
+import '../../../core/theme/native_palette.dart';
 import '../../../core/db/database.dart';
 import '../../../core/domain/dates.dart';
 import '../../../core/theme/app_theme.dart';
@@ -21,24 +22,6 @@ import '../../ranks/presentation/rank_badge.dart';
 import '../../workout/data/session_repository.dart';
 import '../../workout/domain/workout_activity.dart';
 import '../../workout/presentation/workout_actions.dart' show nextRoutine;
-
-/// The colors the native surfaces (widgets, Watch) draw in: the theme in use. ARGB numbers.
-Map<String, Object> nativePalette(ThemePack pack) {
-  final c = pack.colors;
-  int on(Color color, Color back) => readableOn(color, back, min: 3).toARGB32();
-  return {
-    'accent': on(c.primary, c.surface),
-    'onAccent': c.onPrimary.toARGB32(),
-    'warm': on(c.warning, c.surface),
-    'streak': on(c.streak, c.surface),
-    'background': c.background.withValues(alpha: 1).toARGB32(),
-    'panel': c.surface.withValues(alpha: 1).toARGB32(),
-    'track': c.surfaceTop.withValues(alpha: 1).toARGB32(),
-    'text': c.textPrimary.toARGB32(),
-    'secondary': readableOn(c.textSecondary, c.surface).toARGB32(),
-    'dark': !pack.isLight,
-  };
-}
 
 /// About how long a routine takes: its working sets at 45 s each plus the rest after them, to the nearest 5 minutes.
 int routineMinutes(Iterable<RoutineExercise> exercises) {
@@ -195,7 +178,7 @@ class WidgetSync {
   Future<void> flush() async {
     final data = _ref.read(widgetDataProvider);
     if (data == null) return;
-    final json = jsonEncode({...data, 'palette': nativePalette(ActiveTheme.pack)});
+    final json = jsonEncode({...data, 'palette': nativePalette()});
     final rank = data['rank'] as Map<String, Object?>?;
     final emblem = '${rank?['tier']}-${rank?['division']}';
     final outfit = spotterWardrobe.value;

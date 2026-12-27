@@ -22,6 +22,7 @@ import 'features/workout/presentation/rest_timer.dart';
 import 'features/store/data/store_providers.dart';
 import 'features/watch/data/watch_sync.dart';
 import 'features/widgets/data/widget_sync.dart';
+import 'features/workout/presentation/workout_actions.dart';
 import 'features/companion/rig/mascot_pose.dart';
 import 'features/ranks/domain/weight_rank_change.dart';
 import 'features/ranks/presentation/weight_change_popup.dart';
@@ -151,9 +152,19 @@ class _SpotterAppState extends ConsumerState<SpotterApp> {
     if (!_summaryWaiting) _show(Routes.summary);
   }
 
-  /// A tap on a widget: the running workout, the ladder, or just the app as it was. It never starts a workout.
+  /// A tap on a widget: the running workout, the ladder, or just the app as it was. Only the Start button starts the next workout.
   Future<void> _openWidget(String path) async {
     if (!(await ref.read(settingsProvider.future)).onboarded) return;
+    if (path == '/start') {
+      final sessions = ref.read(sessionRepositoryProvider);
+      if (await sessions.loadActive() == null) {
+        final routines = await ref.read(routinesProvider.future), history = await ref.read(historyProvider.future);
+        final next = nextRoutine(routines, history.sessions.reversed.where((s) => s.routineId != null).firstOrNull?.routineId);
+        if (next == null || next.exercises.isEmpty) return;
+        await prepareWorkout(ref.read, routine: next);
+      }
+      return _show(Routes.workout);
+    }
     if (path == Routes.ladder || path == Routes.workout && await ref.read(sessionRepositoryProvider).loadActive() != null) _show(path);
   }
 
@@ -188,7 +199,7 @@ class _SpotterAppState extends ConsumerState<SpotterApp> {
   /// Pulls fresh Health data on launch and whenever the app comes back to the foreground.
   Future<void> _refreshHealth() async {
     final settings = await ref.read(settingsProvider.future);
-    if (!settings.onboarded || !settings.healthPermissionsRequested && !settings.useFakeHealth) return;
+    if (!settings.onboarded || !settings.healthPermissionsRequested) return;
     await ref.read(healthSyncProvider.notifier).sync();
     // Types added after the first prompt (VO2 max, …) are asked for as soon as they are missing.
     await ref.read(cardioHealthAccessProvider).ensure();

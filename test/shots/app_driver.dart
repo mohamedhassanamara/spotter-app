@@ -14,7 +14,7 @@ import 'package:spotter/app_providers.dart';
 import 'package:spotter/bootstrap.dart';
 import 'package:spotter/core/content.dart';
 import 'package:spotter/core/db/database.dart';
-import 'package:spotter/core/health/fake_health_data_source.dart';
+import '../support/fake_health.dart';
 import 'package:spotter/core/notifications/notification_service.dart';
 import 'package:spotter/core/settings/app_settings.dart';
 import 'package:spotter/features/import/data/liftoff_import_service.dart';

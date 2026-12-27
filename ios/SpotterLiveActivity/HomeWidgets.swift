@@ -215,7 +215,7 @@ private struct WorkoutWidgetView: View {
                 Text("\(n.sets) sets · \(n.minutes) min").font(.system(size: 12, weight: .semibold)).foregroundStyle(look.secondary).lineLimit(1)
                 Spacer(minLength: 0)
                 HStack(alignment: .bottom) {
-                    Image(systemName: "play.fill").font(.system(size: 15, weight: .black)).foregroundStyle(look.onAccent).frame(width: 38, height: 38).background(Circle().fill(look.accent))
+                    Image(systemName: "dumbbell.fill").font(.system(size: 15, weight: .black)).foregroundStyle(look.onAccent).frame(width: 38, height: 38).background(Circle().fill(look.accent))
                     Spacer()
                     Art(name: SpotterWidgetData.spotter).frame(width: 62, height: 62)
                 }
@@ -247,7 +247,8 @@ private struct WorkoutWidgetView: View {
                     if n.exercises.count > 2 { Text("and \(n.exercises.count - 2) more").font(.system(size: 13, weight: .medium)).foregroundStyle(look.secondary) }
                     Spacer(minLength: 0)
                     HStack(spacing: 10) {
-                        start("Start", look)
+                        // The one place on a widget that starts a workout; everywhere else a tap opens the app.
+                        if let url = link("start") { Link(destination: url) { start("Start", look) } }
                         Text("\(n.sets) sets · \(n.minutes) min").font(.system(size: 12, weight: .semibold)).foregroundStyle(look.secondary).lineLimit(1)
                     }
                 }

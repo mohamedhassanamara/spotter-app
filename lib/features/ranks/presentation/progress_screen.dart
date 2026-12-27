@@ -911,7 +911,7 @@ class _HistoryTabState extends ConsumerState<_HistoryTab> {
   @override
   void initState() {
     super.initState();
-    final now = DateTime.now();
+    final now = ref.read(clockProvider)();
     _month = DateTime(now.year, now.month);
   }
 

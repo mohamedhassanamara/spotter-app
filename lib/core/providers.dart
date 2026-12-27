@@ -61,7 +61,6 @@ class SettingsController {
   Future<void> setDefaultRir(int v) => _db.putSetting(SettingsModel.kDefaultRir, '${v.clamp(0, 5)}');
   Future<void> setRestCompound(int s) => _db.putSetting(SettingsModel.kRestCompound, '$s');
   Future<void> setRestIsolation(int s) => _db.putSetting(SettingsModel.kRestIsolation, '$s');
-  Future<void> setUseFakeHealth(bool v) => _db.putSetting(SettingsModel.kFakeHealth, '$v');
   Future<void> setHealthRequested(bool v) => _db.putSetting(SettingsModel.kHealthRequested, '$v');
 
   Future<void> setRestTimer(DateTime? endsAt, int? totalSeconds) async {

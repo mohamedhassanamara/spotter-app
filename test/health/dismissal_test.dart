@@ -8,6 +8,8 @@ import 'package:spotter/features/cardio/data/cardio_health_source.dart';
 import 'package:spotter/features/cardio/data/cardio_providers.dart';
 import 'package:spotter/features/health_import/data/health_import_service.dart';
 
+import '../support/fake_cardio.dart';
+
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   late AppDatabase db;

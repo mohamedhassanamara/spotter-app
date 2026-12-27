@@ -7,6 +7,8 @@ import 'package:spotter/features/cardio/domain/vo2_norms.dart';
 
 import 'harness.dart';
 
+import '../test/support/fake_cardio.dart';
+
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 

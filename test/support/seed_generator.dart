@@ -2,23 +2,24 @@ import 'dart:math' as math;
 
 import 'package:drift/drift.dart';
 
-import '../../../core/db/database.dart';
-import '../../../core/domain/dates.dart';
-import '../../../core/domain/equipment.dart';
-import '../../../core/health/fake_health_data_source.dart';
-import '../../../core/settings/app_settings.dart';
-import '../../coach/data/coach_context.dart';
-import '../../coach/domain/guardrail.dart';
-import '../../gamification/data/gamification_repository.dart';
-import '../../gamification/domain/quests.dart';
-import '../../library/domain/exercise_info.dart';
-import '../../readiness/data/readiness_repository.dart';
-import '../../readiness/domain/readiness.dart';
-import '../../workout/data/finish_service.dart';
-import '../../workout/data/history_repository.dart';
-import '../../program/data/program_repository.dart';
-import '../../workout/data/routine_repository.dart';
-import '../../workout/data/session_repository.dart';
+import 'package:spotter/core/db/database.dart';
+import 'package:spotter/core/domain/dates.dart';
+import 'package:spotter/core/domain/equipment.dart';
+import 'package:spotter/core/settings/app_settings.dart';
+import 'package:spotter/features/coach/data/coach_context.dart';
+import 'package:spotter/features/coach/domain/guardrail.dart';
+import 'package:spotter/features/gamification/data/gamification_repository.dart';
+import 'package:spotter/features/gamification/domain/quests.dart';
+import 'package:spotter/features/library/domain/exercise_info.dart';
+import 'package:spotter/features/readiness/data/readiness_repository.dart';
+import 'package:spotter/features/readiness/domain/readiness.dart';
+import 'package:spotter/features/workout/data/finish_service.dart';
+import 'package:spotter/features/workout/data/history_repository.dart';
+import 'package:spotter/features/program/data/program_repository.dart';
+import 'package:spotter/features/workout/data/routine_repository.dart';
+import 'package:spotter/features/workout/data/session_repository.dart';
+
+import 'fake_health.dart';
 
 class SeedReport {
   const SeedReport({required this.sessions, required this.sets, required this.freezes, required this.xp});
@@ -123,7 +124,6 @@ class SeedGenerator {
 
     onProgress?.call('Wiping training data…');
     await wipeTrainingData();
-    await _db.putSetting(SettingsModel.kFakeHealth, 'true');
 
     onProgress?.call('Generating 90 days of Health data…');
     await readinessRepo.sync(fake, now: now, days: 90);

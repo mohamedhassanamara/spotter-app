@@ -362,7 +362,7 @@ class _ExerciseBlockState extends ConsumerState<ExerciseBlock> {
           sliver: SliverMainAxisGroup(slivers: [
             SliverPersistentHeader(
               pinned: true,
-              delegate: _PinnedHeader(height: _headerHeight, there: there, child: header),
+              delegate: _PinnedHeader(height: _headerHeight(context), there: there, child: header),
             ),
             SliverToBoxAdapter(child: RevealBox(animation: widget.presence, child: card)),
           ]),
@@ -371,7 +371,8 @@ class _ExerciseBlockState extends ConsumerState<ExerciseBlock> {
     );
   }
 
-  static const double _headerHeight = 68;
+  /// A name of two lines and the count, at the text size in use.
+  static double _headerHeight(BuildContext context) => 8 + MediaQuery.textScalerOf(context).scale(60).clamp(60, 160);
 
   /// One line of the coach under the prescription, or nothing.
   Widget _note(String? text, String key, {required Color color, IconData? icon}) => Reveal(

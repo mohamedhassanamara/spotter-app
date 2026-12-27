@@ -9,6 +9,8 @@ import 'package:spotter/features/workout/data/routine_repository.dart';
 
 import 'harness.dart';
 
+import '../test/support/fake_cardio.dart';
+
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 

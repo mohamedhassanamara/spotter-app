@@ -10,6 +10,8 @@ import 'package:spotter/features/cardio/domain/vo2_norms.dart';
 
 import 'harness.dart';
 
+import '../test/support/fake_cardio.dart';
+
 /// Cardio without a plan: a (fake) Health workout is imported from the Cardio tab, its details page shows the score and the zones, and the day
 /// counts once for the streak. `--dart-define=SHOTS_DIR=…` writes the screenshots (docs/screenshots/cardio-lite).
 void main() {

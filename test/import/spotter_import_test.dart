@@ -6,7 +6,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spotter/core/db/database.dart';
 import 'package:spotter/core/settings/app_settings.dart';
-import 'package:spotter/features/debug/data/seed_generator.dart';
+import '../support/seed_generator.dart';
 import 'package:spotter/features/export/data/export_service.dart';
 import 'package:spotter/features/import/data/spotter_import_service.dart';
 import 'package:spotter/features/library/data/exercise_repository.dart';

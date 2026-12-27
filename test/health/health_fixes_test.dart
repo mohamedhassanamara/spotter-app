@@ -20,6 +20,8 @@ import 'package:spotter/features/readiness/domain/metrics_aggregator.dart' show 
 import 'package:spotter/features/workout/data/backfill_service.dart';
 import 'package:spotter/features/workout/domain/backfill_draft.dart';
 
+import '../support/fake_cardio.dart';
+
 final _now = DateTime(2026, 11, 9, 20);
 DateTime _day(int ago, [int hour = 18]) => DateTime(2026, 11, 9 - ago, hour);
 

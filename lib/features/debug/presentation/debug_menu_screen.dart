@@ -12,8 +12,6 @@ import '../../../router.dart';
 import '../../tutorials/data/edb_v2/edb_budget.dart';
 import '../../tutorials/data/edb_v2/edb_client.dart';
 import '../../tutorials/data/edb_v2/edb_providers.dart';
-import '../data/seed_generator.dart';
-import '../../../core/platform/platform_words.dart';
 
 final _tableCountsProvider = FutureProvider.autoDispose<Map<String, int>>((ref) async {
   final db = ref.watch(databaseProvider);
@@ -60,50 +58,8 @@ class _DebugMenuScreenState extends ConsumerState<DebugMenuScreen> {
     }
   }
 
-  Future<void> _seed() async {
-    final ok = await confirm(
-      context,
-      title: 'Seed 12 weeks?',
-      message: 'This wipes all sessions, routines, XP, achievements, quests, freezes, Health metrics and bodyweights, '
-          'then generates 12 weeks of PPL history with fake Health data. The exercise library and settings are kept.',
-      action: 'Wipe & seed',
-      destructive: true,
-    );
-    if (!ok) return;
-    await _run('Seeding', () async {
-      final catalog = await ref.read(catalogProvider.future);
-      final settings = ref.read(currentSettingsProvider);
-      final report = await SeedGenerator(ref.read(databaseProvider)).seed(
-        now: DateTime.now(),
-        catalog: catalog,
-        settings: settings,
-        onProgress: (m) {
-          if (mounted) setState(() => _status = m);
-        },
-      );
-      await ref.read(settingsControllerProvider).setOnboarded(true);
-      return 'Seeded: $report';
-    });
-  }
-
-  Future<void> _wipe() async {
-    final ok = await confirm(
-      context,
-      title: 'Wipe training data?',
-      message: 'Deletes all sessions, routines, XP, achievements, quests, freezes, Health metrics and bodyweights.',
-      action: 'Wipe',
-      destructive: true,
-    );
-    if (!ok) return;
-    await _run('Wiping', () async {
-      await SeedGenerator(ref.read(databaseProvider)).wipeTrainingData();
-      return 'Training data wiped';
-    });
-  }
-
   @override
   Widget build(BuildContext context) {
-    final settings = ref.watch(currentSettingsProvider);
     final counts = ref.watch(_tableCountsProvider);
     return Scaffold(
       appBar: AppBar(title: const Text('Debug menu')),
@@ -128,19 +84,6 @@ class _DebugMenuScreenState extends ConsumerState<DebugMenuScreen> {
           AppCard(
             padding: const EdgeInsets.symmetric(vertical: 4),
             child: Column(children: [
-              SwitchListTile(
-                title: const Text('Use fake Health data'),
-                subtitle: const Text('Deterministic HRV, resting HR, sleep and body mass'),
-                value: settings.useFakeHealth,
-                onChanged: _busy
-                    ? null
-                    : (v) => _run('Switching source', () async {
-                          await ref.read(settingsControllerProvider).setUseFakeHealth(v);
-                          await ref.read(settingsProvider.future);
-                          await ref.read(healthSyncProvider.notifier).sync();
-                          return v ? 'Fake Health data on and synced' : '${PlatformWords.health} on and synced';
-                        }),
-              ),
               ListTile(
                 leading: const Icon(Icons.calculate_outlined),
                 title: const Text('Recompute readiness'),
@@ -227,23 +170,6 @@ class _DebugMenuScreenState extends ConsumerState<DebugMenuScreen> {
           ),
           const SizedBox(height: 8),
           const AppCard(child: _EdbUsage()),
-          const SectionHeader('Data'),
-          AppCard(
-            padding: const EdgeInsets.symmetric(vertical: 4),
-            child: Column(children: [
-              ListTile(
-                leading: Icon(Icons.auto_awesome_rounded, color: AppColors.primary),
-                title: const Text('Seed 12 weeks of history'),
-                subtitle: const Text('6 sessions/week PPL, progression, override episodes, varied recovery'),
-                onTap: _busy ? null : _seed,
-              ),
-              ListTile(
-                leading: Icon(Icons.delete_forever_rounded, color: AppColors.danger),
-                title: const Text('Wipe training data'),
-                onTap: _busy ? null : _wipe,
-              ),
-            ]),
-          ),
           const SectionHeader('Table row counts'),
           AppCard(
             child: AsyncBody(

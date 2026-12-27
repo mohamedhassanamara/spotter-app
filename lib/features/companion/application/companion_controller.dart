@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -11,6 +12,13 @@ import '../domain/companion.dart';
 import '../domain/director.dart';
 import '../domain/message_library.dart';
 import '../rig/mascot_pose.dart';
+
+/// Where Spotter's choices of words and small moves come from; picture tests make it repeat.
+@visibleForTesting
+math.Random Function() companionRandomSource = math.Random.new;
+
+// ignore: invalid_use_of_visible_for_testing_member
+math.Random companionRandom() => companionRandomSource();
 
 final companionSettingsProvider = StreamProvider<CompanionSettings>(
   (ref) => ref.watch(databaseProvider).watchSettings().map(CompanionSettings.fromMap).distinct(),
@@ -64,7 +72,7 @@ class SpotterState {
 /// picks the tone and the line and shows one bubble at a time. Spotter never speaks aloud: its lines are text.
 class CompanionController extends Notifier<SpotterState> {
   final director = CompanionDirector();
-  final _random = math.Random();
+  final _random = companionRandom();
   Timer? _hide;
   Timer? _mouth;
   int? _workout;

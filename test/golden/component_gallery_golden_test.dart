@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spotter/core/ui/ui.dart';
 import 'package:spotter/features/debug/presentation/component_gallery_screen.dart';
@@ -10,7 +11,7 @@ void main() {
 
   testWidgets('component gallery', (tester) async {
     useIphone(tester, height: 9000);
-    await tester.pumpWidget(goldenApp(const ComponentGalleryScreen(staticFrame: true)));
+    await tester.pumpWidget(ProviderScope(child: goldenApp(const ComponentGalleryScreen(staticFrame: true))));
     await tester.pump(const Duration(seconds: 1));
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/component_gallery.png'));
   });

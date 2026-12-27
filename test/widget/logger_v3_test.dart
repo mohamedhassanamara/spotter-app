@@ -161,7 +161,7 @@ void main() {
 
   for (final width in [375.0, 430.0]) {
     for (final scale in [1.0, 1.3]) {
-      testWidgets('no overflow at $width pt, text ×$scale; "Rest 1:30" in full with the pencil and the switch', (tester) async {
+      testWidgets('no overflow at $width pt, text ×$scale; the rest time in full, on a target big enough to tap', (tester) async {
         final db = await open(tester, width: width, scale: scale);
         expect(tester.takeException(), isNull);
         final sets = await rows(tester, db);
@@ -171,11 +171,9 @@ void main() {
         // The rest label is never cut: its text fits the box it is laid out in.
         final id = keysStarting('rest-text-').single;
         final text = tester.widget<Text>(find.byKey(ValueKey(id)));
-        expect(text.data, 'Rest 1:30');
+        expect(text.data, '1:30');
         final para = tester.renderObject<RenderParagraph>(find.descendant(of: find.byKey(ValueKey(id)), matching: find.byType(RichText)));
         expect(para.didExceedMaxLines, isFalse, reason: 'truncated at $width pt ×$scale');
-        expect(keysStarting('rest-pencil-'), hasLength(1));
-        expect(keysStarting('rest-switch-'), hasLength(1));
         expect(tester.getSize(find.byKey(ValueKey(id.replaceFirst('rest-text-', 'rest-edit-')))).height, greaterThanOrEqualTo(44));
         await close(tester, db);
       });

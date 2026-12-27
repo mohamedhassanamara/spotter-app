@@ -1,10 +1,10 @@
 import 'dart:math' as math;
 
-import '../../features/readiness/domain/metrics_aggregator.dart';
-import '../domain/dates.dart';
-import 'health_data_source.dart';
+import 'package:spotter/features/readiness/domain/metrics_aggregator.dart';
+import 'package:spotter/core/domain/dates.dart';
+import 'package:spotter/core/health/health_data_source.dart';
 
-/// Deterministic fake Health data for tests, the debug toggle and the seed generator.
+/// Deterministic fake Health data for tests.
 ///
 /// Every night is derived from a hash of its date, so the same day always yields the same
 /// samples. Includes a few rough nights (low HRV, short sleep, elevated RHR).
@@ -17,7 +17,7 @@ class FakeHealthDataSource implements HealthDataSource {
   final List<(DateTime, DateTime)>? workouts;
 
   @override
-  String get name => 'Fake data (debug)';
+  String get name => 'Made-up data';
 
   @override
   bool get isFake => true;

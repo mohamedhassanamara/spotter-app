@@ -57,8 +57,9 @@ class SummaryScreen extends ConsumerWidget {
         ),
         values: {
           'sets': '${s.workingSets}',
-          'prs': '${s.prs.length}',
-          'beats': '${WorkoutSpotter.beatsIn(s.sessionId)}',
+          // Lines that count these are for two or more: fewer, or not known (sets logged on the Watch), leaves such a line out.
+          'prs': s.prs.length > 1 ? '${s.prs.length}' : '',
+          'beats': WorkoutSpotter.beatsIn(s.sessionId) > 1 ? '${WorkoutSpotter.beatsIn(s.sessionId)}' : '',
           'minutes': '${s.duration.inMinutes}',
         },
       ),

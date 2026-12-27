@@ -13,10 +13,9 @@ import 'package:spotter/core/db/database.dart';
 import 'package:spotter/core/diagnostics/error_log.dart';
 import 'package:spotter/core/domain/dates.dart';
 import 'package:spotter/core/domain/equipment.dart';
-import 'package:spotter/core/health/fake_health_data_source.dart';
+import '../../test/support/fake_health.dart';
 import 'package:spotter/core/providers.dart';
 import 'package:spotter/core/settings/app_settings.dart';
-import 'package:spotter/features/cardio/data/cardio_health_source.dart';
 import 'package:spotter/features/cardio/data/cardio_providers.dart';
 import 'package:spotter/features/coach/data/coach_context.dart';
 import 'package:spotter/features/gamification/data/gamification_repository.dart';
@@ -33,6 +32,8 @@ import 'package:spotter/features/workout/data/finish_service.dart';
 import 'package:spotter/features/workout/data/history_repository.dart';
 import 'package:spotter/features/workout/data/routine_repository.dart';
 import 'package:spotter/features/workout/data/session_repository.dart';
+
+import '../../test/support/fake_cardio.dart';
 
 /// Best single at the start, in kg.
 const _start = <String, double>{
@@ -86,7 +87,6 @@ Future<void> _fill(AppDatabase db) async {
   final now = DateTime.now(), rng = math.Random(7);
   await db.putSetting(SettingsModel.kOnboarded, 'true');
   await db.putSetting(SettingsModel.kHealthRequested, 'true');
-  await db.putSetting(SettingsModel.kFakeHealth, 'true');
   await db.putSetting(StoreKeys.profileName, 'Sam');
   final ready = ReadinessRepository(db), sessions = SessionRepository(db), gami = GamificationRepository(db), finish = FinishService(db);
   final fake = _SampleHealth();

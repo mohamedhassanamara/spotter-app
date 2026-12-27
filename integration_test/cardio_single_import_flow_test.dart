@@ -8,6 +8,8 @@ import 'package:spotter/features/cardio/domain/vo2_norms.dart';
 
 import 'harness.dart';
 
+import '../test/support/fake_cardio.dart';
+
 /// Importing one Health workout opens its details page, drawn and tappable (it used to show a black screen until a tab switch). Back returns
 /// to the Cardio tab, which is drawn too.
 void main() {

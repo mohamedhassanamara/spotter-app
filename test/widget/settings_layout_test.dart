@@ -6,10 +6,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:spotter/core/db/database.dart';
 import 'package:spotter/core/providers.dart' show databaseProvider;
 import 'package:spotter/core/theme/app_theme.dart';
-import 'package:spotter/features/cardio/data/cardio_health_source.dart';
 import 'package:spotter/features/cardio/data/cardio_providers.dart';
 import 'package:spotter/features/settings/presentation/cardio_settings_card.dart';
 import 'package:spotter/features/settings/presentation/gym_equipment_card.dart';
+
+import '../support/fake_cardio.dart';
 
 /// Every text in [finder] is wide enough to read: a status line squeezed into a near-zero-width column (one letter per line) is the failure.
 void _expectReadable(WidgetTester tester, {double minWidth = 100}) {

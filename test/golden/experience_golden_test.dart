@@ -69,7 +69,8 @@ void main() {
     await tester.pumpWidget(UncontrolledProviderScope(container: container, child: goldenApp(const SummaryScreen())));
     await tester.pump(const Duration(milliseconds: 200));
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/experience_summary_arriving.png'));
-    await tester.pump(const Duration(seconds: 4));
+    await pass(tester, const Duration(seconds: 6));
+    expect(find.textContaining('0 lifts'), findsNothing, reason: 'nothing is counted that did not happen');
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/experience_summary.png'));
     expect(find.text('12.6 t'), findsOneWidget, reason: 'the count-up ends on the exact value');
   });
@@ -101,7 +102,7 @@ void main() {
   testWidgets('rank sequence at its end: rows from the top, Continue in its reserved place', (tester) async {
     useIphone(tester);
     await tester.pumpWidget(goldenApp(RankSequenceScreen(gains: gains, onDone: () {})));
-    await tester.pump();
+    await pass(tester, const Duration(milliseconds: 400)); // The first row's own entrance.
     final firstRowTop = tester.getTopLeft(find.byKey(const ValueKey('gain-overall-Overall'))).dy;
     expect(firstRowTop, lessThan(260), reason: 'the first row is under the title, not at the bottom of the screen');
     await tester.pump(const Duration(seconds: 10));
@@ -112,9 +113,11 @@ void main() {
 
   testWidgets('empty state: the icon on its chip, title and message', (tester) async {
     useIphone(tester, height: 1500);
-    await tester.pumpWidget(goldenApp(const Scaffold(
-      body: EmptyState(icon: Icons.show_chart_rounded, title: 'No lifts yet', message: 'Finish a workout and each exercise gets its own e1RM chart here.'),
-    )));
+    await tester.pumpWidget(ProviderScope(
+      child: goldenApp(const Scaffold(
+        body: EmptyState(icon: Icons.show_chart_rounded, title: 'No lifts yet', message: 'Finish a workout and each exercise gets its own e1RM chart here.'),
+      )),
+    ));
     await tester.pump(const Duration(seconds: 1));
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/experience_empty_state.png'));
   });
