@@ -179,7 +179,7 @@ class _BadgePicker extends ConsumerWidget {
           Text(full ? 'Your card is full. Tap one that is on it to take it off.' : 'Tap a badge to put it on your card.', style: AppType.caption.copyWith(color: t.textSecondary)),
           const SizedBox(height: 10),
           SizedBox(
-            height: 92,
+            height: 112,
             child: ListView.separated(
               key: const ValueKey('my-card-badges'),
               scrollDirection: Axis.horizontal,
@@ -198,14 +198,15 @@ class _BadgePicker extends ConsumerWidget {
                     onTap: full && !selected ? null : () => ref.read(rewardActionsProvider).toggleBadge(x.id),
                     child: AnimatedContainer(
                       duration: motion(context, Motion.fast),
-                      width: 80,
+                      width: 88,
+                      padding: const EdgeInsets.symmetric(horizontal: 6),
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
                         color: selected ? t.mint.withValues(alpha: 0.12) : t.raised.withValues(alpha: 0.6),
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(color: selected ? t.mint.withValues(alpha: 0.8) : AppColors.outline, width: selected ? 1.5 : 1),
                       ),
-                      child: AchievementBadge(track: x, size: 66),
+                      child: NamedBadge(track: x, size: 66),
                     ),
                   ),
                 );
@@ -303,7 +304,7 @@ class ProfileCard extends ConsumerWidget {
     final overall = ref.watch(ranksProvider).value?.overall;
     final badges = ref.watch(equippedTracksProvider);
     // Room for a row of badges when there are any.
-    final h = width * 1.25 + (badges.isEmpty ? 0 : width * 0.25);
+    final h = width * 1.25 + (badges.isEmpty ? 0 : width * 0.25 + 22);
     return ClipRRect(
       borderRadius: BorderRadius.circular(28),
       child: SizedBox(
@@ -340,7 +341,7 @@ class ProfileCard extends ConsumerWidget {
               if (badges.isNotEmpty) ...[
                 const SizedBox(height: 10),
                 Row(key: const ValueKey('card-badges'), mainAxisAlignment: MainAxisAlignment.center, children: [
-                  for (final b in badges) Padding(padding: const EdgeInsets.symmetric(horizontal: 6), child: AchievementBadge(track: b, size: width * 0.21)),
+                  for (final b in badges) SizedBox(width: width * 0.29, child: NamedBadge(track: b, size: width * 0.21)),
                 ]),
               ],
               const SizedBox(height: 14),

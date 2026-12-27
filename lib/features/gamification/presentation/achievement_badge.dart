@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/achievement_palette.dart';
+import '../../../core/ui/ui.dart';
 import '../../ranks/domain/ranks.dart';
 import '../../ranks/presentation/rank_badge.dart' show EmblemPainter;
 import '../domain/achievement_tracks.dart';
@@ -62,6 +63,21 @@ class AchievementBadge extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A badge with its achievement's name under it, so it says what it is for.
+class NamedBadge extends StatelessWidget {
+  const NamedBadge({super.key, required this.track, required this.size, this.style});
+  final AchievementTrack track;
+  final double size;
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context) => Column(mainAxisSize: MainAxisSize.min, children: [
+        AchievementBadge(track: track, size: size),
+        const SizedBox(height: 4),
+        FittedBox(fit: BoxFit.scaleDown, child: Text(track.name, maxLines: 1, style: style ?? AppType.caption.copyWith(color: context.tokens.text, fontWeight: FontWeight.w700))),
+      ]);
 }
 
 /// Paints in the emblems' 120 × 130 box.

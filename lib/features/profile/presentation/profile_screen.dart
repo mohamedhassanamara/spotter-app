@@ -25,7 +25,9 @@ import '../../ranks/domain/ranks.dart';
 import '../../ranks/presentation/progress_screen.dart' show enterBodyweight;
 import '../../ranks/presentation/rank_badge.dart';
 import '../../../core/platform/platform_words.dart';
+import '../../store/data/store_providers.dart' show creditsBalanceProvider;
 import 'achievements_screen.dart';
+import 'hub_art.dart';
 
 /// The Strength badge and the Engine orb side by side; "Hybrid Athlete" when strength is Platinum+ and the Engine Blaze+.
 class _StrengthAndEngine extends StatelessWidget {
@@ -352,48 +354,70 @@ class _ProfileHeader extends ConsumerWidget {
   }
 }
 
-/// Quick ways in: the store, the inventory, the season, My Card. A dot when something waits to be claimed.
+/// The four shortcuts, two by two: what it is, and what is in it right now.
 class _RewardsHub extends ConsumerWidget {
   const _RewardsHub();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final claimable = ref.watch(claimableCountProvider);
-    final held = (ref.watch(inventoryProvider).value ?? const []).length;
-    Widget tile(String key, IconData icon, Color color, String label, VoidCallback onTap, {int? badge, String? note}) => Expanded(
-          child: InkWell(
-            key: ValueKey('hub-$key'),
-            borderRadius: BorderRadius.circular(14),
-            onTap: onTap,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              child: Column(children: [
-                Stack(clipBehavior: Clip.none, children: [
-                  Icon(icon, size: 40, color: color),
-                  if (badge != null)
-                    Positioned(
-                      right: -8,
-                      top: -4,
-                      child: PopBadge(child: badge == 0 ? null : Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-                        decoration: BoxDecoration(color: AppColors.danger, borderRadius: BorderRadius.circular(8)),
-                        child: Text('$badge', style: AppType.label.copyWith(fontSize: 10, color: AppColors.textPrimary)),
-                      )),
-                    ),
-                ]),
-                const SizedBox(height: 6),
-                Text(label, style: AppType.bodyS.copyWith(fontWeight: FontWeight.w700)),
-                // A quiet count under the label (held items are not a to-do, so no red badge).
-                if (note != null) Text(note, key: ValueKey('hub-$key-note'), style: AppType.caption.copyWith(fontSize: 11, color: context.tokens.textSecondary)),
-              ]),
-            ),
-          ),
-        );
-    return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      tile('store', Icons.storefront_rounded, AppColors.xp, 'Store', () => context.push(Routes.store)),
-      tile('inventory', Icons.backpack_rounded, AppColors.streak, 'Inventory', () => context.push(Routes.inventory), note: held == 0 ? null : '$held item${held == 1 ? '' : 's'}'),
-      tile('season', Icons.inventory_2_rounded, AppColors.credit, 'Season', () => context.push(Routes.season)),
-      tile('rewards', Icons.redeem_rounded, AppColors.danger, 'Rewards', () => showLevelRewards(context), badge: claimable),
+    final levels = ref.watch(levelCheckpointsProvider).where((c) => c.claimable).length;
+    final chests = ref.watch(pastSeasonsProvider).fold<int>(0, (a, s) => a + s.claimableCount);
+    final held = ref.watch(inventoryProvider).value?.length;
+    final credits = ref.watch(creditsBalanceProvider).value;
+    final season = ref.watch(currentSeasonProvider);
+    final metal = season == null ? 0 : (season.nextChest ?? season.chests.last).index;
+    Widget row(Widget a, Widget b) => Row(children: [Expanded(child: a), const SizedBox(width: 10), Expanded(child: b)]);
+    return Column(children: [
+      row(
+        _HubTile(id: 'store', art: const HubArt(HubObject.store), label: 'Store', note: credits == null ? '' : '${NumberFormat.decimalPattern().format(credits)} credits', onTap: () => context.push(Routes.store)),
+        _HubTile(id: 'inventory', art: const HubArt(HubObject.backpack), label: 'Inventory', note: held == null ? '' : held == 0 ? 'Empty' : '$held item${held == 1 ? '' : 's'}', onTap: () => context.push(Routes.inventory)),
+      ),
+      const SizedBox(height: 10),
+      row(
+        _HubTile(
+          id: 'season',
+          art: ChestArt(color: chestColor(metal), size: 46),
+          label: 'Season',
+          note: chests > 0 ? '$chests to open' : '${season?.count ?? 0} day${season?.count == 1 ? '' : 's'}',
+          ready: chests > 0,
+          onTap: () => context.push(Routes.season),
+        ),
+        _HubTile(id: 'rewards', art: const HubArt(HubObject.gift), label: 'Rewards', note: levels > 0 ? '$levels to claim' : 'By level', ready: levels > 0, onTap: () => showLevelRewards(context)),
+      ),
     ]);
+  }
+}
+
+class _HubTile extends StatelessWidget {
+  const _HubTile({required this.id, required this.art, required this.label, required this.note, required this.onTap, this.ready = false});
+  final String id, label, note;
+  final Widget art;
+  final VoidCallback onTap;
+
+  /// Something waits inside: the note turns mint.
+  final bool ready;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    return SCard(
+      key: ValueKey('hub-$id'),
+      padding: const EdgeInsets.fromLTRB(12, 12, 8, 12),
+      onTap: onTap,
+      semanticLabel: '$label, $note',
+      child: Row(children: [
+        art,
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            FittedBox(fit: BoxFit.scaleDown, child: Text(label, style: AppType.body.copyWith(fontWeight: FontWeight.w700))),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(note, key: ValueKey('hub-$id-note'), style: AppType.caption.copyWith(color: ready ? t.mint : t.textSecondary, fontWeight: ready ? FontWeight.w700 : null, fontFeatures: AppType.tabular)),
+            ),
+          ]),
+        ),
+      ]),
+    );
   }
 }

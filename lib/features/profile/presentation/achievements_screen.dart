@@ -54,7 +54,7 @@ class AchievementsCard extends ConsumerWidget {
           Icon(Icons.chevron_right_rounded, color: t.textSecondary),
         ]),
         const SizedBox(height: 14),
-        Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [for (final x in shown) AchievementBadge(track: x, size: 84)]),
+        Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [for (final x in shown) Expanded(child: NamedBadge(track: x, size: 84))]),
         if (near != null) ...[
           const SizedBox(height: 14),
           Text('Closest: ${near.next!.def.description}', maxLines: 2, overflow: TextOverflow.ellipsis, style: AppType.bodyS.copyWith(color: t.textSecondary)),

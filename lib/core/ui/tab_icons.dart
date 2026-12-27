@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// The five tab icons: consistent custom line icons on a 24 pt grid, 1.9 pt round strokes.
+/// The five tab icons: solid two-tone shapes on a 24 pt grid, the main part in full colour and the second part in a lighter tone of it.
 enum TabGlyph { house, dumbbell, heartPulse, risingChart, person }
 
 class TabIcon extends StatelessWidget {
@@ -24,54 +24,100 @@ class _TabIconPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final k = size.width / 24;
     canvas.scale(k);
-    final p = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.9
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-    Path poly(List<(double, double)> pts) {
-      final path = Path()..moveTo(pts.first.$1, pts.first.$2);
-      for (final q in pts.skip(1)) {
-        path.lineTo(q.$1, q.$2);
-      }
-      return path;
-    }
+    final full = Paint()..color = color;
+    final soft = Paint()..color = color.withValues(alpha: color.a * 0.5);
+    RRect bar(double l, double t, double r, double b, [double c = 1.4]) => RRect.fromLTRBR(l, t, r, b, Radius.circular(c));
 
+    /// Lines cut out of what is already drawn.
+    void cut(Path path, double width) => canvas.drawPath(
+        path,
+        Paint()
+          ..blendMode = BlendMode.clear
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = width
+          ..strokeCap = StrokeCap.round
+          ..strokeJoin = StrokeJoin.round);
+
+    canvas.saveLayer(const Rect.fromLTWH(-1, -1, 26, 26), Paint());
     switch (glyph) {
       case TabGlyph.house:
-        canvas.drawPath(poly([(3, 11), (12, 3.5), (21, 11)]), p);
-        canvas.drawPath(poly([(5.5, 9.5), (5.5, 20), (18.5, 20), (18.5, 9.5)]), p);
-        canvas.drawPath(poly([(10, 20), (10, 14.5), (14, 14.5), (14, 20)]), p);
+        // Soft walls with a doorway under one solid roof.
+        final walls = Path()
+          ..addRRect(bar(4.6, 9, 19.4, 21.4, 2.6))
+          ..addRRect(bar(9.7, 14.6, 14.3, 23, 1.6))
+          ..fillType = PathFillType.evenOdd;
+        canvas.save();
+        canvas.clipRect(const Rect.fromLTRB(0, 0, 24, 21.4));
+        canvas.drawPath(walls, soft);
+        canvas.restore();
+        final roof = Path()
+          ..moveTo(2.9, 11.6)
+          ..lineTo(12, 3.9)
+          ..lineTo(21.1, 11.6);
+        final under = Path()
+          ..moveTo(12, 3.4)
+          ..lineTo(20.6, 11)
+          ..lineTo(3.4, 11)
+          ..close();
+        canvas.drawPath(under, full);
+        canvas.drawPath(
+            roof,
+            Paint()
+              ..color = color
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 2.8
+              ..strokeCap = StrokeCap.round
+              ..strokeJoin = StrokeJoin.round);
       case TabGlyph.dumbbell:
-        canvas.drawLine(const Offset(6.5, 12), const Offset(17.5, 12), p);
-        canvas.drawLine(const Offset(6.5, 6.5), const Offset(6.5, 17.5), p);
-        canvas.drawLine(const Offset(3.5, 9), const Offset(3.5, 15), p);
-        canvas.drawLine(const Offset(17.5, 6.5), const Offset(17.5, 17.5), p);
-        canvas.drawLine(const Offset(20.5, 9), const Offset(20.5, 15), p);
+        // Lifted at an angle: solid big plates, soft small plates and bar.
+        canvas.translate(12, 12);
+        canvas.rotate(-0.62);
+        canvas.translate(-12, -12);
+        canvas.drawRRect(bar(8.8, 10.7, 15.2, 13.3, 0.6), soft);
+        for (final (l, r) in const [(4.4, 8.6), (15.4, 19.6)]) {
+          canvas.drawRRect(bar(l, 5, r, 19, 1.7), full);
+        }
+        for (final (l, r) in const [(0.9, 3.7), (20.3, 23.1)]) {
+          canvas.drawRRect(bar(l, 8, r, 16, 1.3), soft);
+        }
       case TabGlyph.heartPulse:
         final heart = Path()
-          ..moveTo(12, 20.5)
-          ..cubicTo(5, 15.5, 2.8, 11.8, 2.8, 8.6)
-          ..cubicTo(2.8, 5.9, 4.9, 3.9, 7.5, 3.9)
-          ..cubicTo(9.5, 3.9, 11.1, 4.9, 12, 6.6)
-          ..cubicTo(12.9, 4.9, 14.5, 3.9, 16.5, 3.9)
-          ..cubicTo(19.1, 3.9, 21.2, 5.9, 21.2, 8.6)
-          ..cubicTo(21.2, 11.8, 19, 15.5, 12, 20.5);
-        canvas.drawPath(heart, p);
-        canvas.drawPath(poly([(6.5, 11.5), (9.5, 11.5), (11, 8.5), (13, 14), (14.5, 11.5), (17.5, 11.5)]), p..strokeWidth = 1.7);
+          ..moveTo(12, 21.4)
+          ..cubicTo(4.6, 16.4, 1.8, 12.4, 1.8, 8.6)
+          ..cubicTo(1.8, 5.3, 4.3, 3, 7.3, 3)
+          ..cubicTo(9.3, 3, 11, 4, 12, 5.7)
+          ..cubicTo(13, 4, 14.7, 3, 16.7, 3)
+          ..cubicTo(19.7, 3, 22.2, 5.3, 22.2, 8.6)
+          ..cubicTo(22.2, 12.4, 19.4, 16.4, 12, 21.4)
+          ..close();
+        canvas.drawPath(heart, full);
+        cut(
+            Path()
+              ..moveTo(0, 12)
+              ..lineTo(7.6, 12)
+              ..lineTo(9.8, 8.2)
+              ..lineTo(13, 15.4)
+              ..lineTo(15, 12)
+              ..lineTo(24, 12),
+            1.7);
       case TabGlyph.risingChart:
-        canvas.drawPath(poly([(3.5, 17.5), (9, 12), (13, 15.5), (20, 7)]), p);
-        canvas.drawPath(poly([(15, 7), (20, 7), (20, 12)]), p);
-        canvas.drawLine(const Offset(3.5, 21), const Offset(20.5, 21), p);
+        canvas.drawRRect(bar(2.6, 14, 7.4, 21.2, 1.6), soft);
+        canvas.drawRRect(bar(9.6, 9, 14.4, 21.2, 1.6), soft);
+        canvas.drawRRect(bar(16.6, 2.8, 21.4, 21.2, 1.6), full);
       case TabGlyph.person:
-        canvas.drawCircle(const Offset(12, 8), 3.8, p);
-        final shoulders = Path()
-          ..moveTo(4.5, 20.5)
-          ..cubicTo(4.5, 16.4, 8, 14.4, 12, 14.4)
-          ..cubicTo(16, 14.4, 19.5, 16.4, 19.5, 20.5);
-        canvas.drawPath(shoulders, p);
+        canvas.drawCircle(const Offset(12, 7.4), 4.7, full);
+        canvas.drawPath(
+            Path()
+              ..moveTo(3.4, 20)
+              ..cubicTo(3.4, 16, 7.2, 13.8, 12, 13.8)
+              ..cubicTo(16.8, 13.8, 20.6, 16, 20.6, 20)
+              ..quadraticBezierTo(20.6, 21.6, 19, 21.6)
+              ..lineTo(5, 21.6)
+              ..quadraticBezierTo(3.4, 21.6, 3.4, 20)
+              ..close(),
+            soft);
     }
+    canvas.restore();
   }
 
   @override
