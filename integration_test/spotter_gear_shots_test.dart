@@ -62,6 +62,8 @@ void main() {
       await tester.runAsync(() => c().read(companionSettingsControllerProvider).setCharacter(concept));
       h.router.push(Routes.store);
       await h.wait(1500);
+      await h.scrollToTop();
+      await h.tap(find.byKey(const ValueKey('store-tab-gear')));
       await h.waitFor(find.byKey(const ValueKey('store-item-cos:medal')));
       await h.wait(1200);
       await h.shot('gear-store-${concept.name}');
@@ -76,6 +78,8 @@ void main() {
     await tester.runAsync(() => c().read(companionSettingsControllerProvider).setCharacter(MascotConcept.coach));
     h.router.push(Routes.store);
     await h.wait(1500);
+    await h.scrollToTop();
+    await h.tap(find.byKey(const ValueKey('store-tab-spotters')));
     await h.waitFor(find.byKey(const ValueKey('store-item-mascot:olympian')));
     await h.wait(1500);
     await h.shot('gear-store-olympian');

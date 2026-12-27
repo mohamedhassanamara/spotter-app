@@ -57,6 +57,8 @@ void main() {
 
     final cap = StoreCatalog.cosmetics.firstWhere((c) => c.id == 'cos:shaker');
     final card = find.byKey(ValueKey('store-item-${cap.id}'));
+    await tester.tap(find.byKey(const ValueKey('store-tab-gear')));
+    await settle(tester);
     await tester.scrollUntilVisible(card, 300, scrollable: find.byType(Scrollable).first);
     await tester.ensureVisible(card);
     await tester.pump();
@@ -87,6 +89,8 @@ void main() {
     await tester.pumpWidget(app(db, const StoreScreen()));
     await settle(tester);
     final card = find.byKey(const ValueKey('store-item-cos:shaker'));
+    await tester.tap(find.byKey(const ValueKey('store-tab-gear')));
+    await settle(tester);
     await tester.scrollUntilVisible(card, 300, scrollable: find.byType(Scrollable).first);
     await tester.ensureVisible(card);
     await tester.pump();

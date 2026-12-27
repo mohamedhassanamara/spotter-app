@@ -90,8 +90,8 @@ void main() {
     await h.shot('boosts-running');
     h.router.go(Routes.store);
     await h.wait(1500);
-    await h.waitFor(find.text('Boosts'));
-    await tester.ensureVisible(find.text('Boosts'));
+    await h.tap(find.byKey(const ValueKey('store-tab-boosts')));
+    await h.waitFor(find.byKey(const ValueKey('store-item-boost:x2_2w')));
     await h.wait(900);
     await h.shot('boosts-store');
     await h.expectNoLoggedErrors();

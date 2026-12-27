@@ -49,8 +49,8 @@ import 'features/workout/presentation/routine_editor_screen.dart';
 import 'features/workout/presentation/after_workout_screens.dart';
 import 'features/workout/presentation/summary_screen.dart';
 import 'features/store/presentation/credits_step_screen.dart';
+import 'features/store/presentation/inventory_screen.dart';
 import 'features/store/presentation/my_card_screen.dart';
-import 'features/store/presentation/progression_screens.dart';
 import 'features/profile/presentation/achievements_screen.dart';
 import 'features/store/presentation/season_screens.dart';
 import 'features/store/presentation/rewards_screens.dart';
@@ -91,6 +91,9 @@ abstract final class Routes {
   static const newExercise = '/exercise-new';
   static const settings = '/settings';
   static const store = '/store';
+
+  /// The store, open at a category (a `StoreShelf` name).
+  static String storeAt(String shelf) => '/store?shelf=$shelf';
   static const wallet = '/store/wallet';
   static const inventory = '/inventory';
   static const season = '/season';
@@ -236,7 +239,7 @@ GoRouter buildRouter(ValueListenable<bool> onboarded) {
       GoRoute(
         path: Routes.store,
         parentNavigatorKey: rootNavigatorKey,
-        pageBuilder: _screen((_, _) => const StoreScreen()),
+        pageBuilder: _screen((_, s) => StoreScreen(shelf: s.uri.queryParameters['shelf'])),
         routes: [
           GoRoute(path: 'wallet', parentNavigatorKey: rootNavigatorKey, pageBuilder: _screen((_, _) => const WalletScreen())),
           GoRoute(path: 'rewards', parentNavigatorKey: rootNavigatorKey, pageBuilder: _screen((_, _) => const RewardHistoryScreen())),
