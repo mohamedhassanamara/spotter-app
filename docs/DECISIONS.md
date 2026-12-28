@@ -2301,4 +2301,4 @@ Three sets of nine icons, one per overall tier: the rank's emblem on a weight pl
 - **When it changes:** only on Home with nothing over it, and when an icon is picked in the store or inventory; never while a workout is active. iOS shows its own message at every change and offers no way around it, and Android may close the app's screen.
 - **iPhone:** alternate icon sets in Runner's asset catalog (`ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES`), switched by `AppDelegate`.
 - **Android:** one `activity-alias` per icon with exactly one enabled, switched by `AppIconBridge` when the app leaves the screen. `MainActivity` keeps a launcher filter no launcher matches, because `flutter run` doesn't know aliases.
-- **Watches** keep the main icon: neither can change it.
+- **Watches** keep the main icon. watchOS has no alternate icons; Wear OS could switch aliases like the phone does, but both watches are kept the same.
