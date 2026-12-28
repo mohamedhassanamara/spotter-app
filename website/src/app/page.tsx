@@ -321,7 +321,7 @@ export default function Home() {
             </div>
             <div className="card span3 crop" data-reveal>
               <h3>A plan from day one</h3>
-              <p>Ready-made plans with warm-up sets, rest times and rep ranges. Or your own routines, an empty workout, or one you forgot to track.</p>
+              <p>Ready-made plans with warm-up sets, rest times and rep ranges. Or your own routines, down to 2 × 4–6 and then 1 × 20, with a replacement ready when the machine is taken.</p>
               <div className="shot">
                 <img decoding="async" src={shot("train")} alt="Train tab with routines" loading="lazy" />
               </div>

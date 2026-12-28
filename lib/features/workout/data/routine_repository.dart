@@ -7,6 +7,7 @@ import '../../library/domain/exercise_info.dart';
 import '../../library/domain/name_resolver.dart';
 import '../../program/data/program_repository.dart';
 import '../../program/domain/program.dart';
+import '../domain/set_targets.dart';
 
 class RoutineWithExercises {
   const RoutineWithExercises(this.routine, this.exercises);
@@ -66,7 +67,7 @@ class RoutineRepository {
     return _db.into(_db.routineExercises).insert(RoutineExercisesCompanion.insert(
           routineId: routineId,
           exerciseId: exercise.id,
-          position: existing.length,
+          position: existing.fold(-1, (int m, e) => e.position > m ? e.position : m) + 1,
           repMin: range.min,
           repMax: range.max,
           targetSets: 3,
@@ -94,6 +95,29 @@ class RoutineRepository {
         restSeconds: restSeconds == null ? const Value.absent() : Value(restSeconds),
       ));
 
+  /// What each working set asks for. All alike on a plain row: the one range says it. A row that came from a program keeps its sets
+  /// written out, so they win over the slots.
+  Future<void> setTargets(RoutineExercise row, List<PlannedSet> sets, {int? warmups}) {
+    assert(sets.isNotEmpty);
+    final alike = sets.toSet().length == 1 && row.programSlots == null;
+    final first = sets.first;
+    return (_db.update(_db.routineExercises)..where((t) => t.id.equals(row.id))).write(RoutineExercisesCompanion(
+      setTargets: Value(alike ? null : PlannedSet.encodeAll(sets)),
+      targetSets: Value(sets.length),
+      repMin: Value(first.min),
+      repMax: Value(first.max),
+      targetRir: Value(first.rir),
+      warmupSets: warmups == null ? const Value.absent() : Value(warmups),
+      overrideRepMin: const Value(null),
+      overrideRepMax: const Value(null),
+    ));
+  }
+
+  /// The exercises that may stand in for the row's own, best first.
+  Future<void> setAlternatives(RoutineExercise row, List<String> ids) => (_db.update(_db.routineExercises)..where((t) => t.id.equals(row.id)))
+      .write(RoutineExercisesCompanion(// (None at all is an answer too, for a row whose program would offer some.)
+          alternatives: Value(ids.isEmpty && row.programSlots != null ? '[]' : encodeAlternatives([for (final id in {...ids}) if (id != row.exerciseId) id]))));
+
   /// "Reset to program": working sets from the program slots, the slot's rest, no rep-range override.
   Future<void> resetToProgram(RoutineExercise row, Program program) {
     final slots = [for (final id in decodeSlots(row.programSlots)) ?program.slot(id)];
@@ -105,11 +129,14 @@ class RoutineRepository {
       repMax: Value(slots.first.repRange.max),
       overrideRepMin: const Value(null),
       overrideRepMax: const Value(null),
+      setTargets: const Value(null),
+      warmupSets: const Value(null),
     ));
   }
 
   /// Swaps the exercise of a routine row for [info], keeping its slot: position, sets, reps, rest, RIR, superset and program slots.
   /// A program row whose slot lists [info] (or names it) is a "substitution" (or the program's own); anything else is the owner's "swap".
+  /// One of its replacements trades places with it: what was the main exercise becomes a replacement.
   /// Past sessions are untouched; the next workout started from the routine uses the new exercise.
   Future<void> replaceExercise(RoutineExercise row, ExerciseInfo info, {Program? program, Iterable<ExerciseInfo>? catalog}) {
     final slots = decodeSlots(row.programSlots);
@@ -130,9 +157,10 @@ class RoutineRepository {
     return (_db.update(_db.routineExercises)..where((t) => t.id.equals(row.id))).write(RoutineExercisesCompanion(
       exerciseId: Value(info.id),
       displayName: Value(info.name),
+      alternatives: Value(encodeAlternatives([for (final id in decodeAlternatives(row.alternatives)) id == info.id ? row.exerciseId : id])),
       programRelation: Value(relation),
-      repMin: hasOverride || slots.isEmpty ? const Value.absent() : Value(base.min),
-      repMax: hasOverride || slots.isEmpty ? const Value.absent() : Value(base.max),
+      repMin: hasOverride || slots.isEmpty || row.setTargets != null ? const Value.absent() : Value(base.min),
+      repMax: hasOverride || slots.isEmpty || row.setTargets != null ? const Value.absent() : Value(base.max),
     ));
   }
 
@@ -163,6 +191,17 @@ class RoutineRepository {
       });
 
   Future<void> removeExercise(int id) => (_db.delete(_db.routineExercises)..where((t) => t.id.equals(id))).go();
+
+  /// Undo of [removeExercise]: the row as it was, in its old place.
+  Future<void> restoreExercise(RoutineExercise row) => _db.transaction(() async {
+        // Its place is still free, unless something was moved or added since.
+        final taken = await (_db.select(_db.routineExercises)..where((t) => t.routineId.equals(row.routineId) & t.position.equals(row.position))).get();
+        if (taken.isNotEmpty) {
+          await _db.customUpdate('UPDATE routine_exercises SET position = position + 1 WHERE routine_id = ? AND position >= ?',
+              variables: [Variable.withInt(row.routineId), Variable.withInt(row.position)], updates: {_db.routineExercises});
+        }
+        await _db.into(_db.routineExercises).insert(row, mode: InsertMode.insertOrReplace);
+      });
 
   /// Persists a new order given the routine exercise ids in display order.
   Future<void> reorder(List<int> orderedIds) => _db.transaction(() async {

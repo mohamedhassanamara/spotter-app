@@ -88,7 +88,9 @@ void main() {
       final before = await workouts(db, program);
       final routinesBefore = await rows(db, 'routines'), rowsBefore = await rows(db, 'routine_exercises'), setsBefore = await rows(db, 'workout_sets');
       // The database as that version left it on the disk.
-      await db.customStatement('ALTER TABLE routine_exercises DROP COLUMN warmup_sets');
+      for (final c in ['warmup_sets', 'set_targets', 'alternatives']) {
+        await db.customStatement('ALTER TABLE routine_exercises DROP COLUMN $c');
+      }
       for (final c in ['plan_id', 'plan_key', 'plan_week', 'intensity', 'planned_json', 'completion_pct', 'in_zone_pct', 'above_zone_pct', 'heart_points', 'health_synced']) {
         await db.customStatement('ALTER TABLE imported_sessions DROP COLUMN $c');
       }

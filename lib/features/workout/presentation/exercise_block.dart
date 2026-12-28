@@ -18,6 +18,7 @@ import '../../program/data/program_repository.dart';
 import '../../ranks/presentation/rank_row.dart';
 import '../../library/presentation/exercise_thumb.dart';
 import '../data/history_repository.dart' show loggedSetFromRow;
+import 'replace_sheet.dart';
 import '../data/session_repository.dart';
 import '../domain/drop_suggestions.dart';
 import '../domain/set_kinds.dart';
@@ -432,6 +433,10 @@ class _ExerciseBlockState extends ConsumerState<ExerciseBlock> {
   static RepRange? _rangeOf(WorkoutSet s) =>
       s.targetRepMin == null || s.targetRepMax == null ? null : RepRange(s.targetRepMin!, s.targetRepMax!);
 
+  /// What the menu can switch to right away.
+  List<ExerciseInfo> _replacements() => replacementsInWorkout(
+      ex.row, ref.read(routinesProvider).value ?? const [], ref.read(programProvider).value, ref.read(catalogProvider).value ?? const {});
+
   Widget _header(String name, int done, int total) {
     final t = context.tokens;
     return Row(children: [
@@ -502,7 +507,7 @@ class _ExerciseBlockState extends ConsumerState<ExerciseBlock> {
         icon: Icon(Icons.more_vert_rounded, color: t.textSecondary),
         onSelected: ctx.onMenu,
         itemBuilder: (_) => [
-          const PopupMenuItem(value: 'replace', child: Text('Replace')),
+          PopupMenuItem(value: 'replace', child: _ReplaceItem(names: [for (final e in _replacements()) e.name])),
           PopupMenuItem(value: 'superset', child: Text(ex.row.supersetGroup == null ? 'Superset with…' : 'Remove from superset')),
           const PopupMenuItem(value: 'targets', child: Text('Target reps')),
           const PopupMenuItem(value: 'form-reset', child: Text('Form reset…')),
@@ -1203,7 +1208,9 @@ class _SetRow extends ConsumerWidget {
                       curve: Motion.even,
                       width: follow ? 30 : 40,
                       height: cellH < 40 ? 40 : cellH,
-                      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                      // The number and its "×20" stay inside at any text size.
+                      alignment: Alignment.center,
+                      child: FittedBox(fit: BoxFit.scaleDown, child: Column(mainAxisSize: MainAxisSize.min, children: [
                         AnimatedDefaultTextStyle(
                           duration: pace,
                           style: AppType.number.copyWith(fontSize: warm ? 14 : 17, fontWeight: FontWeight.w700, color: labelColor),
@@ -1214,7 +1221,7 @@ class _SetRow extends ConsumerWidget {
                               ? null
                               : RollingText(sub, align: TextAlign.center, style: AppType.label.copyWith(fontSize: 9, color: follow ? kindColor(kind) : AppColors.xp, letterSpacing: 0)),
                         ),
-                      ]),
+                      ])),
                     ),
                   ),
                   // The target changed: a dot on the set number (never on the KG / REPS cells, which stay fully tappable).
@@ -1471,4 +1478,17 @@ Future<void> deleteSetWithUndo(BuildContext context, WidgetRef ref, BlockContext
       dismissDirection: DismissDirection.horizontal,
       action: SnackBarAction(label: 'Undo', onPressed: () => repo.restoreSet(gone)),
     ));
+}
+
+/// "Replace", and with what, when the routine knows.
+class _ReplaceItem extends StatelessWidget {
+  const _ReplaceItem({required this.names});
+  final List<String> names;
+
+  @override
+  Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+        const Text('Replace'),
+        if (names.isNotEmpty)
+          Text(names.join(', '), maxLines: 2, overflow: TextOverflow.ellipsis, style: AppType.caption.copyWith(fontSize: 12, color: context.tokens.textSecondary)),
+      ]);
 }

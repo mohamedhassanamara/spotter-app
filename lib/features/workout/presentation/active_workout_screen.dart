@@ -19,7 +19,6 @@ import '../../coach/domain/guardrail.dart';
 import '../../coach/domain/suggestion_engine.dart';
 import '../../library/domain/exercise_info.dart';
 import '../../library/domain/load_kinds.dart';
-import '../../program/data/program_repository.dart';
 import '../../settings/presentation/gym_equipment_card.dart' show editLoad;
 import '../../tutorials/presentation/form_check_sheet.dart';
 import '../../recovery/domain/recovery.dart';
@@ -1158,19 +1157,18 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
     return true;
   }
 
-  /// Program substitutions first (resolved to library exercises), then a library search.
+  /// The exercise's own replacements first, then others for the same muscles, then the library.
   Future<void> _replace(ActiveExercise ex, Map<String, ExerciseInfo> catalog) async {
     final program = await ref.read(programProvider.future);
+    final routines = await ref.read(routinesProvider.future);
     if (!mounted) return;
-    final slots = decodeSlots(ex.row.programSlots);
-    final slot = slots.isEmpty ? null : program.slot(slots.first);
-    final resolved = programOptions(slot, catalog.values);
     final id = await pickReplacement(
       context,
+      ref,
       name: ex.row.displayName ?? catalog[ex.row.exerciseId]?.name ?? '',
-      currentExerciseId: ex.row.exerciseId,
-      slot: slot,
-      options: resolved,
+      current: catalog[ex.row.exerciseId],
+      own: replacementsInWorkout(ex.row, routines, program, catalog),
+      exclude: {for (final e in ref.read(activeSessionProvider).value?.exercises ?? const <ActiveExercise>[]) e.row.exerciseId},
     );
     if (!mounted) return;
     final info = id == null ? null : catalog[id];

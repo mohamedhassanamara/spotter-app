@@ -1515,6 +1515,28 @@ class $RoutineExercisesTable extends RoutineExercises
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _setTargetsMeta = const VerificationMeta(
+    'setTargets',
+  );
+  @override
+  late final GeneratedColumn<String> setTargets = GeneratedColumn<String>(
+    'set_targets',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _alternativesMeta = const VerificationMeta(
+    'alternatives',
+  );
+  @override
+  late final GeneratedColumn<String> alternatives = GeneratedColumn<String>(
+    'alternatives',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -1534,6 +1556,8 @@ class $RoutineExercisesTable extends RoutineExercises
     overrideRepMax,
     supersetGroup,
     warmupSets,
+    setTargets,
+    alternatives,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1684,6 +1708,21 @@ class $RoutineExercisesTable extends RoutineExercises
         warmupSets.isAcceptableOrUnknown(data['warmup_sets']!, _warmupSetsMeta),
       );
     }
+    if (data.containsKey('set_targets')) {
+      context.handle(
+        _setTargetsMeta,
+        setTargets.isAcceptableOrUnknown(data['set_targets']!, _setTargetsMeta),
+      );
+    }
+    if (data.containsKey('alternatives')) {
+      context.handle(
+        _alternativesMeta,
+        alternatives.isAcceptableOrUnknown(
+          data['alternatives']!,
+          _alternativesMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -1761,6 +1800,14 @@ class $RoutineExercisesTable extends RoutineExercises
         DriftSqlType.int,
         data['${effectivePrefix}warmup_sets'],
       ),
+      setTargets: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}set_targets'],
+      ),
+      alternatives: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}alternatives'],
+      ),
     );
   }
 
@@ -1803,6 +1850,13 @@ class RoutineExercise extends DataClass implements Insertable<RoutineExercise> {
 
   /// v18: warm-up sets before the working sets of a row that follows no program. Null = none.
   final int? warmupSets;
+
+  /// v20: what each working set asks for, when they are not all alike: JSON `[[min, max, rir], …]` (2 × 4–6, then 1 × 20). It wins over
+  /// the program slots and the one range. Null = all alike.
+  final String? setTargets;
+
+  /// v20: exercises that may stand in for this one (the machine is taken, broken, not there): JSON list of exercise ids, best first.
+  final String? alternatives;
   const RoutineExercise({
     required this.id,
     required this.routineId,
@@ -1821,6 +1875,8 @@ class RoutineExercise extends DataClass implements Insertable<RoutineExercise> {
     this.overrideRepMax,
     this.supersetGroup,
     this.warmupSets,
+    this.setTargets,
+    this.alternatives,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1857,6 +1913,12 @@ class RoutineExercise extends DataClass implements Insertable<RoutineExercise> {
     }
     if (!nullToAbsent || warmupSets != null) {
       map['warmup_sets'] = Variable<int>(warmupSets);
+    }
+    if (!nullToAbsent || setTargets != null) {
+      map['set_targets'] = Variable<String>(setTargets);
+    }
+    if (!nullToAbsent || alternatives != null) {
+      map['alternatives'] = Variable<String>(alternatives);
     }
     return map;
   }
@@ -1896,6 +1958,12 @@ class RoutineExercise extends DataClass implements Insertable<RoutineExercise> {
       warmupSets: warmupSets == null && nullToAbsent
           ? const Value.absent()
           : Value(warmupSets),
+      setTargets: setTargets == null && nullToAbsent
+          ? const Value.absent()
+          : Value(setTargets),
+      alternatives: alternatives == null && nullToAbsent
+          ? const Value.absent()
+          : Value(alternatives),
     );
   }
 
@@ -1922,6 +1990,8 @@ class RoutineExercise extends DataClass implements Insertable<RoutineExercise> {
       overrideRepMax: serializer.fromJson<int?>(json['overrideRepMax']),
       supersetGroup: serializer.fromJson<int?>(json['supersetGroup']),
       warmupSets: serializer.fromJson<int?>(json['warmupSets']),
+      setTargets: serializer.fromJson<String?>(json['setTargets']),
+      alternatives: serializer.fromJson<String?>(json['alternatives']),
     );
   }
   @override
@@ -1945,6 +2015,8 @@ class RoutineExercise extends DataClass implements Insertable<RoutineExercise> {
       'overrideRepMax': serializer.toJson<int?>(overrideRepMax),
       'supersetGroup': serializer.toJson<int?>(supersetGroup),
       'warmupSets': serializer.toJson<int?>(warmupSets),
+      'setTargets': serializer.toJson<String?>(setTargets),
+      'alternatives': serializer.toJson<String?>(alternatives),
     };
   }
 
@@ -1966,6 +2038,8 @@ class RoutineExercise extends DataClass implements Insertable<RoutineExercise> {
     Value<int?> overrideRepMax = const Value.absent(),
     Value<int?> supersetGroup = const Value.absent(),
     Value<int?> warmupSets = const Value.absent(),
+    Value<String?> setTargets = const Value.absent(),
+    Value<String?> alternatives = const Value.absent(),
   }) => RoutineExercise(
     id: id ?? this.id,
     routineId: routineId ?? this.routineId,
@@ -1994,6 +2068,8 @@ class RoutineExercise extends DataClass implements Insertable<RoutineExercise> {
         ? supersetGroup.value
         : this.supersetGroup,
     warmupSets: warmupSets.present ? warmupSets.value : this.warmupSets,
+    setTargets: setTargets.present ? setTargets.value : this.setTargets,
+    alternatives: alternatives.present ? alternatives.value : this.alternatives,
   );
   RoutineExercise copyWithCompanion(RoutineExercisesCompanion data) {
     return RoutineExercise(
@@ -2036,6 +2112,12 @@ class RoutineExercise extends DataClass implements Insertable<RoutineExercise> {
       warmupSets: data.warmupSets.present
           ? data.warmupSets.value
           : this.warmupSets,
+      setTargets: data.setTargets.present
+          ? data.setTargets.value
+          : this.setTargets,
+      alternatives: data.alternatives.present
+          ? data.alternatives.value
+          : this.alternatives,
     );
   }
 
@@ -2058,7 +2140,9 @@ class RoutineExercise extends DataClass implements Insertable<RoutineExercise> {
           ..write('overrideRepMin: $overrideRepMin, ')
           ..write('overrideRepMax: $overrideRepMax, ')
           ..write('supersetGroup: $supersetGroup, ')
-          ..write('warmupSets: $warmupSets')
+          ..write('warmupSets: $warmupSets, ')
+          ..write('setTargets: $setTargets, ')
+          ..write('alternatives: $alternatives')
           ..write(')'))
         .toString();
   }
@@ -2082,6 +2166,8 @@ class RoutineExercise extends DataClass implements Insertable<RoutineExercise> {
     overrideRepMax,
     supersetGroup,
     warmupSets,
+    setTargets,
+    alternatives,
   );
   @override
   bool operator ==(Object other) =>
@@ -2103,7 +2189,9 @@ class RoutineExercise extends DataClass implements Insertable<RoutineExercise> {
           other.overrideRepMin == this.overrideRepMin &&
           other.overrideRepMax == this.overrideRepMax &&
           other.supersetGroup == this.supersetGroup &&
-          other.warmupSets == this.warmupSets);
+          other.warmupSets == this.warmupSets &&
+          other.setTargets == this.setTargets &&
+          other.alternatives == this.alternatives);
 }
 
 class RoutineExercisesCompanion extends UpdateCompanion<RoutineExercise> {
@@ -2124,6 +2212,8 @@ class RoutineExercisesCompanion extends UpdateCompanion<RoutineExercise> {
   final Value<int?> overrideRepMax;
   final Value<int?> supersetGroup;
   final Value<int?> warmupSets;
+  final Value<String?> setTargets;
+  final Value<String?> alternatives;
   const RoutineExercisesCompanion({
     this.id = const Value.absent(),
     this.routineId = const Value.absent(),
@@ -2142,6 +2232,8 @@ class RoutineExercisesCompanion extends UpdateCompanion<RoutineExercise> {
     this.overrideRepMax = const Value.absent(),
     this.supersetGroup = const Value.absent(),
     this.warmupSets = const Value.absent(),
+    this.setTargets = const Value.absent(),
+    this.alternatives = const Value.absent(),
   });
   RoutineExercisesCompanion.insert({
     this.id = const Value.absent(),
@@ -2161,6 +2253,8 @@ class RoutineExercisesCompanion extends UpdateCompanion<RoutineExercise> {
     this.overrideRepMax = const Value.absent(),
     this.supersetGroup = const Value.absent(),
     this.warmupSets = const Value.absent(),
+    this.setTargets = const Value.absent(),
+    this.alternatives = const Value.absent(),
   }) : routineId = Value(routineId),
        exerciseId = Value(exerciseId),
        position = Value(position),
@@ -2186,6 +2280,8 @@ class RoutineExercisesCompanion extends UpdateCompanion<RoutineExercise> {
     Expression<int>? overrideRepMax,
     Expression<int>? supersetGroup,
     Expression<int>? warmupSets,
+    Expression<String>? setTargets,
+    Expression<String>? alternatives,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -2205,6 +2301,8 @@ class RoutineExercisesCompanion extends UpdateCompanion<RoutineExercise> {
       if (overrideRepMax != null) 'override_rep_max': overrideRepMax,
       if (supersetGroup != null) 'superset_group': supersetGroup,
       if (warmupSets != null) 'warmup_sets': warmupSets,
+      if (setTargets != null) 'set_targets': setTargets,
+      if (alternatives != null) 'alternatives': alternatives,
     });
   }
 
@@ -2226,6 +2324,8 @@ class RoutineExercisesCompanion extends UpdateCompanion<RoutineExercise> {
     Value<int?>? overrideRepMax,
     Value<int?>? supersetGroup,
     Value<int?>? warmupSets,
+    Value<String?>? setTargets,
+    Value<String?>? alternatives,
   }) {
     return RoutineExercisesCompanion(
       id: id ?? this.id,
@@ -2245,6 +2345,8 @@ class RoutineExercisesCompanion extends UpdateCompanion<RoutineExercise> {
       overrideRepMax: overrideRepMax ?? this.overrideRepMax,
       supersetGroup: supersetGroup ?? this.supersetGroup,
       warmupSets: warmupSets ?? this.warmupSets,
+      setTargets: setTargets ?? this.setTargets,
+      alternatives: alternatives ?? this.alternatives,
     );
   }
 
@@ -2302,6 +2404,12 @@ class RoutineExercisesCompanion extends UpdateCompanion<RoutineExercise> {
     if (warmupSets.present) {
       map['warmup_sets'] = Variable<int>(warmupSets.value);
     }
+    if (setTargets.present) {
+      map['set_targets'] = Variable<String>(setTargets.value);
+    }
+    if (alternatives.present) {
+      map['alternatives'] = Variable<String>(alternatives.value);
+    }
     return map;
   }
 
@@ -2324,7 +2432,9 @@ class RoutineExercisesCompanion extends UpdateCompanion<RoutineExercise> {
           ..write('overrideRepMin: $overrideRepMin, ')
           ..write('overrideRepMax: $overrideRepMax, ')
           ..write('supersetGroup: $supersetGroup, ')
-          ..write('warmupSets: $warmupSets')
+          ..write('warmupSets: $warmupSets, ')
+          ..write('setTargets: $setTargets, ')
+          ..write('alternatives: $alternatives')
           ..write(')'))
         .toString();
   }
@@ -15606,6 +15716,8 @@ typedef $$RoutineExercisesTableCreateCompanionBuilder =
       Value<int?> overrideRepMax,
       Value<int?> supersetGroup,
       Value<int?> warmupSets,
+      Value<String?> setTargets,
+      Value<String?> alternatives,
     });
 typedef $$RoutineExercisesTableUpdateCompanionBuilder =
     RoutineExercisesCompanion Function({
@@ -15626,6 +15738,8 @@ typedef $$RoutineExercisesTableUpdateCompanionBuilder =
       Value<int?> overrideRepMax,
       Value<int?> supersetGroup,
       Value<int?> warmupSets,
+      Value<String?> setTargets,
+      Value<String?> alternatives,
     });
 
 final class $$RoutineExercisesTableReferences
@@ -15753,6 +15867,16 @@ class $$RoutineExercisesTableFilterComposer
 
   ColumnFilters<int> get warmupSets => $composableBuilder(
     column: $table.warmupSets,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get setTargets => $composableBuilder(
+    column: $table.setTargets,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get alternatives => $composableBuilder(
+    column: $table.alternatives,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -15887,6 +16011,16 @@ class $$RoutineExercisesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get setTargets => $composableBuilder(
+    column: $table.setTargets,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get alternatives => $composableBuilder(
+    column: $table.alternatives,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$RoutinesTableOrderingComposer get routineId {
     final $$RoutinesTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -16008,6 +16142,16 @@ class $$RoutineExercisesTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get setTargets => $composableBuilder(
+    column: $table.setTargets,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get alternatives => $composableBuilder(
+    column: $table.alternatives,
+    builder: (column) => column,
+  );
+
   $$RoutinesTableAnnotationComposer get routineId {
     final $$RoutinesTableAnnotationComposer composer = $composerBuilder(
       composer: this,
@@ -16102,6 +16246,8 @@ class $$RoutineExercisesTableTableManager
                 Value<int?> overrideRepMax = const Value.absent(),
                 Value<int?> supersetGroup = const Value.absent(),
                 Value<int?> warmupSets = const Value.absent(),
+                Value<String?> setTargets = const Value.absent(),
+                Value<String?> alternatives = const Value.absent(),
               }) => RoutineExercisesCompanion(
                 id: id,
                 routineId: routineId,
@@ -16120,6 +16266,8 @@ class $$RoutineExercisesTableTableManager
                 overrideRepMax: overrideRepMax,
                 supersetGroup: supersetGroup,
                 warmupSets: warmupSets,
+                setTargets: setTargets,
+                alternatives: alternatives,
               ),
           createCompanionCallback:
               ({
@@ -16140,6 +16288,8 @@ class $$RoutineExercisesTableTableManager
                 Value<int?> overrideRepMax = const Value.absent(),
                 Value<int?> supersetGroup = const Value.absent(),
                 Value<int?> warmupSets = const Value.absent(),
+                Value<String?> setTargets = const Value.absent(),
+                Value<String?> alternatives = const Value.absent(),
               }) => RoutineExercisesCompanion.insert(
                 id: id,
                 routineId: routineId,
@@ -16158,6 +16308,8 @@ class $$RoutineExercisesTableTableManager
                 overrideRepMax: overrideRepMax,
                 supersetGroup: supersetGroup,
                 warmupSets: warmupSets,
+                setTargets: setTargets,
+                alternatives: alternatives,
               ),
           withReferenceMapper: (p0) => p0
               .map(

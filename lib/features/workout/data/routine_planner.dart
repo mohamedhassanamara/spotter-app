@@ -9,6 +9,7 @@ import '../../coach/data/coach_context.dart';
 import '../../library/domain/exercise_info.dart';
 import '../../program/data/program_repository.dart';
 import '../../program/domain/program.dart';
+import '../domain/set_targets.dart';
 
 /// The plan the phone would make for a routine if you started it now (suggested weight and reps, program warm-ups, rest, effort target, PREV from
 /// your last session), without writing anything: used to prefill a workout logged afterwards.
@@ -63,8 +64,9 @@ class RoutinePlanner {
     var rampUp = false;
     var repMin = override?.min ?? re.repMin, repMax = override?.max ?? re.repMax, rir = re.targetRir;
 
-    if (slots.any((id) => program.slot(id) != null)) {
-      final prescriptions = [
+    final own = PlannedSet.decodeAll(re.setTargets);
+    if (own != null || slots.any((id) => program.slot(id) != null)) {
+      final prescriptions = own != null ? prescriptionsOf(own) : [
         for (final p in prescribeSets(program: program, slotIds: slots, sets: re.targetSets)) override == null ? p : p.withRange(override),
       ];
       final groups = <List<SetPrescription>>[];
@@ -75,14 +77,14 @@ class RoutinePlanner {
       if (groups.isNotEmpty) {
         final suggestions = [for (final g in groups) coach.suggest(info, g.first.repRange, g.length, g.first.targetRir ?? 0)];
         final main = suggestions.first;
-        final firstSlot = program.slot(groups.first.first.slotId)!;
+        final firstRange = groups.first.first.repRange, firstSlot = own != null ? null : program.slot(groups.first.first.slotId);
         headline = main.headline;
         rampUp = main.rampUp;
-        repMin = override?.min ?? firstSlot.repRange.min;
-        repMax = override?.max ?? firstSlot.repRange.max;
+        repMin = firstRange.min;
+        repMax = firstRange.max;
         rir = groups.first.first.targetRir ?? 0;
         if (!main.rampUp) {
-          final count = warmupCountFor(firstSlot, firstOfDay: firstOfDay, compound: info.isCompound);
+          final count = firstSlot == null ? re.warmupSets ?? 0 : warmupCountFor(firstSlot, firstOfDay: firstOfDay, compound: info.isCompound);
           for (final w in warmupSets(program: program, count: count, workingWeight: main.weight, increment: coach.increments.of(info.equipmentKind))) {
             warmups.add({'w': _q(main.weight > 0 ? coach.gridFor(info).snap(w.weight) : w.weight), 'r': w.reps});
           }

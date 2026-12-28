@@ -159,10 +159,14 @@ void main() {
 
     debugPrint('STEP link rows 1 and 2');
     await h.tap(find.text('Push'));
+    await h.tap(find.byKey(ValueKey('edit-${rows[0].id}')));
+    await h.waitFor(find.byKey(const ValueKey('exercise-done')), scroll: false);
+    await tester.ensureVisible(find.byKey(ValueKey('link-${rows[0].id}')));
     await h.tap(find.byKey(ValueKey('link-${rows[0].id}')));
-    await h.waitFor(find.byKey(ValueKey('routine-superset-${rows[1].id}')), reason: 'superset bar on both rows');
-    expect(find.text('A1'), findsOneWidget);
-    expect(find.text('A2'), findsOneWidget);
+    await h.tap(find.byKey(const ValueKey('exercise-done')));
+    await h.waitFor(find.byKey(ValueKey('routine-superset-${rows[1].id}')), reason: 'the superset on both rows');
+    expect(find.text('Superset A1'), findsOneWidget);
+    expect(find.text('Superset A2'), findsOneWidget);
     await h.shot('routine-superset');
     await tester.pageBack();
     await h.settle();

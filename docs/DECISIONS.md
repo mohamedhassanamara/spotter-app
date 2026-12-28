@@ -2280,3 +2280,15 @@ Schema v14: table `imported_sessions` replaces `cardio_sessions`. The migration 
 ## Strength workouts and Apple Health
 
 Linking a Health strength workout to a Spotter workout, creating one from a Health workout, the "Watch workouts to log" prompt and History row, the Settings → Import entry for Health strength workouts and the UUID matching are removed. Kept: **Log a past workout** (backfill) and the **Liftoff import**.
+
+## Routines: sets of their own, and replacements (schema v20)
+
+**Why.** A plain routine row knew one rep range for all its sets and nothing about what to do when the machine is taken. A program someone bought and types in needs both: "2 × 4–6, then 1 × 20", and two or three exercises that may stand in.
+
+- `routine_exercises.set_targets`: JSON `[[min, max, rir], …]`, one entry per working set. Null when all sets are alike: then the row's one range says it, as before. It wins over the program slots of routines from earlier versions, and over a rep-range override.
+- `routine_exercises.alternatives`: JSON list of exercise ids, best first. For a row with program slots, null means "what the program lists" and `[]` means none.
+- **The engine is unchanged.** Runs of equal sets are planned the way program slots always were (one suggestion per run, warm-ups up to the first). `test/data/own_sets_test.dart` types a whole program in by hand and compares every weight, rep, effort and warm-up with the program's own.
+- **Switching in a workout** (⋮ → Replace) lists the routine's replacements, then exercises for the same muscles, then the library. With sets already done, only the open ones go on to a listed replacement. A listed replacement is for today: it never asks to change the routine, and "Update routine" keeps the row's exercise and sets.
+- **Making a replacement the main exercise** trades their places.
+- **The ready-made plans** have up to two replacements per exercise, never one the day already has; the dumbbell plan stays with dumbbells and bodyweight.
+- **The editor**: a card is the exercise's whole name, its sets as chips, effort, rest and warm-ups, and its replacements. Tapping it opens one sheet with everything; each change is saved at once and removing can be undone. The picture opens the exercise's page.
