@@ -9,9 +9,12 @@ import '../../../core/theme/theme_registry.dart';
 import '../../../core/ui/ui.dart';
 import '../../../core/widgets/common.dart' show AppCard;
 import '../../../router.dart';
+import '../data/app_icon.dart';
 import '../data/store_providers.dart';
 import '../domain/store_catalog.dart';
+import 'app_icon_cards.dart';
 import 'purchase_flow.dart' show isOwned;
+import 'store_screen.dart' show StoreShelf;
 import 'store_widgets.dart';
 
 /// Settings → Appearance: the themes owned, tap one to switch to it. The others are in the Store.
@@ -67,6 +70,24 @@ class AppearanceCard extends ConsumerWidget {
           onPressed: () => context.push(Routes.store),
           icon: const Icon(Icons.storefront_rounded),
           label: const Text('More themes in the Store'),
+        ),
+        Pressable(
+          key: const ValueKey('appearance-icon'),
+          onTap: () => context.push(Routes.storeAt(StoreShelf.icons.name)),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(4, 8, 4, 4),
+            child: Row(children: [
+              AppIconNow(ref.watch(appIconChoiceProvider), size: 44),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  const Text('App icon', style: TextStyle(fontWeight: FontWeight.w600)),
+                  Text(StoreCatalog.appIcons.firstWhere((i) => i.id == ref.watch(appIconChoiceProvider)).name, style: AppType.caption.copyWith(color: t.textSecondary)),
+                ]),
+              ),
+              Icon(Icons.chevron_right_rounded, color: t.textSecondary),
+            ]),
+          ),
         ),
       ]),
     );

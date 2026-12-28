@@ -265,6 +265,11 @@ section, .hero { overflow-x: clip; } /* the glows and the side phones never wide
 .list li span:last-child { color: var(--t2); font-weight: 500; text-align: right; }
 .coin { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffe9a8, #ffc145 45%, #c98f1e); color: #5b3d05; font-size: 12px; font-weight: 800; font-family: var(--display); vertical-align: -4px; margin-right: 4px; }
 
+/* The app icon at every rank: the rank plate, and the bar. */
+.icon-row { display: grid; grid-template-columns: repeat(9, 1fr); gap: 16px; margin-top: 26px; }
+.icon-row + .icon-row { margin-top: 16px; }
+.icon-row img { display: block; width: 100%; height: auto; aspect-ratio: 1; border-radius: 23%; }
+
 /* ---------- cardio ---------- */
 .cardio::before { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse 50% 50% at 80% 40%, rgba(124, 242, 156, 0.09), transparent 70%); pointer-events: none; }
 .wide-row { display: grid; grid-template-columns: 1.9fr 1fr; gap: 50px; align-items: center; margin-top: 40px; }
@@ -410,6 +415,7 @@ footer { position: relative; padding: 170px 0 50px; overflow: hidden; border-top
   .media.duo { gap: 14px; } .media.duo .phone { flex: 0 1 230px; min-width: 0; }
   .ladder { grid-template-columns: repeat(3, 1fr); }
   .ach-row { grid-template-columns: repeat(3, 1fr); }
+  .icon-row { grid-template-columns: repeat(5, 1fr); gap: 10px; } .icon-row + .icon-row { margin-top: 24px; }
   .widgets { padding: 24px; }
   .phone.wide { border-radius: 26px; padding: 5px; } .phone.wide img { border-radius: 21px; }
   .watches { gap: 14px; } .awatch { padding: 7px; border-radius: 40px; } .awatch img { border-radius: 33px; }

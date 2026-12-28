@@ -23,6 +23,9 @@ abstract final class StoreKeys {
   static const equippedCover = 'profile_cover';
   static const equippedBorder = 'profile_border';
 
+  /// The app icon set on the Home Screen (an item id; absent: the rank plate).
+  static const appIcon = 'app_icon';
+
   /// My Card: the name shown on it and the photo picked from the gallery (a file in the app's documents).
   static const profileName = 'profile_name';
   static const profilePhoto = 'profile_photo';

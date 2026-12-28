@@ -33,12 +33,19 @@ class MainActivity : FlutterFragmentActivity() {
         cardio = CardioHealthBridge(applicationContext, flutterEngine.dartExecutor.binaryMessenger) { healthPermissions }
         wear?.dispose()
         wear = WearBridge(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
+        AppIconBridge.attach(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
         // A cardio session followed on the phone: the screen stays on.
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "spotter/screen").setMethodCallHandler { call, result ->
             if (call.method != "keepOn") return@setMethodCallHandler result.notImplemented()
             if (call.arguments == true) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
             result.success(null)
         }
+    }
+
+    /** The icon changes once the app is out of sight: Android may close the app's screen when its launcher entry is switched. */
+    override fun onStop() {
+        super.onStop()
+        AppIconBridge.apply(applicationContext)
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {

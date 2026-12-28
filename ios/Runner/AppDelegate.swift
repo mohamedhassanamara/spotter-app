@@ -9,6 +9,7 @@ import UserNotifications
   private var widgetBridge: WidgetBridge?
   private var watchBridge: WatchBridge?
   private var screen: FlutterMethodChannel?
+  private var appIcon: FlutterMethodChannel?
   private var landscape = false
 
   override func application(
@@ -39,6 +40,19 @@ import UserNotifications
     }
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "WatchBridge") {
       watchBridge = WatchBridge(messenger: registrar.messenger())
+    }
+    // The icon on the Home Screen: one of the catalog's alternates, or the main one (nil). iOS tells the user each time it changes.
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "AppIconBridge") {
+      appIcon = FlutterMethodChannel(name: "spotter/app_icon", binaryMessenger: registrar.messenger())
+      appIcon?.setMethodCallHandler { call, result in
+        guard call.method == "set" else { result(FlutterMethodNotImplemented); return }
+        let app = UIApplication.shared
+        let name = (call.arguments as? String).map { id in "Icon" + id.split(separator: "_").map { $0.capitalized }.joined() }
+        guard app.supportsAlternateIcons, app.alternateIconName != name else { result(app.supportsAlternateIcons); return }
+        app.setAlternateIconName(name) { error in
+          DispatchQueue.main.async { result(error == nil) }
+        }
+      }
     }
     // Keeps the screen on while a cardio session is followed on it, and lets that one screen turn on its side.
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "ScreenBridge") {

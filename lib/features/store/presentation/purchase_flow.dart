@@ -13,6 +13,7 @@ import '../data/store_providers.dart';
 import '../data/store_repository.dart';
 import '../domain/rewards.dart';
 import '../domain/store_catalog.dart';
+import 'app_icon_cards.dart';
 import 'coin_flight.dart';
 import 'cosmetic_art.dart';
 import 'how_to_earn_sheet.dart';
@@ -56,6 +57,8 @@ Widget itemVisual(StoreItem i, {double size = 72}) {
       return ClipRRect(borderRadius: BorderRadius.circular(12), child: SizedBox(width: size * 2.2, height: size * 1.1, child: CoverArt(id: i.id)));
     case StoreItemKind.border:
       return ProfileAvatar(size: size * 1.2, borderId: i.id);
+    case StoreItemKind.icon:
+      return AppIconNow(i.id, size: size * 1.2);
     case StoreItemKind.boost:
     case StoreItemKind.shield:
       return ConsumableArt.of(i, size: size);
@@ -97,7 +100,7 @@ Future<void> equipItem(WidgetRef ref, StoreItem i) async {
   final actions = ref.read(storeActionsProvider);
   if (i.kind == StoreItemKind.theme) await actions.equipTheme(i.themeId!);
   if ((i.kind == StoreItemKind.cosmetic || i.kind == StoreItemKind.mascot) && i.slot != null) await actions.wear(i.slot!, i.id);
-  if (i.kind == StoreItemKind.title || i.kind == StoreItemKind.cover || i.kind == StoreItemKind.border) await actions.equipProfile(i.kind, i.id);
+  if (i.kind == StoreItemKind.title || i.kind == StoreItemKind.cover || i.kind == StoreItemKind.border || i.kind == StoreItemKind.icon) await actions.equipProfile(i.kind, i.id);
 }
 
 void _snack(BuildContext context, String text) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
@@ -218,6 +221,7 @@ class _UnlockMomentState extends State<UnlockMoment> with SingleTickerProviderSt
       StoreItemKind.title => ('Unlocked', '${s.name} can go under your name on Profile and My Card.'),
       StoreItemKind.cover => ('Unlocked', '${s.name} can be your Profile cover.'),
       StoreItemKind.border => ('Unlocked', '${s.name} can frame your picture on Profile and My Card.'),
+      StoreItemKind.icon => ('Unlocked', '${s.name} can be Spotter\'s icon on your Home Screen.'),
     };
     return Scaffold(
       key: const ValueKey('unlock-moment'),
@@ -304,6 +308,7 @@ class _UnlockMomentState extends State<UnlockMoment> with SingleTickerProviderSt
                       label: switch (item.kind) {
                         StoreItemKind.theme || StoreItemKind.title || StoreItemKind.cover || StoreItemKind.border => 'Equip now',
                         StoreItemKind.mascot => 'Switch to it now',
+                        StoreItemKind.icon => 'Use it now',
                         _ => 'Wear it now',
                       },
                       onPressed: () => Navigator.of(context).pop(true),
@@ -324,8 +329,8 @@ class _UnlockMomentState extends State<UnlockMoment> with SingleTickerProviderSt
   }
 }
 
-/// Owned without buying: Mint Dark, a free unlock once claimed.
-bool isOwned(StoreItem i, Set<String> owned) => owned.contains(i.id) || (i.price == 0 && !i.freeUnlock && !i.rewardOnly && i.kind == StoreItemKind.theme);
+/// Owned without buying: Mint Dark, the free app icons, a free unlock once claimed.
+bool isOwned(StoreItem i, Set<String> owned) => owned.contains(i.id) || (i.price == 0 && !i.freeUnlock && !i.rewardOnly && (i.kind == StoreItemKind.theme || i.kind == StoreItemKind.icon));
 
 /// Why [i] can't be had yet, or null: "Level 40 · overall Platinum".
 String? lockReason(WidgetRef ref, StoreItem i, {bool short = false}) {

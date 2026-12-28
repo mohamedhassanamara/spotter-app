@@ -20,6 +20,7 @@ import 'features/workout/data/equipment_sync.dart';
 import 'features/workout/data/session_repository.dart' show workoutProgress;
 import 'features/workout/data/workout_activity_sync.dart';
 import 'features/workout/presentation/rest_timer.dart';
+import 'features/store/data/app_icon.dart';
 import 'features/store/data/store_providers.dart';
 import 'features/watch/data/watch_sync.dart';
 import 'features/widgets/data/widget_sync.dart';
@@ -227,6 +228,13 @@ class _SpotterAppState extends ConsumerState<SpotterApp> {
     await ref.read(cardioHealthAccessProvider).ensure();
   }
 
+  /// Back on Home with nothing over it: the moment for the app icon to catch up with the overall rank.
+  void _onPage() {
+    final at = _router?.routerDelegate.currentConfiguration;
+    if (at == null || at.isEmpty || at.uri.path != Routes.home || at.last is ImperativeRouteMatch) return;
+    _step(() => ref.read(appIconSyncProvider).run());
+  }
+
   void _onTheme() {
     if (!mounted) return;
     setState(() {});
@@ -260,7 +268,7 @@ class _SpotterAppState extends ConsumerState<SpotterApp> {
         if (_router == null) {
           // No listeners yet, so this can't trigger a rebuild; avoids a bounce through /onboarding.
           _onboarded.value = s.onboarded;
-          _router = buildRouter(_onboarded);
+          _router = buildRouter(_onboarded)..routerDelegate.addListener(_onPage);
         }
         return MaterialApp.router(
           title: 'Spotter',

@@ -2292,3 +2292,13 @@ Linking a Health strength workout to a Spotter workout, creating one from a Heal
 - **Making a replacement the main exercise** trades their places.
 - **The ready-made plans** have up to two replacements per exercise, never one the day already has; the dumbbell plan stays with dumbbells and bodyweight.
 - **The editor**: a card is the exercise's whole name, its sets as chips, effort, rest and warm-ups, and its replacements. Tapping it opens one sheet with everything; each change is saved at once and removing can be undone. The picture opens the exercise's page.
+
+## The app icon follows the rank
+
+Three sets of nine icons, one per overall tier: the rank's emblem on a weight plate (free, on from the start), and a bar that holds one plate per tier reached, from one at Iron to nine at Immortal (1200 credits); and a dumbbell with the rank's crystals for heads, bigger with every tier (1600). Whoever wants it to stay put picks Spotter's own. Drawn by `tool/app_icons/make.sh`; nothing is edited by hand.
+
+- **The main icon** (new and unranked users, App Store, website, both watches) shows no rank: a weight plate with two arrows going up, on Spotter's mint. No crystal, no rank's metal or colour.
+- **When it changes:** only on Home with nothing over it, and when an icon is picked in the store or inventory; never while a workout is active. iOS shows its own message at every change and offers no way around it, and Android may close the app's screen.
+- **iPhone:** alternate icon sets in Runner's asset catalog (`ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES`), switched by `AppDelegate`.
+- **Android:** one `activity-alias` per icon with exactly one enabled, switched by `AppIconBridge` when the app leaves the screen. `MainActivity` keeps a launcher filter no launcher matches, because `flutter run` doesn't know aliases.
+- **Watches** keep the main icon: neither can change it.

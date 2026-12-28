@@ -23,7 +23,7 @@ import 'purchase_flow.dart';
 import 'reward_widgets.dart';
 import 'store_screen.dart' show StoreShelf;
 
-enum InventoryShelf { boosts, spotters, gear, themes, titles, covers, borders }
+enum InventoryShelf { boosts, spotters, gear, themes, icons, titles, covers, borders }
 
 /// Everything won and owned: your Spotter as it is dressed, then what there is to use and to wear, one category at a time.
 class InventoryScreen extends ConsumerStatefulWidget {
@@ -48,7 +48,7 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
     }
     final owned = have.value ?? const <String>{};
     final items = <InventoryShelf, List<StoreItem>>{for (final s in InventoryShelf.values) s: []};
-    for (final id in {...owned, for (final i in StoreCatalog.themes(ThemeRegistry.all)) if (isOwned(i, owned)) i.id}) {
+    for (final id in {...owned, for (final i in [...StoreCatalog.themes(ThemeRegistry.all), ...StoreCatalog.appIcons]) if (isOwned(i, owned)) i.id}) {
       final i = StoreCatalog.byId(id, ThemeRegistry.all);
       final s = switch (i?.kind) {
         StoreItemKind.mascot => InventoryShelf.spotters,
@@ -57,6 +57,7 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
         StoreItemKind.title => InventoryShelf.titles,
         StoreItemKind.cover => InventoryShelf.covers,
         StoreItemKind.border => InventoryShelf.borders,
+        StoreItemKind.icon => InventoryShelf.icons,
         _ => null,
       };
       if (s != null) items[s]!.add(i!);
@@ -86,6 +87,7 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
                     tab(InventoryShelf.spotters, 'Spotters', ShelfArt.spotters, AppColors.credit),
                     if (StoreFlags.spotterCosmetics) tab(InventoryShelf.gear, 'Gear', ShelfArt.gear, AppColors.hold),
                     tab(InventoryShelf.themes, 'Themes', ShelfArt.themes, AppColors.primary),
+                    tab(InventoryShelf.icons, 'App icon', ShelfArt.icons, AppColors.credit),
                     tab(InventoryShelf.titles, 'Titles', ShelfArt.titles, AppColors.credit),
                     tab(InventoryShelf.covers, 'Covers', ShelfArt.covers, AppColors.streak),
                     tab(InventoryShelf.borders, 'Borders', ShelfArt.borders, AppColors.hold),
@@ -305,6 +307,7 @@ class _WearShelf extends StatelessWidget {
       InventoryShelf.spotters => ('special Spotters', StoreShelf.spotters, 'Tap to switch, again for the original.'),
       InventoryShelf.gear => ('gear', StoreShelf.gear, 'One piece per spot, all worn at once. Tap to put on or take off.'),
       InventoryShelf.themes => ('themes', StoreShelf.themes, 'Tap to change the whole app.'),
+      InventoryShelf.icons => ('app icons', StoreShelf.icons, 'Spotter on your Home Screen. Tap to switch.'),
       InventoryShelf.titles => ('titles', StoreShelf.profile, 'Shown under your name. Tap to put on or take off.'),
       InventoryShelf.covers => ('covers', StoreShelf.profile, 'Across the top of your Profile. Tap to put on or take off.'),
       _ => ('borders', StoreShelf.profile, 'Around your picture. Tap to put on or take off.'),
@@ -313,7 +316,7 @@ class _WearShelf extends StatelessWidget {
     Widget card(StoreItem i) => LiveItemCard(i, key: ValueKey('owned-${i.id}'));
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       ShelfIntro(how),
-      if (shelf == InventoryShelf.spotters)
+      if (shelf == InventoryShelf.spotters || shelf == InventoryShelf.icons)
         for (final i in items) Padding(padding: const EdgeInsets.only(bottom: 12), child: card(i))
       else
         ShelfGrid(children: [for (final i in items) card(i)]),

@@ -592,6 +592,20 @@ export default function Home() {
               <h3>Streak shields</h3>
               <p>Hold up to two. Each covers one missed day so a busy week doesn&apos;t break your run.</p>
             </div>
+            <div className="card span6 icons" data-reveal>
+              <h3>An app icon you have to earn</h3>
+              <p>
+                Spotter&apos;s icon on your Home Screen follows your overall rank. The rank plate is free. The dumbbell grows with
+                every rank, and the bar loads another plate.
+              </p>
+              {["plate", "dumbbell", "bar"].map((set) => (
+                <div className="icon-row" key={set}>
+                  {["iron", "bronze", "silver", "gold", "platinum", "diamond", "champion", "olympian", "immortal"].map((r) => (
+                    <img decoding="async" key={r} src={asset(`/icons/${set}_${r}.webp`)} alt={`${{ plate: "Rank plate", dumbbell: "Rank dumbbell", bar: "Your bar" }[set]} at ${r}`} loading="lazy" />
+                  ))}
+                </div>
+              ))}
+            </div>
             <div className="card span3 crop" data-reveal>
               <h3>Treat yourself, for real</h3>
               <p>Create your own rewards (a cheat meal, a movie night, a new shirt) and price them in credits. Buying one is a promise to enjoy it.</p>

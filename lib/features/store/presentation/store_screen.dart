@@ -22,7 +22,7 @@ import 'rewards_screens.dart';
 import 'store_widgets.dart';
 
 /// The store's categories.
-enum StoreShelf { today, spotters, gear, themes, profile, boosts, rewards }
+enum StoreShelf { today, spotters, gear, themes, icons, profile, boosts, rewards }
 
 /// The store, one category at a time: what is on today, special Spotters, gear, themes, the Profile's looks, boosts and my own rewards.
 /// Reached from Profile, Home's credits chip and the inventory (which opens it at a category).
@@ -44,6 +44,7 @@ class _StoreScreenState extends ConsumerState<StoreScreen> {
         (id: StoreShelf.spotters, label: 'Spotters', art: ShelfArt.spotters, color: AppColors.credit, count: null),
         if (StoreFlags.spotterCosmetics) (id: StoreShelf.gear, label: 'Gear', art: ShelfArt.gear, color: AppColors.hold, count: null),
         (id: StoreShelf.themes, label: 'Themes', art: ShelfArt.themes, color: AppColors.primary, count: null),
+        (id: StoreShelf.icons, label: 'App icon', art: ShelfArt.icons, color: AppColors.credit, count: null),
         (id: StoreShelf.profile, label: 'Profile', art: ShelfArt.borders, color: AppColors.hold, count: null),
         (id: StoreShelf.boosts, label: 'Boosts', art: ShelfArt.boosts, color: AppColors.xp, count: null),
         (id: StoreShelf.rewards, label: 'My rewards', art: const HubArt(HubObject.gift, size: 42), color: AppColors.streak, count: null),
@@ -79,6 +80,7 @@ class _StoreScreenState extends ConsumerState<StoreScreen> {
                 StoreShelf.spotters => const [_SpottersShelf()],
                 StoreShelf.gear => const [_GearShelf()],
                 StoreShelf.themes => const [_ThemesShelf()],
+                StoreShelf.icons => const [AppIconShelf()],
                 StoreShelf.profile => const [
                     _ProfileSection(kind: StoreItemKind.title, title: 'Titles', blurb: 'Shown under your name on Profile and My Card.'),
                     SizedBox(height: 14),
@@ -198,7 +200,7 @@ class _Highlights extends ConsumerWidget {
     if (owned == null || balance == null) return const SizedBox.shrink();
     final deal = ref.watch(dealOfDayProvider).value?.itemId;
     final all = [
-      for (final i in [...StoreCatalog.mascots, ...StoreCatalog.themes(ThemeRegistry.all), if (StoreFlags.spotterCosmetics) ...StoreCatalog.cosmetics, ...StoreCatalog.borders, ...StoreCatalog.covers, ...StoreCatalog.titles])
+      for (final i in [...StoreCatalog.mascots, ...StoreCatalog.themes(ThemeRegistry.all), if (StoreFlags.spotterCosmetics) ...StoreCatalog.cosmetics, ...StoreCatalog.borders, ...StoreCatalog.covers, ...StoreCatalog.titles, ...StoreCatalog.appIcons])
         if (i.id != deal && !isOwned(i, owned) && !i.rewardOnly && i.bundledWith == null && i.inSeason(now)) i,
     ];
     // The best of each kind first, so the picks are not four of the same.
@@ -258,6 +260,7 @@ class _Highlights extends ConsumerWidget {
         StoreItemKind.title => 'Title',
         StoreItemKind.cover => 'Profile cover',
         StoreItemKind.border => 'Border',
+        StoreItemKind.icon => 'App icon',
         _ => '',
       };
 }
@@ -311,6 +314,17 @@ class _ThemesShelf extends ConsumerWidget {
       ]),
     ]);
   }
+}
+
+/// The icon on the Home Screen: Spotter's own, or one that follows the overall rank.
+class AppIconShelf extends StatelessWidget {
+  const AppIconShelf({super.key});
+
+  @override
+  Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        const ShelfIntro('Spotter on your Home Screen. All but Spotter\'s own follow your overall rank by themselves, after a workout.'),
+        for (final i in StoreCatalog.appIcons) Padding(padding: const EdgeInsets.only(bottom: 12), child: LiveItemCard(i, key: ValueKey('store-item-${i.id}'))),
+      ]);
 }
 
 class _BoostsShelf extends ConsumerWidget {

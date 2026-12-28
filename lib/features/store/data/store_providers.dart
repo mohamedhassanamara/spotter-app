@@ -14,6 +14,7 @@ import '../domain/boosts_shields.dart';
 import '../domain/deal_of_day.dart';
 import '../domain/ego_penalty.dart';
 import '../domain/store_catalog.dart';
+import 'app_icon.dart';
 import 'credits_repository.dart';
 import 'store_keys.dart';
 import 'store_repository.dart';
@@ -132,6 +133,7 @@ class StoreActions {
       case StoreItemKind.title:
       case StoreItemKind.cover:
       case StoreItemKind.border:
+      case StoreItemKind.icon:
         await _repo.buyUnlock(item, at: _now);
       case StoreItemKind.theme:
         final pack = ThemeRegistry.byId(item.themeId);
@@ -167,16 +169,18 @@ class StoreActions {
 
   Future<void> wear(CosmeticSlot slot, String? itemId) => _repo.setCosmetic(slot, itemId);
 
-  /// Puts a title, cover or special border on the profile (null takes it off).
+  /// Puts a title, cover or special border on the profile (null takes it off), or an icon set on the Home Screen.
   Future<void> equipProfile(StoreItemKind kind, String? itemId) async {
     final key = switch (kind) {
       StoreItemKind.title => StoreKeys.equippedTitle,
       StoreItemKind.cover => StoreKeys.equippedCover,
       StoreItemKind.border => StoreKeys.equippedBorder,
+      StoreItemKind.icon => StoreKeys.appIcon,
       _ => throw ArgumentError(kind),
     };
     final db = _ref.read(databaseProvider);
     itemId == null ? await db.deleteSetting(key) : await db.putSetting(key, itemId);
+    if (kind == StoreItemKind.icon) await _ref.read(appIconSyncProvider).run();
   }
 }
 

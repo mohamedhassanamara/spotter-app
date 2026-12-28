@@ -8,10 +8,12 @@ import '../../../core/theme/rarity_palette.dart';
 import '../../../core/theme/theme_registry.dart';
 import '../../companion/rig/mascot_pose.dart';
 import '../../../core/ui/ui.dart';
+import '../data/app_icon.dart';
 import '../data/reward_providers.dart';
 import '../data/store_providers.dart';
 import '../domain/rewards.dart';
 import '../domain/store_catalog.dart';
+import 'app_icon_cards.dart';
 import 'cosmetic_art.dart';
 import 'profile_cosmetics.dart';
 import 'purchase_flow.dart';
@@ -153,6 +155,8 @@ abstract final class ShelfArt {
   static Widget get titles => metal(Icons.workspace_premium_rounded, AppColors.credit);
   static Widget get covers => ClipRRect(borderRadius: BorderRadius.circular(8), child: SizedBox(width: 50, height: 33, child: CoverArt(id: StoreCatalog.covers.first.id, animate: false)));
   static Widget get borders => ProfileAvatar(size: 42, borderId: StoreCatalog.borders.first.id, animate: false);
+
+  static Widget get icons => const AppIconPicture('plate_gold', size: 38);
 
   /// Four themes, a quarter of a disc each.
   static Widget get themes => const CustomPaint(size: Size.square(36), painter: _PalettePainter());
@@ -353,6 +357,7 @@ class ItemStage extends ConsumerWidget {
       StoreItemKind.mascot => Center(child: SkinPreview(item: i, size: h * 0.92)),
       StoreItemKind.title => Center(child: Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: TitlePlaque(i.id, width: 150))),
       StoreItemKind.border => Center(child: ProfileAvatar(size: h * 0.86, borderId: i.id, photoPath: look?.photo, name: look?.name, animate: false)),
+      StoreItemKind.icon => Center(child: AppIconNow(i.id, size: h * 0.74)),
       StoreItemKind.boost || StoreItemKind.shield => Center(child: ConsumableArt.of(i, size: h * 0.66)),
     };
     return SizedBox(
@@ -558,10 +563,12 @@ class SpotterCard extends StatelessWidget {
 bool Function(StoreItem) equippedNow(WidgetRef ref) {
   final look = ref.watch(profileLookProvider).value ?? const ProfileLook();
   final worn = ref.watch(equippedCosmeticsProvider).value ?? const {};
+  final icon = ref.watch(appIconChoiceProvider);
   return (i) => switch (i.kind) {
         StoreItemKind.title => look.title == i.id,
         StoreItemKind.cover => look.cover == i.id,
         StoreItemKind.border => look.border == i.id,
+        StoreItemKind.icon => icon == i.id,
         StoreItemKind.theme => ActiveTheme.equipped.id == i.themeId,
         StoreItemKind.cosmetic || StoreItemKind.mascot => i.slot != null && worn[i.slot] == i.id,
         _ => false,
@@ -582,6 +589,7 @@ class LiveItemCard extends ConsumerWidget {
     final locks = owned ? null : lockParts(ref, item);
     void tap() => acquireOrEquip(context, ref, item, equipped: on);
     if (item.kind == StoreItemKind.mascot) return SpotterCard(item: item, owned: owned, equipped: on, locks: locks, onTap: onTap ?? tap);
+    if (item.kind == StoreItemKind.icon) return AppIconCard(item: item, owned: owned, equipped: on, onTap: onTap ?? tap);
     return ItemCard(item: item, owned: owned, equipped: on, locks: locks, note: StoreCatalog.gear[item.id]?.label, onTap: onTap ?? tap);
   }
 }

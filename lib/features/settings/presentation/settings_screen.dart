@@ -65,7 +65,7 @@ class SettingsScreen extends ConsumerWidget {
                 await ref.read(bodyWeightRepositoryProvider).addManual(v);
               },
             ),
-            row('appearance', Icons.palette_outlined, 'Appearance', 'Theme and colors', (_, _) => const [AppearanceCard()]),
+            row('appearance', Icons.palette_outlined, 'Appearance', 'Theme and app icon', (_, _) => const [AppearanceCard()]),
             row('spotter', Icons.sentiment_satisfied_rounded, 'Spotter', 'When and how it talks', (_, _) => const [SpotterSettingsCard()]),
           ]),
           const SectionHeader('Training'),

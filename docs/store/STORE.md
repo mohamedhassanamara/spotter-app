@@ -143,13 +143,14 @@ The level ring on Home and Profile sits in a border that changes with the level,
 ## Store UI
 
 - Entry: the credits chip on Home (top right) and the Store card on Profile. No sixth tab.
-- Store: one category at a time from the drawn tiles on top, which scroll away with the page (For you, Spotters, Gear, Themes, Profile, Boosts, My rewards; `Routes.storeAt` opens one). For you: balance (counts up), How to earn, Wallet, the deal of the day, what the balance is enough for now, and the big ones to save for. Elsewhere the balance is in the app bar. A price's button fills up as the balance gets near it; gear is shown close up where it is worn; themes open the live preview; covers and borders stand still in lists, each drawn once and kept as a picture (`_StillPainter` in `cosmetic_art.dart`: their glows redrawn every frame made the page stutter), and move where one is seen on its own; the inventory uses the same cards (`item_cards.dart`).
+- Store: one category at a time from the drawn tiles on top, which scroll away with the page (For you, Spotters, Gear, Themes, App icon, Profile, Boosts, My rewards; `Routes.storeAt` opens one). For you: balance (counts up), How to earn, Wallet, the deal of the day, what the balance is enough for now, and the big ones to save for. Elsewhere the balance is in the app bar. A price's button fills up as the balance gets near it; gear is shown close up where it is worn; themes open the live preview; covers and borders stand still in lists, each drawn once and kept as a picture (`_StillPainter` in `cosmetic_art.dart`: their glows redrawn every frame made the page stutter), and move where one is seen on its own; the inventory uses the same cards (`item_cards.dart`).
 - Purchase: confirm sheet (price, balance, after) → coins fly into the item, the theme's celebration plays → Equip now / Wear it now / Later (or "Enjoy it!" for a reward).
 - Theme preview: for a legendary theme, a slider walks its gradient (first set → last set, midnight → midnight, day 1 → 60 days). The real Home (with the theme's tab bar) and the real logger on a demo workout in an in-memory database, drawn in the theme. Leaving gives the equipped theme back.
 - After a workout that earned credits: a credits step last, the total counting up, then each line.
 - Wallet: every ledger row, filter All / Earned / Spent / Reversed.
 - Settings → Appearance: owned themes, tap to switch.
 - Locked items show what they need ("Lv 40 · Platinum"); a free unlock shows FREE UNLOCK and a Claim button once met. Mythic items wear a mythic badge and sheen.
+- App icon section of the store: four choices for the icon on the phone's Home Screen (`StoreCatalog.appIcons`, `app_icon.dart`): **Rank plate** (free, the default), **Your bar** (1200), **Rank dumbbell** (1600) and **Spotter** (free, no rank, never changes). The first three follow the overall rank. See [DECISIONS.md](../DECISIONS.md#the-app-icon-follows-the-rank).
 - Profile section of the store: titles, profile covers and special borders (some free at a level and rank, the mythic ones the priciest), worn from My Card. See [REWARDS.md](REWARDS.md).
 
 ## Backup and migration

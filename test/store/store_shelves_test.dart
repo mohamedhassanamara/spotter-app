@@ -42,7 +42,7 @@ void main() {
       expect(key('store-tab-today').hitTestable(), findsNothing, reason: 'the tabs scroll away with the page');
       await d.go('/profile');
       await d.push('/store');
-      for (final (tab, first) in const [('spotters', 'mascot:gilded'), ('gear', 'cos:shaker'), ('themes', 'theme:ocean'), ('profile', 'title:gym_rat'), ('boosts', 'shield'), ('rewards', '')]) {
+      for (final (tab, first) in const [('spotters', 'mascot:gilded'), ('gear', 'cos:shaker'), ('themes', 'theme:ocean'), ('icons', 'icon:bar'), ('profile', 'title:gym_rat'), ('boosts', 'shield'), ('rewards', '')]) {
         await d.tap(key('store-tab-$tab'));
         expect(key('store-balance-chip'), findsOneWidget, reason: 'the balance stays in sight');
         if (first.isNotEmpty) expect(key('store-item-$first'), findsOneWidget);
@@ -62,7 +62,7 @@ void main() {
       await d.push('/inventory');
       expect(key('inventory-boost:x3_2w'), findsOneWidget, reason: 'opens where there is something');
       await d.shot('inventory-boosts');
-      for (final tab in const ['spotters', 'gear', 'themes', 'titles', 'covers', 'borders']) {
+      for (final tab in const ['spotters', 'gear', 'themes', 'icons', 'titles', 'covers', 'borders']) {
         await d.tap(key('inventory-tab-$tab'));
         expect(find.byWidgetPredicate((w) => w.key is ValueKey<String> && (w.key! as ValueKey<String>).value.startsWith('owned-')), findsWidgets, reason: tab);
         await d.shot('inventory-$tab');

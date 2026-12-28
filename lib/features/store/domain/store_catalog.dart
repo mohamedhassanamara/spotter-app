@@ -6,9 +6,9 @@ import 'rewards.dart';
 import 'seasons.dart';
 
 /// Where an item sits in the store.
-enum StoreSection { themes, spotter, mascots, boosts, shields, titles, covers, borders }
+enum StoreSection { themes, spotter, mascots, boosts, shields, titles, covers, borders, icons }
 
-enum StoreItemKind { theme, cosmetic, mascot, boost, shield, title, cover, border }
+enum StoreItemKind { theme, cosmetic, mascot, boost, shield, title, cover, border, icon }
 
 /// The body part a Spotter cosmetic is worn on (one item per slot).
 /// [skin] holds the special Spotter (one at a time; any character).
@@ -592,6 +592,16 @@ abstract final class StoreCatalog {
     ),
   ];
 
+  /// The app's icon on the Home Screen. Spotter's own and the rank plate are everyone's; the bar and the dumbbell are bought. All but
+  /// Spotter's own follow the overall rank (see app_icon.dart).
+  static const iconSpotter = 'icon:spotter', iconPlate = 'icon:plate', iconBar = 'icon:bar', iconDumbbell = 'icon:dumbbell';
+  static const appIcons = [
+    StoreItem(id: iconPlate, kind: StoreItemKind.icon, name: 'Rank plate', price: 0, description: 'Your rank\'s emblem on a weight plate. It changes when your overall rank does.'),
+    StoreItem(id: iconBar, kind: StoreItemKind.icon, name: 'Your bar', price: 1200, description: 'Every rank you reach loads another plate: one at Iron, nine at Immortal.'),
+    StoreItem(id: iconDumbbell, kind: StoreItemKind.icon, name: 'Rank dumbbell', price: 1600, description: 'Your rank\'s crystals for heads. It gets bigger with every rank.'),
+    StoreItem(id: iconSpotter, kind: StoreItemKind.icon, name: 'Spotter', price: 0, description: 'Spotter\'s own icon. It shows no rank and never changes.'),
+  ];
+
   /// A title's item, including the season titles (made from their id).
   static StoreItem? titleById(String id) {
     final t = [...titles, ...rewardTitles].where((i) => i.id == id).firstOrNull;
@@ -646,7 +656,7 @@ abstract final class StoreCatalog {
   static List<StoreItem> themes(List<ThemePack> packs) => [for (final p in packs) themeItem(p)];
 
   static List<StoreItem> all(List<ThemePack> packs) =>
-      [...themes(packs), ...cosmetics, ...mascots, ...boosts, shield, ...titles, ...rewardTitles, ...covers, ...borders];
+      [...themes(packs), ...cosmetics, ...mascots, ...boosts, shield, ...titles, ...rewardTitles, ...covers, ...borders, ...appIcons];
 
   static MascotPerk? perkOf(String? skinId) => mascots.where((m) => m.id == skinId).firstOrNull?.perk;
 

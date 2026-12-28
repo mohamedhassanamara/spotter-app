@@ -12,6 +12,7 @@ import 'core/db/database.dart';
 import 'core/diagnostics/error_log.dart';
 import 'core/providers.dart';
 import 'features/watch/data/watch_sync.dart';
+import 'features/store/data/app_icon.dart';
 import 'bootstrap.dart';
 
 /// Android starts this without a screen when the watch has news and the app is closed (WearHub.kt): it carries out what was done on the wrist,
@@ -39,7 +40,7 @@ Future<void> main() async {
   await bootstrapDatabase(db);
 
   runApp(ProviderScope(
-    overrides: [databaseProvider.overrideWithValue(db)],
+    overrides: [databaseProvider.overrideWithValue(db), setAppIconProvider.overrideWithValue(setPhoneIcon)],
     child: const SpotterApp(),
   ));
   // The first burst and the first flame should not wait for their shaders.
