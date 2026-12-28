@@ -15,11 +15,13 @@ import '../../../core/domain/muscles.dart';
 import '../../workout/data/routine_repository.dart' show RoutineWithExercises;
 import '../domain/v2/library_meta.dart';
 
-/// Exercise catalogue: search, filter, favorites. In [pickMode] tapping an exercise returns its id.
+/// Exercise catalogue: search, filter, favorites. In [pickMode] tapping an exercise returns its id; with [several] taps tick exercises off
+/// and the button returns all their ids, in the order they were ticked.
 class LibraryScreen extends ConsumerStatefulWidget {
-  const LibraryScreen({super.key, this.pickMode = false, this.embedded = false});
+  const LibraryScreen({super.key, this.pickMode = false, this.several = false, this.embedded = false});
 
   final bool pickMode;
+  final bool several;
 
   /// Shown inside Train's "Library" segment: no app bar of its own.
   final bool embedded;
@@ -34,6 +36,9 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
 
   /// Counts the lists that fade over one another. A filter that leaves the rows on screen as they are keeps the list it has.
   int _list = 0;
+
+  /// Ticked so far ([LibraryScreen.several]).
+  final _picked = <String>[];
   Object? _filteredBy;
   List<String> _firstRows = const [];
   bool _atTop = true;
@@ -89,17 +94,34 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
   Widget build(BuildContext context) {
     final catalog = ref.watch(catalogProvider);
     return Scaffold(
-      appBar: widget.embedded ? null : AppBar(title: Text(widget.pickMode ? 'Add exercise' : 'Library')),
+      appBar: widget.embedded ? null : AppBar(title: Text(widget.several ? 'Add exercises' : widget.pickMode ? 'Add exercise' : 'Library'), actions: [if (widget.several) IconButton(tooltip: 'Custom exercise', onPressed: () => context.push(Routes.newExercise), icon: const Icon(Icons.edit_note_rounded))]),
       // Inside the Train tab: lifted clear of the floating tab bar (the scaffold only knows about the home indicator).
       floatingActionButton: Padding(
         padding: EdgeInsets.only(bottom: (MediaQuery.paddingOf(context).bottom - MediaQuery.viewPaddingOf(context).bottom).clamp(0.0, double.infinity)),
-        child: FloatingActionButton.extended(
+        child: widget.several ? null : FloatingActionButton.extended(
           heroTag: widget.pickMode ? 'pick-custom' : 'library-custom',
           onPressed: () => context.push(Routes.newExercise),
           icon: const Icon(Icons.add_rounded),
           label: const Text('Custom'),
         ),
       ),
+      bottomNavigationBar: !widget.several
+          ? null
+          : Reveal(
+              child: _picked.isEmpty
+                  ? null
+                  : SafeArea(
+                      top: false,
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+                        child: SButton(
+                          key: const ValueKey('add-picked'),
+                          label: _picked.length == 1 ? 'Add 1 exercise' : 'Add ${_picked.length} exercises',
+                          onPressed: () => context.pop([..._picked]),
+                        ),
+                      ),
+                    ),
+            ),
       body: AsyncBody<Map<String, ExerciseInfo>>(
         value: catalog,
         builder: (all) {
@@ -223,12 +245,17 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                           heroTag: widget.pickMode ? null : 'ex-hero-${results[i].id}',
                           alsoKnownAs: _filter.matchedAlias(results[i], ref.watch(exerciseAliasesProvider).value ?? const {}),
                           exercise: results[i],
-                          onTap: () => widget.pickMode
+                          trailing: widget.several ? _Tick(order: _picked.indexOf(results[i].id)) : null,
+                          onTap: () => widget.several
+                              ? setState(() {
+                                  if (!_picked.remove(results[i].id)) _picked.add(results[i].id);
+                                })
+                              : widget.pickMode
                               ? context.pop(results[i].id)
                               : context.push(Routes.exercise(results[i].id)),
-                          onFavorite: () => ref
-                              .read(exerciseRepositoryProvider)
-                              .setFavorite(results[i].id, !results[i].isFavorite),
+                          onFavorite: widget.several
+                              ? null
+                              : () => ref.read(exerciseRepositoryProvider).setFavorite(results[i].id, !results[i].isFavorite),
                         )),
                       ),
                 ),
@@ -296,6 +323,28 @@ class ExerciseListTile extends StatelessWidget {
               ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Ticked, and as which one: they are added in this order.
+class _Tick extends StatelessWidget {
+  const _Tick({required this.order});
+  final int order;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens, on = order >= 0;
+    return Semantics(
+      checked: on,
+      child: AnimatedContainer(
+        duration: motion(context, Motion.fast),
+        width: 28,
+        height: 28,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(shape: BoxShape.circle, color: on ? t.mint : null, border: Border.all(color: on ? t.mint : t.textTertiary, width: 1.5)),
+        child: on ? Text('${order + 1}', textScaler: TextScaler.noScaling, style: AppType.label.copyWith(color: t.onMint, letterSpacing: 0)) : null,
       ),
     );
   }

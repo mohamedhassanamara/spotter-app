@@ -17,6 +17,7 @@ import '../../program/domain/program.dart';
 import '../../ranks/data/rank_exclusions.dart';
 import '../domain/equipment_resnap.dart';
 import '../domain/set_kinds.dart';
+import '../domain/set_targets.dart';
 import 'routine_repository.dart';
 import '../domain/drop_suggestions.dart';
 
@@ -273,6 +274,7 @@ class SessionRepository {
             programSlots: decodeSlots(re.programSlots),
             warmupOverride: warmupOverride,
             warmups: re.warmupSets ?? 0,
+            setTargets: PlannedSet.decodeAll(re.setTargets),
             displayName: re.displayName,
             routineExerciseId: re.id,
             overrideRange: re.overrideRepMin != null && re.overrideRepMax != null ? RepRange(re.overrideRepMin!, re.overrideRepMax!) : null,
@@ -354,6 +356,7 @@ class SessionRepository {
     List<String> programSlots = const [],
     int? warmupOverride,
     int warmups = 0,
+    List<PlannedSet>? setTargets,
     String? displayName,
     int? routineExerciseId,
     RepRange? overrideRange,
@@ -372,6 +375,7 @@ class SessionRepository {
       programSlots: programSlots,
       warmupOverride: warmupOverride,
       warmups: warmups,
+      setTargets: setTargets,
       displayName: displayName,
       overrideRange: overrideRange,
     );
@@ -395,11 +399,36 @@ class SessionRepository {
     List<String> programSlots = const [],
     int? warmupOverride,
     int warmups = 0,
+    List<PlannedSet>? setTargets,
     String? displayName,
     RepRange? overrideRange,
   }) async {
+    if (setTargets != null) {
+      return _insertPrescribed(
+        prescriptions: prescriptionsOf(setTargets),
+        sessionId: sessionId,
+        info: info,
+        position: position,
+        targetSets: setTargets.length,
+        restSeconds: restSeconds,
+        coach: coach,
+        program: program ?? Program.none,
+        slotIds: programSlots,
+        warmupsFor: (rampUp) {
+          final n = warmupOverride ?? warmups;
+          return rampUp && n > 1 ? 1 : n;
+        },
+        displayName: displayName,
+      );
+    }
     if (program != null && programSlots.any((id) => program.slot(id) != null)) {
-      return _insertProgramExercise(
+      // A routine-level rep range (routine editor / "Update routine") replaces every slot's range.
+      final prescriptions = [
+        for (final p in prescribeSets(program: program, slotIds: programSlots, sets: targetSets)) overrideRange == null ? p : p.withRange(overrideRange),
+      ];
+      final first = program.slot(prescriptions.first.slotId)!;
+      return _insertPrescribed(
+        prescriptions: prescriptions,
         overrideRange: overrideRange,
         sessionId: sessionId,
         info: info,
@@ -409,7 +438,8 @@ class SessionRepository {
         coach: coach,
         program: program,
         slotIds: programSlots,
-        warmupOverride: warmupOverride,
+        // Not for calibration, where the lifter ramps up anyway.
+        warmupsFor: (rampUp) => rampUp ? 0 : warmupOverride ?? warmupCountFor(first, firstOfDay: position == 0, compound: info.isCompound),
         displayName: displayName,
       );
     }
@@ -485,10 +515,10 @@ class SessionRepository {
     return rows.length;
   }
 
-  /// A routine row that follows a program: per-set prescriptions from the canonical week (rep range, RIR,
-  /// last-set technique), one suggestion per program slot (e.g. 2×4-6 heavy, then 1×20 back-off),
-  /// and the program's warm-up pyramid from today's working weight.
-  Future<int> _insertProgramExercise({
+  /// An exercise whose sets are not all alike, from a routine's own sets or a program's slots: one suggestion per run of equal sets
+  /// (2×4-6 heavy, then 1×20 back-off), and the warm-up pyramid up to today's first working weight.
+  Future<int> _insertPrescribed({
+    required List<SetPrescription> prescriptions,
     required int sessionId,
     required ExerciseInfo info,
     required int position,
@@ -497,15 +527,10 @@ class SessionRepository {
     required CoachContext coach,
     required Program program,
     required List<String> slotIds,
-    int? warmupOverride,
+    required int Function(bool rampUp) warmupsFor,
     String? displayName,
     RepRange? overrideRange,
   }) async {
-    // A routine-level rep range (routine editor / "Update routine") replaces every slot's range.
-    final prescriptions = [
-      for (final p in prescribeSets(program: program, slotIds: slotIds, sets: targetSets))
-        overrideRange == null ? p : p.withRange(overrideRange),
-    ];
     // Group consecutive sets by slot, keeping order.
     final groups = <List<SetPrescription>>[];
     for (final p in prescriptions) {
@@ -524,11 +549,11 @@ class SessionRepository {
           efforts: [for (final p in groups[gi]) p.targetRir ?? 0],
           earlierToday: earlier + gi,
           slots: slotRanges,
-          slotAllowsFailure: program.slot(groups[gi].first.slotId)?.rir0AttemptFailure ?? true,
+          slotAllowsFailure: groups[gi].first.rir0AttemptFailure && (slotIds.isEmpty || (program.slot(slotIds.first)?.rir0AttemptFailure ?? true)),
         ),
     ];
     final main = suggestions.first;
-    final firstSlot = program.slot(groups.first.first.slotId)!;
+    final firstRange = groups.first.first.repRange;
     final headline = StringBuffer(main.headline);
     final why = [...main.why];
     for (var i = 1; i < groups.length; i++) {
@@ -577,8 +602,8 @@ class SessionRepository {
           sessionId: sessionId,
           exerciseId: info.id,
           position: position,
-          repMin: overrideRange?.min ?? firstSlot.repRange.min,
-          repMax: overrideRange?.max ?? firstSlot.repRange.max,
+          repMin: overrideRange?.min ?? firstRange.min,
+          repMax: overrideRange?.max ?? firstRange.max,
           targetSets: targetSets,
           restSeconds: restSeconds,
           targetRir: Value(groups.first.first.targetRir ?? 0),
@@ -587,15 +612,10 @@ class SessionRepository {
           suggestedReps: Value(main.reps),
           suggestedSets: Value(main.sets),
           suggestionJson: Value(StoredSuggestion.encode(combined)),
-          programSlots: Value(jsonEncode(slotIds)),
+          programSlots: Value(slotIds.isEmpty ? null : jsonEncode(slotIds)),
           displayName: Value(displayName),
         ));
-    var pos = 0;
-    // Warm-ups (not for calibration, where the lifter ramps up anyway).
-    if (!main.rampUp) {
-      final count = warmupOverride ?? warmupCountFor(firstSlot, firstOfDay: position == 0, compound: info.isCompound);
-      pos = await _insertWarmups(exId, info: info, coach: coach, program: program, count: count, working: main.weight);
-    }
+    var pos = await _insertWarmups(exId, info: info, coach: coach, program: program, count: warmupsFor(main.rampUp), working: main.weight);
     for (var g = 0; g < groups.length; g++) {
       final s = suggestions[g];
       final targets = s.perSet;
@@ -651,14 +671,26 @@ class SessionRepository {
   }) {
     return _db.transaction(() async {
       final row = old.row;
+      // Sets of its own (2 × 4–6, then 1 × 20) go on with the new exercise, as they stand in this workout.
+      final link = row.routineExerciseId;
+      final planned = link == null ? null : await (_db.select(_db.routineExercises)..where((t) => t.id.equals(link))).getSingleOrNull();
       final logged = [for (final s in old.sets) if (s.completed) s];
       final keepOld = logged.isNotEmpty && info.id != row.exerciseId && !moveLoggedSets;
+      // Half-way through and on to one of the routine's own replacements: only what is still open is left to do on it.
+      final standIn = planned != null && (planned.exerciseId == info.id || decodeAlternatives(planned.alternatives).contains(info.id));
+      final all = [for (final s in old.sets) if (s.isWorkingSet) s], open = [for (final s in all) if (!s.completed) s];
+      final working = keepOld && standIn && open.isNotEmpty ? open : all;
+      final ownSets = (planned?.setTargets != null || !decodeSlots(row.programSlots).any((id) => program?.slot(id) != null)) &&
+              working.isNotEmpty &&
+              working.every((s) => s.targetRepMin != null && s.targetRepMax != null)
+          ? [for (final s in working) PlannedSet(s.targetRepMin!, s.targetRepMax!, s.targetRir ?? row.targetRir)]
+          : null;
       if (keepOld) {
         // The original keeps what was logged; the new exercise goes right below it.
         await (_db.delete(_db.workoutSets)..where((t) => t.sessionExerciseId.equals(row.id) & t.completed.equals(false))).go();
-        final working = logged.where((s) => s.isWorkingSet).length;
+        final done = logged.where((s) => s.isWorkingSet).length;
         await (_db.update(_db.sessionExercises)..where((t) => t.id.equals(row.id))).write(SessionExercisesCompanion(
-          targetSets: Value(working == 0 ? 1 : working),
+          targetSets: Value(done == 0 ? 1 : done),
           supersetGroup: const Value(null),
         ));
         await _db.customStatement('UPDATE session_exercises SET position = position + 1 WHERE session_id = ? AND position > ?', [row.sessionId, row.position]);
@@ -671,8 +703,9 @@ class SessionRepository {
         info: info,
         position: keepOld ? row.position + 1 : row.position,
         warmups: old.sets.where((s) => s.isWarmup && !s.completed).length,
+        setTargets: ownSets,
         range: RepRange(row.repMin, row.repMax),
-        targetSets: row.targetSets,
+        targetSets: identical(working, open) ? open.length : row.targetSets,
         restSeconds: restSeconds ?? row.restSeconds,
         targetRir: row.targetRir,
         coach: coach,

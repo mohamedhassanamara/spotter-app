@@ -31,29 +31,30 @@ void main() {
     await tester.pageBack();
     await h.settle(8);
 
-    debugPrint('STEP routine editor: tap a row → exercise page, back → still the editor');
+    debugPrint('STEP routine editor: tap the picture → exercise page, back → still the editor');
     await h.tap(find.text('Push').first);
     await h.waitFor(find.byKey(ValueKey('edit-${first.id}')), scroll: false, reason: 'the editor');
-    await h.tap(find.byKey(ValueKey('edit-${first.id}')).first, reason: 'sliders button opens the targets sheet');
-    await h.waitFor(find.byKey(const ValueKey('target-save')).evaluate().isNotEmpty ? find.byKey(const ValueKey('target-save')) : find.byKey(const ValueKey('reset-to-program')), scroll: false);
+    await h.tap(find.byKey(ValueKey('edit-${first.id}')).first, reason: 'the card opens its sheet');
+    await h.waitFor(find.byKey(const ValueKey('exercise-done')), scroll: false);
     await tester.tapAt(const Offset(200, 60)); // dismiss the sheet
     await h.settle(8);
-    final name = first.displayName ?? (await tester.runAsync(() => (h.db!.select(h.db!.exercises)..where((t) => t.id.equals(first.exerciseId))).getSingle()))!.name;
-    await h.tap(find.text(name).first);
-    await h.waitFor(find.byKey(const ValueKey('exercise-hero')), scroll: false, reason: 'the row opens the exercise page');
+    await h.tap(find.byKey(ValueKey('routine-thumb-${first.id}')));
+    await h.waitFor(find.byKey(const ValueKey('exercise-hero')), scroll: false, reason: 'the picture opens the exercise page');
     await tester.pageBack();
     await h.settle(8);
     await h.waitFor(find.byKey(ValueKey('edit-${first.id}')), scroll: false, reason: 'back in the editor');
 
     debugPrint('STEP the editing controls still work: link two exercises, remove one');
-    if (find.byKey(ValueKey('link-${first.id}')).evaluate().isNotEmpty) {
-      await h.tap(find.byKey(ValueKey('link-${first.id}')));
-      final linked = (await tester.runAsync(() => (h.db!.select(h.db!.routineExercises)..where((t) => t.routineId.equals(push.id))).get()))!;
-      expect(linked.firstWhere((r) => r.id == first.id).supersetGroup, isNotNull, reason: 'link toggled');
-      await h.tap(find.byKey(ValueKey('link-${first.id}')));
-    }
-    expect(find.byIcon(Icons.drag_handle_rounded), findsWidgets, reason: 'drag handles stay');
-    expect(find.byTooltip('Remove'), findsWidgets);
+    await h.tap(find.byKey(ValueKey('edit-${first.id}')).first);
+    await h.waitFor(find.byKey(const ValueKey('exercise-done')), scroll: false);
+    await tester.ensureVisible(find.byKey(ValueKey('link-${first.id}')));
+    await h.tap(find.byKey(ValueKey('link-${first.id}')));
+    final linked = (await tester.runAsync(() => (h.db!.select(h.db!.routineExercises)..where((t) => t.routineId.equals(push.id))).get()))!;
+    expect(linked.firstWhere((r) => r.id == first.id).supersetGroup, isNotNull, reason: 'link toggled');
+    await h.tap(find.byKey(ValueKey('link-${first.id}')));
+    expect(find.byKey(ValueKey('remove-${first.id}')), findsOneWidget);
+    await h.tap(find.byKey(const ValueKey('exercise-done')));
+    expect(find.byIcon(Icons.drag_indicator_rounded), findsWidgets, reason: 'drag handles stay');
 
     debugPrint('STEP active workout: tapping a name (or the thumbnail) opens the exercise page; back is the same workout');
     await tester.pageBack();

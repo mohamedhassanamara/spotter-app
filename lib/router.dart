@@ -82,6 +82,9 @@ abstract final class Routes {
   static const mascotLab = '/settings/debug/mascot-lab';
   static const libraryReview = '/settings/debug/library-review';
   static const pickExercise = '/pick-exercise';
+
+  /// The same, for several at once: pops with a `List<String>`.
+  static const pickExercises = '/pick-exercise?several=1';
   static const ladder = '/ladder';
   static const engineLadder = '/ladder/engine';
 
@@ -268,7 +271,7 @@ GoRouter buildRouter(ValueListenable<bool> onboarded) {
       GoRoute(
         path: Routes.pickExercise,
         parentNavigatorKey: rootNavigatorKey,
-        pageBuilder: _screen((_, _) => const LibraryScreen(pickMode: true)),
+        pageBuilder: _screen((_, s) => LibraryScreen(pickMode: true, several: s.uri.queryParameters['several'] == '1')),
       ),
       GoRoute(
         path: Routes.newExercise,

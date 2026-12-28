@@ -92,14 +92,10 @@ void main() {
     final first = exs.first;
     await _menu(h, first, 'Replace');
     await h.waitFor(find.text('Search the library'), scroll: false);
-    final subs = find.byIcon(Icons.swap_horiz_rounded);
-    expect(subs, findsWidgets, reason: 'substitutions offered');
+    final subs = find.byWidgetPredicate((w) => w.key is ValueKey<String> && (w.key! as ValueKey<String>).value.startsWith('pick-'));
+    expect(find.text('Your replacements'), findsOneWidget, reason: 'substitutions offered');
     await h.shot('replace-sheet');
-    // First substitution that resolves to a library exercise.
-    final tiles = find.ancestor(of: subs, matching: find.byType(ListTile));
-    final enabled = tiles.evaluate().map((e) => e.widget as ListTile).toList().indexWhere((t) => t.enabled && t.onTap != null);
-    expect(enabled, isNonNegative, reason: 'at least one substitution is in the library');
-    await h.tap(tiles.at(enabled));
+    await h.tap(subs.first);
     exs = (await tester.runAsync(() => _sessionExercises(h)))!;
     expect(exs.first.exerciseId, isNot(first.exerciseId));
     expect(exs.first.routineExerciseId, before.first.id, reason: 'the replacement keeps the routine row');
@@ -154,21 +150,26 @@ void main() {
     await h.tap(find.text('Push'));
     final editorName = target.displayName!;
     await h.waitFor(find.text(editorName));
-    await h.waitFor(find.textContaining('your rep range'), reason: 'override shown on the row');
-    await h.tap(find.byKey(ValueKey('edit-${target.id}'))); // the sliders button edits; tapping the row opens the exercise page
+    await h.waitFor(find.textContaining('× ${edited.repMin}–${edited.repMax}'), reason: 'override shown on the row');
+    await h.tap(find.byKey(ValueKey('edit-${target.id}')));
     await h.waitFor(find.byKey(const ValueKey('reset-to-program')), scroll: false);
     await h.shot('routine-override-sheet');
-    await h.tap(find.descendant(of: find.byKey(const ValueKey('override-sets')), matching: find.byIcon(Icons.add_rounded)));
-    await h.tap(find.byKey(const ValueKey('override-save')));
+    await tester.ensureVisible(find.byKey(const ValueKey('open-block-0')));
+    await h.tap(find.byKey(const ValueKey('open-block-0')));
+    await tester.ensureVisible(find.byKey(const ValueKey('sets-0-plus')));
+    await h.tap(find.byKey(const ValueKey('sets-0-plus')));
+    await h.tap(find.byKey(const ValueKey('exercise-done')));
     var row = (await tester.runAsync(() => _routineRows(h, push.id)))!.firstWhere((r) => r.id == target.id);
     expect(row.targetSets, target.targetSets + 1);
 
     await h.tap(find.byKey(ValueKey('edit-${target.id}')));
+    await h.waitFor(find.byKey(const ValueKey('exercise-done')), scroll: false);
+    await tester.ensureVisible(find.byKey(const ValueKey('reset-to-program')));
     await h.tap(find.byKey(const ValueKey('reset-to-program')));
+    await h.tap(find.byKey(const ValueKey('exercise-done')));
     row = (await tester.runAsync(() => _routineRows(h, push.id)))!.firstWhere((r) => r.id == target.id);
-    expect(row.overrideRepMin, isNull);
+    expect((row.overrideRepMin, row.setTargets), (null, null));
     expect(row.targetSets, before.firstWhere((r) => r.id == target.id).targetSets, reason: 'program set count restored');
-    expect(find.textContaining('your rep range'), findsNothing);
 
     await h.expectNoLoggedErrors();
     await h.dispose();

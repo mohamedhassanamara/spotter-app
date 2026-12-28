@@ -75,6 +75,13 @@ class RoutineExercises extends Table {
 
   /// v18: warm-up sets before the working sets of a row that follows no program. Null = none.
   IntColumn get warmupSets => integer().nullable()();
+
+  /// v20: what each working set asks for, when they are not all alike: JSON `[[min, max, rir], …]` (2 × 4–6, then 1 × 20). It wins over
+  /// the program slots and the one range. Null = all alike.
+  TextColumn get setTargets => text().nullable()();
+
+  /// v20: exercises that may stand in for this one (the machine is taken, broken, not there): JSON list of exercise ids, best first.
+  TextColumn get alternatives => text().nullable()();
 }
 
 class Sessions extends Table {

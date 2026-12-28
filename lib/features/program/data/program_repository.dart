@@ -62,8 +62,8 @@ class ProgramRepository {
       repText: '$range',
       rest: rest == 0 ? null : RestPrescription(minSeconds: rest, maxSeconds: rest, text: rest % 60 == 0 ? '${rest ~/ 60} min' : '$rest s'),
       substitutions: const [],
-      notes: '',
-      rir0AttemptFailure: true,
+      notes: j['notes'] as String? ?? '',
+      rir0AttemptFailure: j['fail'] as bool? ?? true,
       rir: (j['rir'] as List<dynamic>).cast<int?>(),
     );
   }

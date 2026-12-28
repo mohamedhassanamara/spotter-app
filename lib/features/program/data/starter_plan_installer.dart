@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../../../core/db/database.dart';
+import '../../workout/domain/set_targets.dart';
 import '../domain/starter_plans.dart';
 
 /// Turns a [StarterPlan] into ordinary routines, after the ones that exist. Nothing is replaced.
@@ -33,6 +34,7 @@ class StarterPlanInstaller {
                   targetRir: Value(targetRir),
                   displayName: Value(e.name),
                   warmupSets: Value(day.warmupsOf(e)),
+                  alternatives: Value(encodeAlternatives([for (final id in plan.replacementsFor(day, e)) if (known.contains(id)) id])),
                 ));
           }
         }

@@ -12,6 +12,7 @@ import '../../../core/db/database.dart';
 import '../../../core/domain/training.dart';
 import '../../../core/providers.dart';
 import '../domain/export_schema.dart';
+import '../../workout/domain/set_targets.dart';
 
 final exportServiceProvider = Provider<ExportService>((ref) => ExportService(ref.watch(databaseProvider)));
 
@@ -149,6 +150,8 @@ class ExportService {
                   'override_rep_max': e.overrideRepMax,
                   'display_name': e.displayName,
                   'warmup_sets': e.warmupSets,
+                  if (PlannedSet.decodeAll(e.setTargets) case final sets?) 'sets': [for (final s in sets) {'rep_min': s.min, 'rep_max': s.max, 'target_rir': s.rir}],
+                  if (decodeAlternatives(e.alternatives) case final ids when ids.isNotEmpty) 'alternatives': ids,
                   'superset_group': e.supersetGroup,
                 },
             ],

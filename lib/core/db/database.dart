@@ -63,7 +63,7 @@ class AppDatabase extends _$AppDatabase {
   }
 
   @override
-  int get schemaVersion => 19;
+  int get schemaVersion => 20;
 
   /// Every table as JSON `{table: [row, …]}`, read with plain SQL so it works on any schema version (blobs as base64).
   Future<String> exportAllTables() async {
@@ -93,8 +93,8 @@ class AppDatabase extends _$AppDatabase {
           await _storeIndexes();
         },
         onUpgrade: (m, from, to) async {
-          // Before anything changes: a full export of the app data (the cardio plan feature is removed in v14; v17 converts boosts, v18 adds warm-up sets to routines; v19 adds the plan columns to cardio sessions).
-          if (from < 19 && backup != null) {
+          // Before anything changes: a full export of the app data (the cardio plan feature is removed in v14; v17 converts boosts, v18 adds warm-up sets to routines; v19 adds the plan columns to cardio sessions; v20 adds sets of their own and replacements to routines).
+          if (from < 20 && backup != null) {
             try {
               await backup!(from, await exportAllTables());
             } catch (e) {
@@ -185,6 +185,10 @@ class AppDatabase extends _$AppDatabase {
           }
           if (from < 17) await convertTimedBoosts(DateTime.now());
           if (from < 18) await m.addColumn(routineExercises, routineExercises.warmupSets);
+          if (from < 20) {
+            await m.addColumn(routineExercises, routineExercises.setTargets);
+            await m.addColumn(routineExercises, routineExercises.alternatives);
+          }
           // Tables made above by `from < 14` have them already.
           if (from >= 14 && from < 19) {
             for (final c in [

@@ -55,6 +55,13 @@ class StarterPlan {
               ? upperLower
               : pushPullLegs;
 
+  /// What stands in when the machine is taken: the same muscles and the same kind of lift on something else, best first. Never what the
+  /// day already has, and dumbbells or nothing at all in the plan that only has dumbbells.
+  List<String> replacementsFor(StarterDay day, StarterExercise e) => [
+        for (final id in (dumbbellsOnly ? _homeReplacements : _gymReplacements)[e.id] ?? const <String>[])
+          if (!day.exercises.any((x) => x.id == id)) id,
+      ].take(2).toList();
+
   static const all = [fullBody, upperLower, pushPullLegs, dumbbells];
 
   static const _squat = StarterExercise('Barbell_Squat', 'Squat', 3, 6, 8, 180);
@@ -139,4 +146,39 @@ class StarterPlan {
       ]),
     ],
   );
+
+  static const _gymReplacements = <String, List<String>>{
+    'Barbell_Squat': ['Smith_Machine_Squat', 'Leg_Press', 'Split_Squat_with_Dumbbells'],
+    'Barbell_Bench_Press_-_Medium_Grip': ['Dumbbell_Bench_Press', 'Leverage_Chest_Press'],
+    'Barbell_Deadlift': ['edbv1_jQGwmxN', 'Romanian_Deadlift', 'edbv1_UfePqpx'],
+    'Romanian_Deadlift': ['liftoff_dumbbell_romanian_deadlift', 'Stiff-Legged_Barbell_Deadlift'],
+    'Seated_Dumbbell_Press': ['edbv1_67n3r98', 'Smith_Machine_Overhead_Shoulder_Press'],
+    'Wide-Grip_Lat_Pulldown': ['sp_assisted_pull_up_machine', 'edbv1_7F1DVzn'],
+    'Seated_Cable_Rows': ['liftoff_machine_row', 'One-Arm_Dumbbell_Row'],
+    'Bent_Over_Barbell_Row': ['liftoff_machine_row', 'One-Arm_Dumbbell_Row'],
+    'Leg_Press': ['Smith_Machine_Squat', 'Dumbbell_Lunges'],
+    'Lying_Leg_Curls': ['edbv1_Zg3XY7P', 'edbv1_nnmCTLN'],
+    'Leg_Extensions': ['edbv1_xdYPUtE', 'Split_Squat_with_Dumbbells'],
+    'Standing_Calf_Raises': ['Smith_Machine_Calf_Raise', 'Calf_Press_On_The_Leg_Press_Machine'],
+    'Side_Lateral_Raise': ['sp_cable_lateral_raise', 'sp_standing_machine_lateral_raise'],
+    'Dumbbell_Bicep_Curl': ['EZ-Bar_Curl', 'Standing_Biceps_Cable_Curl'],
+    'Triceps_Pushdown': ['Machine_Triceps_Extension', 'edbv1_kont8Ut'],
+    'Incline_Dumbbell_Press': ['Leverage_Incline_Chest_Press', 'Barbell_Incline_Bench_Press_-_Medium_Grip'],
+    'Face_Pull': ['Reverse_Machine_Flyes', 'Reverse_Flyes'],
+    'Cable_Crunch': ['edbv1_Wgaz7pm', 'Decline_Crunch'],
+  };
+
+  static const _homeReplacements = <String, List<String>>{
+    'edbv1_yn8yg1r': ['edbv1_HsvHqgf', 'Split_Squat_with_Dumbbells'],
+    'Dumbbell_Bench_Press': ['edbv1_I4hDWkc'],
+    'One-Arm_Dumbbell_Row': ['edbv1_7vG5o25'],
+    'Side_Lateral_Raise': ['edbv1_hxyTtWj', 'edbv1_AQ0mC4Y'],
+    'Dumbbell_Bicep_Curl': ['edbv1_slDvUAU'],
+    'liftoff_dumbbell_romanian_deadlift': ['edbv1_5eLRITT', 'edbv1_gKozT8X'],
+    'Seated_Dumbbell_Press': ['edbv1_Xy4jlWA', 'edbv1_A6wtbuL'],
+    'Dumbbell_Lunges': ['Split_Squat_with_Dumbbells', 'edbv1_aXtJhlg'],
+    'Reverse_Flyes': ['edbv1_v1qBec9'],
+    'edbv1_kont8Ut': ['edbv1_W6PxUkg'],
+    'Standing_Dumbbell_Calf_Raise': ['edbv1_1kB3Wmk'],
+  };
 }

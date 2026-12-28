@@ -91,16 +91,16 @@ void main() {
     final target = before.first;
 
     await h.tap(find.text('Push'));
-    await h.waitFor(find.byKey(ValueKey('replace-${target.id}')), reason: 'a Replace button on the row');
-    await h.tap(find.byKey(ValueKey('replace-${target.id}')));
-    await h.waitFor(find.text('PROGRAM SUBSTITUTION'), scroll: false, reason: 'program substitutions are listed first');
-    expect(find.text('Search the library'), findsOneWidget);
+    await h.waitFor(find.byKey(ValueKey('replacements-${target.id}')), reason: 'the program substitutions stand on the card');
+    await h.tap(find.byKey(ValueKey('edit-${target.id}')));
+    await h.waitFor(find.byKey(const ValueKey('exercise-done')), scroll: false);
     await h.shot('routine-replace-sheet');
-    final tiles = find.ancestor(of: find.byIcon(Icons.swap_horiz_rounded), matching: find.byType(ListTile));
-    final i = tiles.evaluate().map((e) => e.widget as ListTile).toList().indexWhere((t) => t.enabled && t.onTap != null);
-    expect(i, isNonNegative, reason: 'a substitution that is in the library');
-    await h.tap(tiles.at(i));
+    // (The first one is the program's own exercise under its library name; the next is a substitution.)
+    final main = find.byWidgetPredicate((w) => w.key is ValueKey<String> && (w.key! as ValueKey<String>).value.startsWith('main-')).at(1);
+    await tester.ensureVisible(main);
+    await h.tap(main);
     await h.settle(6);
+    await h.tap(find.byKey(const ValueKey('exercise-done')));
 
     final after = (await tester.runAsync(rows))!;
     final row = after.first;

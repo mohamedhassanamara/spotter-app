@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/db/database.dart';
 import '../../../core/providers.dart';
 import '../../export/domain/export_schema.dart';
+import '../../workout/domain/set_targets.dart';
 
 final spotterImportProvider = Provider((ref) => SpotterImportService(ref.watch(databaseProvider)));
 
@@ -147,6 +148,7 @@ class SpotterImportService {
         final groups = <int, int>{};
         for (final e in _list(r['exercises'])) {
           await exercise(e['exercise_id'] as String, e['exercise_name'] as String? ?? e['exercise_id'] as String);
+          final sets = [for (final x in _list(e['sets'])) PlannedSet(_i(x['rep_min'])!, _i(x['rep_max'])!, _i(x['target_rir']) ?? 2)];
           final row = await _db.into(_db.routineExercises).insert(RoutineExercisesCompanion.insert(
                 routineId: id,
                 exerciseId: e['exercise_id'] as String,
@@ -158,6 +160,8 @@ class SpotterImportService {
                 targetRir: Value(_i(e['target_rir']) ?? 2),
                 displayName: Value(e['display_name'] as String?),
                 warmupSets: Value(_i(e['warmup_sets'])),
+                setTargets: Value(sets.isEmpty ? null : PlannedSet.encodeAll(sets)),
+                alternatives: Value(encodeAlternatives([for (final id in (e['alternatives'] as List<dynamic>? ?? const [])) id as String])),
               ));
           final g = _i(e['superset_group']);
           if (g != null) {

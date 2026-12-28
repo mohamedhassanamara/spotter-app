@@ -12,6 +12,8 @@ import 'package:spotter/features/import/data/spotter_import_service.dart';
 import 'package:spotter/features/library/data/exercise_repository.dart';
 import 'package:spotter/features/program/data/starter_plan_installer.dart';
 import 'package:spotter/features/program/domain/starter_plans.dart';
+import 'package:spotter/features/workout/data/routine_repository.dart';
+import 'package:spotter/features/workout/domain/set_targets.dart';
 
 final now = DateTime(2026, 10, 12, 9);
 
@@ -60,6 +62,12 @@ void main() {
     final exercises = ExerciseRepository(db);
     await exercises.ensureSeeded();
     await SeedGenerator(db).seed(now: now, catalog: await exercises.watchCatalog().first, settings: const SettingsModel());
+    // A routine with sets of its own and replacements travels too.
+    final routines = RoutineRepository(db), catalog = await exercises.watchCatalog().first;
+    await routines.addExercise(await routines.create('By hand'), catalog['Barbell_Bench_Press_-_Medium_Grip']!, const SettingsModel());
+    final row = (await routines.watchRoutines().first).last.exercises.single;
+    await routines.setTargets(row, const [PlannedSet(4, 6, 0), PlannedSet(4, 6, 1), PlannedSet(20, 20, 0)]);
+    await routines.setAlternatives(row, ['Dumbbell_Bench_Press', 'Leverage_Chest_Press']);
     await db.putSetting('default_rir', '1');
     await db.putSetting('fake_health', 'true');
     file = roundTrip(await ExportService(db).buildJson(now));
@@ -77,6 +85,9 @@ void main() {
     expect(r.everything, isTrue);
     expect(r.workouts, p.workouts);
 
+    final hand = (await RoutineRepository(db).watchRoutines().first).last.exercises.single;
+    expect(PlannedSet.decodeAll(hand.setTargets), const [PlannedSet(4, 6, 0), PlannedSet(4, 6, 1), PlannedSet(20, 20, 0)]);
+    expect(decodeAlternatives(hand.alternatives), ['Dumbbell_Bench_Press', 'Leverage_Chest_Press']);
     final again = roundTrip(await ExportService(db).buildJson(now));
     for (final k in ['sessions', 'routines', 'readiness_days', 'xp_events', 'achievements', 'store', 'cardio_sessions']) {
       Object? view(Map<String, dynamic> d) => comparable(k == 'routines' ? pairs(d[k] as List) : d[k]);
