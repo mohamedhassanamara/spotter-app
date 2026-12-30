@@ -67,6 +67,15 @@ const FAQ = [
   },
 ];
 
+const MOVES = [
+  ["Barbell_Squat", "Squat"],
+  ["Pullups", "Pull-up"],
+  ["Bent_Over_Barbell_Row", "Barbell row"],
+  ["Side_Lateral_Raise", "Lateral raise"],
+  ["Leg_Press", "Leg press"],
+  ["Cable_Crossover", "Cable crossover"],
+];
+
 export default function Home() {
   return (
     <>
@@ -318,6 +327,21 @@ export default function Home() {
               </div>
               <h3 style={{ marginTop: 14 }}>Every lift, charted</h3>
               <p>Estimated 1-rep max, records and history per exercise, with sparklines that draw themselves.</p>
+            </div>
+            <div className="card span6" data-reveal>
+              <h3>See the movement at a glance</h3>
+              <p>Every exercise has its own picture that moves through the start, the middle and the end. Drawn for Spotter, and they work offline.</p>
+              <div className="moves">
+                {MOVES.map(([id, n]) => (
+                  <figure key={id}>
+                    <picture>
+                      <source media="(prefers-reduced-motion: reduce)" srcSet={asset(`/exercises/${id}-still.webp`)} />
+                      <img src={asset(`/exercises/${id}.webp`)} alt={`${n}: start, middle and end`} width={600} height={600} loading="lazy" decoding="async" />
+                    </picture>
+                    <figcaption>{n}</figcaption>
+                  </figure>
+                ))}
+              </div>
             </div>
             <div className="card span3 crop" data-reveal>
               <h3>A plan from day one</h3>

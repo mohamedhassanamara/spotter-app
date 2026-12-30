@@ -28,16 +28,31 @@ steps:
 
 ---
 id: edbv1_yWxMvB5
-waiting for: a description   # take this line out when the movement is written
 name: Kettlebell Thruster
 muscles:
   main: [front delt]
   helping: [quadriceps, glutes, abdominals]
-# the app says: kettlebell
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: kettlebell
+feet width: 0.9
 start:
+  knees: 5
+  arms raised: 20
+  arms to the side: 20
+  elbows bent: 135
+  elbows point: down
+  palms face: in
+middle:
+  knees: 112
+  lean: 22
 end:
+  knees: 4
+  lean: 0
+  arms raised: 174
+  arms to the side: 0
+  elbows bent: 8
 steps:
   - Start by standing with your feet shoulder-width apart, holding a kettlebell in front of your chest with both hands, palms facing each other.
   - Lower into a squat position by bending your knees and pushing your hips back, keeping your chest up and your back straight.
@@ -48,16 +63,70 @@ steps:
 
 ---
 id: edbv1_Ha7SZ3y
-waiting for: a description   # take this line out when the movement is written
 name: Kettlebell Turkish Get Up (Squat Style)
 muscles:
   main: [quadriceps, glutes]
   helping: [hamstrings, abdominals]
-# the app says: kettlebell
-body: 
-equipment: 
-start:
-end:
+camera:
+  from: right
+body: standing
+equipment: kettlebell
+held with: right hand
+feet width: 1
+positions:
+  1:
+    lean: -96
+    jump: 3
+    right:
+      arms raised: 95
+      arms to the side: 0
+      elbows bent: 2
+      palms face: down
+      hips bent: 50
+      knees: 100
+    left:
+      hips bent: 0
+      knees: 3
+      arms raised: 45
+      arms to the side: 88
+      palms face: forward
+  2:
+    lean: -50
+    right:
+      arms raised: 137
+      hips bent: 96
+      knees: 100
+    left:
+      hips bent: 42
+      arms raised: -78
+      arms to the side: 35
+      elbows bent: 28
+  3:
+    lean: 48
+    jump: 0
+    hips bent: no
+    knees: 122
+    right:
+      arms raised: 132
+      arms to the side: 180
+      palms face: forward
+    left:
+      arms raised: 55
+      arms to the side: 25
+  4:
+    lean: 25
+    right:
+      arms raised: 155
+    left:
+      hands: on hips
+  5:
+    lean: 0
+    knees: 4
+    right:
+      arms raised: 176
+      arms to the side: 90
+    left:
+      hands: on hips
 steps:
   - Start by lying on your back with your legs extended and the kettlebell held in your right hand, arm fully extended above your shoulder.
   - Bend your right knee and place your right foot flat on the ground, keeping your left leg extended.
@@ -71,18 +140,43 @@ steps:
 
 ---
 id: edbv1_7Ba7bQ2
-waiting for: a description   # take this line out when the movement is written
 name: Kettlebell Two-Arm Clean
 other names:
   - kettlebell two arm clean
 muscles:
   main: [front delt]
   helping: [traps, forearms]
-# the app says: kettlebell
-body: 
-equipment: 
-start:
-end:
+camera:
+  from: left
+body: standing
+equipment: kettlebells
+feet width: 1.2
+positions:
+  1:
+    lean: 58
+    knees: 60
+    arms raised: 58
+    arms to the side: 5
+    elbows bent: 3
+    palms face: back
+  2:
+    lean: 5
+    knees: 8
+    heels up: 10
+    arms raised: 25
+    arms to the side: 55
+    elbows bent: 85
+    elbows point: back-out
+    palms face: in
+  3:
+    lean: 0
+    knees: 5
+    heels up: 0
+    arms raised: 30
+    arms to the side: 50
+    elbows bent: 140
+    elbows point: down
+    palms face: in-forward
 steps:
   - Stand with your feet shoulder-width apart, holding a kettlebell in front of your thighs with both hands, palms facing towards you.
   - Bend your knees slightly and hinge at the hips, lowering the kettlebell towards the ground.
@@ -119,16 +213,39 @@ steps:
 
 ---
 id: edbv1_9Tkqa9O
-waiting for: a description   # take this line out when the movement is written
 name: Kettlebell Windmill
 muscles:
   main: [obliques]
   helping: [front delt]
-# the app says: kettlebell
-body: 
-equipment: 
+camera:
+  from: front
+body: standing
+equipment: kettlebell
+held with: right hand
+feet width: 1.5
 start:
+  knees: 3
+  elbows bent: 2
+  right:
+    arms raised: 175
+    arms to the side: 90
+    palms face: forward
+  left:
+    arms raised: 12
+    arms to the side: 90
+    palms face: in
 end:
+  lean: 25
+  twist: -25
+  side bend: 60
+  hips to the left: -12
+  head to the side: -30
+  right:
+    arms raised: 107
+    arms to the side: 114
+  left:
+    arms raised: 73
+    arms to the side: 66
 steps:
   - Stand with your feet shoulder-width apart, holding a kettlebell in your right hand overhead.
   - Rotate your left foot outwards about 45 degrees and keep your right foot pointing forward.
@@ -139,16 +256,25 @@ steps:
 
 ---
 id: edbv1_v7p5bYl
-waiting for: a description   # take this line out when the movement is written
 name: Kick Out Sit
 muscles:
   main: [hamstrings]
   helping: [quadriceps, glutes]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: left
+body: seated
+back rest: no
+equipment: none
 start:
+  lean: -12
+  back rounded: 12
+  hips bent: 88
+  knees: 86
+  toes pointed: 0
+  hands: on bench
 end:
+  hips bent: 92
+  knees: 5
 steps:
   - Sit on the edge of a bench or chair with your feet flat on the ground and your knees bent at a 90-degree angle.
   - Lean back slightly and place your hands on the edge of the bench or chair for support.
@@ -158,18 +284,46 @@ steps:
 
 ---
 id: edbv1_pM07UxU
-waiting for: a description   # take this line out when the movement is written
 name: Kipping Muscle-Up
 other names:
   - kipping muscle up
 muscles:
   main: [lats]
   helping: [biceps, triceps, front delt, abdominals]
-# the app says: body weight
-body: 
-equipment: 
-start:
-end:
+camera:
+  from: left
+body: hanging
+equipment: none
+grip width: 1.3
+positions:
+  1:
+    arms raised: 172
+    arms to the side: 20
+    elbows bent: 5
+    hips bent: 0
+    knees: 0
+  2:
+    lean: -35
+    back rounded: 15
+    arms raised: 130
+    hips bent: 60
+    knees: 20
+  3:
+    lean: 30
+    back rounded: 10
+    arms raised: -30
+    arms to the side: 10
+    elbows bent: 115
+    elbows point: back
+    hips bent: 45
+    knees: 40
+  4:
+    lean: 5
+    back rounded: 0
+    arms raised: 12
+    elbows bent: 5
+    hips bent: 0
+    knees: 10
 steps:
   - Start by hanging from a pull-up bar with an overhand grip, hands slightly wider than shoulder-width apart.
   - Engage your core and use a swinging motion to generate momentum.
@@ -180,18 +334,34 @@ steps:
 
 ---
 id: edbv1_QYysSLV
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Landmine 180
 other names:
   - landmine 180
 muscles:
   main: [abdominals]
   helping: [obliques, quadriceps]
-# the app says: barbell
-body: 
-equipment: 
-start:
-end:
+camera:
+  from: front
+body: standing
+equipment: landmine
+positions:
+  1:
+    twist: 40
+    knees: 25
+    arms raised: 40
+    arms to the side: 0
+    elbows bent: 10
+    palms face: in
+  2:
+    twist: 0
+    knees: 5
+    arms raised: 120
+    elbows bent: 20
+  3:
+    twist: -40
+    knees: 25
+    arms raised: 40
+    elbows bent: 10
 steps:
   - Stand with your feet shoulder-width apart and hold the barbell with both hands in front of your chest.
   - Bend your knees slightly and rotate your torso to the right, swinging the barbell down towards your right hip.
@@ -200,16 +370,25 @@ steps:
 
 ---
 id: edbv1_OyoZ3Pu
-waiting for: a description   # take this line out when the movement is written
 name: Leg Pull in Flat Bench
 muscles:
   main: [abdominals]
   helping: [lower back]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: left
+body: seated
+on: bench
+back rest: no
+equipment: none
 start:
+  lean: -20
+  hips bent: 88
+  knees: 4
+  hands: on bench
 end:
+  lean: -8
+  hips bent: 132
+  knees: 115
 steps:
   - Sit on a flat bench with your legs extended straight out in front of you.
   - Place your hands on the bench beside your hips for support.
@@ -219,18 +398,41 @@ steps:
 
 ---
 id: edbv1_w2oRpuH
-waiting for: a description   # take this line out when the movement is written
 name: Machine Alternating Narrow-Grip Seated Row
 other names:
   - lever alternating narrow grip seated row
 muscles:
   main: [upper back]
   helping: [biceps, forearms]
-# the app says: leverage machine
-body: 
-equipment: 
+camera:
+  from: left
+body: seated
+on: machine seat
+back rest: no
+equipment: machine
+machine moves: hands
+also show: [chest pad]
 start:
+  arms to the side: 0
+  elbows point: down-out
+  palms face: in
+  left:
+    arms raised: 0
+    elbows bent: 85
+    elbows point: back
+  right:
+    arms raised: 80
+    elbows bent: 5
+    elbows point: down-out
 end:
+  left:
+    arms raised: 80
+    elbows bent: 5
+    elbows point: down-out
+  right:
+    arms raised: 0
+    elbows bent: 85
+    elbows point: back
 steps:
   - Adjust the seat height and footplate position to ensure proper alignment.
   - Sit on the machine with your back straight and feet flat on the footplate.
@@ -243,18 +445,29 @@ steps:
 
 ---
 id: edbv1_MaMuGH6
-waiting for: a description   # take this line out when the movement is written
 name: Assisted Chin-Up
 other names:
   - lever assisted chin-up
 muscles:
   main: [lats]
   helping: [biceps, forearms]
-# the app says: leverage machine
-body: 
-equipment: 
+camera:
+  from: front left
+body: hanging
+grip width: 1
+equipment: machine
+machine moves: knees
 start:
+  hips bent: 20
+  knees: 100
+  elbows bent: 10
+  palms face: back
+  elbows point: forward
 end:
+  arms raised: 45
+  arms to the side: 0
+  elbows bent: 135
+  elbows point: down
 steps:
   - Adjust the leverage machine to your desired resistance level.
   - Stand on the foot platform and grip the handles with an overhand grip, slightly wider than shoulder-width apart.
@@ -266,18 +479,26 @@ steps:
 
 ---
 id: edbv1_rUXfn3R
-waiting for: a description   # take this line out when the movement is written
 name: Machine Back Extension
 other names:
   - lever back extension
 muscles:
   main: [lower back]
   helping: [glutes, hamstrings]
-# the app says: leverage machine
-body: 
-equipment: 
+camera:
+  from: left
+body: seated
+on: machine seat
+back rest: no
+equipment: machine
+machine moves: chest
 start:
+  lean: 45
+  back rounded: 15
+  hands: on chest
 end:
+  lean: -15
+  back rounded: 0
 steps:
   - Adjust the machine to fit your body size and range of motion.
   - Sit on the machine with your back against the pad and your feet secured.
@@ -321,18 +542,27 @@ steps:
 
 ---
 id: edbv1_q6y3OhV
-waiting for: a description   # take this line out when the movement is written
 name: Machine Biceps Curl
 other names:
   - lever bicep curl
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: leverage machine
-body: 
-equipment: 
+camera:
+  from: left
+body: seated
+on: machine seat
+equipment: machine
+machine moves: hands
+also show: [preacher pad]
 start:
+  arms raised: 55
+  arms to the side: 5
+  elbows bent: 10
+  elbows point: down
+  palms face: up
 end:
+  elbows bent: 130
 steps:
   - Adjust the seat height and position yourself on the machine with your back against the pad.
   - Grasp the handles with an underhand grip, palms facing up, and keep your elbows close to your sides.
@@ -375,18 +605,30 @@ steps:
 
 ---
 id: edbv1_GUT8I22
-waiting for: a description   # take this line out when the movement is written
 name: Machine Deadlift
 other names:
   - lever deadlift
 muscles:
   main: [glutes]
   helping: [hamstrings, quadriceps]
-# the app says: leverage machine
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: machine
+machine moves: hands
 start:
+  foot forward: 20
+  lean: 45
+  knees: 90
+  arms raised: 45
+  arms to the side: 5
+  elbows bent: 3
+  palms face: in
 end:
+  foot forward: 0
+  lean: 0
+  knees: 4
+  arms raised: 5
 steps:
   - Adjust the seat height and foot platform to your desired position.
   - Sit on the machine with your back against the pad and your feet flat on the foot platform.
@@ -399,18 +641,29 @@ steps:
 
 ---
 id: edbv1_7F1DVzn
-waiting for: a description   # take this line out when the movement is written
 name: Machine Front Pulldown
 other names:
   - lever front pulldown
 muscles:
   main: [lats]
   helping: [biceps, upper back, rear delt]
-# the app says: leverage machine
-body: 
-equipment: 
+camera:
+  from: back left
+body: seated
+on: machine seat
+back rest: no
+equipment: machine
+machine moves: hands
 start:
+  arms raised: 160
+  arms to the side: 80
+  elbows bent: 10
+  palms face: forward
+  elbows point: out-down
 end:
+  lean: -10
+  arms raised: 50
+  elbows bent: 120
 steps:
   - Adjust the seat height and position yourself on the machine with your knees under the pads and your feet flat on the ground.
   - Grasp the handles with an overhand grip, slightly wider than shoulder-width apart.
@@ -421,7 +674,6 @@ steps:
 
 ---
 id: edbv1_f91FwXG
-waiting for: a description   # take this line out when the movement is written
 name: Machine Gripless Shrug
 other names:
   - lever gripless shrug
@@ -429,11 +681,18 @@ other names:
 muscles:
   main: [traps]
   helping: [rear delt, forearms]
-# the app says: leverage machine
-body: 
-equipment: 
+camera:
+  from: back left
+body: standing
+equipment: machine
+machine moves: upper arms
 start:
+  arms raised: 5
+  elbows bent: 90
+  elbows point: back
+  palms face: in
 end:
+  shoulders lifted: 25
 steps:
   - Adjust the seat height and position yourself on the leverage machine.
   - Grasp the handles with your palms facing inwards and your arms fully extended.
@@ -443,7 +702,6 @@ steps:
 
 ---
 id: Leverage_High_Row
-waiting for: a description   # take this line out when the movement is written
 name: Machine High Row
 other names:
   - Leverage High Row
@@ -451,11 +709,24 @@ other names:
 muscles:
   main: [lats, upper back]
   helping: [biceps, rear delt]
-# the app says: leverage machine
-body: 
-equipment: 
+camera:
+  from: left
+body: seated
+on: machine seat
+back rest: no
+equipment: machine
+machine moves: hands
+also show: [chest pad]
 start:
+  arms raised: 130
+  arms to the side: 10
+  elbows bent: 5
+  elbows point: down-out
+  palms face: down
 end:
+  arms raised: 15
+  arms to the side: 40
+  elbows bent: 115
 steps:
   - Adjust the seat height and foot platform to a comfortable position.
   - Sit on the machine with your chest against the pad and your feet flat on the foot platform.
@@ -467,18 +738,34 @@ steps:
 
 ---
 id: edbv1_nnmCTLN
-waiting for: a description   # take this line out when the movement is written
 name: Kneeling Leg Curl (Machine)
 other names:
   - lever kneeling leg curl
 muscles:
   main: [hamstrings]
   helping: [glutes]
-# the app says: leverage machine
-body: 
-equipment: 
+camera:
+  from: right
+body: face down
+on: bench
+bench angle: 45
+equipment: machine
+machine moves: heels
 start:
+  arms raised: 95
+  arms to the side: 15
+  elbows bent: 90
+  elbows point: forward
+  palms face: in
+  left:
+    hips bent: 45
+    knees: 90
+  right:
+    hips bent: -20
+    knees: 12
 end:
+  right:
+    knees: 105
 steps:
   - Adjust the machine to fit your body and select the desired weight.
   - Kneel on the machine facing downwards, with your knees resting on the pad and your feet secured under the footpads.
@@ -490,18 +777,26 @@ steps:
 
 ---
 id: edbv1_sZOR9EV
-waiting for: a description   # take this line out when the movement is written
 name: Machine Kneeling Twist
 other names:
   - lever kneeling twist
 muscles:
   main: [obliques]
   helping: [lower back]
-# the app says: leverage machine
-body: 
-equipment: 
+camera:
+  from: front
+body: kneeling
+equipment: machine
+machine moves: hands
 start:
+  twist: 45
+  arms raised: 60
+  arms to the side: 45
+  elbows bent: 90
+  elbows point: down-out
+  palms face: in
 end:
+  twist: -45
 steps:
   - Adjust the seat height and position yourself on the machine with your knees resting on the pads and your upper body facing forward.
   - Grasp the handles or the sides of the machine for stability.
@@ -512,7 +807,6 @@ steps:
 
 ---
 id: sp_standing_machine_lateral_raise
-waiting for: a description   # take this line out when the movement is written
 name: Machine Lateral Raise
 other names:
   - Standing Machine Lateral Raise
@@ -520,11 +814,19 @@ other names:
 muscles:
   main: [middle delt]
   helping: [traps]
-# the app says: leverage machine
-body: 
-equipment: 
+camera:
+  from: front left
+body: standing
+equipment: machine
+machine moves: upper arms
 start:
+  arms raised: 15
+  arms to the side: 85
+  elbows bent: 90
+  elbows point: back
+  palms face: in
 end:
+  arms raised: 90
 steps:
   - Adjust the seat height and position yourself on the machine with your back against the pad.
   - Grasp the handles with an overhand grip and keep your arms straight.
@@ -594,18 +896,28 @@ steps:
 
 ---
 id: edbv1_CggQhII
-waiting for: a description   # take this line out when the movement is written
 name: Machine Military Press
 other names:
   - lever military press
 muscles:
   main: [rear delt]
   helping: [triceps, upper chest]
-# the app says: leverage machine
-body: 
-equipment: 
+camera:
+  from: front
+body: seated
+on: machine seat
+bench angle: 85
+equipment: machine
+machine moves: hands
 start:
+  arms raised: 45
+  arms to the side: 70
+  elbows bent: 130
+  elbows point: down
+  palms face: forward
 end:
+  arms raised: 172
+  elbows bent: 5
 steps:
   - Adjust the seat height and position yourself on the machine with your back against the backrest.
   - Grasp the handles with an overhand grip and position your hands slightly wider than shoulder-width apart.
@@ -615,18 +927,33 @@ steps:
 
 ---
 id: edbv1_IGjKj1v
-waiting for: a description   # take this line out when the movement is written
 name: Machine Narrow-Grip Seated Row
 other names:
   - lever narrow grip seated row
 muscles:
   main: [upper back]
   helping: [biceps, forearms]
-# the app says: leverage machine
-body: 
-equipment: 
+camera:
+  from: left
+body: seated
+on: machine seat
+back rest: no
+equipment: machine
+machine moves: hands
+also show: [chest pad]
 start:
+  lean: 12
+  arms raised: 80
+  arms to the side: -5
+  elbows bent: 5
+  elbows point: down
+  palms face: in
 end:
+  lean: 0
+  arms raised: -5
+  arms to the side: 0
+  elbows point: back
+  elbows bent: 100
 steps:
   - Adjust the seat height and footrests to ensure proper form.
   - Sit on the machine with your feet flat on the footrests and your knees slightly bent.
@@ -639,18 +966,32 @@ steps:
 
 ---
 id: edbv1_Fhdtwf3
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Lever Single-Arm Bent-Over Row
 other names:
   - lever one arm bent over row
 muscles:
   main: [upper back]
   helping: [biceps, forearms]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: right
+body: standing
+equipment: landmine
+pulls from: behind
+held with: right hand
 start:
+  lean: 60
+  knees: 30
+  left:
+    hands: on knees
+  right:
+    arms raised: 60
+    arms to the side: 0
+    elbows bent: 5
+    palms face: in
 end:
+  right:
+    arms raised: 0
+    elbows bent: 95
 steps:
   - Stand with your feet shoulder-width apart, knees slightly bent, and hold a barbell with an overhand grip.
   - Bend forward at the hips, keeping your back straight and your head up.
@@ -662,18 +1003,33 @@ steps:
 
 ---
 id: edbv1_2KGnL6M
-waiting for: a description   # take this line out when the movement is written
 name: Machine Single-Arm Shoulder Press
 other names:
   - lever one arm shoulder press
 muscles:
   main: [rear delt]
   helping: [triceps, upper back]
-# the app says: leverage machine
-body: 
-equipment: 
+camera:
+  from: front
+body: seated
+on: machine seat
+bench angle: 80
+equipment: machine
+machine moves: hands
+held with: right hand
 start:
+  left:
+    hands: on hips
+  right:
+    arms raised: 65
+    arms to the side: 90
+    elbows bent: 110
+    elbows point: down
+    palms face: forward
 end:
+  right:
+    arms raised: 168
+    elbows bent: 5
 steps:
   - Adjust the seat height and position yourself on the machine with your back against the pad.
   - Grasp the lever handle with one hand and position your elbow at a 90-degree angle.
@@ -683,18 +1039,29 @@ steps:
 
 ---
 id: edbv1_D5yqP2p
-waiting for: a description   # take this line out when the movement is written
 name: Machine Overhand Triceps Dip
 other names:
   - lever overhand triceps dip
 muscles:
   main: [triceps]
   helping: [lower chest, rear delt]
-# the app says: leverage machine
-body: 
-equipment: 
+camera:
+  from: front left
+body: seated
+on: machine seat
+bench angle: 75
+equipment: machine
+machine moves: hands
 start:
+  arms raised: 40
+  arms to the side: 130
+  elbows bent: 95
+  elbows point: back
+  palms face: down
 end:
+  arms raised: 18
+  arms to the side: 85
+  elbows bent: 5
 steps:
   - Adjust the machine to the appropriate height and secure your body in position.
   - Grasp the handles with an overhand grip and position your body so that your arms are fully extended.
@@ -705,7 +1072,6 @@ steps:
 
 ---
 id: edbv1_b6hQYMb
-waiting for: a description   # take this line out when the movement is written
 name: Machine Preacher Curl
 other names:
   - lever preacher curl
@@ -713,11 +1079,23 @@ other names:
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: leverage machine
-body: 
-equipment: 
+camera:
+  from: front left
+body: seated
+on: machine seat
+back rest: no
+equipment: machine
+machine moves: hands
+also show: [preacher pad]
 start:
+  lean: 10
+  arms raised: 50
+  arms to the side: 0
+  elbows bent: 10
+  elbows point: down
+  palms face: up
 end:
+  elbows bent: 130
 steps:
   - Adjust the seat height and position yourself on the leverage machine.
   - Place your upper arms on the pad and grip the handles with an underhand grip.
@@ -729,18 +1107,27 @@ steps:
 
 ---
 id: edbv1_Krmb3cB
-waiting for: a description   # take this line out when the movement is written
 name: Machine Reverse Hyperextension
 other names:
   - lever reverse hyperextension
 muscles:
   main: [glutes]
   helping: [hamstrings, lower back]
-# the app says: leverage machine
-body: 
-equipment: 
+camera:
+  from: left
+body: face down
+on: bench
+equipment: machine
+machine moves: heels
 start:
+  hips bent: 50
+  knees: 42
+  arms raised: 130
+  elbows bent: 60
+  elbows point: out
 end:
+  hips bent: -5
+  knees: 3
 steps:
   - Adjust the leverage machine to fit your body and secure your feet in the foot pads.
   - Lie face down on the machine with your upper body hanging off the edge and your hips resting on the pad.
@@ -865,17 +1252,23 @@ steps:
 
 ---
 id: Thigh_Adductor
-waiting for: a description   # take this line out when the movement is written
 name: Machine Seated Hip Adduction
 other names:
   - lever seated hip adduction
 muscles:
   main: [adductors]
-# the app says: leverage machine
-body: 
-equipment: 
+camera:
+  from: front
+body: seated
+on: machine seat
+equipment: machine
+machine moves: inside knees
 start:
+  hips bent: 90
+  knees: 90
+  legs to the side: 42
 end:
+  legs to the side: 4
 steps:
   - Adjust the seat height and position yourself on the machine with your back against the backrest.
   - Place your feet on the footrests and grasp the handles for stability.
@@ -885,18 +1278,25 @@ steps:
 
 ---
 id: edbv1_Zg3XY7P
-waiting for: a description   # take this line out when the movement is written
 name: Seated Leg Curl (Machine)
 other names:
   - lever seated leg curl
 muscles:
   main: [hamstrings]
   helping: [calves]
-# the app says: leverage machine
-body: 
-equipment: 
+camera:
+  from: left
+body: seated
+on: machine seat
+bench angle: 75
+equipment: machine
+machine moves: heels
 start:
+  hips bent: 90
+  knees: 5
+  arms raised: 5
 end:
+  knees: 105
 steps:
   - Adjust the machine to fit your body and sit on it with your back against the backrest.
   - Place your lower legs under the padded lever, just above your ankles.
@@ -908,17 +1308,29 @@ steps:
 
 ---
 id: edbv1_PQ2AtC3
-waiting for: a description   # take this line out when the movement is written
 name: Machine Seated Leg Raise Crunch
 other names:
   - lever seated leg raise crunch
 muscles:
   main: [abdominals]
-# the app says: leverage machine
-body: 
-equipment: 
+camera:
+  from: left
+body: seated
+on: machine seat
+equipment: machine
+machine moves: hands
 start:
+  arms raised: 130
+  arms to the side: 20
+  elbows bent: 110
+  elbows point: forward
+  palms face: in
+  hips bent: 90
+  knees: 80
 end:
+  lean: 15
+  back rounded: 40
+  hips bent: 130
 steps:
   - Sit on the leverage machine with your back against the backrest and your feet on the footrests.
   - Grasp the handles or sidebars for stability.
@@ -928,18 +1340,28 @@ steps:
 
 ---
 id: edbv1_xiHiJcA
-waiting for: a description   # take this line out when the movement is written
 name: Machine Seated Reverse Fly (Parallel-Grip)
 other names:
   - lever seated reverse fly (parallel grip)
 muscles:
   main: [rear delt]
   helping: [traps, upper back]
-# the app says: leverage machine
-body: 
-equipment: 
+camera:
+  from: back left
+body: seated
+on: machine seat
+back rest: no
+equipment: machine
+machine moves: hands
+also show: [chest pad]
 start:
+  arms raised: 85
+  arms to the side: -5
+  elbows bent: 10
+  elbows point: out
+  palms face: in
 end:
+  arms to the side: 90
 steps:
   - Adjust the seat height and position yourself on the machine with your chest against the pad and your feet flat on the floor.
   - Grasp the handles with a parallel grip, palms facing each other, and keep your arms slightly bent.
@@ -949,7 +1371,6 @@ steps:
 
 ---
 id: Reverse_Machine_Flyes
-waiting for: a description   # take this line out when the movement is written
 name: Machine Seated Reverse Fly
 other names:
   - Reverse Machine Flyes
@@ -957,11 +1378,22 @@ other names:
 muscles:
   main: [rear delt]
   helping: [upper back, traps]
-# the app says: leverage machine
-body: 
-equipment: 
+camera:
+  from: back
+body: seated
+on: machine seat
+back rest: no
+equipment: machine
+machine moves: hands
+also show: [chest pad]
 start:
+  arms raised: 85
+  arms to the side: -5
+  elbows bent: 10
+  elbows point: out
+  palms face: down
 end:
+  arms to the side: 90
 steps:
   - Adjust the seat height and position yourself on the machine with your chest against the pad and your feet flat on the floor.
   - Grasp the handles with an overhand grip and keep your arms slightly bent.
@@ -1003,18 +1435,23 @@ steps:
 
 ---
 id: edbv1_ZZKbeMw
-waiting for: a description   # take this line out when the movement is written
 name: Machine Shrug
 other names:
   - lever shrug
 muscles:
   main: [traps]
   helping: [rear delt]
-# the app says: leverage machine
-body: 
-equipment: 
+camera:
+  from: front left
+body: standing
+equipment: machine
+machine moves: hands
 start:
+  arms raised: 8
+  elbows bent: 5
+  palms face: in
 end:
+  shoulders lifted: 25
 steps:
   - Adjust the seat height and position yourself on the leverage machine with your back against the pad.
   - Grasp the handles with an overhand grip and keep your arms straight.
@@ -1024,18 +1461,27 @@ steps:
 
 ---
 id: Standing_Calf_Raises
-waiting for: a description   # take this line out when the movement is written
 name: Machine Standing Calf Raise
 other names:
   - Standing Calf Raises
   - lever standing calf raise
 muscles:
   main: [calves]
-# the app says: leverage machine
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: machine
+machine moves: shoulders
+feet on: 12
 start:
+  arms raised: 45
+  arms to the side: 40
+  elbows bent: 140
+  elbows point: down
+  palms face: in
+  heels up: -20
 end:
+  heels up: 35
 steps:
   - Adjust the machine to your height and stand with your feet shoulder-width apart.
   - Place your shoulders under the pads and hold onto the handles for stability.
@@ -1045,18 +1491,29 @@ steps:
 
 ---
 id: edbv1_aaXr7ld
-waiting for: a description   # take this line out when the movement is written
 name: Machine T-Bar Row
 other names:
   - lever t bar row
 muscles:
   main: [upper back]
   helping: [biceps, forearms]
-# the app says: leverage machine
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: machine
+machine moves: hands
 start:
+  lean: 55
+  knees: 25
+  arms raised: 55
+  arms to the side: 10
+  elbows bent: 5
+  elbows point: out-back
+  palms face: back
 end:
+  arms raised: 30
+  arms to the side: 70
+  elbows bent: 100
 steps:
   - Adjust the seat height and footplate position to ensure proper alignment.
   - Sit on the machine with your chest against the pad and your feet flat on the footplate.
@@ -1068,17 +1525,26 @@ steps:
 
 ---
 id: Machine_Triceps_Extension
-waiting for: a description   # take this line out when the movement is written
 name: Machine Triceps Extension
 other names:
   - lever triceps extension
 muscles:
   main: [triceps]
-# the app says: leverage machine
-body: 
-equipment: 
+camera:
+  from: left
+body: seated
+on: machine seat
+equipment: machine
+machine moves: hands
+also show: [preacher pad]
 start:
+  arms raised: 70
+  arms to the side: 0
+  elbows bent: 125
+  elbows point: down
+  palms face: in
 end:
+  elbows bent: 5
 steps:
   - Adjust the seat height and position yourself on the machine with your back against the pad.
   - Grasp the handles with an overhand grip and fully extend your arms in front of you.
@@ -1088,16 +1554,47 @@ steps:
 
 ---
 id: edbv1_bLyQokI
-waiting for: a description   # take this line out when the movement is written
 name: London Bridge
 muscles:
   main: [upper back]
   helping: [front delt, biceps, forearms]
-# the app says: rope
-body: 
-equipment: 
-start:
-end:
+camera:
+  from: left
+body: standing
+equipment: towel
+held with: right hand
+positions:
+  1:
+    hips bent: 0
+    knees: 3
+    lean: -12
+    toes pointed: 0
+    arms to the side: -12
+    palms face: in
+    right:
+      arms raised: 125
+      elbows bent: 70
+      elbows point: down
+    left:
+      arms raised: 105
+      elbows bent: 90
+      elbows point: down
+  2:
+    lean: -48
+    right:
+      arms raised: 125
+      elbows bent: 5
+    left:
+      arms raised: 100
+      elbows bent: 70
+  3:
+    lean: -82
+    right:
+      arms raised: 85
+      elbows bent: 5
+    left:
+      arms raised: 70
+      elbows bent: 40
 steps:
   - Attach the rope to a high anchor point.
   - Stand facing away from the anchor point with your feet shoulder-width apart.
@@ -1109,17 +1606,26 @@ steps:
 
 ---
 id: Flat_Bench_Lying_Leg_Raise
-waiting for: a description   # take this line out when the movement is written
 name: Flat Bench Lying Leg Raise
 other names:
   - lying leg raise flat bench
 muscles:
   main: [abdominals]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: left
+body: lying
+on: bench
+equipment: none
 start:
+  hips bent: 0
+  knees: 3
+  arms raised: -4
+  arms to the side: 0
+  elbows bent: 2
+  palms face: back
+  wrists bent: 32
 end:
+  hips bent: 90
 steps:
   - Lie flat on a flat bench with your back pressed against it.
   - Place your hands under your glutes for support.
@@ -1129,16 +1635,24 @@ steps:
 
 ---
 id: edbv1_sVQCCeG
-waiting for: a description   # take this line out when the movement is written
 name: March Sit (Wall)
 muscles:
   main: [glutes]
   helping: [quadriceps, hamstrings, calves]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: none
+also show: [wall behind]
 start:
+  knees: 88
+  foot forward: 42
+  arms raised: 5
+  arms to the side: 80
 end:
+  right:
+    hips bent: 115
+    knees: 95
 steps:
   - Stand with your back against a wall and your feet hip-width apart.
   - Slowly slide your back down the wall until your knees are bent at a 90-degree angle.
@@ -1148,18 +1662,28 @@ steps:
 
 ---
 id: edbv1_T8UpLkb
-waiting for: a description   # take this line out when the movement is written
 name: Mixed-Grip Chin-Up
 other names:
   - mixed grip chin-up
 muscles:
   main: [lats]
   helping: [biceps, forearms]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: front
+body: hanging
+equipment: none
+grip width: 1.2
 start:
+  arms raised: 172
+  elbows bent: 5
+  arms to the side: 40
+  right:
+    palms face: back
 end:
+  arms raised: 45
+  arms to the side: 40
+  elbows bent: 135
+  elbows point: down
 steps:
   - Grab the pull-up bar with an underhand grip (palms facing towards you) and your hands slightly wider than shoulder-width apart.
   - Hang from the bar with your arms fully extended and your feet off the ground.

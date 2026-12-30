@@ -1,5 +1,5 @@
 """PNGs of tool/website_art.sh -> the website's WebP files. The app's pictures get the clock and battery a phone shows on top."""
-import glob, os, sys
+import glob, os, shutil, sys
 from PIL import Image, ImageDraw, ImageFont
 
 src, public = sys.argv[1], sys.argv[2]
@@ -10,6 +10,12 @@ def save(im, name, width, quality=86):
     os.makedirs(os.path.dirname(f), exist_ok=True)
     im.resize((width, round(im.height * width / im.width)), Image.LANCZOS).save(f, quality=quality, method=4)
 
+
+# ---- exercise pictures: moving, and a still for people who turned motion off
+for i in ('Barbell_Squat', 'Pullups', 'Bent_Over_Barbell_Row', 'Side_Lateral_Raise', 'Leg_Press', 'Cable_Crossover'):
+    os.makedirs(f'{public}/exercises', exist_ok=True)
+    shutil.copy(f'assets/library/steps/{i}.webp', f'{public}/exercises/{i}.webp')
+    shutil.copy(f'assets/library/small/{i}.webp', f'{public}/exercises/{i}-still.webp')
 
 # ---- art: only what the page shows
 WIDTH = {'ranks': 360, 'engine': 320, 'spotters': 360, 'seasons': 480, 'achievements': 200}

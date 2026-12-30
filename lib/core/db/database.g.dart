@@ -184,17 +184,6 @@ class $ExercisesTable extends Exercises
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _edbV1IdMeta = const VerificationMeta(
-    'edbV1Id',
-  );
-  @override
-  late final GeneratedColumn<String> edbV1Id = GeneratedColumn<String>(
-    'edb_v1_id',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -213,7 +202,6 @@ class $ExercisesTable extends Exercises
     extraImages,
     source,
     credit,
-    edbV1Id,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -336,12 +324,6 @@ class $ExercisesTable extends Exercises
         credit.isAcceptableOrUnknown(data['credit']!, _creditMeta),
       );
     }
-    if (data.containsKey('edb_v1_id')) {
-      context.handle(
-        _edbV1IdMeta,
-        edbV1Id.isAcceptableOrUnknown(data['edb_v1_id']!, _edbV1IdMeta),
-      );
-    }
     return context;
   }
 
@@ -415,10 +397,6 @@ class $ExercisesTable extends Exercises
         DriftSqlType.string,
         data['${effectivePrefix}credit'],
       ),
-      edbV1Id: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}edb_v1_id'],
-      ),
     );
   }
 
@@ -446,14 +424,11 @@ class Exercise extends DataClass implements Insertable<Exercise> {
   /// v7: full image URLs from other free sources (wger), after the free-exercise-db [images].
   final String extraImages;
 
-  /// v7: fedb (free-exercise-db) | wger | edb_v1 | custom.
+  /// library | custom.
   final String? source;
 
   /// v7: JSON licence/author credits of the merged sources.
   final String? credit;
-
-  /// v7: this exercise's own ExerciseDB V1 GIF id (V1 entries, or a merged duplicate).
-  final String? edbV1Id;
   const Exercise({
     required this.id,
     required this.name,
@@ -471,7 +446,6 @@ class Exercise extends DataClass implements Insertable<Exercise> {
     required this.extraImages,
     this.source,
     this.credit,
-    this.edbV1Id,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -505,9 +479,6 @@ class Exercise extends DataClass implements Insertable<Exercise> {
     }
     if (!nullToAbsent || credit != null) {
       map['credit'] = Variable<String>(credit);
-    }
-    if (!nullToAbsent || edbV1Id != null) {
-      map['edb_v1_id'] = Variable<String>(edbV1Id);
     }
     return map;
   }
@@ -544,9 +515,6 @@ class Exercise extends DataClass implements Insertable<Exercise> {
       credit: credit == null && nullToAbsent
           ? const Value.absent()
           : Value(credit),
-      edbV1Id: edbV1Id == null && nullToAbsent
-          ? const Value.absent()
-          : Value(edbV1Id),
     );
   }
 
@@ -572,7 +540,6 @@ class Exercise extends DataClass implements Insertable<Exercise> {
       extraImages: serializer.fromJson<String>(json['extraImages']),
       source: serializer.fromJson<String?>(json['source']),
       credit: serializer.fromJson<String?>(json['credit']),
-      edbV1Id: serializer.fromJson<String?>(json['edbV1Id']),
     );
   }
   @override
@@ -595,7 +562,6 @@ class Exercise extends DataClass implements Insertable<Exercise> {
       'extraImages': serializer.toJson<String>(extraImages),
       'source': serializer.toJson<String?>(source),
       'credit': serializer.toJson<String?>(credit),
-      'edbV1Id': serializer.toJson<String?>(edbV1Id),
     };
   }
 
@@ -616,7 +582,6 @@ class Exercise extends DataClass implements Insertable<Exercise> {
     String? extraImages,
     Value<String?> source = const Value.absent(),
     Value<String?> credit = const Value.absent(),
-    Value<String?> edbV1Id = const Value.absent(),
   }) => Exercise(
     id: id ?? this.id,
     name: name ?? this.name,
@@ -634,7 +599,6 @@ class Exercise extends DataClass implements Insertable<Exercise> {
     extraImages: extraImages ?? this.extraImages,
     source: source.present ? source.value : this.source,
     credit: credit.present ? credit.value : this.credit,
-    edbV1Id: edbV1Id.present ? edbV1Id.value : this.edbV1Id,
   );
   Exercise copyWithCompanion(ExercisesCompanion data) {
     return Exercise(
@@ -664,7 +628,6 @@ class Exercise extends DataClass implements Insertable<Exercise> {
           : this.extraImages,
       source: data.source.present ? data.source.value : this.source,
       credit: data.credit.present ? data.credit.value : this.credit,
-      edbV1Id: data.edbV1Id.present ? data.edbV1Id.value : this.edbV1Id,
     );
   }
 
@@ -686,8 +649,7 @@ class Exercise extends DataClass implements Insertable<Exercise> {
           ..write('notes: $notes, ')
           ..write('extraImages: $extraImages, ')
           ..write('source: $source, ')
-          ..write('credit: $credit, ')
-          ..write('edbV1Id: $edbV1Id')
+          ..write('credit: $credit')
           ..write(')'))
         .toString();
   }
@@ -710,7 +672,6 @@ class Exercise extends DataClass implements Insertable<Exercise> {
     extraImages,
     source,
     credit,
-    edbV1Id,
   );
   @override
   bool operator ==(Object other) =>
@@ -731,8 +692,7 @@ class Exercise extends DataClass implements Insertable<Exercise> {
           other.notes == this.notes &&
           other.extraImages == this.extraImages &&
           other.source == this.source &&
-          other.credit == this.credit &&
-          other.edbV1Id == this.edbV1Id);
+          other.credit == this.credit);
 }
 
 class ExercisesCompanion extends UpdateCompanion<Exercise> {
@@ -752,7 +712,6 @@ class ExercisesCompanion extends UpdateCompanion<Exercise> {
   final Value<String> extraImages;
   final Value<String?> source;
   final Value<String?> credit;
-  final Value<String?> edbV1Id;
   final Value<int> rowid;
   const ExercisesCompanion({
     this.id = const Value.absent(),
@@ -771,7 +730,6 @@ class ExercisesCompanion extends UpdateCompanion<Exercise> {
     this.extraImages = const Value.absent(),
     this.source = const Value.absent(),
     this.credit = const Value.absent(),
-    this.edbV1Id = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   ExercisesCompanion.insert({
@@ -791,7 +749,6 @@ class ExercisesCompanion extends UpdateCompanion<Exercise> {
     this.extraImages = const Value.absent(),
     this.source = const Value.absent(),
     this.credit = const Value.absent(),
-    this.edbV1Id = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        name = Value(name);
@@ -812,7 +769,6 @@ class ExercisesCompanion extends UpdateCompanion<Exercise> {
     Expression<String>? extraImages,
     Expression<String>? source,
     Expression<String>? credit,
-    Expression<String>? edbV1Id,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -832,7 +788,6 @@ class ExercisesCompanion extends UpdateCompanion<Exercise> {
       if (extraImages != null) 'extra_images': extraImages,
       if (source != null) 'source': source,
       if (credit != null) 'credit': credit,
-      if (edbV1Id != null) 'edb_v1_id': edbV1Id,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -854,7 +809,6 @@ class ExercisesCompanion extends UpdateCompanion<Exercise> {
     Value<String>? extraImages,
     Value<String?>? source,
     Value<String?>? credit,
-    Value<String?>? edbV1Id,
     Value<int>? rowid,
   }) {
     return ExercisesCompanion(
@@ -874,7 +828,6 @@ class ExercisesCompanion extends UpdateCompanion<Exercise> {
       extraImages: extraImages ?? this.extraImages,
       source: source ?? this.source,
       credit: credit ?? this.credit,
-      edbV1Id: edbV1Id ?? this.edbV1Id,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -930,9 +883,6 @@ class ExercisesCompanion extends UpdateCompanion<Exercise> {
     if (credit.present) {
       map['credit'] = Variable<String>(credit.value);
     }
-    if (edbV1Id.present) {
-      map['edb_v1_id'] = Variable<String>(edbV1Id.value);
-    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -958,7 +908,6 @@ class ExercisesCompanion extends UpdateCompanion<Exercise> {
           ..write('extraImages: $extraImages, ')
           ..write('source: $source, ')
           ..write('credit: $credit, ')
-          ..write('edbV1Id: $edbV1Id, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -8396,476 +8345,6 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
   }
 }
 
-class $MediaMatchesTable extends MediaMatches
-    with TableInfo<$MediaMatchesTable, MediaMatchRow> {
-  @override
-  final GeneratedDatabase attachedDatabase;
-  final String? _alias;
-  $MediaMatchesTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _exerciseIdMeta = const VerificationMeta(
-    'exerciseId',
-  );
-  @override
-  late final GeneratedColumn<String> exerciseId = GeneratedColumn<String>(
-    'exercise_id',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _edbIdMeta = const VerificationMeta('edbId');
-  @override
-  late final GeneratedColumn<String> edbId = GeneratedColumn<String>(
-    'edb_id',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _edbNameMeta = const VerificationMeta(
-    'edbName',
-  );
-  @override
-  late final GeneratedColumn<String> edbName = GeneratedColumn<String>(
-    'edb_name',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _gifUrlMeta = const VerificationMeta('gifUrl');
-  @override
-  late final GeneratedColumn<String> gifUrl = GeneratedColumn<String>(
-    'gif_url',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _confidenceMeta = const VerificationMeta(
-    'confidence',
-  );
-  @override
-  late final GeneratedColumn<double> confidence = GeneratedColumn<double>(
-    'confidence',
-    aliasedName,
-    false,
-    type: DriftSqlType.double,
-    requiredDuringInsert: false,
-    defaultValue: const Constant(0),
-  );
-  static const VerificationMeta _sourceMeta = const VerificationMeta('source');
-  @override
-  late final GeneratedColumn<String> source = GeneratedColumn<String>(
-    'source',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-    defaultValue: const Constant('auto'),
-  );
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
-  @override
-  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
-    'updated_at',
-    aliasedName,
-    false,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
-  );
-  @override
-  List<GeneratedColumn> get $columns => [
-    exerciseId,
-    edbId,
-    edbName,
-    gifUrl,
-    confidence,
-    source,
-    updatedAt,
-  ];
-  @override
-  String get aliasedName => _alias ?? actualTableName;
-  @override
-  String get actualTableName => $name;
-  static const String $name = 'media_matches';
-  @override
-  VerificationContext validateIntegrity(
-    Insertable<MediaMatchRow> instance, {
-    bool isInserting = false,
-  }) {
-    final context = VerificationContext();
-    final data = instance.toColumns(true);
-    if (data.containsKey('exercise_id')) {
-      context.handle(
-        _exerciseIdMeta,
-        exerciseId.isAcceptableOrUnknown(data['exercise_id']!, _exerciseIdMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_exerciseIdMeta);
-    }
-    if (data.containsKey('edb_id')) {
-      context.handle(
-        _edbIdMeta,
-        edbId.isAcceptableOrUnknown(data['edb_id']!, _edbIdMeta),
-      );
-    }
-    if (data.containsKey('edb_name')) {
-      context.handle(
-        _edbNameMeta,
-        edbName.isAcceptableOrUnknown(data['edb_name']!, _edbNameMeta),
-      );
-    }
-    if (data.containsKey('gif_url')) {
-      context.handle(
-        _gifUrlMeta,
-        gifUrl.isAcceptableOrUnknown(data['gif_url']!, _gifUrlMeta),
-      );
-    }
-    if (data.containsKey('confidence')) {
-      context.handle(
-        _confidenceMeta,
-        confidence.isAcceptableOrUnknown(data['confidence']!, _confidenceMeta),
-      );
-    }
-    if (data.containsKey('source')) {
-      context.handle(
-        _sourceMeta,
-        source.isAcceptableOrUnknown(data['source']!, _sourceMeta),
-      );
-    }
-    if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_updatedAtMeta);
-    }
-    return context;
-  }
-
-  @override
-  Set<GeneratedColumn> get $primaryKey => {exerciseId};
-  @override
-  MediaMatchRow map(Map<String, dynamic> data, {String? tablePrefix}) {
-    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return MediaMatchRow(
-      exerciseId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}exercise_id'],
-      )!,
-      edbId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}edb_id'],
-      ),
-      edbName: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}edb_name'],
-      ),
-      gifUrl: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}gif_url'],
-      ),
-      confidence: attachedDatabase.typeMapping.read(
-        DriftSqlType.double,
-        data['${effectivePrefix}confidence'],
-      )!,
-      source: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}source'],
-      )!,
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}updated_at'],
-      )!,
-    );
-  }
-
-  @override
-  $MediaMatchesTable createAlias(String alias) {
-    return $MediaMatchesTable(attachedDatabase, alias);
-  }
-}
-
-class MediaMatchRow extends DataClass implements Insertable<MediaMatchRow> {
-  final String exerciseId;
-
-  /// Null when nothing matched (or a manual override says "no demo").
-  final String? edbId;
-  final String? edbName;
-  final String? gifUrl;
-  final double confidence;
-
-  /// auto | override (assets/media_overrides.json) | manual (picked in the debug screen)
-  final String source;
-  final DateTime updatedAt;
-  const MediaMatchRow({
-    required this.exerciseId,
-    this.edbId,
-    this.edbName,
-    this.gifUrl,
-    required this.confidence,
-    required this.source,
-    required this.updatedAt,
-  });
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    map['exercise_id'] = Variable<String>(exerciseId);
-    if (!nullToAbsent || edbId != null) {
-      map['edb_id'] = Variable<String>(edbId);
-    }
-    if (!nullToAbsent || edbName != null) {
-      map['edb_name'] = Variable<String>(edbName);
-    }
-    if (!nullToAbsent || gifUrl != null) {
-      map['gif_url'] = Variable<String>(gifUrl);
-    }
-    map['confidence'] = Variable<double>(confidence);
-    map['source'] = Variable<String>(source);
-    map['updated_at'] = Variable<DateTime>(updatedAt);
-    return map;
-  }
-
-  MediaMatchesCompanion toCompanion(bool nullToAbsent) {
-    return MediaMatchesCompanion(
-      exerciseId: Value(exerciseId),
-      edbId: edbId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(edbId),
-      edbName: edbName == null && nullToAbsent
-          ? const Value.absent()
-          : Value(edbName),
-      gifUrl: gifUrl == null && nullToAbsent
-          ? const Value.absent()
-          : Value(gifUrl),
-      confidence: Value(confidence),
-      source: Value(source),
-      updatedAt: Value(updatedAt),
-    );
-  }
-
-  factory MediaMatchRow.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return MediaMatchRow(
-      exerciseId: serializer.fromJson<String>(json['exerciseId']),
-      edbId: serializer.fromJson<String?>(json['edbId']),
-      edbName: serializer.fromJson<String?>(json['edbName']),
-      gifUrl: serializer.fromJson<String?>(json['gifUrl']),
-      confidence: serializer.fromJson<double>(json['confidence']),
-      source: serializer.fromJson<String>(json['source']),
-      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
-    );
-  }
-  @override
-  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return <String, dynamic>{
-      'exerciseId': serializer.toJson<String>(exerciseId),
-      'edbId': serializer.toJson<String?>(edbId),
-      'edbName': serializer.toJson<String?>(edbName),
-      'gifUrl': serializer.toJson<String?>(gifUrl),
-      'confidence': serializer.toJson<double>(confidence),
-      'source': serializer.toJson<String>(source),
-      'updatedAt': serializer.toJson<DateTime>(updatedAt),
-    };
-  }
-
-  MediaMatchRow copyWith({
-    String? exerciseId,
-    Value<String?> edbId = const Value.absent(),
-    Value<String?> edbName = const Value.absent(),
-    Value<String?> gifUrl = const Value.absent(),
-    double? confidence,
-    String? source,
-    DateTime? updatedAt,
-  }) => MediaMatchRow(
-    exerciseId: exerciseId ?? this.exerciseId,
-    edbId: edbId.present ? edbId.value : this.edbId,
-    edbName: edbName.present ? edbName.value : this.edbName,
-    gifUrl: gifUrl.present ? gifUrl.value : this.gifUrl,
-    confidence: confidence ?? this.confidence,
-    source: source ?? this.source,
-    updatedAt: updatedAt ?? this.updatedAt,
-  );
-  MediaMatchRow copyWithCompanion(MediaMatchesCompanion data) {
-    return MediaMatchRow(
-      exerciseId: data.exerciseId.present
-          ? data.exerciseId.value
-          : this.exerciseId,
-      edbId: data.edbId.present ? data.edbId.value : this.edbId,
-      edbName: data.edbName.present ? data.edbName.value : this.edbName,
-      gifUrl: data.gifUrl.present ? data.gifUrl.value : this.gifUrl,
-      confidence: data.confidence.present
-          ? data.confidence.value
-          : this.confidence,
-      source: data.source.present ? data.source.value : this.source,
-      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
-    );
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('MediaMatchRow(')
-          ..write('exerciseId: $exerciseId, ')
-          ..write('edbId: $edbId, ')
-          ..write('edbName: $edbName, ')
-          ..write('gifUrl: $gifUrl, ')
-          ..write('confidence: $confidence, ')
-          ..write('source: $source, ')
-          ..write('updatedAt: $updatedAt')
-          ..write(')'))
-        .toString();
-  }
-
-  @override
-  int get hashCode => Object.hash(
-    exerciseId,
-    edbId,
-    edbName,
-    gifUrl,
-    confidence,
-    source,
-    updatedAt,
-  );
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      (other is MediaMatchRow &&
-          other.exerciseId == this.exerciseId &&
-          other.edbId == this.edbId &&
-          other.edbName == this.edbName &&
-          other.gifUrl == this.gifUrl &&
-          other.confidence == this.confidence &&
-          other.source == this.source &&
-          other.updatedAt == this.updatedAt);
-}
-
-class MediaMatchesCompanion extends UpdateCompanion<MediaMatchRow> {
-  final Value<String> exerciseId;
-  final Value<String?> edbId;
-  final Value<String?> edbName;
-  final Value<String?> gifUrl;
-  final Value<double> confidence;
-  final Value<String> source;
-  final Value<DateTime> updatedAt;
-  final Value<int> rowid;
-  const MediaMatchesCompanion({
-    this.exerciseId = const Value.absent(),
-    this.edbId = const Value.absent(),
-    this.edbName = const Value.absent(),
-    this.gifUrl = const Value.absent(),
-    this.confidence = const Value.absent(),
-    this.source = const Value.absent(),
-    this.updatedAt = const Value.absent(),
-    this.rowid = const Value.absent(),
-  });
-  MediaMatchesCompanion.insert({
-    required String exerciseId,
-    this.edbId = const Value.absent(),
-    this.edbName = const Value.absent(),
-    this.gifUrl = const Value.absent(),
-    this.confidence = const Value.absent(),
-    this.source = const Value.absent(),
-    required DateTime updatedAt,
-    this.rowid = const Value.absent(),
-  }) : exerciseId = Value(exerciseId),
-       updatedAt = Value(updatedAt);
-  static Insertable<MediaMatchRow> custom({
-    Expression<String>? exerciseId,
-    Expression<String>? edbId,
-    Expression<String>? edbName,
-    Expression<String>? gifUrl,
-    Expression<double>? confidence,
-    Expression<String>? source,
-    Expression<DateTime>? updatedAt,
-    Expression<int>? rowid,
-  }) {
-    return RawValuesInsertable({
-      if (exerciseId != null) 'exercise_id': exerciseId,
-      if (edbId != null) 'edb_id': edbId,
-      if (edbName != null) 'edb_name': edbName,
-      if (gifUrl != null) 'gif_url': gifUrl,
-      if (confidence != null) 'confidence': confidence,
-      if (source != null) 'source': source,
-      if (updatedAt != null) 'updated_at': updatedAt,
-      if (rowid != null) 'rowid': rowid,
-    });
-  }
-
-  MediaMatchesCompanion copyWith({
-    Value<String>? exerciseId,
-    Value<String?>? edbId,
-    Value<String?>? edbName,
-    Value<String?>? gifUrl,
-    Value<double>? confidence,
-    Value<String>? source,
-    Value<DateTime>? updatedAt,
-    Value<int>? rowid,
-  }) {
-    return MediaMatchesCompanion(
-      exerciseId: exerciseId ?? this.exerciseId,
-      edbId: edbId ?? this.edbId,
-      edbName: edbName ?? this.edbName,
-      gifUrl: gifUrl ?? this.gifUrl,
-      confidence: confidence ?? this.confidence,
-      source: source ?? this.source,
-      updatedAt: updatedAt ?? this.updatedAt,
-      rowid: rowid ?? this.rowid,
-    );
-  }
-
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    if (exerciseId.present) {
-      map['exercise_id'] = Variable<String>(exerciseId.value);
-    }
-    if (edbId.present) {
-      map['edb_id'] = Variable<String>(edbId.value);
-    }
-    if (edbName.present) {
-      map['edb_name'] = Variable<String>(edbName.value);
-    }
-    if (gifUrl.present) {
-      map['gif_url'] = Variable<String>(gifUrl.value);
-    }
-    if (confidence.present) {
-      map['confidence'] = Variable<double>(confidence.value);
-    }
-    if (source.present) {
-      map['source'] = Variable<String>(source.value);
-    }
-    if (updatedAt.present) {
-      map['updated_at'] = Variable<DateTime>(updatedAt.value);
-    }
-    if (rowid.present) {
-      map['rowid'] = Variable<int>(rowid.value);
-    }
-    return map;
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('MediaMatchesCompanion(')
-          ..write('exerciseId: $exerciseId, ')
-          ..write('edbId: $edbId, ')
-          ..write('edbName: $edbName, ')
-          ..write('gifUrl: $gifUrl, ')
-          ..write('confidence: $confidence, ')
-          ..write('source: $source, ')
-          ..write('updatedAt: $updatedAt, ')
-          ..write('rowid: $rowid')
-          ..write(')'))
-        .toString();
-  }
-}
-
 class $PinnedVideosTable extends PinnedVideos
     with TableInfo<$PinnedVideosTable, PinnedVideo> {
   @override
@@ -9274,478 +8753,6 @@ class PinnedVideosCompanion extends UpdateCompanion<PinnedVideo> {
           ..write('channel: $channel, ')
           ..write('startSeconds: $startSeconds, ')
           ..write('pinnedAt: $pinnedAt, ')
-          ..write('rowid: $rowid')
-          ..write(')'))
-        .toString();
-  }
-}
-
-class $EdbV2MapsTable extends EdbV2Maps
-    with TableInfo<$EdbV2MapsTable, EdbV2Map> {
-  @override
-  final GeneratedDatabase attachedDatabase;
-  final String? _alias;
-  $EdbV2MapsTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _exerciseIdMeta = const VerificationMeta(
-    'exerciseId',
-  );
-  @override
-  late final GeneratedColumn<String> exerciseId = GeneratedColumn<String>(
-    'exercise_id',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _edbIdMeta = const VerificationMeta('edbId');
-  @override
-  late final GeneratedColumn<String> edbId = GeneratedColumn<String>(
-    'edb_id',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _statusMeta = const VerificationMeta('status');
-  @override
-  late final GeneratedColumn<String> status = GeneratedColumn<String>(
-    'status',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _confidenceMeta = const VerificationMeta(
-    'confidence',
-  );
-  @override
-  late final GeneratedColumn<double> confidence = GeneratedColumn<double>(
-    'confidence',
-    aliasedName,
-    false,
-    type: DriftSqlType.double,
-    requiredDuringInsert: false,
-    defaultValue: const Constant(0),
-  );
-  static const VerificationMeta _queryMeta = const VerificationMeta('query');
-  @override
-  late final GeneratedColumn<String> query = GeneratedColumn<String>(
-    'query',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-    defaultValue: const Constant(''),
-  );
-  static const VerificationMeta _candidatesMeta = const VerificationMeta(
-    'candidates',
-  );
-  @override
-  late final GeneratedColumn<String> candidates = GeneratedColumn<String>(
-    'candidates',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-    defaultValue: const Constant('[]'),
-  );
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
-  @override
-  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
-    'updated_at',
-    aliasedName,
-    false,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
-  );
-  @override
-  List<GeneratedColumn> get $columns => [
-    exerciseId,
-    edbId,
-    status,
-    confidence,
-    query,
-    candidates,
-    updatedAt,
-  ];
-  @override
-  String get aliasedName => _alias ?? actualTableName;
-  @override
-  String get actualTableName => $name;
-  static const String $name = 'edb_v2_maps';
-  @override
-  VerificationContext validateIntegrity(
-    Insertable<EdbV2Map> instance, {
-    bool isInserting = false,
-  }) {
-    final context = VerificationContext();
-    final data = instance.toColumns(true);
-    if (data.containsKey('exercise_id')) {
-      context.handle(
-        _exerciseIdMeta,
-        exerciseId.isAcceptableOrUnknown(data['exercise_id']!, _exerciseIdMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_exerciseIdMeta);
-    }
-    if (data.containsKey('edb_id')) {
-      context.handle(
-        _edbIdMeta,
-        edbId.isAcceptableOrUnknown(data['edb_id']!, _edbIdMeta),
-      );
-    }
-    if (data.containsKey('status')) {
-      context.handle(
-        _statusMeta,
-        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_statusMeta);
-    }
-    if (data.containsKey('confidence')) {
-      context.handle(
-        _confidenceMeta,
-        confidence.isAcceptableOrUnknown(data['confidence']!, _confidenceMeta),
-      );
-    }
-    if (data.containsKey('query')) {
-      context.handle(
-        _queryMeta,
-        query.isAcceptableOrUnknown(data['query']!, _queryMeta),
-      );
-    }
-    if (data.containsKey('candidates')) {
-      context.handle(
-        _candidatesMeta,
-        candidates.isAcceptableOrUnknown(data['candidates']!, _candidatesMeta),
-      );
-    }
-    if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_updatedAtMeta);
-    }
-    return context;
-  }
-
-  @override
-  Set<GeneratedColumn> get $primaryKey => {exerciseId};
-  @override
-  EdbV2Map map(Map<String, dynamic> data, {String? tablePrefix}) {
-    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return EdbV2Map(
-      exerciseId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}exercise_id'],
-      )!,
-      edbId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}edb_id'],
-      ),
-      status: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}status'],
-      )!,
-      confidence: attachedDatabase.typeMapping.read(
-        DriftSqlType.double,
-        data['${effectivePrefix}confidence'],
-      )!,
-      query: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}query'],
-      )!,
-      candidates: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}candidates'],
-      )!,
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}updated_at'],
-      )!,
-    );
-  }
-
-  @override
-  $EdbV2MapsTable createAlias(String alias) {
-    return $EdbV2MapsTable(attachedDatabase, alias);
-  }
-}
-
-class EdbV2Map extends DataClass implements Insertable<EdbV2Map> {
-  final String exerciseId;
-
-  /// Null while queued or when nothing fits.
-  final String? edbId;
-
-  /// auto (high-confidence) | confirmed (picked in the debug screen) | queued (needs review) | none
-  final String status;
-  final double confidence;
-
-  /// The search term used.
-  final String query;
-
-  /// Queued items: top candidates as JSON [{id, name, score}] for the review screen.
-  final String candidates;
-  final DateTime updatedAt;
-  const EdbV2Map({
-    required this.exerciseId,
-    this.edbId,
-    required this.status,
-    required this.confidence,
-    required this.query,
-    required this.candidates,
-    required this.updatedAt,
-  });
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    map['exercise_id'] = Variable<String>(exerciseId);
-    if (!nullToAbsent || edbId != null) {
-      map['edb_id'] = Variable<String>(edbId);
-    }
-    map['status'] = Variable<String>(status);
-    map['confidence'] = Variable<double>(confidence);
-    map['query'] = Variable<String>(query);
-    map['candidates'] = Variable<String>(candidates);
-    map['updated_at'] = Variable<DateTime>(updatedAt);
-    return map;
-  }
-
-  EdbV2MapsCompanion toCompanion(bool nullToAbsent) {
-    return EdbV2MapsCompanion(
-      exerciseId: Value(exerciseId),
-      edbId: edbId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(edbId),
-      status: Value(status),
-      confidence: Value(confidence),
-      query: Value(query),
-      candidates: Value(candidates),
-      updatedAt: Value(updatedAt),
-    );
-  }
-
-  factory EdbV2Map.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return EdbV2Map(
-      exerciseId: serializer.fromJson<String>(json['exerciseId']),
-      edbId: serializer.fromJson<String?>(json['edbId']),
-      status: serializer.fromJson<String>(json['status']),
-      confidence: serializer.fromJson<double>(json['confidence']),
-      query: serializer.fromJson<String>(json['query']),
-      candidates: serializer.fromJson<String>(json['candidates']),
-      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
-    );
-  }
-  @override
-  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return <String, dynamic>{
-      'exerciseId': serializer.toJson<String>(exerciseId),
-      'edbId': serializer.toJson<String?>(edbId),
-      'status': serializer.toJson<String>(status),
-      'confidence': serializer.toJson<double>(confidence),
-      'query': serializer.toJson<String>(query),
-      'candidates': serializer.toJson<String>(candidates),
-      'updatedAt': serializer.toJson<DateTime>(updatedAt),
-    };
-  }
-
-  EdbV2Map copyWith({
-    String? exerciseId,
-    Value<String?> edbId = const Value.absent(),
-    String? status,
-    double? confidence,
-    String? query,
-    String? candidates,
-    DateTime? updatedAt,
-  }) => EdbV2Map(
-    exerciseId: exerciseId ?? this.exerciseId,
-    edbId: edbId.present ? edbId.value : this.edbId,
-    status: status ?? this.status,
-    confidence: confidence ?? this.confidence,
-    query: query ?? this.query,
-    candidates: candidates ?? this.candidates,
-    updatedAt: updatedAt ?? this.updatedAt,
-  );
-  EdbV2Map copyWithCompanion(EdbV2MapsCompanion data) {
-    return EdbV2Map(
-      exerciseId: data.exerciseId.present
-          ? data.exerciseId.value
-          : this.exerciseId,
-      edbId: data.edbId.present ? data.edbId.value : this.edbId,
-      status: data.status.present ? data.status.value : this.status,
-      confidence: data.confidence.present
-          ? data.confidence.value
-          : this.confidence,
-      query: data.query.present ? data.query.value : this.query,
-      candidates: data.candidates.present
-          ? data.candidates.value
-          : this.candidates,
-      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
-    );
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('EdbV2Map(')
-          ..write('exerciseId: $exerciseId, ')
-          ..write('edbId: $edbId, ')
-          ..write('status: $status, ')
-          ..write('confidence: $confidence, ')
-          ..write('query: $query, ')
-          ..write('candidates: $candidates, ')
-          ..write('updatedAt: $updatedAt')
-          ..write(')'))
-        .toString();
-  }
-
-  @override
-  int get hashCode => Object.hash(
-    exerciseId,
-    edbId,
-    status,
-    confidence,
-    query,
-    candidates,
-    updatedAt,
-  );
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      (other is EdbV2Map &&
-          other.exerciseId == this.exerciseId &&
-          other.edbId == this.edbId &&
-          other.status == this.status &&
-          other.confidence == this.confidence &&
-          other.query == this.query &&
-          other.candidates == this.candidates &&
-          other.updatedAt == this.updatedAt);
-}
-
-class EdbV2MapsCompanion extends UpdateCompanion<EdbV2Map> {
-  final Value<String> exerciseId;
-  final Value<String?> edbId;
-  final Value<String> status;
-  final Value<double> confidence;
-  final Value<String> query;
-  final Value<String> candidates;
-  final Value<DateTime> updatedAt;
-  final Value<int> rowid;
-  const EdbV2MapsCompanion({
-    this.exerciseId = const Value.absent(),
-    this.edbId = const Value.absent(),
-    this.status = const Value.absent(),
-    this.confidence = const Value.absent(),
-    this.query = const Value.absent(),
-    this.candidates = const Value.absent(),
-    this.updatedAt = const Value.absent(),
-    this.rowid = const Value.absent(),
-  });
-  EdbV2MapsCompanion.insert({
-    required String exerciseId,
-    this.edbId = const Value.absent(),
-    required String status,
-    this.confidence = const Value.absent(),
-    this.query = const Value.absent(),
-    this.candidates = const Value.absent(),
-    required DateTime updatedAt,
-    this.rowid = const Value.absent(),
-  }) : exerciseId = Value(exerciseId),
-       status = Value(status),
-       updatedAt = Value(updatedAt);
-  static Insertable<EdbV2Map> custom({
-    Expression<String>? exerciseId,
-    Expression<String>? edbId,
-    Expression<String>? status,
-    Expression<double>? confidence,
-    Expression<String>? query,
-    Expression<String>? candidates,
-    Expression<DateTime>? updatedAt,
-    Expression<int>? rowid,
-  }) {
-    return RawValuesInsertable({
-      if (exerciseId != null) 'exercise_id': exerciseId,
-      if (edbId != null) 'edb_id': edbId,
-      if (status != null) 'status': status,
-      if (confidence != null) 'confidence': confidence,
-      if (query != null) 'query': query,
-      if (candidates != null) 'candidates': candidates,
-      if (updatedAt != null) 'updated_at': updatedAt,
-      if (rowid != null) 'rowid': rowid,
-    });
-  }
-
-  EdbV2MapsCompanion copyWith({
-    Value<String>? exerciseId,
-    Value<String?>? edbId,
-    Value<String>? status,
-    Value<double>? confidence,
-    Value<String>? query,
-    Value<String>? candidates,
-    Value<DateTime>? updatedAt,
-    Value<int>? rowid,
-  }) {
-    return EdbV2MapsCompanion(
-      exerciseId: exerciseId ?? this.exerciseId,
-      edbId: edbId ?? this.edbId,
-      status: status ?? this.status,
-      confidence: confidence ?? this.confidence,
-      query: query ?? this.query,
-      candidates: candidates ?? this.candidates,
-      updatedAt: updatedAt ?? this.updatedAt,
-      rowid: rowid ?? this.rowid,
-    );
-  }
-
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    if (exerciseId.present) {
-      map['exercise_id'] = Variable<String>(exerciseId.value);
-    }
-    if (edbId.present) {
-      map['edb_id'] = Variable<String>(edbId.value);
-    }
-    if (status.present) {
-      map['status'] = Variable<String>(status.value);
-    }
-    if (confidence.present) {
-      map['confidence'] = Variable<double>(confidence.value);
-    }
-    if (query.present) {
-      map['query'] = Variable<String>(query.value);
-    }
-    if (candidates.present) {
-      map['candidates'] = Variable<String>(candidates.value);
-    }
-    if (updatedAt.present) {
-      map['updated_at'] = Variable<DateTime>(updatedAt.value);
-    }
-    if (rowid.present) {
-      map['rowid'] = Variable<int>(rowid.value);
-    }
-    return map;
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('EdbV2MapsCompanion(')
-          ..write('exerciseId: $exerciseId, ')
-          ..write('edbId: $edbId, ')
-          ..write('status: $status, ')
-          ..write('confidence: $confidence, ')
-          ..write('query: $query, ')
-          ..write('candidates: $candidates, ')
-          ..write('updatedAt: $updatedAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -14681,9 +13688,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $AchievementsUnlockedTable(this);
   late final $QuestsTable quests = $QuestsTable(this);
   late final $AppSettingsTable appSettings = $AppSettingsTable(this);
-  late final $MediaMatchesTable mediaMatches = $MediaMatchesTable(this);
   late final $PinnedVideosTable pinnedVideos = $PinnedVideosTable(this);
-  late final $EdbV2MapsTable edbV2Maps = $EdbV2MapsTable(this);
   late final $ImportedSessionsTable importedSessions = $ImportedSessionsTable(
     this,
   );
@@ -14714,9 +13719,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     achievementsUnlocked,
     quests,
     appSettings,
-    mediaMatches,
     pinnedVideos,
-    edbV2Maps,
     importedSessions,
     creditLedger,
     ownedItems,
@@ -14771,7 +13774,6 @@ typedef $$ExercisesTableCreateCompanionBuilder =
       Value<String> extraImages,
       Value<String?> source,
       Value<String?> credit,
-      Value<String?> edbV1Id,
       Value<int> rowid,
     });
 typedef $$ExercisesTableUpdateCompanionBuilder =
@@ -14792,7 +13794,6 @@ typedef $$ExercisesTableUpdateCompanionBuilder =
       Value<String> extraImages,
       Value<String?> source,
       Value<String?> credit,
-      Value<String?> edbV1Id,
       Value<int> rowid,
     });
 
@@ -14927,11 +13928,6 @@ class $$ExercisesTableFilterComposer
 
   ColumnFilters<String> get credit => $composableBuilder(
     column: $table.credit,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get edbV1Id => $composableBuilder(
-    column: $table.edbV1Id,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -15074,11 +14070,6 @@ class $$ExercisesTableOrderingComposer
     column: $table.credit,
     builder: (column) => ColumnOrderings(column),
   );
-
-  ColumnOrderings<String> get edbV1Id => $composableBuilder(
-    column: $table.edbV1Id,
-    builder: (column) => ColumnOrderings(column),
-  );
 }
 
 class $$ExercisesTableAnnotationComposer
@@ -15147,9 +14138,6 @@ class $$ExercisesTableAnnotationComposer
 
   GeneratedColumn<String> get credit =>
       $composableBuilder(column: $table.credit, builder: (column) => column);
-
-  GeneratedColumn<String> get edbV1Id =>
-      $composableBuilder(column: $table.edbV1Id, builder: (column) => column);
 
   Expression<T> routineExercisesRefs<T extends Object>(
     Expression<T> Function($$RoutineExercisesTableAnnotationComposer a) f,
@@ -15249,7 +14237,6 @@ class $$ExercisesTableTableManager
                 Value<String> extraImages = const Value.absent(),
                 Value<String?> source = const Value.absent(),
                 Value<String?> credit = const Value.absent(),
-                Value<String?> edbV1Id = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ExercisesCompanion(
                 id: id,
@@ -15268,7 +14255,6 @@ class $$ExercisesTableTableManager
                 extraImages: extraImages,
                 source: source,
                 credit: credit,
-                edbV1Id: edbV1Id,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -15289,7 +14275,6 @@ class $$ExercisesTableTableManager
                 Value<String> extraImages = const Value.absent(),
                 Value<String?> source = const Value.absent(),
                 Value<String?> credit = const Value.absent(),
-                Value<String?> edbV1Id = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ExercisesCompanion.insert(
                 id: id,
@@ -15308,7 +14293,6 @@ class $$ExercisesTableTableManager
                 extraImages: extraImages,
                 source: source,
                 credit: credit,
-                edbV1Id: edbV1Id,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -19892,257 +18876,6 @@ typedef $$AppSettingsTableProcessedTableManager =
       AppSetting,
       PrefetchHooks Function()
     >;
-typedef $$MediaMatchesTableCreateCompanionBuilder =
-    MediaMatchesCompanion Function({
-      required String exerciseId,
-      Value<String?> edbId,
-      Value<String?> edbName,
-      Value<String?> gifUrl,
-      Value<double> confidence,
-      Value<String> source,
-      required DateTime updatedAt,
-      Value<int> rowid,
-    });
-typedef $$MediaMatchesTableUpdateCompanionBuilder =
-    MediaMatchesCompanion Function({
-      Value<String> exerciseId,
-      Value<String?> edbId,
-      Value<String?> edbName,
-      Value<String?> gifUrl,
-      Value<double> confidence,
-      Value<String> source,
-      Value<DateTime> updatedAt,
-      Value<int> rowid,
-    });
-
-class $$MediaMatchesTableFilterComposer
-    extends Composer<_$AppDatabase, $MediaMatchesTable> {
-  $$MediaMatchesTableFilterComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnFilters<String> get exerciseId => $composableBuilder(
-    column: $table.exerciseId,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get edbId => $composableBuilder(
-    column: $table.edbId,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get edbName => $composableBuilder(
-    column: $table.edbName,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get gifUrl => $composableBuilder(
-    column: $table.gifUrl,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<double> get confidence => $composableBuilder(
-    column: $table.confidence,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get source => $composableBuilder(
-    column: $table.source,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
-    column: $table.updatedAt,
-    builder: (column) => ColumnFilters(column),
-  );
-}
-
-class $$MediaMatchesTableOrderingComposer
-    extends Composer<_$AppDatabase, $MediaMatchesTable> {
-  $$MediaMatchesTableOrderingComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnOrderings<String> get exerciseId => $composableBuilder(
-    column: $table.exerciseId,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get edbId => $composableBuilder(
-    column: $table.edbId,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get edbName => $composableBuilder(
-    column: $table.edbName,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get gifUrl => $composableBuilder(
-    column: $table.gifUrl,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<double> get confidence => $composableBuilder(
-    column: $table.confidence,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get source => $composableBuilder(
-    column: $table.source,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
-    column: $table.updatedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-}
-
-class $$MediaMatchesTableAnnotationComposer
-    extends Composer<_$AppDatabase, $MediaMatchesTable> {
-  $$MediaMatchesTableAnnotationComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  GeneratedColumn<String> get exerciseId => $composableBuilder(
-    column: $table.exerciseId,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<String> get edbId =>
-      $composableBuilder(column: $table.edbId, builder: (column) => column);
-
-  GeneratedColumn<String> get edbName =>
-      $composableBuilder(column: $table.edbName, builder: (column) => column);
-
-  GeneratedColumn<String> get gifUrl =>
-      $composableBuilder(column: $table.gifUrl, builder: (column) => column);
-
-  GeneratedColumn<double> get confidence => $composableBuilder(
-    column: $table.confidence,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<String> get source =>
-      $composableBuilder(column: $table.source, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get updatedAt =>
-      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
-}
-
-class $$MediaMatchesTableTableManager
-    extends
-        RootTableManager<
-          _$AppDatabase,
-          $MediaMatchesTable,
-          MediaMatchRow,
-          $$MediaMatchesTableFilterComposer,
-          $$MediaMatchesTableOrderingComposer,
-          $$MediaMatchesTableAnnotationComposer,
-          $$MediaMatchesTableCreateCompanionBuilder,
-          $$MediaMatchesTableUpdateCompanionBuilder,
-          (
-            MediaMatchRow,
-            BaseReferences<_$AppDatabase, $MediaMatchesTable, MediaMatchRow>,
-          ),
-          MediaMatchRow,
-          PrefetchHooks Function()
-        > {
-  $$MediaMatchesTableTableManager(_$AppDatabase db, $MediaMatchesTable table)
-    : super(
-        TableManagerState(
-          db: db,
-          table: table,
-          createFilteringComposer: () =>
-              $$MediaMatchesTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $$MediaMatchesTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $$MediaMatchesTableAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback:
-              ({
-                Value<String> exerciseId = const Value.absent(),
-                Value<String?> edbId = const Value.absent(),
-                Value<String?> edbName = const Value.absent(),
-                Value<String?> gifUrl = const Value.absent(),
-                Value<double> confidence = const Value.absent(),
-                Value<String> source = const Value.absent(),
-                Value<DateTime> updatedAt = const Value.absent(),
-                Value<int> rowid = const Value.absent(),
-              }) => MediaMatchesCompanion(
-                exerciseId: exerciseId,
-                edbId: edbId,
-                edbName: edbName,
-                gifUrl: gifUrl,
-                confidence: confidence,
-                source: source,
-                updatedAt: updatedAt,
-                rowid: rowid,
-              ),
-          createCompanionCallback:
-              ({
-                required String exerciseId,
-                Value<String?> edbId = const Value.absent(),
-                Value<String?> edbName = const Value.absent(),
-                Value<String?> gifUrl = const Value.absent(),
-                Value<double> confidence = const Value.absent(),
-                Value<String> source = const Value.absent(),
-                required DateTime updatedAt,
-                Value<int> rowid = const Value.absent(),
-              }) => MediaMatchesCompanion.insert(
-                exerciseId: exerciseId,
-                edbId: edbId,
-                edbName: edbName,
-                gifUrl: gifUrl,
-                confidence: confidence,
-                source: source,
-                updatedAt: updatedAt,
-                rowid: rowid,
-              ),
-          withReferenceMapper: (p0) => p0
-              .map(
-                (e) => (
-                  e.readTable<$MediaMatchesTable, MediaMatchRow>(table),
-                  BaseReferences<
-                    _$AppDatabase,
-                    $MediaMatchesTable,
-                    MediaMatchRow
-                  >(db, table, e),
-                ),
-              )
-              .toList(),
-          prefetchHooksCallback: null,
-        ),
-      );
-}
-
-typedef $$MediaMatchesTableProcessedTableManager =
-    ProcessedTableManager<
-      _$AppDatabase,
-      $MediaMatchesTable,
-      MediaMatchRow,
-      $$MediaMatchesTableFilterComposer,
-      $$MediaMatchesTableOrderingComposer,
-      $$MediaMatchesTableAnnotationComposer,
-      $$MediaMatchesTableCreateCompanionBuilder,
-      $$MediaMatchesTableUpdateCompanionBuilder,
-      (
-        MediaMatchRow,
-        BaseReferences<_$AppDatabase, $MediaMatchesTable, MediaMatchRow>,
-      ),
-      MediaMatchRow,
-      PrefetchHooks Function()
-    >;
 typedef $$PinnedVideosTableCreateCompanionBuilder =
     PinnedVideosCompanion Function({
       required String exerciseId,
@@ -20373,253 +19106,6 @@ typedef $$PinnedVideosTableProcessedTableManager =
         BaseReferences<_$AppDatabase, $PinnedVideosTable, PinnedVideo>,
       ),
       PinnedVideo,
-      PrefetchHooks Function()
-    >;
-typedef $$EdbV2MapsTableCreateCompanionBuilder =
-    EdbV2MapsCompanion Function({
-      required String exerciseId,
-      Value<String?> edbId,
-      required String status,
-      Value<double> confidence,
-      Value<String> query,
-      Value<String> candidates,
-      required DateTime updatedAt,
-      Value<int> rowid,
-    });
-typedef $$EdbV2MapsTableUpdateCompanionBuilder =
-    EdbV2MapsCompanion Function({
-      Value<String> exerciseId,
-      Value<String?> edbId,
-      Value<String> status,
-      Value<double> confidence,
-      Value<String> query,
-      Value<String> candidates,
-      Value<DateTime> updatedAt,
-      Value<int> rowid,
-    });
-
-class $$EdbV2MapsTableFilterComposer
-    extends Composer<_$AppDatabase, $EdbV2MapsTable> {
-  $$EdbV2MapsTableFilterComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnFilters<String> get exerciseId => $composableBuilder(
-    column: $table.exerciseId,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get edbId => $composableBuilder(
-    column: $table.edbId,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get status => $composableBuilder(
-    column: $table.status,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<double> get confidence => $composableBuilder(
-    column: $table.confidence,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get query => $composableBuilder(
-    column: $table.query,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get candidates => $composableBuilder(
-    column: $table.candidates,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
-    column: $table.updatedAt,
-    builder: (column) => ColumnFilters(column),
-  );
-}
-
-class $$EdbV2MapsTableOrderingComposer
-    extends Composer<_$AppDatabase, $EdbV2MapsTable> {
-  $$EdbV2MapsTableOrderingComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnOrderings<String> get exerciseId => $composableBuilder(
-    column: $table.exerciseId,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get edbId => $composableBuilder(
-    column: $table.edbId,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get status => $composableBuilder(
-    column: $table.status,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<double> get confidence => $composableBuilder(
-    column: $table.confidence,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get query => $composableBuilder(
-    column: $table.query,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get candidates => $composableBuilder(
-    column: $table.candidates,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
-    column: $table.updatedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-}
-
-class $$EdbV2MapsTableAnnotationComposer
-    extends Composer<_$AppDatabase, $EdbV2MapsTable> {
-  $$EdbV2MapsTableAnnotationComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  GeneratedColumn<String> get exerciseId => $composableBuilder(
-    column: $table.exerciseId,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<String> get edbId =>
-      $composableBuilder(column: $table.edbId, builder: (column) => column);
-
-  GeneratedColumn<String> get status =>
-      $composableBuilder(column: $table.status, builder: (column) => column);
-
-  GeneratedColumn<double> get confidence => $composableBuilder(
-    column: $table.confidence,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<String> get query =>
-      $composableBuilder(column: $table.query, builder: (column) => column);
-
-  GeneratedColumn<String> get candidates => $composableBuilder(
-    column: $table.candidates,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<DateTime> get updatedAt =>
-      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
-}
-
-class $$EdbV2MapsTableTableManager
-    extends
-        RootTableManager<
-          _$AppDatabase,
-          $EdbV2MapsTable,
-          EdbV2Map,
-          $$EdbV2MapsTableFilterComposer,
-          $$EdbV2MapsTableOrderingComposer,
-          $$EdbV2MapsTableAnnotationComposer,
-          $$EdbV2MapsTableCreateCompanionBuilder,
-          $$EdbV2MapsTableUpdateCompanionBuilder,
-          (EdbV2Map, BaseReferences<_$AppDatabase, $EdbV2MapsTable, EdbV2Map>),
-          EdbV2Map,
-          PrefetchHooks Function()
-        > {
-  $$EdbV2MapsTableTableManager(_$AppDatabase db, $EdbV2MapsTable table)
-    : super(
-        TableManagerState(
-          db: db,
-          table: table,
-          createFilteringComposer: () =>
-              $$EdbV2MapsTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $$EdbV2MapsTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $$EdbV2MapsTableAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback:
-              ({
-                Value<String> exerciseId = const Value.absent(),
-                Value<String?> edbId = const Value.absent(),
-                Value<String> status = const Value.absent(),
-                Value<double> confidence = const Value.absent(),
-                Value<String> query = const Value.absent(),
-                Value<String> candidates = const Value.absent(),
-                Value<DateTime> updatedAt = const Value.absent(),
-                Value<int> rowid = const Value.absent(),
-              }) => EdbV2MapsCompanion(
-                exerciseId: exerciseId,
-                edbId: edbId,
-                status: status,
-                confidence: confidence,
-                query: query,
-                candidates: candidates,
-                updatedAt: updatedAt,
-                rowid: rowid,
-              ),
-          createCompanionCallback:
-              ({
-                required String exerciseId,
-                Value<String?> edbId = const Value.absent(),
-                required String status,
-                Value<double> confidence = const Value.absent(),
-                Value<String> query = const Value.absent(),
-                Value<String> candidates = const Value.absent(),
-                required DateTime updatedAt,
-                Value<int> rowid = const Value.absent(),
-              }) => EdbV2MapsCompanion.insert(
-                exerciseId: exerciseId,
-                edbId: edbId,
-                status: status,
-                confidence: confidence,
-                query: query,
-                candidates: candidates,
-                updatedAt: updatedAt,
-                rowid: rowid,
-              ),
-          withReferenceMapper: (p0) => p0
-              .map(
-                (e) => (
-                  e.readTable<$EdbV2MapsTable, EdbV2Map>(table),
-                  BaseReferences<_$AppDatabase, $EdbV2MapsTable, EdbV2Map>(
-                    db,
-                    table,
-                    e,
-                  ),
-                ),
-              )
-              .toList(),
-          prefetchHooksCallback: null,
-        ),
-      );
-}
-
-typedef $$EdbV2MapsTableProcessedTableManager =
-    ProcessedTableManager<
-      _$AppDatabase,
-      $EdbV2MapsTable,
-      EdbV2Map,
-      $$EdbV2MapsTableFilterComposer,
-      $$EdbV2MapsTableOrderingComposer,
-      $$EdbV2MapsTableAnnotationComposer,
-      $$EdbV2MapsTableCreateCompanionBuilder,
-      $$EdbV2MapsTableUpdateCompanionBuilder,
-      (EdbV2Map, BaseReferences<_$AppDatabase, $EdbV2MapsTable, EdbV2Map>),
-      EdbV2Map,
       PrefetchHooks Function()
     >;
 typedef $$ImportedSessionsTableCreateCompanionBuilder =
@@ -23174,12 +21660,8 @@ class $AppDatabaseManager {
       $$QuestsTableTableManager(_db, _db.quests);
   $$AppSettingsTableTableManager get appSettings =>
       $$AppSettingsTableTableManager(_db, _db.appSettings);
-  $$MediaMatchesTableTableManager get mediaMatches =>
-      $$MediaMatchesTableTableManager(_db, _db.mediaMatches);
   $$PinnedVideosTableTableManager get pinnedVideos =>
       $$PinnedVideosTableTableManager(_db, _db.pinnedVideos);
-  $$EdbV2MapsTableTableManager get edbV2Maps =>
-      $$EdbV2MapsTableTableManager(_db, _db.edbV2Maps);
   $$ImportedSessionsTableTableManager get importedSessions =>
       $$ImportedSessionsTableTableManager(_db, _db.importedSessions);
   $$CreditLedgerTableTableManager get creditLedger =>

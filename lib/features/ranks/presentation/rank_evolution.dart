@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../../app_providers.dart';
+import '../../../core/domain/dates.dart';
 import '../../../core/domain/muscles.dart';
 import '../../../core/widgets/common.dart';
 import '../domain/rank_history.dart';
@@ -77,12 +78,15 @@ class _RankEvolutionCardState extends ConsumerState<RankEvolutionCard> {
       key: const ValueKey('rank-evolution'),
       padding: const EdgeInsets.fromLTRB(14, 14, 14, 10),
       child: Swap(id: async.hasValue, child: async.when(
+        // New numbers take the place of the old ones: never back to the loading box.
+        skipLoadingOnReload: true,
         loading: () => const SkeletonBox(height: 358, radius: 14),
         error: (e, _) => Text('Could not build the rank history: $e'),
         data: (points) {
           final full = [for (final p in points) if (_series.at(p) != null) (p, _series.at(p)!)];
-          final now = ref.watch(clockProvider)();
-          final window = windowSamples([for (final (p, s) in full) (date: p.date, value: s.value)], _range, now);
+          // Whole days: measured from this very second, the line moved a little on every rebuild and the chart played its change again.
+          final now = dateOnly(ref.watch(clockProvider)());
+          final window = windowSamples([for (final (p, s) in full) (date: dateOnly(p.date), value: s.value)], _range, now);
           final line = window.samples;
           return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [

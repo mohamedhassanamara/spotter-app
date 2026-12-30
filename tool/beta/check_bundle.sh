@@ -13,7 +13,7 @@ for pattern in 'min_max' 'my_routines' 'edb_v2_map' 'library/gifs' 'library/thum
 done
 
 # Text inside the assets and the compiled code.
-words=('Nippard' 'min-max program' 'rapidapi' 'x-rapidapi-key' 'BEGIN PRIVATE KEY' 'hassanamara' '/Users/')
+words=('gymvisual' 'exercisedb' 'Nippard' 'min-max program' 'rapidapi' 'x-rapidapi-key' 'BEGIN PRIVATE KEY' 'hassanamara' '/Users/')
 for w in "${words[@]}"; do
   hit=$(grep -rlaiF -- "$w" "$app/Frameworks/App.framework" 2>/dev/null | head -3)
   [ -n "$hit" ] && fail "text \"$w\" in: $hit"

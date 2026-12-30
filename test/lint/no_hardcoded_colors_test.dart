@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 const _artwork = {
   'lib/features/cardio/presentation/engine_orb.dart',
   'lib/features/gamification/presentation/fire_streak.dart',
+  'lib/features/library/presentation/gear_icon.dart',
   'lib/features/ranks/presentation/rank_badge.dart',
 };
 

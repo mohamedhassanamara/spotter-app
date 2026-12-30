@@ -21,7 +21,6 @@ class ExerciseInfo {
     required this.notes,
     this.extraImages = const [],
     this.source,
-    this.edbV1Id,
     this.credits = const [],
   })  : targets = targetsFor(id, name, primaryMuscles, secondaryMuscles),
         equipmentKind = EquipmentKind.fromDataset(equipment);
@@ -46,8 +45,6 @@ class ExerciseInfo {
   /// library (v2) | custom.
   final String? source;
 
-  /// The library entry's media id (same ids as ExerciseDB V1).
-  final String? edbV1Id;
 
   /// Legacy per-exercise credits (empty since library v2; the library's credits are in Settings → About).
   final List<Map<String, dynamic>> credits;

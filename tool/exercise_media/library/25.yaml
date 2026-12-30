@@ -16,6 +16,10 @@ start:
   palms face: down
 end:
   elbows bent: 100
+steps:
+  - Lie on a flat bench and hold the EZ-bar above your chest on its inner grips, arms straight.
+  - Keep your upper arms still and bend your elbows to lower the bar towards your forehead.
+  - Stop just above your head, then straighten your elbows to press it back up.
 
 ---
 id: Barbell_Hip_Thrust
@@ -35,54 +39,129 @@ end:
   hips height: 50
 
 # ---------- CABLES AND BANDS ----------
+steps:
+  - Sit on the floor with your upper back against a bench and the bar across your hips. Use a pad.
+  - Plant your feet flat, about shoulder-width apart.
+  - Drive through your heels and lift your hips until your body is flat from knees to shoulders.
+  - Squeeze your glutes at the top, then lower your hips under control.
 
 ---
 id: T-Bar_Row_with_Handle
-waiting for: a description   # take this line out when the movement is written
 name: T-Bar Row with Handle
 muscles:
   main: [upper back]
   helping: [biceps, lats]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: landmine
+pulls from: behind
+weight size: large
 start:
+  lean: 45
+  knees: 35
+  arms raised: 45
+  arms to the side: 0
+  elbows bent: 5
+  palms face: in
 end:
+  arms raised: -15
+  elbows bent: 100
+steps:
+  - Stand over the bar, hook the handle under it and hinge at your hips with a flat back.
+  - Let your arms hang straight, knees slightly bent.
+  - Pull the handle to your stomach, keeping your elbows close.
+  - Lower the weight slowly until your arms are straight.
 
 ---
 id: Leverage_Iso_Row
-waiting for: a description   # take this line out when the movement is written
 name: Leverage Iso Row
 muscles:
   main: [lats]
   helping: [biceps, upper back]
-# the app says: machine
-body: 
-equipment: 
+camera:
+  from: back left
+body: seated
+on: machine seat
+back rest: no
+equipment: machine
+machine moves: hands
+also show: [chest pad]
 start:
+  arms raised: 95
+  arms to the side: 15
+  elbows bent: 5
+  elbows point: down-out
+  palms face: down-in
 end:
+  arms raised: 10
+  arms to the side: 60
+  elbows bent: 100
+steps:
+  - Sit with your chest against the pad and take the handles with straight arms.
+  - Pull the handles towards your ribs, driving your elbows back.
+  - Squeeze your shoulder blades together for a moment.
+  - Return slowly until your arms are straight.
 
 ---
 id: Pallof_Press
-waiting for: a description   # take this line out when the movement is written
 name: Pallof Press
 muscles:
   main: [abdominals]
   helping: [chest, shoulders, triceps]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: front left
+  height: 10
+body: standing
+equipment: cable
+handle: close grip
+pulls from: right
+pulls from height: chest
+distance: 60
 start:
+  knees: 12
+  arms raised: 25
+  arms to the side: 20
+  elbows bent: 130
+  elbows point: down
+  palms face: in
 end:
+  arms raised: 85
+  arms to the side: 0
+  elbows bent: 5
+steps:
+  - Set a cable at chest height and stand side-on to it, holding the handle with both hands at your chest.
+  - Step away until the cable pulls, feet shoulder-width apart, core tight.
+  - Press the handle straight out in front of you without letting your body turn.
+  - Bring it back to your chest, finish the set, then change sides.
 
 ---
 id: wger_1193
-waiting for: a description   # take this line out when the movement is written
 name: Russian Twist
 muscles:
   main: [lats, abdominals]
-# the app says: dumbbell
-body: 
-equipment: 
-start:
-end:
+camera:
+  from: front left
+body: seated
+on: floor
+equipment: dumbbell
+positions:
+  1:
+    lean: -35
+    back rounded: 10
+    knees: 85
+    twist: 45
+    arms raised: 58
+    arms to the side: 0
+    elbows bent: 50
+    elbows point: down-out
+    palms face: in
+  2:
+    twist: 0
+  3:
+    twist: -45
+steps:
+  - Sit on the floor with your knees bent and lean back until your stomach works to hold you.
+  - Hold a dumbbell in front of your chest with both hands.
+  - Turn your shoulders to one side, bringing the weight next to your hip.
+  - Turn to the other side in the same way and keep alternating.

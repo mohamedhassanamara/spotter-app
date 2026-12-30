@@ -124,10 +124,11 @@ private func way(_ f: Fields, _ k: String, _ standard: V3) throws -> V3 {
 enum Spot: String, CaseIterable { case free, hips = "on hips", head = "behind head", chest = "on chest", shoulders = "on shoulders", knees = "on knees", back = "behind back", floor = "on floor", bench = "on bench" }
 
 struct Arm {
-  var raise: Float = 6, side: Float = 90, elbows: Float = 10, shrug: Float = 0, wrist: Float = 0, point = V3(0, 0, -1), palms = V3(-1, 0, 0), spot = Spot.free
+  var raise: Float = 6, side: Float = 90, elbows: Float = 10, shrug: Float = 0, wrist: Float = 0, up: Float = 0, open = false, point = V3(0, 0, -1), palms = V3(-1, 0, 0), spot = Spot.free
   mutating func read(_ f: Fields) throws {
     raise = try f.number("arms raised", -90...200, raise); side = try f.number("arms to the side", -60...180, side)
     elbows = try f.number("elbows bent", 0...155, elbows); shrug = try f.number("shoulders lifted", -20...30, shrug); wrist = try f.number("wrists bent", -80...80, wrist)
+    up = try f.number("hand up", -100...100, up * 90) / 90; open = try f.choice("fingers", [("open", true), ("closed", false)], open)
     point = try way(f, "elbows point", point); palms = try way(f, "palms face", palms)
     spot = try f.choice("hands", Spot.allCases.map { ($0.rawValue, $0) }, spot)
   }
@@ -145,7 +146,7 @@ struct Leg {
 
 /// One moment of the movement.
 struct Position {
-  var lean: Float = 0, round: Float = 0, twist: Float = 0, bend: Float = 0, nod: Float = 0, tilt: Float = 0, height: Float?, shift: Float = 0, jump: Float = 0, slide = false
+  var lean: Float = 0, round: Float = 0, twist: Float = 0, bend: Float = 0, nod: Float = 0, tilt: Float = 0, height: Float?, shift: Float = 0, jump: Float = 0, slide = false, grip: Float?
   var arms = [Arm(), Arm()], legs = [Leg(), Leg()]   // left, right
 
   init() {}
@@ -156,6 +157,7 @@ struct Position {
     nod = try f.number("head bent", -60...60, nod); tilt = try f.number("head to the side", -50...50, tilt)
     if f.has("hips height") { height = try f.number("hips height", 5...150, 0) / 90 }
     shift = try f.number("hips to the left", -60...60, shift * 90) / 90; jump = try f.number("jump", 0...100, jump * 90) / 90
+    if f.has("grip width") { grip = try f.number("grip width", 0.1...3.2, 1) }
     slide = try f.choice("hands move", [("yes", true), ("no", false)], slide)
     for s in 0..<2 { try arms[s].read(s == 0 ? f.copy() : f); try legs[s].read(s == 0 ? f.copy() : f) }
     for (s, k) in ["left", "right"].enumerated() where f.has(k) { let one = try Fields(f.take(k), "\(name), \(k)"); try arms[s].read(one); try legs[s].read(one); try one.done() }
@@ -166,10 +168,11 @@ struct Position {
     if t <= 0 { return a }; if t >= 1 { return b }
     var o = a; o.lean = mix(a.lean, b.lean, t); o.round = mix(a.round, b.round, t); o.twist = mix(a.twist, b.twist, t); o.bend = mix(a.bend, b.bend, t); o.nod = mix(a.nod, b.nod, t); o.tilt = mix(a.tilt, b.tilt, t)
     if let x = a.height, let y = b.height { o.height = mix(x, y, t) }
+    if let x = a.grip ?? b.grip, let y = b.grip { o.grip = mix(x, y, t) }
     o.shift = mix(a.shift, b.shift, t); o.jump = mix(a.jump, b.jump, t); o.slide = b.slide
     for s in 0..<2 {
       let p = a.arms[s], q = b.arms[s], l = a.legs[s], k = b.legs[s]
-      o.arms[s] = Arm(raise: mix(p.raise, q.raise, t), side: mix(p.side, q.side, t), elbows: mix(p.elbows, q.elbows, t), shrug: mix(p.shrug, q.shrug, t), wrist: mix(p.wrist, q.wrist, t), point: mix(p.point, q.point, t), palms: mix(p.palms, q.palms, t), spot: t < 0.5 ? p.spot : q.spot)
+      o.arms[s] = Arm(raise: mix(p.raise, q.raise, t), side: mix(p.side, q.side, t), elbows: mix(p.elbows, q.elbows, t), shrug: mix(p.shrug, q.shrug, t), wrist: mix(p.wrist, q.wrist, t), up: mix(p.up, q.up, t), open: t < 0.5 ? p.open : q.open, point: mix(p.point, q.point, t), palms: mix(p.palms, q.palms, t), spot: t < 0.5 ? p.spot : q.spot)
       // A foot on its way up from the floor: a standing leg is a leg in the air that happens to touch it.
       var m = l; if l.hips != nil || k.hips != nil { m.hips = mix(l.hips ?? l.knees * 0.45, k.hips ?? k.knees * 0.45, t) }
       m.knees = mix(l.knees, k.knees, t); m.side = mix(l.side, k.side, t); m.out = mix(l.out, k.out, t); m.heels = mix(l.heels, k.heels, t); m.foot = mix(l.foot, k.foot, t); m.moved = l.moved || k.moved
@@ -182,17 +185,19 @@ struct Position {
 
 enum Body: String, CaseIterable {
   case standing, kneeling, oneKnee = "one knee down", seated, lying, faceDown = "face down", side = "on the side", sidePlank = "side plank", bridge, handsFeet = "hands and feet", handsKnees = "hands and knees",
-       hanging, dips, upsideDown = "upside down", hipPad = "hips on pad"
+       hanging, dips, upsideDown = "upside down", flag, hipPad = "hips on pad"
 }
-enum Place: String, CaseIterable { case floor, bench, ball, box, seat = "machine seat", rowSeat = "row seat", bike, halfBall = "half ball", roller = "foam roller"
+enum Place: String, CaseIterable { case floor, bench, ball, box, seat = "machine seat", rowSeat = "row seat", bike, halfBall = "half ball", roller = "foam roller", bigBall = "medicine ball", weight = "dumbbell"
   /// How high its top is.
-  var height: Float { switch self { case .floor: 0; case .bench, .box, .seat: 0.5; case .ball: 0.66; case .rowSeat: 0.36; case .bike: 1.0; case .halfBall: 0.26; case .roller: 0.16 } }
+  var height: Float { switch self { case .floor: 0; case .bench, .box, .seat: 0.5; case .ball: 0.66; case .rowSeat: 0.36; case .bike: 1.0; case .halfBall: 0.26; case .roller, .weight: 0.16; case .bigBall: 0.30 } }
 }
 enum Item: String, CaseIterable {
   case none, dumbbells, dumbbell, kettlebells, kettlebell, barbell, ezBar = "ez bar", trapBar = "trap bar", smith = "smith machine", landmine, plate, plates, medicineBall = "medicine ball", cable, band = "bands", machine,
-       wheel = "ab wheel", stick, towel, ropes = "battle ropes", hammer = "sledgehammer", tire, straps, rings
+       wheel = "ab wheel", stick, towel, ropes = "battle ropes", hammer = "sledgehammer", tire, straps, rings, tricepsBar = "triceps bar", barbells, wristRoller = "wrist roller", rope = "climbing rope", pole
   /// Two hands on one long thing: their distance is `grip width`.
-  var isBar: Bool { [.barbell, .ezBar, .smith, .stick, .wheel, .towel, .tire].contains(self) }
+  var isBar: Bool { [.barbell, .ezBar, .smith, .stick, .wheel, .towel, .tire, .tricepsBar, .wristRoller].contains(self) }
+  /// Upright, with one hand above the other.
+  var upright: Bool { self == .rope || self == .pole }
   /// One thing between two hands.
   var isShared: Bool { [.dumbbell, .kettlebell, .plate, .medicineBall, .hammer, .landmine].contains(self) }
 }
@@ -201,7 +206,8 @@ enum BarOn: String, CaseIterable { case hands, back = "upper back", front = "fro
 enum From: String, CaseIterable { case front, behind, left, right, sides = "both sides", feet = "under feet", above, frontLeft = "front left", frontRight = "front right" }
 enum Handle: String, CaseIterable { case single, bar = "straight bar", ez = "ez bar", rope, close = "close grip", lat = "wide bar", ankle, waist, knees = "around knees", ankles = "around ankles", across = "across back", none = "hands only" }
 enum Moves: String, CaseIterable { case none, hands, feet, shins, heels, kneesOut = "outside knees", kneesIn = "inside knees", shoulders, chest, upperArms = "upper arms", knees, thighs, hips }
-enum Extra: String, CaseIterable { case wallBehind = "wall behind", wallFront = "wall in front", preacher = "preacher pad", treadmill, stairs, elliptical, rail = "hand rail", ankles = "ankle pad", chestPad = "chest pad" }
+enum Extra: String, CaseIterable { case wallBehind = "wall behind", wallFront = "wall in front", preacher = "preacher pad", treadmill, stairs, elliptical, rail = "hand rail", ankles = "ankle pad", chestPad = "chest pad", belt = "weight on belt", lap = "weight on lap", onBack = "weight on back", onHips = "weight on hips", betweenFeet = "dumbbell between feet", blaster = "arm blaster",
+       ballBehind = "ball behind", kneeBall = "small ball between knees", ankleBall = "small ball between ankles", rollerThighs = "roller under thighs", rollerCalves = "roller under calves", rollerAnkles = "roller under ankles", bandBack = "band from knees", benches = "two benches" }
 struct View { var yaw: Float, pitch: Float }
 
 struct Exercise {
@@ -211,7 +217,9 @@ struct Exercise {
   var from: From, height: Float, distance: Float, handle: Handle, moves: Moves, pivot: From?, extras: Set<Extra>
   var handsHeight: Float?, feetHeight: Float, handsOn: Place, feetOn: Place
   var main: Set<Int>, helping: Set<Int>, video: View, pictures: View, thumbnail: Int
-  var positions: [Position], around: Bool, steps: [String]
+  var positions: [Position], around: Bool, steps: [String], handsStay: Bool
+  /// Someone who helps: where they stand, which way they look, and what they do.
+  var partner: (at: V3, turn: Float, does: Node)?
 
   func at(_ t: Float) -> Position { let i = min(Int(t), positions.count - 1); return i + 1 < positions.count ? .between(positions[i], positions[i + 1], t - Float(i)) : positions[i] }
   /// The drawings of the exercise: with only a start and an end, the way between them is the third.
@@ -288,6 +296,13 @@ struct Exercise {
     let film = c.has("muscles from") ? "muscles from" : "video from", tall = c.has("muscles height") ? "muscles height" : "video height"
     video = View(yaw: try c.choice(film, sides, benched ? 140 : pictures.yaw == 0 ? 40 : pictures.yaw), pitch: try c.number(tall, -10...70, body == .lying ? 24 : 10))
     let small = c.has("small picture shows") ? try c.text("small picture shows")! : "end"; try c.done()
+    handsStay = try f.choice("hands stay", [("yes", true), ("no", false)], false)
+    if let n = f.take("partner") {
+      let p = try Fields(n, "partner"), at = V3(try p.number("left", -250...250, 0), 0, try p.number("forward", -250...250, 0)) / 90, turn = try p.number("turned", -180...180, 180)
+      guard let s = p.take("start"), let e = p.take("end") else { throw Problem("partner needs a \"start\" and an \"end\"") }; try p.done()
+      func word(_ s: String) -> Node { .text(s, line: n.line) }
+      partner = (at, turn, .group([("id", word("partner"), n.line), ("name", word("Partner"), n.line), ("muscles", .group([("main", word("abdominals"), n.line)], line: n.line), n.line), ("start", s, n.line), ("end", e, n.line)], line: n.line))
+    }
     around = try f.choice("movement", [("there and back", false), ("around", true)], false)
     if let t = f.take("tempo") { _ = t }   // from when there were videos
 

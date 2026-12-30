@@ -1,17 +1,47 @@
 ---
 id: edbv1_1VpF8db
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Biceps Curl Lunge with Bowling Motion
 other names:
   - dumbbell bicep curl lunge with bowling motion
 muscles:
   main: [biceps]
   helping: [forearms, front delt]
-# the app says: dumbbell
-body: 
-equipment: 
-start:
-end:
+camera:
+  from: right
+body: standing
+equipment: dumbbells
+positions:
+  1:
+    arms raised: 20
+    arms to the side: 80
+    elbows bent: 8
+    palms face: forward
+    left:
+      foot forward: 5
+    right:
+      foot forward: 0
+  2:
+    lean: 25
+    knees: 45
+    twist: -20
+    left:
+      foot forward: 45
+    right:
+      foot forward: -35
+      arms raised: -35
+      arms to the side: 0
+  3:
+    lean: 20
+    knees: 90
+    twist: 25
+    left:
+      foot forward: 50
+    right:
+      foot forward: -40
+      arms raised: 40
+      arms to the side: 0
+      elbows bent: 100
+      palms face: back-up
 steps:
   - Stand with your feet shoulder-width apart, holding a dumbbell in each hand with your palms facing forward.
   - Take a step forward with your right foot, bending your right knee and lowering your body into a lunge position.
@@ -23,18 +53,30 @@ steps:
 
 ---
 id: edbv1_2NImIAG
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Biceps Curl on Exercise Ball with Leg Raised
 other names:
   - dumbbell bicep curl on exercise ball with leg raised
 muscles:
   main: [biceps]
   helping: [forearms, front delt]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: left
+body: seated
+on: ball
+equipment: dumbbells
 start:
+  arms raised: 20
+  arms to the side: 80
+  elbows bent: 8
+  elbows point: back
+  palms face: forward
+  left:
+    hips bent: 95
+    knees: 10
 end:
+  arms raised: 16
+  elbows bent: 130
+  palms face: back-up
 steps:
   - Sit on an exercise ball with your feet flat on the ground and your back straight.
   - Hold a dumbbell in each hand with your palms facing forward and your arms fully extended.
@@ -45,18 +87,29 @@ steps:
 
 ---
 id: edbv1_uSkDMYl
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Biceps Curl with Stork Stance
 other names:
   - dumbbell bicep curl with stork stance
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front left
+body: standing
+equipment: dumbbells
 start:
+  arms raised: 20
+  arms to the side: 80
+  elbows bent: 8
+  elbows point: back
+  palms face: forward
+  left:
+    hips bent: 60
+    knees: 110
 end:
+  arms raised: 16
+  elbows bent: 130
+  palms face: back-up
 steps:
   - Stand with your feet shoulder-width apart and hold a dumbbell in each hand, palms facing forward.
   - Extend one leg behind you, balancing on the toes of that foot.
@@ -68,16 +121,24 @@ steps:
 
 ---
 id: edbv1_nFc4FyV
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Biceps Curl Reverse
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front left
+body: standing
+equipment: dumbbells
 start:
+  arms raised: 20
+  arms to the side: 80
+  elbows bent: 8
+  elbows point: back
+  palms face: back
 end:
+  arms raised: 14
+  elbows bent: 104
+  palms face: forward-down
 steps:
   - Stand up straight with a dumbbell in each hand, palms facing down and arms fully extended.
   - Keeping your upper arms stationary, exhale and curl the weights while contracting your biceps.
@@ -88,16 +149,32 @@ steps:
 
 ---
 id: edbv1_niXESDw
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Biceps Curl Squat
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: dumbbell
-body: 
-equipment: 
-start:
-end:
+camera:
+  from: left
+body: standing
+equipment: dumbbells
+positions:
+  1:
+    knees: 5
+    arms raised: 20
+    arms to the side: 80
+    elbows bent: 8
+    palms face: forward
+  2:
+    knees: 100
+    lean: 30
+    arms raised: 30
+  3:
+    knees: 5
+    lean: 0
+    arms raised: 14
+    elbows bent: 130
+    palms face: back-up
+movement: around
 steps:
   - Stand with your feet shoulder-width apart, holding a dumbbell in each hand with your palms facing forward.
   - Keeping your back straight and your elbows close to your sides, exhale and curl the dumbbells up towards your shoulders.
@@ -107,16 +184,28 @@ steps:
 
 ---
 id: edbv1_H1XAdpk
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Biceps Curl V Sit on BOSU Ball
 muscles:
   main: [biceps]
   helping: [forearms, front delt]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: left
+body: seated
+on: half ball
+equipment: dumbbells
 start:
+  lean: -30
+  hips bent: 125
+  knees: 35
+  arms raised: -32
+  arms to the side: -45
+  elbows bent: 8
+  elbows point: back
+  palms face: forward
 end:
+  arms raised: -20
+  elbows bent: 125
+  palms face: back-up
 steps:
   - Sit on a bosu ball with your feet flat on the ground and your knees bent at a 90-degree angle.
   - Hold a dumbbell in each hand with your palms facing forward and your arms fully extended down by your sides.
@@ -128,18 +217,31 @@ steps:
 
 ---
 id: edbv1_Mz6lLcW
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Lunge with Biceps Curl
 other names:
   - dumbbell lunge with bicep curl
 muscles:
   main: [biceps]
   helping: [quadriceps, hamstrings]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: dumbbells
 start:
+  arms raised: 20
+  arms to the side: 80
+  elbows bent: 8
+  elbows point: back
+  palms face: forward
+  left:
+    foot forward: 50
+  right:
+    foot forward: -40
 end:
+  arms raised: 16
+  elbows bent: 130
+  palms face: back-up
+  knees: 92
 steps:
   - Stand with your feet shoulder-width apart, holding a dumbbell in each hand with your palms facing forward.
   - Take a step forward with your right foot, lowering your body into a lunge position. Your right knee should be bent at a 90-degree angle and your left knee should be hovering just above the ground.
@@ -150,16 +252,25 @@ steps:
 
 ---
 id: edbv1_fY68AyX
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Hammer Curl on Exercise Ball
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front left
+body: seated
+on: ball
+equipment: dumbbells
 start:
+  arms raised: 12
+  arms to the side: 80
+  elbows bent: 8
+  elbows point: back
+  palms face: in
 end:
+  arms raised: 16
+  elbows bent: 130
+  palms face: in
 steps:
   - Sit on an exercise ball with your feet flat on the ground and your back straight.
   - Hold a dumbbell in each hand with your palms facing your body and your arms fully extended.
@@ -171,18 +282,34 @@ steps:
 
 ---
 id: edbv1_2JCuFTU
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Kneeling Biceps Curl Exercise Ball
 other names:
   - dumbbell kneeling bicep curl exercise ball
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: left
+body: one knee down
+feet on: ball
+equipment: dumbbells
 start:
+  lean: 40
+  left:
+    foot forward: 55
+    foot out: 14
+  right:
+    hips bent: 40
+    toes pointed: 80
+    knees: 90
+  arms raised: 81
+  arms to the side: 0
+  elbows bent: 10
+  elbows point: down
+  palms face: up
 end:
+  elbows bent: 125
+  palms face: back-up
 steps:
   - Kneel on the floor with an exercise ball in front of you.
   - Place your elbows on top of the exercise ball, holding a dumbbell in each hand with your palms facing up.
@@ -194,16 +321,24 @@ steps:
 
 ---
 id: edbv1_XVzF3iZ
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Lying Supine Biceps Curl
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: left
+body: lying
+equipment: dumbbells
 start:
+  arms raised: -35
+  arms to the side: -35
+  elbows bent: 6
+  elbows point: back
+  palms face: forward
 end:
+  arms raised: -25
+  elbows bent: 128
+  palms face: back-up
 steps:
   - Lie flat on a bench with your back and head supported, and your feet flat on the ground.
   - Hold a dumbbell in each hand with your palms facing up and your arms fully extended.
@@ -215,16 +350,25 @@ steps:
 
 ---
 id: edbv1_qm9veZw
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Lying Wide Curl
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front
+  height: 35
+body: lying
+equipment: dumbbells
 start:
+  arms raised: -35
+  arms to the side: -50
+  elbows bent: 6
+  elbows point: back-in
+  palms face: forward
 end:
+  arms raised: -28
+  elbows bent: 125
+  palms face: back-up
 steps:
   - Lie flat on a bench with a dumbbell in each hand, palms facing up and arms fully extended.
   - Keeping your upper arms stationary, exhale and curl the weights while contracting your biceps.
@@ -235,18 +379,33 @@ steps:
 
 ---
 id: edbv1_4dF3maG
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Single-Arm Hammer Preacher Curl
 other names:
   - dumbbell one arm hammer preacher curl
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: right
+body: seated
+also show: [preacher pad]
+back rest: no
+equipment: dumbbell
+held with: right hand
 start:
+  lean: 10
+  left:
+    hands: on knees
+  right:
+    arms raised: 50
+    arms to the side: 0
+    elbows bent: 10
+    elbows point: down
+    palms face: in
 end:
+  right:
+    elbows bent: 125
+    palms face: in
 steps:
   - Sit on a preacher bench with a dumbbell in one hand and your upper arm resting on the pad.
   - Hold the dumbbell with a neutral grip (palms facing your body).
@@ -257,16 +416,23 @@ steps:
 
 ---
 id: edbv1_qAmNMJY
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell High Curl
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front
+body: standing
+equipment: dumbbells
 start:
+  arms raised: 88
+  arms to the side: 85
+  elbows bent: 8
+  elbows point: down
+  palms face: up
 end:
+  elbows bent: 130
+  palms face: in
 steps:
   - Stand up straight with a dumbbell in each hand, palms facing forward.
   - Keep your upper arms stationary and curl the dumbbells as high as possible while contracting your biceps.
@@ -275,18 +441,35 @@ steps:
 
 ---
 id: edbv1_JWjujiY
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Single-Arm Prone Curl
 other names:
   - dumbbell one arm prone curl
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: right
+body: face down
+on: bench
+bench angle: 25
+equipment: dumbbell
+held with: right hand
 start:
+  knees: 20
+  arms raised: 65
+  arms to the side: 0
+  left:
+    hands: on bench
+  right:
+    arms raised: 65
+    arms to the side: 0
+    elbows bent: 8
+    elbows point: down-back
+    palms face: up
 end:
+  right:
+    elbows bent: 125
+    palms face: back-up
 steps:
   - Lie face down on a flat bench with a dumbbell in one hand, palm facing down.
   - Extend your arm fully, letting it hang straight down towards the floor.
@@ -296,18 +479,35 @@ steps:
 
 ---
 id: edbv1_LIGZSTA
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Single-Arm Prone Hammer Curl
 other names:
   - dumbbell one arm prone hammer curl
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: right
+body: face down
+on: bench
+bench angle: 25
+equipment: dumbbell
+held with: right hand
 start:
+  knees: 20
+  arms raised: 65
+  arms to the side: 0
+  left:
+    hands: on bench
+  right:
+    arms raised: 65
+    arms to the side: 0
+    elbows bent: 8
+    elbows point: down-back
+    palms face: in
 end:
+  right:
+    elbows bent: 125
+    palms face: in
 steps:
   - Lie face down on a flat bench with a dumbbell in one hand, palm facing your body and arm fully extended.
   - Keep your upper arm stationary and curl the dumbbell towards your shoulder, contracting your biceps.
@@ -316,18 +516,35 @@ steps:
 
 ---
 id: edbv1_VdLZ3nB
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Single-Arm Reverse Spider Curl
 other names:
   - dumbbell one arm reverse spider curl
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: right
+body: face down
+on: bench
+bench angle: 55
+equipment: dumbbell
+held with: right hand
 start:
+  knees: 20
+  arms raised: 35
+  arms to the side: 0
+  left:
+    hands: on bench
+  right:
+    arms raised: 35
+    arms to the side: 0
+    elbows bent: 8
+    elbows point: down-back
+    palms face: down
 end:
+  right:
+    elbows bent: 118
+    palms face: forward
 steps:
   - Stand up straight with a dumbbell in one hand, palm facing down and arm fully extended.
   - Keeping your upper arm stationary, curl the dumbbell towards your shoulder by flexing your elbow.
@@ -336,18 +553,32 @@ steps:
 
 ---
 id: edbv1_s999Hdo
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Single-Arm Seated Biceps Curl on Exercise Ball
 other names:
   - dumbbell one arm seated bicep curl on exercise ball
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front right
+body: seated
+on: ball
+equipment: dumbbell
+held with: right hand
 start:
+  left:
+    hands: on hips
+  right:
+    arms raised: 20
+    arms to the side: 80
+    elbows bent: 8
+    elbows point: back
+    palms face: forward
 end:
+  right:
+    arms raised: 16
+    elbows bent: 130
+    palms face: back-up
 steps:
   - Sit on an exercise ball with your feet flat on the ground and your back straight.
   - Hold a dumbbell in one hand with your palm facing up and your arm fully extended.
@@ -357,18 +588,32 @@ steps:
 
 ---
 id: edbv1_jK2hZ6n
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Single-Arm Seated Hammer Curl
 other names:
   - dumbbell one arm seated hammer curl
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front right
+body: seated
+back rest: no
+equipment: dumbbell
+held with: right hand
 start:
+  left:
+    hands: on hips
+  right:
+    arms raised: 20
+    arms to the side: 90
+    elbows bent: 8
+    elbows point: back
+    palms face: in
 end:
+  right:
+    arms raised: 22
+    elbows bent: 130
+    palms face: in
 steps:
   - Sit on a bench with your back straight and feet flat on the ground.
   - Hold a dumbbell in one hand with a neutral grip (palms facing each other).
@@ -380,18 +625,31 @@ steps:
 
 ---
 id: edbv1_ffQsyBj
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Single-Arm Standing Curl
 other names:
   - dumbbell one arm standing curl
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front right
+body: standing
+equipment: dumbbell
+held with: right hand
 start:
+  left:
+    hands: on hips
+  right:
+    arms raised: 20
+    arms to the side: 80
+    elbows bent: 8
+    elbows point: back
+    palms face: forward
 end:
+  right:
+    arms raised: 16
+    elbows bent: 130
+    palms face: back-up
 steps:
   - Stand up straight with a dumbbell in one hand, palm facing forward and arm fully extended.
   - Keeping your upper arm stationary, exhale and curl the weight upward while contracting your biceps.
@@ -402,18 +660,31 @@ steps:
 
 ---
 id: edbv1_2sQGZ5b
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Single-Arm Standing Hammer Curl
 other names:
   - dumbbell one arm standing hammer curl
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front right
+body: standing
+equipment: dumbbell
+held with: right hand
 start:
+  left:
+    hands: on hips
+  right:
+    arms raised: 12
+    arms to the side: 80
+    elbows bent: 8
+    elbows point: back
+    palms face: in
 end:
+  right:
+    arms raised: 16
+    elbows bent: 130
+    palms face: in
 steps:
   - Stand up straight with a dumbbell in each hand, palms facing your torso.
   - Keep your elbows close to your torso and your upper arms stationary.
@@ -425,18 +696,42 @@ steps:
 
 ---
 id: edbv1_sxY5Biu
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Single-Arm Zottman Preacher Curl
 other names:
   - dumbbell one arm zottman preacher curl
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: dumbbell
-body: 
-equipment: 
-start:
-end:
+camera:
+  from: right
+body: seated
+also show: [preacher pad]
+back rest: no
+equipment: dumbbell
+held with: right hand
+positions:
+  1:
+    lean: 10
+    left:
+      hands: on knees
+    right:
+      arms raised: 50
+      arms to the side: 0
+      elbows bent: 10
+      elbows point: down
+      palms face: up
+  2:
+    right:
+      elbows bent: 120
+      palms face: back-up
+  3:
+    right:
+      palms face: forward
+  4:
+    right:
+      elbows bent: 10
+      palms face: down
+movement: around
 steps:
   - Sit on a preacher curl bench and hold a dumbbell in one hand with an underhand grip.
   - Rest your upper arm on the preacher bench pad, allowing your arm to fully extend.
@@ -447,16 +742,35 @@ steps:
 
 ---
 id: edbv1_hwygydB
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Preacher Curl Over Exercise Ball
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: right
+body: one knee down
+feet on: ball
+equipment: dumbbell
+held with: right hand
 start:
+  lean: 40
+  left:
+    hands: on hips
+    foot forward: 55
+    foot out: 14
+  right:
+    hips bent: 40
+    toes pointed: 80
+    knees: 90
+    arms raised: 81
+    arms to the side: 0
+    elbows bent: 10
+    elbows point: down
+    palms face: up
 end:
+  right:
+    elbows bent: 125
+    palms face: back-up
 steps:
   - Sit on an exercise ball with your feet flat on the ground and your back straight.
   - Hold a dumbbell in one hand with an underhand grip, resting your elbow on the exercise ball.
@@ -466,16 +780,26 @@ steps:
 
 ---
 id: edbv1_cWemPG8
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Prone Incline Hammer Curl
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: left
+body: face down
+on: bench
+bench angle: 45
+equipment: dumbbells
 start:
+  arms raised: 45
+  arms to the side: 0
+  elbows bent: 8
+  elbows point: down-back
+  palms face: in
+  knees: 20
 end:
+  elbows bent: 125
+  palms face: in
 steps:
   - Adjust the bench to a 45-degree incline.
   - Lie face down on the bench with a dumbbell in each hand, palms facing each other.
@@ -488,16 +812,26 @@ steps:
 
 ---
 id: edbv1_6sMAmNv
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Reverse Spider Curl
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front left
+body: face down
+on: bench
+bench angle: 55
+equipment: dumbbells
 start:
+  arms raised: 35
+  arms to the side: 0
+  elbows bent: 8
+  elbows point: down-back
+  palms face: down
+  knees: 20
 end:
+  elbows bent: 118
+  palms face: forward
 steps:
   - Stand up straight with a dumbbell in each hand, palms facing your body and arms fully extended.
   - Keeping your upper arms stationary, exhale and curl the weights while contracting your biceps.
@@ -508,18 +842,28 @@ steps:
 
 ---
 id: edbv1_QLRmNeT
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Seated Alternating Hammer Curl on Exercise Ball
 other names:
   - dumbbell seated alternate hammer curl on exercise ball
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: right
+body: seated
+on: ball
+equipment: dumbbells
 start:
+  arms raised: 16
+  arms to the side: 80
+  elbows bent: 8
+  elbows point: back
+  palms face: in
 end:
+  right:
+    arms raised: 16
+    elbows bent: 130
+    palms face: in
 steps:
   - Sit on an exercise ball with your feet flat on the ground and your back straight.
   - Hold a dumbbell in each hand with your palms facing your body and your arms fully extended.
@@ -532,18 +876,27 @@ steps:
 
 ---
 id: edbv1_xiA6lRr
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Seated Biceps Curl
 other names:
   - dumbbell seated bicep curl
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: left
+body: seated
+back rest: no
+equipment: dumbbells
 start:
+  arms raised: 26
+  arms to the side: 78
+  elbows bent: 8
+  elbows point: back
+  palms face: forward
 end:
+  arms raised: 14
+  elbows bent: 130
+  palms face: back-up
 steps:
   - Sit on a bench with your feet flat on the ground and hold a dumbbell in each hand, palms facing up.
   - Keep your back straight and your elbows close to your torso.
@@ -553,16 +906,25 @@ steps:
 
 ---
 id: edbv1_IGtBdNT
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Seated Hammer Curl
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front left
+body: seated
+back rest: no
+equipment: dumbbells
 start:
+  arms raised: 20
+  arms to the side: 90
+  elbows bent: 8
+  elbows point: back
+  palms face: in
 end:
+  arms raised: 22
+  elbows bent: 130
+  palms face: in
 steps:
   - Sit on a bench with a dumbbell in each hand, palms facing your torso and arms extended straight down.
   - Keeping your upper arms stationary, exhale and curl the weights while contracting your biceps.
@@ -573,18 +935,34 @@ steps:
 
 ---
 id: edbv1_84sESNy
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Seated Single-Arm Biceps Curl on Exercise Ball with Leg Raised
 other names:
   - dumbbell seated one arm bicep curl on exercise ball with leg raised
 muscles:
   main: [biceps]
   helping: [forearms, front delt]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: right
+body: seated
+on: ball
+equipment: dumbbell
+held with: right hand
 start:
+  left:
+    hands: on hips
+    hips bent: 95
+    knees: 10
+  right:
+    arms raised: 20
+    arms to the side: 80
+    elbows bent: 8
+    elbows point: back
+    palms face: forward
 end:
+  right:
+    arms raised: 16
+    elbows bent: 130
+    palms face: back-up
 steps:
   - Sit on an exercise ball with your feet flat on the ground and your back straight.
   - Hold a dumbbell in one hand with your palm facing up and your arm fully extended.
@@ -597,18 +975,32 @@ steps:
 
 ---
 id: edbv1_EmlJR2y
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Standing Single-Arm Curl Over Incline Bench
 other names:
   - dumbbell standing one arm curl over incline bench
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front right
+body: standing
+also show: [preacher pad]
+equipment: dumbbell
+held with: right hand
 start:
+  lean: 12
+  left:
+    hands: on hips
+  right:
+    arms raised: 45
+    arms to the side: 0
+    elbows bent: 10
+    elbows point: down
+    palms face: up
 end:
+  right:
+    elbows bent: 125
+    palms face: back-up
 steps:
   - Stand with your feet shoulder-width apart, holding a dumbbell in one hand.
   - Place your other hand on an incline bench for support.
@@ -618,18 +1010,29 @@ steps:
 
 ---
 id: edbv1_Dsfz0Id
-waiting for: a description   # take this line out when the movement is written
 name: EZ-Bar Seated Close-Grip Concentration Curl
 other names:
   - ez bar seated close grip concentration curl
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: ez barbell
-body: 
-equipment: 
+camera:
+  from: left
+body: seated
+equipment: ez bar
+feet width: 2.3
+back rest: no
+grip width: 0.45
 start:
+  lean: 45
+  arms raised: 60
+  arms to the side: 0
+  elbows bent: 8
+  elbows point: back-down
+  palms face: up
 end:
+  elbows bent: 118
+  palms face: back
 steps:
   - Sit on a bench with your feet flat on the ground and hold an EZ barbell with an underhand grip.
   - Rest your elbow on the inside of your thigh, just above the knee.
@@ -639,18 +1042,27 @@ steps:
 
 ---
 id: edbv1_zILLZ98
-waiting for: a description   # take this line out when the movement is written
 name: Smith Machine Biceps Curl
 other names:
   - smith machine bicep curl
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: smith machine
-body: 
-equipment: 
+camera:
+  from: front left
+body: standing
+equipment: smith machine
+grip width: 1.1
 start:
+  knees: 5
+  arms raised: 12
+  arms to the side: 0
+  elbows bent: 10
+  elbows point: back
+  palms face: forward
 end:
+  arms raised: -46
+  elbows bent: 133
 steps:
   - Adjust the height of the smith machine bar to be at waist level.
   - Stand facing the smith machine with your feet shoulder-width apart.
@@ -663,18 +1075,41 @@ steps:
 
 ---
 id: edbv1_76vfTdU
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Step-Up Single-Leg Balance with Biceps Curl
 other names:
   - dumbbell step up single leg balance with bicep curl
 muscles:
   main: [biceps]
   helping: [quadriceps, glutes, hamstrings]
-# the app says: dumbbell
-body: 
-equipment: 
-start:
-end:
+camera:
+  from: right
+body: standing
+equipment: dumbbells
+positions:
+  1:
+    knees: 5
+    lean: 12
+    arms raised: 20
+    arms to the side: 80
+    elbows bent: 8
+    palms face: in
+    right:
+      foot up: 35
+      foot forward: 40
+    left:
+      foot forward: -10
+  2:
+    lean: 0
+    right:
+      knees: 5
+    left:
+      hips bent: 90
+      knees: 90
+      foot forward: 0
+  3:
+    arms raised: 16
+    elbows bent: 130
+    palms face: back-up
 steps:
   - Stand in front of a step or platform with a dumbbell in each hand, palms facing your body.
   - Place your right foot on the step, ensuring your entire foot is in contact with the surface.
@@ -686,16 +1121,31 @@ steps:
 
 ---
 id: edbv1_QChZi3x
-waiting for: a description   # take this line out when the movement is written
 name: Squat to Overhead Reach
 muscles:
   main: [quadriceps]
   helping: [glutes, hamstrings, abdominals]
-# the app says: body weight
-body: 
-equipment: 
-start:
-end:
+camera:
+  from: left
+body: standing
+equipment: none
+feet width: 0.9
+positions:
+  1:
+    knees: 5
+    arms raised: 8
+    arms to the side: 20
+  2:
+    knees: 110
+    lean: 35
+    arms raised: 40
+    arms to the side: 5
+  3:
+    knees: 3
+    lean: 0
+    arms raised: 174
+    arms to the side: 10
+    elbows bent: 3
 steps:
   - Stand with your feet shoulder-width apart and toes slightly turned out.
   - Lower your body down into a squat position by bending your knees and pushing your hips back.
@@ -705,16 +1155,32 @@ steps:
 
 ---
 id: edbv1_5BZHW9s
-waiting for: a description   # take this line out when the movement is written
 name: Squat to Overhead Reach with Twist
 muscles:
   main: [quadriceps]
   helping: [glutes, hamstrings, obliques]
-# the app says: body weight
-body: 
-equipment: 
-start:
-end:
+camera:
+  from: front
+body: standing
+equipment: none
+feet width: 0.9
+positions:
+  1:
+    knees: 5
+    arms raised: 8
+    arms to the side: 20
+  2:
+    knees: 110
+    lean: 35
+    arms raised: 40
+    arms to the side: 5
+  3:
+    knees: 4
+    lean: 0
+    twist: 60
+    arms raised: 165
+    arms to the side: 10
+    elbows bent: 3
 steps:
   - Stand with your feet shoulder-width apart and toes slightly turned out.
   - Lower your body into a squat position by bending your knees and pushing your hips back.
@@ -724,16 +1190,25 @@ steps:
 
 ---
 id: edbv1_ErqK3UL
-waiting for: a description   # take this line out when the movement is written
 name: Posterior Step to Overhead Reach
 muscles:
   main: [abdominals]
   helping: [glutes, hamstrings, quadriceps, front delt]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: none
 start:
+  knees: 4
+  arms raised: 8
+  arms to the side: 0
+  palms face: in
 end:
+  knees: 92
+  arms raised: 172
+  elbows bent: 3
+  right:
+    foot forward: -85
 steps:
   - Stand with your feet hip-width apart and your arms by your sides.
   - Take a step back with your right foot, landing on the ball of your foot.
@@ -745,16 +1220,28 @@ steps:
 
 ---
 id: edbv1_K9VL0Jq
-waiting for: a description   # take this line out when the movement is written
 name: Lunge with Twist
 muscles:
   main: [obliques]
   helping: [quadriceps, glutes, hamstrings]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: right
+body: standing
+equipment: none
 start:
+  knees: 4
+  arms raised: 80
+  arms to the side: 5
+  elbows bent: 20
+  elbows point: out-down
+  palms face: in
 end:
+  knees: 95
+  twist: -60
+  right:
+    foot forward: 50
+  left:
+    foot forward: -45
 steps:
   - Start by standing with your feet shoulder-width apart.
   - Take a step forward with your right foot, lowering your body into a lunge position.
@@ -765,18 +1252,30 @@ steps:
 
 ---
 id: edbv1_wXvUZC8
-waiting for: a description   # take this line out when the movement is written
 name: Push and Pull
 other names:
   - push and pull bodyweight
 muscles:
   main: [lower chest]
   helping: [upper chest, triceps, front delt]
-# the app says: body weight
-body: 
-equipment: 
-start:
-end:
+camera:
+  from: front left
+  height: 15
+body: hands and feet
+equipment: none
+grip width: 1.4
+positions:
+  1:
+    arms raised: 80
+    elbows bent: 5
+    elbows point: out
+  2:
+    elbows bent: 95
+  3:
+    elbows bent: 5
+    elbows point: down
+  4:
+    elbows bent: 100
 steps:
   - Start in a push-up position with your hands slightly wider than shoulder-width apart and your body in a straight line.
   - Lower your chest towards the ground by bending your elbows, keeping your body straight.
@@ -787,16 +1286,31 @@ steps:
 
 ---
 id: edbv1_FS63wTN
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Push Press
 muscles:
   main: [front delt]
   helping: [middle delt, triceps, abdominals]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: dumbbells
 start:
+  knees: 4
+  arms raised: 35
+  arms to the side: 65
+  elbows bent: 142
+  elbows point: back-down
+  palms face: in
+middle:
+  knees: 45
+  lean: 5
 end:
+  knees: 3
+  lean: 0
+  arms raised: 172
+  elbows bent: 5
+  elbows point: down
+  palms face: in-forward
 steps:
   - Stand with your feet shoulder-width apart, holding a dumbbell in each hand at shoulder level.
   - Bend your knees slightly and dip your body down, then explosively extend your legs and press the dumbbells overhead.
@@ -805,18 +1319,24 @@ steps:
 
 ---
 id: edbv1_8K7m2SS
-waiting for: a description   # take this line out when the movement is written
 name: Medicine Ball Close-Grip Push-Up
 other names:
   - medicine ball close grip push up
 muscles:
   main: [triceps]
   helping: [lower chest, front delt]
-# the app says: medicine ball
-body: 
-equipment: 
+camera:
+  from: left
+body: hands and feet
+hands on: medicine ball
+grip width: 0.42
+equipment: none
 start:
+  arms raised: 80
+  elbows bent: 5
+  elbows point: back
 end:
+  elbows bent: 95
 steps:
   - Start in a high plank position with your hands on the medicine ball, shoulder-width apart.
   - Lower your body towards the ground by bending your elbows, keeping them close to your sides.
@@ -825,18 +1345,26 @@ steps:
 
 ---
 id: edbv1_T2fA5Ir
-waiting for: a description   # take this line out when the movement is written
 name: BOSU Ball Squat
 other names:
   - squat on bosu ball
 muscles:
   main: [quadriceps]
   helping: [glutes, hamstrings, calves]
-# the app says: bosu ball
-body: 
-equipment: 
+camera:
+  from: front left
+body: standing
+on: half ball
+equipment: none
+feet width: 0.7
 start:
+  knees: 5
+  arms raised: 20
+  arms to the side: 10
 end:
+  knees: 105
+  lean: 30
+  arms raised: 90
 steps:
   - Place the bosu ball on the ground with the flat side up.
   - Stand with your feet shoulder-width apart and position yourself on top of the bosu ball.
@@ -848,18 +1376,25 @@ steps:
 
 ---
 id: edbv1_1IG6gVF
-waiting for: a description   # take this line out when the movement is written
 name: Stability Ball Prone Twist
 other names:
   - prone twist on stability ball
 muscles:
   main: [obliques]
   helping: [lower back]
-# the app says: stability ball
-body: 
-equipment: 
+camera:
+  from: front left
+  height: 10
+body: face down
+on: ball
+equipment: none
 start:
+  lean: 8
+  knees: 10
+  hands: behind head
+  twist: 40
 end:
+  twist: -40
 steps:
   - Start by lying face down on a stability ball with your feet shoulder-width apart and your toes touching the ground.
   - Place your hands behind your head or cross them over your chest.
@@ -871,18 +1406,32 @@ steps:
 
 ---
 id: edbv1_f7fnAIB
-waiting for: a description   # take this line out when the movement is written
 name: Cable Squat Row (Rope)
 other names:
   - cable squat row (with rope attachment)
 muscles:
   main: [lats]
   helping: [biceps, upper back, rear delt]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: cable
+handle: rope
+pulls from height: middle
 start:
+  knees: 100
+  lean: 25
+  arms raised: 95
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: back
+  palms face: in
 end:
+  knees: 5
+  lean: -3
+  arms raised: -5
+  arms to the side: 20
+  elbows bent: 100
 steps:
   - Attach a rope to a cable machine at waist height.
   - Stand facing the cable machine with your feet shoulder-width apart.
@@ -895,18 +1444,28 @@ steps:
 
 ---
 id: edbv1_4CBIBOM
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Seated Close-Grip Behind Neck Triceps Extension
 other names:
   - barbell seated close grip behind neck triceps extension
 muscles:
   main: [triceps]
   helping: [front delt]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: back left
+body: seated
+equipment: barbell
+back rest: no
+grip width: 0.4
 start:
+  arms raised: 168
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: forward
+  palms face: forward
 end:
+  arms raised: 166
+  elbows bent: 125
+  palms face: up
 steps:
   - Sit on a bench with your back straight and feet flat on the ground.
   - Hold the barbell with a close grip behind your neck, palms facing forward.
@@ -916,18 +1475,29 @@ steps:
 
 ---
 id: edbv1_gx7s7uF
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Incline Close-Grip Bench Press
 other names:
   - barbell incline close grip bench press
 muscles:
   main: [triceps]
   helping: [upper chest, front delt]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: front left
+body: lying
+equipment: barbell
+bench angle: 40
+grip width: 0.7
 start:
+  arms raised: 126
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: down-out
+  palms face: down
 end:
+  arms raised: 24
+  arms to the side: 105
+  elbows bent: 134
+  elbows point: back-down
 steps:
   - Set up an incline bench at a 45-degree angle.
   - Lie down on the bench with your feet flat on the ground.
@@ -939,18 +1509,27 @@ steps:
 
 ---
 id: edbv1_yg8Totb
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Lying Back of the Head Triceps Extension
 other names:
   - barbell lying back of the head tricep extension
 muscles:
   main: [triceps]
   helping: [front delt]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: left
+body: lying
+equipment: barbell
+grip width: 1
 start:
+  arms raised: 118
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: forward-down
+  palms face: forward-down
 end:
+  arms raised: 151
+  elbows bent: 69
+  palms face: forward-up
 steps:
   - Lie flat on a bench with your feet flat on the ground and your head at the end of the bench.
   - Hold a barbell with an overhand grip, hands shoulder-width apart, and extend your arms straight up over your chest.
@@ -960,18 +1539,28 @@ steps:
 
 ---
 id: edbv1_yRLPCLu
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Reverse-Grip Skull Crusher
 other names:
   - barbell reverse grip skullcrusher
 muscles:
   main: [triceps]
   helping: [forearms]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: back left
+  height: 22
+body: lying
+equipment: barbell
+grip width: 0.9
 start:
+  arms raised: 90
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: down
+  palms face: up
 end:
+  arms raised: 97
+  elbows bent: 112
+  palms face: back-down
 steps:
   - Lie flat on a bench with your feet flat on the ground and your head at the end of the bench.
   - Hold the barbell with a reverse grip, palms facing towards your face, and your hands shoulder-width apart.
@@ -982,18 +1571,34 @@ steps:
 
 ---
 id: edbv1_1xHyxys
-waiting for: a description   # take this line out when the movement is written
 name: Cable High Pulley Overhead Triceps Extension
 other names:
   - cable high pulley overhead tricep extension
 muscles:
   main: [triceps]
   helping: [rear delt]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: cable
+handle: rope
+pulls from: behind
+pulls from height: high
+distance: 55
 start:
+  lean: 30
+  knees: 15
+  arms raised: 150
+  arms to the side: 0
+  elbows bent: 120
+  elbows point: forward
+  palms face: in
+  left:
+    foot forward: 40
+  right:
+    foot forward: -30
 end:
+  elbows bent: 5
 steps:
   - Attach a rope to a high pulley and stand facing away from the machine.
   - Grasp the rope with both hands and extend your arms overhead.
@@ -1004,18 +1609,34 @@ steps:
 
 ---
 id: Cable_One_Arm_Tricep_Extension
-waiting for: a description   # take this line out when the movement is written
 name: Cable Single-Arm Triceps Pushdown
 other names:
   - Cable One Arm Tricep Extension
   - cable one arm tricep pushdown
 muscles:
   main: [triceps]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: right
+body: standing
+equipment: cable
+handle: single
+held with: right hand
+pulls from height: high
+distance: 40
 start:
+  lean: 10
+  knees: 8
+  left:
+    hands: on hips
+  right:
+    arms raised: 8
+    arms to the side: 10
+    elbows bent: 112
+    elbows point: back
+    palms face: down
 end:
+  right:
+    elbows bent: 5
 steps:
   - Stand facing a cable machine with a straight bar attachment at chest height.
   - Grasp the bar with an overhand grip and step back to create tension in the cable.
@@ -1028,18 +1649,30 @@ steps:
 
 ---
 id: edbv1_NN8nSNT
-waiting for: a description   # take this line out when the movement is written
 name: Cable Rope High Pulley Overhead Triceps Extension
 other names:
   - cable rope high pulley overhead tricep extension
 muscles:
   main: [triceps]
   helping: [rear delt]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: right
+body: standing
+equipment: cable
+handle: rope
+pulls from: behind
+pulls from height: high
+distance: 65
 start:
+  lean: 50
+  knees: 25
+  arms raised: 140
+  arms to the side: 0
+  elbows bent: 120
+  elbows point: forward
+  palms face: in
 end:
+  elbows bent: 5
 steps:
   - Attach a rope to a high pulley and adjust the weight accordingly.
   - Stand facing away from the pulley machine with your feet shoulder-width apart.
@@ -1051,18 +1684,30 @@ steps:
 
 ---
 id: edbv1_ZujAdR9
-waiting for: a description   # take this line out when the movement is written
 name: Cable Rope Incline Triceps Extension
 other names:
   - cable rope incline tricep extension
 muscles:
   main: [triceps]
   helping: [front delt]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: left
+body: lying
+on: bench
+bench angle: 45
+equipment: cable
+handle: rope
+pulls from: behind
+pulls from height: high
+distance: 65
 start:
+  arms raised: 120
+  arms to the side: 0
+  elbows bent: 110
+  elbows point: forward-down
+  palms face: in
 end:
+  elbows bent: 5
 steps:
   - Attach a rope to a high pulley and adjust the incline bench to a comfortable angle.
   - Stand facing away from the pulley with your feet shoulder-width apart.

@@ -95,7 +95,11 @@ class _TrendChartState extends State<TrendChart> with TickerProviderStateMixin {
   int? _selected;
   bool _started = false;
 
-  String _signature(TrendChart w) => '${w.points.length}|${w.spanX}|${w.minY}|${w.maxY}|${w.points.isEmpty ? '' : '${w.points.first.x},${w.points.first.y},${w.points.last.x},${w.points.last.y}'}';
+  /// What makes it another line. A hair's difference in a value (ranks worked out again a minute later) is not one: it is drawn without a show.
+  String _signature(TrendChart w) {
+    String n(double v) => v.toStringAsFixed(2);
+    return '${w.points.length}|${n(w.spanX)}|${n(w.minY)}|${n(w.maxY)}|${w.points.isEmpty ? '' : '${n(w.points.first.x)},${n(w.points.first.y)},${n(w.points.last.x)},${n(w.points.last.y)}'}';
+  }
 
   @override
   void initState() {

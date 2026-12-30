@@ -97,9 +97,8 @@ class SettingsScreen extends ConsumerWidget {
                 leading: Icon(Icons.copyright_rounded),
                 title: Text('Credits'),
                 subtitle: Text(
-                  'Exercise animations © Gym visual — https://gymvisual.com/ (redistributed in exercises-dataset with the rights '
-                  'holder\'s permission; not covered by its MIT license). Exercise data: exercises-dataset by Hasan Emir Yıldırım '
-                  '(github.com/hasaneyldrm/exercises-dataset, MIT).',
+                  'Exercise pictures: drawn for Spotter. Parts of the exercise data: exercises-dataset by Hasan Emir Yıldırım '
+                  '(github.com/hasaneyldrm/exercises-dataset, MIT License).',
                 ),
               ),
               // Profile builds have no debug menu (it can wipe data), only the lab.

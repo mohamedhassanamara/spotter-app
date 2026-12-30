@@ -18,6 +18,9 @@ import 'package:spotter/features/program/data/program_repository.dart';
 import 'package:spotter/features/workout/data/history_repository.dart';
 import 'package:spotter/features/workout/data/routine_repository.dart';
 
+/// Tables an old snapshot has and the app no longer does.
+const dropped = {'media_matches', 'edb_v2_maps'};
+
 /// A fresh database (current schema) holding exactly the snapshot's rows.
 Future<AppDatabase> restore(Map<String, dynamic> snapshot, {required List<String> exports}) async {
   final db = AppDatabase(NativeDatabase.memory(), saveExport: (label, json) async => exports.add(label));
@@ -26,9 +29,10 @@ Future<AppDatabase> restore(Map<String, dynamic> snapshot, {required List<String
   final tables = snapshot['tables'] as Map<String, dynamic>;
   await db.transaction(() async {
     for (final t in tables.entries) {
+      if (dropped.contains(t.key)) continue;
       await db.customStatement('DELETE FROM "${t.key}"');
       for (final row in (t.value as List).cast<Map<String, dynamic>>()) {
-        final cols = row.keys.toList();
+        final cols = [for (final c in row.keys) if (c != 'edb_v1_id') c];
         await db.customInsert(
           'INSERT INTO "${t.key}" (${cols.map((c) => '"$c"').join(', ')}) VALUES (${List.filled(cols.length, '?').join(', ')})',
           variables: [for (final c in cols) Variable(row[c])],
@@ -113,10 +117,6 @@ void main() {
         for (final r in await db.customSelect('SELECT se.id AS id, COALESCE(se.display_name, e.name) AS n FROM session_exercises se JOIN exercises e ON e.id = se.exercise_id').get())
           r.read<int>('id'): r.read<String>('n'),
       };
-      final danglingBefore = {
-        for (final r in await db.customSelect('SELECT DISTINCT exercise_id AS id FROM edb_v2_maps WHERE exercise_id NOT IN (SELECT id FROM exercises)').get())
-          r.read<String>('id'),
-      };
       final beforeExerciseOf = {
         for (final r in await db.customSelect('SELECT id, exercise_id FROM session_exercises').get()) r.read<int>('id'): r.read<String>('exercise_id'),
       };
@@ -126,7 +126,7 @@ void main() {
 
       final result = (await ExerciseRepository(db).ensureSeeded())!;
       expect(result.backupWritten, isTrue, reason: 'a full export first');
-      expect(exports, ['library-v2']);
+      expect(exports, ['library-v${LibraryMeta.version}']);
       final after = await measure(db, now);
 
       // History values never change: every set row is identical, only exercise ids moved.
@@ -167,11 +167,9 @@ void main() {
 
       // Every reference points at an exercise that exists.
       final ids = {for (final r in await db.select(db.exercises).get()) r.id};
-      for (final table in ['session_exercises', 'routine_exercises', 'ego_freezes', 'pinned_videos', 'edb_v2_maps']) {
+      for (final table in ['session_exercises', 'routine_exercises', 'ego_freezes', 'pinned_videos']) {
         for (final r in await db.customSelect('SELECT DISTINCT exercise_id AS id FROM $table').get()) {
           final id = r.read<String>('id');
-          // edb_v2_maps is seeded from an asset for Liftoff customs that may never have been imported (dangling before, too).
-          if (danglingBefore.contains(id)) continue;
           expect(ids, contains(id), reason: '$table → $id');
         }
       }

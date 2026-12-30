@@ -1,7 +1,4 @@
-import 'package:flutter/material.dart';
-
 import '../../../core/domain/load_types.dart';
-import 'exercise_info.dart';
 
 /// How to enter the weight for one exercise: a one-line rule, what it means, and whether the bar / sled / carriage is counted.
 /// Every exercise gets one: its load type (your override from the logger's "Weight steps…", else the classification) decides.
@@ -100,51 +97,4 @@ LogGuide logGuideFor({required String name, required String? equipment, bool ass
         includes: 'Only what you add.',
       );
   }
-}
-
-/// One equipment tile on the exercise page.
-typedef EquipmentTile = ({IconData icon, String label});
-
-/// The kit an exercise needs: its dataset equipment plus what the name implies (a bench, a Smith machine, a rope).
-List<EquipmentTile> equipmentTiles(ExerciseInfo e) {
-  final out = <EquipmentTile>[];
-  void add(IconData icon, String label) {
-    if (!out.any((t) => t.label == label)) out.add((icon: icon, label: label));
-  }
-
-  final name = e.name.toLowerCase();
-  switch ((e.equipment ?? '').toLowerCase()) {
-    case 'barbell':
-      add(Icons.linear_scale_rounded, 'Barbell');
-    case 'e-z curl bar':
-      add(Icons.linear_scale_rounded, 'EZ bar');
-    case 'dumbbell':
-      add(Icons.fitness_center_rounded, 'Dumbbells');
-    case 'kettlebells':
-      add(Icons.sports_gymnastics_rounded, 'Kettlebell');
-    case 'cable':
-      add(Icons.cable_rounded, 'Cable');
-    case 'machine':
-      add(Icons.precision_manufacturing_rounded, name.contains('smith') ? 'Smith machine' : 'Machine');
-    case 'bands':
-      add(Icons.gesture_rounded, 'Resistance band');
-    case 'body only':
-      add(Icons.accessibility_new_rounded, 'Bodyweight');
-    case 'medicine ball':
-      add(Icons.sports_basketball_rounded, 'Medicine ball');
-    case 'exercise ball':
-      add(Icons.circle_outlined, 'Exercise ball');
-    case 'foam roll':
-      add(Icons.horizontal_distribute_rounded, 'Foam roller');
-    default:
-      if (e.equipment == null || e.equipment == 'other') add(Icons.help_outline_rounded, 'No equipment listed');
-  }
-  if (name.contains('smith')) add(Icons.precision_manufacturing_rounded, 'Smith machine');
-  if (RegExp(r'bench|incline|decline|preacher|lying|supine|chest[- ]supported|seated').hasMatch(name) && (e.equipment ?? '') != 'machine') {
-    add(Icons.weekend_rounded, name.contains('preacher') ? 'Preacher bench' : 'Bench');
-  }
-  if (name.contains('rope')) add(Icons.gesture_rounded, 'Rope');
-  if (RegExp(r'pull[- ]?up|chin[- ]?up|hanging').hasMatch(name) && !name.contains('assisted')) add(Icons.unfold_more_rounded, 'Pull-up bar');
-  if (RegExp(r'\bdip\b|dips').hasMatch(name) && !name.contains('assisted') && (e.equipment ?? '') != 'machine') add(Icons.unfold_more_rounded, 'Dip bars');
-  return out;
 }

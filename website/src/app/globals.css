@@ -265,6 +265,12 @@ section, .hero { overflow-x: clip; } /* the glows and the side phones never wide
 .list li span:last-child { color: var(--t2); font-weight: 500; text-align: right; }
 .coin { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffe9a8, #ffc145 45%, #c98f1e); color: #5b3d05; font-size: 12px; font-weight: 800; font-family: var(--display); vertical-align: -4px; margin-right: 4px; }
 
+/* Exercise pictures. */
+.moves { display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px; margin-top: 24px; }
+.moves figure { text-align: center; }
+.moves img { display: block; width: 100%; height: auto; aspect-ratio: 1; border-radius: 20px; background: var(--s2); }
+.moves figcaption { margin-top: 10px; font-size: 14px; font-weight: 600; color: var(--t2); }
+
 /* The app icon at every rank: the rank plate, and the bar. */
 .icon-row { display: grid; grid-template-columns: repeat(9, 1fr); gap: 16px; margin-top: 26px; }
 .icon-row + .icon-row { margin-top: 16px; }
@@ -390,6 +396,7 @@ footer { position: relative; padding: 170px 0 50px; overflow: hidden; border-top
   .ladder { grid-template-columns: repeat(5, 1fr); row-gap: 34px; }
   .divs-demo { grid-template-columns: 1fr; }
   .scroll-cue { display: none; }
+  .moves { grid-template-columns: repeat(3, 1fr); }
   .bento { grid-template-columns: 1fr 1fr; }
   .span2, .span3, .span4, .span6 { grid-column: span 2; }
   .skins { grid-template-columns: repeat(3, 1fr); }
@@ -422,6 +429,7 @@ footer { position: relative; padding: 170px 0 50px; overflow: hidden; border-top
   .divs-row .rb { width: 74px; } .divs-row { gap: 14px; } .divs-demo { padding: 26px; }
   .chip { font-size: 13px; padding: 9px 12px; } .chip .ic { width: 26px; height: 26px; }
   .chip.c4 { display: none; }
+  .moves { grid-template-columns: 1fr 1fr; }
   .bento { grid-template-columns: 1fr; }
   .span2, .span3, .span4, .span6 { grid-column: span 1; }
   .card.row { grid-template-columns: 1fr; }

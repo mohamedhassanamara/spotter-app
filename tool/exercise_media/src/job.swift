@@ -34,7 +34,7 @@ func webp(_ tool: String, _ words: [String]) throws {
 func clash(_ mesh: Mesh, _ pose: [(p: V3, n: V3)], _ ex: Exercise) -> Float {
   if ex.barOn != .hands { return 0 }
   let arms: Set<Int> = [5, 6, 7, 8, 12, 13, 14, 15]
-  let body = mesh.v.indices.filter { mesh.v[$0].tag < 22 && !arms.contains(mesh.v[$0].bone.x) }.map { pose[$0] }
+  let body = mesh.v.indices.filter { mesh.v[$0].tag < 22 && mesh.v[$0].bone.x < Bone.bar && !arms.contains(mesh.v[$0].bone.x) }.map { pose[$0] }
   let weights = mesh.v.indices.filter { mesh.v[$0].tag == Stuff.bell && ![.cable, .band, .machine, .straps].contains(ex.item) || mesh.v[$0].tag == Stuff.plate && mesh.v[$0].bone.x != Bone.world && ex.item != .machine }.map { pose[$0].p }
   var deep: Float = 0
   for w in weights { if let b = body.min(by: { simd_distance_squared($0.p, w) < simd_distance_squared($1.p, w) }) { deep = max(deep, -simd_dot(w - b.p, b.n)) } }
@@ -51,6 +51,11 @@ private let anyway = flag("--anyway")
 private func prepare(_ node: Node, _ body: (Mesh, [V3])) throws -> Job {
   let ex = try Exercise(node), rig = Rig(body.1, ex)
   var mesh = body.0; mesh.equip(rig)
+  if let p = ex.partner {
+    let r = Rig(body.1, try Exercise(p.does)); var m = body.0; m.equip(r); for i in m.v.indices where m.v[i].tag < 22 { m.v[i].core = -1 }
+    let from = UInt32(mesh.v.count); mesh.v += m.v.map { var v = $0; v.from = v.from ?? v.bone; v.bone = SIMD3(Bone.world, 0, 0); v.weight = V3(1, 0, 0); return v }; mesh.t += m.t.map { $0 &+ SIMD3(repeating: from) }
+    rig.partner = (r, m, .about(up, p.turn), p.at)
+  }
   var poses: [Float: [(p: V3, n: V3)]] = [:], warnings: [String] = []
   let moments = Array(Set(ex.moments + stride(from: 0, through: ex.last, by: 0.5))).sorted()
   func name(_ t: Float) -> String { t == 0 ? "in the first position" : t == ex.last ? "in the last position" : t == t.rounded() ? "in position \(Int(t) + 1)" : "between positions \(Int(t) + 1) and \(Int(t) + 2)" }

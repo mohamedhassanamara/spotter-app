@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show setEquals;
 
 import '../../../core/db/database.dart';
 
@@ -79,11 +80,13 @@ class RankExclusions {
     return {for (final id in ids) if (!p.isOn(id)) id};
   }
 
-  /// Re-emits when settings or the routines change.
+  /// Emits when the answer is another one. The app saves settings all the time (the watch, Health, the streak): without [setEquals] each of
+  /// them worked every rank out again.
   Stream<Set<String>> watch() => _db
       .customSelect('SELECT 1', readsFrom: {_db.appSettings, _db.routineExercises, _db.exercises, _db.sessionExercises, _db.sessions})
       .watch()
-      .asyncMap((_) => load());
+      .asyncMap((_) => load())
+      .distinct(setEquals);
 
   Future<void> _putManual(Map<String, bool> m) => _db.putSetting(manualKey, jsonEncode(m));
 

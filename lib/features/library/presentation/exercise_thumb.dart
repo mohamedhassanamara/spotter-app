@@ -1,25 +1,13 @@
 import 'package:flutter/material.dart';
 
 import '../../ranks/presentation/anatomy_graph.dart' show ExerciseMuscleThumb;
-import '../../../core/content.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/ui/smooth.dart';
 import '../domain/exercise_info.dart';
 import '../domain/v2/library_meta.dart';
 
-IconData equipmentIcon(String? equipment) => switch (equipment?.toLowerCase()) {
-      'barbell' || 'e-z curl bar' => Icons.fitness_center_rounded,
-      'dumbbell' || 'kettlebells' => Icons.fitness_center_rounded,
-      'cable' => Icons.cable_rounded,
-      'machine' => Icons.precision_manufacturing_rounded,
-      'bands' => Icons.gesture_rounded,
-      'body only' => Icons.accessibility_new_rounded,
-      _ => Icons.sports_gymnastics_rounded,
-    };
-
-/// Square, static exercise thumbnail in the 3D-render style only: the library's bundled still (never downloaded), else
-/// (custom exercises, rejected GIFs) a generated silhouette with the exercise's main muscles lit. Never a photo of a real
-/// person, never a YouTube image, never animated.
+/// Square, static exercise picture: our own drawing of one position, else (exercises people add themselves) a silhouette with the
+/// exercise's main muscles lit. Always bundled, never a photo of a real person, never animated.
 class ExerciseThumb extends StatelessWidget {
   const ExerciseThumb({super.key, required this.exercise, this.size = 56, this.radius = 12});
   final ExerciseInfo exercise;
@@ -29,21 +17,22 @@ class ExerciseThumb extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final generated = ExerciseMuscleThumb(key: ValueKey('thumb-generated-${exercise.id}'), targets: exercise.targets, size: size);
-    final item = exercise.isCustom || !Content.gymVisualLicensed ? null : LibraryMeta.of(exercise.id);
-    final Widget body = item == null || !item.hasThumb
+    final Widget body = !LibraryMeta.hasPicture(exercise.id)
         ? generated
-        : Container(
-            key: ValueKey('thumb-gif-${exercise.id}'),
-            width: size,
-            height: size,
-            color: Colors.white,
-            child: Image.asset(
-              LibraryMeta.thumbAsset(item),
-              fit: BoxFit.cover,
-              cacheWidth: (size * MediaQuery.devicePixelRatioOf(context)).round().clamp(1, 360),
-              gaplessPlayback: true,
-              frameBuilder: fadeInFrame,
-              errorBuilder: (_, _, _) => generated,
+        : ColoredBox(
+            key: ValueKey('thumb-picture-${exercise.id}'),
+            color: AppColors.surfaceHigh,
+            child: Padding(
+              padding: EdgeInsets.all(size * 0.04),
+              child: Image.asset(
+                LibraryMeta.smallAsset(exercise.id),
+                fit: BoxFit.contain,
+                cacheWidth: (size * MediaQuery.devicePixelRatioOf(context)).round().clamp(1, 200),
+                gaplessPlayback: true,
+                excludeFromSemantics: true,
+                frameBuilder: fadeInFrame,
+                errorBuilder: (_, _, _) => generated,
+              ),
             ),
           );
     return ClipRRect(borderRadius: BorderRadius.circular(radius), child: SizedBox(width: size, height: size, child: body));

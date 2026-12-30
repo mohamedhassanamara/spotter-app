@@ -1,17 +1,26 @@
 ---
 id: edbv1_bdWcbaU
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Frankenstein Squat
 other names:
   - frankenstein squat
 muscles:
   main: [quadriceps, glutes]
   helping: [hamstrings, calves]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: barbell
+bar rests on: inside elbows
 start:
+  knees: 5
+  arms raised: 95
+  arms to the side: 35
+  elbows bent: 35
+  elbows point: out
+  palms face: down
 end:
+  knees: 110
+  lean: 15
 steps:
   - Stand with your feet shoulder-width apart and hold the barbell in front of your body with straight arms.
   - Keeping your back straight, lower your body by bending at the knees and hips, as if sitting back into a chair.
@@ -21,18 +30,31 @@ steps:
 
 ---
 id: edbv1_UXpKJoq
-waiting for: a description   # take this line out when the movement is written
 name: Machine Lying Two-Single-Leg Curl
 other names:
   - lever lying two-one leg curl
 muscles:
   main: [hamstrings]
   helping: [glutes]
-# the app says: leverage machine
-body: 
-equipment: 
-start:
-end:
+camera:
+  from: left
+body: face down
+on: bench
+equipment: machine
+machine moves: heels
+movement: around
+positions:
+  1:
+    hips bent: 0
+    knees: 5
+    arms raised: 130
+    elbows bent: 60
+    elbows point: out
+  2:
+    knees: 110
+  3:
+    left:
+      knees: 40
 steps:
   - Adjust the machine to fit your body and sit on it with your back against the backrest.
   - Place your legs on the lever pad, just above your ankles.
@@ -43,18 +65,28 @@ steps:
 
 ---
 id: edbv1_LuBEORI
-waiting for: a description   # take this line out when the movement is written
 name: Machine Bent-Over Row with V-Bar
 other names:
   - lever bent-over row with v-bar
 muscles:
   main: [upper back]
   helping: [biceps, forearms]
-# the app says: leverage machine
-body: 
-equipment: 
+camera:
+  from: front left
+body: standing
+equipment: landmine
+pulls from: behind
 start:
+  lean: 50
+  knees: 25
+  arms raised: 50
+  arms to the side: 0
+  elbows bent: 5
+  palms face: in
+  elbows point: back
 end:
+  arms raised: 0
+  elbows bent: 100
 steps:
   - Adjust the seat height and position yourself facing the machine.
   - Grasp the v-bar with an overhand grip, keeping your back straight and your knees slightly bent.
@@ -64,15 +96,20 @@ steps:
 
 ---
 id: edbv1_enxnJcM
-waiting for: a description   # take this line out when the movement is written
 name: Quarter Sit-Up
 muscles:
   main: [abdominals]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: left
+body: lying
+on: floor
+equipment: none
 start:
+  knees: 95
+  hands: behind head
 end:
+  lean: 20
+  back rounded: 25
 steps:
   - Lie flat on your back with your knees bent and feet flat on the ground.
   - Place your hands behind your head with your elbows pointing outwards.
@@ -82,17 +119,22 @@ steps:
 
 ---
 id: edbv1_iQ241UP
-waiting for: a description   # take this line out when the movement is written
 name: Half Sit-Up
 other names:
   - half sit-up (male)
 muscles:
   main: [abdominals]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: left
+body: lying
+on: floor
+equipment: none
 start:
+  knees: 80
+  hands: behind head
 end:
+  lean: 35
+  back rounded: 25
 steps:
   - Lie flat on your back with your knees bent and feet flat on the ground.
   - Place your hands behind your head with your elbows pointing outwards.
@@ -102,17 +144,22 @@ steps:
 
 ---
 id: edbv1_mgejmGP
-waiting for: a description   # take this line out when the movement is written
 name: Prisoner Half Sit-Up
 other names:
   - prisoner half sit-up (male)
 muscles:
   main: [abdominals]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: left
+body: lying
+on: floor
+equipment: none
 start:
+  knees: 95
+  hands: behind head
 end:
+  lean: 42
+  back rounded: 20
 steps:
   - Lie flat on your back with your knees bent and feet flat on the ground.
   - Place your hands behind your head with your elbows pointing outwards.
@@ -122,18 +169,27 @@ steps:
 
 ---
 id: edbv1_NAkmgdx
-waiting for: a description   # take this line out when the movement is written
 name: Arms Overhead Full Sit-Up
 other names:
   - arms overhead full sit-up (male)
 muscles:
   main: [abdominals]
   helping: [lower back]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: left
+body: lying
+on: floor
+equipment: none
 start:
+  knees: 95
+  arms raised: 172
+  arms to the side: 20
+  elbows bent: 5
+  palms face: forward
 end:
+  lean: 80
+  back rounded: 10
+  arms raised: 165
 steps:
   - Lie flat on your back with your knees bent and feet flat on the ground.
   - Extend your arms overhead, keeping them straight.
@@ -166,18 +222,27 @@ steps:
 
 ---
 id: edbv1_BbfB8Gb
-waiting for: a description   # take this line out when the movement is written
 name: Basic Toe Touch
 other names:
   - basic toe touch (male)
 muscles:
   main: [glutes]
   helping: [hamstrings, calves]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: none
 start:
+  knees: 3
+  arms raised: 5
+  palms face: in
 end:
+  lean: 100
+  back rounded: 25
+  knees: 8
+  arms raised: 105
+  arms to the side: 0
+  elbows bent: 5
 steps:
   - Stand with your feet shoulder-width apart and your arms by your sides.
   - Bend forward at the waist, keeping your back straight and your knees slightly bent.
@@ -187,18 +252,27 @@ steps:
 
 ---
 id: edbv1_WCAvOfC
-waiting for: a description   # take this line out when the movement is written
 name: Side-to-Side Toe Touch
 other names:
   - side-to-side toe touch (male)
 muscles:
   main: [abdominals]
   helping: [obliques]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: front
+feet width: 1.8
+body: standing
+equipment: none
 start:
+  knees: 4
+  arms raised: 88
+  arms to the side: 90
+  elbows bent: 3
+  palms face: down
 end:
+  lean: 75
+  twist: 60
+  side bend: -15
 steps:
   - Stand with your feet shoulder-width apart and your arms extended to the sides.
   - Bend at the waist to the right, reaching your right hand towards your right foot while keeping your left hand extended to the side.
@@ -207,18 +281,34 @@ steps:
 
 ---
 id: edbv1_RtyAsy1
-waiting for: a description   # take this line out when the movement is written
 name: Arms Apart Circular Toe Touch
 other names:
   - arms apart circular toe touch (male)
 muscles:
   main: [glutes]
   helping: [hamstrings, quadriceps, calves]
-# the app says: body weight
-body: 
-equipment: 
-start:
-end:
+camera:
+  from: front
+body: standing
+equipment: none
+feet width: 2
+movement: around
+positions:
+  1:
+    knees: 3
+    arms raised: 90
+    arms to the side: 90
+    elbows bent: 3
+    palms face: down
+  2:
+    lean: 95
+    back rounded: 15
+    knees: 8
+    twist: 60
+  3:
+    twist: 0
+  4:
+    twist: -60
 steps:
   - Stand with your feet shoulder-width apart and arms extended to the sides.
   - Keeping your legs straight, bend forward at the waist and reach down towards your toes with your right hand.
@@ -228,18 +318,39 @@ steps:
 
 ---
 id: edbv1_yq3GAJX
-waiting for: a description   # take this line out when the movement is written
 name: Hands Reversed Clasped Circular Toe Touch
 other names:
   - hands reversed clasped circular toe touch (male)
 muscles:
   main: [glutes]
   helping: [hamstrings, quadriceps, calves]
-# the app says: body weight
-body: 
-equipment: 
-start:
-end:
+camera:
+  from: front
+body: standing
+equipment: none
+feet width: 1.6
+movement: around
+positions:
+  1:
+    knees: 3
+    arms raised: 160
+    arms to the side: 20
+    elbows bent: 35
+    elbows point: out
+    palms face: up
+  2:
+    lean: 90
+    back rounded: 15
+    knees: 10
+    twist: 30
+    arms raised: 95
+    arms to the side: -22
+    elbows bent: 5
+    palms face: forward
+  3:
+    twist: 0
+  4:
+    twist: -30
 steps:
   - Stand with your feet shoulder-width apart and your arms extended to the sides.
   - Bend forward at the waist, keeping your back straight and your knees slightly bent.
@@ -251,18 +362,30 @@ steps:
 
 ---
 id: edbv1_7E06s6d
-waiting for: a description   # take this line out when the movement is written
 name: Chest Tap Push-Up
 other names:
   - chest tap push-up (male)
 muscles:
   main: [lower chest]
   helping: [upper chest, triceps, front delt]
-# the app says: body weight
-body: 
-equipment: 
-start:
-end:
+camera:
+  from: front right
+body: hands and feet
+equipment: none
+positions:
+  1:
+    elbows bent: 5
+  2:
+    elbows bent: 90
+  3:
+    elbows bent: 5
+  4:
+    right:
+      arms raised: 24
+      arms to the side: 58
+      elbows bent: 127
+      elbows point: down-out
+      palms face: back
 steps:
   - Start in a high plank position with your hands slightly wider than shoulder-width apart and your body in a straight line.
   - Lower your body towards the ground by bending your elbows, keeping them close to your sides.
@@ -273,18 +396,28 @@ steps:
 
 ---
 id: edbv1_epOSYUZ
-waiting for: a description   # take this line out when the movement is written
 name: Modified Hindu Push-Up
 other names:
   - modified hindu push-up (male)
 muscles:
   main: [lower chest]
   helping: [upper chest, triceps, front delt, abdominals]
-# the app says: body weight
-body: 
-equipment: 
-start:
-end:
+camera:
+  from: left
+body: hands and feet
+equipment: none
+grip width: 1.3
+positions:
+  1:
+    hips bent: 0
+    elbows bent: 5
+  2:
+    hips bent: 75
+    arms raised: 165
+  3:
+    hips bent: 0
+    arms raised: 80
+    elbows bent: 100
 steps:
   - Start in a push-up position with your hands slightly wider than shoulder-width apart and your feet hip-width apart.
   - Lower your body towards the ground, bending your elbows and keeping your core engaged.
@@ -294,18 +427,38 @@ steps:
 
 ---
 id: edbv1_B5xca8s
-waiting for: a description   # take this line out when the movement is written
 name: Hands Clasped Circular Toe Touch
 other names:
   - hands clasped circular toe touch (male)
 muscles:
   main: [glutes]
   helping: [hamstrings, quadriceps, calves]
-# the app says: body weight
-body: 
-equipment: 
-start:
-end:
+camera:
+  from: front
+body: standing
+equipment: none
+feet width: 1.6
+movement: around
+positions:
+  1:
+    knees: 3
+    arms raised: 45
+    arms to the side: 25
+    elbows bent: 110
+    elbows point: out-down
+    palms face: in
+  2:
+    lean: 90
+    back rounded: 15
+    knees: 10
+    twist: 30
+    arms raised: 95
+    arms to the side: -22
+    elbows bent: 5
+  3:
+    twist: 0
+  4:
+    twist: -30
 steps:
   - Stand with your feet shoulder-width apart and your hands clasped together in front of your chest.
   - Bend your knees slightly and hinge forward at the hips, keeping your back straight.
@@ -315,18 +468,28 @@ steps:
 
 ---
 id: edbv1_p195zsJ
-waiting for: a description   # take this line out when the movement is written
 name: Two Toe Touch
 other names:
   - two toe touch (male)
 muscles:
   main: [lower back]
   helping: [hamstrings, glutes]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: front left
+body: standing
+equipment: none
+feet width: 0.8
 start:
+  knees: 6
+  arms raised: 88
+  arms to the side: 90
+  elbows bent: 3
+  palms face: down
 end:
+  lean: 112
+  back rounded: 18
+  arms raised: 122
+  arms to the side: 0
 steps:
   - Stand with your feet shoulder-width apart and your arms extended out to the sides.
   - Bend forward at the waist, keeping your back straight and your knees slightly bent.
@@ -336,18 +499,28 @@ steps:
 
 ---
 id: edbv1_P9ZRyLT
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Hyght Fly
 other names:
   - hyght dumbbell fly
 muscles:
   main: [lower chest]
   helping: [upper chest, front delt]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front left
+  height: 15
+body: lying
+equipment: dumbbells
 start:
+  arms raised: 80
+  arms to the side: 5
+  elbows bent: 12
+  elbows point: out-down
+  palms face: in
 end:
+  arms raised: 50
+  arms to the side: 88
+  elbows bent: 15
+  palms face: forward
 steps:
   - Lie flat on a bench with a dumbbell in each hand, palms facing each other.
   - Extend your arms straight up over your chest, with a slight bend in your elbows.
@@ -357,16 +530,32 @@ steps:
 
 ---
 id: edbv1_zHEpuuc
-waiting for: a description   # take this line out when the movement is written
 name: Cable Assisted Inverse Leg Curl
 muscles:
   main: [hamstrings]
   helping: [glutes, calves]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: left
+body: kneeling
+equipment: cable
+handle: straight bar
+grip width: 1.2
+pulls from: front
+pulls from height: high
+distance: 110
+also show: [ankle pad]
 start:
+  knees: 90
+  arms raised: 80
+  arms to the side: 0
+  elbows bent: 30
+  elbows point: down-out
+  palms face: down
 end:
+  knees: 25
+  lean: 58
+  arms raised: 90
+  elbows bent: 40
 steps:
   - Adjust the cable machine so that the ankle attachment is at the lowest setting.
   - Lie face down on the bench with your legs straight and the ankle attachment secured to your ankles.
@@ -378,18 +567,26 @@ steps:
 
 ---
 id: edbv1_Pjbc0Kt
-waiting for: a description   # take this line out when the movement is written
 name: Band Hip Thrust on Knees
 other names:
   - resistance band hip thrusts on knees (female)
 muscles:
   main: [glutes]
   helping: [hamstrings, quadriceps]
-# the app says: resistance band
-body: 
-equipment: 
+camera:
+  from: left
+body: kneeling
+equipment: bands
+handle: hands only
+pulls from: behind
+pulls from height: low
 start:
+  hands: on hips
+  knees: 140
+  lean: 30
 end:
+  knees: 90
+  lean: 0
 steps:
   - Start by kneeling on the ground with your knees hip-width apart and your feet flexed.
   - Wrap the resistance band around your thighs, just above your knees.
@@ -401,18 +598,29 @@ steps:
 
 ---
 id: edbv1_eXMFHww
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Landmine Lateral Raise
 other names:
   - landmine lateral raise
 muscles:
   main: [middle delt]
   helping: [traps, upper back]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: front
+body: standing
+equipment: landmine
+held with: right hand
 start:
+  left:
+    hands: on hips
+  right:
+    arms raised: 25
+    arms to the side: -30
+    elbows bent: 10
+    palms face: back
 end:
+  right:
+    arms raised: 92
+    arms to the side: 75
 steps:
   - Stand with your feet shoulder-width apart and knees slightly bent.
   - Hold the barbell with an overhand grip, resting it on the front of your shoulders.
@@ -422,18 +630,26 @@ steps:
 
 ---
 id: edbv1_h1ezqSu
-waiting for: a description   # take this line out when the movement is written
 name: Kneeling Plank Tap Shoulder
 other names:
   - kneeling plank tap shoulder (male)
 muscles:
   main: [abdominals]
   helping: [front delt, triceps]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: front right
+body: hands and knees
+equipment: none
 start:
+  hips bent: 0
+  elbows bent: 5
 end:
+  right:
+    arms raised: 64
+    arms to the side: -37
+    elbows bent: 109
+    elbows point: down-out
+    palms face: back
 steps:
   - Start in a kneeling position with your hands on the ground, shoulder-width apart.
   - Extend your legs behind you, resting on your toes, and lift your body into a plank position.
@@ -443,18 +659,27 @@ steps:
 
 ---
 id: edbv1_j74M6Zn
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Exercise Ball on the Wall Calf Raise (Tennis Ball Between Knees)
 other names:
   - exercise ball on the wall calf raise (tennis ball between knees)
 muscles:
   main: [calves]
   helping: [quadriceps, hamstrings]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front left
+body: standing
+feet width: 0.4
+equipment: dumbbells
+also show: [wall behind, ball behind, small ball between knees]
 start:
+  knees: 4
+  foot forward: 6
+  arms raised: 5
+  arms to the side: 85
+  elbows bent: 5
+  palms face: in
 end:
+  heels up: 35
 steps:
   - Stand with your back against a wall and place an exercise ball between your lower back and the wall.
   - Position your feet shoulder-width apart and slightly in front of you.
@@ -466,18 +691,27 @@ steps:
 
 ---
 id: edbv1_FY3UdNT
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Exercise Ball on the Wall Calf Raise (Tennis Ball Between Ankles)
 other names:
   - exercise ball on the wall calf raise (tennis ball between ankles)
 muscles:
   main: [calves]
   helping: [hamstrings, quadriceps]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front left
+body: standing
+feet width: 0.4
+equipment: dumbbells
+also show: [wall behind, ball behind, small ball between ankles]
 start:
+  knees: 4
+  foot forward: 6
+  arms raised: 5
+  arms to the side: 85
+  elbows bent: 5
+  palms face: in
 end:
+  heels up: 35
 steps:
   - Stand facing a wall with your feet shoulder-width apart.
   - Place an exercise ball between the wall and your lower back.
@@ -489,18 +723,22 @@ steps:
 
 ---
 id: edbv1_NNoHCEA
-waiting for: a description   # take this line out when the movement is written
 name: Smith Machine Full Squat
 other names:
   - smith full squat
 muscles:
   main: [quadriceps, glutes]
   helping: [hamstrings, calves]
-# the app says: smith machine
-body: 
-equipment: 
+camera:
+  from: front left
+body: standing
+equipment: smith machine
+bar rests on: upper back
 start:
+  knees: 5
 end:
+  knees: 128
+  lean: 25
 steps:
   - Set up the smith machine with the barbell at shoulder height.
   - Stand with your feet shoulder-width apart, toes slightly turned out.
@@ -514,18 +752,39 @@ steps:
 
 ---
 id: edbv1_JsOV1SU
-waiting for: a description   # take this line out when the movement is written
 name: Weighted Muscle-Up
 other names:
   - weighted muscle up
 muscles:
   main: [lats]
   helping: [biceps, triceps, front delt, lower chest]
-# the app says: weighted
-body: 
-equipment: 
-start:
-end:
+camera:
+  from: left
+body: hanging
+equipment: none
+also show: [weight on belt]
+grip width: 1.4
+positions:
+  1:
+    arms raised: 172
+    elbows bent: 5
+  2:
+    arms raised: 60
+    arms to the side: 40
+    elbows bent: 125
+    lean: -15
+  3:
+    lean: 25
+    arms raised: -30
+    arms to the side: 0
+    elbows bent: 110
+    elbows point: back
+    hips bent: 20
+  4:
+    lean: 5
+    arms raised: 15
+    elbows bent: 5
+    hips bent: 0
 steps:
   - Start by hanging from a pull-up bar with your palms facing away from you and your hands slightly wider than shoulder-width apart.
   - Engage your core and pull your body up towards the bar, leading with your chest.
@@ -536,18 +795,29 @@ steps:
 
 ---
 id: edbv1_LkoAWAE
-waiting for: a description   # take this line out when the movement is written
 name: Elbow Dip
 other names:
   - elbow dips
 muscles:
   main: [triceps]
   helping: [lower chest, front delt]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: left
+body: hands and feet
+facing: ceiling
+hands on: bench
+equipment: none
 start:
+  hips bent: 63
+  knees: 8
+  arms raised: -33
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: back
 end:
+  hips bent: 85
+  knees: 37
+  elbows bent: 90
 steps:
   - Sit on the edge of a bench or chair with your hands gripping the edge next to your hips.
   - Slide your hips forward off the bench and straighten your legs, keeping your heels on the ground.
@@ -557,18 +827,31 @@ steps:
 
 ---
 id: edbv1_rWoBmi5
-waiting for: a description   # take this line out when the movement is written
 name: Korean Dip
 other names:
   - korean dips
 muscles:
   main: [lower chest]
   helping: [triceps, front delt]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: left
+body: dips
+hands on: bench
+equipment: none
+grip width: 1.2
 start:
+  arms raised: -15
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: back
+  palms face: back
+  hips bent: 10
+  knees: 5
 end:
+  lean: 12
+  hips bent: 25
+  arms raised: -65
+  elbows bent: 90
 steps:
   - Position yourself between two parallel bars with your arms extended and supporting your body weight.
   - Lower your body by bending your elbows until your upper arms are parallel to the ground.
@@ -577,18 +860,27 @@ steps:
 
 ---
 id: edbv1_05Cf2v8
-waiting for: a description   # take this line out when the movement is written
 name: Impossible Dip
 other names:
   - impossible dips
 muscles:
   main: [triceps]
   helping: [lower chest, front delt]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: left
+body: dips
+equipment: none
 start:
+  arms raised: 5
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: back
+  hips bent: 5
+  knees: 80
 end:
+  lean: 5
+  arms raised: 0
+  elbows bent: 100
 steps:
   - Position yourself between two parallel bars with your arms fully extended and your body suspended in the air.
   - Bend your knees and cross your ankles.
@@ -598,18 +890,28 @@ steps:
 
 ---
 id: edbv1_fXfqg1E
-waiting for: a description   # take this line out when the movement is written
 name: Weighted Single-Arm Pull-Up
 other names:
   - weighted one hand pull up
 muscles:
   main: [lats]
   helping: [biceps, forearms]
-# the app says: weighted
-body: 
-equipment: 
+camera:
+  from: front right
+body: hanging
+equipment: none
+also show: [weight on belt]
+held with: right hand
 start:
+  arms raised: 175
+  arms to the side: 80
+  elbows bent: 5
+  left:
+    hands: on hips
 end:
+  right:
+    arms raised: 50
+    elbows bent: 130
 steps:
   - Grab the pull-up bar with an overhand grip, slightly wider than shoulder-width apart.
   - Hang from the bar with your arm fully extended and your body straight.
@@ -620,16 +922,37 @@ steps:
 
 ---
 id: edbv1_zd4P4B2
-waiting for: a description   # take this line out when the movement is written
 name: Stalder Press
 muscles:
   main: [triceps]
   helping: [front delt, abdominals]
-# the app says: body weight
-body: 
-equipment: 
-start:
-end:
+camera:
+  from: left
+body: upside down
+equipment: none
+positions:
+  1:
+    lean: -165
+    arms raised: 20
+    arms to the side: 10
+    elbows bent: 3
+    hips bent: 105
+    legs to the side: 45
+  2:
+    lean: -100
+    arms raised: 75
+    hips bent: 130
+    legs to the side: 50
+  3:
+    lean: -30
+    arms raised: 145
+    hips bent: 60
+    legs to the side: 50
+  4:
+    lean: 0
+    arms raised: 175
+    hips bent: 0
+    legs to the side: 0
 steps:
   - Start by standing with your feet shoulder-width apart and your arms extended overhead.
   - Bend your knees slightly and engage your core.
@@ -640,16 +963,20 @@ steps:
 
 ---
 id: edbv1_zYmNaoY
-waiting for: a description   # take this line out when the movement is written
 name: Elevator
 muscles:
   main: [upper back]
   helping: [front delt, traps]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: none
 start:
+  knees: 12
+  hands: on chest
 end:
+  lean: 80
+  knees: 20
 steps:
   - Stand with your feet shoulder-width apart and your knees slightly bent.
   - Place your hands on your hips or cross them in front of your chest.
@@ -659,18 +986,27 @@ steps:
 
 ---
 id: edbv1_72BC5Za
-waiting for: a description   # take this line out when the movement is written
 name: Archer Pull-Up
 other names:
   - archer pull up
 muscles:
   main: [lats]
   helping: [biceps, forearms]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: back
+body: hanging
+equipment: none
+grip width: 2.4
 start:
+  arms raised: 160
+  arms to the side: 90
+  elbows bent: 5
 end:
+  arms raised: 80
+  arms to the side: 90
+  elbows bent: 95
+  side bend: -35
+  head to the side: 25
 steps:
   - Start by hanging from a pull-up bar with an overhand grip, slightly wider than shoulder-width apart.
   - Engage your core and pull your shoulder blades down and back.
@@ -681,18 +1017,26 @@ steps:
 
 ---
 id: edbv1_A9qxk2F
-waiting for: a description   # take this line out when the movement is written
 name: Archer Push-Up
 other names:
   - archer push up
 muscles:
   main: [lower chest]
   helping: [upper chest, triceps, front delt, abdominals]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: front
+  height: 20
+body: hands and feet
+equipment: none
+grip width: 2.6
 start:
+  arms raised: 85
+  arms to the side: 30
+  elbows bent: 5
 end:
+  elbows bent: 80
+  side bend: -32
+  head to the side: 20
 steps:
   - Start in a push-up position with your hands slightly wider than shoulder-width apart.
   - Extend one arm straight out to the side, parallel to the ground.
@@ -703,16 +1047,22 @@ steps:
 
 ---
 id: edbv1_hbY9wqG
-waiting for: a description   # take this line out when the movement is written
 name: Front Lever Reps
 muscles:
   main: [upper back]
   helping: [abdominals, front delt]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: front left
+body: hanging
+equipment: none
+grip width: 1.2
 start:
+  arms raised: 172
+  arms to the side: 0
 end:
+  lean: -86
+  arms raised: 85
+  arms to the side: 5
 steps:
   - Hang from a pull-up bar with an overhand grip, palms facing away from you.
   - Engage your core and pull your shoulder blades down and back.
@@ -747,16 +1097,24 @@ steps:
 
 ---
 id: edbv1_GaSzzuh
-waiting for: a description   # take this line out when the movement is written
 name: Back Lever
 muscles:
   main: [upper back]
   helping: [biceps, forearms, abdominals]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: left
+body: hanging
+equipment: none
+grip width: 1.2
 start:
+  lean: 175
+  arms raised: 5
+  arms to the side: 0
+  elbows bent: 3
+  elbows point: out
 end:
+  lean: 88
+  arms raised: -82
 steps:
   - Start by hanging from a pull-up bar with an overhand grip, hands slightly wider than shoulder-width apart.
   - Engage your core and pull your shoulder blades down and back.
@@ -767,16 +1125,28 @@ steps:
 
 ---
 id: edbv1_BL3GHeY
-waiting for: a description   # take this line out when the movement is written
 name: Straddle Planche
 muscles:
   main: [abdominals]
   helping: [front delt, triceps, lower chest]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: front left
+  height: 15
+body: upside down
+equipment: none
+grip width: 1.2
 start:
+  lean: -104
+  back rounded: 20
+  arms raised: 80
+  arms to the side: 5
+  elbows bent: 2
+  hips bent: 15
+  legs to the side: 45
 end:
+  lean: -92
+  arms raised: 65
+  hips bent: 5
 steps:
   - Start in a push-up position with your hands shoulder-width apart and your feet spread wide apart.
   - Engage your core and slowly shift your weight forward, bringing your shoulders over your hands.
@@ -786,16 +1156,24 @@ steps:
 
 ---
 id: edbv1_YZ4961r
-waiting for: a description   # take this line out when the movement is written
 name: Full Planche
 muscles:
   main: [abdominals]
   helping: [front delt, lower chest, triceps]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: left
+body: upside down
+equipment: none
+grip width: 1.2
 start:
+  lean: -106
+  back rounded: 20
+  arms raised: 80
+  arms to the side: 5
+  elbows bent: 2
 end:
+  lean: -92
+  arms raised: 65
 steps:
   - Start in a push-up position with your hands shoulder-width apart and your fingers pointing forward.
   - Engage your core and slowly shift your weight forward, lifting your feet off the ground.
@@ -806,16 +1184,25 @@ steps:
 
 ---
 id: edbv1_LYJodFS
-waiting for: a description   # take this line out when the movement is written
 name: Lean Planche
 muscles:
   main: [abdominals]
   helping: [front delt, lower chest, triceps]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: left
+body: upside down
+equipment: none
+grip width: 1.2
 start:
+  lean: -107
+  arms raised: 72
+  arms to the side: 5
+  elbows bent: 3
+  toes pointed: 5
 end:
+  lean: -108
+  back rounded: 12
+  arms raised: 59
 steps:
   - Start in a push-up position with your hands shoulder-width apart and your body straight.
   - Engage your core and slowly shift your weight forward, bringing your shoulders past your hands.
@@ -825,16 +1212,31 @@ steps:
 
 ---
 id: edbv1_rQhGcin
-waiting for: a description   # take this line out when the movement is written
 name: Frog Planche
 muscles:
   main: [abdominals]
   helping: [front delt, lower chest, triceps]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: left
+body: upside down
+equipment: none
+grip width: 1
 start:
+  lean: -112
+  back rounded: 25
+  arms raised: 78
+  arms to the side: 5
+  elbows bent: 35
+  elbows point: down-out
+  hips bent: 131
+  knees: 135
+  knees out: 19
+  legs to the side: 28
 end:
+  lean: -91
+  arms raised: 83
+  hips bent: 128
+  knees: 149
 steps:
   - Start in a push-up position with your hands shoulder-width apart and your feet together.
   - Bend your elbows and lower your body towards the ground, keeping your back straight.
@@ -844,16 +1246,26 @@ steps:
 
 ---
 id: edbv1_XooAdhl
-waiting for: a description   # take this line out when the movement is written
 name: Handstand
 muscles:
   main: [triceps]
   helping: [front delt, abdominals]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: left
+body: upside down
+equipment: none
+grip width: 1.15
 start:
+  lean: -25
+  arms raised: 155
+  elbows bent: 5
+  hips bent: 120
+  knees: 25
 end:
+  lean: 0
+  arms raised: 175
+  hips bent: 0
+  knees: 0
 steps:
   - Find an open space with enough room to perform a handstand.
   - Place your hands on the ground shoulder-width apart, fingers pointing forward.
@@ -865,36 +1277,62 @@ steps:
 
 ---
 id: edbv1_pQ0Mx1Z
-waiting for: a description   # take this line out when the movement is written
 name: Flag
 muscles:
   main: [abdominals]
   helping: [obliques, front delt]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: front
+body: flag
+equipment: pole
 start:
+  lean: 9
+  arms raised: 90
+  arms to the side: 90
+  elbows bent: 5
+  elbows point: down
+  palms face: in
+  hips bent: 35
+  knees: 60
 end:
+  lean: 0
+  hips bent: 0
+  knees: 0
 steps:
-  - Start by gripping a vertical pole with both hands, palms facing each other, and arms fully extended.
-  - Engage your core and lift your legs off the ground, keeping them straight.
-  - Using your core and upper body strength, raise your legs until they are parallel to the ground.
-  - Hold this position for as long as you can, maintaining a straight body line.
-  - Slowly lower your legs back down to the starting position.
-  - Repeat for the desired number of repetitions.
-
+  - Hold an upright pole with one hand high and the other low, arms straight.
+  - Push with the lower hand and pull with the upper one to lift your legs off the floor.
+  - Straighten your body until it is level with the floor.
+  - Hold it for as long as you can, then lower your legs with control.
 ---
 id: edbv1_MSfvriJ
-waiting for: a description   # take this line out when the movement is written
 name: Skin the Cat
 muscles:
   main: [upper back]
   helping: [front delt, abdominals]
-# the app says: body weight
-body: 
-equipment: 
-start:
-end:
+camera:
+  from: left
+body: hanging
+equipment: none
+positions:
+  1:
+    arms raised: 175
+    elbows bent: 5
+  2:
+    lean: -80
+    hips bent: 110
+    knees: 120
+    arms raised: 90
+    arms to the side: 0
+  3:
+    lean: -160
+    hips bent: 110
+    knees: 20
+    arms raised: 20
+  4:
+    lean: -180
+    hips bent: 150
+    knees: 5
+    arms raised: -25
 steps:
   - Start by hanging from a bar with your arms fully extended and your body relaxed.
   - Engage your core and lift your legs up, bringing your knees towards your chest.
@@ -905,16 +1343,32 @@ steps:
 
 ---
 id: edbv1_f7Y9eDZ
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Thruster
 muscles:
   main: [front delt]
   helping: [quadriceps, glutes, hamstrings, abdominals]
-# the app says: barbell
-body: 
-equipment: 
-start:
-end:
+camera:
+  from: front left
+body: standing
+equipment: barbell
+grip width: 1.4
+positions:
+  1:
+    knees: 5
+    arms raised: 25
+    arms to the side: 25
+    elbows bent: 145
+    elbows point: down-out
+    palms face: forward
+  2:
+    knees: 112
+    lean: 20
+  3:
+    knees: 5
+    lean: 0
+    arms raised: 172
+    elbows bent: 5
+    elbows point: out
 steps:
   - Start by standing with your feet shoulder-width apart, holding a barbell at shoulder height with an overhand grip.
   - Lower into a squat position by bending your knees and pushing your hips back.
@@ -924,18 +1378,39 @@ steps:
 
 ---
 id: edbv1_MCkqdKE
-waiting for: a description   # take this line out when the movement is written
 name: Weighted Muscle-Up (On Bar)
 other names:
   - weighted muscle up (on bar)
 muscles:
   main: [lats]
   helping: [biceps, triceps, front delt, forearms]
-# the app says: weighted
-body: 
-equipment: 
-start:
-end:
+camera:
+  from: front left
+body: hanging
+equipment: none
+also show: [weight on belt]
+grip width: 1.2
+positions:
+  1:
+    arms raised: 172
+    elbows bent: 5
+  2:
+    arms raised: 60
+    arms to the side: 40
+    elbows bent: 125
+    lean: -15
+  3:
+    lean: 25
+    arms raised: -30
+    arms to the side: 0
+    elbows bent: 110
+    elbows point: back
+    hips bent: 20
+  4:
+    lean: 5
+    arms raised: 15
+    elbows bent: 5
+    hips bent: 0
 steps:
   - Start by hanging from a pull-up bar with your palms facing away from you and your hands slightly wider than shoulder-width apart.
   - Engage your core and pull your shoulder blades down and back.
@@ -946,16 +1421,27 @@ steps:
 
 ---
 id: edbv1_Ff18ItA
-waiting for: a description   # take this line out when the movement is written
 name: Weighted Straight Bar Dip
 muscles:
   main: [lower chest]
   helping: [triceps, front delt]
-# the app says: weighted
-body: 
-equipment: 
+camera:
+  from: left
+body: dips
+hands on: bench
+equipment: none
+also show: [weight on belt]
+grip width: 1.1
 start:
+  arms raised: 12
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: back
+  palms face: back
 end:
+  lean: 25
+  arms raised: -40
+  elbows bent: 100
 steps:
   - Position yourself between parallel bars with your arms fully extended and your body straight.
   - Lower your body by bending your elbows until your upper arms are parallel to the ground.
@@ -964,16 +1450,27 @@ steps:
 
 ---
 id: edbv1_HfqciZF
-waiting for: a description   # take this line out when the movement is written
 name: Straddle Maltese
 muscles:
   main: [abdominals]
   helping: [front delt, lower chest]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: front
+  height: 20
+body: dips
+equipment: rings
+grip width: 2.5
 start:
+  lean: 0
+  arms raised: 5
+  arms to the side: 90
+  elbows bent: 5
+  legs to the side: 5
 end:
+  lean: 86
+  arms raised: 33
+  arms to the side: 72
+  legs to the side: 40
 steps:
   - Start by hanging from a pair of rings with your arms fully extended and your body in a straight line.
   - Spread your legs wide apart, forming a straddle position.
@@ -983,16 +1480,26 @@ steps:
 
 ---
 id: edbv1_YRaCa5Y
-waiting for: a description   # take this line out when the movement is written
 name: Full Maltese
 muscles:
   main: [abdominals]
   helping: [front delt, lower chest]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: front left
+  height: 12
+body: upside down
+equipment: none
+grip width: 2.6
 start:
+  lean: -105
+  back rounded: 20
+  arms raised: 60
+  arms to the side: 40
+  elbows bent: 2
 end:
+  lean: -92
+  arms raised: 50
+  arms to the side: 50
 steps:
   - Start by standing with your feet shoulder-width apart and your arms extended straight out to the sides.
   - Slowly lean forward, keeping your arms straight, until your upper body is parallel to the ground.
@@ -1002,16 +1509,26 @@ steps:
 
 ---
 id: edbv1_gw9PqGk
-waiting for: a description   # take this line out when the movement is written
 name: Full Planche Push-Up
 muscles:
   main: [lower chest]
   helping: [upper chest, front delt, triceps, abdominals]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: left
+body: upside down
+equipment: none
+grip width: 1.2
 start:
+  lean: -92
+  back rounded: 10
+  arms raised: 65
+  arms to the side: 5
+  elbows bent: 2
+  elbows point: down-back
 end:
+  lean: -90
+  arms raised: 0
+  elbows bent: 80
 steps:
   - Start in a push-up position with your hands placed slightly wider than shoulder-width apart.
   - Engage your core and lower your body down towards the ground, keeping your elbows close to your sides.
@@ -1023,16 +1540,25 @@ steps:
 
 ---
 id: edbv1_d1GgzTU
-waiting for: a description   # take this line out when the movement is written
 name: L-Pull-Up
 muscles:
   main: [lats]
   helping: [biceps, forearms]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: front left
+body: hanging
+equipment: none
+grip width: 1.4
 start:
+  arms raised: 175
+  arms to the side: 60
+  elbows bent: 5
+  hips bent: 88
+  knees: 3
 end:
+  arms raised: 60
+  arms to the side: 70
+  elbows bent: 125
 steps:
   - Grab the pull-up bar with an overhand grip, slightly wider than shoulder-width apart.
   - Hang with your arms fully extended and your body straight.

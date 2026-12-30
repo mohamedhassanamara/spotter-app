@@ -1,5 +1,5 @@
-import '../../tutorials/domain/media_matcher.dart';
 import 'exercise_info.dart';
+import 'name_tokens.dart';
 import 'v2/library_meta.dart';
 
 /// Is [info] one of [names] (a program slot's substitutions)? Matched as the Replace list shows them: by name, then resolved against
@@ -22,13 +22,12 @@ class NameMatch {
 
 /// Resolves free-text exercise names (program substitutions, Liftoff names) to library exercises:
 /// exact case-insensitive name first (the current name, then a library alias: the names an exercise had before library v2,
-/// so "Face Pull" still finds the exercise now named after its dataset entry), then token similarity (Dice on normalised tokens, the same
-/// normalisation as the media matcher: plurals, "pull-up" spellings, stop-words).
+/// so "Face Pull" still finds the exercise now named after its dataset entry), then token similarity (Dice on [NameTokens]).
 class ExerciseNameResolver {
   ExerciseNameResolver(Iterable<ExerciseInfo> catalog) : _all = catalog.toList() {
     for (final e in _all) {
       _exact[_key(e.name)] = e;
-      _tokens[e.id] = MediaMatcher.normalizeTokens(_expand(e.name)).toSet();
+      _tokens[e.id] = NameTokens.of(_expand(e.name)).toSet();
     }
     // Aliases never take a name from another exercise's current name.
     for (final e in _all) {
@@ -57,7 +56,7 @@ class ExerciseNameResolver {
   /// Best matches, best first.
   List<NameMatch> candidates(String name, {int limit = 3}) {
     final exact = _exact[_key(name)];
-    final tokens = MediaMatcher.normalizeTokens(_expand(name)).toSet();
+    final tokens = NameTokens.of(_expand(name)).toSet();
     final scored = <NameMatch>[
       if (exact != null) NameMatch(exact, 1),
       for (final e in _all)

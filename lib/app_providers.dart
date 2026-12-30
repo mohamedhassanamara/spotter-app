@@ -124,9 +124,9 @@ final exerciseAliasesProvider = FutureProvider<Map<String, Set<String>>>((ref) a
     canonicalProgram: await asset('assets/programs/min_max_canonical.json'),
     liftoffMap: await asset('assets/liftoff_name_map.json'),
   );
-  // Library v2: the dataset's original name, the names of merged duplicates and my old names for the exercise.
+  // The other names our library has for it.
   for (final i in LibraryMeta.items) {
-    final names = {...i.aliases, ...i.merged}..remove(i.name);
+    final names = {...i.aliases}..remove(i.name);
     if (names.isNotEmpty) (out[i.id] ??= {}).addAll(names);
   }
   return out;

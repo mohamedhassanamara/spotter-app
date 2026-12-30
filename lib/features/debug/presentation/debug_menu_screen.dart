@@ -9,9 +9,6 @@ import '../../../app_providers.dart';
 import '../../../core/ui/ui.dart';
 import '../../../core/widgets/common.dart';
 import '../../../router.dart';
-import '../../tutorials/data/edb_v2/edb_budget.dart';
-import '../../tutorials/data/edb_v2/edb_client.dart';
-import '../../tutorials/data/edb_v2/edb_providers.dart';
 
 final _tableCountsProvider = FutureProvider.autoDispose<Map<String, int>>((ref) async {
   final db = ref.watch(databaseProvider);
@@ -102,13 +99,6 @@ class _DebugMenuScreenState extends ConsumerState<DebugMenuScreen> {
                 onTap: () => context.push(Routes.errorLog),
               ),
               ListTile(
-                key: const ValueKey('library-review-tile'),
-                leading: const Icon(Icons.fact_check_outlined),
-                title: const Text('Library review'),
-                subtitle: const Text('My routine exercises and the review queue: rename, primary muscle, reject GIF'),
-                onTap: () => context.push(Routes.libraryReview),
-              ),
-              ListTile(
                 key: const ValueKey('vo2-diagnostics-tile'),
                 leading: const Icon(Icons.monitor_heart_outlined),
                 title: const Text('VO2 max diagnostics'),
@@ -157,19 +147,6 @@ class _DebugMenuScreenState extends ConsumerState<DebugMenuScreen> {
               ),
             ]),
           ),
-          const SectionHeader('ExerciseDB V2'),
-          AppCard(
-            padding: const EdgeInsets.symmetric(vertical: 4),
-            child: SwitchListTile(
-              key: const ValueKey('use-edb-v2'),
-              title: const Text('Use ExerciseDB V2'),
-              subtitle: const Text('Off: the app makes zero API calls and uses free sources only'),
-              value: ref.watch(edbEnabledProvider).value ?? false,
-              onChanged: (v) => ref.read(databaseProvider).putSetting(edbEnabledKey, '$v'),
-            ),
-          ),
-          const SizedBox(height: 8),
-          const AppCard(child: _EdbUsage()),
           const SectionHeader('Table row counts'),
           AppCard(
             child: AsyncBody(
@@ -189,38 +166,5 @@ class _DebugMenuScreenState extends ConsumerState<DebugMenuScreen> {
         ],
       ),
     );
-  }
-}
-
-
-/// API calls this month against the 2,000/month plan, where the figure comes from, and recent calls,
-/// fallbacks and errors.
-class _EdbUsage extends ConsumerWidget {
-  const _EdbUsage();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final b = ref.watch(edbBudgetProvider).value;
-    final log = ref.watch(edbLogProvider).value ?? const <EdbLogEntry>[];
-    if (b == null) return const SizedBox(height: 40);
-    final color = b.stopped ? AppColors.danger : (b.warn ? AppColors.warning : AppColors.primary);
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text('${b.used} / ${EdbBudget.planLimit} calls · ${b.month}', key: const ValueKey('edb-usage'), style: AppType.title.copyWith(color: color)),
-      const SizedBox(height: 6),
-      ProgressBar(value: (b.used / EdbBudget.planLimit).clamp(0.0, 1.0), color: color),
-      const SizedBox(height: 6),
-      Text(
-        '${b.fromHeaders ? 'From RapidAPI headers' : 'Local count'} · warning at ${EdbBudget.softLimit} · stops at ${EdbBudget.hardLimit}'
-        '${b.stopped ? ' · STOPPED until ${b.resumesOn().toIso8601String().substring(0, 10)}' : ''}'
-        '${edbApiKey.isEmpty ? ' · no API key in this build' : ''}',
-        style: AppType.bodyS.copyWith(color: AppColors.textSecondary),
-      ),
-      if (log.isNotEmpty) ...[
-        const SizedBox(height: 10),
-        for (final e in log.reversed.take(15))
-          Text('${e.at.toIso8601String().substring(5, 16)}  ${e.kind}  ${e.detail}',
-              style: AppType.bodyS.copyWith(fontSize: 11, color: e.kind == 'call' ? AppColors.textSecondary : AppColors.warning)),
-      ],
-    ]);
   }
 }

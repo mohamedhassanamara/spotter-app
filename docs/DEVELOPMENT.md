@@ -39,23 +39,6 @@ those days as Green for suggestions.
 
 See [WATCH.md](WATCH.md).
 
-## ExerciseDB V2 (optional videos)
-
-Off by default. The exercise videos come from ExerciseDB V2 (AscendAPI) via RapidAPI. Your key lives in
-`config/secrets.json`, which is git-ignored. Copy `config/secrets.example.json` to that path, put your
-key in it, and pass the file to every run or build:
-
-```sh
-flutter run --dart-define-from-file=config/secrets.json
-```
-
-- Without the key, the app still works and uses the V1 GIFs.
-- Enable the pre-commit check once per clone with `git config core.hooksPath .githooks`. It refuses
-  any commit where the key appears in a tracked or staged file.
-- Your plan allows 2,000 API calls a month; CDN media doesn't count. The app shows a warning at
-  1,500 and stops calling at 1,850 until the 1st of the next month, falling back to the V1 GIFs.
-  Usage is in Settings → Debug → ExerciseDB V2.
-
 ## Tests
 
 ```sh
@@ -122,14 +105,30 @@ choose it in the app. Before anything is written, the preview shows:
 Importing the same file again only adds sessions that aren't already in the app.
 - Name fixes that should stick go in `assets/liftoff_name_map.json`.
 
-## Exercise media
+## Exercises and their pictures
 
-- Every library exercise shows its own animation. Custom exercises, and any animation rejected in review, show a body figure with the
-  exercise's muscles lit. There are no photos of real people.
-- Every thumbnail (`assets/library/thumbs/`) and the most used GIFs (`assets/library/gifs/`) are bundled. Any other GIF is downloaded once,
-  on first view, from the dataset's pinned commit into a permanent cache.
-- **Fix a name, primary muscle or GIF:** debug build → Settings → Debug menu → **Library review**. To keep fixes through rebuilds, tap the
-  copy icon and paste the JSON into `tool/library/overrides.json`.
+The app has its own set of exercises. Everything is in the bundle; nothing is downloaded.
+
+| File | What |
+| --- | --- |
+| `tool/exercise_media/library/*.yaml` | One document per exercise: id, name, other names, steps, and the movement the pictures are drawn from |
+| `assets/library/library.json` | What the app reads. Muscles, equipment and how the weight is logged are kept here; names, other names, steps and the gear shown on the exercise page (`kit`) are written by `to_app.py` |
+| `lib/features/library/presentation/gear_icon.dart` | The drawing of each piece of gear, in the pictures' colours |
+| `assets/library/steps/`, `assets/library/small/` | The moving picture and the list picture of each exercise |
+| `assets/library/id_map.json` | Ids of older versions → today's. Never remove a line: old installs and backups need it |
+
+To change one: edit its document, then
+
+```sh
+tool/exercise_media/images.sh tool/exercise_media/library/01.yaml
+python3 tool/exercise_media/to_app.py
+```
+
+- **Never change an id.** History, routines and settings point at it.
+- A new exercise also needs an entry in `library.json` (copy a similar one). `to_app.py` says what is missing.
+- `to_app.py` raises the set's version when a text changes. Each install then writes a full export and takes over the new texts once.
+- `"hidden": true` keeps an exercise out of the library list until its muscles have been checked.
+- Exercises people add themselves show a body figure with their muscles lit.
 
 ## Editable data
 
@@ -148,14 +147,6 @@ Importing the same file again only adds sessions that aren't already in the app.
 - **Muscle mapping for the rest of the library:** `lib/features/library/domain/muscle_mapping.dart`
   derives contributions from the dataset's muscles plus name keywords (incline → upper chest, lateral
   raise → middle delt…).
-- **Exercise library (v2):** `assets/library/library.json` is built from
-  [hasaneyldrm/exercises-dataset](https://github.com/hasaneyldrm/exercises-dataset), pinned to one commit, by
-  `LIBRARY_DATASET=<clone> flutter test test/tool/library_v2_build_test.dart`. The build applies the naming rules
-  (`docs/library/NAMING.md`), maps muscles and validates them (failures go to a review queue), deduplicates, and
-  writes `assets/library/id_map.json` (old id → v2 id). It applies the hand decisions for my exercises in
-  `tool/library/pins.json` and the review fixes in `tool/library/overrides.json`. Bump `libraryVersion` in that tool
-  when the output changes, so installs re-apply it. The audit, migration table and review grid are in
-  `docs/library/`.
 - **Liftoff names:** `assets/liftoff_name_map.json` maps Liftoff exercise names to library ids, or defines
   a custom exercise for them.
 - **Gym equipment, rep ranges, RIR, rest times and the streak reminder:** in the app's Settings.

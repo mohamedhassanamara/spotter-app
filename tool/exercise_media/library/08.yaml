@@ -1,15 +1,22 @@
 ---
 id: edbv1_HsvHqgf
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Squat
 muscles:
   main: [quadriceps, glutes]
   helping: [hamstrings, calves]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: dumbbells
 start:
+  knees: 5
+  arms raised: 5
+  palms face: in
 end:
+  knees: 115
+  lean: 32
+  arms raised: 30
+  arms to the side: 40
 steps:
   - Stand with your feet shoulder-width apart, holding a dumbbell in each hand at your sides.
   - Keeping your chest up and core engaged, lower your body down by bending at the knees and hips, as if sitting back into a chair.
@@ -19,18 +26,33 @@ steps:
 
 ---
 id: edbv1_bBi35y3
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Standing Alternating Overhead Press
 other names:
   - dumbbell standing alternate overhead press
 muscles:
   main: [front delt]
   helping: [middle delt, triceps, abdominals]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front left
+body: standing
+equipment: dumbbells
 start:
+  arms to the side: 85
+  elbows point: down
+  palms face: forward
+  left:
+    arms raised: 70
+    elbows bent: 118
+  right:
+    arms raised: 172
+    elbows bent: 5
 end:
+  left:
+    arms raised: 172
+    elbows bent: 5
+  right:
+    arms raised: 70
+    elbows bent: 118
 steps:
   - Stand with your feet shoulder-width apart, holding a dumbbell in each hand at shoulder level with your palms facing forward.
   - Press one dumbbell overhead, fully extending your arm.
@@ -40,18 +62,33 @@ steps:
 
 ---
 id: edbv1_SxHteRW
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Standing Alternating Raise
 other names:
   - dumbbell standing alternate raise
 muscles:
   main: [front delt]
   helping: [traps, forearms]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front
+body: standing
+equipment: dumbbells
 start:
+  arms to the side: 85
+  elbows bent: 5
+  elbows point: back
+  left:
+    arms raised: 90
+    palms face: down
+  right:
+    arms raised: 10
+    palms face: in
 end:
+  left:
+    arms raised: 10
+    palms face: in
+  right:
+    arms raised: 90
+    palms face: down
 steps:
   - Stand with your feet shoulder-width apart, holding a dumbbell in each hand with your palms facing your body.
   - Keep your back straight and your core engaged.
@@ -63,16 +100,24 @@ steps:
 
 ---
 id: edbv1_3s4NnTh
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Standing Biceps Curl
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front
+body: standing
+equipment: dumbbells
 start:
+  arms raised: 20
+  arms to the side: 80
+  elbows bent: 8
+  elbows point: back
+  palms face: forward
 end:
+  arms raised: 16
+  elbows bent: 130
+  palms face: back-up
 steps:
   - Stand up straight with a dumbbell in each hand, palms facing forward and arms fully extended.
   - Keeping your upper arms stationary, exhale and curl the weights while contracting your biceps.
@@ -83,17 +128,22 @@ steps:
 
 ---
 id: Standing_Dumbbell_Calf_Raise
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Standing Calf Raise
 other names:
   - Standing Dumbbell Calf Raise
 muscles:
   main: [calves]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: dumbbells
 start:
+  knees: 2
+  arms raised: 4
+  palms face: in
+  heels up: 0
 end:
+  heels up: 38
 steps:
   - Stand with your feet shoulder-width apart, holding a dumbbell in each hand.
   - Raise your heels off the ground as high as possible, using your calves.
@@ -102,16 +152,30 @@ steps:
 
 ---
 id: edbv1_7inpWch
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Standing Concentration Curl
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: right
+body: standing
+feet width: 1.3
+equipment: dumbbell
+held with: right hand
 start:
+  lean: 60
+  knees: 20
+  left:
+    hands: on knees
+  right:
+    arms raised: 60
+    arms to the side: 0
+    elbows bent: 8
+    elbows point: back
+    palms face: forward
 end:
+  right:
+    elbows bent: 128
 steps:
   - Stand with your feet shoulder-width apart and hold a dumbbell in one hand, with your arm fully extended and palm facing inwards.
   - Place your opposite hand on your thigh for support.
@@ -123,16 +187,23 @@ steps:
 
 ---
 id: edbv1_laVRfDf
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Standing Front Raise Above Head
 muscles:
   main: [front delt]
   helping: [traps, biceps]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: dumbbells
 start:
+  arms raised: 14
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: out
+  palms face: back
 end:
+  arms raised: 170
+  palms face: forward
 steps:
   - Stand with your feet shoulder-width apart, holding a dumbbell in each hand with an overhand grip.
   - Keep your arms straight and lift the dumbbells in front of you, raising them above your head.
@@ -141,16 +212,30 @@ steps:
 
 ---
 id: edbv1_UmpPAAe
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Standing Kickback
 muscles:
   main: [triceps]
   helping: [front delt]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+feet width: 0.6
+equipment: dumbbells
 start:
+  lean: 45
+  knees: 25
+  left:
+    foot forward: 25
+  right:
+    foot forward: -25
+  arms raised: -25
+  arms to the side: -15
+  elbows bent: 90
+  elbows point: back
+  palms face: in
 end:
+  arms raised: -32
+  elbows bent: 5
 steps:
   - Stand with your feet shoulder-width apart and hold a dumbbell in each hand.
   - Bend your knees slightly and hinge forward at the hips, keeping your back straight.
@@ -160,18 +245,32 @@ steps:
 
 ---
 id: edbv1_8fgqP5a
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Standing Single-Arm Concentration Curl
 other names:
   - dumbbell standing one arm concentration curl
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front right
+body: standing
+feet width: 1.3
+equipment: dumbbell
+held with: right hand
 start:
+  lean: 50
+  knees: 15
+  left:
+    hands: on knees
+  right:
+    arms raised: 50
+    arms to the side: 0
+    elbows bent: 8
+    elbows point: back
+    palms face: forward
 end:
+  right:
+    elbows bent: 128
 steps:
   - Stand up straight with your feet shoulder-width apart and hold a dumbbell in one hand, palm facing up.
   - Place your free hand on your thigh for support.
@@ -183,18 +282,32 @@ steps:
 
 ---
 id: edbv1_BIb1tGo
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Standing Single-Arm Curl (Over Incline Bench)
 other names:
   - dumbbell standing one arm curl (over incline bench)
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: right
+body: standing
+also show: [preacher pad]
+equipment: dumbbell
+held with: right hand
 start:
+  lean: 5
+  left:
+    hands: on hips
+  right:
+    arms raised: 35
+    arms to the side: 0
+    elbows bent: 10
+    elbows point: down
+    palms face: up
 end:
+  right:
+    elbows bent: 125
+    palms face: back-up
 steps:
   - Stand with your feet shoulder-width apart, holding a dumbbell in one hand with your palm facing forward.
   - Place your other hand on an incline bench for support.
@@ -204,18 +317,30 @@ steps:
 
 ---
 id: edbv1_BCUR88E
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Standing Single-Arm Extension
 other names:
   - dumbbell standing one arm extension
 muscles:
   main: [triceps]
   helping: [front delt]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: right
+body: standing
+equipment: dumbbell
+held with: right hand
 start:
+  left:
+    hands: on hips
+  right:
+    arms raised: 172
+    arms to the side: 10
+    elbows bent: 5
+    elbows point: forward
+    palms face: in
 end:
+  right:
+    arms raised: 165
+    elbows bent: 125
 steps:
   - Stand with your feet shoulder-width apart, holding a dumbbell in one hand.
   - Raise the dumbbell overhead, fully extending your arm.
@@ -226,18 +351,30 @@ steps:
 
 ---
 id: edbv1_ocYc6Db
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Standing Single-Arm Palm in Press
 other names:
   - dumbbell standing one arm palm in press
 muscles:
   main: [front delt]
   helping: [middle delt, triceps, abdominals]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front right
+body: standing
+equipment: dumbbell
+held with: right hand
 start:
+  left:
+    hands: on hips
+  right:
+    arms raised: 40
+    arms to the side: 25
+    elbows bent: 135
+    elbows point: down
+    palms face: in
 end:
+  right:
+    arms raised: 173
+    elbows bent: 5
 steps:
   - Stand with your feet shoulder-width apart, holding a dumbbell in one hand at shoulder height with your palm facing inwards.
   - Engage your core and keep your back straight.
@@ -247,18 +384,31 @@ steps:
 
 ---
 id: edbv1_DU5Kkj2
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Standing Single-Arm Reverse Curl
 other names:
   - dumbbell standing one arm reverse curl
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front right
+body: standing
+equipment: dumbbell
+held with: right hand
 start:
+  left:
+    hands: on hips
+  right:
+    arms raised: 20
+    arms to the side: 80
+    elbows bent: 8
+    elbows point: back
+    palms face: back
 end:
+  right:
+    arms raised: 16
+    elbows bent: 115
+    palms face: forward-down
 steps:
   - Stand up straight with your feet shoulder-width apart and hold a dumbbell in one hand with an overhand grip.
   - Keep your arm fully extended and close to your body, with your palm facing down.
@@ -268,16 +418,23 @@ steps:
 
 ---
 id: edbv1_A6wtbuL
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Standing Overhead Press
 muscles:
   main: [front delt]
   helping: [middle delt, triceps, upper back]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front
+body: standing
+equipment: dumbbells
 start:
+  arms raised: 72
+  arms to the side: 85
+  elbows bent: 112
+  elbows point: down
+  palms face: forward
 end:
+  arms raised: 172
+  elbows bent: 5
 steps:
   - Stand with your feet shoulder-width apart, holding a dumbbell in each hand at shoulder level with your palms facing forward.
   - Press the dumbbells upward until your arms are fully extended overhead.
@@ -286,16 +443,23 @@ steps:
 
 ---
 id: edbv1_UilDHSs
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Standing Palms in Press
 muscles:
   main: [front delt]
   helping: [middle delt, triceps, lower chest]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front left
+body: standing
+equipment: dumbbells
 start:
+  arms raised: 40
+  arms to the side: 25
+  elbows bent: 135
+  elbows point: down
+  palms face: in
 end:
+  arms raised: 173
+  elbows bent: 5
 steps:
   - Stand with your feet shoulder-width apart, holding a dumbbell in each hand at shoulder level with your palms facing inwards.
   - Keeping your core engaged and your back straight, press the dumbbells upwards until your arms are fully extended overhead.
@@ -304,16 +468,25 @@ steps:
 
 ---
 id: edbv1_hq2hyDH
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Standing Preacher Curl
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+also show: [preacher pad]
+equipment: dumbbells
 start:
+  lean: 10
+  arms raised: 45
+  arms to the side: 0
+  elbows bent: 10
+  elbows point: down
+  palms face: up
 end:
+  elbows bent: 125
+  palms face: back-up
 steps:
   - Stand upright with your feet shoulder-width apart and hold a dumbbell in each hand, palms facing forward.
   - Rest the back of your upper arms against the preacher bench or an incline bench, with your elbows slightly bent.
@@ -325,16 +498,24 @@ steps:
 
 ---
 id: edbv1_0IgNjSM
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Standing Reverse Curl
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front
+body: standing
+equipment: dumbbells
 start:
+  arms raised: 20
+  arms to the side: 80
+  elbows bent: 8
+  elbows point: back
+  palms face: back
 end:
+  arms raised: 16
+  elbows bent: 115
+  palms face: forward-down
 steps:
   - Stand up straight with your feet shoulder-width apart and hold a dumbbell in each hand, palms facing your body.
   - Keeping your upper arms stationary, exhale and curl the weights while contracting your biceps. Continue to raise the weights until your biceps are fully contracted and the dumbbells are at shoulder level.
@@ -344,16 +525,22 @@ steps:
 
 ---
 id: edbv1_PdmaD0N
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Standing Triceps Extension
 muscles:
   main: [triceps]
   helping: [front delt]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: dumbbell
 start:
+  arms raised: 172
+  arms to the side: 10
+  elbows bent: 5
+  elbows point: forward
+  palms face: up
 end:
+  elbows bent: 120
 steps:
   - Stand with your feet shoulder-width apart and hold a dumbbell in one hand.
   - Raise the dumbbell overhead, keeping your arm straight.
@@ -363,16 +550,32 @@ steps:
 
 ---
 id: edbv1_aXtJhlg
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Step-Up
 muscles:
   main: [quadriceps, glutes]
   helping: [hamstrings, calves]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: right
+body: standing
+equipment: dumbbells
 start:
+  lean: 18
+  arms raised: 16
+  palms face: in
+  right:
+    foot up: 40
+    foot forward: 40
+    knees: 90
+  left:
+    foot forward: 0
+    knees: 5
 end:
+  lean: 0
+  knees: 4
+  arms raised: 5
+  left:
+    foot up: 40
+    foot forward: 40
 steps:
   - Stand in front of a bench or step with a dumbbell in each hand, palms facing your body.
   - Place your right foot on the bench or step, ensuring your entire foot is in contact with the surface.
@@ -383,18 +586,26 @@ steps:
 
 ---
 id: edbv1_5eLRITT
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Stiff-Leg Deadlift
 other names:
   - dumbbell stiff leg deadlift
 muscles:
   main: [glutes]
   helping: [hamstrings, lower back]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: dumbbells
 start:
+  knees: 8
+  arms raised: 5
+  arms to the side: 60
+  palms face: in
 end:
+  lean: 75
+  knees: 14
+  arms raised: 72
+  arms to the side: 5
 steps:
   - Stand with your feet shoulder-width apart, holding a dumbbell in each hand with an overhand grip.
   - Keeping your back straight and your core engaged, hinge at the hips and lower the dumbbells towards the ground, allowing a slight bend in your knees.
@@ -403,16 +614,23 @@ steps:
 
 ---
 id: edbv1_i8BdLTK
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Straight Arm Pullover
 muscles:
   main: [lower chest]
   helping: [upper chest, lats, triceps]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front left
+  height: 15
+body: lying
+equipment: dumbbell
 start:
+  arms raised: 90
+  arms to the side: 0
+  elbows bent: 3
+  elbows point: out
+  palms face: up
 end:
+  arms raised: 168
 steps:
   - Lie flat on a bench with your head at one end and your feet planted firmly on the ground.
   - Hold a dumbbell with both hands and extend your arms straight above your chest.
@@ -422,18 +640,26 @@ steps:
 
 ---
 id: edbv1_oom75KC
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Straight-Leg Deadlift
 other names:
   - dumbbell straight leg deadlift
 muscles:
   main: [glutes]
   helping: [hamstrings, lower back]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front left
+body: standing
+equipment: dumbbells
 start:
+  knees: 0
+  arms raised: 14
+  arms to the side: 5
+  elbows point: out
+  palms face: back
 end:
+  lean: 88
+  knees: 2
+  arms raised: 88
 steps:
   - Stand with your feet shoulder-width apart, holding a dumbbell in each hand with an overhand grip.
   - Keeping your back straight and your core engaged, hinge at the hips and lower the dumbbells towards the ground, allowing your torso to lean forward.
@@ -443,16 +669,26 @@ steps:
 
 ---
 id: edbv1_s5PdDyY
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Tate Press
 muscles:
   main: [triceps]
   helping: [front delt]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front
+  height: 30
+body: lying
+equipment: dumbbells
 start:
+  arms raised: 90
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: out
+  palms face: down
 end:
+  arms raised: 80
+  arms to the side: 50
+  elbows bent: 112
+  elbows point: out
 steps:
   - Sit on a flat bench with a dumbbell in each hand, palms facing each other.
   - Raise the dumbbells to shoulder height, then rotate your wrists so that your palms are facing away from you.
@@ -461,18 +697,27 @@ steps:
 
 ---
 id: edbv1_ainizkb
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Upright Row
 other names:
   - dumbbell upright row (back pov)
 muscles:
   main: [middle delt]
   helping: [traps, biceps]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front
+body: standing
+equipment: dumbbells
 start:
+  arms raised: 14
+  arms to the side: 12
+  elbows bent: 5
+  elbows point: out
+  palms face: back
 end:
+  arms raised: 98
+  arms to the side: 66
+  elbows bent: 122
+  elbows point: up
 steps:
   - Stand with your feet shoulder-width apart, holding a dumbbell in each hand with an overhand grip.
   - Let the dumbbells hang in front of your thighs, with your arms fully extended.
@@ -482,16 +727,23 @@ steps:
 
 ---
 id: edbv1_vmwLyCg
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell W-Press
 muscles:
   main: [front delt]
   helping: [middle delt, triceps, lower chest]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front
+body: seated
+equipment: dumbbells
 start:
+  arms raised: 40
+  arms to the side: 88
+  elbows bent: 115
+  elbows point: down
+  palms face: forward
 end:
+  arms raised: 150
+  elbows bent: 5
 steps:
   - Sit on a bench with a dumbbell in each hand, palms facing forward.
   - Raise the dumbbells to shoulder height, elbows bent and palms facing forward.
@@ -501,16 +753,31 @@ steps:
 
 ---
 id: edbv1_kXaIn5A
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Zottman Curl
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: dumbbell
-body: 
-equipment: 
-start:
-end:
+camera:
+  from: front left
+body: standing
+equipment: dumbbells
+positions:
+  1:
+    arms raised: 20
+    arms to the side: 80
+    elbows bent: 8
+    palms face: forward
+  2:
+    arms raised: 16
+    elbows bent: 130
+    palms face: back-up
+  3:
+    palms face: forward-down
+  4:
+    arms raised: 20
+    elbows bent: 8
+    palms face: back
+movement: around
 steps:
   - Stand up straight with a dumbbell in each hand, palms facing your body.
   - Keep your elbows close to your torso and rotate your palms to face forward.
@@ -521,16 +788,27 @@ steps:
 
 ---
 id: edbv1_jvp6DiD
-waiting for: a description   # take this line out when the movement is written
 name: Elbow-to-Knee
 muscles:
   main: [abdominals]
   helping: [obliques]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: front left
+  height: 15
+body: lying
+on: floor
+equipment: none
 start:
+  hips bent: 3
+  knees: 3
+  hands: behind head
 end:
+  lean: 30
+  back rounded: 35
+  twist: 45
+  left:
+    hips bent: 100
+    knees: 110
 steps:
   - Start by lying flat on your back with your knees bent and feet flat on the ground.
   - Place your hands behind your head with your elbows pointing outwards.
@@ -542,18 +820,29 @@ steps:
 
 ---
 id: edbv1_fprd84i
-waiting for: a description   # take this line out when the movement is written
 name: EZ-Bar Anti Gravity Press
 other names:
   - ez barbell anti gravity press
 muscles:
   main: [front delt]
   helping: [middle delt, triceps, lower chest]
-# the app says: ez barbell
-body: 
-equipment: 
+camera:
+  from: left
+body: face down
+on: bench
+equipment: ez bar
+bench angle: 35
+grip width: 1.1
 start:
+  knees: 20
+  arms raised: 60
+  arms to the side: 60
+  elbows bent: 130
+  elbows point: down-out
+  palms face: forward
 end:
+  arms raised: 170
+  elbows bent: 8
 steps:
   - Start by standing with your feet shoulder-width apart and holding the ez barbell with an overhand grip.
   - Raise the barbell to shoulder height, keeping your elbows slightly bent and your palms facing forward.
@@ -562,18 +851,27 @@ steps:
 
 ---
 id: edbv1_V4ryaZa
-waiting for: a description   # take this line out when the movement is written
 name: EZ-Bar Close-Grip Curl
 other names:
   - ez barbell close-grip curl
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: ez barbell
-body: 
-equipment: 
+camera:
+  from: front
+body: standing
+equipment: ez bar
+grip width: 0.45
 start:
+  arms raised: 8
+  arms to the side: 0
+  elbows bent: 8
+  elbows point: back
+  palms face: forward
 end:
+  arms raised: 14
+  elbows bent: 130
+  palms face: back-up
 steps:
   - Stand up straight with your feet shoulder-width apart and hold the ez barbell with an underhand grip, hands shoulder-width apart.
   - Keep your elbows close to your torso and your upper arms stationary throughout the movement.
@@ -583,18 +881,27 @@ steps:
 
 ---
 id: EZ-Bar_Curl
-waiting for: a description   # take this line out when the movement is written
 name: EZ-Bar Curl
 other names:
   - ez barbell curl
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: ez barbell
-body: 
-equipment: 
+camera:
+  from: front left
+body: standing
+equipment: ez bar
+grip width: 0.95
 start:
+  arms raised: 8
+  arms to the side: 0
+  elbows bent: 8
+  elbows point: back
+  palms face: forward
 end:
+  arms raised: 14
+  elbows bent: 130
+  palms face: back-up
 steps:
   - Stand up straight with your feet shoulder-width apart and hold the ez barbell with an underhand grip, palms facing up.
   - Keep your elbows close to your torso and your upper arms stationary throughout the movement.
@@ -604,18 +911,28 @@ steps:
 
 ---
 id: edbv1_DgZQ11d
-waiting for: a description   # take this line out when the movement is written
 name: EZ-Bar Decline Close-Grip Face Press
 other names:
   - ez barbell decline close grip face press
 muscles:
   main: [triceps]
   helping: [lower chest, front delt]
-# the app says: ez barbell
-body: 
-equipment: 
+camera:
+  from: front left
+body: lying
+equipment: ez bar
+bench angle: -20
+grip width: 0.45
 start:
+  arms raised: 90
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: down
+  palms face: down
 end:
+  arms raised: 85
+  elbows bent: 108
+  palms face: forward
 steps:
   - Lie on a decline bench with your head lower than your feet.
   - Grasp the ez barbell with a close grip, palms facing each other.
@@ -626,18 +943,28 @@ steps:
 
 ---
 id: edbv1_KyLtiLT
-waiting for: a description   # take this line out when the movement is written
 name: EZ-Bar Incline Triceps Extension
 other names:
   - ez barbell incline triceps extension
 muscles:
   main: [triceps]
   helping: [front delt]
-# the app says: ez barbell
-body: 
-equipment: 
+camera:
+  from: left
+body: lying
+equipment: ez bar
+bench angle: 45
+grip width: 0.9
 start:
+  arms raised: 140
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: forward-down
+  palms face: forward-down
 end:
+  arms raised: 142
+  elbows bent: 105
+  palms face: forward-up
 steps:
   - Set up an incline bench at a 45-degree angle.
   - Sit on the bench with your back against the pad and hold the ez barbell with an overhand grip.
@@ -648,18 +975,28 @@ steps:
 
 ---
 id: edbv1_hnOYgH3
-waiting for: a description   # take this line out when the movement is written
 name: EZ-Bar JM Bench Press
 other names:
   - ez barbell jm bench press
 muscles:
   main: [triceps]
   helping: [lower chest, front delt]
-# the app says: ez barbell
-body: 
-equipment: 
+camera:
+  from: left
+body: lying
+equipment: ez bar
+grip width: 0.9
 start:
+  arms raised: 88
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: down-out
+  palms face: down
 end:
+  arms raised: 48
+  elbows bent: 118
+  elbows point: back-down
+  palms face: forward
 steps:
   - Lie flat on a bench with your feet flat on the ground and your back pressed against the bench.
   - Grasp the ez barbell with an overhand grip, slightly wider than shoulder-width apart.
@@ -669,18 +1006,27 @@ steps:
 
 ---
 id: edbv1_Y5X65IB
-waiting for: a description   # take this line out when the movement is written
 name: EZ-Bar Reverse-Grip Curl
 other names:
   - ez barbell reverse grip curl
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: ez barbell
-body: 
-equipment: 
+camera:
+  from: front left
+body: standing
+equipment: ez bar
+grip width: 0.95
 start:
+  arms raised: 8
+  arms to the side: 0
+  elbows bent: 8
+  elbows point: back
+  palms face: back
 end:
+  arms raised: 14
+  elbows bent: 122
+  palms face: forward-down
 steps:
   - Stand up straight with your feet shoulder-width apart and hold the ez barbell with an underhand grip.
   - Keep your elbows close to your torso and your upper arms stationary throughout the exercise.
@@ -692,18 +1038,29 @@ steps:
 
 ---
 id: edbv1_vBNyir7
-waiting for: a description   # take this line out when the movement is written
 name: EZ-Bar Reverse-Grip Preacher Curl
 other names:
   - ez barbell reverse grip preacher curl
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: ez barbell
-body: 
-equipment: 
+camera:
+  from: left
+body: seated
+equipment: ez bar
+also show: [preacher pad]
+back rest: no
+grip width: 0.9
 start:
+  lean: 10
+  arms raised: 50
+  arms to the side: 0
+  elbows bent: 10
+  elbows point: back-down
+  palms face: back-down
 end:
+  elbows bent: 106
+  palms face: forward-down
 steps:
   - Sit on a preacher bench with your chest against the pad and your feet flat on the floor.
   - Grasp the ez barbell with an underhand grip, hands shoulder-width apart.
@@ -714,18 +1071,28 @@ steps:
 
 ---
 id: edbv1_iaapw0g
-waiting for: a description   # take this line out when the movement is written
 name: EZ-Bar Seated Triceps Extension
 other names:
   - ez barbell seated triceps extension
 muscles:
   main: [triceps]
   helping: [front delt]
-# the app says: ez barbell
-body: 
-equipment: 
+camera:
+  from: left
+body: seated
+equipment: ez bar
+back rest: no
+grip width: 0.9
 start:
+  arms raised: 168
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: forward
+  palms face: forward
 end:
+  arms raised: 166
+  elbows bent: 115
+  palms face: up
 steps:
   - Sit on a bench with your back straight and feet flat on the ground.
   - Hold the ez barbell with an overhand grip, hands shoulder-width apart.
@@ -736,18 +1103,30 @@ steps:
 
 ---
 id: edbv1_Ye5Qxb0
-waiting for: a description   # take this line out when the movement is written
 name: EZ-Bar Spider Curl
 other names:
   - ez barbell spider curl
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: ez barbell
-body: 
-equipment: 
+camera:
+  from: front left
+body: face down
+on: bench
+equipment: ez bar
+bench angle: 55
+grip width: 0.8
 start:
+  knees: 20
+  arms raised: 45
+  arms to the side: 0
+  elbows bent: 6
+  elbows point: back-down
+  palms face: forward-up
 end:
+  arms raised: 48
+  elbows bent: 130
+  palms face: back
 steps:
   - Stand with your feet shoulder-width apart and hold the ez barbell with an underhand grip, palms facing up.
   - Rest your upper arms on a preacher bench or stability ball, allowing your elbows to hang down.
@@ -758,17 +1137,27 @@ steps:
 
 ---
 id: edbv1_awG04cF
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Finger Curl
 other names:
   - finger curls
 muscles:
   main: [forearms]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: front left
+body: seated
+equipment: barbell
+back rest: no
+grip width: 0.9
 start:
+  lean: 35
+  arms raised: 45
+  arms to the side: 0
+  elbows bent: 75
+  elbows point: back-down
+  palms face: back-up
+  wrists bent: -60
 end:
+  wrists bent: 0
 steps:
   - Sit on a bench with your feet flat on the ground and hold a barbell with an underhand grip, palms facing up.
   - Rest your forearms on your thighs, allowing your wrists to hang off the edge.
@@ -778,17 +1167,24 @@ steps:
 
 ---
 id: edbv1_AR0ig3o
-waiting for: a description   # take this line out when the movement is written
 name: Flexion Leg Sit-Up (Bent Knee)
 other names:
   - flexion leg sit up (bent knee)
 muscles:
   main: [abdominals]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: left
+body: lying
+on: floor
+equipment: none
 start:
+  knees: 95
+  hands: behind head
 end:
+  lean: 45
+  back rounded: 25
+  hips bent: 115
+  knees: 125
 steps:
   - Lie flat on your back with your knees bent and feet flat on the ground.
   - Place your hands behind your head with your elbows pointing outwards.
@@ -799,18 +1195,31 @@ steps:
 
 ---
 id: edbv1_KZn52RC
-waiting for: a description   # take this line out when the movement is written
 name: Flexion Leg Sit-Up (Straight Arm)
 other names:
   - flexion leg sit up (straight arm)
 muscles:
   main: [abdominals]
   helping: [quadriceps]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: left
+body: lying
+on: floor
+equipment: none
 start:
+  hips bent: 3
+  knees: 3
+  arms raised: 172
+  arms to the side: 10
+  elbows bent: 5
+  palms face: forward
 end:
+  lean: 45
+  back rounded: 20
+  hips bent: 105
+  knees: 90
+  arms raised: 80
+  arms to the side: 5
 steps:
   - Lie flat on your back with your legs extended and arms straight above your head.
   - Engaging your abs, lift your upper body off the ground while simultaneously lifting your legs towards your chest.
@@ -820,38 +1229,58 @@ steps:
 
 ---
 id: edbv1_neonEDL
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Floor Fly
 other names:
   - floor fly (with barbell)
 muscles:
   main: [lower chest]
   helping: [upper chest, front delt, triceps]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: front left
+  height: 14
+body: hands and feet
+equipment: barbells
+feet width: 1
 start:
+  grip width: 0.75
+  arms raised: 80
+  elbows bent: 5
+  elbows point: out
 end:
+  grip width: 2.1
+  elbows bent: 32
 steps:
-  - Lie flat on your back on the floor with your knees bent and feet flat on the ground.
-  - Hold a barbell with an overhand grip, arms extended straight up over your chest.
-  - Slowly lower the barbell out to the sides, keeping a slight bend in your elbows.
-  - Lower the barbell until your arms are parallel to the floor, feeling a stretch in your chest.
-  - Pause for a moment, then squeeze your chest muscles to bring the barbell back to the starting position.
-  - Repeat for the desired number of repetitions.
-
+  - Put two loaded barbells side by side on the floor and hold the middle of each one in a push-up position.
+  - Keep your body in one line and your elbows slightly bent.
+  - Let the barbells roll apart slowly while your chest comes down.
+  - Squeeze your chest to roll them back together under your shoulders.
 ---
 id: edbv1_UVo2Qs2
-waiting for: a description   # take this line out when the movement is written
 name: Flutter Kicks
 muscles:
   main: [glutes]
   helping: [abdominals]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: left
+body: lying
+on: floor
+equipment: none
 start:
+  knees: 3
+  arms raised: -4
+  arms to the side: 0
+  elbows bent: 2
+  palms face: back
+  wrists bent: 32
+  left:
+    hips bent: 10
+  right:
+    hips bent: 35
 end:
+  left:
+    hips bent: 35
+  right:
+    hips bent: 10
 steps:
   - Lie flat on your back with your legs extended and your hands by your sides.
   - Engage your core and lift your legs off the ground about 6 inches.
@@ -860,16 +1289,22 @@ steps:
 
 ---
 id: edbv1_CosupLu
-waiting for: a description   # take this line out when the movement is written
 name: Front Plank with Twist
 muscles:
   main: [obliques]
   helping: [front delt]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: front left
+body: hands and feet
+equipment: none
+grip width: 1.1
 start:
+  elbows bent: 4
 end:
+  twist: -65
+  right:
+    arms raised: 90
+    arms to the side: 90
 steps:
   - Start in a high plank position with your hands directly under your shoulders and your body in a straight line from head to toe.
   - Engage your core and glutes to maintain a stable position.
@@ -881,16 +1316,30 @@ steps:
 
 ---
 id: edbv1_IL0JUxR
-waiting for: a description   # take this line out when the movement is written
 name: Gironda Sternum Chin
 muscles:
   main: [lats]
   helping: [biceps, upper back, rear delt]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: left
+body: hanging
+equipment: none
+grip width: 1.1
 start:
+  arms raised: 172
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: down-forward
+  palms face: back
+  lean: -5
 end:
+  lean: -50
+  back rounded: -20
+  head bent: -25
+  arms raised: 10
+  elbows bent: 105
+  elbows point: back
+  knees: 20
 steps:
   - Stand facing a high bar with your feet shoulder-width apart.
   - Reach up and grab the bar with an overhand grip, slightly wider than shoulder-width apart.
@@ -901,16 +1350,29 @@ steps:
 
 ---
 id: edbv1_bmwlYvD
-waiting for: a description   # take this line out when the movement is written
 name: Gorilla Chin
 muscles:
   main: [abdominals]
   helping: [forearms, biceps]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: left
+body: hanging
+equipment: none
+grip width: 1
 start:
+  arms raised: 172
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: down-forward
+  palms face: back
 end:
+  lean: -15
+  back rounded: 20
+  arms raised: 40
+  elbows bent: 135
+  elbows point: down
+  hips bent: 120
+  knees: 115
 steps:
   - Stand with your feet shoulder-width apart and your knees slightly bent.
   - Grasp a pull-up bar with an overhand grip, slightly wider than shoulder-width apart.
@@ -921,16 +1383,26 @@ steps:
 
 ---
 id: edbv1_mWppALS
-waiting for: a description   # take this line out when the movement is written
 name: Groin Crunch
 muscles:
   main: [abdominals]
   helping: [adductors]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: front left
+  height: 15
+body: lying
+on: floor
+equipment: none
 start:
+  hips bent: 60
+  knees: 90
+  legs to the side: 35
+  hands: behind head
 end:
+  back rounded: 30
+  hips bent: 115
+  knees: 110
+  legs to the side: 45
 steps:
   - Lie flat on your back with your knees bent and feet flat on the ground.
   - Place your hands behind your head with your elbows pointing outwards.
@@ -961,16 +1433,20 @@ steps:
 
 ---
 id: Hanging_Leg_Raise
-waiting for: a description   # take this line out when the movement is written
 name: Hanging Leg Raise
 muscles:
   main: [abdominals]
   helping: [obliques, forearms]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: front left
+body: hanging
+equipment: none
 start:
+  hips bent: 0
+  knees: 10
 end:
+  hips bent: 88
+  knees: 20
 steps:
   - Hang from a pull-up bar with your arms fully extended and your palms facing away from you.
   - Engage your core and lift your legs up in front of you, keeping them straight.
@@ -980,16 +1456,21 @@ steps:
 
 ---
 id: edbv1_nuBF9MO
-waiting for: a description   # take this line out when the movement is written
 name: Hanging Pike
 muscles:
   main: [abdominals]
   helping: [front delt]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: left
+body: hanging
+equipment: none
 start:
+  hips bent: 0
 end:
+  lean: -45
+  back rounded: 30
+  arms raised: 150
+  hips bent: 125
 steps:
   - Hang from a pull-up bar with your arms fully extended and your palms facing away from you.
   - Engage your core and lift your legs up towards the bar, keeping them straight.
@@ -999,17 +1480,22 @@ steps:
 
 ---
 id: edbv1_pj0X0tF
-waiting for: a description   # take this line out when the movement is written
 name: Hanging Straight-Leg Hip Raise
 other names:
   - hanging straight leg hip raise
 muscles:
   main: [abdominals]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: left
+body: hanging
+equipment: none
 start:
+  hips bent: 0
 end:
+  lean: -30
+  back rounded: 40
+  arms raised: 160
+  hips bent: 105
 steps:
   - Hang from a pull-up bar with your arms fully extended and your palms facing away from you.
   - Engage your core and lift your legs up in front of you until they are parallel to the ground.

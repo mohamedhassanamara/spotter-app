@@ -35,7 +35,7 @@ class LibraryInstallResult {
   });
   final List<LibraryRemap> remapped;
 
-  /// Old library exercises with data and no faithful v2 entry: kept, as custom exercises (silhouette thumbnail).
+  /// Old library exercises with data and no faithful v2 entry: kept, as custom exercises (silhouette picture).
   final List<({String id, String name})> toCustom;
 
   /// Old library exercises without any data, removed.
@@ -45,11 +45,11 @@ class LibraryInstallResult {
   final bool backupWritten;
 }
 
-/// Installs library v2 ([LibraryMeta], loaded first) and migrates an existing database onto it, without losing anything:
-/// 1. a full export is written first (`Documents/backups/spotter-before-library-v2-…json`);
+/// Installs the bundled exercises ([LibraryMeta], loaded first) and migrates an existing database onto it, without losing anything:
+/// 1. a full export is written first (`Documents/backups/spotter-before-library-v<n>-…json`);
 /// 2. the v2 rows are written (favourites kept);
 /// 3. every old id in the id map moves to its v2 id everywhere: history, routines and program slots, ego flags, Jeff videos,
-///    media, ExerciseDB V2 links, ranks and toggles, per-exercise equipment/steps/patterns/max load/plate setup, form resets;
+///    ranks and toggles, per-exercise equipment/steps/patterns/max load/plate setup, form resets;
 ///    the sets themselves are never touched (history keeps its values, only the exercise id it points to changes);
 /// 4. an old library exercise with no v2 equivalent becomes custom when anything references it, else it is removed;
 /// 5. the routine customs the library ships are added when missing.
@@ -81,9 +81,9 @@ class LibraryInstaller {
 
     final before = {for (final r in await _db.select(_db.exercises).get()) r.id: r};
     var backupWritten = false;
-    if (installed == null && before.isNotEmpty && _db.saveExport != null) {
+    if (before.isNotEmpty && _db.saveExport != null) {
       // The real history must survive: the existing export, before anything changes. No backup, no migration.
-      await _db.saveExport!('library-v2', await _db.exportAllTables());
+      await _db.saveExport!('library-v${LibraryMeta.version}', await _db.exportAllTables());
       backupWritten = true;
     }
 
@@ -109,7 +109,6 @@ class LibraryInstaller {
             isCustom: const Value(false),
             source: const Value('library'),
             credit: const Value(null),
-            edbV1Id: Value(i.media),
           );
           b.insert(_db.exercises, row, onConflict: DoUpdate((_) => row.copyWith(isFavorite: const Value.absent(), notes: const Value.absent())));
         }
@@ -138,7 +137,6 @@ class LibraryInstaller {
             images: Value('[]'),
             extraImages: Value('[]'),
             credit: Value(null),
-            edbV1Id: Value(null),
           ));
           if (!row.isCustom) toCustom.add((id: row.id, name: row.name));
         } else {
@@ -146,11 +144,6 @@ class LibraryInstaller {
           removed++;
         }
       }
-      // Media rows of customs: their own pick never applies (silhouette).
-      for (final c in toCustom) {
-        await _db.customUpdate('DELETE FROM media_matches WHERE exercise_id = ?', variables: [Variable.withString(c.id)], updates: {_db.mediaMatches});
-      }
-
       // 5. routine customs a fresh install needs.
       for (final c in LibraryMeta.customs) {
         final n = await _db.into(_db.exercises).insert(
@@ -162,12 +155,16 @@ class LibraryInstaller {
                 equipment: Value(c.equipment),
                 mechanic: Value(c.mechanic),
                 category: const Value('strength'),
+                instructions: Value(jsonEncode(c.instructions)),
                 isCustom: const Value(true),
                 source: const Value('custom'),
               ),
               mode: InsertMode.insertOrIgnore,
             );
         if (n > 0 && !before.containsKey(c.id)) seeded++;
+        // One that was there before our set had steps for it gets them; anything edited stays.
+        await (_db.update(_db.exercises)..where((t) => t.id.equals(c.id) & t.instructions.equals('[]')))
+            .write(ExercisesCompanion(instructions: Value(jsonEncode(c.instructions))));
       }
 
       await _db.putSetting(versionKey, '${LibraryMeta.version}');
@@ -211,7 +208,7 @@ class LibraryInstaller {
       await _db.customUpdate('UPDATE $table SET exercise_id = ? WHERE exercise_id = ?', variables: [t, f]);
     }
     // One row per exercise: the survivor's own row wins.
-    for (final table in const ['pinned_videos', 'edb_v2_maps']) {
+    for (final table in const ['pinned_videos']) {
       await _db.customUpdate('UPDATE OR IGNORE $table SET exercise_id = ? WHERE exercise_id = ?', variables: [t, f]);
     }
     final old = await (_db.select(_db.exercises)..where((x) => x.id.equals(from))).getSingle();
@@ -226,7 +223,7 @@ class LibraryInstaller {
 
   Future<void> _deleteExercise(String id) async {
     final v = Variable.withString(id);
-    for (final table in const ['media_matches', 'pinned_videos', 'edb_v2_maps']) {
+    for (final table in const ['pinned_videos']) {
       await _db.customUpdate('DELETE FROM $table WHERE exercise_id = ?', variables: [v]);
     }
     await _db.customUpdate('DELETE FROM exercises WHERE id = ?', variables: [v], updates: {_db.exercises});
@@ -242,9 +239,6 @@ class LibraryInstaller {
       for (final r in await _db.customSelect('SELECT DISTINCT exercise_id AS id FROM $table').get()) {
         out.add(r.read<String>('id'));
       }
-    }
-    for (final r in await _db.customSelect("SELECT exercise_id AS id FROM edb_v2_maps WHERE status = 'confirmed'").get()) {
-      out.add(r.read<String>('id'));
     }
     for (final key in exerciseKeyedSettings) {
       final raw = await _db.getSetting(key);

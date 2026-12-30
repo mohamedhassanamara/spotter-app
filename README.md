@@ -154,9 +154,8 @@ and the data files are explained in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
 ## Credits
 
-- Exercise data: [hasaneyldrm/exercises-dataset](https://github.com/hasaneyldrm/exercises-dataset), MIT License © 2026 Hasan Emir Yıldırım.
-  Names were normalized and muscles remapped.
-- Exercise animations © [Gym visual](https://gymvisual.com/), not covered by that licence; see [docs/library/LICENSES.md](docs/library/LICENSES.md).
+- Exercise pictures: drawn for Spotter with [its own tool](tool/exercise_media/README.md).
+- Parts of the exercise data: [hasaneyldrm/exercises-dataset](https://github.com/hasaneyldrm/exercises-dataset), MIT License © 2026 Hasan Emir Yıldırım.
 - Body figure paths: [react-native-body-highlighter](https://github.com/HichamELBSI/react-native-body-highlighter) by ELABBASSI Hicham, MIT License.
 - Fonts: [Oxanium](https://fonts.google.com/specimen/Oxanium) and [Barlow](https://fonts.google.com/specimen/Barlow), SIL Open Font License.
 - All third-party assets: [LICENSES.md](LICENSES.md)

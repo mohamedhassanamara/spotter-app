@@ -1,15 +1,20 @@
 ---
 id: edbv1_2gPfomN
-waiting for: a description   # take this line out when the movement is written
 name: 3/4 Sit-Up
 muscles:
   main: [abdominals]
   helping: [lower back]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: left
+body: lying
+on: floor
+equipment: none
 start:
+  knees: 95
+  hands: behind head
 end:
+  lean: 55
+  back rounded: 25
 steps:
   - Lie flat on your back with your knees bent and feet flat on the ground.
   - Place your hands behind your head with your elbows pointing outwards.
@@ -19,18 +24,26 @@ steps:
 
 ---
 id: liftoff_roman_chair_side_bend
-waiting for: a description   # take this line out when the movement is written
 name: 45° Side Bend
 other names:
   - Roman Chair Side Bend
 muscles:
   main: [obliques]
   helping: [lower back]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: left
+body: hips on pad
+equipment: none
 start:
+  twist: 80
+  side bend: -40
+  hands: on chest
+  left:
+    knees out: 60
+  right:
+    knees out: -60
 end:
+  side bend: 15
 steps:
   - Stand with your feet shoulder-width apart and your arms extended straight down by your sides.
   - Keeping your back straight and your core engaged, slowly bend your torso to one side, lowering your hand towards your knee.
@@ -40,15 +53,33 @@ steps:
 
 ---
 id: edbv1_1ZFqTDN
-waiting for: a description   # take this line out when the movement is written
 name: Air Bike
 muscles:
   main: [abdominals]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: front left
+  height: 15
+body: lying
+on: floor
+equipment: none
 start:
+  back rounded: 30
+  twist: -35
+  hands: behind head
+  right:
+    hips bent: 105
+    knees: 100
+  left:
+    hips bent: 25
+    knees: 5
 end:
+  twist: 35
+  right:
+    hips bent: 25
+    knees: 5
+  left:
+    hips bent: 105
+    knees: 100
 steps:
   - Lie flat on your back with your hands placed behind your head.
   - Lift your legs off the ground and bend your knees at a 90-degree angle.
@@ -58,18 +89,28 @@ steps:
 
 ---
 id: edbv1_qaZVsGk
-waiting for: a description   # take this line out when the movement is written
 name: Alternating Heel Touchers
 other names:
   - alternate heel touchers
 muscles:
   main: [abdominals]
   helping: [obliques]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: front left
+  height: 25
+body: lying
+on: floor
+equipment: none
 start:
+  knees: 118
+  back rounded: 25
+  side bend: 28
+  arms raised: 14
+  arms to the side: 80
+  elbows bent: 3
+  palms face: in
 end:
+  side bend: -28
 steps:
   - Lie flat on your back with your knees bent and feet flat on the ground.
   - Extend your arms straight out to the sides, parallel to the ground.
@@ -79,18 +120,41 @@ steps:
 
 ---
 id: edbv1_4IKbhHV
-waiting for: a description   # take this line out when the movement is written
 name: Cable Alternating Lat Pulldown
 other names:
   - alternate lateral pulldown
 muscles:
   main: [lats]
   helping: [biceps, upper back]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: back left
+body: seated
+on: machine seat
+back rest: no
+equipment: cable
+handle: single
+pulls from: above
 start:
+  lean: -5
+  palms face: forward
+  elbows point: out-down
+  right:
+    arms raised: 165
+    arms to the side: 70
+    elbows bent: 10
+  left:
+    arms raised: 45
+    arms to the side: 80
+    elbows bent: 125
 end:
+  right:
+    arms raised: 45
+    arms to the side: 80
+    elbows bent: 125
+  left:
+    arms raised: 165
+    arms to the side: 70
+    elbows bent: 10
 steps:
   - Sit on the cable machine with your back straight and feet flat on the ground.
   - Grasp the handles with an overhand grip, slightly wider than shoulder-width apart.
@@ -100,16 +164,27 @@ steps:
 
 ---
 id: edbv1_PAgTVaK
-waiting for: a description   # take this line out when the movement is written
 name: Assisted Chest Dip (Kneeling)
 muscles:
   main: [lower chest]
   helping: [triceps, front delt]
-# the app says: leverage machine
-body: 
-equipment: 
+camera:
+  from: left
+body: dips
+equipment: machine
+machine moves: knees
 start:
+  arms raised: 5
+  elbows bent: 5
+  hips bent: 15
+  knees: 95
+  lean: 10
 end:
+  lean: 30
+  hips bent: 40
+  arms raised: -40
+  arms to the side: 10
+  elbows bent: 95
 steps:
   - Adjust the machine to your desired height and secure your knees on the pad.
   - Grasp the handles with your palms facing down and your arms fully extended.
@@ -119,33 +194,57 @@ steps:
 
 ---
 id: edbv1_8K0w2yA
-waiting for: a description   # take this line out when the movement is written
 name: Assisted Hanging Knee Raise with Throw Down
 muscles:
   main: [abdominals]
   helping: [lower back]
-# the app says: assisted
-body: 
-equipment: 
+camera:
+  from: left
+body: hanging
+equipment: none
+grip width: 1.3
+partner:
+  forward: 92
+  turned: 180
+  start:
+    lean: 12
+    arms raised: 40
+    arms to the side: 5
+    elbows bent: 30
+    palms face: forward
+  end:
+    lean: 16
+    arms raised: 62
+    elbows bent: 25
 start:
+  hips bent: 0
+  knees: 8
 end:
+  hips bent: 105
+  knees: 100
+  back rounded: 15
 steps:
-  - Hang from a pull-up bar with your arms fully extended and your palms facing away from you.
-  - Engage your core and lift your knees towards your chest, keeping your legs together.
-  - Once your knees are at chest level, explosively throw your legs down towards the ground, extending them fully.
-  - Allow your legs to swing back up and repeat the movement for the desired number of repetitions.
-
+  - Hang from the bar with straight arms, your partner standing in front of you.
+  - Pull your knees up to your chest.
+  - Your partner pushes them down; slow them with your abs.
+  - Stop any swinging and repeat.
 ---
 id: edbv1_03lzqwk
-waiting for: a description   # take this line out when the movement is written
 name: Assisted Hanging Knee Raise
 muscles:
   main: [abdominals]
-# the app says: assisted
-body: 
-equipment: 
+camera:
+  from: front left
+body: hanging
+equipment: none
+grip width: 1.2
 start:
+  hips bent: 5
+  knees: 10
 end:
+  hips bent: 115
+  knees: 115
+  back rounded: 20
 steps:
   - Hang from a pull-up bar with your arms fully extended and your palms facing away from you.
   - Engage your core muscles and lift your knees towards your chest, bending at the hips and knees.
@@ -155,61 +254,114 @@ steps:
 
 ---
 id: edbv1_UGhRD1A
-waiting for: a description   # take this line out when the movement is written
 name: Assisted Lying Leg Raise with Lateral Throw Down
 muscles:
   main: [abdominals]
   helping: [obliques]
-# the app says: assisted
-body: 
-equipment: 
+camera:
+  from: left
+  height: 38
+body: lying
+on: floor
+equipment: none
+partner:
+  forward: -118
+  turned: 0
+  start:
+    lean: 18
+    arms raised: 70
+    arms to the side: 5
+    elbows bent: 30
+    palms face: down
+  end:
+    lean: 30
+    arms raised: 88
+    elbows bent: 5
+    palms face: forward
 start:
+  arms raised: 165
+  arms to the side: 10
+  elbows bent: 45
+  elbows point: out
+  hips bent: 6
+  knees: 0
+middle:
+  hips bent: 88
 end:
+  hips bent: 35
+  left:
+    legs to the side: 45
+  right:
+    legs to the side: -45
 steps:
-  - Lie flat on your back with your legs extended and your arms by your sides.
-  - Place your hands under your glutes for support.
-  - Engage your abs and lift your legs off the ground, keeping them straight.
-  - While keeping your legs together, lower them to one side until they are a few inches above the ground.
-  - Pause for a moment, then lift your legs back to the starting position.
-  - Repeat the movement to the other side.
-  - Continue alternating sides for the desired number of repetitions.
-
+  - Lie on your back with your partner standing at your head, and hold their ankles.
+  - Raise your straight legs until they point up.
+  - Your partner throws them down to one side; brake them before they touch the floor.
+  - Raise them again and change sides every time.
 ---
 id: edbv1_VX5YKR5
-waiting for: a description   # take this line out when the movement is written
 name: Assisted Lying Leg Raise with Throw Down
 muscles:
   main: [abdominals]
   helping: [quadriceps]
-# the app says: assisted
-body: 
-equipment: 
+camera:
+  from: left
+body: lying
+on: floor
+equipment: none
+partner:
+  forward: -118
+  turned: 0
+  start:
+    lean: 18
+    arms raised: 70
+    arms to the side: 5
+    elbows bent: 30
+    palms face: down
+  end:
+    lean: 30
+    arms raised: 88
+    elbows bent: 5
+    palms face: forward
 start:
+  arms raised: 165
+  arms to the side: 10
+  elbows bent: 45
+  elbows point: out
+  hips bent: 6
+  knees: 0
 end:
+  hips bent: 88
 steps:
-  - Lie flat on your back with your legs extended and your arms by your sides.
-  - Place your hands under your glutes for support.
-  - Engage your core and lift your legs off the ground, keeping them straight.
-  - Raise your legs until they are perpendicular to the ground.
-  - Lower your legs back down to the starting position.
-  - Simultaneously, throw your legs down towards the ground, keeping them straight.
-  - Raise your legs back up to the starting position.
-  - Repeat for the desired number of repetitions.
-
+  - Lie on your back with your partner standing at your head, and hold their ankles.
+  - Raise your straight legs until they point up.
+  - Your partner throws them down; brake them before they touch the floor.
+  - Go straight into the next repetition.
 ---
 id: edbv1_r7cT9YD
-waiting for: a description   # take this line out when the movement is written
 name: Medicine Ball Assisted Motion Russian Twist
 other names:
   - assisted motion russian twist
 muscles:
   main: [obliques]
   helping: [lower back]
-# the app says: medicine ball
-body: 
-equipment: 
+camera:
+  from: front left
+body: seated
+on: floor
+equipment: medicine ball
 start:
+  lean: -35
+  back rounded: 15
+  knees: 95
+  twist: 50
+  arms raised: 60
+  arms to the side: 0
+  elbows bent: 50
+  elbows point: down-out
+  palms face: in
 end:
+  twist: -50
 steps:
   - Sit on the ground with your knees bent and feet flat on the floor.
   - Hold the medicine ball with both hands in front of your chest.
@@ -220,18 +372,29 @@ steps:
 
 ---
 id: edbv1_vrhHa6D
-waiting for: a description   # take this line out when the movement is written
 name: Assisted Parallel Close-Grip Pull-Up
 other names:
   - assisted parallel close grip pull-up
 muscles:
   main: [lats]
   helping: [biceps, forearms]
-# the app says: leverage machine
-body: 
-equipment: 
+camera:
+  from: front left
+body: hanging
+grip width: 0.5
+equipment: machine
+machine moves: knees
 start:
+  hips bent: 20
+  knees: 100
+  elbows bent: 10
+  palms face: in
+  elbows point: forward
 end:
+  arms raised: 40
+  arms to the side: 0
+  elbows bent: 130
+  elbows point: down
 steps:
   - Adjust the machine to your desired weight and height.
   - Place your hands on the parallel bars with a close grip, palms facing each other.
@@ -243,16 +406,27 @@ steps:
 
 ---
 id: edbv1_VedGSby
-waiting for: a description   # take this line out when the movement is written
 name: Assisted Prone Hamstring
 muscles:
   main: [hamstrings]
   helping: [glutes, lower back]
-# the app says: assisted
-body: 
-equipment: 
+camera:
+  from: left
+body: face down
+on: floor
+equipment: bands
+handle: ankle
+pulls from: behind
+pulls from height: low
+distance: 100
 start:
+  hips bent: 0
+  knees: 5
+  arms raised: 130
+  elbows bent: 100
+  elbows point: out
 end:
+  knees: 105
 steps:
   - Lie face down on a mat or bench with your legs fully extended.
   - Have a partner or use a resistance band to secure your ankles.
@@ -293,16 +467,26 @@ steps:
 
 ---
 id: edbv1_7HcfMBP
-waiting for: a description   # take this line out when the movement is written
 name: Assisted Standing Triceps Extension (With Towel)
 muscles:
   main: [triceps]
   helping: [front delt]
-# the app says: assisted
-body: 
-equipment: 
+camera:
+  from: back left
+body: standing
+equipment: towel
+grip width: 0.5
 start:
+  lean: 8
+  arms raised: 165
+  arms to the side: 20
+  elbows bent: 125
+  elbows point: forward
+  palms face: in
 end:
+  lean: 0
+  arms raised: 172
+  elbows bent: 5
 steps:
   - Stand with your feet shoulder-width apart and hold a towel with both hands behind your head.
   - Keep your elbows close to your ears and your upper arms stationary.
@@ -312,18 +496,27 @@ steps:
 
 ---
 id: sp_assisted_dip_machine
-waiting for: a description   # take this line out when the movement is written
 name: Assisted Triceps Dip (Kneeling)
 other names:
   - Assisted Dip (Machine)
 muscles:
   main: [lower chest, triceps]
   helping: [front delt]
-# the app says: leverage machine
-body: 
-equipment: 
+camera:
+  from: left
+body: dips
+equipment: machine
+machine moves: knees
 start:
+  arms raised: 0
+  elbows bent: 5
+  hips bent: 5
+  knees: 90
 end:
+  hips bent: 5
+  arms raised: -50
+  arms to the side: 0
+  elbows bent: 95
 steps:
   - Adjust the machine to your desired weight and height.
   - Kneel down on the pad facing the machine, with your hands gripping the handles.
@@ -333,16 +526,32 @@ steps:
 
 ---
 id: edbv1_xAySMB0
-waiting for: a description   # take this line out when the movement is written
 name: Balance Board
 muscles:
   main: [quadriceps]
   helping: [calves, hamstrings, glutes]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: front
+  height: 8
+on: half ball
+body: standing
+equipment: none
 start:
+  jump: 27
+  hips bent: 5
+  knees: 12
+  legs to the side: -3
+  toes pointed: -7
+  arms raised: 80
+  arms to the side: 90
+  palms face: down
 end:
+  right:
+    hips bent: 65
+    knees: 90
+    legs to the side: 5
+    toes pointed: 10
+  arms raised: 95
 steps:
   - Place the balance board on a flat surface.
   - Step onto the balance board with one foot, ensuring it is centered.
@@ -352,16 +561,39 @@ steps:
 
 ---
 id: edbv1_znLogoF
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Pullover to Press
 muscles:
   main: [lats]
   helping: [triceps, lower chest, front delt]
-# the app says: barbell
-body: 
-equipment: 
-start:
-end:
+camera:
+  from: left
+body: lying
+equipment: barbell
+grip width: 1.1
+positions:
+  1:
+    arms raised: 88
+    arms to the side: 0
+    elbows bent: 5
+    elbows point: down
+    palms face: down
+  2:
+    arms raised: 165
+    elbows bent: 20
+    elbows point: forward
+    palms face: forward
+  3:
+    arms raised: 110
+    elbows bent: 95
+    elbows point: down
+    palms face: forward-up
+  4:
+    arms raised: 38
+    arms to the side: 150
+    elbows bent: 129
+    elbows point: back
+    palms face: down
+movement: around
 steps:
   - Lie flat on a bench with your head at one end and your feet on the ground.
   - Hold the barbell with a pronated grip (palms facing away from you) and extend your arms straight above your chest.
@@ -371,18 +603,33 @@ steps:
 
 ---
 id: edbv1_Yza7XrQ
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Alternating Biceps Curl
 other names:
   - barbell alternate biceps curl
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: front right
+body: standing
+equipment: barbell
+grip width: 1
+held with: right hand
 start:
+  arms raised: 10
+  arms to the side: 0
+  elbows bent: 8
+  elbows point: back
+  palms face: forward
+  left:
+    hands: on hips
 end:
+  right:
+    arms raised: 16
+    arms to the side: 0
+    elbows bent: 128
+    elbows point: back
+    palms face: back-up
 steps:
   - Stand up straight with your feet shoulder-width apart and hold a barbell in each hand, palms facing forward.
   - Keep your upper arms stationary and exhale as you curl the weights while contracting your biceps.
@@ -393,16 +640,21 @@ steps:
 
 ---
 id: edbv1_Y7YcmIJ
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Bench Front Squat
 muscles:
   main: [quadriceps]
   helping: [hamstrings, glutes, calves]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: left
+on: bench
+body: standing
+equipment: barbell
+bar rests on: front shoulders
 start:
+  knees: 5
 end:
+  knees: 112
+  lean: 26
 steps:
   - Start by standing with your feet shoulder-width apart and the barbell resting on your upper chest, just below your collarbone.
   - Hold the barbell with an overhand grip, keeping your elbows up and your upper arms parallel to the ground.
@@ -412,18 +664,29 @@ steps:
 
 ---
 id: Barbell_Bench_Press_-_Medium_Grip
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Bench Press
 other names:
   - Barbell Bench Press - Medium Grip
 muscles:
   main: [lower chest]
   helping: [upper chest, front delt, triceps]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: front left
+  height: 10
+body: lying
+equipment: barbell
+grip width: 1.5
 start:
+  arms raised: 88
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: out
+  palms face: down
 end:
+  arms raised: 70
+  arms to the side: 132
+  elbows bent: 124
+  elbows point: back
 steps:
   - Lie flat on a bench with your feet flat on the ground and your back pressed against the bench.
   - Grasp the barbell with an overhand grip slightly wider than shoulder-width apart.
@@ -435,16 +698,21 @@ steps:
 
 ---
 id: edbv1_W9pFVv1
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Bench Squat
 muscles:
   main: [quadriceps]
   helping: [glutes, hamstrings, calves]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: left
+on: bench
+body: standing
+equipment: barbell
+bar rests on: upper back
 start:
+  knees: 5
 end:
+  knees: 111
+  lean: 42
 steps:
   - Set up a barbell on a squat rack at chest height.
   - Stand facing away from the rack, with your feet shoulder-width apart.
@@ -457,7 +725,6 @@ steps:
 
 ---
 id: Bent_Over_Barbell_Row
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Bent-Over Row
 other names:
   - Bent Over Barbell Row
@@ -465,11 +732,23 @@ other names:
 muscles:
   main: [upper back, lats]
   helping: [rear delt, biceps, lower back, traps]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: barbell
+grip width: 1.4
 start:
+  lean: 60
+  knees: 25
+  arms raised: 60
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: back-out
+  palms face: back
 end:
+  arms raised: 0
+  arms to the side: 40
+  elbows bent: 85
 steps:
   - Stand with your feet shoulder-width apart and knees slightly bent.
   - Bend forward at the hips while keeping your back straight and chest up.
@@ -480,16 +759,49 @@ steps:
 
 ---
 id: edbv1_SGY8Zui
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Clean and Press
 muscles:
   main: [quadriceps]
   helping: [hamstrings, glutes, front delt, triceps]
-# the app says: barbell
-body: 
-equipment: 
-start:
-end:
+camera:
+  from: front left
+body: standing
+equipment: barbell
+grip width: 1.4
+positions:
+  1:
+    lean: 67
+    knees: 82
+    arms raised: 67
+    arms to the side: 0
+    elbows bent: 2
+    elbows point: out-back
+    palms face: back
+  2:
+    lean: 0
+    knees: 5
+    heels up: 28
+    arms raised: 45
+    arms to the side: 80
+    elbows bent: 100
+    elbows point: up-out
+    shoulders lifted: 20
+  3:
+    knees: 35
+    lean: 5
+    heels up: 0
+    arms raised: 25
+    arms to the side: 25
+    elbows bent: 145
+    elbows point: down-out
+    palms face: forward
+    shoulders lifted: 0
+  4:
+    knees: 5
+    lean: 0
+    arms raised: 172
+    elbows bent: 5
+    elbows point: out
 steps:
   - Stand with your feet shoulder-width apart and the barbell on the floor in front of you.
   - Bend your knees and hinge at the hips to lower down and grip the barbell with an overhand grip, hands slightly wider than shoulder-width apart.
@@ -501,16 +813,21 @@ steps:
 
 ---
 id: edbv1_qi996YS
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Clean-Grip Front Squat
 muscles:
   main: [quadriceps, glutes]
   helping: [hamstrings, calves, abdominals]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: barbell
+bar rests on: front shoulders
+grip width: 1.2
 start:
+  knees: 5
 end:
+  knees: 125
+  lean: 18
 steps:
   - Start by standing with your feet shoulder-width apart and the barbell resting on your upper chest, with your elbows pointing forward.
   - Lower your body by bending your knees and pushing your hips back, as if you are sitting back into a chair.
@@ -521,16 +838,27 @@ steps:
 
 ---
 id: edbv1_J6Dx1Mu
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Close-Grip Bench Press
 muscles:
   main: [triceps]
   helping: [lower chest, front delt]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: front left
+  height: 10
+body: lying
+equipment: barbell
+grip width: 0.75
 start:
+  arms raised: 88
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: down-out
+  palms face: down
 end:
+  arms raised: 38
+  arms to the side: 150
+  elbows bent: 129
+  elbows point: back
 steps:
   - Lie flat on a bench with your feet flat on the ground and your back pressed against the bench.
   - Grasp the barbell with a close grip, slightly narrower than shoulder-width apart.
@@ -541,16 +869,25 @@ steps:
 
 ---
 id: edbv1_25GPyDY
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Curl
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: front left
+body: standing
+equipment: barbell
+grip width: 1.1
 start:
+  arms raised: 8
+  arms to the side: 0
+  elbows bent: 8
+  elbows point: back
+  palms face: forward
 end:
+  arms raised: 14
+  elbows bent: 130
+  palms face: back-up
 steps:
   - Stand up straight with your feet shoulder-width apart and hold a barbell with an underhand grip, palms facing forward.
   - Keep your elbows close to your torso and exhale as you curl the weights while contracting your biceps.
@@ -618,16 +955,27 @@ steps:
 
 ---
 id: edbv1_hMEptv0
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Decline Bent Arm Pullover
 muscles:
   main: [lats]
   helping: [triceps, lower chest]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: left
+body: lying
+equipment: barbell
+bench angle: -20
+grip width: 1
 start:
+  arms raised: 82
+  arms to the side: 0
+  elbows bent: 65
+  elbows point: down
+  palms face: forward-down
 end:
+  arms raised: 136
+  elbows bent: 56
+  elbows point: forward-down
+  palms face: forward
 steps:
   - Lie down on a decline bench with your head lower than your hips and your feet secured.
   - Hold a barbell with a pronated grip (palms facing away from you) and extend your arms straight above your chest.
@@ -637,18 +985,27 @@ steps:
 
 ---
 id: edbv1_LMGXZn8
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Decline Close-Grip to Skull Press
 other names:
   - barbell decline close grip to skull press
 muscles:
   main: [triceps]
   helping: [lower chest, front delt]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: front left
+body: lying
+equipment: barbell
+bench angle: -20
+grip width: 0.5
 start:
+  arms raised: 90
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: down
+  palms face: down
 end:
+  elbows bent: 105
+  palms face: forward
 steps:
   - Lie on a decline bench with your head lower than your feet and hold a barbell with a close grip.
   - Lower the barbell towards your forehead by bending your elbows, keeping your upper arms stationary.
@@ -657,16 +1014,27 @@ steps:
 
 ---
 id: edbv1_hl8DUh8
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Decline Wide-Grip Press
 muscles:
   main: [lower chest]
   helping: [triceps, front delt]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: front left
+body: lying
+equipment: barbell
+bench angle: -20
+grip width: 2.1
 start:
+  arms raised: 73
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: out
+  palms face: down
 end:
+  arms raised: 78
+  arms to the side: 128
+  elbows bent: 122
+  elbows point: back
 steps:
   - Lie on a decline bench with your feet secured and your head lower than your hips.
   - Grasp the barbell with a wide grip, slightly wider than shoulder-width apart.
@@ -676,16 +1044,27 @@ steps:
 
 ---
 id: edbv1_Hj4FOCd
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Decline Wide-Grip Pullover
 muscles:
   main: [lats]
   helping: [triceps, lower chest]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: front left
+  height: 10
+body: lying
+equipment: barbell
+bench angle: -20
+grip width: 2
 start:
+  arms raised: 88
+  arms to the side: 0
+  elbows bent: 3
+  elbows point: down
+  palms face: down
 end:
+  arms raised: 155
+  elbows point: forward-down
+  palms face: forward
 steps:
   - Lie on a decline bench with your head lower than your hips and your feet secured.
   - Hold a barbell with a wide grip and extend your arms straight above your chest.
@@ -695,16 +1074,26 @@ steps:
 
 ---
 id: edbv1_IENzBdA
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Drag Curl
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: barbell
+grip width: 1.2
 start:
+  arms raised: 4
+  arms to the side: 0
+  elbows bent: 8
+  elbows point: back
+  palms face: forward
 end:
+  arms raised: -45
+  elbows bent: 122
+  elbows point: back-up
+  palms face: up
 steps:
   - Stand with your feet shoulder-width apart and hold a barbell with an underhand grip, palms facing up.
   - Let the barbell hang at arm's length in front of your thighs.
@@ -714,16 +1103,21 @@ steps:
 
 ---
 id: edbv1_IeTIEqg
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Front Chest Squat
 muscles:
   main: [quadriceps, glutes]
   helping: [hamstrings, calves, abdominals]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: front left
+body: standing
+equipment: barbell
+bar rests on: front shoulders
 start:
+  knees: 5
+  hands: on shoulders
 end:
+  knees: 105
+  lean: 15
 steps:
   - Start by standing with your feet shoulder-width apart, toes slightly turned out.
   - Hold the barbell in front of your chest with your hands shoulder-width apart, elbows pointing forward.
@@ -734,16 +1128,23 @@ steps:
 
 ---
 id: edbv1_33AzZeV
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Front Raise and Pullover
 muscles:
   main: [lower chest]
   helping: [upper chest, front delt, triceps]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: left
+body: lying
+equipment: barbell
+grip width: 1.2
 start:
+  arms raised: 25
+  arms to the side: 0
+  elbows bent: 8
+  elbows point: out
+  palms face: down
 end:
+  arms raised: 172
 steps:
   - Stand with your feet shoulder-width apart and hold a barbell with an overhand grip, palms facing down.
   - Keep your arms straight and raise the barbell in front of you until it reaches shoulder height.
@@ -754,16 +1155,22 @@ steps:
 
 ---
 id: edbv1_b2Uoz54
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Front Raise
 muscles:
   main: [front delt]
   helping: [biceps, triceps]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: barbell
+grip width: 1.2
 start:
+  arms raised: 12
+  arms to the side: 0
+  elbows bent: 5
+  palms face: back
 end:
+  arms raised: 92
 steps:
   - Stand with your feet shoulder-width apart and hold a barbell in front of your thighs with an overhand grip.
   - Keep your arms straight and lift the barbell forward and upward until it reaches shoulder level.
@@ -832,16 +1239,20 @@ steps:
 
 ---
 id: edbv1_XlZ4lAC
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Good Morning
 muscles:
   main: [hamstrings]
   helping: [lower back]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: barbell
+bar rests on: upper back
 start:
+  knees: 10
 end:
+  knees: 25
+  lean: 72
 steps:
   - Start by standing with your feet shoulder-width apart and the barbell resting on your upper back.
   - Keeping your back straight and your core engaged, hinge forward at the hips, pushing your buttocks back as if you were trying to touch the wall behind you with your glutes.
@@ -851,16 +1262,26 @@ steps:
 
 ---
 id: edbv1_GXoaSgn
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Guillotine Bench Press
 muscles:
   main: [lower chest]
   helping: [upper chest, front delt, triceps]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: left
+body: lying
+equipment: barbell
+grip width: 1.9
 start:
+  arms raised: 88
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: out
+  palms face: down
 end:
+  arms raised: 90
+  arms to the side: 128
+  elbows bent: 124
+  elbows point: back
 steps:
   - Lie flat on a bench with your feet flat on the ground and your back pressed against the bench.
   - Grasp the barbell with an overhand grip, slightly wider than shoulder-width apart.
@@ -871,16 +1292,25 @@ steps:
 
 ---
 id: edbv1_5VCj6iH
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Hack Squat
 muscles:
   main: [quadriceps, glutes]
   helping: [hamstrings, calves]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: barbell
+grip width: 1.3
 start:
+  knees: 5
+  arms raised: -18
+  arms to the side: 0
+  elbows bent: 3
+  palms face: back
 end:
+  knees: 112
+  lean: 35
+  arms raised: 10
 steps:
   - Start by standing with your feet shoulder-width apart and your toes slightly turned out.
   - Hold the barbell behind your legs, resting it on your upper thighs.
@@ -891,18 +1321,29 @@ steps:
 
 ---
 id: Barbell_Incline_Bench_Press_-_Medium_Grip
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Incline Bench Press
 other names:
   - Barbell Incline Bench Press - Medium Grip
 muscles:
   main: [upper chest]
   helping: [front delt, lower chest, triceps]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: left
+body: lying
+equipment: barbell
+bench angle: 40
+grip width: 1.5
 start:
+  arms raised: 126
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: out
+  palms face: down
 end:
+  arms raised: 62
+  arms to the side: 108
+  elbows bent: 120
+  elbows point: back-down
 steps:
   - Set up an incline bench at a 45-degree angle.
   - Lie down on the bench with your feet flat on the ground.
@@ -913,16 +1354,27 @@ steps:
 
 ---
 id: edbv1_641mIfk
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Incline Reverse-Grip Press
 muscles:
   main: [triceps]
   helping: [upper chest, front delt]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: left
+body: lying
+equipment: barbell
+bench angle: 45
+grip width: 1.1
 start:
+  arms raised: 128
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: down-out
+  palms face: up
 end:
+  arms raised: 27
+  arms to the side: 105
+  elbows bent: 134
+  elbows point: back-down
 steps:
   - Set up an incline bench at a 45-degree angle.
   - Lie back on the bench and grasp the barbell with a reverse grip, hands slightly wider than shoulder-width apart.
@@ -932,16 +1384,28 @@ steps:
 
 ---
 id: edbv1_dmgMp3n
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Incline Row
 muscles:
   main: [upper back]
   helping: [biceps, forearms]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: left
+body: face down
+on: bench
+bench angle: 40
+equipment: barbell
+grip width: 1.4
 start:
+  knees: 20
+  arms raised: 50
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: back-out
+  palms face: back
 end:
+  arms raised: 0
+  arms to the side: 40
+  elbows bent: 85
 steps:
   - Set up an incline bench at a 45-degree angle.
   - Lie face down on the bench with your chest against the pad and your feet flat on the ground.
@@ -953,15 +1417,24 @@ steps:
 
 ---
 id: edbv1_xi0yckC
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Incline Shoulder Raise
 muscles:
   main: [front delt, traps]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: left
+body: lying
+equipment: barbell
+bench angle: 45
+grip width: 1.4
 start:
+  arms raised: 130
+  arms to the side: 0
+  elbows bent: 3
+  elbows point: out
+  palms face: down
 end:
+  back rounded: 14
+  arms raised: 144
 steps:
   - Set up an incline bench at a 45-degree angle.
   - Sit on the bench with your back against the pad and feet flat on the ground.
@@ -973,16 +1446,33 @@ steps:
 
 ---
 id: edbv1_pkSoCW9
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Jefferson Squat
 muscles:
   main: [quadriceps, glutes]
   helping: [hamstrings, calves]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: front left
+body: standing
+equipment: barbell
+held with: right hand
+feet width: 1.4
+toes out: 25
 start:
+  knees: 8
+  right:
+    arms raised: 20
+    arms to the side: -20
+    elbows bent: 28
+    elbows point: out-forward
+    palms face: in
+  left:
+    arms raised: -25
+    arms to the side: 45
+    elbows bent: 5
+    palms face: in
 end:
+  knees: 95
+  lean: 10
 steps:
   - Stand with your feet shoulder-width apart and toes slightly turned out.
   - Hold the barbell with an overhand grip, resting it on the front of your body, just below your waist.
@@ -993,16 +1483,26 @@ steps:
 
 ---
 id: edbv1_ZsiqXYa
-waiting for: a description   # take this line out when the movement is written
 name: Barbell JM Bench Press
 muscles:
   main: [triceps]
   helping: [lower chest, front delt]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: left
+body: lying
+equipment: barbell
+grip width: 1
 start:
+  arms raised: 88
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: down-out
+  palms face: down
 end:
+  arms raised: 48
+  elbows bent: 118
+  elbows point: back-down
+  palms face: forward
 steps:
   - Lie flat on a bench with your feet flat on the ground and your back pressed against the bench.
   - Grasp the barbell with an overhand grip, slightly wider than shoulder-width apart.
@@ -1012,16 +1512,25 @@ steps:
 
 ---
 id: edbv1_1gFNTZV
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Jump Squat
 muscles:
   main: [quadriceps, glutes]
   helping: [hamstrings, calves]
-# the app says: barbell
-body: 
-equipment: 
-start:
-end:
+camera:
+  from: left
+body: standing
+equipment: barbell
+bar rests on: upper back
+positions:
+  1:
+    knees: 5
+  2:
+    knees: 95
+    lean: 30
+  3:
+    knees: 5
+    lean: 0
+    jump: 30
 steps:
   - Start by standing with your feet shoulder-width apart, holding a barbell across your upper back.
   - Lower your body into a squat position by bending your knees and pushing your hips back.
@@ -1031,16 +1540,21 @@ steps:
 
 ---
 id: Barbell_Lunge
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Lunge
 muscles:
   main: [quadriceps, glutes]
   helping: [adductors, hamstrings]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: barbell
+bar rests on: upper back
 start:
+  knees: 5
 end:
+  right:
+    foot forward: 85
+    knees: 92
 steps:
   - Start by standing with your feet shoulder-width apart and a barbell resting on your upper back.
   - Take a step forward with your right foot, keeping your torso upright.

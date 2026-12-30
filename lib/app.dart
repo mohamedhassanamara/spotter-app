@@ -17,7 +17,6 @@ import 'features/cardio/data/engine_moment.dart';
 import 'features/cardio/data/health_access.dart';
 import 'features/cardio/presentation/engine_rank_up_screen.dart';
 import 'features/gamification/data/streak_service.dart';
-import 'features/tutorials/presentation/exercise_demo.dart';
 import 'features/workout/data/equipment_sync.dart';
 import 'features/workout/data/session_repository.dart' show workoutProgress;
 import 'features/workout/data/workout_activity_sync.dart';
@@ -59,10 +58,6 @@ class _SpotterAppState extends ConsumerState<SpotterApp> {
       final v = next.value?.onboarded;
       if (v != null) _onboarded.value = v;
     }, fireImmediately: true);
-    // Exercise ↔ ExerciseDB matching and GIF prefetch for routine exercises (re-runs when routines change).
-    ref.listenManual(mediaBootstrapProvider, (_, next) {
-      if (next.hasError) ErrorLog.instance.recordCaught(next.error!, next.stackTrace ?? StackTrace.current);
-    });
     // The streak's last-chance reminder follows the streak and the Settings toggle.
     // In Spotter's voice when Spotter is on.
     ref.listenManual(spotterStreakReminderProvider, (_, plan) {

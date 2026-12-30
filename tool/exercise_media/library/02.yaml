@@ -1,15 +1,26 @@
 ---
 id: edbv1_EcaV7aL
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Lying Close-Grip Press
 muscles:
   main: [triceps]
   helping: [lower chest, front delt]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: front
+  height: 22
+body: lying
+equipment: barbell
+grip width: 0.5
 start:
+  arms raised: 88
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: down-out
+  palms face: down
 end:
+  arms raised: 38
+  arms to the side: 150
+  elbows bent: 129
+  elbows point: back
 steps:
   - Lie flat on a bench with your feet flat on the ground and your back pressed against the bench.
   - Grasp the barbell with a close grip, hands shoulder-width apart, palms facing towards your feet.
@@ -20,16 +31,25 @@ steps:
 
 ---
 id: edbv1_HJ63mSO
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Lying Close-Grip Triceps Extension
 muscles:
   main: [triceps]
   helping: [front delt]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: front left
+  height: 10
+body: lying
+equipment: barbell
+grip width: 0.45
 start:
+  arms raised: 90
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: down
+  palms face: down
 end:
+  elbows bent: 100
+  palms face: forward
 steps:
   - Lie flat on a bench with your feet flat on the ground and your head at the end of the bench.
   - Grasp the barbell with a close grip, hands shoulder-width apart, palms facing up.
@@ -40,16 +60,24 @@ steps:
 
 ---
 id: edbv1_EMpUwRI
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Lying Extension
 muscles:
   main: [triceps]
   helping: [front delt]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: left
+body: lying
+equipment: barbell
+grip width: 1
 start:
+  arms raised: 90
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: down
+  palms face: down
 end:
+  elbows bent: 88
+  palms face: forward
 steps:
   - Lie flat on a bench with your feet flat on the ground and your head at the end of the bench.
   - Hold the barbell with an overhand grip, hands shoulder-width apart, and extend your arms straight up over your chest.
@@ -59,16 +87,20 @@ steps:
 
 ---
 id: edbv1_SNFfUff
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Lying Lifting (On Hip)
 muscles:
   main: [glutes]
   helping: [hamstrings, quadriceps]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: left
+body: lying
+on: bench
+equipment: barbell
+bar rests on: hips
 start:
+  lean: 0
 end:
+  lean: -29
 steps:
   - Lie flat on your back on a bench with your feet flat on the ground and your knees bent.
   - Hold the barbell with an overhand grip and position it on your hips.
@@ -78,16 +110,28 @@ steps:
 
 ---
 id: edbv1_SYJ4Bkt
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Lying Preacher Curl
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: left
+body: face down
+on: bench
+equipment: barbell
+also show: [preacher pad]
+bench angle: 30
+grip width: 1.1
 start:
+  knees: 20
+  arms raised: 90
+  arms to the side: 0
+  elbows bent: 8
+  elbows point: down
+  palms face: up
 end:
+  elbows bent: 120
+  palms face: back-down
 steps:
   - Sit on a preacher bench with your chest against the pad and your arms extended over the edge, holding a barbell with an underhand grip.
   - Keeping your upper arms stationary, exhale and curl the weights while contracting your biceps.
@@ -98,16 +142,26 @@ steps:
 
 ---
 id: edbv1_h8LFzo9
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Lying Triceps Extension Skull Crusher
 muscles:
   main: [triceps]
   helping: [front delt]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: back left
+  height: 10
+body: lying
+equipment: barbell
+grip width: 0.8
 start:
+  arms raised: 90
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: down
+  palms face: down
 end:
+  arms raised: 88
+  elbows bent: 112
+  palms face: forward
 steps:
   - Lie flat on a bench with your feet flat on the ground and your head at the end of the bench.
   - Hold the barbell with an overhand grip, hands shoulder-width apart, and extend your arms straight up over your chest.
@@ -117,16 +171,26 @@ steps:
 
 ---
 id: edbv1_iZop9xO
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Lying Triceps Extension
 muscles:
   main: [triceps]
   helping: [front delt]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: front left
+  height: 10
+body: lying
+equipment: barbell
+grip width: 1
 start:
+  arms raised: 98
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: down
+  palms face: down
 end:
+  arms raised: 100
+  elbows bent: 100
+  palms face: forward
 steps:
   - Lie flat on a bench with your feet flat on the ground and your head at the end of the bench.
   - Hold the barbell with an overhand grip, hands shoulder-width apart, and extend your arms straight up over your chest.
@@ -136,16 +200,22 @@ steps:
 
 ---
 id: edbv1_elhhVgj
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Narrow Stance Squat
 muscles:
   main: [quadriceps, glutes]
   helping: [hamstrings, calves]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: front
+body: standing
+equipment: barbell
+bar rests on: upper back
+feet width: 0.35
+toes out: 5
 start:
+  knees: 5
 end:
+  knees: 112
+  lean: 25
 steps:
   - Stand with your feet shoulder-width apart and toes pointing slightly outward.
   - Hold the barbell across your upper back, resting it on your traps or rear delts.
@@ -156,18 +226,32 @@ steps:
 
 ---
 id: edbv1_Jsgsc27
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Single-Arm Bent-Over Row
 other names:
   - barbell one arm bent over row
 muscles:
   main: [upper back]
   helping: [biceps, forearms]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: right
+body: standing
+equipment: barbell
+held with: right hand
 start:
+  lean: 65
+  knees: 25
+  left:
+    hands: on knees
+  right:
+    arms raised: 65
+    arms to the side: 0
+    elbows bent: 3
+    elbows point: back
+    palms face: in
 end:
+  right:
+    arms raised: 0
+    elbows bent: 70
 steps:
   - Stand with your feet shoulder-width apart, knees slightly bent, and hold a barbell with one hand using an overhand grip.
   - Bend forward at the hips, keeping your back straight and your head in a neutral position.
@@ -177,18 +261,37 @@ steps:
 
 ---
 id: edbv1_vtusOWT
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Single-Arm Floor Press
 other names:
   - barbell one arm floor press
 muscles:
   main: [triceps]
   helping: [lower chest, front delt]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: front right
+  height: 15
+body: lying
+equipment: barbell
+on: floor
+held with: right hand
+grip width: 1
 start:
+  knees: 90
+  left:
+    arms raised: 25
+    arms to the side: 90
+  right:
+    arms raised: 88
+    arms to the side: 0
+    elbows bent: 5
+    elbows point: out
+    palms face: down
 end:
+  right:
+    arms raised: 50
+    arms to the side: 90
+    elbows bent: 92
+    elbows point: back
 steps:
   - Lie flat on your back on the floor with your knees bent and feet flat on the ground.
   - Hold the barbell with one hand, palm facing up, and extend your arm straight up over your chest.
@@ -198,18 +301,36 @@ steps:
 
 ---
 id: edbv1_2DxtqHL
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Single-Arm Side Deadlift
 other names:
   - barbell one arm side deadlift
 muscles:
   main: [glutes]
   helping: [hamstrings, quadriceps, lower back]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: front right
+body: standing
+equipment: barbell
+held with: right hand
 start:
+  lean: 54
+  knees: 98
+  left:
+    arms raised: 60
+    arms to the side: 60
+  right:
+    arms raised: 54
+    arms to the side: 5
+    elbows bent: 2
+    palms face: in
 end:
+  lean: 0
+  knees: 4
+  left:
+    arms raised: 20
+  right:
+    arms raised: 3
+    arms to the side: 90
 steps:
   - Stand with your feet shoulder-width apart, holding a barbell in one hand with an overhand grip.
   - Keep your back straight and your core engaged.
@@ -220,18 +341,60 @@ steps:
 
 ---
 id: edbv1_xHKN2s8
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Single-Arm Snatch
 other names:
   - barbell one arm snatch
 muscles:
   main: [front delt]
   helping: [traps, forearms, abdominals]
-# the app says: barbell
-body: 
-equipment: 
-start:
-end:
+camera:
+  from: front right
+body: standing
+equipment: barbell
+held with: right hand
+feet width: 0.9
+positions:
+  1:
+    lean: 57
+    knees: 92
+    left:
+      hands: on knees
+    right:
+      arms raised: 57
+      arms to the side: 0
+      elbows bent: 2
+      elbows point: out
+      palms face: back
+  2:
+    lean: 0
+    knees: 5
+    heels up: 28
+    left:
+      hands: free
+      arms raised: 25
+    right:
+      arms raised: 85
+      arms to the side: 50
+      elbows bent: 88
+      elbows point: up
+      palms face: back
+  3:
+    lean: 12
+    knees: 60
+    heels up: 0
+    left:
+      arms raised: 50
+    right:
+      arms raised: 175
+      arms to the side: 40
+      elbows bent: 3
+      elbows point: out
+      palms face: forward
+  4:
+    lean: 0
+    knees: 5
+    left:
+      arms raised: 20
 steps:
   - Stand with your feet shoulder-width apart, toes pointing slightly outwards.
   - Hold the barbell with an overhand grip, hands slightly wider than shoulder-width apart.
@@ -244,18 +407,29 @@ steps:
 
 ---
 id: edbv1_uKyN64F
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Single-Leg Squat
 other names:
   - barbell one leg squat
 muscles:
   main: [quadriceps]
   helping: [glutes, hamstrings, calves]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: right
+body: standing
+equipment: barbell
+bar rests on: upper back
 start:
+  knees: 5
+  left:
+    hips bent: 28
+    knees: 8
 end:
+  lean: 30
+  right:
+    knees: 100
+  left:
+    hips bent: 100
+    knees: 8
 steps:
   - Stand with your feet shoulder-width apart and hold a barbell across your upper back.
   - Lift one foot off the ground and extend it forward, keeping it parallel to the ground.
@@ -265,16 +439,26 @@ steps:
 
 ---
 id: edbv1_gfk9kD4
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Overhead Squat
 muscles:
   main: [quadriceps]
   helping: [glutes, hamstrings, calves, abdominals]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: front left
+body: standing
+equipment: barbell
+grip width: 2.2
 start:
+  knees: 5
+  arms raised: 165
+  arms to the side: 90
+  elbows bent: 3
+  elbows point: out
+  palms face: forward
 end:
+  knees: 118
+  lean: 25
+  arms raised: 180
 steps:
   - Stand with your feet shoulder-width apart and toes slightly turned out.
   - Hold the barbell with a wide grip, positioning it overhead with your arms fully extended.
@@ -284,16 +468,27 @@ steps:
 
 ---
 id: edbv1_qOgPVf6
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Preacher Curl
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: left
+body: seated
+equipment: barbell
+also show: [preacher pad]
+back rest: no
+grip width: 1.2
 start:
+  lean: 10
+  arms raised: 50
+  arms to the side: 0
+  elbows bent: 10
+  elbows point: back-down
+  palms face: forward-up
 end:
+  elbows bent: 122
+  palms face: back
 steps:
   - Sit on a preacher bench with your upper arms resting on the pad and your chest against the support.
   - Grasp the barbell with an underhand grip, slightly wider than shoulder-width apart.
@@ -304,16 +499,29 @@ steps:
 
 ---
 id: edbv1_wnEscH8
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Press Sit-Up
 muscles:
   main: [abdominals]
   helping: [front delt, lower chest]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: left
+body: lying
+on: floor
+equipment: barbell
+grip width: 1.4
 start:
+  knees: 95
+  arms raised: 50
+  arms to the side: 60
+  elbows bent: 110
+  elbows point: down-out
+  palms face: down
 end:
+  lean: 75
+  back rounded: 10
+  arms raised: 165
+  arms to the side: 0
+  elbows bent: 5
 steps:
   - Lie flat on your back on a mat with your knees bent and feet flat on the ground.
   - Hold the barbell with an overhand grip, resting it on your chest.
@@ -323,16 +531,28 @@ steps:
 
 ---
 id: edbv1_WLvTAv5
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Prone Incline Curl
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: left
+body: face down
+on: bench
+equipment: barbell
+bench angle: 45
+grip width: 1.1
 start:
+  knees: 20
+  arms raised: 48
+  arms to the side: 0
+  elbows bent: 6
+  elbows point: back-down
+  palms face: forward-up
 end:
+  arms raised: 52
+  elbows bent: 125
+  palms face: back
 steps:
   - Set up an incline bench at a 45-degree angle.
   - Lie face down on the bench with your chest and stomach resting against it.
@@ -346,16 +566,26 @@ steps:
 
 ---
 id: edbv1_i6LWjok
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Pullover
 muscles:
   main: [lats]
   helping: [lower chest, triceps]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: left
+body: lying
+equipment: barbell
+grip width: 1.2
 start:
+  arms raised: 88
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: down
+  palms face: down
 end:
+  arms raised: 172
+  elbows bent: 8
+  elbows point: forward
+  palms face: forward
 steps:
   - Lie flat on a bench with your head at one end and your feet on the floor.
   - Hold a barbell with a shoulder-width grip and extend your arms straight above your chest.
@@ -365,16 +595,26 @@ steps:
 
 ---
 id: edbv1_za9Ni4z
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Rack Pull
 muscles:
   main: [glutes]
   helping: [hamstrings, lower back]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: barbell
+grip width: 1.2
 start:
+  lean: 38
+  knees: 35
+  arms raised: 38
+  arms to the side: 0
+  elbows bent: 2
+  palms face: back
 end:
+  lean: -3
+  knees: 3
+  arms raised: 8
 steps:
   - Set up a barbell on a rack at knee height.
   - Stand with your feet shoulder-width apart, toes pointing slightly outwards.
@@ -385,16 +625,24 @@ steps:
 
 ---
 id: edbv1_Ln9iTbU
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Rear Delt Raise
 muscles:
   main: [rear delt]
   helping: [traps, upper back]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: barbell
+grip width: 1.2
 start:
+  knees: 8
+  arms raised: -18
+  arms to the side: 0
+  elbows bent: 3
+  palms face: back
 end:
+  lean: 15
+  arms raised: -55
 steps:
   - Stand with your feet shoulder-width apart and hold a barbell with an overhand grip, palms facing down.
   - Bend your knees slightly and hinge forward at the hips, keeping your back straight.
@@ -404,16 +652,28 @@ steps:
 
 ---
 id: edbv1_S9zHIvU
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Rear Delt Row
 muscles:
   main: [rear delt]
   helping: [traps, upper back, biceps]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: front left
+body: standing
+equipment: barbell
+grip width: 1.9
 start:
+  lean: 70
+  knees: 30
+  arms raised: 70
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: out
+  palms face: back
 end:
+  arms raised: 75
+  arms to the side: 85
+  elbows bent: 95
+  elbows point: back-out
 steps:
   - Stand with your feet shoulder-width apart and knees slightly bent.
   - Hold a barbell with an overhand grip, hands slightly wider than shoulder-width apart.
@@ -424,18 +684,25 @@ steps:
 
 ---
 id: edbv1_VaP75jl
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Rear Lunge
 other names:
   - barbell rear lunge v. 2
 muscles:
   main: [quadriceps, glutes]
   helping: [hamstrings, calves]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: right
+body: standing
+equipment: barbell
+bar rests on: upper back
 start:
+  knees: 5
 end:
+  lean: 10
+  left:
+    knees: 92
+  right:
+    foot forward: -85
 steps:
   - Start by standing with your feet shoulder-width apart and a barbell resting on your upper back.
   - Take a step backward with your right foot, landing on the ball of your foot.
@@ -445,16 +712,25 @@ steps:
 
 ---
 id: edbv1_xNrS20v
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Reverse Curl
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: front left
+body: standing
+equipment: barbell
+grip width: 1.1
 start:
+  arms raised: 8
+  arms to the side: 0
+  elbows bent: 8
+  elbows point: back
+  palms face: back
 end:
+  arms raised: 12
+  elbows bent: 108
+  palms face: forward-down
 steps:
   - Stand up straight with your feet shoulder-width apart and hold a barbell with an overhand grip, palms facing down.
   - Keep your upper arms stationary and exhale as you curl the barbell upward, contracting your biceps.
@@ -465,16 +741,27 @@ steps:
 
 ---
 id: edbv1_4LIG9xr
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Reverse Preacher Curl
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: front left
+body: seated
+equipment: barbell
+also show: [preacher pad]
+back rest: no
+grip width: 1.2
 start:
+  lean: 10
+  arms raised: 50
+  arms to the side: 0
+  elbows bent: 10
+  elbows point: back-down
+  palms face: back-down
 end:
+  elbows bent: 106
+  palms face: forward-down
 steps:
   - Sit on a preacher bench with your chest against the pad and your arms extended straight down, holding a barbell with an overhand grip.
   - Keeping your upper arms stationary, exhale and curl the barbell upward while contracting your biceps.
@@ -485,18 +772,28 @@ steps:
 
 ---
 id: edbv1_LsZkfU6
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Reverse Wrist Curl
 other names:
   - barbell revers wrist curl v. 2
 muscles:
   main: [forearms]
   helping: [biceps]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: left
+body: seated
+equipment: barbell
+back rest: no
+grip width: 1
 start:
+  lean: 35
+  arms raised: 45
+  arms to the side: 0
+  elbows bent: 75
+  elbows point: back-down
+  palms face: forward-down
+  wrists bent: 50
 end:
+  wrists bent: -50
 steps:
   - Sit on a bench with your feet flat on the ground and hold a barbell with an overhand grip, palms facing down.
   - Rest your forearms on your thighs, allowing your wrists to hang off the edge.
@@ -506,16 +803,27 @@ steps:
 
 ---
 id: edbv1_Gxg9lDc
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Rollerout from Bench
 muscles:
   main: [abdominals]
   helping: [front delt, triceps]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: left
+body: kneeling
+on: bench
+equipment: barbell
+grip width: 1
 start:
+  knees: 95
+  lean: 98
+  arms raised: 91
+  arms to the side: 0
+  elbows bent: 3
+  palms face: down
 end:
+  knees: 60
+  lean: 105
+  arms raised: 130
 steps:
   - Start by kneeling on the floor with a barbell placed on a bench in front of you.
   - Grasp the barbell with an overhand grip, slightly wider than shoulder-width apart.
@@ -526,16 +834,27 @@ steps:
 
 ---
 id: edbv1_7M66AVi
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Rollerout
 muscles:
   main: [abdominals]
   helping: [lower back]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: left
+body: kneeling
+equipment: barbell
+weight size: small
+grip width: 1
 start:
+  knees: 95
+  lean: 63
+  arms raised: 92
+  arms to the side: 0
+  elbows bent: 3
+  palms face: down
 end:
+  knees: 35
+  lean: 82
+  arms raised: 150
 steps:
   - Kneel on the floor and hold a barbell with both hands, shoulder-width apart.
   - Roll the barbell forward, extending your arms and keeping your core engaged.
@@ -545,18 +864,27 @@ steps:
 
 ---
 id: Romanian_Deadlift
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Romanian Deadlift
 other names:
   - Romanian Deadlift
 muscles:
   main: [hamstrings, glutes]
   helping: [lower back, forearms]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: barbell
+grip width: 1.25
 start:
+  knees: 5
+  arms raised: 8
+  arms to the side: 0
+  elbows bent: 2
+  palms face: back
 end:
+  lean: 68
+  knees: 28
+  arms raised: 66
 steps:
   - Stand with your feet shoulder-width apart and your toes pointing forward.
   - Hold the barbell with an overhand grip, hands slightly wider than shoulder-width apart.
@@ -569,16 +897,29 @@ steps:
 
 ---
 id: edbv1_ngPpyRS
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Seated Behind Head Military Press
 muscles:
   main: [front delt]
   helping: [middle delt, triceps, upper back]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: back left
+body: seated
+equipment: barbell
+back rest: no
+grip width: 1.8
 start:
+  head bent: 15
+  arms raised: 64
+  arms to the side: 124
+  elbows bent: 138
+  elbows point: down
+  palms face: forward
 end:
+  head bent: 0
+  arms raised: 172
+  arms to the side: 60
+  elbows bent: 5
+  elbows point: down-out
 steps:
   - Sit on a bench with your back straight and feet flat on the ground.
   - Hold the barbell with an overhand grip, slightly wider than shoulder-width apart.
@@ -589,16 +930,35 @@ steps:
 
 ---
 id: edbv1_0dCyly0
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Seated Bradford Rocky Press
 muscles:
   main: [front delt]
   helping: [middle delt, triceps, upper back]
-# the app says: barbell
-body: 
-equipment: 
-start:
-end:
+camera:
+  from: front left
+  height: 8
+body: seated
+equipment: barbell
+back rest: no
+grip width: 1.7
+positions:
+  1:
+    arms raised: 40
+    arms to the side: 45
+    elbows bent: 138
+    elbows point: down
+    palms face: forward
+  2:
+    arms raised: 130
+    arms to the side: 85
+    elbows bent: 85
+    elbows point: down-out
+  3:
+    head bent: 15
+    arms raised: 64
+    arms to the side: 124
+    elbows bent: 138
+    elbows point: down
 steps:
   - Sit on a bench with your back straight and feet flat on the ground.
   - Hold the barbell with an overhand grip, slightly wider than shoulder-width apart.
@@ -608,16 +968,22 @@ steps:
 
 ---
 id: edbv1_ktsFQAZ
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Seated Calf Raise
 muscles:
   main: [calves]
   helping: [hamstrings, quadriceps]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: left
+body: seated
+on: bench
+back rest: no
+feet on: 8
+equipment: barbell
+bar rests on: thighs
 start:
+  heels up: -15
 end:
+  heels up: 32
 steps:
   - Sit on a bench with your feet flat on the floor and a barbell resting on your thighs.
   - Place the balls of your feet on a raised platform, such as a block or step.
@@ -628,16 +994,27 @@ steps:
 
 ---
 id: edbv1_1V1gj1u
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Seated Close-Grip Concentration Curl
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: front left
+body: seated
+equipment: barbell
+feet width: 2.3
+back rest: no
+grip width: 0.5
 start:
+  lean: 45
+  arms raised: 60
+  arms to the side: 0
+  elbows bent: 8
+  elbows point: back-down
+  palms face: up
 end:
+  elbows bent: 118
+  palms face: back
 steps:
   - Sit on a bench with your feet flat on the floor and hold a barbell with an underhand grip, hands shoulder-width apart.
   - Rest your upper arms against your inner thighs, just above your knees, and let the barbell hang down in front of you.
@@ -647,16 +1024,22 @@ steps:
 
 ---
 id: edbv1_d960PgE
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Seated Good Morning
 muscles:
   main: [glutes]
   helping: [hamstrings, lower back]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: left
+body: seated
+on: bench
+back rest: no
+feet width: 1.8
+equipment: barbell
+bar rests on: upper back
 start:
+  lean: 0
 end:
+  lean: 58
 steps:
   - Sit on a bench with your feet flat on the ground and a barbell resting on your upper back.
   - Keep your back straight and your chest up.
@@ -666,18 +1049,28 @@ steps:
 
 ---
 id: Barbell_Shoulder_Press
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Seated Overhead Press
 other names:
   - Barbell Shoulder Press
 muscles:
   main: [front delt]
   helping: [middle delt, triceps, upper chest]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: front left
+body: seated
+equipment: barbell
+grip width: 1.5
 start:
+  arms raised: 40
+  arms to the side: 45
+  elbows bent: 138
+  elbows point: down
+  palms face: forward
 end:
+  arms raised: 172
+  arms to the side: 60
+  elbows bent: 5
+  elbows point: down-out
 steps:
   - Sit on a bench with your back straight and feet flat on the ground.
   - Hold the barbell with an overhand grip, slightly wider than shoulder-width apart.
@@ -688,16 +1081,26 @@ steps:
 
 ---
 id: edbv1_5uFK1xr
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Seated Overhead Triceps Extension
 muscles:
   main: [triceps]
   helping: [front delt]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: left
+body: seated
+equipment: barbell
+back rest: no
+grip width: 1
 start:
+  arms raised: 168
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: forward
+  palms face: forward
 end:
+  arms raised: 166
+  elbows bent: 115
+  palms face: up
 steps:
   - Sit on a bench with your back straight and feet flat on the ground.
   - Hold a barbell with an overhand grip, hands shoulder-width apart, and raise it overhead.
@@ -707,16 +1110,21 @@ steps:
 
 ---
 id: edbv1_dFSNDOA
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Seated Twist
 muscles:
   main: [obliques]
   helping: [lower back]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: front
+body: seated
+on: bench
+back rest: no
+equipment: barbell
+bar rests on: upper back
 start:
+  twist: 50
 end:
+  twist: -50
 steps:
   - Sit on a flat bench with your feet flat on the ground and your knees bent.
   - Hold a barbell with both hands in front of your chest, keeping your elbows slightly bent.
@@ -727,16 +1135,22 @@ steps:
 
 ---
 id: edbv1_dG7tG5y
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Shrug
 muscles:
   main: [traps]
   helping: [rear delt]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: front
+body: standing
+equipment: barbell
+grip width: 1.4
 start:
+  arms raised: 10
+  arms to the side: 0
+  elbows bent: 2
+  palms face: back
 end:
+  shoulders lifted: 26
 steps:
   - Stand with your feet shoulder-width apart and hold a barbell in front of you with an overhand grip.
   - Keep your arms straight and your back straight throughout the exercise.
@@ -746,18 +1160,21 @@ steps:
 
 ---
 id: edbv1_i4JkUaL
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Side Bent
 other names:
   - barbell side bent v. 2
 muscles:
   main: [abdominals]
   helping: [obliques, lower back]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: front
+body: standing
+equipment: barbell
+bar rests on: upper back
 start:
+  side bend: 28
 end:
+  side bend: -28
 steps:
   - Stand with your feet shoulder-width apart and hold a barbell with both hands, palms facing down.
   - Keep your back straight and core engaged throughout the exercise.
@@ -768,18 +1185,30 @@ steps:
 
 ---
 id: edbv1_W31mMjd
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Side Split Squat
 other names:
   - barbell side split squat v. 2
 muscles:
   main: [quadriceps]
   helping: [glutes, hamstrings, calves]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: front
+body: standing
+equipment: barbell
+bar rests on: upper back
+toes out: 20
 start:
+  knees: 5
+  left:
+    foot out: 45
+  right:
+    foot out: 45
 end:
+  lean: 20
+  hips to the left: -28
+  right:
+    foot forward: 2
+    knees: 95
 steps:
   - Stand with your feet wider than shoulder-width apart, toes pointing slightly outward.
   - Hold a barbell across your upper back, resting it on your traps.
@@ -790,18 +1219,28 @@ steps:
 
 ---
 id: edbv1_gGNQmVt
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Single-Leg Split Squat
 other names:
   - barbell single leg split squat
 muscles:
   main: [quadriceps]
   helping: [glutes, hamstrings, calves]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: right
+body: standing
+equipment: barbell
+bar rests on: upper back
 start:
+  knees: 8
+  right:
+    foot forward: 22
+  left:
+    foot forward: -50
+    foot up: 42
+    knees: 60
 end:
+  lean: 14
+  knees: 95
 steps:
   - Stand with your feet shoulder-width apart, holding a barbell across your upper back.
   - Take a large step forward with one leg, keeping your torso upright.
@@ -812,16 +1251,28 @@ steps:
 
 ---
 id: edbv1_4Leypho
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Skier
 muscles:
   main: [front delt]
   helping: [triceps, abdominals]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: barbell
+grip width: 1.2
 start:
+  lean: 50
+  knees: 45
+  arms raised: 35
+  arms to the side: 0
+  elbows bent: 5
+  palms face: back
 end:
+  lean: 0
+  knees: 5
+  heels up: 28
+  arms raised: 100
+  elbows bent: 15
 steps:
   - Stand with your feet shoulder-width apart and hold a barbell in front of your thighs with an overhand grip.
   - Bend your knees slightly and hinge forward at the hips, keeping your back straight and chest up.
@@ -831,16 +1282,20 @@ steps:
 
 ---
 id: edbv1_euI1BwR
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Speed Squat
 muscles:
   main: [quadriceps, glutes]
   helping: [hamstrings, calves]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: front left
+body: standing
+equipment: barbell
+bar rests on: upper back
 start:
+  knees: 5
 end:
+  knees: 100
+  lean: 32
 steps:
   - Stand with your feet shoulder-width apart, toes slightly turned out.
   - Hold the barbell across your upper back, resting it on your traps or rear delts.
@@ -851,16 +1306,20 @@ steps:
 
 ---
 id: edbv1_oR7O9LW
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Squat (On Knees)
 muscles:
   main: [quadriceps]
   helping: [glutes, hamstrings, calves]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: left
+body: kneeling
+equipment: barbell
+bar rests on: upper back
 start:
+  knees: 90
 end:
+  knees: 140
+  lean: 22
 steps:
   - Start by kneeling on the ground with your knees hip-width apart and your toes pointing forward.
   - Place a barbell across your shoulders, gripping it with an overhand grip and your hands slightly wider than shoulder-width apart.
@@ -871,16 +1330,27 @@ steps:
 
 ---
 id: edbv1_xnInPfE
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Standing Ab Rollerout
 muscles:
   main: [abdominals]
   helping: [front delt, lower back]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: left
+body: upside down
+hands on: 16
+equipment: barbell
+weight size: small
+grip width: 1.1
 start:
+  lean: -40
+  hips bent: 113
+  knees: 5
+  arms raised: 160
+  elbows bent: 5
 end:
+  lean: -83
+  hips bent: 16
+  arms raised: 165
 steps:
   - Stand upright with your feet shoulder-width apart and hold the barbell with both hands in front of your thighs.
   - Engage your core and slowly roll the barbell down towards the ground, keeping your back straight and your arms extended.
@@ -890,16 +1360,24 @@ steps:
 
 ---
 id: edbv1_2qTvJAZ
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Standing Back Wrist Curl
 muscles:
   main: [forearms]
   helping: [biceps, front delt]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: barbell
+grip width: 1.1
 start:
+  arms raised: -18
+  arms to the side: 0
+  elbows bent: 4
+  elbows point: back
+  palms face: back
+  wrists bent: -10
 end:
+  wrists bent: 60
 steps:
   - Stand up straight with your feet shoulder-width apart and hold a barbell with an overhand grip.
   - Rest the barbell on the back of your hands with your palms facing down and your fingers pointing towards your body.
@@ -909,16 +1387,34 @@ steps:
 
 ---
 id: edbv1_dCPESfR
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Standing Bradford Press
 muscles:
   main: [front delt]
   helping: [middle delt, triceps, upper back]
-# the app says: barbell
-body: 
-equipment: 
-start:
-end:
+camera:
+  from: front left
+  height: 8
+body: standing
+equipment: barbell
+grip width: 1.7
+positions:
+  1:
+    arms raised: 40
+    arms to the side: 45
+    elbows bent: 138
+    elbows point: down
+    palms face: forward
+  2:
+    arms raised: 130
+    arms to the side: 85
+    elbows bent: 85
+    elbows point: down-out
+  3:
+    head bent: 15
+    arms raised: 64
+    arms to the side: 124
+    elbows bent: 138
+    elbows point: down
 steps:
   - Stand with your feet shoulder-width apart and hold the barbell in front of your shoulders with an overhand grip.
   - Press the barbell overhead, fully extending your arms.
@@ -927,18 +1423,27 @@ steps:
 
 ---
 id: edbv1_4dUn2iv
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Standing Close-Grip Curl
 other names:
   - barbell standing close grip curl
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: front
+body: standing
+equipment: barbell
+grip width: 0.45
 start:
+  arms raised: 8
+  arms to the side: 0
+  elbows bent: 8
+  elbows point: back
+  palms face: forward
 end:
+  arms raised: 14
+  elbows bent: 130
+  palms face: back-up
 steps:
   - Stand up straight with your feet shoulder-width apart and hold a barbell with an underhand grip, hands close together.
   - Keep your elbows close to your torso and your upper arms stationary throughout the movement.
@@ -949,16 +1454,22 @@ steps:
 
 ---
 id: edbv1_S8mo30S
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Standing Front Raise Over Head
 muscles:
   main: [front delt]
   helping: [triceps, upper back]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: barbell
+grip width: 1.3
 start:
+  arms raised: 12
+  arms to the side: 0
+  elbows bent: 5
+  palms face: back
 end:
+  arms raised: 172
 steps:
   - Stand with your feet shoulder-width apart, holding a barbell in front of your thighs with an overhand grip.
   - Keep your back straight and engage your core.
@@ -969,16 +1480,21 @@ steps:
 
 ---
 id: edbv1_rGwhJ5o
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Standing Leg Calf Raise
 muscles:
   main: [calves]
   helping: [hamstrings, glutes]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: back left
+body: standing
+equipment: barbell
+bar rests on: upper back
+feet width: 0.9
 start:
+  knees: 3
+  heels up: 0
 end:
+  heels up: 38
 steps:
   - Stand with your feet shoulder-width apart and place a barbell across your upper back.
   - Raise your heels off the ground as high as possible, using your calves.
@@ -987,16 +1503,28 @@ steps:
 
 ---
 id: edbv1_dZl9Q27
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Standing Overhead Triceps Extension
 muscles:
   main: [triceps]
   helping: [front delt]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: barbell
+grip width: 1
 start:
+  lean: 2
+  arms raised: 168
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: forward
+  palms face: forward
 end:
+  lean: 5
+  arms raised: 150
+  elbows bent: 118
+  elbows point: forward-down
+  palms face: up
 steps:
   - Stand with your feet shoulder-width apart and hold a barbell with an overhand grip.
   - Raise the barbell overhead, fully extending your arms.

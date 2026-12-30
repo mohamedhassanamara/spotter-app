@@ -40,9 +40,11 @@ Future<AppDatabase> restore(Map<String, dynamic> snapshot) async {
   final tables = snapshot['tables'] as Map<String, dynamic>;
   await db.transaction(() async {
     for (final t in tables.entries) {
+      // An old snapshot has tables and a column the app no longer does.
+      if (const {'media_matches', 'edb_v2_maps'}.contains(t.key)) continue;
       await db.customStatement('DELETE FROM "${t.key}"');
       for (final row in (t.value as List).cast<Map<String, dynamic>>()) {
-        final cols = row.keys.toList();
+        final cols = [for (final c in row.keys) if (c != 'edb_v1_id') c];
         await db.customInsert(
           'INSERT INTO "${t.key}" (${cols.map((c) => '"$c"').join(', ')}) VALUES (${List.filled(cols.length, '?').join(', ')})',
           variables: [for (final c in cols) Variable(row[c])],

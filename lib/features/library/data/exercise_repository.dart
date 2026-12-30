@@ -8,12 +8,12 @@ import '../domain/exercise_info.dart';
 import '../domain/v2/library_meta.dart';
 import 'library_installer.dart';
 
-/// The exercise catalogue: library v2 (assets/library/library.json, see [LibraryInstaller]) plus custom exercises.
+/// The exercise catalogue: the library (assets/library/library.json, see [LibraryInstaller]) plus custom exercises.
 class ExerciseRepository {
   ExerciseRepository(this._db);
   final AppDatabase _db;
 
-  /// Loads the bundled library (with this device's Library review fixes) and installs or migrates it when its version changed.
+  /// Loads the bundled library (with the fixes saved on this device) and installs or migrates it when its version changed.
   /// Favourites and custom exercises are preserved; history only ever changes the exercise id it points to.
   Future<LibraryInstallResult?> ensureSeeded({String? libraryJson, String? idMapJson}) async {
     await loadLibraryMeta(_db, libraryJson: libraryJson);
@@ -26,7 +26,7 @@ class ExerciseRepository {
     if (LibraryMeta.isLoaded && !force && libraryJson == null) return;
     final saved = await db.getSetting(LibraryMeta.fixesKey);
     LibraryMeta.load(libraryJson ?? await rootBundle.loadString(LibraryMeta.assetPath),
-        fixes: LibraryFix.parseAll(saved), borrowed: LibraryFix.parseBorrowed(saved));
+        fixes: LibraryFix.parseAll(saved));
   }
 
   static List<String> _list(String raw) => (jsonDecode(raw) as List<dynamic>).cast<String>();
@@ -47,7 +47,6 @@ class ExerciseRepository {
         notes: e.notes,
         extraImages: _list(e.extraImages),
         source: e.isCustom ? 'custom' : e.source,
-        edbV1Id: e.edbV1Id,
         credits: e.credit == null ? const [] : (jsonDecode(e.credit!) as List<dynamic>).cast<Map<String, dynamic>>(),
       );
 

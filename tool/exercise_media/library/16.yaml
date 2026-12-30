@@ -1,17 +1,29 @@
 ---
 id: edbv1_8d8qJQI
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Reverse-Grip Incline Bench Row
 other names:
   - barbell reverse grip incline bench row
 muscles:
   main: [upper back]
   helping: [biceps, forearms]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: front left
+body: face down
+on: bench
+bench angle: 45
+equipment: barbell
+grip width: 1
 start:
+  knees: 20
+  arms raised: 45
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: back
+  palms face: forward
 end:
+  arms raised: -5
+  arms to the side: 5
+  elbows bent: 90
 steps:
   - Set up an incline bench at a 45-degree angle.
   - Sit on the bench facing the backrest with your chest against it.
@@ -24,16 +36,29 @@ steps:
 
 ---
 id: edbv1_yaMIo4D
-waiting for: a description   # take this line out when the movement is written
 name: Cable Incline Bench Row
 muscles:
   main: [upper back]
   helping: [biceps, rear delt]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: left
+body: face down
+on: bench
+bench angle: 45
+equipment: cable
+handle: single
+pulls from height: low
 start:
+  knees: 20
+  arms raised: 95
+  arms to the side: 10
+  elbows bent: 5
+  elbows point: out-up
+  palms face: down
 end:
+  arms raised: 25
+  arms to the side: 40
+  elbows bent: 100
 steps:
   - Set up an incline bench at a 45-degree angle and attach a cable handle to the low pulley.
   - Sit on the bench facing the cable machine with your feet flat on the floor and your knees slightly bent.
@@ -45,16 +70,31 @@ steps:
 
 ---
 id: edbv1_OmQ8w0p
-waiting for: a description   # take this line out when the movement is written
 name: Cable Palm Rotational Row
 muscles:
   main: [upper back]
   helping: [biceps, forearms]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: cable
+handle: single
+pulls from height: middle
+distance: 70
 start:
+  knees: 15
+  lean: 12
+  arms raised: 72
+  arms to the side: 5
+  elbows bent: 5
+  elbows point: back
+  palms face: down
 end:
+  lean: 0
+  arms raised: -25
+  arms to the side: 15
+  elbows bent: 100
+  palms face: up
 steps:
   - Attach a handle to a cable machine at waist height.
   - Stand facing the machine with your feet shoulder-width apart.
@@ -67,16 +107,31 @@ steps:
 
 ---
 id: edbv1_UFGF6gk
-waiting for: a description   # take this line out when the movement is written
 name: Cable Rope Crossover Seated Row
 muscles:
   main: [upper back]
   helping: [biceps, forearms]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: front left
+  height: 10
+body: seated
+on: row seat
+equipment: cable
+handle: rope
+pulls from height: low
 start:
+  knees: 25
+  lean: 12
+  arms raised: 72
+  arms to the side: -12
+  elbows bent: 5
+  elbows point: out
+  palms face: in
 end:
+  lean: -10
+  arms raised: 65
+  arms to the side: 82
+  elbows bent: 118
 steps:
   - Sit on the rowing machine with your feet flat on the footrests and your knees slightly bent.
   - Grasp the cable ropes with an overhand grip, palms facing each other.
@@ -87,16 +142,30 @@ steps:
 
 ---
 id: edbv1_c8oybX6
-waiting for: a description   # take this line out when the movement is written
 name: Cable Rope Elevated Seated Row
 muscles:
   main: [upper back]
   helping: [biceps, forearms]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: left
+body: seated
+on: box
+equipment: cable
+handle: rope
+pulls from height: low
 start:
+  knees: 50
+  lean: 12
+  arms raised: 70
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: back
+  palms face: in
 end:
+  lean: -8
+  arms raised: -10
+  arms to the side: 15
+  elbows bent: 100
 steps:
   - Sit on the elevated seat facing the cable machine.
   - Grab the cable rope handles with an overhand grip, palms facing each other.
@@ -108,16 +177,30 @@ steps:
 
 ---
 id: edbv1_MgKwAAo
-waiting for: a description   # take this line out when the movement is written
 name: Cable Rope Extension Incline Bench Row
 muscles:
   main: [upper back]
   helping: [biceps, rear delt]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: left
+body: face down
+on: bench
+bench angle: 45
+equipment: cable
+handle: rope
+pulls from: front
+pulls from height: low
+distance: 60
 start:
+  arms raised: 80
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: back
+  palms face: in
 end:
+  arms raised: -5
+  arms to the side: 20
+  elbows bent: 115
 steps:
   - Set up an incline bench at a 45-degree angle and attach a cable machine to the low pulley.
   - Attach a rope handle to the cable machine and sit on the incline bench facing the machine.
@@ -129,16 +212,30 @@ steps:
 
 ---
 id: edbv1_SJqRxOt
-waiting for: a description   # take this line out when the movement is written
 name: Cable Rope Seated Row
 muscles:
   main: [upper back]
   helping: [biceps, forearms]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: left
+body: seated
+on: row seat
+equipment: cable
+handle: rope
+pulls from height: low
 start:
+  knees: 25
+  lean: 22
+  arms raised: 80
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: back
+  palms face: in
 end:
+  lean: 0
+  arms raised: -15
+  arms to the side: 25
+  elbows bent: 100
 steps:
   - Sit on the rowing machine with your feet flat on the footrests and knees slightly bent.
   - Grasp the cable ropes with an overhand grip, palms facing each other.
@@ -149,16 +246,29 @@ steps:
 
 ---
 id: edbv1_PQStVXH
-waiting for: a description   # take this line out when the movement is written
 name: Cable Upper Row
 muscles:
   main: [upper back]
   helping: [biceps, rear delt]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: front left
+body: standing
+equipment: cable
+handle: straight bar
+grip width: 1.5
+pulls from height: chest
 start:
+  knees: 10
+  arms raised: 88
+  arms to the side: 15
+  elbows bent: 5
+  elbows point: out
+  palms face: down
 end:
+  lean: -5
+  arms raised: 82
+  arms to the side: 80
+  elbows bent: 122
 steps:
   - Attach a straight bar to a cable machine at chest height.
   - Stand facing the machine with your feet shoulder-width apart.
@@ -171,18 +281,35 @@ steps:
 
 ---
 id: edbv1_CmEr4pM
-waiting for: a description   # take this line out when the movement is written
 name: Cable Wide-Grip Rear Pulldown Behind Neck
 other names:
   - cable wide grip rear pulldown behind neck
 muscles:
   main: [lats]
   helping: [biceps, upper back, rear delt]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: back
+body: seated
+on: machine seat
+back rest: no
+equipment: cable
+handle: wide bar
+grip width: 2.1
+pulls from: above
 start:
+  lean: 5
+  arms raised: 155
+  arms to the side: 90
+  elbows bent: 5
+  palms face: forward
+  elbows point: out-down
 end:
+  lean: 12
+  head bent: 20
+  arms raised: 52
+  arms to the side: 100
+  elbows bent: 120
+  elbows point: down
 steps:
   - Adjust the cable machine so that the pulldown bar is at a height above your head.
   - Sit down on the seat and grab the pulldown bar with a wide overhand grip.
@@ -193,16 +320,26 @@ steps:
 
 ---
 id: edbv1_T2mxWqc
-waiting for: a description   # take this line out when the movement is written
 name: Chin-Up
 muscles:
   main: [lats]
   helping: [biceps, forearms]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: front left
+body: hanging
+equipment: none
+grip width: 1.1
 start:
+  arms raised: 172
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: down-forward
+  palms face: back
+  knees: 50
 end:
+  arms raised: 40
+  elbows bent: 140
+  elbows point: down
 steps:
   - Hang from a pull-up bar with your palms facing towards you and your hands shoulder-width apart.
   - Engage your core and pull your body up towards the bar, leading with your chest.
@@ -212,18 +349,27 @@ steps:
 
 ---
 id: edbv1_VnfUNW7
-waiting for: a description   # take this line out when the movement is written
 name: Close-Grip Chin-Up
 other names:
   - close grip chin-up
 muscles:
   main: [lats]
   helping: [biceps, forearms]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: back left
+body: hanging
+equipment: none
+grip width: 0.35
 start:
+  arms raised: 172
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: down-forward
+  palms face: back
 end:
+  arms raised: 40
+  elbows bent: 140
+  elbows point: down
 steps:
   - Grab the pull-up bar with your palms facing towards you and your hands shoulder-width apart.
   - Hang from the bar with your arms fully extended and your feet off the ground.
@@ -234,16 +380,27 @@ steps:
 
 ---
 id: edbv1_XUUD0Fs
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Lying Rear Delt Row
 muscles:
   main: [upper back]
   helping: [rear delt, biceps]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front left
+body: face down
+on: bench
+bench angle: 16
+equipment: dumbbells
 start:
+  arms raised: 78
+  arms to the side: 5
+  elbows bent: 18
+  elbows point: out
+  palms face: down
 end:
+  arms raised: 80
+  arms to the side: 95
+  elbows bent: 90
+  elbows point: back
 steps:
   - Lie face down on a flat bench with a dumbbell in each hand, palms facing inwards.
   - Extend your arms straight down towards the floor, keeping a slight bend in your elbows.
@@ -253,18 +410,29 @@ steps:
 
 ---
 id: edbv1_wt6rwjk
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Palm Rotational Bent-Over Row
 other names:
   - dumbbell palm rotational bent over row
 muscles:
   main: [upper back]
   helping: [biceps, forearms]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front left
+body: standing
+equipment: dumbbells
 start:
+  lean: 60
+  knees: 25
+  arms raised: 60
+  arms to the side: 5
+  elbows bent: 3
+  elbows point: back
+  palms face: down
 end:
+  arms raised: -18
+  arms to the side: -45
+  elbows bent: 95
+  palms face: up
 steps:
   - Stand with your feet shoulder-width apart, holding a dumbbell in each hand with an overhand grip.
   - Bend forward at the hips, keeping your back straight and your knees slightly bent.
@@ -277,18 +445,35 @@ steps:
 
 ---
 id: edbv1_ZIViNh1
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Reverse-Grip Incline Bench Single-Arm Row
 other names:
   - dumbbell reverse grip incline bench one arm row
 muscles:
   main: [upper back]
   helping: [biceps, rear delt]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: right
+body: face down
+on: bench
+bench angle: 40
+equipment: dumbbell
+held with: right hand
 start:
+  knees: 15
+  right:
+    arms raised: 50
+    arms to the side: 5
+    elbows bent: 5
+    elbows point: back
+    palms face: up
+  left:
+    arms raised: 45
+    arms to the side: 10
 end:
+  right:
+    arms raised: -5
+    arms to the side: 20
+    elbows bent: 85
 steps:
   - Set up an incline bench at a 45-degree angle.
   - Place a dumbbell on the floor next to the bench.
@@ -304,18 +489,29 @@ steps:
 
 ---
 id: edbv1_9pQSkH8
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Reverse-Grip Incline Bench Two-Arm Row
 other names:
   - dumbbell reverse grip incline bench two arm row
 muscles:
   main: [upper back]
   helping: [biceps, forearms]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front left
+body: face down
+on: bench
+bench angle: 45
+equipment: dumbbells
 start:
+  knees: 15
+  arms raised: 48
+  arms to the side: 5
+  elbows bent: 5
+  elbows point: back
+  palms face: up
 end:
+  arms raised: 5
+  arms to the side: 80
+  elbows bent: 85
 steps:
   - Set up an incline bench at a 45-degree angle.
   - Sit on the bench with your chest against the backrest and your feet flat on the ground.
@@ -327,18 +523,33 @@ steps:
 
 ---
 id: edbv1_EyLrNC2
-waiting for: a description   # take this line out when the movement is written
 name: Stability Ball Alternating Arm Ups
 other names:
   - exercise ball alternating arm ups
 muscles:
   main: [lats]
   helping: [front delt, abdominals]
-# the app says: stability ball
-body: 
-equipment: 
+camera:
+  from: front left
+body: seated
+on: ball
+equipment: none
 start:
+  elbows bent: 5
+  palms face: in
+  right:
+    arms raised: 8
+    arms to the side: 60
+  left:
+    arms raised: 172
+    arms to the side: 10
 end:
+  right:
+    arms raised: 172
+    arms to the side: 10
+  left:
+    arms raised: 8
+    arms to the side: 60
 steps:
   - Sit on the stability ball with your feet flat on the ground and your back straight.
   - Hold a dumbbell in each hand with your palms facing inwards and your arms extended down by your sides.
@@ -349,18 +560,29 @@ steps:
 
 ---
 id: edbv1_PERjVm8
-waiting for: a description   # take this line out when the movement is written
 name: Stability Ball Back Extension with Arms Extended
 other names:
   - exercise ball back extension with arms extended
 muscles:
   main: [lower back]
   helping: [glutes, hamstrings]
-# the app says: stability ball
-body: 
-equipment: 
+camera:
+  from: left
+body: face down
+on: ball
+equipment: none
 start:
+  lean: -4
+  back rounded: 15
+  knees: 15
+  arms raised: 155
+  arms to the side: 10
+  elbows bent: 5
+  palms face: down
 end:
+  lean: 15
+  back rounded: 0
+  arms raised: 172
 steps:
   - Place the stability ball on the ground and lie face down on top of it, with your hips resting on the ball and your feet against a wall for stability.
   - Extend your arms straight out in front of you, with your palms facing down.
@@ -370,18 +592,25 @@ steps:
 
 ---
 id: edbv1_o1HGDSq
-waiting for: a description   # take this line out when the movement is written
 name: Stability Ball Back Extension with Hands Behind Head
 other names:
   - exercise ball back extension with hands behind head
 muscles:
   main: [lower back]
   helping: [glutes, hamstrings]
-# the app says: stability ball
-body: 
-equipment: 
+camera:
+  from: front left
+body: face down
+on: ball
+equipment: none
 start:
+  lean: -20
+  back rounded: 30
+  knees: 20
+  hands: behind head
 end:
+  lean: 15
+  back rounded: 0
 steps:
   - Place the stability ball on the ground and lie face down on top of it with your hips resting on the ball.
   - Position your feet against a wall or other stable surface for support.
@@ -392,18 +621,25 @@ steps:
 
 ---
 id: edbv1_WME869U
-waiting for: a description   # take this line out when the movement is written
 name: Stability Ball Back Extension with Knees Off Ground
 other names:
   - exercise ball back extension with knees off ground
 muscles:
   main: [lower back]
   helping: [glutes, hamstrings]
-# the app says: stability ball
-body: 
-equipment: 
+camera:
+  from: left
+body: face down
+on: ball
+equipment: none
 start:
+  lean: -20
+  back rounded: 25
+  knees: 0
+  hands: behind head
 end:
+  lean: 25
+  back rounded: -10
 steps:
   - Place the stability ball on the ground and lie face down on top of it, with your hips resting on the ball and your feet against a wall for stability.
   - Position your hands behind your head or crossed over your chest.
@@ -413,18 +649,28 @@ steps:
 
 ---
 id: edbv1_WVD66ff
-waiting for: a description   # take this line out when the movement is written
 name: Stability Ball Back Extension with Rotation
 other names:
   - exercise ball back extension with rotation
 muscles:
   main: [lower back]
   helping: [glutes, hamstrings]
-# the app says: stability ball
-body: 
-equipment: 
-start:
-end:
+camera:
+  from: front left
+body: face down
+on: ball
+equipment: none
+positions:
+  1:
+    lean: -20
+    back rounded: 30
+    knees: 20
+    hands: behind head
+  2:
+    lean: 12
+    back rounded: 0
+  3:
+    twist: 50
 steps:
   - Start by lying face down on the stability ball with your hips resting on the ball and your feet firmly planted on the ground.
   - Place your hands behind your head or cross them over your chest.
@@ -435,18 +681,32 @@ steps:
 
 ---
 id: edbv1_d7z1Y7V
-waiting for: a description   # take this line out when the movement is written
 name: Stability Ball Hug
 other names:
   - exercise ball hug
 muscles:
   main: [lower back]
   helping: [front delt, lower chest]
-# the app says: stability ball
-body: 
-equipment: 
+camera:
+  from: left
+body: face down
+on: ball
+equipment: none
 start:
+  lean: 5
+  knees: 50
+  arms raised: 100
+  arms to the side: 60
+  elbows bent: 20
+  elbows point: out
+  palms face: down
 end:
+  lean: -28
+  back rounded: 32
+  arms raised: 70
+  arms to the side: 40
+  elbows bent: 50
+  elbows point: out
 steps:
   - Sit on the stability ball with your feet flat on the ground and your back straight.
   - Hold the stability ball with both hands, hugging it close to your chest.
@@ -457,18 +717,22 @@ steps:
 
 ---
 id: edbv1_lCKm4Rs
-waiting for: a description   # take this line out when the movement is written
 name: Stability Ball Prone Leg Raise
 other names:
   - exercise ball prone leg raise
 muscles:
   main: [lower back]
   helping: [abdominals, glutes]
-# the app says: stability ball
-body: 
-equipment: 
+camera:
+  from: left
+body: hands and feet
+feet on: ball
+equipment: none
 start:
+  hips bent: 0
 end:
+  right:
+    hips bent: -30
 steps:
   - Lie face down on a mat with your legs extended and your toes resting on top of the stability ball.
   - Place your hands on the ground, shoulder-width apart, and engage your core muscles.
@@ -478,18 +742,30 @@ steps:
 
 ---
 id: edbv1_G8dXpNG
-waiting for: a description   # take this line out when the movement is written
 name: EZ-Bar Reverse-Grip Bent-Over Row
 other names:
   - ez bar reverse grip bent over row
 muscles:
   main: [upper back]
   helping: [biceps, forearms]
-# the app says: ez barbell
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: ez bar
+grip width: 0.9
 start:
+  lean: 65
+  knees: 25
+  arms raised: 62
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: back-down
+  palms face: forward-up
 end:
+  arms raised: -15
+  elbows bent: 88
+  elbows point: back
+  palms face: up
 steps:
   - Stand with your feet shoulder-width apart and knees slightly bent.
   - Hold the ez barbell with an underhand grip, palms facing up, and hands shoulder-width apart.
@@ -500,18 +776,28 @@ steps:
 
 ---
 id: edbv1_wf24o8S
-waiting for: a description   # take this line out when the movement is written
 name: Kettlebell Two-Arm Row
 other names:
   - kettlebell two arm row
 muscles:
   main: [upper back]
   helping: [biceps, forearms]
-# the app says: kettlebell
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: kettlebells
 start:
+  lean: 62
+  knees: 25
+  arms raised: 62
+  arms to the side: 5
+  elbows bent: 3
+  elbows point: back-up
+  palms face: in
 end:
+  arms raised: -5
+  arms to the side: 15
+  elbows bent: 95
 steps:
   - Stand with your feet shoulder-width apart, knees slightly bent, and hold a kettlebell in each hand with your palms facing your body.
   - Bend forward at the hips, keeping your back straight and your core engaged.
@@ -521,18 +807,33 @@ steps:
 
 ---
 id: edbv1_tTuZSDT
-waiting for: a description   # take this line out when the movement is written
 name: Machine Single-Arm Lateral Wide Pulldown
 other names:
   - lever one arm lateral wide pulldown
 muscles:
   main: [lats]
   helping: [biceps, upper back, rear delt]
-# the app says: leverage machine
-body: 
-equipment: 
+camera:
+  from: back
+body: seated
+on: machine seat
+back rest: no
+equipment: machine
+machine moves: hands
+held with: right hand
 start:
+  left:
+    hands: on hips
+  right:
+    arms raised: 145
+    arms to the side: 85
+    elbows bent: 5
+    elbows point: down-out
+    palms face: forward
 end:
+  right:
+    arms raised: 50
+    elbows bent: 120
 steps:
   - Adjust the seat height and position yourself on the machine with your chest against the pad and your feet flat on the floor.
   - Grasp the handle with an overhand grip and fully extend your arm, keeping a slight bend in your elbow.
@@ -542,18 +843,30 @@ steps:
 
 ---
 id: edbv1_ZqNOWQ6
-waiting for: a description   # take this line out when the movement is written
 name: Machine Reverse-Grip Vertical Row
 other names:
   - lever reverse grip vertical row
 muscles:
   main: [upper back]
   helping: [biceps, forearms]
-# the app says: leverage machine
-body: 
-equipment: 
+camera:
+  from: left
+body: seated
+on: machine seat
+back rest: no
+equipment: machine
+machine moves: hands
+also show: [chest pad]
 start:
+  arms raised: 80
+  arms to the side: 5
+  elbows bent: 5
+  elbows point: down
+  palms face: up
 end:
+  arms raised: -10
+  elbows bent: 85
+  elbows point: back
 steps:
   - Adjust the seat height and footplate position to ensure proper alignment.
   - Sit on the machine with your chest against the pad and your feet flat on the footplate.
@@ -565,18 +878,28 @@ steps:
 
 ---
 id: edbv1_BgljGjd
-waiting for: a description   # take this line out when the movement is written
 name: Machine Reverse T-Bar Row
 other names:
   - lever reverse t-bar row
 muscles:
   main: [upper back]
   helping: [biceps, forearms]
-# the app says: leverage machine
-body: 
-equipment: 
+camera:
+  from: front left
+body: standing
+equipment: landmine
+pulls from: front
 start:
+  lean: 60
+  knees: 25
+  arms raised: 60
+  arms to the side: 0
+  elbows bent: 5
+  palms face: back
+  elbows point: back
 end:
+  arms raised: 5
+  elbows bent: 95
 steps:
   - Adjust the seat height and footplate position on the leverage machine.
   - Sit on the machine with your chest against the pad and your feet flat on the footplate.
@@ -624,18 +947,28 @@ steps:
 
 ---
 id: edbv1_FVM1AUZ
-waiting for: a description   # take this line out when the movement is written
 name: Machine T-Bar Reverse-Grip Row
 other names:
   - lever t-bar reverse grip row
 muscles:
   main: [upper back]
   helping: [biceps, forearms]
-# the app says: leverage machine
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: machine
+machine moves: hands
 start:
+  lean: 55
+  knees: 25
+  arms raised: 55
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: back
+  palms face: forward
 end:
+  arms raised: -5
+  elbows bent: 90
 steps:
   - Adjust the seat height and position yourself on the machine with your chest against the pad and your feet flat on the floor.
   - Grasp the handles with an overhand grip, slightly wider than shoulder-width apart.
@@ -646,16 +979,25 @@ steps:
 
 ---
 id: edbv1_ANbbry2
-waiting for: a description   # take this line out when the movement is written
 name: Lower Back Curl
 muscles:
   main: [lower back]
   helping: [glutes, hamstrings]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: left
+body: face down
+equipment: none
 start:
+  arms raised: 5
+  arms to the side: 90
+  elbows bent: 5
+  palms face: in
 end:
+  lean: 22
+  back rounded: -25
+  head bent: -10
+  arms raised: -42
+  arms to the side: 0
 steps:
   - Lie flat on your stomach with your legs extended and your arms by your sides.
   - Engage your glutes and hamstrings, and slowly lift your upper body off the ground, curling your back upwards.
@@ -664,16 +1006,35 @@ steps:
 
 ---
 id: edbv1_PsVS1QP
-waiting for: a description   # take this line out when the movement is written
 name: Medicine Ball Catch and Overhead Throw
 muscles:
   main: [lats]
   helping: [rear delt, abdominals]
-# the app says: medicine ball
-body: 
-equipment: 
-start:
-end:
+camera:
+  from: left
+body: standing
+equipment: medicine ball
+positions:
+  1:
+    knees: 10
+    arms raised: 95
+    arms to the side: 0
+    elbows bent: 40
+    elbows point: down-out
+    palms face: in
+  2:
+    lean: -12
+    back rounded: -10
+    knees: 20
+    arms raised: 165
+    elbows bent: 100
+    elbows point: up-forward
+  3:
+    lean: 18
+    back rounded: 5
+    knees: 10
+    arms raised: 145
+    elbows bent: 5
 steps:
   - Stand with your feet shoulder-width apart, holding a medicine ball in both hands at chest level.
   - Bend your knees slightly and engage your core.
@@ -715,18 +1076,30 @@ steps:
 
 ---
 id: edbv1_ZZTGMKh
-waiting for: a description   # take this line out when the movement is written
 name: Single-Arm Against Wall
 other names:
   - one arm against wall
 muscles:
   main: [lats]
   helping: [front delt, triceps]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: right
+body: hands and feet
+hands on: 125
+also show: [wall in front]
+equipment: none
 start:
+  arms raised: 85
+  elbows bent: 3
+  left:
+    palms face: forward
+    wrists bent: -80
 end:
+  hips bent: 45
+  right:
+    arms raised: 140
+  left:
+    hands: on hips
 steps:
   - Stand facing a wall with your feet shoulder-width apart.
   - Extend one arm straight out in front of you and place your palm against the wall.
@@ -736,18 +1109,35 @@ steps:
 
 ---
 id: edbv1_OIFMAp1
-waiting for: a description   # take this line out when the movement is written
 name: Machine Single-Arm Lateral High Row
 other names:
   - lever one arm lateral high row
 muscles:
   main: [upper back]
   helping: [biceps, rear delt]
-# the app says: leverage machine
-body: 
-equipment: 
+camera:
+  from: right
+body: seated
+on: machine seat
+back rest: no
+equipment: machine
+machine moves: hands
+held with: right hand
+also show: [chest pad]
 start:
+  left:
+    hands: on knees
+  right:
+    arms raised: 130
+    arms to the side: 15
+    elbows bent: 5
+    elbows point: down-out
+    palms face: in
 end:
+  right:
+    arms raised: 0
+    elbows bent: 110
+    elbows point: back-out
 steps:
   - Adjust the seat height and position yourself facing the machine.
   - Grasp the handle with one hand and keep your back straight.
@@ -758,18 +1148,30 @@ steps:
 
 ---
 id: edbv1_ZX9UZmj
-waiting for: a description   # take this line out when the movement is written
 name: Smith Machine Bent-Over Row
 other names:
   - smith bent over row
 muscles:
   main: [upper back]
   helping: [biceps, forearms]
-# the app says: smith machine
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: smith machine
+weight size: small
+grip width: 1.5
 start:
+  lean: 66
+  knees: 25
+  arms raised: 54
+  arms to the side: 0
+  elbows bent: 3
+  elbows point: back-out
+  palms face: back
 end:
+  arms raised: 20
+  arms to the side: 90
+  elbows bent: 115
 steps:
   - Set up the smith machine with the bar at hip height.
   - Stand facing the bar with your feet shoulder-width apart.
@@ -781,18 +1183,32 @@ steps:
 
 ---
 id: edbv1_Q4DSJPC
-waiting for: a description   # take this line out when the movement is written
 name: Smith Machine Single-Arm Row
 other names:
   - smith one arm row
 muscles:
   main: [upper back]
   helping: [biceps, forearms]
-# the app says: smith machine
-body: 
-equipment: 
+camera:
+  from: front right
+  height: 8
+body: standing
+equipment: smith machine
+grip width: 1
 start:
+  lean: 62
+  knees: 25
+  arms raised: 45
+  arms to the side: 0
+  elbows bent: 3
+  elbows point: back
+  palms face: back
+  left:
+    hands: on knees
 end:
+  arms to the side: 2
+  arms raised: -32
+  elbows bent: 109
 steps:
   - Adjust the height of the smith machine bar to waist level.
   - Stand facing the smith machine with your feet shoulder-width apart.
@@ -804,18 +1220,30 @@ steps:
 
 ---
 id: edbv1_aaxA3cm
-waiting for: a description   # take this line out when the movement is written
 name: Smith Machine Reverse-Grip Bent-Over Row
 other names:
   - smith reverse grip bent over row
 muscles:
   main: [upper back]
   helping: [biceps, forearms]
-# the app says: smith machine
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: smith machine
+weight size: small
+grip width: 1.05
 start:
+  lean: 55
+  knees: 25
+  arms raised: 40
+  arms to the side: 0
+  elbows bent: 3
+  elbows point: back
+  palms face: forward
 end:
+  arms raised: -35
+  arms to the side: 0
+  elbows bent: 108
 steps:
   - Set up the smith machine with the bar at hip height.
   - Stand facing the bar with your feet shoulder-width apart.
@@ -827,16 +1255,34 @@ steps:
 
 ---
 id: edbv1_DIVyqrU
-waiting for: a description   # take this line out when the movement is written
 name: Sphinx
 muscles:
   main: [lower back]
   helping: [glutes, hamstrings]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: left
+body: face down
+equipment: none
 start:
+  lean: 5
+  arms raised: 95
+  arms to the side: 70
+  elbows bent: 90
+  elbows point: down-out
+  palms face: down
+middle:
+  lean: 15
+  back rounded: -12
+  arms raised: 72
+  arms to the side: 38
+  elbows bent: 88
 end:
+  lean: 20
+  back rounded: -18
+  arms raised: 58
+  arms to the side: 10
+  elbows bent: 72
+  elbows point: back
 steps:
   - Lie face down on the ground with your forearms flat on the floor, elbows directly under your shoulders.
   - Engage your core and lift your chest off the ground, keeping your forearms and toes on the floor.
@@ -846,16 +1292,22 @@ steps:
 
 ---
 id: edbv1_cuKYxhu
-waiting for: a description   # take this line out when the movement is written
 name: Standing Pelvic Tilt
 muscles:
   main: [lower back]
   helping: [abdominals]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: none
 start:
+  knees: 18
+  lean: 18
+  back rounded: -36
+  hands: on hips
 end:
+  lean: -14
+  back rounded: 26
 steps:
   - Stand with your feet shoulder-width apart and your knees slightly bent.
   - Place your hands on your hips or let them hang by your sides.
@@ -865,16 +1317,21 @@ steps:
 
 ---
 id: edbv1_01qpYSe
-waiting for: a description   # take this line out when the movement is written
 name: Upward Facing Dog
 muscles:
   main: [lower back]
   helping: [front delt, lower chest]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: left
+body: face down
+equipment: none
 start:
+  hands: on floor
 end:
+  lean: 46
+  back rounded: -30
+  head bent: -15
+  hands: on floor
 steps:
   - Lie face down on the floor with your legs extended behind you.
   - Place your hands on the floor next to your lower ribs, fingers pointing forward.
@@ -885,18 +1342,27 @@ steps:
 
 ---
 id: edbv1_OYFhXVD
-waiting for: a description   # take this line out when the movement is written
 name: Wide-Grip Rear Pull-Up
 other names:
   - wide grip rear pull-up
 muscles:
   main: [lats]
   helping: [biceps, forearms]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: back left
+body: hanging
+equipment: none
+grip width: 2.2
 start:
+  arms raised: 165
+  arms to the side: 90
+  elbows bent: 5
 end:
+  lean: 20
+  head bent: 30
+  arms raised: 80
+  arms to the side: 105
+  elbows bent: 110
 steps:
   - Grab the pull-up bar with a wide overhand grip, hands slightly wider than shoulder-width apart.
   - Hang from the bar with your arms fully extended and your body straight.
@@ -907,15 +1373,37 @@ steps:
 
 ---
 id: edbv1_uL9CsKm
-waiting for: a description   # take this line out when the movement is written
 name: Ankle Circles
 muscles:
   main: [calves]
-# the app says: body weight
-body: 
-equipment: 
-start:
-end:
+camera:
+  from: front right
+  height: 12
+body: seated
+on: floor
+back rest: no
+equipment: none
+movement: around
+positions:
+  1:
+    lean: -18
+    knees: 3
+    hands: on floor
+    right:
+      hips bent: 105
+      toes pointed: -25
+  2:
+    right:
+      toes pointed: 10
+      knees out: 35
+  3:
+    right:
+      toes pointed: 50
+      knees out: 0
+  4:
+    right:
+      toes pointed: 10
+      knees out: -35
 steps:
   - Sit on the ground with your legs extended in front of you.
   - Lift one leg off the ground and rotate your ankle in a circular motion.
@@ -924,17 +1412,24 @@ steps:
 
 ---
 id: edbv1_jl6uxZV
-waiting for: a description   # take this line out when the movement is written
 name: Band Two-Leg Calf Raise - (Band Under Both Legs)
 other names:
   - band two legs calf raise - (band under both legs) v. 2
 muscles:
   main: [calves]
-# the app says: band
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: bands
+handle: single
+pulls from: under feet
 start:
+  arms raised: 5
+  arms to the side: 70
+  elbows bent: 5
+  palms face: in
 end:
+  heels up: 35
 steps:
   - Stand with your feet shoulder-width apart and place a resistance band under both feet.
   - Hold the ends of the band with your hands for stability.
@@ -944,16 +1439,20 @@ steps:
 
 ---
 id: edbv1_2IHEa2T
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Floor Calf Raise
 muscles:
   main: [calves]
   helping: [hamstrings]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: barbell
+bar rests on: upper back
 start:
+  knees: 3
+  heels up: 0
 end:
+  heels up: 38
 steps:
   - Place a barbell on the floor in front of you.
   - Stand with the balls of your feet on the edge of the barbell, with your heels hanging off.
@@ -964,17 +1463,22 @@ steps:
 
 ---
 id: Standing_Barbell_Calf_Raise
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Standing Calf Raise
 other names:
   - Standing Barbell Calf Raise
 muscles:
   main: [calves]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: left
+feet on: 10
+body: standing
+equipment: barbell
+bar rests on: upper back
 start:
+  knees: 3
+  heels up: -20
 end:
+  heels up: 35
 steps:
   - Stand with your feet shoulder-width apart and place a barbell across your upper back.
   - Raise your heels off the ground as high as possible, using only your toes.
@@ -983,17 +1487,27 @@ steps:
 
 ---
 id: edbv1_bJYHBIN
-waiting for: a description   # take this line out when the movement is written
 name: Standing Calf Raise
 other names:
   - bodyweight standing calf raise
 muscles:
   main: [calves]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: left
+also show: [wall in front]
+body: standing
+equipment: none
+hands stay: yes
 start:
+  knees: 3
+  arms raised: 80
+  arms to the side: 5
+  elbows bent: 6
+  elbows point: down-out
+  palms face: down
+  wrists bent: -70
 end:
+  heels up: 35
 steps:
   - Stand with your feet shoulder-width apart, toes pointing forward.
   - Place your hands on a wall or stable surface for balance.
@@ -1003,18 +1517,43 @@ steps:
 
 ---
 id: edbv1_iPm26QU
-waiting for: a description   # take this line out when the movement is written
 name: Box Jump Down with Single-Leg Stabilization
 other names:
   - box jump down with one leg stabilization
 muscles:
   main: [calves]
   helping: [quadriceps, hamstrings, glutes]
-# the app says: body weight
-body: 
-equipment: 
-start:
-end:
+camera:
+  from: right
+body: standing
+equipment: none
+positions:
+  1:
+    knees: 5
+    foot up: 40
+    foot forward: -21
+    arms raised: 5
+  2:
+    knees: 60
+    lean: 35
+    arms raised: -35
+    arms to the side: 0
+  3:
+    knees: 25
+    lean: 15
+    foot up: 0
+    foot forward: 35
+    jump: 25
+    arms raised: 60
+    elbows bent: 30
+  4:
+    knees: 50
+    lean: 22
+    jump: 0
+    foot forward: 60
+    left:
+      hips bent: 45
+      knees: 80
 steps:
   - Stand in front of a box or platform with your feet shoulder-width apart.
   - Bend your knees and jump onto the box, landing softly with one foot on the box and the other foot hanging off the edge.
@@ -1025,16 +1564,28 @@ steps:
 
 ---
 id: edbv1_yl2IYyy
-waiting for: a description   # take this line out when the movement is written
 name: Cable Standing Calf Raise
 muscles:
   main: [calves]
   helping: [hamstrings, glutes]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+feet on: 10
+equipment: cable
+handle: straight bar
+grip width: 1.0
+pulls from height: low
+distance: 40
 start:
+  heels up: -18
+  arms raised: 12
+  arms to the side: 5
+  elbows bent: 5
+  elbows point: back
+  palms face: down
 end:
+  heels up: 35
 steps:
   - Stand facing a cable machine with your feet shoulder-width apart.
   - Hold onto the cable machine handles or attach a cable ankle strap to your ankles.
@@ -1044,17 +1595,34 @@ steps:
 
 ---
 id: edbv1_fgc9Xdl
-waiting for: a description   # take this line out when the movement is written
 name: Cable Standing Single-Leg Calf Raise
 other names:
   - cable standing one leg calf raise
 muscles:
   main: [calves]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: right
+body: standing
+feet on: 10
+equipment: cable
+handle: single
+held with: right hand
+pulls from height: low
+distance: 40
 start:
+  heels up: -18
+  left:
+    hands: on hips
+    hips bent: 5
+    knees: 80
+  right:
+    arms raised: 12
+    arms to the side: 15
+    elbows bent: 5
+    elbows point: back
+    palms face: in
 end:
+  heels up: 35
 steps:
   - Stand facing a cable machine with your feet shoulder-width apart.
   - Hold onto the cable machine for support.
@@ -1065,16 +1633,27 @@ steps:
 
 ---
 id: edbv1_r29jP7S
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Seated Calf Raise
 muscles:
   main: [calves]
   helping: [hamstrings]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: left
+body: seated
+back rest: no
+equipment: dumbbells
+feet on: 10
 start:
+  lean: 0
+  arms raised: -10
+  arms to the side: 20
+  elbows bent: 103
+  elbows point: back
+  palms face: in
+  heels up: -20
 end:
+  elbows bent: 114
+  heels up: 32
 steps:
   - Sit on a bench or chair with your feet flat on the ground and a dumbbell resting on your thighs.
   - Place the balls of your feet on a raised surface such as a step or block, with your heels hanging off the edge.

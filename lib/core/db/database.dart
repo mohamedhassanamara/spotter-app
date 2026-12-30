@@ -26,9 +26,7 @@ part 'database.g.dart';
     AchievementsUnlocked,
     Quests,
     AppSettings,
-    MediaMatches,
     PinnedVideos,
-    EdbV2Maps,
     ImportedSessions,
     CreditLedger,
     OwnedItems,
@@ -49,10 +47,10 @@ class AppDatabase extends _$AppDatabase {
   /// Writes a full export ([exportAllTables]) next to the schema backups, before a data migration (e.g. library v2) changes anything.
   final Future<void> Function(String label, String json)? saveExport;
 
-  /// The on-device database (Documents/spotter.sqlite). Before the v14 and v15 migrations it writes `Documents/backups/spotter-before-v14-<time>.json`.
+  /// The on-device database (Documents/spotter.sqlite). Before every upgrade it writes `Documents/backups/spotter-before-v<new>-from-v<old>-<time>.json`.
   factory AppDatabase.open() => AppDatabase(driftDatabase(name: 'spotter'), backup: _writeBackupFile, saveExport: writeExportFile);
 
-  static Future<void> _writeBackupFile(int fromVersion, String json) => writeExportFile('v15-from-v$fromVersion', json);
+  static Future<void> _writeBackupFile(int fromVersion, String json) => writeExportFile('v$latestSchema-from-v$fromVersion', json);
 
   /// `Documents/backups/spotter-before-<label>-<time>.json`.
   static Future<void> writeExportFile(String label, String json) async {
@@ -62,8 +60,10 @@ class AppDatabase extends _$AppDatabase {
     await File('${dir.path}/spotter-before-$label-$stamp.json').writeAsString(json, flush: true);
   }
 
+  static const latestSchema = 21;
+
   @override
-  int get schemaVersion => 20;
+  int get schemaVersion => latestSchema;
 
   /// Every table as JSON `{table: [row, …]}`, read with plain SQL so it works on any schema version (blobs as base64).
   Future<String> exportAllTables() async {
@@ -93,8 +93,8 @@ class AppDatabase extends _$AppDatabase {
           await _storeIndexes();
         },
         onUpgrade: (m, from, to) async {
-          // Before anything changes: a full export of the app data (the cardio plan feature is removed in v14; v17 converts boosts, v18 adds warm-up sets to routines; v19 adds the plan columns to cardio sessions; v20 adds sets of their own and replacements to routines).
-          if (from < 20 && backup != null) {
+          // Before anything changes: a full export of the app data (the cardio plan feature is removed in v14; v17 converts boosts, v18 adds warm-up sets to routines; v19 adds the plan columns to cardio sessions; v20 adds sets of their own and replacements to routines; v21 drops the links to other people's exercise pictures).
+          if (from < 21 && backup != null) {
             try {
               await backup!(from, await exportAllTables());
             } catch (e) {
@@ -105,7 +105,6 @@ class AppDatabase extends _$AppDatabase {
           }
           // Step by step, so any older install reaches the current version.
           if (from < 2) {
-            await m.createTable(mediaMatches);
             await m.createTable(pinnedVideos);
           }
           if (from < 3) {
@@ -132,14 +131,10 @@ class AppDatabase extends _$AppDatabase {
             await m.addColumn(sessionExercises, sessionExercises.restEnabled);
             await m.addColumn(sessionExercises, sessionExercises.supersetGroup);
           }
-          if (from < 6) {
-            await m.createTable(edbV2Maps);
-          }
           if (from < 7) {
             await m.addColumn(exercises, exercises.extraImages);
             await m.addColumn(exercises, exercises.source);
             await m.addColumn(exercises, exercises.credit);
-            await m.addColumn(exercises, exercises.edbV1Id);
           }
           if (from < 8) {
             await m.addColumn(routineExercises, routineExercises.overrideRepMin);
@@ -197,6 +192,12 @@ class AppDatabase extends _$AppDatabase {
             ]) {
               await m.addColumn(importedSessions, c);
             }
+          }
+          if (from < 21) {
+            // Every exercise has our own pictures: which animation of someone else's each one showed is no longer kept.
+            await customStatement('DROP TABLE IF EXISTS media_matches');
+            await customStatement('DROP TABLE IF EXISTS edb_v2_maps');
+            if (from >= 7) await customStatement('ALTER TABLE exercises DROP COLUMN edb_v1_id');
           }
         },
         beforeOpen: (details) async {

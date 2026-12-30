@@ -9,7 +9,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../router.dart';
 import 'exercise_demo.dart';
 
-/// In-workout (i): the GIF or photos, plus the first cues.
+/// In-workout (i): the movement, plus the first cues.
 Future<void> showFormCheckSheet(BuildContext context, String exerciseId) {
   return showAppSheet<void>(
     context: context,

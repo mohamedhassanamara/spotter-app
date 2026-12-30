@@ -50,7 +50,7 @@ static Look look(constant Scene &s, uint tag, float3 rest, float core, float sha
     return l;
   }
   int c = cloth(rest, arm, foot, head);
-  bool works = tag < 20 && ((s.main_ >> tag) & 1), helps = tag < 20 && ((s.helping >> tag) & 1);
+  bool works = core >= 0 && tag < 20 && ((s.main_ >> tag) & 1), helps = core >= 0 && tag < 20 && ((s.helping >> tag) & 1);
   float3 body = float3(0.36, 0.362, 0.375);
   l.color = body;
   if (c == 2) { l.color = float3(0.050, 0.051, 0.057); l.shine = 0.08; l.rough = 0.8; }
@@ -96,7 +96,7 @@ kernel void render(texture2d<float, access::write> out [[texture(0)]], constant 
     if (s.flat_ == 1) {
       if (!h.ok) continue;
       float3 c; int w = h.tag < 22 ? cloth(h.rest, h.arm, h.foot, h.head) : -1;
-      if (w == 0) c = float3(0.965, 0.735, 0.565); else if (w == 1) c = float3(0.735, 0.755, 0.795); else if (w == 2) c = float3(0.300, 0.325, 0.385);
+      if (w == 0) c = float3(0.965, 0.735, 0.565); else if (w == 1) c = h.core < -0.5 ? float3(0.44, 0.51, 0.60) : float3(0.735, 0.755, 0.795); else if (w == 2) c = float3(0.300, 0.325, 0.385);
       else if (h.tag == 27) c = float3(0.300, 0.325, 0.385); else if (w == 4 || h.tag == 28) c = float3(0.86, 0.87, 0.90); else if (w == 5) c = float3(0.36, 0.245, 0.19);
       else if (h.tag == 22) c = float3(0.76, 0.78, 0.81); else if (h.tag == 23) c = float3(0.40, 0.42, 0.47); else if (h.tag == 24) c = float3(0.34, 0.50, 0.74); else if (h.tag == 25) c = float3(0.47, 0.50, 0.56);
       else if (h.tag == 29) c = float3(0.95, 0.53, 0.35); else if (h.tag == 30) c = float3(0.42, 0.60, 0.90); else if (h.tag == 31) c = float3(0.78, 0.62, 0.46); else if (h.tag == 32) c = float3(0.56, 0.58, 0.63);

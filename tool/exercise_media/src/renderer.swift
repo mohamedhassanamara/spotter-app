@@ -28,7 +28,8 @@ final class Renderer {
     edges = e; tris = t
     index = d.makeBuffer(bytes: t.flatMap { [$0.x, $0.y, $0.z] }, length: t.count * 12)!
     func extra(_ v: Vertex) -> [Float] {
-      func w(_ ok: (Int) -> Bool) -> Float { (0..<3).reduce(0) { $0 + (v.bone[$1] < 19 && ok(v.bone[$1]) ? v.weight[$1] : 0) } }
+      let bone = v.from ?? v.bone
+      func w(_ ok: (Int) -> Bool) -> Float { (0..<3).reduce(0) { $0 + (bone[$1] < 19 && ok(bone[$1]) ? v.weight[$1] : 0) } }
       guard v.tag < 22 else { return [v.rest.x, v.rest.y, v.rest.z, Float(v.tag), 0, 1, 0, 0, 0] }
       return [v.rest.x, v.rest.y, v.rest.z, Float(v.tag), v.core, v.shade, w { [6, 7, 8, 13, 14, 15].contains($0) }, w { $0 == 11 || $0 == 18 }, w { $0 == 4 }]
     }
@@ -36,7 +37,7 @@ final class Renderer {
     for f in mesh.t where mesh.v[Int(f.x)].tag < 22 { for (a, b) in [(f.x, f.y), (f.y, f.z), (f.z, f.x)] { around[Int(a)].insert(Int(b)); around[Int(b)].insert(Int(a)) } }
     // Points in the same place are one point to the light, or their seam shows.
     var same: [SIMD3<Int32>: [Int]] = [:]
-    for i in mesh.v.indices where mesh.v[i].tag < 22 { let p = mesh.v[i].p * 16000; same[SIMD3(Int32(p.x), Int32(p.y), Int32(p.z)), default: []].append(i) }
+    for i in mesh.v.indices where mesh.v[i].tag < 22 { let p = mesh.v[i].p * 16000; same[SIMD3(Int32(p.x), Int32(p.y), Int32(p.z) + (mesh.v[i].core < 0 ? 1_000_000 : 0)), default: []].append(i) }
     for g in same.values where g.count > 1 { let all = g.reduce(into: Set(g)) { $0.formUnion(around[$1]) }; for i in g { around[i] = all } }
     near = around.map { $0.sorted() }
     let base = mesh.v.map(extra)

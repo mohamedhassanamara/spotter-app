@@ -1,19 +1,16 @@
-/// The v2 library as the app sees it at run time: assets/library/library.json (built by test/tool/library_v2_build_test.dart)
-/// plus the Library review quick fixes saved on the device. Loaded once at start (bootstrap), like [ExerciseMuscleTable].
+/// Spotter's exercises as the app sees them at run time: assets/library/library.json (names, other names and steps written by
+/// tool/exercise_media/to_app.py), loaded once at start (bootstrap), like [ExerciseMuscleTable].
 library;
 
 import 'dart:convert';
 
 import '../../../../core/domain/load_types.dart';
 import '../../../../core/domain/muscles.dart';
-import 'library_build.dart' show withPrimary;
 
 /// One library exercise's metadata (the row in the exercises table carries the same name, equipment and muscles).
 class LibraryItem {
   LibraryItem({
     required this.id,
-    required this.media,
-    required this.file,
     required this.name,
     required this.aliases,
     required this.equipment,
@@ -24,30 +21,19 @@ class LibraryItem {
     required this.secondary,
     required this.targets,
     required this.instructions,
-    required this.sourceName,
-    required this.sourceEquipment,
-    required this.sourceTarget,
-    required this.bodyPart,
-    required this.review,
-    required this.mine,
-    required this.routine,
-    required this.handAuthored,
-    required this.rejectGif,
-    required this.gifBundled,
-    required this.merged,
-    this.noGif = false,
+    required this.fixKey,
+    required this.hidden,
+    this.kit = const [],
   });
 
   final String id;
-
-  /// Dataset media id (`thumbs/<media>.jpg`, `gifs/<media>.gif`) and file stem (`videos/<file>.gif` upstream).
-  final String media;
-  final String file;
   String name;
+
+  /// Other names it is found under.
   final List<String> aliases;
   final String? equipment;
 
-  /// v2 gear label: Barbell, Machine, Smith Machine, EZ-Bar… ('' = bodyweight).
+  /// Gear label: Barbell, Machine, Smith Machine, EZ-Bar… ('' = bodyweight).
   final String gear;
   final LoadType load;
   final String? mechanic;
@@ -55,40 +41,24 @@ class LibraryItem {
   final List<String> secondary;
   MuscleTargets targets;
   final List<String> instructions;
-  final String sourceName;
-  final String sourceEquipment;
-  final String sourceTarget;
-  final String bodyPart;
 
-  /// Validation problems; non-empty = in the review queue (hidden from the library unless mine or approved).
-  List<String> review;
-  final bool mine;
-  final bool routine;
-  final bool handAuthored;
-  bool rejectGif;
-  final bool gifBundled;
+  /// What a [LibraryFix] saved on the device calls this exercise.
+  final String fixKey;
 
-  /// The dataset has no animation for this entry (its GIF is missing upstream): the thumbnail is shown instead.
-  final bool noGif;
-  bool approved = false;
+  /// What one needs for it (the keys of `Gear`), as in its picture; empty for bodyweight.
+  final List<String> kit;
 
-  /// Duplicates merged into this entry: their dataset names are aliases, their media unused.
-  final List<String> merged;
+  /// Not offered in the library: its muscles are not checked yet.
+  bool hidden;
 
-  bool get inReview => review.isNotEmpty && !approved;
-
-  /// Shown in the library list (the review queue stays out unless it is one of mine).
-  bool get listed => !inReview || mine;
-  /// Its own still (thumbnail); false when the media was rejected in review (wrong movement): then the silhouette.
-  bool get hasThumb => !rejectGif;
-  bool get hasGif => !rejectGif && !noGif;
+  /// Shown in the library list.
+  bool get listed => !hidden;
 
   static LibraryItem fromJson(Map<String, dynamic> j) {
     List<String> list(String k) => ((j[k] as List?) ?? const []).cast<String>();
+    final id = j['id'] as String;
     return LibraryItem(
-      id: j['id'] as String,
-      media: j['media'] as String,
-      file: j['file'] as String,
+      id: id,
       name: j['name'] as String,
       aliases: list('aliases'),
       equipment: j['equipment'] as String?,
@@ -101,61 +71,45 @@ class LibraryItem {
         for (final e in ((j['targets'] as Map<String, dynamic>?) ?? const {}).entries) ?Muscle.fromKey(e.key): (e.value as num).toDouble(),
       }),
       instructions: list('instructions'),
-      sourceName: j['source_name'] as String? ?? '',
-      sourceEquipment: j['source_equipment'] as String? ?? '',
-      sourceTarget: j['source_target'] as String? ?? '',
-      bodyPart: j['body_part'] as String? ?? '',
-      review: list('review'),
-      mine: j['mine'] == true,
-      routine: j['routine'] == true,
-      handAuthored: j['hand'] == true,
-      rejectGif: j['reject_gif'] == true,
-      gifBundled: j['gif_bundled'] == true,
-      noGif: j['no_gif'] == true,
-      merged: [for (final m in (j['merged'] as List?) ?? const []) (m as Map<String, dynamic>)['name'] as String],
+      fixKey: j['old_key'] as String? ?? (id.startsWith('edbv1_') ? id.substring(6) : id),
+      hidden: j['hidden'] == true,
+      kit: list('kit'),
     );
   }
 }
 
-/// A routine custom the library seeds on a fresh install (exercises with no faithful v2 entry).
+/// An exercise the library adds as a custom one (it keeps the custom id its history already has).
 class LibraryCustom {
-  const LibraryCustom({required this.id, required this.name, this.equipment, this.mechanic, this.primary = const [], this.secondary = const []});
+  const LibraryCustom({
+    required this.id,
+    required this.name,
+    this.equipment,
+    this.mechanic,
+    this.primary = const [],
+    this.secondary = const [],
+    this.instructions = const [],
+    this.kit = const [],
+  });
   final String id;
   final String name;
   final String? equipment;
   final String? mechanic;
   final List<String> primary;
   final List<String> secondary;
+  final List<String> instructions;
+  final List<String> kit;
 }
 
-/// A Library review quick fix, keyed by media id (same shape as tool/library/overrides.json, so an export can be pasted there).
+/// A correction made on this device by an older version (its review screen is gone; what it saved still counts, since ranks depend on it).
 class LibraryFix {
-  const LibraryFix({this.name, this.primary, this.rejectGif = false, this.approve = false});
+  const LibraryFix({this.name, this.primary, this.approve = false});
   final String? name;
   final Muscle? primary;
-  final bool rejectGif;
   final bool approve;
-
-  bool get isEmpty => name == null && primary == null && !rejectGif && !approve;
-
-  LibraryFix copyWith({String? name, Muscle? primary, bool? rejectGif, bool? approve}) => LibraryFix(
-        name: name ?? this.name,
-        primary: primary ?? this.primary,
-        rejectGif: rejectGif ?? this.rejectGif,
-        approve: approve ?? this.approve,
-      );
-
-  Map<String, Object?> toJson() => {
-        if (name != null) 'name': name,
-        if (primary != null) 'primary': primary!.key,
-        if (rejectGif) 'reject_gif': true,
-        if (approve) 'approve': true,
-      };
 
   static LibraryFix fromJson(Map<String, dynamic> j) => LibraryFix(
         name: j['name'] as String?,
         primary: j['primary'] == null ? null : Muscle.fromKey(j['primary'] as String),
-        rejectGif: j['reject_gif'] == true,
         approve: j['approve'] == true,
       );
 
@@ -165,37 +119,6 @@ class LibraryFix {
     final map = (raw['overrides'] as Map<String, dynamic>?) ?? const {};
     return {for (final e in map.entries) e.key: fromJson(e.value as Map<String, dynamic>)};
   }
-
-  /// Borrowed demos: custom exercise id → media id of the similar library exercise whose animation it shows, or null
-  /// (keep the silhouette, overriding a bundled choice).
-  static Map<String, String?> parseBorrowed(String? json) {
-    if (json == null || json.isEmpty) return {};
-    final raw = jsonDecode(json) as Map<String, dynamic>;
-    return ((raw['borrowed_demos'] as Map<String, dynamic>?) ?? const {}).map((k, v) => MapEntry(k, v as String?));
-  }
-
-  /// The tool/library/overrides.json document.
-  static String exportAll(Map<String, LibraryFix> fixes, {Map<String, String?> borrowed = const {}}) => const JsonEncoder.withIndent(' ').convert({
-        'schema_version': 1,
-        'description': 'Quick fixes from Settings -> Debug -> Library review (export there, paste here). overrides: keyed by dataset media id; '
-            'fields name, primary (one of the 20 muscle keys), reject_gif, approve (accept a review-queue entry), exclude. borrowed_demos: '
-            'custom exercise id -> media id of a similar library exercise whose animation it shows ("Similar movement"), or null for the '
-            'silhouette; identity, history, muscles and ranks never change. Applied by every rebuild.',
-        'overrides': {for (final e in (fixes.entries.toList()..sort((a, b) => a.key.compareTo(b.key)))) if (!e.value.isEmpty) e.key: e.value.toJson()},
-        'borrowed_demos': Map.fromEntries(borrowed.entries.toList()..sort((a, b) => a.key.compareTo(b.key))),
-      });
-}
-
-/// A library exercise offered as the demo of a custom exercise (second matching pass, built by the library tool).
-class BorrowCandidate {
-  const BorrowCandidate({required this.media, required this.name, required this.score, this.why = ''});
-  final String media;
-  final String name;
-  final double score;
-  final String why;
-
-  static BorrowCandidate fromJson(Map<String, dynamic> j) =>
-      BorrowCandidate(media: j['media'] as String, name: j['name'] as String, score: (j['score'] as num).toDouble(), why: j['why'] as String? ?? '');
 }
 
 /// The loaded library.
@@ -205,27 +128,22 @@ class LibraryMeta {
   static const assetPath = 'assets/library/library.json';
   static const idMapPath = 'assets/library/id_map.json';
 
-  /// App setting holding the Library review fixes made on this device.
+  /// App setting holding the [LibraryFix]es made on this device.
   static const fixesKey = 'library_fixes';
 
   static Map<String, LibraryItem> _byId = const {};
-  static Map<String, String> _borrowed = {};
-  static Map<String, List<BorrowCandidate>> _candidates = const {};
   static List<LibraryCustom> _customs = const [];
+  static Set<String> _pictured = const {};
   static int version = 0;
-  static String mediaBase = '';
-  static Map<String, String> source = const {};
 
   static bool get isLoaded => _byId.isNotEmpty;
   static Iterable<LibraryItem> get items => _byId.values;
   static List<LibraryCustom> get customs => _customs;
   static LibraryItem? of(String id) => _byId[id];
 
-  static void load(String json, {Map<String, LibraryFix> fixes = const {}, Map<String, String?> borrowed = const {}}) {
+  static void load(String json, {Map<String, LibraryFix> fixes = const {}}) {
     final j = jsonDecode(json) as Map<String, dynamic>;
     version = j['version'] as int? ?? 1;
-    mediaBase = j['media_base'] as String? ?? '';
-    source = ((j['source'] as Map<String, dynamic>?) ?? const {}).map((k, v) => MapEntry(k, '$v'));
     _byId = {for (final e in j['exercises'] as List) (e as Map<String, dynamic>)['id'] as String: LibraryItem.fromJson(e)};
     _customs = [
       for (final c in (j['customs'] as List? ?? const []))
@@ -236,82 +154,53 @@ class LibraryMeta {
           mechanic: c['mechanic'] as String?,
           primary: ((c['primary'] as List?) ?? const []).cast<String>(),
           secondary: ((c['secondary'] as List?) ?? const []).cast<String>(),
+          instructions: ((c['instructions'] as List?) ?? const []).cast<String>(),
+          kit: ((c['kit'] as List?) ?? const []).cast<String>(),
         ),
     ];
-    _candidates = {
-      for (final e in ((j['custom_candidates'] as Map<String, dynamic>?) ?? const {}).entries)
-        e.key: [for (final c in e.value as List) BorrowCandidate.fromJson(c as Map<String, dynamic>)],
-    };
-    _borrowed = {...((j['borrowed_demos'] as Map<String, dynamic>?) ?? const {}).cast<String, String>()};
-    _byMedia.clear();
+    _pictured = {..._byId.keys, for (final c in _customs) c.id};
     applyFixes(fixes);
-    applyBorrowed(borrowed);
   }
 
-  /// Device choices on top of the bundled ones (null = keep the silhouette).
-  static void applyBorrowed(Map<String, String?> borrowed) {
-    for (final e in borrowed.entries) {
-      if (e.value == null) {
-        _borrowed.remove(e.key);
-      } else {
-        _borrowed[e.key] = e.value!;
-      }
-    }
-  }
-
-  /// The similar library exercise whose animation a custom exercise shows ("Similar movement"), if one was approved.
-  static LibraryItem? borrowedFor(String customId) {
-    final m = _borrowed[customId];
-    return m == null ? null : byMedia(m);
-  }
-
-  /// Candidates offered for a custom exercise's borrowed demo, best first.
-  static List<BorrowCandidate> candidatesFor(String customId) => _candidates[customId] ?? const [];
-  static Iterable<String> get customsWithCandidates => _candidates.keys;
-
-  /// Library review fixes on top of the asset (by media id).
   static void applyFixes(Map<String, LibraryFix> fixes) {
     if (fixes.isEmpty) return;
     for (final item in _byId.values) {
-      final f = fixes[item.media];
+      final f = fixes[item.fixKey];
       if (f == null) continue;
       if (f.name != null) item.name = f.name!;
       if (f.primary != null) item.targets = withPrimary(item.targets, f.primary!);
-      if (f.rejectGif) item.rejectGif = true;
-      if (f.approve) item.approved = true;
+      if (f.approve) item.hidden = false;
     }
   }
 
-  /// The upstream GIF at the pinned commit (downloaded once into the permanent cache when not bundled).
-  static String gifUrl(LibraryItem i) => '${mediaBase}videos/${i.file}.gif';
-  static String thumbAsset(LibraryItem i) => 'assets/library/thumbs/${i.media}.jpg';
-  static String gifAsset(LibraryItem i) => 'assets/library/gifs/${i.media}.gif';
+  /// Every exercise the app ships has its own pictures; only the ones people add themselves have none.
+  static bool hasPicture(String id) => _pictured.contains(id);
 
-  /// The GIF media id at the end of a pinned URL (".../videos/0025-EIeI8Vf.gif" → EIeI8Vf), else null.
-  static String? mediaOfUrl(String url) {
-    if (!url.startsWith(mediaBase) || mediaBase.isEmpty) return null;
-    final m = RegExp(r'/videos/\d+-([^/.]+)\.gif$').firstMatch(url);
-    return m?.group(1);
-  }
+  /// What one needs for one of our exercises; null for one someone added.
+  static List<String>? kitOf(String id) => _byId[id]?.kit ?? _customs.where((c) => c.id == id).firstOrNull?.kit;
 
-  static final Map<String, LibraryItem> _byMedia = {};
-  static LibraryItem? byMedia(String media) {
-    if (_byMedia.length != _byId.length) {
-      _byMedia
-        ..clear()
-        ..addAll({for (final i in _byId.values) i.media: i});
-    }
-    return _byMedia[media];
-  }
+  /// The movement, one position after the other (animated, see-through background).
+  static String stepsAsset(String id) => 'assets/library/steps/$id.webp';
+
+  /// One position, for lists.
+  static String smallAsset(String id) => 'assets/library/small/$id.webp';
 
   /// Test hook.
   static void reset() {
     _byId = const {};
-    _borrowed = {};
-    _candidates = const {};
     _customs = const [];
-    _byMedia.clear();
+    _pictured = const {};
   }
+}
+
+/// [t] with [primary] as the one prime mover (1.0); other muscles at 1.0 drop to 0.5.
+MuscleTargets withPrimary(MuscleTargets t, Muscle primary) {
+  final out = <Muscle, double>{
+    for (final e in t.weights.entries)
+      if (e.key != primary) e.key: e.value >= 1.0 ? 0.5 : e.value,
+  };
+  out[primary] = 1.0;
+  return MuscleTargets(out);
 }
 
 /// Done on a Smith machine (the bar's own weight is part of a both-sides plate load). v2 ids (edbv1_…) don't say so; the library does.

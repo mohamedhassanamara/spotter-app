@@ -1,15 +1,30 @@
 ---
 id: edbv1_FVmZVhk
-waiting for: a description   # take this line out when the movement is written
 name: Cable Low Fly
 muscles:
   main: [lower chest]
   helping: [upper chest, front delt, triceps]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: front
+body: standing
+equipment: cable
+handle: single
+pulls from: both sides
+pulls from height: low
+distance: 50
 start:
+  knees: 8
+  arms raised: 40
+  arms to the side: 85
+  elbows bent: 15
+  elbows point: back
+  palms face: forward
 end:
+  arms raised: 80
+  arms to the side: -5
+  elbows bent: 15
+  elbows point: out
+  palms face: up
 steps:
   - Attach the handles to the low pulleys of a cable machine and select an appropriate weight.
   - Stand in the middle of the machine with your feet shoulder-width apart and a slight bend in your knees.
@@ -21,16 +36,30 @@ steps:
 
 ---
 id: edbv1_hvV79Si
-waiting for: a description   # take this line out when the movement is written
 name: Cable Low Seated Row
 muscles:
   main: [upper back]
   helping: [biceps, forearms]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: left
+body: seated
+on: row seat
+equipment: cable
+handle: single
+pulls from height: low
 start:
+  knees: 25
+  lean: 10
+  arms raised: 65
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: back
+  palms face: down
 end:
+  lean: 0
+  arms raised: -15
+  arms to the side: 20
+  elbows bent: 85
 steps:
   - Sit on the machine with your feet flat on the footrests and your knees slightly bent.
   - Grasp the handles with an overhand grip, palms facing down.
@@ -41,16 +70,30 @@ steps:
 
 ---
 id: edbv1_61GrD55
-waiting for: a description   # take this line out when the movement is written
 name: Cable Lying Close-Grip Curl
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: front left
+  height: 15
+body: lying
+on: bench
+feet width: 1.6
+equipment: cable
+handle: straight bar
+grip width: 0.4
+pulls from height: low
+distance: 120
 start:
+  arms raised: 20
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: back
+  palms face: up
 end:
+  arms raised: 42
+  elbows bent: 98
 steps:
   - Attach a straight bar to a low pulley cable machine.
   - Lie face up on a flat bench with your feet flat on the ground.
@@ -63,18 +106,31 @@ steps:
 
 ---
 id: edbv1_Q2Eu1Ax
-waiting for: a description   # take this line out when the movement is written
 name: Cable Lying Extension Pullover (Rope)
 other names:
   - cable lying extension pullover (with rope attachment)
 muscles:
   main: [lats]
   helping: [triceps, front delt]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: left
+body: lying
+on: bench
+bench angle: 0
+equipment: cable
+handle: rope
+pulls from: behind
+pulls from height: high
+distance: 70
 start:
+  arms raised: 90
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: out
+  palms face: in
 end:
+  arms raised: 170
+  elbows bent: 15
 steps:
   - Attach a rope to a cable machine and set the pulley at the highest position.
   - Lie down on a bench with your head towards the cable machine.
@@ -85,16 +141,34 @@ steps:
 
 ---
 id: edbv1_lJJ7Yq8
-waiting for: a description   # take this line out when the movement is written
 name: Cable Lying Fly
 muscles:
   main: [lower chest]
   helping: [upper chest, front delt, triceps]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: front
+  height: 20
+body: lying
+on: bench
+bench angle: 0
+feet width: 1.6
+equipment: cable
+handle: single
+pulls from: both sides
+pulls from height: low
+distance: 60
 start:
+  arms raised: 88
+  arms to the side: 5
+  elbows bent: 12
+  elbows point: out
+  palms face: in
 end:
+  arms raised: 85
+  arms to the side: 85
+  elbows bent: 25
+  elbows point: back
+  palms face: forward
 steps:
   - Attach the handles to the cables and lie flat on a bench with your feet flat on the ground.
   - Hold the handles with your palms facing each other and your arms extended straight above your chest.
@@ -104,18 +178,29 @@ steps:
 
 ---
 id: edbv1_uxJcFUU
-waiting for: a description   # take this line out when the movement is written
 name: Cable Lying Triceps Extension
 other names:
   - cable lying triceps extension v. 2
 muscles:
   main: [triceps]
   helping: [front delt]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: left
+body: lying
+on: bench
+equipment: cable
+handle: rope
+pulls from: behind
+pulls from height: low
+distance: 90
 start:
+  arms raised: 95
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: down
+  palms face: in
 end:
+  elbows bent: 100
 steps:
   - Attach a rope handle to a low pulley cable machine.
   - Lie down on a flat bench facing up, with your head towards the cable machine.
@@ -126,16 +211,34 @@ steps:
 
 ---
 id: edbv1_xLYSdtg
-waiting for: a description   # take this line out when the movement is written
 name: Cable Middle Fly
 muscles:
   main: [lower chest]
   helping: [upper chest, front delt, triceps]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: front
+body: standing
+equipment: cable
+handle: single
+pulls from: both sides
+pulls from height: chest
+distance: 60
 start:
+  lean: 12
+  left:
+    foot forward: 30
+    knees: 20
+  right:
+    foot forward: -20
+  arms raised: 90
+  arms to the side: 88
+  elbows bent: 20
+  elbows point: back
+  palms face: forward
 end:
+  arms to the side: 5
+  elbows point: out
+  palms face: in
 steps:
   - Attach cables to both sides of a cable machine at chest height.
   - Stand in the center of the machine with one foot slightly in front of the other.
@@ -147,18 +250,34 @@ steps:
 
 ---
 id: edbv1_EIsE3u8
-waiting for: a description   # take this line out when the movement is written
 name: Cable Single-Arm Bent-Over Row
 other names:
   - cable one arm bent over row
 muscles:
   main: [upper back]
   helping: [biceps, forearms]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: right
+body: standing
+equipment: cable
+handle: single
+held with: right hand
+pulls from height: low
 start:
+  lean: 55
+  knees: 30
+  right:
+    arms raised: 80
+    arms to the side: 0
+    elbows bent: 5
+    elbows point: back
+    palms face: in
+  left:
+    hands: on knees
 end:
+  right:
+    arms raised: -15
+    elbows bent: 88
 steps:
   - Stand facing a cable machine with your feet shoulder-width apart.
   - Bend your knees slightly and hinge forward at the hips, keeping your back straight.
@@ -169,7 +288,6 @@ steps:
 
 ---
 id: Standing_One-Arm_Cable_Curl
-waiting for: a description   # take this line out when the movement is written
 name: Cable Single-Arm Curl
 other names:
   - Standing One-Arm Cable Curl
@@ -177,11 +295,28 @@ other names:
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: right
+body: standing
+equipment: cable
+handle: single
+held with: right hand
+pulls from height: low
+distance: 50
 start:
+  knees: 8
+  left:
+    hands: on hips
+  right:
+    arms raised: 12
+    arms to the side: 20
+    elbows bent: 8
+    elbows point: back
+    palms face: up
 end:
+  right:
+    arms raised: 18
+    elbows bent: 130
 steps:
   - Stand facing the cable machine with your feet shoulder-width apart.
   - Grasp the cable handle with an underhand grip, palm facing up.
@@ -191,18 +326,37 @@ steps:
 
 ---
 id: edbv1_dB07vDu
-waiting for: a description   # take this line out when the movement is written
 name: Cable Single-Arm Lateral Bent-Over
 other names:
   - cable one arm lateral bent-over
 muscles:
   main: [lower chest]
   helping: [upper chest, middle delt, traps]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: front
+body: standing
+equipment: cable
+handle: single
+held with: right hand
+pulls from: front left
+pulls from height: low
+distance: 50
 start:
+  lean: 75
+  knees: 20
+  left:
+    hands: on knees
+  right:
+    arms raised: 75
+    arms to the side: -10
+    elbows bent: 12
+    elbows point: up-out
+    palms face: in
 end:
+  right:
+    arms raised: 85
+    arms to the side: 88
+    palms face: down
 steps:
   - Stand with your feet shoulder-width apart, facing a cable machine.
   - Grasp the handle with one hand and step back to create tension on the cable.
@@ -213,18 +367,36 @@ steps:
 
 ---
 id: edbv1_wEulIzp
-waiting for: a description   # take this line out when the movement is written
 name: Cable Single-Arm Lateral Raise
 other names:
   - cable one arm lateral raise
 muscles:
   main: [middle delt]
   helping: [traps, triceps]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: front
+body: standing
+equipment: cable
+handle: single
+held with: right hand
+pulls from: front left
+pulls from height: low
+distance: 40
 start:
+  knees: 6
+  left:
+    hands: on hips
+  right:
+    arms raised: 25
+    arms to the side: 0
+    elbows bent: 10
+    elbows point: back
+    palms face: in
 end:
+  right:
+    arms raised: 88
+    arms to the side: 85
+    palms face: down
 steps:
   - Stand with your feet shoulder-width apart, facing the cable machine.
   - Hold the cable handle with one hand, palm facing down, and stand far enough away from the machine so that there is tension on the cable.
@@ -234,18 +406,35 @@ steps:
 
 ---
 id: edbv1_WrYPP2g
-waiting for: a description   # take this line out when the movement is written
 name: Cable Single-Arm Straight Back High Row (Kneeling)
 other names:
   - cable one arm straight back high row (kneeling)
 muscles:
   main: [upper back]
   helping: [biceps, rear delt]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: right
+body: kneeling
+equipment: cable
+handle: single
+held with: right hand
+pulls from height: high
 start:
+  lean: 0
+  right:
+    arms raised: 115
+    arms to the side: 0
+    elbows bent: 5
+    elbows point: down
+    palms face: down
+  left:
+    hands: on hips
 end:
+  right:
+    arms raised: 5
+    arms to the side: 10
+    elbows bent: 115
+    palms face: in
 steps:
   - Attach a handle to a cable machine at waist height.
   - Kneel down facing the cable machine and grab the handle with one hand.
@@ -258,18 +447,30 @@ steps:
 
 ---
 id: Cable_Rope_Overhead_Triceps_Extension
-waiting for: a description   # take this line out when the movement is written
 name: Cable Overhead Triceps Extension (Rope)
 other names:
   - Cable Rope Overhead Triceps Extension
   - cable overhead triceps extension (rope attachment)
 muscles:
   main: [triceps]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: cable
+handle: rope
+pulls from: behind
+pulls from height: low
+distance: 45
 start:
+  lean: 5
+  knees: 8
+  arms raised: 172
+  arms to the side: 0
+  elbows bent: 125
+  elbows point: forward
+  palms face: in
 end:
+  elbows bent: 5
 steps:
   - Attach a rope to a cable machine at a high position.
   - Stand facing away from the machine with your feet shoulder-width apart.
@@ -281,16 +482,28 @@ steps:
 
 ---
 id: edbv1_P2lNrGL
-waiting for: a description   # take this line out when the movement is written
 name: Cable Preacher Curl
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: left
+body: seated
+back rest: no
+equipment: cable
+handle: ez bar
+pulls from height: low
+distance: 70
+also show: [preacher pad]
 start:
+  lean: 10
+  arms raised: 50
+  arms to the side: 0
+  elbows bent: 10
+  elbows point: down
+  palms face: up
 end:
+  elbows bent: 125
 steps:
   - Adjust the cable machine so that the preacher curl pad is at chest height.
   - Sit on the preacher curl bench and place your upper arms on the pad, gripping the cable attachment with an underhand grip.
@@ -301,18 +514,30 @@ steps:
 
 ---
 id: edbv1_OM46QHm
-waiting for: a description   # take this line out when the movement is written
 name: Cable Pull Through (Rope)
 other names:
   - cable pull through (with rope)
 muscles:
   main: [glutes]
   helping: [hamstrings, lower back]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: cable
+handle: rope
+pulls from: behind
+pulls from height: low
 start:
+  lean: 75
+  knees: 30
+  arms raised: 40
+  arms to the side: 0
+  elbows bent: 2
+  palms face: in
 end:
+  lean: -3
+  knees: 3
+  arms raised: 12
 steps:
   - Stand facing away from the cable machine with your feet shoulder-width apart.
   - Grab the rope attachment with both hands and step forward, creating tension in the cable.
@@ -353,16 +578,29 @@ steps:
 
 ---
 id: edbv1_RVwzP10
-waiting for: a description   # take this line out when the movement is written
 name: Cable Pulldown
 muscles:
   main: [lats]
   helping: [biceps, forearms]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: back left
+body: seated
+on: machine seat
+back rest: no
+equipment: cable
+handle: straight bar
+grip width: 1.4
+pulls from: above
 start:
+  arms raised: 165
+  elbows bent: 10
+  arms to the side: 60
+  palms face: forward
+  elbows point: out-down
 end:
+  lean: -12
+  arms raised: 35
+  elbows bent: 125
 steps:
   - Adjust the cable pulldown machine so that the seat is at a comfortable height and the knee pad is secured.
   - Sit on the seat with your back straight and your feet flat on the ground.
@@ -374,18 +612,30 @@ steps:
 
 ---
 id: edbv1_PskORrA
-waiting for: a description   # take this line out when the movement is written
 name: Cable Pushdown (Straight Arm)
 other names:
   - cable pushdown (straight arm) v. 2
 muscles:
   main: [lats]
   helping: [triceps, front delt]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: cable
+handle: straight bar
+grip width: 1.2
+pulls from height: high
+distance: 50
 start:
+  lean: 25
+  knees: 15
+  arms raised: 130
+  arms to the side: 0
+  elbows bent: 10
+  elbows point: out
+  palms face: down
 end:
+  arms raised: 20
 steps:
   - Attach a straight bar to a high pulley cable machine.
   - Stand facing the machine with your feet shoulder-width apart and a slight bend in your knees.
@@ -427,17 +677,29 @@ steps:
 
 ---
 id: Triceps_Pushdown
-waiting for: a description   # take this line out when the movement is written
 name: Cable Pushdown
 other names:
   - Triceps Pushdown
 muscles:
   main: [triceps]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: cable
+handle: straight bar
+grip width: 0.9
+pulls from height: high
+distance: 40
 start:
+  lean: 10
+  knees: 8
+  arms raised: 8
+  arms to the side: 10
+  elbows bent: 112
+  elbows point: back
+  palms face: down
 end:
+  elbows bent: 5
 steps:
   - Attach a straight bar to a high pulley cable machine.
   - Stand facing the machine with your feet shoulder-width apart and a slight bend in your knees.
@@ -449,16 +711,28 @@ steps:
 
 ---
 id: edbv1_yUdIGNs
-waiting for: a description   # take this line out when the movement is written
 name: Cable Rear Delt Row (Stirrups)
 muscles:
   main: [rear delt]
   helping: [traps, upper back, biceps]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: front left
+body: standing
+equipment: cable
+handle: single
+pulls from height: low
 start:
+  lean: 45
+  knees: 25
+  arms raised: 80
+  arms to the side: 5
+  elbows bent: 5
+  elbows point: out
+  palms face: down
 end:
+  arms raised: 80
+  arms to the side: 85
+  elbows bent: 110
 steps:
   - Attach a stirrup handle to a low cable pulley and stand facing the machine.
   - Grasp the handle with your left hand and take a step back with your right foot, positioning your body at a slight angle.
@@ -470,7 +744,6 @@ steps:
 
 ---
 id: Face_Pull
-waiting for: a description   # take this line out when the movement is written
 name: Cable Rear Delt Row (Rope)
 other names:
   - Face Pull
@@ -478,11 +751,24 @@ other names:
 muscles:
   main: [rear delt]
   helping: [upper back, traps, middle delt]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: front left
+body: standing
+equipment: cable
+handle: rope
+pulls from height: high
 start:
+  knees: 5
+  arms raised: 95
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: out
+  palms face: in
 end:
+  lean: -5
+  arms raised: 98
+  arms to the side: 85
+  elbows bent: 135
 steps:
   - Attach a rope handle to a low pulley cable machine.
   - Stand facing the machine with your feet shoulder-width apart.
@@ -494,16 +780,26 @@ steps:
 
 ---
 id: edbv1_c3QQLPi
-waiting for: a description   # take this line out when the movement is written
 name: Cable Rear Drive
 muscles:
   main: [triceps]
   helping: [rear delt, upper back]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: cable
+handle: single
+pulls from height: low
 start:
+  lean: 40
+  knees: 20
+  arms raised: 60
+  arms to the side: 5
+  elbows bent: 5
+  elbows point: back
+  palms face: back
 end:
+  arms raised: -30
 steps:
   - Attach a handle to a low pulley cable machine and stand facing away from the machine.
   - Grasp the handle with an overhand grip and extend your arms straight out in front of you.
@@ -512,16 +808,33 @@ steps:
 
 ---
 id: edbv1_SpsOSXk
-waiting for: a description   # take this line out when the movement is written
 name: Cable Rear Pulldown
 muscles:
   main: [lats]
   helping: [biceps, upper back, rear delt]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: back left
+body: seated
+on: machine seat
+back rest: no
+equipment: cable
+handle: straight bar
+grip width: 1.6
+pulls from: above
 start:
+  lean: 5
+  arms raised: 170
+  arms to the side: 85
+  elbows bent: 8
+  palms face: forward
+  elbows point: out-down
 end:
+  lean: 12
+  head bent: 20
+  arms raised: 52
+  arms to the side: 100
+  elbows bent: 135
+  elbows point: down
 steps:
   - Adjust the cable machine so that the pulley is at the highest position.
   - Sit facing the machine with your feet flat on the ground and your knees slightly bent.
@@ -533,16 +846,28 @@ steps:
 
 ---
 id: edbv1_eOG0r6v
-waiting for: a description   # take this line out when the movement is written
 name: Cable Reverse Curl
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: cable
+handle: straight bar
+grip width: 1.1
+pulls from height: low
+distance: 50
 start:
+  arms raised: 12
+  arms to the side: 15
+  elbows bent: 8
+  elbows point: back
+  palms face: down
+  knees: 8
 end:
+  arms raised: 18
+  elbows bent: 120
 steps:
   - Attach a straight bar to a low pulley cable machine.
   - Stand facing the machine with your feet shoulder-width apart and your knees slightly bent.
@@ -555,16 +880,28 @@ steps:
 
 ---
 id: edbv1_VjYliFZ
-waiting for: a description   # take this line out when the movement is written
 name: Cable Reverse-Grip Pushdown
 muscles:
   main: [triceps]
   helping: [forearms]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: front right
+body: standing
+equipment: cable
+handle: straight bar
+grip width: 0.9
+pulls from height: high
+distance: 40
 start:
+  lean: 12
+  knees: 8
+  arms raised: 8
+  arms to the side: 10
+  elbows bent: 112
+  elbows point: back
+  palms face: up
 end:
+  elbows bent: 5
 steps:
   - Attach a straight bar to a high pulley cable machine.
   - Stand facing the machine with your feet shoulder-width apart.
@@ -576,16 +913,31 @@ steps:
 
 ---
 id: edbv1_PNtsX17
-waiting for: a description   # take this line out when the movement is written
 name: Cable Reverse-Grip Straight Back Seated High Row
 muscles:
   main: [upper back]
   helping: [biceps, forearms]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: left
+body: seated
+on: row seat
+equipment: cable
+handle: straight bar
+grip width: 1.05
+pulls from height: chest
 start:
+  knees: 35
+  lean: 5
+  arms raised: 95
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: down
+  palms face: up
 end:
+  lean: 0
+  arms raised: 5
+  arms to the side: 10
+  elbows bent: 105
 steps:
   - Sit on the seat facing the cable machine with your feet flat on the floor.
   - Grasp the cable attachment with an underhand grip, palms facing up, and your hands shoulder-width apart.
@@ -596,16 +948,29 @@ steps:
 
 ---
 id: edbv1_IwX5NqK
-waiting for: a description   # take this line out when the movement is written
 name: Cable Reverse Preacher Curl
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: left
+body: seated
+back rest: no
+equipment: cable
+handle: straight bar
+grip width: 1.0
+pulls from height: low
+distance: 70
+also show: [preacher pad]
 start:
+  lean: 10
+  arms raised: 50
+  arms to the side: 0
+  elbows bent: 10
+  elbows point: down
+  palms face: down
 end:
+  elbows bent: 115
 steps:
   - Adjust the cable machine so that the preacher curl pad is at chest height.
   - Sit on the preacher curl bench and place your upper arms on the pad, with your palms facing down and your elbows fully extended.
@@ -617,15 +982,28 @@ steps:
 
 ---
 id: sp_cable_reverse_wrist_curl
-waiting for: a description   # take this line out when the movement is written
 name: Cable Reverse Wrist Curl
 muscles:
   main: [forearms]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: left
+body: seated
+back rest: no
+equipment: cable
+handle: straight bar
+grip width: 0.8
+pulls from height: low
+distance: 60
 start:
+  lean: 35
+  arms raised: 45
+  arms to the side: 0
+  elbows bent: 75
+  elbows point: back-down
+  palms face: down
+  wrists bent: 50
 end:
+  wrists bent: -50
 steps:
   - Attach a cable to a low pulley and sit on a bench facing the cable machine.
   - Grasp the cable handle with an overhand grip, palms facing down.
@@ -636,16 +1014,29 @@ steps:
 
 ---
 id: edbv1_d9Xaxq6
-waiting for: a description   # take this line out when the movement is written
 name: Cable Russian Twists (On Stability Ball)
 muscles:
   main: [obliques]
   helping: [lower back]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: front
+  height: 12
+body: seated
+on: ball
+equipment: cable
+handle: close grip
+pulls from: left
+pulls from height: middle
 start:
+  lean: -25
+  twist: 45
+  arms raised: 90
+  arms to the side: 0
+  elbows bent: 10
+  elbows point: down
+  palms face: in
 end:
+  twist: -45
 steps:
   - Sit on a stability ball with your feet flat on the ground and your knees bent at a 90-degree angle.
   - Hold the cable handle with both hands and extend your arms straight out in front of you.
@@ -656,16 +1047,29 @@ steps:
 
 ---
 id: edbv1_8xUv4J7
-waiting for: a description   # take this line out when the movement is written
 name: Cable Seated Crunch
 muscles:
   main: [abdominals]
   helping: [obliques]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: left
+body: seated
+on: bench
+back rest: no
+equipment: cable
+handle: rope
+pulls from: behind
+pulls from height: high
 start:
+  lean: -8
+  arms raised: 125
+  arms to the side: 30
+  elbows bent: 135
+  elbows point: down
+  palms face: in
 end:
+  lean: 22
+  back rounded: 45
 steps:
   - Sit on a cable machine with your feet flat on the ground and your knees bent.
   - Hold the cable handle with both hands and position it behind your head.
@@ -675,16 +1079,30 @@ steps:
 
 ---
 id: edbv1_pwt0pnM
-waiting for: a description   # take this line out when the movement is written
 name: Cable Seated High Row (V-Bar)
 muscles:
   main: [lats]
   helping: [biceps, upper back, rear delt]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: left
+body: seated
+on: row seat
+equipment: cable
+handle: close grip
+pulls from height: high
 start:
+  knees: 35
+  lean: 12
+  arms raised: 125
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: down
+  palms face: in
 end:
+  lean: -10
+  arms raised: 15
+  arms to the side: 25
+  elbows bent: 115
 steps:
   - Sit on the cable machine with your feet flat on the floor and your knees slightly bent.
   - Grasp the v-bar attachment with an overhand grip, palms facing each other, and your hands shoulder-width apart.
@@ -695,18 +1113,38 @@ steps:
 
 ---
 id: edbv1_vpp9Ku2
-waiting for: a description   # take this line out when the movement is written
 name: Cable Seated Single-Arm Alternating Row
 other names:
   - cable seated one arm alternate row
 muscles:
   main: [upper back]
   helping: [biceps, forearms]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: left
+body: seated
+on: bench
+back rest: no
+equipment: cable
+handle: single
+pulls from height: middle
 start:
+  knees: 75
+  arms to the side: 5
+  elbows point: back
+  palms face: in
+  left:
+    arms raised: -20
+    elbows bent: 100
+  right:
+    arms raised: 80
+    elbows bent: 5
 end:
+  left:
+    arms raised: 80
+    elbows bent: 5
+  right:
+    arms raised: -20
+    elbows bent: 100
 steps:
   - Sit on a bench facing a cable machine with your feet flat on the ground and knees slightly bent.
   - Grasp the handle with one hand and keep your arm fully extended in front of you.
@@ -718,16 +1156,29 @@ steps:
 
 ---
 id: edbv1_x825CZm
-waiting for: a description   # take this line out when the movement is written
 name: Cable Seated Rear Lateral Raise
 muscles:
   main: [rear delt]
   helping: [traps, upper back]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: front left
+  height: 10
+body: seated
+on: bench
+back rest: no
+equipment: cable
+handle: single
+pulls from: front
+pulls from height: chest
+distance: 100
 start:
+  arms raised: 88
+  arms to the side: 2
+  elbows bent: 5
+  elbows point: out
+  palms face: down
 end:
+  arms to the side: 92
 steps:
   - Sit on a bench facing the cable machine with your feet flat on the ground.
   - Grasp the cable handles with an overhand grip and extend your arms straight in front of you.
@@ -737,16 +1188,32 @@ steps:
 
 ---
 id: edbv1_YPoVrBi
-waiting for: a description   # take this line out when the movement is written
 name: Cable Seated Shoulder Internal Rotation
 muscles:
   main: [front delt]
   helping: [triceps]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: front
+body: seated
+back rest: no
+equipment: cable
+handle: single
+held with: right hand
+pulls from: right
+pulls from height: middle
+distance: 60
 start:
+  left:
+    hands: on knees
+  right:
+    arms raised: 5
+    arms to the side: 60
+    elbows bent: 90
+    elbows point: in-back
+    palms face: in
 end:
+  right:
+    elbows point: out-back
 steps:
   - Sit on a bench or chair facing the cable machine with your feet flat on the ground.
   - Hold the cable handle with your arm extended straight out in front of you, parallel to the ground.
@@ -757,16 +1224,32 @@ steps:
 
 ---
 id: edbv1_qcY50ZD
-waiting for: a description   # take this line out when the movement is written
 name: Cable Seated Wide-Grip Row
 muscles:
   main: [upper back]
   helping: [biceps, forearms]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: back left
+body: seated
+on: row seat
+equipment: cable
+handle: wide bar
+grip width: 1.9
+pulls from height: low
 start:
+  knees: 25
+  lean: 15
+  arms raised: 80
+  arms to the side: 25
+  elbows bent: 5
+  elbows point: out
+  palms face: down
 end:
+  lean: -5
+  arms raised: 32
+  arms to the side: 70
+  elbows point: out-back
+  elbows bent: 112
 steps:
   - Sit on the cable row machine with your feet flat on the footrests and your knees slightly bent.
   - Grasp the handle with a wide overhand grip, palms facing down.
@@ -778,16 +1261,28 @@ steps:
 
 ---
 id: edbv1_PzQanLE
-waiting for: a description   # take this line out when the movement is written
 name: Cable Shoulder Press
 muscles:
   main: [front delt]
   helping: [middle delt, triceps, upper back]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: front
+body: standing
+equipment: cable
+handle: single
+pulls from: both sides
+pulls from height: low
+distance: 30
 start:
+  knees: 6
+  arms raised: 70
+  arms to the side: 80
+  elbows bent: 125
+  elbows point: down
+  palms face: forward
 end:
+  arms raised: 172
+  elbows bent: 5
 steps:
   - Adjust the cable machine so that the handles are at shoulder height.
   - Stand facing away from the machine with your feet shoulder-width apart.
@@ -798,16 +1293,26 @@ steps:
 
 ---
 id: edbv1_Eg98Ft9
-waiting for: a description   # take this line out when the movement is written
 name: Cable Shrug
 muscles:
   main: [traps]
   helping: [rear delt]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: front left
+body: standing
+equipment: cable
+handle: straight bar
+grip width: 1.1
+pulls from height: low
+distance: 35
 start:
+  arms raised: 14
+  arms to the side: 0
+  elbows bent: 3
+  elbows point: out
+  palms face: back
 end:
+  shoulders lifted: 25
 steps:
   - Stand facing the cable machine with your feet shoulder-width apart.
   - Grasp the cable handles with an overhand grip and let your arms hang down in front of you.
@@ -817,15 +1322,29 @@ steps:
 
 ---
 id: edbv1_qatbkEd
-waiting for: a description   # take this line out when the movement is written
 name: Cable Side Bend Crunch (BOSU Ball)
 muscles:
   main: [obliques]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: front
+on: half ball
+body: standing
+equipment: cable
+handle: single
+held with: right hand
+pulls from: right
+pulls from height: low
 start:
+  side bend: -20
+  knees: 12
+  palms face: in
+  arms raised: 20
+  arms to the side: 90
+  left:
+    hands: behind head
 end:
+  side bend: 25
+  arms raised: 5
 steps:
   - Stand with your feet shoulder-width apart, holding a cable handle in one hand.
   - Place the other hand on your hip.
@@ -835,15 +1354,27 @@ steps:
 
 ---
 id: edbv1_wPypxFY
-waiting for: a description   # take this line out when the movement is written
 name: Cable Side Bend
 muscles:
   main: [obliques]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: front
+body: standing
+equipment: cable
+handle: single
+held with: right hand
+pulls from: right
+pulls from height: low
 start:
+  side bend: -25
+  palms face: in
+  arms raised: 20
+  arms to the side: 90
+  left:
+    hands: on hips
 end:
+  side bend: 18
+  arms raised: 5
 steps:
   - Stand with your feet shoulder-width apart and grasp the cable handle with one hand.
   - Keep your back straight and your core engaged.
@@ -854,15 +1385,33 @@ steps:
 
 ---
 id: edbv1_q2ADGqV
-waiting for: a description   # take this line out when the movement is written
 name: Cable Side Crunch
 muscles:
   main: [obliques]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: front
+body: standing
+equipment: cable
+handle: single
+held with: right hand
+pulls from: right
+pulls from height: high
 start:
+  side bend: 10
+  knees: 10
+  right:
+    arms raised: 85
+    arms to the side: 90
+    elbows bent: 110
+    elbows point: down
+    palms face: in
+  left:
+    hands: on hips
 end:
+  side bend: -30
+  right:
+    arms raised: 60
+    elbows bent: 115
 steps:
   - Attach a cable handle to a low pulley and stand sideways to the machine.
   - Grasp the handle with the hand furthest from the machine and place your other hand on your hip.
@@ -873,16 +1422,28 @@ steps:
 
 ---
 id: edbv1_VhX2JdE
-waiting for: a description   # take this line out when the movement is written
 name: Cable Standing Back Wrist Curl
 muscles:
   main: [forearms]
   helping: [biceps]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: cable
+handle: straight bar
+grip width: 1.1
+pulls from: behind
+pulls from height: low
+distance: 50
 start:
+  arms raised: -18
+  arms to the side: 0
+  elbows bent: 4
+  elbows point: back
+  palms face: back
+  wrists bent: -10
 end:
+  wrists bent: 60
 steps:
   - Stand facing a cable machine with your feet shoulder-width apart.
   - Hold the cable handle with an overhand grip, palms facing down.
@@ -893,16 +1454,29 @@ steps:
 
 ---
 id: edbv1_P5p0j8B
-waiting for: a description   # take this line out when the movement is written
 name: Cable Standing Cross-Over High Reverse Fly
 muscles:
   main: [rear delt]
   helping: [traps, upper back]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: front left
+  height: 15
+body: standing
+equipment: cable
+handle: single
+pulls from: front
+pulls from height: high
+distance: 90
 start:
+  knees: 6
+  arms raised: 100
+  arms to the side: -22
+  elbows bent: 8
+  elbows point: out
+  palms face: down
 end:
+  arms raised: 90
+  arms to the side: 92
 steps:
   - Attach a D-handle to each side of a cable machine at shoulder height.
   - Stand in the middle of the cable machine with your feet shoulder-width apart.
@@ -914,18 +1488,31 @@ steps:
 
 ---
 id: liftoff_standing_cable_crunch
-waiting for: a description   # take this line out when the movement is written
 name: Cable Standing Crunch
 other names:
   - Standing Cable Crunch
 muscles:
   main: [abdominals]
   helping: [obliques]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: cable
+handle: straight bar
+grip width: 0.9
+pulls from: behind
+pulls from height: high
 start:
+  knees: 12
+  lean: 0
+  arms raised: 130
+  arms to the side: 30
+  elbows bent: 130
+  elbows point: down
+  palms face: forward
 end:
+  lean: 15
+  back rounded: 50
 steps:
   - Attach a cable handle to a high pulley and stand facing away from the machine.
   - Hold the handle with both hands and place it behind your head, keeping your elbows bent.
@@ -936,16 +1523,32 @@ steps:
 
 ---
 id: edbv1_Pr9Rhf4
-waiting for: a description   # take this line out when the movement is written
 name: Cable Standing Fly
 muscles:
   main: [lower chest]
   helping: [upper chest, front delt, triceps]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: front left
+  height: 10
+body: standing
+equipment: cable
+handle: single
+pulls from: both sides
+pulls from height: chest
+distance: 60
 start:
+  lean: 5
+  knees: 8
+  arms raised: 86
+  arms to the side: 85
+  elbows bent: 25
+  elbows point: back
+  palms face: forward
 end:
+  arms to the side: 5
+  elbows bent: 15
+  elbows point: out
+  palms face: in
 steps:
   - Attach the handles to the cables at chest height.
   - Stand with your feet shoulder-width apart, facing away from the cable machine.
@@ -991,16 +1594,27 @@ steps:
 
 ---
 id: edbv1_YwnI4ja
-waiting for: a description   # take this line out when the movement is written
 name: Cable Standing Inner Curl
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: front
+body: standing
+equipment: cable
+handle: single
+pulls from: both sides
+pulls from height: low
+distance: 40
 start:
+  arms raised: 20
+  arms to the side: 85
+  elbows bent: 8
+  elbows point: in-down
+  palms face: up
+  knees: 5
 end:
+  elbows bent: 125
 steps:
   - Stand facing a cable machine with your feet shoulder-width apart.
   - Grasp the cable handle with an underhand grip, palms facing up.
@@ -1012,16 +1626,31 @@ steps:
 
 ---
 id: edbv1_qFpAkpP
-waiting for: a description   # take this line out when the movement is written
 name: Cable Standing Lift
 muscles:
   main: [abdominals]
   helping: [obliques, lower back]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: front
+body: standing
+equipment: cable
+handle: close grip
+pulls from: left
+pulls from height: low
 start:
+  knees: 40
+  lean: 20
+  twist: 45
+  arms raised: 50
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: down
+  palms face: in
 end:
+  knees: 5
+  lean: 0
+  twist: -40
+  arms raised: 140
 steps:
   - Stand facing the cable machine with your feet shoulder-width apart.
   - Hold the cable handle with both hands and position it at waist height.
@@ -1032,18 +1661,34 @@ steps:
 
 ---
 id: edbv1_sYCcnon
-waiting for: a description   # take this line out when the movement is written
 name: Cable Standing Single-Arm Triceps Extension
 other names:
   - cable standing one arm triceps extension
 muscles:
   main: [triceps]
   helping: [front delt]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: right
+body: standing
+equipment: cable
+handle: single
+held with: right hand
+pulls from: behind
+pulls from height: low
+distance: 45
 start:
+  knees: 6
+  left:
+    hands: on hips
+  right:
+    arms raised: 172
+    arms to the side: 5
+    elbows bent: 120
+    elbows point: forward
+    palms face: in
 end:
+  right:
+    elbows bent: 5
 steps:
   - Stand with your feet shoulder-width apart, facing the cable machine.
   - Hold the cable handle with your right hand, palm facing down, and position your arm so that it is fully extended and parallel to the ground.
@@ -1054,18 +1699,32 @@ steps:
 
 ---
 id: edbv1_CvPn9WV
-waiting for: a description   # take this line out when the movement is written
 name: Cable Standing Pulldown (Rope)
 other names:
   - cable standing pulldown (with rope)
 muscles:
   main: [biceps]
   helping: [forearms, rear delt]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: cable
+handle: rope
+pulls from height: high
 start:
+  lean: 5
+  knees: 10
+  arms raised: 125
+  arms to the side: 0
+  elbows bent: 25
+  elbows point: down
+  palms face: in
 end:
+  lean: 0
+  arms raised: -5
+  arms to the side: 15
+  elbows bent: 70
+  elbows point: back
 steps:
   - Attach a rope to the cable machine at the highest setting.
   - Stand facing the machine with your feet shoulder-width apart.

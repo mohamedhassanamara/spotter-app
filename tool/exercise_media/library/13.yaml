@@ -27,16 +27,26 @@ steps:
 
 ---
 id: edbv1_Wgbn9qo
-waiting for: a description   # take this line out when the movement is written
 name: Triceps Dip (Between Benches)
 muscles:
   main: [triceps]
   helping: [lower chest, front delt]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: left
+body: hands and feet
+facing: ceiling
+hands on: bench
+feet on: bench
+equipment: none
 start:
+  hips bent: 90
+  knees: 5
+  arms raised: -20
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: back
 end:
+  elbows bent: 90
 steps:
   - Sit on a bench with your hands gripping the edge of the bench, fingers pointing forward.
   - Slide your butt off the bench, supporting your weight with your hands.
@@ -46,16 +56,22 @@ steps:
 
 ---
 id: edbv1_X6C6i5Y
-waiting for: a description   # take this line out when the movement is written
 name: Triceps Dip
 muscles:
   main: [triceps]
   helping: [lower chest, front delt]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: left
+body: dips
+equipment: none
 start:
+  arms raised: 0
+  elbows bent: 5
 end:
+  lean: 5
+  arms raised: -45
+  arms to the side: 0
+  elbows bent: 95
 steps:
   - Sit on the edge of a bench or chair with your hands gripping the edge, fingers pointing forward.
   - Slide your butt off the bench, supporting your weight with your hands.
@@ -65,18 +81,26 @@ steps:
 
 ---
 id: edbv1_7aVz15j
-waiting for: a description   # take this line out when the movement is written
 name: Triceps Dip Floor
 other names:
   - triceps dips floor
 muscles:
   main: [triceps]
   helping: [lower chest, front delt]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: left
+body: hands and feet
+facing: ceiling
+equipment: none
 start:
+  hips bent: 50
+  knees: 85
+  arms raised: -30
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: back
 end:
+  elbows bent: 58
 steps:
   - Sit on the edge of a chair or bench with your hands next to your hips, fingers pointing forward.
   - Slide your butt off the front of the chair with your legs extended in front of you.
@@ -87,16 +111,24 @@ steps:
 
 ---
 id: edbv1_fSrPP6B
-waiting for: a description   # take this line out when the movement is written
 name: Triceps Press
 muscles:
   main: [triceps]
   helping: [front delt]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: left
+body: hands and feet
+hands on: bench
+equipment: none
+grip width: 0.8
 start:
+  arms raised: 110
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: down
 end:
+  arms raised: 130
+  elbows bent: 100
 steps:
   - Stand with your feet shoulder-width apart and your knees slightly bent.
   - Extend your arms straight out in front of you, parallel to the ground.
@@ -106,18 +138,32 @@ steps:
 
 ---
 id: edbv1_rkg41Fb
-waiting for: a description   # take this line out when the movement is written
 name: Cable Twin Handle Parallel-Grip Lat Pulldown
 other names:
   - twin handle parallel grip lat pulldown
 muscles:
   main: [lats]
   helping: [biceps, upper back, rear delt]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: back left
+body: seated
+on: machine seat
+back rest: no
+equipment: cable
+handle: single
+pulls from: above
 start:
+  lean: -3
+  arms raised: 165
+  arms to the side: 20
+  elbows bent: 8
+  elbows point: down
+  palms face: in
 end:
+  lean: -14
+  arms raised: 25
+  arms to the side: 45
+  elbows bent: 125
 steps:
   - Adjust the seat height and position yourself facing the cable machine.
   - Grasp the handles with an overhand grip, hands shoulder-width apart.
@@ -130,15 +176,20 @@ steps:
 
 ---
 id: edbv1_ZNgOYQU
-waiting for: a description   # take this line out when the movement is written
 name: Vertical Leg Raise (On Parallel Bars)
 muscles:
   main: [abdominals]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: front left
+body: dips
+equipment: none
 start:
+  arms raised: 0
+  elbows bent: 3
+  hips bent: 0
 end:
+  hips bent: 95
+  lean: 5
 steps:
   - Hang from the parallel bars with your arms fully extended and your body straight.
   - Engage your core and lift your legs up in front of you, keeping them straight.
@@ -148,16 +199,26 @@ steps:
 
 ---
 id: edbv1_MU9HnE7
-waiting for: a description   # take this line out when the movement is written
 name: Weighted Bench Dip
 muscles:
   main: [triceps]
   helping: [lower chest, front delt]
-# the app says: weighted
-body: 
-equipment: 
+camera:
+  from: left
+body: hands and feet
+facing: ceiling
+hands on: bench
+equipment: none
+also show: [weight on lap]
 start:
+  hips bent: 80
+  knees: 60
+  arms raised: -20
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: back
 end:
+  elbows bent: 90
 steps:
   - Sit on a bench with your hands gripping the edge, fingers pointing forward.
   - Slide your butt off the bench, supporting your weight with your hands.
@@ -167,16 +228,24 @@ steps:
 
 ---
 id: edbv1_s8nrDXF
-waiting for: a description   # take this line out when the movement is written
 name: Weighted Crunch
 muscles:
   main: [abdominals]
   helping: [obliques]
-# the app says: weighted
-body: 
-equipment: 
+camera:
+  from: left
+body: lying
+on: floor
+equipment: plate
 start:
+  knees: 95
+  arms raised: -5
+  arms to the side: 0
+  elbows bent: 138
+  elbows point: back
+  palms face: in
 end:
+  back rounded: 40
 steps:
   - Lie flat on your back with your knees bent and feet flat on the ground.
   - Hold a weight plate or dumbbell on your chest.
@@ -186,16 +255,24 @@ steps:
 
 ---
 id: edbv1_LmaFNZS
-waiting for: a description   # take this line out when the movement is written
 name: Weighted Donkey Calf Raise
 muscles:
   main: [calves]
   helping: [hamstrings, glutes]
-# the app says: weighted
-body: 
-equipment: 
+camera:
+  from: left
+on: bench
+body: standing
+equipment: none
+also show: [weight on hips]
+feet on: 6
 start:
+  knees: 6
+  lean: 100
+  hands: on bench
+  heels up: -20
 end:
+  heels up: 35
 steps:
   - Stand on a raised platform with your toes on the edge and your heels hanging off.
   - Hold onto a stable object for support.
@@ -226,16 +303,27 @@ steps:
 
 ---
 id: edbv1_8urJS9b
-waiting for: a description   # take this line out when the movement is written
 name: Weighted Hyperextension (On Stability Ball)
 muscles:
   main: [lower back]
   helping: [glutes, hamstrings]
-# the app says: weighted
-body: 
-equipment: 
+camera:
+  from: left
+body: face down
+on: ball
+equipment: plate
+weight size: small
 start:
+  lean: -12
+  back rounded: 20
+  arms raised: 80
+  arms to the side: 10
+  elbows bent: 100
+  elbows point: down
+  palms face: in
 end:
+  lean: 15
+  back rounded: 0
 steps:
   - Position yourself face down on a stability ball with your hips resting on the ball and your feet against a wall for stability.
   - Place your hands behind your head or cross them over your chest.
@@ -245,16 +333,24 @@ steps:
 
 ---
 id: edbv1_xmM75XG
-waiting for: a description   # take this line out when the movement is written
 name: Weighted Overhead Crunch (On Stability Ball)
 muscles:
   main: [abdominals]
   helping: [obliques, lower back]
-# the app says: weighted
-body: 
-equipment: 
+camera:
+  from: left
+body: lying
+on: ball
+equipment: plate
 start:
+  back rounded: -15
+  arms raised: 165
+  arms to the side: 0
+  elbows bent: 10
+  palms face: in
 end:
+  back rounded: 35
+  arms raised: 160
 steps:
   - Sit on a stability ball with your feet flat on the ground and your knees bent at a 90-degree angle.
   - Hold a weight plate or dumbbell with both hands and extend your arms overhead.
@@ -264,16 +360,25 @@ steps:
 
 ---
 id: edbv1_HMzLjXx
-waiting for: a description   # take this line out when the movement is written
 name: Weighted Pull-Up
 muscles:
   main: [lats]
   helping: [biceps, forearms]
-# the app says: weighted
-body: 
-equipment: 
+camera:
+  from: front left
+body: hanging
+equipment: none
+also show: [weight on belt]
+grip width: 1.6
 start:
+  arms raised: 175
+  arms to the side: 80
+  elbows bent: 5
+  hips bent: 15
+  knees: 70
 end:
+  arms raised: 55
+  elbows bent: 128
 steps:
   - Grab the pull-up bar with an overhand grip, slightly wider than shoulder-width apart.
   - Hang from the bar with your arms fully extended and your body straight.
@@ -284,16 +389,34 @@ steps:
 
 ---
 id: edbv1_VLYXo8S
-waiting for: a description   # take this line out when the movement is written
 name: Weighted Round Arm
 muscles:
   main: [front delt]
   helping: [triceps, upper back]
-# the app says: weighted
-body: 
-equipment: 
-start:
-end:
+camera:
+  from: front
+body: standing
+equipment: plates
+weight size: small
+movement: around
+positions:
+  1:
+    arms raised: 15
+    arms to the side: 0
+    elbows bent: 10
+    palms face: in
+  2:
+    arms raised: 90
+    arms to the side: 90
+    palms face: down
+  3:
+    arms raised: 165
+    arms to the side: 60
+    palms face: in
+  4:
+    arms raised: 90
+    arms to the side: 0
+    palms face: in
 steps:
   - Stand with your feet shoulder-width apart and hold a dumbbell in each hand.
   - Bend your knees slightly and hinge forward at the hips, keeping your back straight.
@@ -304,15 +427,27 @@ steps:
 
 ---
 id: edbv1_WU9BLIs
-waiting for: a description   # take this line out when the movement is written
 name: Weighted Russian Twist (Legs Up)
 muscles:
   main: [obliques]
-# the app says: weighted
-body: 
-equipment: 
+camera:
+  from: front left
+body: seated
+on: floor
+equipment: medicine ball
+weight size: small
 start:
+  lean: -40
+  hips bent: 130
+  knees: 50
+  arms raised: 45
+  arms to the side: 0
+  elbows bent: 45
+  elbows point: out-down
+  palms face: in
+  twist: -50
 end:
+  twist: 50
 steps:
   - Sit on the ground with your knees bent and feet lifted off the ground, keeping your legs together.
   - Hold the weight with both hands in front of your chest, keeping your elbows slightly bent.
@@ -323,18 +458,28 @@ steps:
 
 ---
 id: edbv1_fZFZ704
-waiting for: a description   # take this line out when the movement is written
 name: Weighted Russian Twist
 other names:
   - weighted russian twist v. 2
 muscles:
   main: [obliques]
   helping: [lower back]
-# the app says: weighted
-body: 
-equipment: 
+camera:
+  from: front left
+body: seated
+on: floor
+equipment: plate
 start:
+  lean: -35
+  knees: 80
+  arms raised: 45
+  arms to the side: 0
+  elbows bent: 45
+  elbows point: out-down
+  palms face: in
+  twist: -50
 end:
+  twist: 50
 steps:
   - Sit on the ground with your knees bent and your feet flat on the floor.
   - Hold a weight or medicine ball with both hands in front of your chest.
@@ -345,18 +490,26 @@ steps:
 
 ---
 id: edbv1_b4b6afT
-waiting for: a description   # take this line out when the movement is written
 name: Medicine Ball Weighted Seated Biceps Curl (On Stability Ball)
 other names:
   - weighted seated bicep curl (on stability ball)
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: medicine ball
-body: 
-equipment: 
+camera:
+  from: left
+body: seated
+on: ball
+feet width: 1.9
+equipment: medicine ball
 start:
+  arms raised: 42
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: back
+  palms face: up
 end:
+  elbows bent: 120
 steps:
   - Sit on a stability ball with your feet flat on the ground and your back straight.
   - Hold a medicine ball with an underhand grip, palms facing up, and let your arms hang down by your sides.
@@ -367,16 +520,24 @@ steps:
 
 ---
 id: edbv1_s34Y4LR
-waiting for: a description   # take this line out when the movement is written
 name: Weighted Seated Twist (On Stability Ball)
 muscles:
   main: [obliques]
   helping: [lower back]
-# the app says: weighted
-body: 
-equipment: 
+camera:
+  from: front
+body: seated
+on: ball
+equipment: plate
 start:
+  twist: 0
+  arms raised: 30
+  arms to the side: 15
+  elbows bent: 100
+  elbows point: down-out
+  palms face: in
 end:
+  twist: -55
 steps:
   - Sit on a stability ball with your feet flat on the ground and your knees bent at a 90-degree angle.
   - Hold a weight plate or dumbbell with both hands close to your chest.
@@ -387,16 +548,25 @@ steps:
 
 ---
 id: edbv1_6bOA1Oi
-waiting for: a description   # take this line out when the movement is written
 name: Weighted Side Bend (On Stability Ball)
 muscles:
   main: [obliques]
   helping: [lower back]
-# the app says: weighted
-body: 
-equipment: 
+camera:
+  from: front
+body: seated
+on: ball
+equipment: dumbbell
+held with: right hand
 start:
+  arms raised: 18
+  arms to the side: 90
+  palms face: in
+  left:
+    hands: on hips
 end:
+  side bend: -28
+  arms raised: 42
 steps:
   - Sit on a stability ball with your feet shoulder-width apart and flat on the ground.
   - Hold a weight in one hand and place your other hand on your hip.
@@ -406,16 +576,26 @@ steps:
 
 ---
 id: edbv1_0lQnxMZ
-waiting for: a description   # take this line out when the movement is written
 name: Weighted Sissy Squat
 muscles:
   main: [quadriceps]
   helping: [glutes, hamstrings, calves]
-# the app says: weighted
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: plate
 start:
+  knees: 5
+  heels up: 20
+  arms raised: -5
+  arms to the side: 0
+  elbows bent: 138
+  elbows point: back
+  palms face: in
 end:
+  knees: 110
+  heels up: 40
+  lean: -40
 steps:
   - Stand with your feet shoulder-width apart and your toes pointing slightly outward.
   - Hold a weight in front of your chest with both hands, or place a barbell across your upper back.
@@ -426,16 +606,26 @@ steps:
 
 ---
 id: edbv1_JZuApnB
-waiting for: a description   # take this line out when the movement is written
 name: Weighted Squat
 muscles:
   main: [quadriceps, glutes]
   helping: [hamstrings, calves]
-# the app says: weighted
-body: 
-equipment: 
+camera:
+  from: front left
+body: standing
+equipment: plate
+feet width: 1.1
+toes out: 20
 start:
+  knees: 5
+  arms raised: -5
+  arms to the side: 0
+  elbows bent: 138
+  elbows point: back
+  palms face: in
 end:
+  knees: 110
+  lean: 28
 steps:
   - Stand with your feet shoulder-width apart, toes pointing slightly outward.
   - Hold a weight in front of your chest or on your shoulders.
@@ -446,16 +636,23 @@ steps:
 
 ---
 id: edbv1_M5Y7GPg
-waiting for: a description   # take this line out when the movement is written
 name: Weighted Standing Curl
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: weighted
-body: 
-equipment: 
+camera:
+  from: front left
+body: standing
+equipment: plates
 start:
+  arms raised: 14
+  arms to the side: 85
+  elbows bent: 5
+  elbows point: back
+  palms face: forward
 end:
+  arms raised: 14
+  elbows bent: 130
 steps:
   - Stand with your feet shoulder-width apart and hold a dumbbell in each hand, palms facing forward.
   - Keep your elbows close to your torso and exhale as you curl the weights up to shoulder level.
@@ -464,35 +661,54 @@ steps:
 
 ---
 id: edbv1_bjqbauy
-waiting for: a description   # take this line out when the movement is written
 name: Weighted Standing Hand Squeeze
 muscles:
   main: [forearms]
   helping: [biceps, triceps]
-# the app says: weighted
-body: 
-equipment: 
+camera:
+  from: right
+body: standing
+equipment: plate
+held with: right hand
 start:
+  arms raised: 16
+  arms to the side: 60
+  elbows bent: 12
+  elbows point: back
+  palms face: in
+  right:
+    fingers: open
 end:
+  right:
+    fingers: closed
 steps:
-  - Stand with your feet shoulder-width apart and hold a weight in each hand.
-  - Extend your arms straight in front of you, palms facing each other.
-  - Squeeze your hands together as hard as you can, engaging your forearms.
-  - Hold the squeeze for a few seconds, then release.
-  - Repeat for the desired number of repetitions.
-
+  - Stand tall with a weight plate in one hand, held by its rim at your side.
+  - Let the plate roll down until your fingers are almost open.
+  - Close your hand hard to pull it back up.
+  - Do all repetitions, then change hands.
 ---
 id: edbv1_I1OBLnn
-waiting for: a description   # take this line out when the movement is written
 name: Weighted Svend Press
 muscles:
   main: [lower chest]
   helping: [upper chest, front delt, triceps]
-# the app says: weighted
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: plate
+held with: right hand
+weight size: small
 start:
+  arms raised: 20
+  arms to the side: 90
+  elbows bent: 100
+  elbows point: back-out
+  palms face: in
 end:
+  arms raised: 85
+  arms to the side: -10
+  elbows bent: 5
+  elbows point: out
 steps:
   - Stand with your feet shoulder-width apart and hold a weight plate in front of your chest with both hands.
   - Keep your elbows slightly bent and your palms facing each other.
@@ -529,16 +745,37 @@ steps:
 
 ---
 id: edbv1_Qoujh3Q
-waiting for: a description   # take this line out when the movement is written
 name: Wind Sprints
 muscles:
   main: [abdominals]
   helping: [quadriceps, hamstrings, calves]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: none
 start:
+  lean: 20
+  jump: 8
+  elbows bent: 90
+  elbows point: back
+  arms to the side: 0
+  left:
+    hips bent: 90
+    knees: 90
+    arms raised: -50
+  right:
+    hips bent: -20
+    knees: 15
+    arms raised: 45
 end:
+  left:
+    hips bent: -20
+    knees: 15
+    arms raised: 45
+  right:
+    hips bent: 90
+    knees: 90
+    arms raised: -50
 steps:
   - Find an open space or a track to perform the exercise.
   - Start by standing with your feet shoulder-width apart.
@@ -548,38 +785,57 @@ steps:
 
 ---
 id: edbv1_bd5b860
-waiting for: a description   # take this line out when the movement is written
 name: Weighted Wrist Rollerer
 other names:
   - wrist rollerer
 muscles:
   main: [forearms]
   helping: [biceps, triceps]
-# the app says: weighted
-body: 
-equipment: 
+camera:
+  from: front left
+body: standing
+equipment: wrist roller
+grip width: 0.75
 start:
+  arms raised: 86
+  arms to the side: 5
+  elbows bent: 5
+  elbows point: down-out
+  palms face: down
+  wrists bent: -25
 end:
+  wrists bent: 25
 steps:
-  - Attach a weight to one end of a rope or bar.
-  - Hold the other end of the rope or bar with both hands, palms facing down.
-  - Stand with your feet shoulder-width apart and your arms fully extended in front of you.
-  - Slowly roll the weight up towards your hands by flexing your wrists.
-  - Pause for a moment at the top, then slowly lower the weight back down to the starting position.
-  - Repeat for the desired number of repetitions.
-
+  - Stand tall and hold the roller straight out in front of you, the weight hanging down on its rope.
+  - Turn the stick with one wrist after the other to roll the weight up.
+  - When it reaches the top, unroll it slowly the same way.
 ---
 id: edbv1_HEJ6DIX
-waiting for: a description   # take this line out when the movement is written
 name: Cable Kickback
 muscles:
   main: [triceps]
   helping: [front delt]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: right
+body: standing
+equipment: cable
+handle: single
+held with: right hand
+pulls from height: low
 start:
+  lean: 55
+  knees: 25
+  right:
+    arms raised: -8
+    arms to the side: 0
+    elbows bent: 95
+    elbows point: back
+    palms face: in
+  left:
+    hands: on knees
 end:
+  right:
+    elbows bent: 5
 steps:
   - Stand facing a cable machine with your feet shoulder-width apart.
   - Hold the cable handle with your right hand and step back to create tension in the cable.
@@ -624,18 +880,32 @@ steps:
 
 ---
 id: Standing_Cable_Wood_Chop
-waiting for: a description   # take this line out when the movement is written
 name: Cable Twist (Up-Down)
 other names:
   - Standing Cable Wood Chop
 muscles:
   main: [obliques]
   helping: [abdominals, front delt]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: front
+body: standing
+equipment: cable
+handle: close grip
+pulls from: left
+pulls from height: high
 start:
+  knees: 8
+  twist: 45
+  arms raised: 130
+  arms to the side: 0
+  elbows bent: 10
+  elbows point: down
+  palms face: in
 end:
+  knees: 35
+  lean: 22
+  twist: -45
+  arms raised: 40
 steps:
   - Stand with your feet shoulder-width apart, facing the cable machine.
   - Hold the cable handle with both hands in front of your chest, keeping your arms slightly bent.
@@ -646,16 +916,29 @@ steps:
 
 ---
 id: edbv1_bmBf7LN
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Lying External Shoulder Rotation
 muscles:
   main: [front delt]
   helping: [triceps]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front
+body: on the side
+lower side: left
+equipment: dumbbell
+held with: right hand
+weight size: small
 start:
+  right:
+    arms raised: 5
+    arms to the side: 90
+    elbows bent: 90
+    elbows point: back-out
+    palms face: in
+  left:
+    arms raised: 95
 end:
+  right:
+    elbows point: in-back
 steps:
   - Lie on your side on a flat bench with your upper arm against your side and your elbow bent 90 degrees.
   - Hold a dumbbell in your hand with your palm facing down.
@@ -665,16 +948,24 @@ steps:
 
 ---
 id: edbv1_x306lCW
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Upright Shoulder External Rotation
 muscles:
   main: [front delt]
   helping: [traps]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front left
+body: standing
+equipment: dumbbells
+weight size: small
 start:
+  arms raised: 88
+  arms to the side: 88
+  elbows bent: 90
+  elbows point: back
+  palms face: down
 end:
+  elbows point: down
+  palms face: forward
 steps:
   - Stand with your feet shoulder-width apart and hold a dumbbell in each hand with your palms facing your body.
   - Raise your arms out to the sides until they are parallel to the ground, keeping your elbows slightly bent.
@@ -684,15 +975,27 @@ steps:
 
 ---
 id: edbv1_9IxJdtC
-waiting for: a description   # take this line out when the movement is written
 name: Lying Leg-Hip Raise
 muscles:
   main: [abdominals]
-# the app says: body weight
-body: 
-equipment: 
-start:
-end:
+camera:
+  from: left
+body: lying
+on: floor
+equipment: none
+positions:
+  1:
+    hips bent: 4
+    knees: 4
+    arms raised: -8
+    arms to the side: 0
+    palms face: in
+  2:
+    hips bent: 88
+  3:
+    lean: -48
+    hips bent: 45
+    arms raised: -14
 steps:
   - Lie flat on your back with your legs extended and your arms by your sides.
   - Place your hands under your glutes for support.
@@ -702,16 +1005,24 @@ steps:
 
 ---
 id: edbv1_QOA0FD0
-waiting for: a description   # take this line out when the movement is written
 name: Weighted Hanging Leg-Hip Raise
 muscles:
   main: [abdominals]
   helping: [lower back]
-# the app says: weighted
-body: 
-equipment: 
+camera:
+  from: left
+body: hanging
+equipment: none
+also show: [dumbbell between feet]
+grip width: 1.2
 start:
+  hips bent: 0
+  knees: 5
 end:
+  hips bent: 130
+  knees: 10
+  lean: -20
+  back rounded: 25
 steps:
   - Hang from a pull-up bar with your arms fully extended and your palms facing away from you.
   - Engage your core and lift your legs up in front of you, keeping them straight.
@@ -721,18 +1032,30 @@ steps:
 
 ---
 id: Standing_Biceps_Cable_Curl
-waiting for: a description   # take this line out when the movement is written
 name: Cable Curl
 other names:
   - Standing Biceps Cable Curl
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: cable
+handle: straight bar
+grip width: 1.1
+pulls from height: low
+distance: 50
 start:
+  arms raised: 12
+  arms to the side: 15
+  elbows bent: 8
+  elbows point: back
+  palms face: up
+  knees: 8
 end:
+  arms raised: 18
+  elbows bent: 130
 steps:
   - Stand facing the cable machine with your feet shoulder-width apart.
   - Grasp the cable attachment with an underhand grip, palms facing up.
@@ -744,16 +1067,19 @@ steps:
 
 ---
 id: edbv1_qcNN2FN
-waiting for: a description   # take this line out when the movement is written
 name: Butt-Ups
 muscles:
   main: [abdominals]
   helping: [lower back]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: left
+body: hands and feet
+rests on: forearms
+equipment: none
 start:
+  hips bent: 0
 end:
+  hips bent: 45
 steps:
   - Lie flat on your back with your knees bent and feet flat on the ground.
   - Place your hands by your sides, palms facing down.
@@ -764,15 +1090,23 @@ steps:
 
 ---
 id: edbv1_BMMolZ3
-waiting for: a description   # take this line out when the movement is written
 name: Tuck Crunch
 muscles:
   main: [abdominals]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: left
+body: lying
+on: floor
+equipment: none
 start:
+  hips bent: 25
+  knees: 15
+  hands: behind head
 end:
+  hips bent: 125
+  knees: 125
+  lean: 8
+  back rounded: 38
 steps:
   - Lie flat on your back with your knees bent and feet flat on the ground.
   - Place your hands behind your head with your elbows pointing outwards.
@@ -805,15 +1139,24 @@ steps:
 
 ---
 id: edbv1_RqOtqD7
-waiting for: a description   # take this line out when the movement is written
 name: Cable Reverse Crunch
 muscles:
   main: [abdominals]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: left
+body: lying
+on: floor
+equipment: cable
+handle: ankle
+pulls from height: low
+distance: 75
 start:
+  hips bent: 90
+  knees: 90
+  arms raised: 15
 end:
+  lean: -35
+  hips bent: 115
 steps:
   - Attach a cable to a low pulley and lie down facing up on a mat.
   - Hold the cable with both hands and extend your arms straight up towards the ceiling.
@@ -824,18 +1167,30 @@ steps:
 
 ---
 id: edbv1_XU3ePuv
-waiting for: a description   # take this line out when the movement is written
 name: Cable Standing Crunch (Rope)
 other names:
   - cable standing crunch (with rope attachment)
 muscles:
   main: [abdominals]
   helping: [obliques]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: cable
+handle: rope
+pulls from: behind
+pulls from height: high
 start:
+  knees: 15
+  lean: -5
+  arms raised: 120
+  arms to the side: 20
+  elbows bent: 125
+  elbows point: down
+  palms face: in
 end:
+  lean: 38
+  back rounded: 40
 steps:
   - Attach a rope to a cable machine at chest height.
   - Stand facing away from the machine with your feet shoulder-width apart.
@@ -846,16 +1201,30 @@ steps:
 
 ---
 id: edbv1_3omWx6P
-waiting for: a description   # take this line out when the movement is written
 name: Band Alternating Biceps Curl
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: band
-body: 
-equipment: 
+camera:
+  from: front right
+body: standing
+equipment: bands
+handle: single
+pulls from: under feet
 start:
+  arms raised: 6
+  arms to the side: 60
+  elbows point: back
+  palms face: forward
+  right:
+    elbows bent: 5
+  left:
+    elbows bent: 130
 end:
+  right:
+    elbows bent: 130
+  left:
+    elbows bent: 5
 steps:
   - Stand with your feet shoulder-width apart and hold the band with an underhand grip, palms facing up.
   - Keep your elbows close to your sides and slowly curl one arm up towards your shoulder, squeezing your biceps at the top.
@@ -864,15 +1233,34 @@ steps:
 
 ---
 id: edbv1_ztAa1RK
-waiting for: a description   # take this line out when the movement is written
 name: Band Alternating V-Up
 muscles:
   main: [abdominals]
-# the app says: band
-body: 
-equipment: 
+camera:
+  from: right
+body: lying
+on: floor
+equipment: bands
+handle: single
+pulls from: behind
+pulls from height: low
 start:
+  arms raised: 170
+  arms to the side: 20
+  elbows bent: 5
+  palms face: up
+  knees: 2
+  right:
+    hips bent: 5
+  left:
+    hips bent: 5
 end:
+  lean: 40
+  back rounded: 25
+  arms raised: 115
+  arms to the side: 0
+  right:
+    hips bent: 80
 steps:
   - Lie flat on your back with your legs straight and your arms extended overhead, holding the band.
   - Engage your abs and lift your legs and upper body off the ground simultaneously, reaching your hands towards your toes.
@@ -882,16 +1270,26 @@ steps:
 
 ---
 id: Band_Assisted_Pull-Up
-waiting for: a description   # take this line out when the movement is written
 name: Band Assisted Pull-Up
 muscles:
   main: [lats]
   helping: [biceps, forearms]
-# the app says: band
-body: 
-equipment: 
+camera:
+  from: front left
+body: hanging
+grip width: 1.7
+equipment: bands
+handle: hands only
+pulls from: under feet
 start:
+  hips bent: 20
+  knees: 60
+  arms raised: 175
+  arms to the side: 80
+  elbows bent: 5
 end:
+  arms raised: 60
+  elbows bent: 125
 steps:
   - Attach the band to a pull-up bar or sturdy anchor point.
   - Step onto the band and grip the bar with your palms facing away from you, hands slightly wider than shoulder-width apart.
@@ -902,34 +1300,56 @@ steps:
 
 ---
 id: edbv1_zhF9lW4
-waiting for: a description   # take this line out when the movement is written
 name: Band Assisted Wheel Rollerout
 muscles:
   main: [abdominals]
   helping: [lower back]
-# the app says: band
-body: 
-equipment: 
+camera:
+  from: left
+body: hands and knees
+equipment: ab wheel
+also show: [band from knees]
 start:
+  hips bent: 80
+  arms raised: 80
+  elbows bent: 5
 end:
+  hips bent: 15
+  arms raised: 150
 steps:
-  - Kneel on the floor and hold the handles of the band with both hands, palms facing down.
-  - Place the band on the ground in front of you and position your hands shoulder-width apart.
-  - Engage your core and slowly roll the wheel forward, extending your body as far as you can while maintaining control.
-  - Pause for a moment at the furthest point, then slowly roll the wheel back towards your knees to return to the starting position.
-  - Repeat for the desired number of repetitions.
-
+  - Kneel with the band held under your knees and tied to the handles of the wheel.
+  - Brace your abs and roll the wheel forward as far as you can without arching your back.
+  - Let the band help you as you pull the wheel back to your knees.
 ---
 id: edbv1_tZkGYZ9
-waiting for: a description   # take this line out when the movement is written
 name: Band Bicycle Crunch
 muscles:
   main: [obliques]
-# the app says: band
-body: 
-equipment: 
+camera:
+  from: right
+body: lying
+on: floor
+equipment: bands
+handle: around ankles
 start:
+  hands: behind head
+  lean: 5
+  back rounded: 40
+  twist: 35
+  right:
+    hips bent: 20
+    knees: 10
+  left:
+    hips bent: 115
+    knees: 105
 end:
+  twist: -35
+  right:
+    hips bent: 110
+    knees: 110
+  left:
+    hips bent: 25
+    knees: 10
 steps:
   - Lie flat on your back with your hands behind your head and your knees bent.
   - Lift your feet off the ground and bring your right knee towards your chest while simultaneously twisting your torso to bring your left elbow towards your right knee.
@@ -939,16 +1359,31 @@ steps:
 
 ---
 id: edbv1_DptumMx
-waiting for: a description   # take this line out when the movement is written
 name: Band Close-Grip Pulldown
 muscles:
   main: [lats]
   helping: [biceps, forearms]
-# the app says: band
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: bands
+handle: close grip
+pulls from: front
+pulls from height: high
+distance: 60
 start:
+  lean: 15
+  knees: 15
+  arms raised: 135
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: down-out
+  palms face: in
 end:
+  lean: 0
+  arms raised: 15
+  arms to the side: 20
+  elbows bent: 120
 steps:
   - Attach the band to a high anchor point, such as a pull-up bar or sturdy beam.
   - Stand facing the anchor point and grab the band with an underhand grip, hands shoulder-width apart.
@@ -959,16 +1394,21 @@ steps:
 
 ---
 id: edbv1_ufaxB52
-waiting for: a description   # take this line out when the movement is written
 name: Band Close-Grip Push-Up
 muscles:
   main: [triceps]
   helping: [lower chest, front delt]
-# the app says: band
-body: 
-equipment: 
+camera:
+  from: left
+body: hands and feet
+grip width: 0.7
+equipment: bands
+handle: across back
 start:
+  elbows bent: 5
 end:
+  elbows bent: 95
+  elbows point: back
 steps:
   - Place a band around your upper arms, just above the elbows.
   - Assume a push-up position with your hands directly under your shoulders and your body in a straight line from head to heels.
@@ -978,16 +1418,32 @@ steps:
 
 ---
 id: edbv1_kmVVAfu
-waiting for: a description   # take this line out when the movement is written
 name: Band Concentration Curl
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: band
-body: 
-equipment: 
+camera:
+  from: front right
+body: seated
+back rest: no
+feet width: 2
+equipment: bands
+handle: single
+held with: right hand
+pulls from: under feet
 start:
+  lean: 40
+  left:
+    hands: on knees
+  right:
+    arms raised: 42
+    arms to the side: 0
+    elbows bent: 10
+    elbows point: back
+    palms face: forward
 end:
+  right:
+    elbows bent: 130
 steps:
   - Sit on a bench or chair with your legs spread apart and your feet flat on the ground.
   - Hold one end of the band in your hand and step on the other end with your foot on the same side.
@@ -998,16 +1454,25 @@ steps:
 
 ---
 id: edbv1_sTg7iys
-waiting for: a description   # take this line out when the movement is written
 name: Band Front Lateral Raise
 muscles:
   main: [middle delt]
   helping: [traps, upper back]
-# the app says: band
-body: 
-equipment: 
+camera:
+  from: front left
+body: standing
+equipment: bands
+handle: single
+pulls from: under feet
 start:
+  arms raised: 8
+  arms to the side: 45
+  elbows bent: 3
+  palms face: back
 end:
+  arms raised: 90
+  arms to the side: 42
+  palms face: down
 steps:
   - Stand with your feet shoulder-width apart and hold the band in front of your thighs with your palms facing down.
   - Keep your arms straight and lift the band up in front of you until your arms are parallel to the ground.

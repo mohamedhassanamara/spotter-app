@@ -2,12 +2,16 @@
 
 `images.sh` reads documents that describe exercises and draws them: three steps that move, the same steps side by side, a small picture for lists, and a 3D picture of the muscles.
 
-It runs on a Mac with an Apple chip, Xcode's command line tools and Google's WebP tools (`brew install webp`). Nothing here goes into the app.
+It runs on a Mac with an Apple chip, Xcode's command line tools and Google's WebP tools (`brew install webp`). `to_app.py` then puts the result into the app.
 
 ```bash
 tool/exercise_media/images.sh                          # every document in exercises/
 tool/exercise_media/images.sh my_file.yaml             # one file, with one exercise or hundreds
 tool/exercise_media/images.sh --check my_file.yaml     # only look for mistakes, draws nothing
+```
+
+```bash
+python3 tool/exercise_media/to_app.py                  # names, steps and pictures of library/ into assets/library/
 ```
 
 | Option | What it does |
@@ -33,15 +37,14 @@ In `build/exercise_media/<id>/` (git ignores it; put `OUT=folder` in front for a
 
 - [TEMPLATE.yaml](TEMPLATE.yaml) explains every line and lists every word the tool knows.
 - [EXAMPLES.yaml](EXAMPLES.yaml) has finished documents of every kind, with the app's own ids.
-- `library/` has all exercises of the app, 50 in a file. Finished ones are drawn, the others say `waiting for:`.
-- [AGENT.md](AGENT.md) is what to give an AI agent that fills them in.
-- `make_list.py` writes all exercises the app has into `build/exercises_to_describe/`, 50 in a file, with id, name, other names, muscles and steps filled in. What is left to write is the body, the equipment, the camera, the start and the end.
+- `library/` has all exercises of the app, 50 in a file. This is where their names, steps and movements are kept.
+- [AGENT.md](AGENT.md) is what to give an AI agent that adds or corrects some.
 
 A document with `waiting for:` in it is counted and skipped, so a half-finished file can always be run.
 
 The tool names the exercise, the line and the reason when a word is unknown, an id isn't in the app or is used twice, or a position can't be reached. The other exercises are still made. `LOOK AT THESE` means it was drawn but a weight or a foot may go through something.
 
-**Never change an id.** People's workout history points at it. A new exercise gets `new exercise: yes` and an id of its own.
+**Never change an id.** People's workout history points at it. A new exercise gets `new exercise: yes` and an id of its own, and an entry in `assets/library/library.json` (copy a similar one: muscles, equipment and how the weight is logged are kept there).
 
 ## Inside
 

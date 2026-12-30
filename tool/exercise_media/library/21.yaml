@@ -1,15 +1,31 @@
 ---
 id: edbv1_nIR4Rwl
-waiting for: a description   # take this line out when the movement is written
 name: Cable Seated Chest Press
 muscles:
   main: [lower chest]
   helping: [upper chest, front delt, triceps]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: front left
+  height: 10
+body: seated
+on: bench
+bench angle: 80
+equipment: cable
+handle: single
+pulls from: both sides
+pulls from height: chest
+distance: 80
 start:
+  arms raised: 60
+  arms to the side: 80
+  elbows bent: 105
+  elbows point: back
+  palms face: down
 end:
+  arms raised: 88
+  arms to the side: 10
+  elbows bent: 5
+  elbows point: out
 steps:
   - Adjust the seat height and cable handles to a comfortable position.
   - Sit on the bench with your back straight and feet flat on the floor.
@@ -20,18 +36,28 @@ steps:
 
 ---
 id: edbv1_CQHoDm0
-waiting for: a description   # take this line out when the movement is written
 name: EZ-Bar Decline Triceps Extension
 other names:
   - ez barbell decline triceps extension
 muscles:
   main: [triceps]
   helping: [front delt]
-# the app says: ez barbell
-body: 
-equipment: 
+camera:
+  from: left
+body: lying
+equipment: ez bar
+bench angle: -20
+grip width: 0.95
 start:
+  arms raised: 82
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: down
+  palms face: down
 end:
+  arms raised: 88
+  elbows bent: 108
+  palms face: forward
 steps:
   - Lie on a decline bench with your head lower than your feet and your feet secured.
   - Hold the ez barbell with an overhand grip, hands shoulder-width apart.
@@ -42,16 +68,27 @@ steps:
 
 ---
 id: edbv1_YqJw82s
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Reverse Close-Grip Bench Press
 muscles:
   main: [triceps]
   helping: [lower chest, front delt]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: front
+  height: 22
+body: lying
+equipment: barbell
+grip width: 0.8
 start:
+  arms raised: 80
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: down-out
+  palms face: up
 end:
+  arms raised: 33
+  arms to the side: 150
+  elbows bent: 122
+  elbows point: back
 steps:
   - Lie flat on a bench with your feet flat on the ground and your back pressed against the bench.
   - Grasp the barbell with a reverse grip, hands shoulder-width apart.
@@ -63,18 +100,24 @@ steps:
 
 ---
 id: edbv1_kont8Ut
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Seated Triceps Extension
 other names:
   - dumbbells seated triceps extension
 muscles:
   main: [triceps]
   helping: [front delt]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: left
+body: seated
+equipment: dumbbell
 start:
+  arms raised: 172
+  arms to the side: 10
+  elbows bent: 5
+  elbows point: forward
+  palms face: up
 end:
+  elbows bent: 120
 steps:
   - Sit on a bench with your back straight and feet flat on the ground.
   - Hold a dumbbell with both hands and extend your arms straight up overhead.
@@ -84,99 +127,165 @@ steps:
 
 ---
 id: edbv1_8coXSYU
-waiting for: a description   # take this line out when the movement is written
 name: Foam Roller Seated Shoulder Flexor Depresor Retractor
 other names:
   - roller seated shoulder flexor depresor retractor
 muscles:
   main: [lower chest]
   helping: [upper chest, front delt, triceps]
-# the app says: roller
-body: 
-equipment: 
+camera:
+  from: left
+body: hands and feet
+facing: ceiling
+feet on: foam roller
+equipment: none
+also show: [roller under thighs]
 start:
+  hands move: yes
+  hips bent: 62
+  knees: 4
+  arms raised: -30
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: back
+  shoulders lifted: 14
 end:
+  hips bent: 54
+  arms raised: -38
+  shoulders lifted: -8
 steps:
-  - Sit on a flat surface with your legs extended in front of you.
-  - Hold the roller with both hands, palms facing down, and place it on your thighs.
-  - Lean forward slightly and roll the roller away from your body, extending your arms straight in front of you.
-  - Pause for a moment, then slowly roll the roller back towards your body, bending your arms and bringing the roller back to your thighs.
-  - Repeat for the desired number of repetitions.
-
+  - Sit with your legs straight, the foam roller under your thighs and your hands on the floor behind you.
+  - Push the floor away and pull your shoulders down and back, so that your hips lift.
+  - Let the roller roll a little under your legs.
+  - Sink back slowly between your shoulders and repeat.
 ---
 id: edbv1_XeMvLgE
-waiting for: a description   # take this line out when the movement is written
 name: Foam Roller Body Saw
 other names:
   - roller body saw
 muscles:
   main: [abdominals]
   helping: [front delt, triceps]
-# the app says: roller
-body: 
-equipment: 
+camera:
+  from: left
+body: hands and feet
+rests on: forearms
+feet on: foam roller
+equipment: none
+also show: [roller under thighs]
 start:
+  hands move: yes
+  arms raised: 70
+  elbows bent: 90
+  knees: 0
+  hips bent: 0
 end:
+  arms raised: 105
 steps:
-  - Start in a plank position with your forearms on the roller and your body in a straight line.
-  - Engage your core and slowly roll the roller forward, extending your body as far as you can while maintaining control.
-  - Pause for a moment at the furthest point, then slowly roll the roller back towards your starting position.
-  - Repeat for the desired number of repetitions.
-
+  - Rest on your forearms with the foam roller under your thighs and your body in one line.
+  - Brace your abs and push yourself back over the roller as far as you can hold the line.
+  - Pull yourself forward again until your shoulders are over your elbows.
 ---
 id: edbv1_SKXQAx3
-waiting for: a description   # take this line out when the movement is written
 name: Foam Roller Reverse Crunch
 other names:
   - roller reverse crunch
 muscles:
   main: [abdominals]
-# the app says: roller
-body: 
-equipment: 
+camera:
+  from: left
+body: hands and feet
+facing: ceiling
+feet on: foam roller
+equipment: none
+also show: [roller under ankles]
 start:
+  hands move: yes
+  hips bent: 55
+  knees: 4
+  arms raised: -35
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: back
 end:
+  hips bent: 105
+  knees: 85
+  back rounded: 25
 steps:
-  - Lie flat on your back with your arms extended straight above your head and your legs straight out in front of you.
-  - Place the roller between your feet and grip it with your toes.
-  - Engaging your abs, lift your legs off the ground and curl your knees towards your chest, rolling the roller towards your body.
-  - Pause for a moment at the top, then slowly lower your legs back down to the starting position, rolling the roller away from your body.
-  - Repeat for the desired number of repetitions.
-
+  - Sit back on your hands with your legs straight and your calves on the foam roller.
+  - Tighten your abs and pull your knees to your chest, letting the roller come with your legs.
+  - Roll it back slowly until your legs are straight.
 ---
 id: edbv1_CjETvlw
-waiting for: a description   # take this line out when the movement is written
 name: Foam Roller Seated Single-Leg Shoulder Flexor Depresor Retractor
 other names:
   - roller seated single leg shoulder flexor depresor retractor
 muscles:
   main: [lower chest]
   helping: [upper chest, front delt, triceps]
-# the app says: roller
-body: 
-equipment: 
+camera:
+  from: left
+body: hands and feet
+facing: ceiling
+feet on: foam roller
+equipment: none
+also show: [roller under calves]
 start:
+  hands move: yes
+  hips bent: 62
+  knees: 4
+  arms raised: -30
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: back
+  shoulders lifted: 14
+  right:
+    hips bent: 100
+    knees: 95
 end:
+  arms raised: -38
+  shoulders lifted: -8
+  left:
+    hips bent: 48
+  right:
+    hips bent: 82
 steps:
-  - Sit on a flat surface with your legs extended in front of you.
-  - Hold the roller with both hands, palms facing down, and place it on your thighs.
-  - Lean back slightly and engage your core muscles.
-  - Raise the roller up to shoulder level, keeping your arms straight.
-  - Slowly lower the roller back down to your thighs.
-  - Repeat for the desired number of repetitions.
-
+  - Sit with one leg straight on the foam roller, the other foot on the floor and your hands behind you.
+  - Push the floor away and pull your shoulders down and back, so that your hips lift.
+  - Let the roller roll a little under your leg.
+  - Sink back slowly, finish the set, then change legs.
 ---
 id: edbv1_hoXt6wv
-waiting for: a description   # take this line out when the movement is written
 name: Left Hook. Boxing
 muscles:
   main: [front delt]
   helping: [biceps, triceps, forearms]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: front
+body: standing
+equipment: none
+feet width: 1
 start:
+  knees: 20
+  lean: 8
+  twist: -10
+  arms raised: 40
+  arms to the side: 25
+  elbows bent: 135
+  elbows point: down
+  palms face: in
+  left:
+    foot forward: 20
+  right:
+    foot forward: -20
 end:
+  twist: -50
+  left:
+    arms raised: 85
+    arms to the side: 45
+    elbows bent: 85
+    elbows point: out
+    heels up: 25
 steps:
   - Stand with your feet shoulder-width apart and your knees slightly bent.
   - Keep your left hand up to protect your face and your right hand by your chin.
@@ -186,18 +295,27 @@ steps:
 
 ---
 id: edbv1_4U7iLb5
-waiting for: a description   # take this line out when the movement is written
 name: Machine Pullover
 other names:
   - lever pullover
 muscles:
   main: [lats]
   helping: [triceps, front delt]
-# the app says: leverage machine
-body: 
-equipment: 
+camera:
+  from: left
+body: seated
+on: machine seat
+bench angle: 80
+equipment: machine
+machine moves: hands
 start:
+  arms raised: 165
+  arms to the side: 10
+  elbows bent: 40
+  elbows point: forward-out
+  palms face: forward
 end:
+  arms raised: 25
 steps:
   - Adjust the seat and handles of the leverage machine to a comfortable position.
   - Sit on the machine with your back against the pad and grasp the handles with an overhand grip.
@@ -208,18 +326,30 @@ steps:
 
 ---
 id: edbv1_OPqShYN
-waiting for: a description   # take this line out when the movement is written
 name: Machine Hip Extension
 other names:
   - lever hip extension v. 2
 muscles:
   main: [glutes]
   helping: [hamstrings]
-# the app says: leverage machine
-body: 
-equipment: 
+camera:
+  from: right
+body: standing
+equipment: machine
+machine moves: feet
 start:
+  lean: 20
+  arms raised: 75
+  arms to the side: 5
+  elbows bent: 40
+  palms face: in
+  right:
+    hips bent: 80
+    knees: 85
 end:
+  right:
+    hips bent: -15
+    knees: 15
 steps:
   - Adjust the machine to fit your body and sit on it with your back against the backrest.
   - Place your feet on the footrests and grip the handles for stability.
@@ -229,18 +359,30 @@ steps:
 
 ---
 id: edbv1_V07qpXy
-waiting for: a description   # take this line out when the movement is written
 name: Machine Alternating Leg Press
 other names:
   - lever alternate leg press
 muscles:
   main: [quadriceps]
   helping: [hamstrings, glutes]
-# the app says: leverage machine
-body: 
-equipment: 
+camera:
+  from: left
+body: seated
+on: machine seat
+bench angle: 55
+equipment: machine
+machine moves: feet
 start:
+  hips bent: 155
+  knees: 90
+  arms raised: 5
 end:
+  left:
+    hips bent: 118
+    knees: 10
+  right:
+    hips bent: 156
+    knees: 92
 steps:
   - Adjust the seat and foot platform of the leverage machine to your desired position.
   - Sit on the machine with your back against the backrest and your feet on the foot platform.
@@ -252,39 +394,60 @@ steps:
 
 ---
 id: edbv1_mKwcrHn
-waiting for: a description   # take this line out when the movement is written
 name: Machine Gripper Hands
 other names:
   - lever gripper hands
 muscles:
   main: [forearms]
   helping: [biceps, triceps]
-# the app says: leverage machine
-body: 
-equipment: 
+camera:
+  from: front left
+body: seated
+on: machine seat
+back rest: no
+equipment: machine
+machine moves: hands
+machine turns at: front
+grip width: 0.8
+feet width: 1.5
 start:
+  lean: 22
+  knees: 85
+  arms raised: 62
+  arms to the side: 0
+  elbows bent: 25
+  elbows point: down-out
+  palms face: down
+  fingers: open
 end:
+  elbows bent: 34
+  fingers: closed
 steps:
-  - Adjust the seat height and grip the handles of the leverage machine.
-  - Keep your back straight and your feet flat on the ground.
-  - Exhale and squeeze the handles, contracting your forearms.
-  - Hold the contraction for a second, then slowly release and return to the starting position.
-  - Repeat for the desired number of repetitions.
-
+  - Sit at the machine and put your hands on the grips between your knees, arms almost straight.
+  - Close your hands to squeeze the grips together.
+  - Hold for a second, then open your hands slowly.
 ---
 id: edbv1_7B4F5nZ
-waiting for: a description   # take this line out when the movement is written
 name: Machine Calf Press
 other names:
   - lever calf press
 muscles:
   main: [calves]
   helping: [hamstrings]
-# the app says: leverage machine
-body: 
-equipment: 
+camera:
+  from: left
+body: seated
+on: machine seat
+bench angle: 45
+equipment: machine
+machine moves: feet
 start:
+  hips bent: 130
+  knees: 8
+  toes pointed: -20
+  arms raised: 5
 end:
+  toes pointed: 40
 steps:
   - Adjust the seat of the leverage machine so that your shoulders are aligned with the lever pad.
   - Place your toes on the lever pad, with your heels hanging off the edge.
@@ -296,16 +459,29 @@ steps:
 
 ---
 id: edbv1_mu5Guxt
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Rear Delt Raise
 muscles:
   main: [rear delt]
   helping: [traps, upper back]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front
+body: standing
+equipment: dumbbells
+weight size: small
 start:
+  lean: 70
+  knees: 25
+  arms raised: 70
+  arms to the side: 0
+  elbows bent: 10
+  elbows point: out
+  palms face: in
 end:
+  arms raised: 85
+  arms to the side: 88
+  elbows bent: 12
+  elbows point: back
+  palms face: forward
 steps:
   - Stand with your feet shoulder-width apart and hold a dumbbell in each hand, palms facing your body.
   - Bend your knees slightly and hinge forward at the hips, keeping your back straight.
@@ -315,16 +491,32 @@ steps:
 
 ---
 id: edbv1_P2nRiUa
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Standing Zottman Preacher Curl
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: dumbbell
-body: 
-equipment: 
-start:
-end:
+camera:
+  from: front left
+body: standing
+also show: [preacher pad]
+equipment: dumbbells
+positions:
+  1:
+    lean: 10
+    arms raised: 45
+    arms to the side: 0
+    elbows bent: 10
+    elbows point: down
+    palms face: up
+  2:
+    elbows bent: 120
+    palms face: back-up
+  3:
+    palms face: forward
+  4:
+    elbows bent: 10
+    palms face: down
+movement: around
 steps:
   - Stand up straight with a dumbbell in each hand, palms facing forward.
   - Place your upper arms against the preacher bench and keep your elbows slightly bent.
@@ -335,16 +527,33 @@ steps:
 
 ---
 id: edbv1_y5U5B9Y
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Zottman Preacher Curl
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: dumbbell
-body: 
-equipment: 
-start:
-end:
+camera:
+  from: left
+body: seated
+also show: [preacher pad]
+back rest: no
+equipment: dumbbells
+positions:
+  1:
+    lean: 10
+    arms raised: 50
+    arms to the side: 0
+    elbows bent: 10
+    elbows point: down
+    palms face: up
+  2:
+    elbows bent: 120
+    palms face: back-up
+  3:
+    palms face: forward
+  4:
+    elbows bent: 10
+    palms face: down
+movement: around
 steps:
   - Sit on a preacher bench with a dumbbell in each hand, palms facing up and elbows resting on the pad.
   - Curl the dumbbells up towards your shoulders, keeping your upper arms stationary and your palms facing up.
@@ -354,15 +563,20 @@ steps:
 
 ---
 id: edbv1_Gn5FwYT
-waiting for: a description   # take this line out when the movement is written
 name: Stability Ball Crunch (Full Range Hands Behind Head)
 muscles:
   main: [abdominals]
-# the app says: stability ball
-body: 
-equipment: 
+camera:
+  from: left
+body: lying
+on: ball
+equipment: none
 start:
+  hands: behind head
+  back rounded: -45
 end:
+  back rounded: 35
+  lean: 35
 steps:
   - Sit on the stability ball with your feet flat on the ground and your knees bent at a 90-degree angle.
   - Place your hands behind your head with your elbows pointing outwards.
@@ -372,16 +586,26 @@ steps:
 
 ---
 id: edbv1_Mxa7Cr8
-waiting for: a description   # take this line out when the movement is written
 name: Inverted Row on Bench
 muscles:
   main: [upper back]
   helping: [biceps, forearms]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: left
+body: hands and feet
+facing: ceiling
+hands on: 115
+feet on: bench
+equipment: none
+grip width: 1.4
 start:
+  arms raised: 72
+  arms to the side: 10
+  elbows bent: 5
+  palms face: up
+  elbows point: down-out
 end:
+  elbows bent: 135
 steps:
   - Set up a bench at a height that allows your body to hang freely underneath it.
   - Lie face up on the ground with your head towards the bench.
@@ -393,16 +617,27 @@ steps:
 
 ---
 id: edbv1_VPPtusI
-waiting for: a description   # take this line out when the movement is written
 name: Inverted Row Bent Knees
 muscles:
   main: [upper back]
   helping: [biceps, forearms]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: left
+body: hands and feet
+facing: ceiling
+hands on: 95
+equipment: none
+grip width: 1.4
 start:
+  knees: 85
+  hips bent: 0
+  arms raised: 62
+  arms to the side: 10
+  elbows bent: 5
+  palms face: up
+  elbows point: down-out
 end:
+  elbows bent: 130
 steps:
   - Set up a bar at waist height and lie underneath it.
   - Grab the bar with an overhand grip, slightly wider than shoulder-width apart.
@@ -413,16 +648,28 @@ steps:
 
 ---
 id: edbv1_AQIhRjM
-waiting for: a description   # take this line out when the movement is written
 name: Lying Elbow to Knee
 muscles:
   main: [abdominals]
   helping: [lower back]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: left
+body: lying
+on: floor
+equipment: none
 start:
+  knees: 95
+  hands: behind head
 end:
+  lean: 25
+  back rounded: 30
+  twist: 45
+  left:
+    hips bent: 105
+    knees: 105
+  right:
+    hips bent: 18
+    knees: 3
 steps:
   - Lie flat on your back with your knees bent and feet flat on the ground.
   - Place your hands behind your head with your elbows pointing outwards.
@@ -434,17 +681,25 @@ steps:
 
 ---
 id: edbv1_MrgP9L6
-waiting for: a description   # take this line out when the movement is written
 name: Machine Rotary Calf
 other names:
   - lever rotary calf
 muscles:
   main: [calves]
-# the app says: leverage machine
-body: 
-equipment: 
+camera:
+  from: left
+body: seated
+on: machine seat
+bench angle: 80
+equipment: machine
+machine moves: feet
 start:
+  hips bent: 92
+  knees: 20
+  toes pointed: -20
+  arms raised: 5
 end:
+  toes pointed: 40
 steps:
   - Adjust the seat height so that your knees are slightly bent and your feet are flat on the footplate.
   - Place your toes on the footplate, with your heels hanging off the edge.
@@ -455,16 +710,24 @@ steps:
 
 ---
 id: edbv1_JzQbv7J
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Seated Bent Arm Lateral Raise
 muscles:
   main: [middle delt]
   helping: [traps, upper back]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front left
+body: seated
+back rest: no
+equipment: dumbbells
 start:
+  arms raised: 12
+  arms to the side: 85
+  elbows bent: 90
+  elbows point: back
+  palms face: in
 end:
+  arms raised: 88
+  palms face: down
 steps:
   - Sit on a bench with your back straight and feet flat on the ground.
   - Hold a dumbbell in each hand with your palms facing your body and your arms bent at a 90-degree angle.
@@ -474,18 +737,26 @@ steps:
 
 ---
 id: edbv1_vKilzz3
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Standing Inner Biceps Curl
 other names:
   - dumbbell standing inner biceps curl v. 2
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front
+body: standing
+equipment: dumbbells
 start:
+  arms raised: 18
+  arms to the side: 85
+  elbows bent: 8
+  elbows point: back-in
+  palms face: forward
 end:
+  arms raised: 14
+  elbows bent: 128
+  palms face: back-up
 steps:
   - Stand up straight with a dumbbell in each hand, palms facing your torso.
   - Keep your elbows close to your torso and rotate the palms of your hands until they are facing forward.
@@ -497,18 +768,28 @@ steps:
 
 ---
 id: edbv1_Nh3mvOO
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Reverse-Grip Row
 other names:
   - dumbbell reverse grip row (female)
 muscles:
   main: [upper back]
   helping: [biceps, forearms]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: dumbbells
 start:
+  lean: 50
+  knees: 20
+  arms raised: 50
+  arms to the side: 5
+  elbows bent: 3
+  elbows point: back
+  palms face: up
 end:
+  arms raised: -12
+  arms to the side: -25
+  elbows bent: 95
 steps:
   - Stand with your feet shoulder-width apart and knees slightly bent.
   - Hold a dumbbell in each hand with an overhand grip, palms facing your body.
@@ -520,18 +801,23 @@ steps:
 
 ---
 id: edbv1_4cWjYEN
-waiting for: a description   # take this line out when the movement is written
 name: Stability Ball Narrow Push-Up
 other names:
   - narrow push-up on exercise ball
 muscles:
   main: [triceps]
   helping: [lower chest, front delt]
-# the app says: stability ball
-body: 
-equipment: 
+camera:
+  from: left
+body: hands and feet
+hands on: ball
+equipment: none
+grip width: 0.35
 start:
+  elbows bent: 5
 end:
+  elbows bent: 100
+  elbows point: back
 steps:
   - Place the stability ball on the ground and position yourself in a push-up position with your hands on the ball, slightly narrower than shoulder-width apart.
   - Engage your core and keep your body in a straight line from head to toe.
@@ -541,16 +827,24 @@ steps:
 
 ---
 id: edbv1_2jl9K55
-waiting for: a description   # take this line out when the movement is written
 name: Spine Twist
 muscles:
   main: [obliques]
   helping: [lower back]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: front left
+body: seated
+on: floor
+back rest: no
+equipment: none
 start:
+  knees: 8
+  arms raised: 88
+  arms to the side: 90
+  elbows bent: 3
+  palms face: down
 end:
+  twist: -60
 steps:
   - Sit on the ground with your legs extended in front of you.
   - Bend your knees and place your feet flat on the ground, hip-width apart.
@@ -562,16 +856,33 @@ steps:
 
 ---
 id: edbv1_LEprlgG
-waiting for: a description   # take this line out when the movement is written
 name: Cable Lat Pulldown Full Range of Motion
 muscles:
   main: [lats]
   helping: [biceps, upper back, rear delt]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: left
+body: seated
+on: machine seat
+back rest: no
+equipment: cable
+handle: wide bar
+grip width: 1.6
+pulls from: above
 start:
+  lean: 10
+  shoulders lifted: 22
+  arms raised: 172
+  arms to the side: 60
+  elbows bent: 0
+  elbows point: out-down
+  palms face: forward
 end:
+  lean: -22
+  shoulders lifted: 0
+  arms raised: 35
+  arms to the side: 75
+  elbows bent: 130
 steps:
   - Sit on the lat pulldown machine with your knees positioned under the pads.
   - Grasp the cable bar with an overhand grip, slightly wider than shoulder-width apart.
@@ -582,18 +893,27 @@ steps:
 
 ---
 id: edbv1_PXTIwgu
-waiting for: a description   # take this line out when the movement is written
 name: Arm Slingers Hanging Straight-Leg
 other names:
   - arm slingers hanging straight legs
 muscles:
   main: [abdominals]
   helping: [front delt, upper back]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: left
+body: hanging
+equipment: straps
+grip width: 1.1
 start:
+  arms raised: 100
+  arms to the side: 5
+  elbows bent: 85
+  elbows point: down
+  palms face: in
+  hips bent: 0
+  knees: 3
 end:
+  hips bent: 95
 steps:
   - Hang from a pull-up bar with your arms fully extended and your legs straight down.
   - Engage your core and lift your legs up in front of you until they are parallel to the ground.
@@ -602,16 +922,26 @@ steps:
 
 ---
 id: edbv1_g376LuL
-waiting for: a description   # take this line out when the movement is written
 name: Sled Lying Calf Press
 muscles:
   main: [calves]
   helping: [hamstrings, glutes]
-# the app says: sled machine
-body: 
-equipment: 
+camera:
+  from: left
+body: lying
+on: bench
+equipment: machine
+machine moves: feet
 start:
+  hips bent: 8
+  knees: 5
+  toes pointed: -18
+  arms raised: -6
+  arms to the side: 40
+  palms face: in
+  elbows point: out
 end:
+  toes pointed: 42
 steps:
   - Adjust the sled machine to a comfortable weight.
   - Sit on the sled machine with your back against the pad and your feet on the platform.
@@ -623,18 +953,26 @@ steps:
 
 ---
 id: edbv1_Ie9UGty
-waiting for: a description   # take this line out when the movement is written
 name: Machine Seated Calf Press
 other names:
   - lever seated calf press
 muscles:
   main: [calves]
   helping: [hamstrings]
-# the app says: leverage machine
-body: 
-equipment: 
+camera:
+  from: left
+body: seated
+on: machine seat
+bench angle: 65
+equipment: machine
+machine moves: feet
 start:
+  hips bent: 100
+  knees: 5
+  toes pointed: -20
+  arms raised: 5
 end:
+  toes pointed: 40
 steps:
   - Adjust the seat of the machine so that your shoulders are aligned with the lever pad.
   - Place your toes on the lower portion of the platform and position your knees under the lever pad.
@@ -645,16 +983,26 @@ steps:
 
 ---
 id: edbv1_uWpxD4v
-waiting for: a description   # take this line out when the movement is written
 name: Arm Slingers Hanging Bent Knee Legs
 muscles:
   main: [abdominals]
   helping: [front delt, upper back]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: left
+body: hanging
+equipment: straps
+grip width: 1.1
 start:
+  arms raised: 100
+  arms to the side: 5
+  elbows bent: 85
+  elbows point: down
+  palms face: in
+  hips bent: 25
+  knees: 85
 end:
+  hips bent: 120
+  knees: 110
 steps:
   - Hang from a pull-up bar with your arms fully extended and your knees bent at a 90-degree angle.
   - Engage your core and lift your knees towards your chest, bringing them as close to your elbows as possible.
@@ -663,16 +1011,28 @@ steps:
 
 ---
 id: edbv1_O2K9Vb5
-waiting for: a description   # take this line out when the movement is written
 name: Wide-Grip Chest Dip on High Parallel Bars
 muscles:
   main: [lower chest]
   helping: [triceps, front delt]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: front left
+body: dips
+equipment: none
+grip width: 1.65
 start:
+  arms raised: 8
+  arms to the side: 90
+  elbows bent: 5
+  hips bent: 15
+  knees: 60
 end:
+  lean: 28
+  hips bent: 40
+  arms raised: 50
+  arms to the side: 115
+  elbows bent: 100
+  elbows point: out-up
 steps:
   - Position yourself on the parallel bars with your arms fully extended and your body suspended in the air.
   - Lean forward slightly and lower your body by bending your elbows until your chest is just above the bars.
@@ -681,16 +1041,29 @@ steps:
 
 ---
 id: edbv1_PnZJIrk
-waiting for: a description   # take this line out when the movement is written
 name: Assisted Wide-Grip Chest Dip (Kneeling)
 muscles:
   main: [lower chest]
   helping: [triceps, front delt]
-# the app says: leverage machine
-body: 
-equipment: 
+camera:
+  from: front left
+body: dips
+grip width: 1.7
+equipment: machine
+machine moves: knees
 start:
+  arms raised: 20
+  arms to the side: 80
+  elbows bent: 5
+  hips bent: 15
+  knees: 95
+  lean: 10
 end:
+  lean: 25
+  hips bent: 35
+  arms raised: 55
+  arms to the side: 120
+  elbows bent: 95
 steps:
   - Adjust the machine to your desired height and secure your knees on the pad.
   - Grasp the handles with a wide grip and keep your elbows slightly bent.
@@ -700,18 +1073,25 @@ steps:
 
 ---
 id: edbv1_9E25EOx
-waiting for: a description   # take this line out when the movement is written
 name: Split Squat
 other names:
   - split squats
 muscles:
   main: [quadriceps]
   helping: [glutes, hamstrings, calves]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: none
 start:
+  knees: 5
+  hands: on hips
+  left:
+    foot forward: 48
+  right:
+    foot forward: -42
 end:
+  knees: 95
 steps:
   - Stand with your feet shoulder-width apart.
   - Take a step forward with one foot and place it about two feet in front of the other foot.
@@ -722,16 +1102,26 @@ steps:
 
 ---
 id: edbv1_5vfAI0I
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Scott Press
 muscles:
   main: [front delt]
   helping: [middle delt, triceps, lower chest]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front
+body: seated
+equipment: dumbbells
 start:
+  arms raised: 60
+  arms to the side: 70
+  elbows bent: 135
+  elbows point: down-out
+  palms face: back
 end:
+  arms raised: 125
+  arms to the side: 88
+  elbows bent: 70
+  elbows point: out-down
+  palms face: forward
 steps:
   - Sit on a bench with a dumbbell in each hand, palms facing forward.
   - Raise the dumbbells to shoulder height, with your elbows bent and palms facing forward.
@@ -741,16 +1131,21 @@ steps:
 
 ---
 id: edbv1_v3vLFW0
-waiting for: a description   # take this line out when the movement is written
 name: Close-Grip Push-Up (On Knees)
 muscles:
   main: [triceps]
   helping: [lower chest, front delt]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: front left
+body: hands and knees
+equipment: none
+grip width: 0.6
 start:
+  hips bent: 0
+  elbows bent: 5
+  elbows point: down
 end:
+  elbows bent: 100
 steps:
   - Start by getting on your hands and knees, with your hands shoulder-width apart and your knees hip-width apart.
   - Lower your upper body towards the ground by bending your elbows, keeping them close to your sides.
@@ -760,15 +1155,28 @@ steps:
 
 ---
 id: edbv1_UEjSrKI
-waiting for: a description   # take this line out when the movement is written
 name: Cable Seated Twist
 muscles:
   main: [obliques]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: front
+  height: 12
+body: seated
+on: bench
+back rest: no
+equipment: cable
+handle: close grip
+pulls from: left
+pulls from height: chest
 start:
+  twist: 45
+  arms raised: 88
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: down
+  palms face: in
 end:
+  twist: -45
 steps:
   - Sit on a cable machine with your feet flat on the ground and your knees slightly bent.
   - Hold the cable handle with both hands and extend your arms straight in front of you.
@@ -779,16 +1187,22 @@ steps:
 
 ---
 id: edbv1_0rHfvy9
-waiting for: a description   # take this line out when the movement is written
 name: Inverse Leg Curl (On Pull-Up Cable Machine)
 muscles:
   main: [hamstrings]
   helping: [glutes, calves]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: front left
+body: kneeling
+on: bench
+also show: [ankle pad]
+equipment: none
 start:
+  knees: 90
+  hands: on chest
 end:
+  knees: 25
+  lean: 65
 steps:
   - Adjust the cable machine so that the ankle straps are at the lowest setting.
   - Lie face down on the bench with your legs extended and the ankle straps attached to your feet.
@@ -799,16 +1213,25 @@ steps:
 
 ---
 id: edbv1_nlJsbkW
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Biceps Curl (With Arm Blaster)
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front left
+body: standing
+equipment: dumbbells
+also show: [arm blaster]
 start:
+  arms raised: 15
+  arms to the side: 20
+  elbows bent: 8
+  elbows point: back
+  palms face: forward
 end:
+  arms raised: 20
+  elbows bent: 135
+  palms face: back-up
 steps:
   - Stand up straight with a dumbbell in each hand, palms facing forward.
   - Keep your elbows close to your torso and your upper arms stationary.
@@ -820,18 +1243,27 @@ steps:
 
 ---
 id: edbv1_GNhAeJ0
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Hammer Curl (With Arm Blaster)
 other names:
   - dumbbell hammer curls (with arm blaster)
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front left
+body: standing
+equipment: dumbbells
+also show: [arm blaster]
 start:
+  arms raised: 15
+  arms to the side: 20
+  elbows bent: 8
+  elbows point: back
+  palms face: in
 end:
+  arms raised: 20
+  elbows bent: 135
+  palms face: in
 steps:
   - Stand up straight with a dumbbell in each hand, palms facing your torso.
   - Keep your elbows close to your torso and rotate the palms of your hands until they are facing forward.
@@ -844,18 +1276,28 @@ steps:
 
 ---
 id: edbv1_CfKsRbG
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Alternating Biceps Curl (With Arm Blaster)
 other names:
   - dumbbell alternate biceps curl (with arm blaster)
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front right
+body: standing
+equipment: dumbbells
+also show: [arm blaster]
 start:
+  arms raised: 15
+  arms to the side: 20
+  elbows bent: 8
+  elbows point: back
+  palms face: forward
 end:
+  right:
+    arms raised: 20
+    elbows bent: 135
+    palms face: back-up
 steps:
   - Stand up straight with your feet shoulder-width apart and hold a dumbbell in each hand, palms facing forward.
   - Place the arm blaster on your upper arms, ensuring a secure fit.
@@ -868,16 +1310,25 @@ steps:
 
 ---
 id: edbv1_tJ5nYqo
-waiting for: a description   # take this line out when the movement is written
 name: EZ-Bar Biceps Curl (With Arm Blaster)
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: ez barbell
-body: 
-equipment: 
+camera:
+  from: front left
+body: standing
+equipment: ez bar
+also show: [arm blaster]
+grip width: 0.9
 start:
+  arms raised: 20
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: back
+  palms face: forward-up
 end:
+  elbows bent: 128
+  palms face: back-up
 steps:
   - Stand up straight with your feet shoulder-width apart and hold the ez barbell with an underhand grip, palms facing up.
   - Place your upper arms against the arm blaster, keeping them stationary throughout the exercise.
@@ -888,16 +1339,28 @@ steps:
 
 ---
 id: edbv1_OxJk1fg
-waiting for: a description   # take this line out when the movement is written
 name: Cable Triceps Pushdown (V-Bar) (With Arm Blaster)
 muscles:
   main: [triceps]
   helping: [forearms]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: front left
+body: standing
+equipment: cable
+also show: [arm blaster]
+handle: close grip
+pulls from height: high
+distance: 50
 start:
+  lean: 0
+  knees: 5
+  arms raised: 14
+  arms to the side: 5
+  elbows bent: 112
+  elbows point: back
+  palms face: down-in
 end:
+  elbows bent: 5
 steps:
   - Attach a v-bar attachment to the cable machine at the highest setting.
   - Stand facing the cable machine with your feet shoulder-width apart.
@@ -910,18 +1373,31 @@ steps:
 
 ---
 id: edbv1_ThKP69G
-waiting for: a description   # take this line out when the movement is written
 name: Cable Reverse-Grip Triceps Pushdown (EZ-Bar) (With Arm Blaster)
 other names:
   - cable reverse grip triceps pushdown (sz-bar) (with arm blaster)
 muscles:
   main: [triceps]
   helping: [forearms]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: front left
+body: standing
+equipment: cable
+also show: [arm blaster]
+handle: ez bar
+grip width: 0.8
+pulls from height: high
+distance: 50
 start:
+  lean: 0
+  knees: 5
+  arms raised: 14
+  arms to the side: 0
+  elbows bent: 112
+  elbows point: back
+  palms face: up
 end:
+  elbows bent: 5
 steps:
   - Attach a straight bar to the cable machine at the highest setting.
   - Stand facing the cable machine with your feet shoulder-width apart.
@@ -933,16 +1409,25 @@ steps:
 
 ---
 id: edbv1_aee2Fcj
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Biceps Curl (With Arm Blaster)
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: front left
+body: standing
+equipment: barbell
+also show: [arm blaster]
+grip width: 1.25
 start:
+  arms raised: 20
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: back
+  palms face: forward-up
 end:
+  elbows bent: 128
+  palms face: back-up
 steps:
   - Stand up straight with your feet shoulder-width apart and hold a barbell with an underhand grip, palms facing up.
   - Place your upper arms against the arm blaster, keeping your elbows close to your torso.
@@ -954,16 +1439,32 @@ steps:
 
 ---
 id: edbv1_vsMcDi9
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Standing Concentration Curl
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: front right
+body: standing
+equipment: barbell
+grip width: 1
+held with: right hand
 start:
+  lean: 55
+  knees: 20
+  left:
+    hands: on knees
+  right:
+    arms raised: 55
+    arms to the side: 0
+    elbows bent: 6
+    elbows point: back-down
+    palms face: forward-up
 end:
+  right:
+    arms raised: 58
+    elbows bent: 125
+    palms face: back
 steps:
   - Stand with your feet shoulder-width apart and hold a barbell in one hand, palm facing up.
   - Rest your opposite hand on your thigh for support.
@@ -974,15 +1475,22 @@ steps:
 
 ---
 id: edbv1_FFRP97T
-waiting for: a description   # take this line out when the movement is written
 name: Frog Crunch
 muscles:
   main: [abdominals]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: front left
+  height: 15
+body: lying
+on: floor
+equipment: none
 start:
+  hips bent: 55
+  knees: 125
+  knees out: 65
+  hands: behind head
 end:
+  back rounded: 40
 steps:
   - Lie flat on your back with your knees bent and feet flat on the ground.
   - Place your hands behind your head with your elbows pointing outwards.
@@ -992,16 +1500,26 @@ steps:
 
 ---
 id: edbv1_da4cXST
-waiting for: a description   # take this line out when the movement is written
 name: EZ-Bar Close-Grip Bench Press
 muscles:
   main: [triceps]
   helping: [lower chest, front delt]
-# the app says: ez barbell
-body: 
-equipment: 
+camera:
+  from: left
+body: lying
+equipment: ez bar
+grip width: 0.55
 start:
+  arms raised: 88
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: down-out
+  palms face: down
 end:
+  arms raised: 38
+  arms to the side: 150
+  elbows bent: 129
+  elbows point: back
 steps:
   - Lie flat on a bench with your feet flat on the ground and your back pressed against the bench.
   - Grasp the ez barbell with a close grip, hands shoulder-width apart, palms facing forward.
@@ -1026,11 +1544,18 @@ start:
   arms raised: 55
   arms to the side: 0
   palms face: up
+middle:
+  lean: 40
+  knees: 60
+  arms raised: 50
+  elbows bent: 25
 end:
-  lean: 5
-  knees: 10
-  arms raised: 30
-  elbows bent: 60
+  lean: 24
+  knees: 28
+  foot forward: 0
+  arms raised: 50
+  elbows bent: 45
+  palms face: forward
 steps:
   - Stand with your feet shoulder-width apart, facing the tire.
   - Bend your knees and hinge at the hips, lowering into a squat position.

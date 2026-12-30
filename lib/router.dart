@@ -18,7 +18,6 @@ import 'features/debug/presentation/component_gallery_screen.dart';
 import 'features/debug/presentation/engine_gallery_screen.dart';
 import 'features/debug/presentation/badge_sheet_screen.dart';
 import 'features/debug/presentation/debug_menu_screen.dart';
-import 'features/debug/presentation/library_review_screen.dart';
 import 'features/debug/presentation/summary_preview.dart';
 import 'features/import/presentation/liftoff_import_screen.dart';
 import 'features/history/presentation/session_detail_screen.dart';
@@ -80,7 +79,6 @@ abstract final class Routes {
   static const badgeSheet = '/settings/debug/badge-sheet';
   static const engineGallery = '/settings/debug/engine';
   static const mascotLab = '/settings/debug/mascot-lab';
-  static const libraryReview = '/settings/debug/library-review';
   static const pickExercise = '/pick-exercise';
 
   /// The same, for several at once: pops with a `List<String>`.
@@ -327,7 +325,6 @@ GoRouter buildRouter(ValueListenable<bool> onboarded) {
                 GoRoute(path: 'badge-sheet', parentNavigatorKey: rootNavigatorKey, pageBuilder: _screen((_, _) => const BadgeSheetScreen())),
                 GoRoute(path: 'engine', parentNavigatorKey: rootNavigatorKey, pageBuilder: _screen((_, _) => const EngineGalleryScreen())),
                 GoRoute(path: 'mascot-lab', parentNavigatorKey: rootNavigatorKey, pageBuilder: _screen((_, _) => const MascotLabScreen())),
-                GoRoute(path: 'library-review', parentNavigatorKey: rootNavigatorKey, pageBuilder: _screen((_, _) => const LibraryReviewScreen())),
                 GoRoute(path: 'summary-preview', parentNavigatorKey: rootNavigatorKey, pageBuilder: _screen((_, _) => const SummaryPreviewScreen())),
                 GoRoute(
                   path: 'rank-up-preview',

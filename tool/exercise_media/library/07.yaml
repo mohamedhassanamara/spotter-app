@@ -1,6 +1,5 @@
 ---
 id: edbv1_84RyJf8
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Single-Arm Shoulder Press
 other names:
   - dumbbell one arm shoulder press
@@ -8,11 +7,24 @@ other names:
 muscles:
   main: [front delt]
   helping: [middle delt, triceps, upper back]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front
+body: standing
+equipment: dumbbell
+held with: right hand
 start:
+  left:
+    hands: on hips
+  right:
+    arms raised: 65
+    arms to the side: 85
+    elbows bent: 120
+    elbows point: down
+    palms face: forward
 end:
+  right:
+    arms raised: 172
+    elbows bent: 5
 steps:
   - Stand with your feet shoulder-width apart and hold a dumbbell in one hand at shoulder level, palm facing forward.
   - Press the dumbbell upward until your arm is fully extended overhead.
@@ -21,18 +33,31 @@ steps:
 
 ---
 id: edbv1_nAuHPcD
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Single-Arm Triceps Extension (On Bench)
 other names:
   - dumbbell one arm triceps extension (on bench)
 muscles:
   main: [triceps]
   helping: [front delt]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: right
+body: seated
+back rest: no
+equipment: dumbbell
+held with: right hand
 start:
+  left:
+    hands: on bench
+  right:
+    arms raised: 172
+    arms to the side: 10
+    elbows bent: 5
+    elbows point: forward
+    palms face: in
 end:
+  right:
+    arms raised: 165
+    elbows bent: 125
 steps:
   - Sit on a bench with your back straight and feet flat on the ground.
   - Hold a dumbbell in one hand and place your other hand on the bench for support.
@@ -43,18 +68,32 @@ steps:
 
 ---
 id: edbv1_6cKQC5E
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Single-Arm Upright Row
 other names:
   - dumbbell one arm upright row
 muscles:
   main: [middle delt]
   helping: [traps, biceps]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front
+body: standing
+equipment: dumbbell
+held with: right hand
 start:
+  left:
+    hands: on hips
+  right:
+    arms raised: 14
+    arms to the side: 15
+    elbows bent: 5
+    elbows point: out
+    palms face: back
 end:
+  right:
+    arms raised: 98
+    arms to the side: 66
+    elbows bent: 122
+    elbows point: up
 steps:
   - Stand with your feet shoulder-width apart, holding a dumbbell in one hand with an overhand grip.
   - Let the dumbbell hang at arm's length in front of your thighs, with your palm facing your body.
@@ -64,18 +103,32 @@ steps:
 
 ---
 id: edbv1_q8aHNoF
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Single-Arm Wrist Curl
 other names:
   - dumbbell one arm wrist curl
 muscles:
   main: [forearms]
   helping: [biceps]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: right
+body: seated
+back rest: no
+equipment: dumbbell
+held with: right hand
 start:
+  lean: 35
+  left:
+    hands: on knees
+  right:
+    arms raised: 45
+    arms to the side: 0
+    elbows bent: 75
+    elbows point: back-down
+    palms face: up
+    wrists bent: -50
 end:
+  right:
+    wrists bent: 50
 steps:
   - Sit on a bench or chair with your feet flat on the ground.
   - Hold a dumbbell in one hand with an underhand grip, resting your forearm on your thigh.
@@ -85,16 +138,33 @@ steps:
 
 ---
 id: edbv1_BKa8dmT
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Over Bench Neutral Wrist Curl
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front left
+  height: 15
+body: one knee down
+feet on: bench
+equipment: dumbbells
 start:
+  lean: 55
+  left:
+    foot forward: 62
+    foot out: 14
+  right:
+    hips bent: 55
+    toes pointed: 80
+    knees: 90
+  arms raised: 72
+  arms to the side: 5
+  elbows bent: 72
+  elbows point: down-back
+  palms face: in
+  wrists bent: -50
 end:
+  wrists bent: 50
 steps:
   - Sit on a bench with your feet flat on the ground and hold a dumbbell in each hand, palms facing up.
   - Rest your forearms on the bench, allowing your wrists to hang off the edge.
@@ -104,18 +174,38 @@ steps:
 
 ---
 id: edbv1_IvV6C9M
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Over Bench Single-Arm Neutral Wrist Curl
 other names:
   - dumbbell over bench one arm neutral wrist curl
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front right
+  height: 15
+body: one knee down
+feet on: bench
+equipment: dumbbell
+held with: right hand
 start:
+  lean: 55
+  left:
+    hands: on hips
+    foot forward: 62
+    foot out: 14
+  right:
+    hips bent: 55
+    toes pointed: 80
+    knees: 90
+    arms raised: 72
+    arms to the side: 5
+    elbows bent: 72
+    elbows point: down-back
+    palms face: in
+    wrists bent: -50
 end:
+  right:
+    wrists bent: 50
 steps:
   - Sit on a bench with a dumbbell in one hand and your arm extended over the bench, palm facing up.
   - Keep your upper arm stationary and curl the dumbbell towards your shoulder, keeping your wrist in a neutral position.
@@ -124,18 +214,37 @@ steps:
 
 ---
 id: edbv1_KI1DjNN
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Over Bench Single-Arm Wrist Curl
 other names:
   - dumbbell over bench one arm wrist curl
 muscles:
   main: [forearms]
   helping: [biceps, front delt]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: right
+body: one knee down
+feet on: bench
+equipment: dumbbell
+held with: right hand
 start:
+  lean: 55
+  left:
+    hands: on hips
+    foot forward: 62
+    foot out: 14
+  right:
+    hips bent: 55
+    toes pointed: 80
+    knees: 90
+    arms raised: 72
+    arms to the side: 5
+    elbows bent: 72
+    elbows point: down-back
+    palms face: up
+    wrists bent: -50
 end:
+  right:
+    wrists bent: 50
 steps:
   - Sit on a bench with your feet flat on the ground and hold a dumbbell in one hand, palm facing down.
   - Rest your forearm on the bench with your wrist hanging off the edge.
@@ -145,18 +254,35 @@ steps:
 
 ---
 id: edbv1_3tAXPQ6
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Over Bench Reverse Wrist Curl
 other names:
   - dumbbell over bench revers wrist curl
 muscles:
   main: [forearms]
   helping: [biceps]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front left
+  height: 15
+body: one knee down
+feet on: bench
+equipment: dumbbells
 start:
+  lean: 55
+  left:
+    foot forward: 62
+    foot out: 14
+  right:
+    hips bent: 55
+    toes pointed: 80
+    knees: 90
+  arms raised: 72
+  arms to the side: 5
+  elbows bent: 72
+  elbows point: down-back
+  palms face: down
+  wrists bent: 50
 end:
+  wrists bent: -50
 steps:
   - Sit on a bench with your feet flat on the ground and hold a dumbbell in each hand, palms facing down.
   - Rest your forearms on the bench, allowing your wrists to hang off the edge.
@@ -166,17 +292,33 @@ steps:
 
 ---
 id: Palms-Up_Dumbbell_Wrist_Curl_Over_A_Bench
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Over Bench Wrist Curl
 other names:
   - Palms-Up Dumbbell Wrist Curl Over A Bench
 muscles:
   main: [forearms]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: left
+body: one knee down
+feet on: bench
+equipment: dumbbells
 start:
+  lean: 55
+  left:
+    foot forward: 62
+    foot out: 14
+  right:
+    hips bent: 55
+    toes pointed: 80
+    knees: 90
+  arms raised: 72
+  arms to the side: 5
+  elbows bent: 72
+  elbows point: down-back
+  palms face: up
+  wrists bent: -50
 end:
+  wrists bent: 50
 steps:
   - Sit on a bench with your forearms resting on the bench and your palms facing up, holding a dumbbell in each hand.
   - Allow your wrists to hang over the edge of the bench.
@@ -186,7 +328,6 @@ steps:
 
 ---
 id: Preacher_Hammer_Dumbbell_Curl
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Preacher Hammer Curl
 other names:
   - Preacher Hammer Dumbbell Curl
@@ -194,11 +335,22 @@ other names:
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front left
+body: seated
+also show: [preacher pad]
+back rest: no
+equipment: dumbbells
 start:
+  lean: 10
+  arms raised: 50
+  arms to the side: 0
+  elbows bent: 10
+  elbows point: down
+  palms face: in
 end:
+  elbows bent: 125
+  palms face: in
 steps:
   - Stand up straight with a dumbbell in each hand, palms facing your torso.
   - Keep your elbows close to your torso and rotate the palms of your hands until they are facing forward.
@@ -211,16 +363,30 @@ steps:
 
 ---
 id: edbv1_S4pwGlc
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Plyo Squat
 muscles:
   main: [quadriceps, glutes]
   helping: [hamstrings, calves]
-# the app says: dumbbell
-body: 
-equipment: 
-start:
-end:
+camera:
+  from: left
+body: standing
+equipment: dumbbells
+positions:
+  1:
+    knees: 5
+    palms face: in
+    arms raised: 8
+  2:
+    knees: 95
+    lean: 38
+    arms raised: 38
+    arms to the side: 25
+  3:
+    knees: 5
+    lean: 0
+    jump: 30
+    arms raised: 8
+    arms to the side: 80
 steps:
   - Stand with your feet shoulder-width apart, holding a dumbbell in each hand at your sides.
   - Lower your body into a squat position by bending your knees and pushing your hips back.
@@ -231,16 +397,26 @@ steps:
 
 ---
 id: edbv1_jivWf8n
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Preacher Curl
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: left
+body: seated
+also show: [preacher pad]
+back rest: no
+equipment: dumbbells
 start:
+  lean: 10
+  arms raised: 50
+  arms to the side: 0
+  elbows bent: 10
+  elbows point: down
+  palms face: up
 end:
+  elbows bent: 125
+  palms face: back-up
 steps:
   - Sit on a preacher curl bench with your upper arms resting on the pad and your chest against it.
   - Hold a dumbbell in each hand with your palms facing up and your arms fully extended.
@@ -252,16 +428,23 @@ steps:
 
 ---
 id: edbv1_bpJL2Qs
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Pronate-Grip Triceps Extension
 muscles:
   main: [triceps]
   helping: [forearms]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: back left
+body: seated
+back rest: no
+equipment: dumbbells
 start:
+  arms raised: 172
+  arms to the side: 10
+  elbows bent: 5
+  elbows point: forward
+  palms face: forward
 end:
+  elbows bent: 120
 steps:
   - Sit on a bench or chair with your back straight and feet flat on the ground.
   - Hold a dumbbell with both hands, palms facing down, and extend your arms straight up overhead.
@@ -271,16 +454,26 @@ steps:
 
 ---
 id: edbv1_mwpPcr1
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Prone Incline Curl
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: left
+body: face down
+on: bench
+bench angle: 45
+equipment: dumbbells
 start:
+  arms raised: 45
+  arms to the side: 0
+  elbows bent: 8
+  elbows point: down-back
+  palms face: up
+  knees: 20
 end:
+  elbows bent: 125
+  palms face: back-up
 steps:
   - Adjust the bench to a 45-degree incline.
   - Lie face down on the bench with your chest and stomach resting against it.
@@ -318,16 +511,26 @@ steps:
 
 ---
 id: edbv1_c9MnDRp
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Raise
 muscles:
   main: [front delt]
   helping: [traps, upper back]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front
+body: standing
+equipment: dumbbells
 start:
+  arms raised: 14
+  arms to the side: 10
+  elbows bent: 12
+  elbows point: out
+  palms face: back
 end:
+  arms raised: 88
+  arms to the side: 80
+  elbows bent: 12
+  elbows point: back
+  palms face: down
 steps:
   - Stand with your feet shoulder-width apart and hold a dumbbell in each hand, palms facing your body.
   - Keep your back straight and engage your core.
@@ -337,16 +540,27 @@ steps:
 
 ---
 id: edbv1_EKXOMEh
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Rear Delt Row_shoulder
 muscles:
   main: [rear delt]
   helping: [traps, upper back]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front left
+body: standing
+equipment: dumbbells
 start:
+  lean: 65
+  knees: 25
+  arms raised: 65
+  arms to the side: 5
+  elbows bent: 5
+  elbows point: out
+  palms face: down
 end:
+  arms raised: 75
+  arms to the side: 95
+  elbows bent: 90
+  elbows point: back
 steps:
   - Stand with your feet shoulder-width apart and knees slightly bent.
   - Hold a dumbbell in each hand with your palms facing your body.
@@ -358,16 +572,29 @@ steps:
 
 ---
 id: edbv1_8DiFDVA
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Rear Fly
 muscles:
   main: [rear delt]
   helping: [traps, upper back]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: back left
+body: standing
+equipment: dumbbells
+weight size: small
 start:
+  lean: 65
+  knees: 20
+  arms raised: 65
+  arms to the side: 0
+  elbows bent: 20
+  elbows point: out
+  palms face: in
 end:
+  arms raised: 85
+  arms to the side: 95
+  elbows bent: 20
+  elbows point: back
+  palms face: forward
 steps:
   - Stand with your feet shoulder-width apart and hold a dumbbell in each hand.
   - Bend your knees slightly and hinge forward at the hips, keeping your back straight.
@@ -378,16 +605,31 @@ steps:
 
 ---
 id: edbv1_UzkLrem
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Rear Lateral Raise (Support Head)
 muscles:
   main: [rear delt]
   helping: [traps, upper back]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+on: bench
+equipment: dumbbells
+weight size: small
 start:
+  foot forward: -68
+  lean: 106
+  head bent: 45
+  knees: 78
+  arms raised: 90
+  arms to the side: 0
+  elbows bent: 45
+  elbows point: out
+  palms face: in
 end:
+  elbows bent: 15
+  arms to the side: 90
+  elbows point: back
+  palms face: forward
 steps:
   - Stand with your feet shoulder-width apart and hold a dumbbell in each hand.
   - Bend your knees slightly and hinge forward at the hips, keeping your back straight.
@@ -397,16 +639,29 @@ steps:
 
 ---
 id: edbv1_v1qBec9
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Rear Lateral Raise
 muscles:
   main: [rear delt]
   helping: [traps, upper back]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front left
+body: standing
+equipment: dumbbells
+weight size: small
 start:
+  lean: 60
+  knees: 15
+  arms raised: 60
+  arms to the side: 5
+  elbows bent: 5
+  elbows point: out
+  palms face: down
 end:
+  arms raised: 90
+  arms to the side: 90
+  elbows bent: 5
+  elbows point: back
+  palms face: forward
 steps:
   - Stand with your feet shoulder-width apart and hold a dumbbell in each hand, palms facing your body.
   - Bend your knees slightly and hinge forward at the hips, keeping your back straight and core engaged.
@@ -416,16 +671,23 @@ steps:
 
 ---
 id: edbv1_SSsBDwB
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Rear Lunge
 muscles:
   main: [quadriceps, glutes]
   helping: [hamstrings, calves]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: dumbbells
 start:
+  knees: 5
+  arms raised: 8
+  palms face: in
 end:
+  knees: 95
+  arms raised: 12
+  right:
+    foot forward: -88
 steps:
   - Stand with your feet shoulder-width apart, holding a dumbbell in each hand.
   - Take a step backward with your right foot, lowering your body into a lunge position.
@@ -435,18 +697,26 @@ steps:
 
 ---
 id: edbv1_e4ojVhP
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Reverse-Grip Biceps Curl
 other names:
   - dumbbell revers grip biceps curl
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: dumbbells
 start:
+  arms raised: 20
+  arms to the side: 80
+  elbows bent: 8
+  elbows point: back
+  palms face: back
 end:
+  arms raised: 16
+  elbows bent: 115
+  palms face: forward-down
 steps:
   - Stand up straight with a dumbbell in each hand, palms facing down and arms fully extended.
   - Keeping your upper arms stationary, exhale and curl the weights while contracting your biceps.
@@ -457,18 +727,31 @@ steps:
 
 ---
 id: Reverse_Flyes
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Reverse Fly
 other names:
   - Reverse Flyes
 muscles:
   main: [rear delt]
   helping: [upper back, traps]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front right
+body: standing
+equipment: dumbbells
+weight size: small
 start:
+  lean: 75
+  knees: 30
+  arms raised: 75
+  arms to the side: 0
+  elbows bent: 10
+  elbows point: out
+  palms face: in
 end:
+  arms raised: 90
+  arms to the side: 95
+  elbows bent: 10
+  elbows point: back
+  palms face: forward
 steps:
   - Stand with your feet shoulder-width apart and hold a dumbbell in each hand.
   - Bend your knees slightly and hinge forward at the hips, keeping your back straight.
@@ -479,16 +762,27 @@ steps:
 
 ---
 id: edbv1_O8Aq69u
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Reverse Preacher Curl
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front left
+  height: 15
+body: seated
+also show: [preacher pad]
+back rest: no
+equipment: dumbbells
 start:
+  lean: 10
+  arms raised: 50
+  arms to the side: 0
+  elbows bent: 10
+  elbows point: down
+  palms face: down
 end:
+  elbows bent: 115
+  palms face: forward
 steps:
   - Sit on a preacher bench with your upper arms resting on the pad and your chest against the support.
   - Hold a dumbbell in each hand with an underhand grip, palms facing up.
@@ -500,17 +794,27 @@ steps:
 
 ---
 id: Palms-Down_Dumbbell_Wrist_Curl_Over_A_Bench
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Reverse Wrist Curl
 other names:
   - Palms-Down Dumbbell Wrist Curl Over A Bench
 muscles:
   main: [forearms]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front left
+  height: 20
+body: seated
+back rest: no
+equipment: dumbbells
 start:
+  lean: 35
+  arms raised: 45
+  arms to the side: 0
+  elbows bent: 75
+  elbows point: back-down
+  palms face: down
+  wrists bent: 50
 end:
+  wrists bent: -50
 steps:
   - Sit on a bench or chair with your feet flat on the ground.
   - Hold a dumbbell in each hand with an overhand grip, palms facing down.
@@ -521,16 +825,31 @@ steps:
 
 ---
 id: edbv1_prbWx1D
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Rotation Reverse Fly
 muscles:
   main: [rear delt]
   helping: [traps, upper back]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front left
+  height: 12
+body: standing
+equipment: dumbbells
+weight size: small
 start:
+  lean: 65
+  knees: 25
+  arms raised: 65
+  arms to the side: 0
+  elbows bent: 8
+  elbows point: out
+  palms face: in
+middle:
+  arms raised: 88
+  arms to the side: 90
+  elbows point: back
+  palms face: forward
 end:
+  palms face: down
 steps:
   - Stand with your feet shoulder-width apart and hold a dumbbell in each hand, palms facing inwards.
   - Bend your knees slightly and hinge forward at the hips, keeping your back straight and chest up.
@@ -541,18 +860,36 @@ steps:
 
 ---
 id: edbv1_gH5fRsC
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Seated Alternating Front Raise
 other names:
   - dumbbell seated alternate front raise
 muscles:
   main: [front delt]
   helping: [traps, biceps]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front right
+body: seated
+back rest: no
+equipment: dumbbells
 start:
+  palms face: down
+  elbows bent: 5
+  left:
+    arms raised: 90
+    arms to the side: 0
+  right:
+    arms raised: 12
+    arms to the side: 80
+    palms face: in
 end:
+  left:
+    arms raised: 12
+    arms to the side: 80
+    palms face: in
+  right:
+    arms raised: 90
+    arms to the side: 0
+    palms face: down
 steps:
   - Sit on a bench with your back straight and feet flat on the ground.
   - Hold a dumbbell in each hand with your palms facing your body and arms extended down by your sides.
@@ -563,18 +900,33 @@ steps:
 
 ---
 id: edbv1_QT5Q0nK
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Seated Alternating Press
 other names:
   - dumbbell seated alternate press
 muscles:
   main: [front delt]
   helping: [middle delt, triceps, lower chest]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front
+body: seated
+equipment: dumbbells
 start:
+  arms to the side: 85
+  elbows point: down
+  palms face: forward
+  left:
+    arms raised: 170
+    elbows bent: 5
+  right:
+    arms raised: 72
+    elbows bent: 112
 end:
+  left:
+    arms raised: 72
+    elbows bent: 112
+  right:
+    arms raised: 170
+    elbows bent: 5
 steps:
   - Sit on a bench with a dumbbell in each hand, palms facing forward.
   - Raise the dumbbells to shoulder height, with your elbows bent and palms facing forward.
@@ -585,16 +937,23 @@ steps:
 
 ---
 id: edbv1_JhYSVwT
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Seated Bench Extension
 muscles:
   main: [triceps]
   helping: [front delt]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: left
+body: seated
+back rest: no
+equipment: dumbbell
 start:
+  arms raised: 172
+  arms to the side: 10
+  elbows bent: 5
+  elbows point: forward
+  palms face: up
 end:
+  elbows bent: 120
 steps:
   - Sit on a bench with your back straight and feet flat on the ground.
   - Hold a dumbbell with both hands and extend your arms straight up above your head.
@@ -604,16 +963,25 @@ steps:
 
 ---
 id: edbv1_WgJnBH5
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Seated Biceps Curl (On Stability Ball)
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: left
+body: seated
+on: ball
+equipment: dumbbells
 start:
+  arms raised: 20
+  arms to the side: 80
+  elbows bent: 8
+  elbows point: back
+  palms face: forward
 end:
+  arms raised: 16
+  elbows bent: 130
+  palms face: back-up
 steps:
   - Sit on a stability ball with your feet flat on the ground and your back straight.
   - Hold a dumbbell in each hand with your palms facing forward and your arms fully extended.
@@ -625,16 +993,25 @@ steps:
 
 ---
 id: edbv1_TiaZTxx
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Seated Curl
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front left
+body: seated
+bench angle: 80
+equipment: dumbbells
 start:
+  arms raised: 20
+  arms to the side: 80
+  elbows bent: 8
+  elbows point: back
+  palms face: forward
 end:
+  arms raised: 16
+  elbows bent: 130
+  palms face: back-up
 steps:
   - Sit on a bench with your feet flat on the ground and a dumbbell in each hand, palms facing forward.
   - Keep your back straight and your elbows close to your torso.
@@ -644,16 +1021,23 @@ steps:
 
 ---
 id: edbv1_Ys97II0
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Seated Front Raise
 muscles:
   main: [front delt]
   helping: [traps, biceps]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: left
+body: seated
+back rest: no
+equipment: dumbbells
 start:
+  arms raised: 44
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: out
+  palms face: down
 end:
+  arms raised: 92
 steps:
   - Sit on a bench with your feet flat on the ground and a dumbbell in each hand, resting on your thighs.
   - Keep your back straight and core engaged.
@@ -663,16 +1047,25 @@ steps:
 
 ---
 id: edbv1_KXyoEtA
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Seated Inner Biceps Curl
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front
+body: seated
+back rest: no
+equipment: dumbbells
 start:
+  arms raised: 22
+  arms to the side: 75
+  elbows bent: 8
+  elbows point: back-in
+  palms face: forward
 end:
+  arms raised: 16
+  elbows bent: 128
+  palms face: back-up
 steps:
   - Sit on a bench with your feet flat on the ground and hold a dumbbell in each hand, palms facing up.
   - Rest your upper arms on your thighs, allowing the dumbbells to hang down.
@@ -682,16 +1075,26 @@ steps:
 
 ---
 id: edbv1_en550rk
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Seated Kickback
 muscles:
   main: [triceps]
   helping: [front delt]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: left
+body: seated
+back rest: no
+feet width: 0.45
+equipment: dumbbells
 start:
+  lean: 50
+  arms raised: -25
+  arms to the side: -15
+  elbows bent: 90
+  elbows point: back
+  palms face: in
 end:
+  arms raised: -32
+  elbows bent: 5
 steps:
   - Sit on a bench with your feet flat on the ground and hold a dumbbell in each hand.
   - Bend your knees slightly and lean forward from your hips, keeping your back straight.
@@ -702,18 +1105,26 @@ steps:
 
 ---
 id: edbv1_hxyTtWj
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Seated Lateral Raise
 other names:
   - dumbbell seated lateral raise v. 2
 muscles:
   main: [middle delt]
   helping: [traps, upper back]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front
+body: seated
+back rest: no
+equipment: dumbbells
 start:
+  arms raised: 12
+  arms to the side: 85
+  elbows bent: 10
+  elbows point: back
+  palms face: in
 end:
+  arms raised: 88
+  palms face: down
 steps:
   - Sit on a bench with your feet flat on the ground and a dumbbell in each hand, resting on your thighs.
   - Keep your back straight and core engaged.
@@ -723,16 +1134,26 @@ steps:
 
 ---
 id: edbv1_uJmK7Z1
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Seated Neutral Wrist Curl
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front left
+  height: 25
+body: seated
+back rest: no
+equipment: dumbbells
 start:
+  lean: 35
+  arms raised: 45
+  arms to the side: 0
+  elbows bent: 75
+  elbows point: back-down
+  palms face: in
+  wrists bent: -50
 end:
+  wrists bent: 50
 steps:
   - Sit on a bench with your feet flat on the ground and hold a dumbbell in each hand, palms facing each other.
   - Rest your forearms on your thighs, allowing the dumbbells to hang down.
@@ -742,18 +1163,33 @@ steps:
 
 ---
 id: edbv1_VQ3sNCn
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Seated Single-Arm Kickback
 other names:
   - dumbbell seated one arm kickback
 muscles:
   main: [triceps]
   helping: [front delt]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: right
+body: seated
+back rest: no
+feet width: 0.45
+equipment: dumbbell
+held with: right hand
 start:
+  lean: 60
+  left:
+    hands: on knees
+  right:
+    arms raised: -20
+    arms to the side: -15
+    elbows bent: 90
+    elbows point: back
+    palms face: in
 end:
+  right:
+    arms raised: -26
+    elbows bent: 5
 steps:
   - Sit on a bench with your feet flat on the ground and hold a dumbbell in one hand.
   - Bend your torso forward at the waist, keeping your back straight and parallel to the ground.
@@ -763,18 +1199,33 @@ steps:
 
 ---
 id: edbv1_7f2jsqP
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Seated Single-Arm Rotate
 other names:
   - dumbbell seated one arm rotate
 muscles:
   main: [forearms]
   helping: [front delt, biceps]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front right
+body: seated
+back rest: no
+equipment: dumbbell
+held with: right hand
 start:
+  left:
+    hands: on knees
+  right:
+    arms raised: 5
+    arms to the side: 5
+    elbows bent: 90
+    elbows point: back
+    palms face: down
+middle:
+  right:
+    palms face: in
 end:
+  right:
+    palms face: up
 steps:
   - Sit on a bench with your back straight and hold a dumbbell in one hand, resting it on your thigh.
   - Raise the dumbbell up to shoulder height, keeping your elbow close to your body.
@@ -784,18 +1235,34 @@ steps:
 
 ---
 id: edbv1_Ia7tumC
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Seated Single-Leg Calf Raise
 other names:
   - dumbbell seated one leg calf raise
 muscles:
   main: [calves]
   helping: [hamstrings, glutes]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: right
+body: seated
+back rest: no
+feet on: 10
+equipment: dumbbell
+held with: right hand
 start:
+  left:
+    hips bent: 85
+    knees: 15
+    hands: on bench
+  right:
+    heels up: -20
+    arms raised: 38
+    arms to the side: 5
+    elbows bent: 45
+    elbows point: out-back
+    palms face: down
 end:
+  right:
+    heels up: 32
 steps:
   - Sit on a bench or chair with your feet flat on the ground and a dumbbell resting on your right thigh.
   - Extend your left leg straight out in front of you, keeping your foot flexed.
@@ -806,16 +1273,25 @@ steps:
 
 ---
 id: edbv1_2dImyQ8
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Seated Palms Up Wrist Curl
 muscles:
   main: [forearms]
   helping: [biceps, front delt]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: left
+body: seated
+back rest: no
+equipment: dumbbells
 start:
+  lean: 35
+  arms raised: 45
+  arms to the side: 0
+  elbows bent: 75
+  elbows point: back-down
+  palms face: up
+  wrists bent: -50
 end:
+  wrists bent: 50
 steps:
   - Sit on a bench with your feet flat on the ground and hold a dumbbell in each hand, palms facing up.
   - Rest your forearms on your thighs, allowing your wrists to hang off the edge.
@@ -825,16 +1301,31 @@ steps:
 
 ---
 id: edbv1_7D5bgLT
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Seated Preacher Curl
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front right
+body: seated
+also show: [preacher pad]
+back rest: no
+equipment: dumbbell
+held with: right hand
 start:
+  lean: 10
+  left:
+    hands: on knees
+  right:
+    arms raised: 40
+    arms to the side: 0
+    elbows bent: 10
+    elbows point: down
+    palms face: up
 end:
+  right:
+    elbows bent: 125
+    palms face: back-up
 steps:
   - Sit on a preacher curl bench with your feet flat on the floor.
   - Hold a dumbbell in one hand with an underhand grip, resting your upper arm against the preacher pad.
@@ -844,18 +1335,33 @@ steps:
 
 ---
 id: edbv1_lyKCLmK
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Seated Reverse-Grip Concentration Curl
 other names:
   - dumbbell seated revers grip concentration curl
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front right
+body: seated
+back rest: no
+feet width: 2
+equipment: dumbbell
+held with: right hand
 start:
+  lean: 40
+  left:
+    hands: on knees
+  right:
+    arms raised: 40
+    arms to the side: 25
+    elbows bent: 10
+    elbows point: back
+    palms face: back
 end:
+  right:
+    elbows bent: 118
+    palms face: forward
 steps:
   - Sit on a bench with your feet flat on the ground and hold a dumbbell in one hand, palm facing up.
   - Rest your elbow on the inside of your thigh, just above the knee.
@@ -866,18 +1372,25 @@ steps:
 
 ---
 id: edbv1_f1jf47L
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Seated Shoulder Press (Parallel-Grip)
 other names:
   - dumbbell seated shoulder press (parallel grip)
 muscles:
   main: [front delt]
   helping: [middle delt, triceps, upper back]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front left
+body: seated
+equipment: dumbbells
 start:
+  arms raised: 50
+  arms to the side: 55
+  elbows bent: 130
+  elbows point: down
+  palms face: in
 end:
+  arms raised: 172
+  elbows bent: 5
 steps:
   - Sit on a bench with a dumbbell in each hand, palms facing inward.
   - Raise the dumbbells to shoulder height, elbows bent and palms facing forward.
@@ -960,18 +1473,33 @@ steps:
 
 ---
 id: edbv1_fTlkJop
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Side Lying Single-Arm Raise
 other names:
   - dumbbell side lying one hand raise
 muscles:
   main: [front delt]
   helping: [traps, upper back]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front
+body: on the side
+lower side: left
+equipment: dumbbell
+held with: right hand
+weight size: small
 start:
+  left:
+    arms raised: 95
+  right:
+    arms raised: 15
+    arms to the side: 60
+    elbows bent: 5
+    elbows point: back
+    palms face: in
 end:
+  right:
+    arms raised: 85
+    arms to the side: 90
+    palms face: down
 steps:
   - Lie on your side with your legs extended and your head supported by your arm.
   - Hold a dumbbell in your top hand with your palm facing down.
@@ -981,17 +1509,37 @@ steps:
 
 ---
 id: edbv1_1kB3Wmk
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Single-Leg Calf Raise
 other names:
   - dumbbell single leg calf raise
 muscles:
   main: [calves]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: right
+body: standing
+equipment: dumbbell
+held with: right hand
+feet on: 14
+also show: [hand rail]
 start:
+  knees: 3
+  heels up: -20
+  right:
+    arms raised: 5
+    palms face: in
+  left:
+    hips bent: 0
+    knees: 80
+    arms raised: 45
+    arms to the side: 5
+    elbows bent: 30
+    elbows point: down-out
+    palms face: down
 end:
+  heels up: 35
+  left:
+    arms raised: 34
+    elbows bent: 22
 steps:
   - Stand on the edge of a step or platform with your heels hanging off and your toes on the step.
   - Hold a dumbbell in one hand and place your other hand on a wall or railing for support.
@@ -1001,7 +1549,6 @@ steps:
 
 ---
 id: Split_Squat_with_Dumbbells
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Single-Leg Split Squat
 other names:
   - Split Squat with Dumbbells
@@ -1009,11 +1556,24 @@ other names:
 muscles:
   main: [quadriceps, glutes]
   helping: [adductors]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: right
+body: standing
+equipment: dumbbells
 start:
+  knees: 8
+  arms raised: 5
+  palms face: in
+  right:
+    foot forward: 22
+  left:
+    foot forward: -50
+    foot up: 42
+    knees: 60
 end:
+  lean: 12
+  knees: 90
+  arms raised: 14
 steps:
   - Stand with your feet shoulder-width apart, holding a dumbbell in each hand.
   - Take a step forward with one foot and position your feet so that your front foot is flat on the ground and your back foot is elevated on a bench or step.
@@ -1023,18 +1583,32 @@ steps:
 
 ---
 id: edbv1_H6ybluc
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Single-Leg Squat
 other names:
   - dumbbell single leg squat
 muscles:
   main: [quadriceps, glutes]
   helping: [hamstrings, calves]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: right
+body: standing
+equipment: dumbbells
 start:
+  knees: 5
+  arms raised: 5
+  palms face: in
+  left:
+    hips bent: 28
+    knees: 8
 end:
+  lean: 32
+  arms raised: 32
+  arms to the side: 40
+  right:
+    knees: 95
+  left:
+    hips bent: 105
+    knees: 8
 steps:
   - Stand with your feet shoulder-width apart, holding a dumbbell in each hand.
   - Extend one leg forward and keep it off the ground throughout the exercise.

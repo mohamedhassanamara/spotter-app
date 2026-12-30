@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/ui/burst.dart';
 import 'features/cardio/presentation/engine_orb.dart';
+import 'features/library/data/old_downloads.dart';
 import 'features/gamification/presentation/flames/shader_flame.dart';
 import 'app.dart';
 import 'core/db/database.dart';
@@ -47,4 +48,5 @@ Future<void> main() async {
   unawaited(Burst.preload());
   unawaited(ShaderFlame.preload());
   unawaited(EngineOrbPainter.preload());
+  unawaited(removeOldDownloads());
 }

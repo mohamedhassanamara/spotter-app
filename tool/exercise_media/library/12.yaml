@@ -34,18 +34,30 @@ steps:
 
 ---
 id: edbv1_tj41Nu6
-waiting for: a description   # take this line out when the movement is written
 name: Sled 45° Leg Wide Press
 other names:
   - sled 45в° leg wide press
 muscles:
   main: [glutes]
   helping: [quadriceps, hamstrings, calves]
-# the app says: sled machine
-body: 
-equipment: 
+camera:
+  from: back left
+  height: 30
+body: seated
+on: machine seat
+bench angle: 45
+toes out: 30
+equipment: machine
+machine moves: feet
 start:
+  hips bent: 165
+  knees: 80
+  legs to the side: 14
+  arms raised: 5
 end:
+  hips bent: 130
+  legs to the side: 9
+  knees: 10
 steps:
   - Adjust the sled machine to a 45-degree angle.
   - Sit on the sled machine with your back against the pad and your feet on the foot platform.
@@ -56,16 +68,23 @@ steps:
 
 ---
 id: edbv1_gf3ZjB9
-waiting for: a description   # take this line out when the movement is written
 name: Sled Closer Hack Squat
 muscles:
   main: [quadriceps, glutes]
   helping: [hamstrings, calves]
-# the app says: sled machine
-body: 
-equipment: 
+camera:
+  from: front left
+body: standing
+feet width: 0.3
+toes out: 5
+equipment: machine
+machine moves: shoulders
 start:
+  lean: -20
+  knees: 5
+  foot forward: 45
 end:
+  knees: 100
 steps:
   - Adjust the sled machine to a comfortable weight and position yourself with your back against the pad.
   - Place your feet shoulder-width apart on the platform, toes slightly pointed outwards.
@@ -77,16 +96,29 @@ steps:
 
 ---
 id: edbv1_XDOiFns
-waiting for: a description   # take this line out when the movement is written
 name: Sled Forward Angled Calf Raise
 muscles:
   main: [calves]
   helping: [hamstrings, glutes]
-# the app says: sled machine
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: machine
+machine moves: shoulders
+also show: [chest pad]
+feet on: 10
 start:
+  lean: 20
+  knees: 3
+  foot forward: -30
+  heels up: -20
+  arms raised: 50
+  arms to the side: 60
+  elbows bent: 135
+  elbows point: down
+  palms face: forward
 end:
+  heels up: 35
 steps:
   - Adjust the sled machine to a comfortable weight and position yourself on the machine with your toes on the platform and your heels hanging off.
   - Place your hands on the handles or the sides of the machine for support.
@@ -121,16 +153,26 @@ steps:
 
 ---
 id: edbv1_9n2149Z
-waiting for: a description   # take this line out when the movement is written
 name: Sled Lying Squat
 muscles:
   main: [quadriceps, glutes]
   helping: [hamstrings, calves]
-# the app says: sled machine
-body: 
-equipment: 
+camera:
+  from: left
+body: lying
+on: bench
+equipment: machine
+machine moves: feet
 start:
+  hips bent: 105
+  knees: 105
+  arms raised: -6
+  arms to the side: 40
+  palms face: in
+  elbows point: out
 end:
+  hips bent: 31
+  knees: 4
 steps:
   - Adjust the sled machine to a comfortable weight.
   - Lie on your back on the sled machine with your feet on the footplate.
@@ -143,18 +185,27 @@ steps:
 
 ---
 id: edbv1_MzNnwx9
-waiting for: a description   # take this line out when the movement is written
 name: Smith Machine Back Shrug
 other names:
   - smith back shrug
 muscles:
   main: [traps]
   helping: [rear delt]
-# the app says: smith machine
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: smith machine
+weight size: small
+grip width: 1.2
 start:
+  knees: 4
+  arms raised: -20
+  arms to the side: 0
+  elbows bent: 3
+  elbows point: back-out
+  palms face: back
 end:
+  shoulders lifted: 25
 steps:
   - Stand with your feet shoulder-width apart and your knees slightly bent.
   - Grasp the barbell with an overhand grip, hands slightly wider than shoulder-width apart.
@@ -165,18 +216,28 @@ steps:
 
 ---
 id: edbv1_Gpn4ADc
-waiting for: a description   # take this line out when the movement is written
 name: Smith Machine Behind Neck Press
 other names:
   - smith behind neck press
 muscles:
   main: [rear delt]
   helping: [triceps, upper back]
-# the app says: smith machine
-body: 
-equipment: 
+camera:
+  from: back left
+body: seated
+back rest: no
+equipment: smith machine
+grip width: 1.7
 start:
+  arms raised: 93
+  arms to the side: 96
+  elbows bent: 111
+  elbows point: down
+  palms face: forward
+  head bent: 15
 end:
+  arms raised: 157
+  elbows bent: 5
 steps:
   - Adjust the seat height of the smith machine so that the bar is at shoulder level.
   - Stand with your feet shoulder-width apart and your knees slightly bent.
@@ -189,18 +250,28 @@ steps:
 
 ---
 id: Smith_Machine_Bench_Press
-waiting for: a description   # take this line out when the movement is written
 name: Smith Machine Bench Press
 other names:
   - smith bench press
 muscles:
   main: [lower chest]
   helping: [upper chest, front delt, triceps]
-# the app says: smith machine
-body: 
-equipment: 
+camera:
+  from: front left
+  height: 15
+body: lying
+equipment: smith machine
+grip width: 1.6
 start:
+  arms raised: 71
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: back
+  palms face: down
 end:
+  arms raised: 76
+  arms to the side: 108
+  elbows bent: 70
 steps:
   - Adjust the height of the smith machine bar to chest level.
   - Lie flat on the bench with your feet firmly planted on the ground.
@@ -212,18 +283,24 @@ steps:
 
 ---
 id: edbv1_1bQkKZK
-waiting for: a description   # take this line out when the movement is written
 name: Smith Machine Bent Knee Good Morning
 other names:
   - smith bent knee good morning
 muscles:
   main: [glutes]
   helping: [hamstrings, lower back]
-# the app says: smith machine
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: smith machine
+weight size: small
+bar rests on: upper back
 start:
+  knees: 20
+  lean: 5
 end:
+  knees: 30
+  lean: 80
 steps:
   - Start by standing with your feet shoulder-width apart, toes pointing forward.
   - Place the barbell across your upper back, resting it on your traps.
@@ -234,18 +311,25 @@ steps:
 
 ---
 id: edbv1_Gu2rNJd
-waiting for: a description   # take this line out when the movement is written
 name: Smith Machine Chair Squat
 other names:
   - smith chair squat
 muscles:
   main: [quadriceps]
   helping: [glutes, hamstrings, calves]
-# the app says: smith machine
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+feet width: 0.9
+equipment: smith machine
+weight size: small
+bar rests on: upper back
 start:
+  knees: 5
+  foot forward: 32
 end:
+  knees: 90
+  lean: 0
 steps:
   - Adjust the height of the smith machine bar to a comfortable position.
   - Stand with your feet shoulder-width apart, toes slightly turned out.
@@ -257,18 +341,28 @@ steps:
 
 ---
 id: edbv1_WcHl7ru
-waiting for: a description   # take this line out when the movement is written
 name: Smith Machine Close-Grip Bench Press
 other names:
   - smith close-grip bench press
 muscles:
   main: [triceps]
   helping: [lower chest, rear delt]
-# the app says: smith machine
-body: 
-equipment: 
+camera:
+  from: front left
+  height: 15
+body: lying
+equipment: smith machine
+grip width: 0.7
 start:
+  arms raised: 69
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: back
+  palms face: down
 end:
+  arms raised: -15
+  arms to the side: 4
+  elbows bent: 123
 steps:
   - Adjust the seat height and position yourself on the bench with your feet flat on the ground.
   - Grasp the barbell with a close grip, slightly narrower than shoulder-width apart.
@@ -278,18 +372,29 @@ steps:
 
 ---
 id: edbv1_UfePqpx
-waiting for: a description   # take this line out when the movement is written
 name: Smith Machine Deadlift
 other names:
   - smith deadlift
 muscles:
   main: [glutes]
   helping: [hamstrings, quadriceps, lower back]
-# the app says: smith machine
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: smith machine
+weight size: small
+grip width: 1.25
 start:
+  lean: 55
+  knees: 80
+  arms raised: 49
+  arms to the side: 0
+  elbows bent: 2
+  palms face: back
 end:
+  lean: 0
+  knees: 3
+  arms raised: 12
 steps:
   - Set up the smith machine with the bar at hip height.
   - Stand with your feet shoulder-width apart, toes pointing slightly outward.
@@ -301,18 +406,29 @@ steps:
 
 ---
 id: edbv1_ETZfAbZ
-waiting for: a description   # take this line out when the movement is written
 name: Smith Machine Decline Bench Press
 other names:
   - smith decline bench press
 muscles:
   main: [lower chest]
   helping: [triceps, rear delt]
-# the app says: smith machine
-body: 
-equipment: 
+camera:
+  from: front left
+  height: 15
+body: lying
+bench angle: -20
+equipment: smith machine
+grip width: 1.6
 start:
+  arms raised: 57
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: back
+  palms face: down
 end:
+  arms raised: 41
+  arms to the side: 112
+  elbows bent: 107
 steps:
   - Adjust the decline bench to the desired angle.
   - Lie down on the bench with your feet secured under the foot pads.
@@ -323,18 +439,29 @@ steps:
 
 ---
 id: edbv1_MY9P1WA
-waiting for: a description   # take this line out when the movement is written
 name: Smith Machine Decline Reverse-Grip Press
 other names:
   - smith decline reverse-grip press
 muscles:
   main: [upper chest]
   helping: [lower chest, triceps, rear delt]
-# the app says: smith machine
-body: 
-equipment: 
+camera:
+  from: front left
+  height: 15
+body: lying
+bench angle: -20
+equipment: smith machine
+grip width: 1.5
 start:
+  arms raised: 56
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: back
+  palms face: up
 end:
+  arms raised: -29
+  arms to the side: 5
+  elbows bent: 130
 steps:
   - Adjust the smith machine to a decline position.
   - Lie down on the bench with your feet secured under the foot pads.
@@ -345,18 +472,25 @@ steps:
 
 ---
 id: edbv1_ZuPXtCK
-waiting for: a description   # take this line out when the movement is written
 name: Smith Machine Hack Squat
 other names:
   - smith hack squat
 muscles:
   main: [quadriceps, glutes]
   helping: [hamstrings, calves]
-# the app says: smith machine
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: smith machine
+weight size: small
+bar rests on: upper back
 start:
+  knees: 5
+  lean: -14
+  foot forward: 48
 end:
+  knees: 110
+  lean: -6
 steps:
   - Adjust the barbell on the smith machine to an appropriate height for your body.
   - Stand with your feet shoulder-width apart, toes slightly pointed outwards.
@@ -371,18 +505,29 @@ steps:
 
 ---
 id: edbv1_CqhoytW
-waiting for: a description   # take this line out when the movement is written
 name: Smith Machine Hip Raise
 other names:
   - smith hip raise
 muscles:
   main: [abdominals]
   helping: [glutes, hamstrings]
-# the app says: smith machine
-body: 
-equipment: 
+camera:
+  from: left
+body: lying
+on: bench
+equipment: machine
+machine moves: feet
 start:
+  hips bent: 92
+  knees: 5
+  toes pointed: 0
+  arms raised: -6
+  arms to the side: 40
+  palms face: in
+  elbows point: out
 end:
+  lean: -32
+  hips bent: 60
 steps:
   - Position yourself on the smith machine with your back against the pad and your feet shoulder-width apart.
   - Place your hands on the barbell, slightly wider than shoulder-width apart.
@@ -393,18 +538,29 @@ steps:
 
 ---
 id: edbv1_5v7KYld
-waiting for: a description   # take this line out when the movement is written
 name: Smith Machine Incline Bench Press
 other names:
   - smith incline bench press
 muscles:
   main: [upper chest]
   helping: [lower chest, rear delt, triceps]
-# the app says: smith machine
-body: 
-equipment: 
+camera:
+  from: front left
+  height: 15
+body: lying
+bench angle: 35
+equipment: smith machine
+grip width: 1.6
 start:
+  arms raised: 101
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: back-down
+  palms face: down
 end:
+  arms raised: 44
+  arms to the side: 112
+  elbows bent: 92
 steps:
   - Adjust the bench to a 30-45 degree incline.
   - Sit on the bench with your back flat against the pad and feet firmly on the ground.
@@ -415,18 +571,29 @@ steps:
 
 ---
 id: edbv1_78VqWQK
-waiting for: a description   # take this line out when the movement is written
 name: Smith Machine Incline Reverse-Grip Press
 other names:
   - smith incline reverse-grip press
 muscles:
   main: [upper chest]
   helping: [lower chest, triceps, rear delt]
-# the app says: smith machine
-body: 
-equipment: 
+camera:
+  from: front left
+  height: 15
+body: lying
+bench angle: 35
+equipment: smith machine
+grip width: 1.6
 start:
+  arms raised: 109
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: back-down
+  palms face: up
 end:
+  arms raised: 19
+  arms to the side: 90
+  elbows bent: 140
 steps:
   - Adjust the seat of the smith machine to a comfortable incline angle.
   - Sit on the machine with your back against the pad and your feet flat on the ground.
@@ -438,17 +605,27 @@ steps:
 
 ---
 id: edbv1_ayAHcEm
-waiting for: a description   # take this line out when the movement is written
 name: Smith Machine Incline Shoulder Raise
 other names:
   - smith incline shoulder raises
 muscles:
   main: [rear delt, traps]
-# the app says: smith machine
-body: 
-equipment: 
+camera:
+  from: left
+body: lying
+bench angle: 45
+equipment: smith machine
+grip width: 1.4
 start:
+  arms raised: 120
+  arms to the side: 0
+  elbows bent: 3
+  elbows point: out
+  palms face: down
 end:
+  arms raised: 122
+  lean: 8
+  shoulders lifted: 20
 steps:
   - Adjust the smith machine to an incline position.
   - Stand facing the machine with your feet shoulder-width apart.
@@ -460,18 +637,28 @@ steps:
 
 ---
 id: edbv1_7zdxRTl
-waiting for: a description   # take this line out when the movement is written
 name: Smith Machine Leg Press
 other names:
   - smith leg press
 muscles:
   main: [quadriceps, glutes]
   helping: [hamstrings, calves]
-# the app says: smith machine
-body: 
-equipment: 
+camera:
+  from: left
+body: lying
+on: floor
+equipment: machine
+machine moves: feet
 start:
+  hips bent: 137
+  knees: 97
+  arms raised: -6
+  arms to the side: 40
+  palms face: in
+  elbows point: out
 end:
+  hips bent: 94
+  knees: 8
 steps:
   - Adjust the seat and footplate of the smith machine to a comfortable position.
   - Sit on the machine with your back against the backrest and your feet shoulder-width apart on the footplate.
@@ -483,18 +670,29 @@ steps:
 
 ---
 id: edbv1_JGKowMS
-waiting for: a description   # take this line out when the movement is written
 name: Smith Machine Narrow Row
 other names:
   - smith narrow row
 muscles:
   main: [upper back]
   helping: [biceps, rear delt]
-# the app says: smith machine
-body: 
-equipment: 
+camera:
+  from: front left
+body: standing
+equipment: smith machine
+grip width: 0.55
 start:
+  lean: 50
+  knees: 25
+  arms raised: 39
+  arms to the side: 0
+  elbows bent: 3
+  elbows point: back
+  palms face: back
 end:
+  arms to the side: 0
+  arms raised: -36
+  elbows bent: 106
 steps:
   - Adjust the seat height and position yourself on the machine with your feet flat on the floor.
   - Grasp the handles with an overhand grip, slightly narrower than shoulder-width apart.
@@ -504,18 +702,29 @@ steps:
 
 ---
 id: edbv1_nFUwqG6
-waiting for: a description   # take this line out when the movement is written
 name: Smith Machine Rear Delt Row
 other names:
   - smith rear delt row
 muscles:
   main: [rear delt]
   helping: [traps, upper back, biceps]
-# the app says: smith machine
-body: 
-equipment: 
+camera:
+  from: back left
+body: standing
+equipment: smith machine
+grip width: 1.9
 start:
+  lean: 75
+  knees: 25
+  arms raised: 60
+  arms to the side: 30
+  elbows bent: 3
+  elbows point: up-out
+  palms face: back
 end:
+  arms raised: 101
+  arms to the side: 80
+  elbows bent: 85
 steps:
   - Adjust the seat height and position yourself on the machine with your chest against the pad and your feet flat on the ground.
   - Grasp the handles with an overhand grip, slightly wider than shoulder-width apart.
@@ -525,18 +734,24 @@ steps:
 
 ---
 id: edbv1_ywaNfuh
-waiting for: a description   # take this line out when the movement is written
 name: Smith Machine Reverse Calf Raise
 other names:
   - smith reverse calf raises
 muscles:
   main: [calves]
   helping: [hamstrings]
-# the app says: smith machine
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: smith machine
+weight size: small
+bar rests on: upper back
 start:
+  hips bent: 0
+  knees: 2
+  toes pointed: 0
 end:
+  toes pointed: -35
 steps:
   - Adjust the smith machine bar to a height just below your shoulders.
   - Stand facing the bar with your feet hip-width apart and toes pointing forward.
@@ -548,18 +763,28 @@ steps:
 
 ---
 id: edbv1_zK8Fu1W
-waiting for: a description   # take this line out when the movement is written
 name: Smith Machine Reverse-Grip Press
 other names:
   - smith reverse-grip press
 muscles:
   main: [upper chest]
   helping: [lower chest, triceps, rear delt]
-# the app says: smith machine
-body: 
-equipment: 
+camera:
+  from: front left
+  height: 15
+body: lying
+equipment: smith machine
+grip width: 1.4
 start:
+  arms raised: 73
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: back
+  palms face: up
 end:
+  arms raised: -15
+  arms to the side: 10
+  elbows bent: 129
 steps:
   - Adjust the height of the smith machine bar to chest level.
   - Stand facing the bar with your feet shoulder-width apart.
@@ -572,7 +797,6 @@ steps:
 
 ---
 id: Smith_Machine_Overhead_Shoulder_Press
-waiting for: a description   # take this line out when the movement is written
 name: Smith Machine Seated Shoulder Press
 other names:
   - Smith Machine Overhead Shoulder Press
@@ -580,11 +804,28 @@ other names:
 muscles:
   main: [front delt]
   helping: [middle delt, triceps, upper chest]
-# the app says: smith machine
-body: 
-equipment: 
+camera:
+  from: front left
+  height: 10
+body: seated
+bench angle: 74
+equipment: smith machine
+grip width: 1.6
 start:
+  head bent: -5
+  arms raised: 35
+  arms to the side: 45
+  elbows bent: 116
+  elbows point: down
+  palms face: forward
+middle:
+  arms raised: 88
+  arms to the side: 32
+  elbows bent: 75
 end:
+  arms raised: 140
+  arms to the side: 0
+  elbows bent: 5
 steps:
   - Adjust the seat height so that the handles are at shoulder level.
   - Sit on the machine with your back against the pad and your feet flat on the floor.
@@ -596,18 +837,30 @@ steps:
 
 ---
 id: edbv1_903mzG8
-waiting for: a description   # take this line out when the movement is written
 name: Smith Machine Shoulder Press
 other names:
   - smith shoulder press
 muscles:
   main: [rear delt]
   helping: [triceps, upper back]
-# the app says: smith machine
-body: 
-equipment: 
+camera:
+  from: front
+body: seated
+back rest: no
+equipment: smith machine
+grip width: 1.9
 start:
+  lean: -12
+  head bent: -5
+  arms raised: 49
+  arms to the side: 56
+  elbows bent: 98
+  elbows point: down
+  palms face: forward
 end:
+  arms raised: 140
+  arms to the side: 40
+  elbows bent: 5
 steps:
   - Adjust the seat height and position yourself on the smith machine with your feet shoulder-width apart.
   - Grasp the bar with an overhand grip, slightly wider than shoulder-width apart.
@@ -618,18 +871,26 @@ steps:
 
 ---
 id: edbv1_OUQ0ZyW
-waiting for: a description   # take this line out when the movement is written
 name: Smith Machine Shrug
 other names:
   - smith shrug
 muscles:
   main: [traps]
   helping: [rear delt]
-# the app says: smith machine
-body: 
-equipment: 
+camera:
+  from: front left
+body: standing
+equipment: smith machine
+grip width: 1.25
 start:
+  knees: 4
+  arms raised: 12
+  arms to the side: 0
+  elbows bent: 2
+  elbows point: back-out
+  palms face: back
 end:
+  shoulders lifted: 25
 steps:
   - Stand with your feet shoulder-width apart and your knees slightly bent.
   - Grasp the barbell with an overhand grip, hands slightly wider than shoulder-width apart.
@@ -640,7 +901,6 @@ steps:
 
 ---
 id: Smith_Single-Leg_Split_Squat
-waiting for: a description   # take this line out when the movement is written
 name: Smith Machine Single-Leg Split Squat
 other names:
   - Smith Single-Leg Split Squat
@@ -648,11 +908,22 @@ other names:
 muscles:
   main: [quadriceps, glutes]
   helping: [adductors]
-# the app says: smith machine
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: smith machine
+weight size: small
+bar rests on: upper back
 start:
+  knees: 8
+  left:
+    foot forward: 35
+  right:
+    foot forward: -60
+    foot up: 45
 end:
+  knees: 95
+  lean: 12
 steps:
   - Stand in front of the smith machine with your feet shoulder-width apart.
   - Place one foot behind you on a bench or step, with your toes pointing forward.
@@ -663,18 +934,29 @@ steps:
 
 ---
 id: edbv1_HsjbB1z
-waiting for: a description   # take this line out when the movement is written
 name: Smith Machine Sprint Lunge
 other names:
   - smith sprint lunge
 muscles:
   main: [quadriceps, glutes]
   helping: [hamstrings, calves]
-# the app says: smith machine
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: smith machine
+weight size: small
+bar rests on: upper back
 start:
+  knees: 5
+  left:
+    foot forward: 25
+  right:
+    foot forward: 5
 end:
+  knees: 95
+  lean: 38
+  right:
+    foot forward: -75
 steps:
   - Set up the smith machine with the barbell at hip height.
   - Stand facing away from the machine with your feet shoulder-width apart.
@@ -714,18 +996,29 @@ steps:
 
 ---
 id: edbv1_hfmQ0Tz
-waiting for: a description   # take this line out when the movement is written
 name: Smith Machine Standing Back Wrist Curl
 other names:
   - smith standing back wrist curl
 muscles:
   main: [forearms]
   helping: [biceps, triceps]
-# the app says: smith machine
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: smith machine
+weight size: small
+grip width: 1.2
 start:
+  knees: 4
+  arms raised: -20
+  arms to the side: 0
+  elbows bent: 3
+  elbows point: back-out
+  palms face: back
+  wrists bent: -20
 end:
+  arms raised: -14
+  wrists bent: 55
 steps:
   - Stand facing the smith machine with your feet shoulder-width apart.
   - Grasp the barbell with an overhand grip, hands shoulder-width apart.
@@ -736,18 +1029,28 @@ steps:
 
 ---
 id: edbv1_ht8xDrP
-waiting for: a description   # take this line out when the movement is written
 name: Smith Machine Standing Behind Head Military Press
 other names:
   - smith standing behind head military press
 muscles:
   main: [rear delt]
   helping: [triceps, upper back]
-# the app says: smith machine
-body: 
-equipment: 
+camera:
+  from: back left
+body: standing
+equipment: smith machine
+grip width: 1.8
 start:
+  knees: 6
+  arms raised: 100
+  arms to the side: 97
+  elbows bent: 114
+  elbows point: down
+  palms face: forward
+  head bent: 15
 end:
+  arms raised: 168
+  elbows bent: 5
 steps:
   - Adjust the seat height of the smith machine so that the bar is at shoulder level.
   - Stand with your feet shoulder-width apart and your knees slightly bent.
@@ -761,18 +1064,21 @@ steps:
 
 ---
 id: Smith_Machine_Calf_Raise
-waiting for: a description   # take this line out when the movement is written
 name: Smith Machine Standing Leg Calf Raise
 other names:
   - Smith Machine Calf Raise
   - smith standing leg calf raise
 muscles:
   main: [calves]
-# the app says: smith machine
-body: 
-equipment: 
+camera:
+  from: back left
+body: standing
+equipment: smith machine
+bar rests on: upper back
 start:
+  knees: 2
 end:
+  heels up: 38
 steps:
   - Adjust the smith machine bar to a height that allows you to stand with your feet flat on the ground and your shoulders under the bar.
   - Position yourself under the bar with your feet shoulder-width apart and your toes pointing forward.
@@ -783,18 +1089,30 @@ steps:
 
 ---
 id: edbv1_jjUPrze
-waiting for: a description   # take this line out when the movement is written
 name: Smith Machine Standing Military Press
 other names:
   - smith standing military press
 muscles:
   main: [rear delt]
   helping: [triceps, upper back]
-# the app says: smith machine
-body: 
-equipment: 
+camera:
+  from: front left
+body: standing
+equipment: smith machine
+grip width: 1.5
 start:
+  lean: -8
+  head bent: -5
+  knees: 4
+  arms raised: 48
+  arms to the side: 39
+  elbows bent: 98
+  elbows point: down
+  palms face: forward
 end:
+  arms raised: 143
+  arms to the side: 0
+  elbows bent: 5
 steps:
   - Stand with your feet shoulder-width apart and your knees slightly bent.
   - Grasp the barbell with an overhand grip, slightly wider than shoulder-width apart.
@@ -805,18 +1123,28 @@ steps:
 
 ---
 id: edbv1_1DN3iz4
-waiting for: a description   # take this line out when the movement is written
 name: Smith Machine Upright Row
 other names:
   - smith upright row
 muscles:
   main: [middle delt]
   helping: [traps, biceps]
-# the app says: smith machine
-body: 
-equipment: 
+camera:
+  from: front
+body: standing
+equipment: smith machine
+grip width: 1
 start:
+  arms raised: 15
+  arms to the side: 20
+  elbows bent: 5
+  palms face: back
+  elbows point: out-up
 end:
+  arms raised: 99
+  arms to the side: 55
+  elbows bent: 136
+  elbows point: up-out
 steps:
   - Stand with your feet shoulder-width apart, facing the smith machine.
   - Grasp the barbell with an overhand grip, hands slightly wider than shoulder-width apart.
@@ -827,18 +1155,39 @@ steps:
 
 ---
 id: edbv1_dG5Smob
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Snatch Pull
 other names:
   - snatch pull
 muscles:
   main: [quadriceps]
   helping: [hamstrings, glutes, calves]
-# the app says: barbell
-body: 
-equipment: 
-start:
-end:
+camera:
+  from: front left
+body: standing
+equipment: barbell
+grip width: 2.1
+positions:
+  1:
+    lean: 66
+    knees: 92
+    arms raised: 66
+    arms to the side: 30
+    elbows bent: 2
+    elbows point: out-back
+    palms face: back
+  2:
+    lean: 45
+    knees: 40
+    arms raised: 45
+  3:
+    lean: -5
+    knees: 3
+    heels up: 32
+    shoulders lifted: 26
+    arms raised: 25
+    arms to the side: 75
+    elbows bent: 45
+    elbows point: up-out
 steps:
   - Stand with your feet shoulder-width apart and the barbell on the ground in front of you.
   - Bend your knees and hinge at the hips to lower into a squat position, gripping the barbell with an overhand grip.
@@ -852,18 +1201,36 @@ steps:
 
 ---
 id: edbv1_p9cCe2r
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Spell Caster
 other names:
   - spell caster
 muscles:
   main: [abdominals]
   helping: [obliques, lower back]
-# the app says: dumbbell
-body: 
-equipment: 
-start:
-end:
+camera:
+  from: front
+body: standing
+feet width: 1.4
+equipment: dumbbells
+positions:
+  1:
+    knees: 15
+    lean: 10
+    twist: -40
+    arms to the side: 0
+    arms raised: 25
+    elbows bent: 8
+    palms face: back
+  2:
+    knees: 5
+    lean: 0
+    twist: 0
+    arms raised: 95
+  3:
+    knees: 15
+    lean: 10
+    twist: 40
+    arms raised: 25
 steps:
   - Stand with your feet shoulder-width apart and hold a dumbbell in one hand.
   - Bend your knees slightly and hinge forward at the waist, keeping your back straight.
@@ -873,18 +1240,32 @@ steps:
 
 ---
 id: edbv1_P9GFBME
-waiting for: a description   # take this line out when the movement is written
 name: Spider Crawl Push-Up
 other names:
   - spider crawl push up
 muscles:
   main: [glutes]
   helping: [abdominals, lower chest, front delt]
-# the app says: body weight
-body: 
-equipment: 
-start:
-end:
+camera:
+  from: front right
+  height: 15
+body: hands and feet
+equipment: none
+positions:
+  1:
+    elbows bent: 5
+  2:
+    elbows bent: 80
+    right:
+      hips bent: 80
+      legs to the side: 55
+      knees: 110
+  3:
+    elbows bent: 5
+    right:
+      hips bent: 0
+      legs to the side: 0
+      knees: 0
 steps:
   - Start in a push-up position with your hands slightly wider than shoulder-width apart and your feet together.
   - Bring your right knee towards your right elbow, keeping it off the ground.
@@ -894,18 +1275,39 @@ steps:
 
 ---
 id: edbv1_IMRsOCn
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Squat Jerk
 other names:
   - squat jerk
 muscles:
   main: [quadriceps]
   helping: [glutes, hamstrings, calves, abdominals]
-# the app says: barbell
-body: 
-equipment: 
-start:
-end:
+camera:
+  from: front left
+body: standing
+equipment: barbell
+grip width: 1.5
+positions:
+  1:
+    knees: 5
+    arms raised: 25
+    arms to the side: 25
+    elbows bent: 145
+    elbows point: down-out
+    palms face: forward
+  2:
+    knees: 45
+    lean: 3
+  3:
+    knees: 118
+    lean: 22
+    arms raised: 178
+    arms to the side: 60
+    elbows bent: 3
+    elbows point: out
+  4:
+    knees: 5
+    lean: 0
+    arms raised: 172
 steps:
   - Start with the barbell resting on your shoulders, with your feet shoulder-width apart.
   - Lower your body into a squat position, keeping your chest up and your knees tracking over your toes.
@@ -917,18 +1319,30 @@ steps:
 
 ---
 id: edbv1_xDh0lJr
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Standing Behind Neck Press
 other names:
   - standing behind neck press
 muscles:
   main: [front delt]
   helping: [middle delt, triceps, upper back]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: back left
+body: standing
+equipment: barbell
+grip width: 1.8
 start:
+  head bent: 15
+  arms raised: 64
+  arms to the side: 124
+  elbows bent: 138
+  elbows point: down
+  palms face: forward
 end:
+  head bent: 0
+  arms raised: 172
+  arms to the side: 60
+  elbows bent: 5
+  elbows point: down-out
 steps:
   - Stand with your feet shoulder-width apart and hold the barbell behind your neck with an overhand grip.
   - Keep your back straight and core engaged.
@@ -938,18 +1352,25 @@ steps:
 
 ---
 id: edbv1_C5jncD2
-waiting for: a description   # take this line out when the movement is written
 name: Standing Single-Leg Curl
 other names:
   - standing single leg curl
 muscles:
   main: [hamstrings]
   helping: [glutes]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: right
+body: standing
+equipment: none
 start:
+  knees: 4
+  hands: on hips
+  right:
+    hips bent: -5
+    knees: 25
 end:
+  right:
+    knees: 120
 steps:
   - Stand with your feet hip-width apart and your hands on your hips.
   - Shift your weight onto your left leg and lift your right foot off the ground, bending your knee.
@@ -959,18 +1380,23 @@ steps:
 
 ---
 id: edbv1_KtRomty
-waiting for: a description   # take this line out when the movement is written
 name: Ab Wheel Standing Wheel Rollerout
 other names:
   - standing wheel rollerout
 muscles:
   main: [abdominals]
   helping: [lower back, front delt]
-# the app says: wheel roller
-body: 
-equipment: 
+camera:
+  from: left
+body: hands and feet
+equipment: ab wheel
 start:
+  hips bent: 115
+  arms raised: 150
+  elbows bent: 15
 end:
+  hips bent: 18
+  arms raised: 145
 steps:
   - Start by standing tall with your feet shoulder-width apart and the wheel roller in front of you.
   - Bend at your waist and slowly roll the wheel forward, keeping your back straight and your core engaged.
@@ -980,16 +1406,27 @@ steps:
 
 ---
 id: edbv1_4GqRrAk
-waiting for: a description   # take this line out when the movement is written
 name: Superman Push-Up
 muscles:
   main: [lower chest]
   helping: [upper chest, abdominals, front delt]
-# the app says: body weight
-body: 
-equipment: 
-start:
-end:
+camera:
+  from: right
+  height: 10
+body: hands and feet
+equipment: none
+positions:
+  1:
+    elbows bent: 5
+  2:
+    elbows bent: 95
+  3:
+    elbows bent: 5
+    right:
+      arms raised: 175
+      arms to the side: 10
+    left:
+      hips bent: -18
 steps:
   - Start in a high plank position with your hands slightly wider than shoulder-width apart and your feet together.
   - Engage your core and lower your body towards the ground, keeping your elbows close to your sides.
@@ -1000,16 +1437,24 @@ steps:
 
 ---
 id: edbv1_X3TCNEU
-waiting for: a description   # take this line out when the movement is written
 name: Suspended Abdominal Fallout
 muscles:
   main: [abdominals]
   helping: [obliques]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: left
+body: hands and feet
+hands on: 60
+equipment: straps
+grip width: 0.8
 start:
+  arms raised: 70
+  arms to the side: 0
+  elbows bent: 5
+  palms face: down
 end:
+  hands move: yes
+  arms raised: 150
 steps:
   - Attach a suspension trainer to a high anchor point and adjust the straps to waist height.
   - Stand facing away from the anchor point and hold the handles with your arms extended in front of you.
@@ -1020,16 +1465,25 @@ steps:
 
 ---
 id: edbv1_IaGQCrC
-waiting for: a description   # take this line out when the movement is written
 name: Suspended Push-Up
 muscles:
   main: [lower chest]
   helping: [upper chest, triceps, front delt, abdominals]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: left
+body: hands and feet
+hands on: 40
+equipment: straps
+grip width: 1.3
 start:
+  arms raised: 78
+  elbows bent: 5
+  palms face: down
 end:
+  hands move: yes
+  arms raised: 50
+  arms to the side: 75
+  elbows bent: 95
 steps:
   - Find a suspension trainer and adjust it to an appropriate height.
   - Stand facing away from the anchor point and hold the handles with an overhand grip.
@@ -1040,15 +1494,24 @@ steps:
 
 ---
 id: edbv1_R1WYG5D
-waiting for: a description   # take this line out when the movement is written
 name: Suspended Reverse Crunch
 muscles:
   main: [abdominals]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: left
+body: hands and feet
+feet on: 38
+equipment: straps
+handle: ankle
 start:
+  hips bent: 5
+  elbows bent: 3
 end:
+  hands move: yes
+  hips bent: 105
+  knees: 105
+  arms raised: 105
+  back rounded: 20
 steps:
   - Hang from a pull-up bar with your arms fully extended and your palms facing away from you.
   - Engage your core and lift your knees up towards your chest, curling your pelvis towards your ribcage.
@@ -1085,16 +1548,29 @@ steps:
 
 ---
 id: edbv1_QpXqiq8
-waiting for: a description   # take this line out when the movement is written
 name: Suspended Split Squat
 muscles:
   main: [quadriceps]
   helping: [glutes, hamstrings, calves]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: bands
+handle: ankle
+held with: right hand
+pulls from: above
 start:
+  knees: 5
+  hands: on hips
+  right:
+    hips bent: -15
+    knees: 70
 end:
+  knees: 85
+  lean: 12
+  right:
+    hips bent: -20
+    knees: 75
 steps:
   - Stand facing away from a suspension trainer with your feet shoulder-width apart.
   - Extend one leg forward and place the top of your foot in the foot cradle of the suspension trainer.

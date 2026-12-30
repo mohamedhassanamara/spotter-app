@@ -19,14 +19,11 @@ class Exercises extends Table {
   /// v7: full image URLs from other free sources (wger), after the free-exercise-db [images].
   TextColumn get extraImages => text().withDefault(const Constant('[]'))();
 
-  /// v7: fedb (free-exercise-db) | wger | edb_v1 | custom.
+  /// library | custom.
   TextColumn get source => text().nullable()();
 
   /// v7: JSON licence/author credits of the merged sources.
   TextColumn get credit => text().nullable()();
-
-  /// v7: this exercise's own ExerciseDB V1 GIF id (V1 entries, or a merged duplicate).
-  TextColumn get edbV1Id => text().nullable()();
 
   @override
   Set<Column<Object>> get primaryKey => {id};
@@ -254,25 +251,6 @@ class AppSettings extends Table {
   Set<Column<Object>> get primaryKey => {key};
 }
 
-/// Schema v2: which ExerciseDB V1 animation demonstrates each library exercise.
-@DataClassName('MediaMatchRow')
-class MediaMatches extends Table {
-  TextColumn get exerciseId => text()();
-
-  /// Null when nothing matched (or a manual override says "no demo").
-  TextColumn get edbId => text().nullable()();
-  TextColumn get edbName => text().nullable()();
-  TextColumn get gifUrl => text().nullable()();
-  RealColumn get confidence => real().withDefault(const Constant(0))();
-
-  /// auto | override (assets/media_overrides.json) | manual (picked in the debug screen)
-  TextColumn get source => text().withDefault(const Constant('auto'))();
-  DateTimeColumn get updatedAt => dateTime()();
-
-  @override
-  Set<Column<Object>> get primaryKey => {exerciseId};
-}
-
 /// Schema v2: a YouTube tutorial pinned to an exercise.
 class PinnedVideos extends Table {
   TextColumn get exerciseId => text()();
@@ -281,30 +259,6 @@ class PinnedVideos extends Table {
   TextColumn get channel => text().withDefault(const Constant(''))();
   IntColumn get startSeconds => integer().withDefault(const Constant(0))();
   DateTimeColumn get pinnedAt => dateTime()();
-
-  @override
-  Set<Column<Object>> get primaryKey => {exerciseId};
-}
-
-/// Schema v6: our exercise → ExerciseDB V2 exerciseId. Exercise IDs are stable and may be kept
-/// permanently (AscendAPI caching policy); media URLs and text never live here.
-@DataClassName('EdbV2Map')
-class EdbV2Maps extends Table {
-  TextColumn get exerciseId => text()();
-
-  /// Null while queued or when nothing fits.
-  TextColumn get edbId => text().nullable()();
-
-  /// auto (high-confidence) | confirmed (picked in the debug screen) | queued (needs review) | none
-  TextColumn get status => text()();
-  RealColumn get confidence => real().withDefault(const Constant(0))();
-
-  /// The search term used.
-  TextColumn get query => text().withDefault(const Constant(''))();
-
-  /// Queued items: top candidates as JSON [{id, name, score}] for the review screen.
-  TextColumn get candidates => text().withDefault(const Constant('[]'))();
-  DateTimeColumn get updatedAt => dateTime()();
 
   @override
   Set<Column<Object>> get primaryKey => {exerciseId};

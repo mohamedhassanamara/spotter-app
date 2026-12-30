@@ -1,17 +1,39 @@
 ---
 id: edbv1_P14Dz9D
-waiting for: a description   # take this line out when the movement is written
 name: Cable Single-Arm Incline Fly on Exercise Ball
 other names:
   - cable one arm incline fly on exercise ball
 muscles:
   main: [upper chest]
   helping: [lower chest, front delt, triceps]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: front left
+  height: 10
+body: lying
+on: ball
+equipment: cable
+handle: single
+held with: right hand
+pulls from: right
+pulls from height: low
+distance: 60
 start:
+  lean: 30
+  left:
+    hands: on hips
+  right:
+    arms raised: 115
+    arms to the side: 5
+    elbows bent: 12
+    elbows point: out
+    palms face: in
 end:
+  right:
+    arms raised: 85
+    arms to the side: 85
+    elbows bent: 25
+    elbows point: back
+    palms face: forward
 steps:
   - Sit on an exercise ball with your feet flat on the ground and your back against an incline bench.
   - Hold a cable handle in one hand with your arm extended and palm facing inward.
@@ -21,18 +43,39 @@ steps:
 
 ---
 id: edbv1_GKEH6jj
-waiting for: a description   # take this line out when the movement is written
 name: Cable Single-Arm Incline Press
 other names:
   - cable one arm incline press
 muscles:
   main: [upper chest]
   helping: [lower chest, front delt, triceps]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: front left
+  height: 10
+body: lying
+on: bench
+bench angle: 40
+equipment: cable
+handle: single
+held with: right hand
+pulls from: right
+pulls from height: low
+distance: 60
 start:
+  left:
+    hands: on hips
+  right:
+    arms raised: 60
+    arms to the side: 85
+    elbows bent: 95
+    elbows point: back-down
+    palms face: down
 end:
+  right:
+    arms raised: 110
+    arms to the side: 5
+    elbows bent: 5
+    elbows point: out
 steps:
   - Adjust the cable machine to a low pulley position.
   - Sit on an incline bench facing away from the cable machine.
@@ -44,18 +87,39 @@ steps:
 
 ---
 id: edbv1_6t00BsF
-waiting for: a description   # take this line out when the movement is written
 name: Cable Single-Arm Incline Press on Exercise Ball
 other names:
   - cable one arm incline press on exercise ball
 muscles:
   main: [upper chest]
   helping: [lower chest, front delt, triceps]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: front left
+  height: 10
+body: lying
+on: ball
+equipment: cable
+handle: single
+held with: right hand
+pulls from: right
+pulls from height: low
+distance: 60
 start:
+  lean: 30
+  left:
+    hands: on hips
+  right:
+    arms raised: 60
+    arms to the side: 85
+    elbows bent: 95
+    elbows point: back-down
+    palms face: down
 end:
+  right:
+    arms raised: 115
+    arms to the side: 5
+    elbows bent: 5
+    elbows point: out
 steps:
   - Sit on an exercise ball with your feet flat on the ground and your back resting against an incline bench.
   - Hold a cable handle in one hand and position your arm at a 90-degree angle with your elbow bent.
@@ -65,18 +129,38 @@ steps:
 
 ---
 id: edbv1_MKIelrR
-waiting for: a description   # take this line out when the movement is written
 name: Cable Single-Arm Press on Exercise Ball
 other names:
   - cable one arm press on exercise ball
 muscles:
   main: [lower chest]
   helping: [upper chest, front delt, triceps]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: front left
+  height: 10
+body: lying
+on: ball
+equipment: cable
+handle: single
+held with: right hand
+pulls from: right
+pulls from height: low
+distance: 60
 start:
+  left:
+    hands: on hips
+  right:
+    arms raised: 58
+    arms to the side: 85
+    elbows bent: 95
+    elbows point: back
+    palms face: down
 end:
+  right:
+    arms raised: 88
+    arms to the side: 5
+    elbows bent: 5
+    elbows point: out
 steps:
   - Sit on an exercise ball with your feet flat on the ground and your back straight.
   - Hold a cable handle in one hand and position your arm at chest height, elbow bent.
@@ -87,16 +171,31 @@ steps:
 
 ---
 id: edbv1_vAwm6rK
-waiting for: a description   # take this line out when the movement is written
 name: Cable Press on Exercise Ball
 muscles:
   main: [lower chest]
   helping: [upper chest, front delt, triceps]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: front left
+  height: 10
+body: lying
+on: ball
+equipment: cable
+handle: single
+pulls from: both sides
+pulls from height: low
+distance: 60
 start:
+  arms raised: 58
+  arms to the side: 85
+  elbows bent: 95
+  elbows point: back
+  palms face: down
 end:
+  arms raised: 88
+  arms to the side: 5
+  elbows bent: 5
+  elbows point: out
 steps:
   - Sit on an exercise ball with your feet flat on the ground and your knees at a 90-degree angle.
   - Hold the cable handles at chest height with your palms facing down and your elbows bent.
@@ -106,16 +205,33 @@ steps:
 
 ---
 id: edbv1_UKWTJWR
-waiting for: a description   # take this line out when the movement is written
 name: Cable Standing Up Straight Crossovers
 muscles:
   main: [lower chest]
   helping: [upper chest, front delt, triceps]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: front
+body: standing
+feet width: 0.6
+equipment: cable
+handle: single
+pulls from: both sides
+pulls from height: high
+distance: 60
 start:
+  lean: 0
+  arms raised: 95
+  arms to the side: 88
+  elbows bent: 5
+  elbows point: back
+  palms face: down
 end:
+  arms to the side: -42
+  palms face: in
+  left:
+    arms raised: 46
+  right:
+    arms raised: 36
 steps:
   - Stand in the middle of a cable machine with your feet shoulder-width apart.
   - Hold the handles of the cables with your palms facing down and your arms extended straight out to the sides.
@@ -125,16 +241,39 @@ steps:
 
 ---
 id: edbv1_j7XMAyn
-waiting for: a description   # take this line out when the movement is written
 name: Cable Upper Chest Crossovers
 muscles:
   main: [upper chest]
   helping: [lower chest, front delt, triceps]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: front
+body: standing
+equipment: cable
+handle: single
+pulls from: both sides
+pulls from height: low
+distance: 50
 start:
+  lean: 0
+  left:
+    foot forward: 25
+    knees: 15
+  right:
+    foot forward: -20
+  arms raised: 50
+  arms to the side: 88
+  elbows bent: 15
+  elbows point: back
+  palms face: forward
 end:
+  arms to the side: -25
+  elbows bent: 15
+  elbows point: out
+  palms face: in
+  left:
+    arms raised: 103
+  right:
+    arms raised: 94
 steps:
   - Attach the handles to the cables at chest height.
   - Stand in the center of the cable machine with one foot slightly in front of the other.
@@ -147,18 +286,24 @@ steps:
 
 ---
 id: edbv1_wigSg76
-waiting for: a description   # take this line out when the movement is written
 name: Clap Push-Up
 other names:
   - clap push up
 muscles:
   main: [lower chest]
   helping: [upper chest, triceps, front delt]
-# the app says: body weight
-body: 
-equipment: 
-start:
-end:
+camera:
+  from: front left
+body: hands and feet
+equipment: none
+positions:
+  1:
+    elbows bent: 5
+  2:
+    elbows bent: 95
+  3:
+    elbows bent: 0
+    hands: on chest
 steps:
   - Start in a high plank position with your hands slightly wider than shoulder-width apart.
   - Lower your body towards the ground by bending your elbows, keeping your core engaged.
@@ -168,18 +313,22 @@ steps:
 
 ---
 id: edbv1_vptOQ4N
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Deep Push-Up
 other names:
   - deep push up
 muscles:
   main: [lower chest]
   helping: [upper chest, triceps, front delt]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front left
+body: hands and feet
+grip width: 1.5
+equipment: dumbbells
 start:
+  elbows bent: 5
+  palms face: back
 end:
+  elbows bent: 118
 steps:
   - Start in a high plank position with your hands slightly wider than shoulder-width apart and your body in a straight line.
   - Lower your chest towards the ground by bending your elbows, keeping them close to your body.
@@ -188,18 +337,28 @@ steps:
 
 ---
 id: edbv1_Q497lAE
-waiting for: a description   # take this line out when the movement is written
 name: Drop Push-Up
 other names:
   - drop push up
 muscles:
   main: [lower chest]
   helping: [upper chest, triceps, front delt]
-# the app says: body weight
-body: 
-equipment: 
-start:
-end:
+camera:
+  from: left
+body: hands and feet
+equipment: none
+positions:
+  1:
+    elbows bent: 5
+  2:
+    elbows bent: 95
+  3:
+    hips bent: -12
+    knees: 33
+  4:
+    hips bent: -9
+    knees: 46
+    elbows bent: 5
 steps:
   - Start in a high plank position with your hands slightly wider than shoulder-width apart.
   - Lower your chest towards the ground, keeping your elbows close to your body.
@@ -209,18 +368,35 @@ steps:
 
 ---
 id: edbv1_NL6YBwN
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Decline Single-Arm Fly
 other names:
   - dumbbell decline one arm fly
 muscles:
   main: [lower chest]
   helping: [front delt]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: back
+  height: 30
+body: lying
+bench angle: -20
+equipment: dumbbell
+held with: right hand
 start:
+  left:
+    hands: on hips
+  right:
+    arms raised: 75
+    arms to the side: 5
+    elbows bent: 15
+    elbows point: out
+    palms face: in
 end:
+  right:
+    arms raised: 75
+    arms to the side: 85
+    elbows bent: 25
+    elbows point: back
+    palms face: forward
 steps:
   - Lie down on a decline bench with a dumbbell in one hand, resting it on your thigh.
   - Using your thigh to help raise the dumbbell, lift it up to shoulder width with your palm facing your torso.
@@ -231,16 +407,27 @@ steps:
 
 ---
 id: edbv1_Lt3iWnf
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Fly on Exercise Ball
 muscles:
   main: [lower chest]
   helping: [upper chest, front delt, triceps]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front left
+body: lying
+on: ball
+equipment: dumbbells
 start:
+  arms raised: 90
+  arms to the side: 5
+  elbows bent: 15
+  elbows point: out
+  palms face: in
 end:
+  arms raised: 85
+  arms to the side: 85
+  elbows bent: 25
+  elbows point: back
+  palms face: forward
 steps:
   - Sit on an exercise ball and hold a dumbbell in each hand.
   - Walk your feet forward and roll your body down until your head, neck, and upper back are supported by the ball.
@@ -251,16 +438,28 @@ steps:
 
 ---
 id: edbv1_HYe1ZqR
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Incline Fly on Exercise Ball
 muscles:
   main: [upper chest]
   helping: [lower chest, front delt]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front left
+body: lying
+on: ball
+equipment: dumbbells
 start:
+  lean: 30
+  arms raised: 115
+  arms to the side: 5
+  elbows bent: 15
+  elbows point: out
+  palms face: in
 end:
+  arms raised: 85
+  arms to the side: 85
+  elbows bent: 25
+  elbows point: back
+  palms face: forward
 steps:
   - Set up an incline bench at a 45-degree angle.
   - Sit on an exercise ball and roll forward until your upper back is resting on the incline bench.
@@ -271,18 +470,34 @@ steps:
 
 ---
 id: edbv1_Gw2HFvW
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Incline Single-Arm Fly
 other names:
   - dumbbell incline one arm fly
 muscles:
   main: [upper chest]
   helping: [lower chest, front delt, triceps]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front right
+body: lying
+bench angle: 40
+equipment: dumbbell
+held with: right hand
 start:
+  left:
+    hands: on hips
+  right:
+    arms raised: 125
+    arms to the side: 5
+    elbows bent: 12
+    elbows point: out
+    palms face: in
 end:
+  right:
+    arms raised: 90
+    arms to the side: 85
+    elbows bent: 25
+    elbows point: back
+    palms face: forward
 steps:
   - Adjust the incline bench to a 30-45 degree angle.
   - Sit on the bench with a dumbbell in one hand, resting it on your thigh.
@@ -294,18 +509,35 @@ steps:
 
 ---
 id: edbv1_LLNh6q5
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Incline Single-Arm Fly on Exercise Ball
 other names:
   - dumbbell incline one arm fly on exercise ball
 muscles:
   main: [upper chest]
   helping: [lower chest, front delt]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front right
+body: lying
+on: ball
+equipment: dumbbell
+held with: right hand
 start:
+  lean: 30
+  left:
+    hands: on hips
+  right:
+    arms raised: 115
+    arms to the side: 5
+    elbows bent: 12
+    elbows point: out
+    palms face: in
 end:
+  right:
+    arms raised: 85
+    arms to the side: 85
+    elbows bent: 25
+    elbows point: back
+    palms face: forward
 steps:
   - Sit on an exercise ball with a dumbbell in one hand.
   - Walk your feet forward and roll your body down until your head, neck, and upper back are supported on the ball.
@@ -317,18 +549,33 @@ steps:
 
 ---
 id: edbv1_rDAiRf9
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Incline Single-Arm Press
 other names:
   - dumbbell incline one arm press
 muscles:
   main: [upper chest]
   helping: [lower chest, front delt, triceps]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front right
+body: lying
+bench angle: 40
+equipment: dumbbell
+held with: right hand
 start:
+  left:
+    hands: on hips
+  right:
+    arms raised: 60
+    arms to the side: 85
+    elbows bent: 95
+    elbows point: back-down
+    palms face: down
 end:
+  right:
+    arms raised: 130
+    arms to the side: 0
+    elbows bent: 5
+    elbows point: out
 steps:
   - Sit on an incline bench with a dumbbell in one hand, resting on your thigh.
   - Lie back on the bench and position the dumbbell at shoulder level, palm facing forward.
@@ -338,18 +585,34 @@ steps:
 
 ---
 id: edbv1_Bg5JKSH
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Incline Single-Arm Press on Exercise Ball
 other names:
   - dumbbell incline one arm press on exercise ball
 muscles:
   main: [upper chest]
   helping: [lower chest, front delt, triceps]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front right
+body: lying
+on: ball
+equipment: dumbbell
+held with: right hand
 start:
+  lean: 30
+  left:
+    hands: on hips
+  right:
+    arms raised: 60
+    arms to the side: 85
+    elbows bent: 95
+    elbows point: back-down
+    palms face: down
 end:
+  right:
+    arms raised: 115
+    arms to the side: 0
+    elbows bent: 5
+    elbows point: out
 steps:
   - Sit on an exercise ball with a dumbbell in one hand, feet flat on the ground.
   - Slowly walk your feet forward, rolling the ball until your head, neck, and upper back are supported on the ball.
@@ -360,16 +623,28 @@ steps:
 
 ---
 id: edbv1_bfiHMpI
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Incline Press on Exercise Ball
 muscles:
   main: [upper chest]
   helping: [lower chest, front delt, triceps]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front left
+  height: 10
+body: lying
+on: ball
+equipment: dumbbells
 start:
+  lean: 30
+  arms raised: 60
+  arms to the side: 85
+  elbows bent: 95
+  elbows point: back-down
+  palms face: down
 end:
+  arms raised: 115
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: out
 steps:
   - Sit on an exercise ball with a dumbbell in each hand, palms facing forward.
   - Slowly walk your feet forward, rolling your body down the ball until your head, neck, and upper back are supported on the ball.
@@ -380,16 +655,24 @@ steps:
 
 ---
 id: edbv1_iK59oEA
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Lying Pullover on Exercise Ball
 muscles:
   main: [lower chest]
   helping: [upper chest, triceps, front delt, upper back]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front left
+body: lying
+on: ball
+equipment: dumbbell
 start:
+  lean: 15
+  arms raised: 100
+  arms to the side: 0
+  elbows bent: 10
+  elbows point: out
+  palms face: up
 end:
+  arms raised: 168
 steps:
   - Sit on an exercise ball and roll forward until your upper back is resting on the ball.
   - Hold a dumbbell with both hands and extend your arms straight up over your chest.
@@ -399,18 +682,34 @@ steps:
 
 ---
 id: edbv1_o5Jsk92
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Single-Arm Bench Fly
 other names:
   - dumbbell one arm bench fly
 muscles:
   main: [lower chest]
   helping: [upper chest, front delt]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front right
+  height: 10
+body: lying
+equipment: dumbbell
+held with: right hand
 start:
+  left:
+    hands: on hips
+  right:
+    arms raised: 90
+    arms to the side: 5
+    elbows bent: 12
+    elbows point: out
+    palms face: in
 end:
+  right:
+    arms raised: 85
+    arms to the side: 85
+    elbows bent: 25
+    elbows point: back
+    palms face: forward
 steps:
   - Sit on a flat bench with a dumbbell in one hand, resting it on top of your thigh.
   - Lie back on the bench, keeping the dumbbell pressed against your thigh.
@@ -422,18 +721,35 @@ steps:
 
 ---
 id: edbv1_Bpkf41o
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Single-Arm Chest Fly on Exercise Ball
 other names:
   - dumbbell one arm chest fly on exercise ball
 muscles:
   main: [lower chest]
   helping: [upper chest, front delt, triceps]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front
+  height: 15
+body: lying
+on: ball
+equipment: dumbbell
+held with: right hand
 start:
+  left:
+    hands: on chest
+  right:
+    arms raised: 90
+    arms to the side: 5
+    elbows bent: 15
+    elbows point: out
+    palms face: in
 end:
+  right:
+    arms raised: 80
+    arms to the side: 85
+    elbows bent: 30
+    elbows point: back
+    palms face: forward
 steps:
   - Sit on an exercise ball with a dumbbell in one hand and your feet flat on the ground.
   - Walk your feet forward, rolling the ball until your upper back is supported on the ball and your head, neck, and shoulders are off the ball.
@@ -445,18 +761,34 @@ steps:
 
 ---
 id: edbv1_REGM1dE
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Single-Arm Decline Chest Press
 other names:
   - dumbbell one arm decline chest press
 muscles:
   main: [lower chest]
   helping: [triceps, front delt]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: back right
+  height: 25
+body: lying
+bench angle: -20
+equipment: dumbbell
+held with: right hand
 start:
+  left:
+    hands: on hips
+  right:
+    arms raised: 72
+    arms to the side: 0
+    elbows bent: 5
+    elbows point: out
+    palms face: down
 end:
+  right:
+    arms raised: 50
+    arms to the side: 85
+    elbows bent: 92
+    elbows point: back-up
 steps:
   - Lie on a decline bench with a dumbbell in one hand, resting on your chest.
   - Place your feet flat on the ground and keep your back pressed against the bench.
@@ -466,18 +798,34 @@ steps:
 
 ---
 id: edbv1_Am02iPd
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Single-Arm Fly on Exercise Ball
 other names:
   - dumbbell one arm fly on exercise ball
 muscles:
   main: [lower chest]
   helping: [upper chest, front delt, triceps]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front right
+body: lying
+on: ball
+equipment: dumbbell
+held with: right hand
 start:
+  left:
+    hands: on hips
+  right:
+    arms raised: 90
+    arms to the side: 5
+    elbows bent: 12
+    elbows point: out
+    palms face: in
 end:
+  right:
+    arms raised: 85
+    arms to the side: 85
+    elbows bent: 25
+    elbows point: back
+    palms face: forward
 steps:
   - Sit on an exercise ball with a dumbbell in one hand and your feet flat on the ground.
   - Walk your feet forward and roll your body down until your upper back is resting on the exercise ball.
@@ -488,18 +836,33 @@ steps:
 
 ---
 id: edbv1_PDaMuyV
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Single-Arm Incline Chest Press
 other names:
   - dumbbell one arm incline chest press
 muscles:
   main: [upper chest]
   helping: [lower chest, front delt, triceps]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front
+body: lying
+bench angle: 45
+equipment: dumbbell
+held with: right hand
 start:
+  left:
+    hands: on knees
+  right:
+    arms raised: 55
+    arms to the side: 75
+    elbows bent: 115
+    elbows point: back-down
+    palms face: down
 end:
+  right:
+    arms raised: 135
+    arms to the side: 0
+    elbows bent: 5
+    elbows point: out
 steps:
   - Adjust the incline bench to a 45-degree angle.
   - Sit on the bench with your back against the pad and feet flat on the ground.
@@ -510,18 +873,33 @@ steps:
 
 ---
 id: edbv1_QZFv5ui
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Single-Arm Press on Exercise Ball
 other names:
   - dumbbell one arm press on exercise ball
 muscles:
   main: [lower chest]
   helping: [upper chest, front delt, triceps, abdominals]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: right
+body: lying
+on: ball
+equipment: dumbbell
+held with: right hand
 start:
+  left:
+    hands: on hips
+  right:
+    arms raised: 60
+    arms to the side: 85
+    elbows bent: 90
+    elbows point: back
+    palms face: down
 end:
+  right:
+    arms raised: 90
+    arms to the side: 0
+    elbows bent: 5
+    elbows point: out
 steps:
   - Sit on an exercise ball with your feet flat on the ground and your knees bent at a 90-degree angle.
   - Hold a dumbbell in one hand and position it at shoulder height, with your elbow bent and palm facing forward.
@@ -531,18 +909,30 @@ steps:
 
 ---
 id: edbv1_bQHPBU3
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Single-Arm Pullover on Exercise Ball
 other names:
   - dumbbell one arm pullover on exercise ball
 muscles:
   main: [lower chest]
   helping: [upper chest, triceps, lats, upper back]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: right
+body: lying
+on: ball
+equipment: dumbbell
+held with: right hand
 start:
+  left:
+    hands: on hips
+  right:
+    arms raised: 90
+    arms to the side: 0
+    elbows bent: 10
+    elbows point: out
+    palms face: in
 end:
+  right:
+    arms raised: 165
 steps:
   - Sit on an exercise ball with your feet flat on the ground and your knees bent at a 90-degree angle.
   - Hold a dumbbell with one hand and extend your arm straight up above your chest.
@@ -552,18 +942,32 @@ steps:
 
 ---
 id: edbv1_pH2x2jj
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Single-Leg Fly on Exercise Ball
 other names:
   - dumbbell one leg fly on exercise ball
 muscles:
   main: [lower chest]
   helping: [upper chest, front delt, triceps]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front left
+body: lying
+on: ball
+equipment: dumbbells
 start:
+  right:
+    hips bent: 0
+    knees: 3
+  arms raised: 90
+  arms to the side: 5
+  elbows bent: 15
+  elbows point: out
+  palms face: in
 end:
+  arms raised: 85
+  arms to the side: 85
+  elbows bent: 25
+  elbows point: back
+  palms face: forward
 steps:
   - Sit on an exercise ball with a dumbbell in each hand, palms facing each other.
   - Place one foot on the ground and extend the other leg straight out in front of you.
@@ -574,16 +978,27 @@ steps:
 
 ---
 id: edbv1_O8o7q4d
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Press on Exercise Ball
 muscles:
   main: [lower chest]
   helping: [upper chest, front delt, triceps]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front left
+  height: 10
+body: lying
+on: ball
+equipment: dumbbells
 start:
+  arms raised: 60
+  arms to the side: 85
+  elbows bent: 90
+  elbows point: back
+  palms face: down
 end:
+  arms raised: 90
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: out
 steps:
   - Sit on an exercise ball with your feet flat on the ground and dumbbells in each hand, resting on your thighs.
   - Slowly walk your feet forward, rolling the exercise ball until your lower back is supported on the ball and your knees are at a 90-degree angle.
@@ -594,16 +1009,25 @@ steps:
 
 ---
 id: edbv1_lI7easp
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Pullover Hip Extension on Exercise Ball
 muscles:
   main: [lower chest]
   helping: [upper chest, triceps, front delt, abdominals]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: left
+body: bridge
+on: ball
+equipment: dumbbell
 start:
+  hips height: 30
+  arms raised: 132
+  arms to the side: 0
+  elbows bent: 10
+  elbows point: out
+  palms face: up
 end:
+  hips height: 55
+  arms raised: 165
 steps:
   - Sit on an exercise ball with your feet flat on the ground and the dumbbell resting on your thighs.
   - Slowly walk your feet forward, rolling the exercise ball down your back until your head, neck, and upper back are supported on the ball.
@@ -616,16 +1040,23 @@ steps:
 
 ---
 id: edbv1_FSD6PGL
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Pullover on Exercise Ball
 muscles:
   main: [lower chest]
   helping: [upper chest, triceps, lats]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: left
+body: lying
+on: ball
+equipment: dumbbell
 start:
+  arms raised: 90
+  arms to the side: 0
+  elbows bent: 10
+  elbows point: out
+  palms face: up
 end:
+  arms raised: 165
 steps:
   - Sit on an exercise ball and hold a dumbbell with both hands above your chest, arms extended.
   - Slowly lower the dumbbell behind your head while keeping your arms straight.
@@ -660,16 +1091,22 @@ steps:
 
 ---
 id: edbv1_HbSG1Pw
-waiting for: a description   # take this line out when the movement is written
 name: Isometric Chest Squeeze
 muscles:
   main: [lower chest]
   helping: [upper chest, triceps, front delt]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: front left
+body: standing
+equipment: none
 start:
+  knees: 8
+  arms raised: 85
+  arms to the side: 25
+  elbows bent: 5
+  palms face: in
 end:
+  arms to the side: -17
 steps:
   - Stand with your feet shoulder-width apart and your knees slightly bent.
   - Extend your arms straight out in front of you, parallel to the ground, with your palms facing each other.
@@ -680,18 +1117,36 @@ steps:
 
 ---
 id: edbv1_rg59QCH
-waiting for: a description   # take this line out when the movement is written
 name: Kettlebell Single-Arm Floor Press
 other names:
   - kettlebell one arm floor press
 muscles:
   main: [lower chest]
   helping: [upper chest, triceps, front delt]
-# the app says: kettlebell
-body: 
-equipment: 
+camera:
+  from: right
+  height: 10
+body: lying
+on: floor
+equipment: kettlebell
+held with: right hand
 start:
+  knees: 95
+  left:
+    arms raised: 40
+    arms to the side: 88
+    palms face: forward
+  right:
+    arms raised: 88
+    arms to the side: 0
+    elbows bent: 3
+    elbows point: back
+    palms face: down
 end:
+  right:
+    arms raised: 45
+    arms to the side: 85
+    elbows bent: 85
 steps:
   - Lie flat on your back on the floor with your knees bent and feet flat on the ground.
   - Hold the kettlebell in one hand with your palm facing towards your feet and your arm extended straight up towards the ceiling.
@@ -701,7 +1156,6 @@ steps:
 
 ---
 id: Leverage_Incline_Chest_Press
-waiting for: a description   # take this line out when the movement is written
 name: Machine Incline Chest Press
 other names:
   - Leverage Incline Chest Press
@@ -710,11 +1164,23 @@ other names:
 muscles:
   main: [upper chest]
   helping: [front delt, lower chest, triceps]
-# the app says: leverage machine
-body: 
-equipment: 
+camera:
+  from: left
+body: seated
+on: machine seat
+bench angle: 55
+equipment: machine
+machine moves: hands
 start:
+  arms raised: 65
+  arms to the side: 80
+  elbows bent: 110
+  elbows point: back
+  palms face: down
 end:
+  arms raised: 95
+  arms to the side: 15
+  elbows bent: 5
 steps:
   - Adjust the seat and backrest of the leverage machine to a comfortable position.
   - Sit on the machine with your back against the backrest and your feet flat on the floor.
@@ -725,18 +1191,29 @@ steps:
 
 ---
 id: edbv1_vsVoPHt
-waiting for: a description   # take this line out when the movement is written
 name: Machine Decline Chest Press
 other names:
   - lever decline chest press
 muscles:
   main: [lower chest]
   helping: [triceps, rear delt]
-# the app says: leverage machine
-body: 
-equipment: 
+camera:
+  from: left
+body: seated
+on: machine seat
+bench angle: 75
+equipment: machine
+machine moves: hands
 start:
+  arms raised: 40
+  arms to the side: 80
+  elbows bent: 110
+  elbows point: back-up
+  palms face: down
 end:
+  arms raised: 50
+  arms to the side: 10
+  elbows bent: 5
 steps:
   - Adjust the seat height and backrest of the leverage machine to a comfortable position.
   - Sit on the machine with your back against the backrest and your feet flat on the floor.
@@ -748,16 +1225,26 @@ steps:
 
 ---
 id: edbv1_wDN97Ca
-waiting for: a description   # take this line out when the movement is written
 name: Machine Inner Chest Press
 muscles:
   main: [lower chest]
   helping: [upper chest, triceps, rear delt]
-# the app says: leverage machine
-body: 
-equipment: 
+camera:
+  from: front left
+body: seated
+on: machine seat
+equipment: machine
+machine moves: hands
 start:
+  arms raised: 60
+  arms to the side: 60
+  elbows bent: 130
+  elbows point: out-down
+  palms face: in
 end:
+  arms raised: 82
+  arms to the side: -8
+  elbows bent: 5
 steps:
   - Adjust the seat height and position yourself on the machine with your back flat against the pad.
   - Grasp the handles with an overhand grip and position your elbows at a 90-degree angle.
@@ -767,16 +1254,30 @@ steps:
 
 ---
 id: edbv1_aDoFKrE
-waiting for: a description   # take this line out when the movement is written
 name: Medicine Ball Chest Pass
 muscles:
   main: [lower chest]
   helping: [upper chest, front delt, triceps]
-# the app says: medicine ball
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: medicine ball
 start:
+  knees: 15
+  arms raised: 25
+  arms to the side: 35
+  elbows bent: 115
+  elbows point: down-out
+  palms face: in
+  left:
+    foot forward: 25
+  right:
+    foot forward: -20
 end:
+  lean: 8
+  arms raised: 85
+  arms to the side: 0
+  elbows bent: 5
 steps:
   - Stand with your feet shoulder-width apart, holding the medicine ball at chest level.
   - Extend your arms forward, pushing the medicine ball away from your chest with force.
@@ -786,16 +1287,44 @@ steps:
 
 ---
 id: edbv1_dCJnuVq
-waiting for: a description   # take this line out when the movement is written
 name: Medicine Ball Chest Push from 3 Point Stance
 muscles:
   main: [lower chest]
   helping: [upper chest, front delt, triceps]
-# the app says: medicine ball
-body: 
-equipment: 
-start:
-end:
+camera:
+  from: left
+body: standing
+equipment: medicine ball
+feet width: 1.4
+positions:
+  1:
+    lean: 68
+    knees: 72
+    arms raised: 80
+    arms to the side: 0
+    elbows bent: 5
+    palms face: in
+    left:
+      foot forward: 25
+    right:
+      foot forward: -35
+  2:
+    lean: 45
+    knees: 55
+    arms raised: 25
+    arms to the side: 35
+    elbows bent: 115
+    elbows point: down-out
+  3:
+    lean: 25
+    knees: 45
+    arms raised: 95
+    arms to the side: 0
+    elbows bent: 5
+    left:
+      foot forward: -45
+    right:
+      foot forward: 45
 steps:
   - Start in a 3 point stance with one hand on the medicine ball and the other hand on the ground.
   - Extend your legs and position your body in a straight line.
@@ -805,16 +1334,28 @@ steps:
 
 ---
 id: edbv1_7aolH9D
-waiting for: a description   # take this line out when the movement is written
 name: Medicine Ball Chest Push Multiple Response
 muscles:
   main: [lower chest]
   helping: [upper chest, triceps, front delt]
-# the app says: medicine ball
-body: 
-equipment: 
+camera:
+  from: left
+body: kneeling
+equipment: medicine ball
 start:
+  lean: 15
+  knees: 125
+  arms raised: 25
+  arms to the side: 35
+  elbows bent: 115
+  elbows point: down-out
+  palms face: in
 end:
+  lean: 8
+  knees: 85
+  arms raised: 90
+  arms to the side: 0
+  elbows bent: 5
 steps:
   - Stand with your feet shoulder-width apart, holding a medicine ball at chest level.
   - Extend your arms forward, pushing the medicine ball away from your chest.
@@ -823,16 +1364,33 @@ steps:
 
 ---
 id: edbv1_jeHtrlO
-waiting for: a description   # take this line out when the movement is written
 name: Medicine Ball Chest Push Single Response
 muscles:
   main: [lower chest]
   helping: [upper chest, triceps, front delt]
-# the app says: medicine ball
-body: 
-equipment: 
-start:
-end:
+camera:
+  from: front left
+body: kneeling
+equipment: medicine ball
+positions:
+  1:
+    lean: 5
+    knees: 92
+    arms raised: 25
+    arms to the side: 35
+    elbows bent: 115
+    elbows point: down-out
+    palms face: in
+  2:
+    lean: 15
+    knees: 75
+    arms raised: 90
+    arms to the side: 0
+    elbows bent: 5
+  3:
+    lean: 45
+    knees: 45
+    arms raised: 95
 steps:
   - Stand with your feet shoulder-width apart, holding the medicine ball at chest level.
   - Extend your arms forward, pushing the medicine ball away from your chest.
@@ -841,18 +1399,24 @@ steps:
 
 ---
 id: edbv1_Snj1wSv
-waiting for: a description   # take this line out when the movement is written
 name: Plyo Push-Up
 other names:
   - plyo push up
 muscles:
   main: [lower chest]
   helping: [upper chest, triceps, front delt, abdominals]
-# the app says: body weight
-body: 
-equipment: 
-start:
-end:
+camera:
+  from: left
+body: hands and feet
+equipment: none
+positions:
+  1:
+    elbows bent: 5
+  2:
+    elbows bent: 95
+  3:
+    elbows bent: 0
+    hands: on chest
 steps:
   - Start in a high plank position with your hands slightly wider than shoulder-width apart.
   - Lower your chest towards the ground by bending your elbows, keeping your body in a straight line.
@@ -862,18 +1426,22 @@ steps:
 
 ---
 id: edbv1_wVompEp
-waiting for: a description   # take this line out when the movement is written
 name: BOSU Ball Push-Up
 other names:
   - push up on bosu ball
 muscles:
   main: [lower chest]
   helping: [upper chest, triceps, front delt, abdominals]
-# the app says: bosu ball
-body: 
-equipment: 
+camera:
+  from: left
+body: hands and feet
+hands on: half ball
+equipment: none
+grip width: 0.7
 start:
+  elbows bent: 5
 end:
+  elbows bent: 95
 steps:
   - Place the bosu ball on the ground with the flat side facing up.
   - Position yourself in a push-up position with your hands on the outer edges of the bosu ball.
@@ -883,18 +1451,28 @@ steps:
 
 ---
 id: edbv1_zoOvPcx
-waiting for: a description   # take this line out when the movement is written
 name: Smith Machine Wide-Grip Bench Press
 other names:
   - smith wide grip bench press
 muscles:
   main: [lower chest]
   helping: [upper chest, triceps, rear delt]
-# the app says: smith machine
-body: 
-equipment: 
+camera:
+  from: front left
+  height: 15
+body: lying
+equipment: smith machine
+grip width: 2.4
 start:
+  arms raised: 70
+  arms to the side: 20
+  elbows bent: 5
+  elbows point: back
+  palms face: down
 end:
+  arms raised: 76
+  arms to the side: 106
+  elbows bent: 60
 steps:
   - Adjust the bench to a comfortable position on the smith machine.
   - Lie down on the bench with your feet flat on the ground.
@@ -906,18 +1484,29 @@ steps:
 
 ---
 id: edbv1_wi2H9QX
-waiting for: a description   # take this line out when the movement is written
 name: Smith Machine Wide-Grip Decline Bench Press
 other names:
   - smith wide grip decline bench press
 muscles:
   main: [lower chest]
   helping: [triceps, rear delt]
-# the app says: smith machine
-body: 
-equipment: 
+camera:
+  from: front left
+  height: 15
+body: lying
+bench angle: -20
+equipment: smith machine
+grip width: 2.4
 start:
+  arms raised: 56
+  arms to the side: 20
+  elbows bent: 5
+  elbows point: back
+  palms face: down
 end:
+  arms raised: 73
+  arms to the side: 106
+  elbows bent: 60
 steps:
   - Adjust the decline bench to the desired angle.
   - Lie down on the bench with your feet secured under the foot pads.
@@ -929,41 +1518,56 @@ steps:
 
 ---
 id: edbv1_PSlvNMs
-waiting for: a description   # take this line out when the movement is written
 name: Weighted Drop Push-Up
 other names:
   - weighted drop push up
 muscles:
   main: [lower chest]
   helping: [upper chest, triceps, front delt]
-# the app says: weighted
-body: 
-equipment: 
-start:
-end:
+camera:
+  from: front left
+body: hands and feet
+equipment: none
+also show: [weight on back]
+positions:
+  1:
+    grip width: 0.85
+    arms raised: 80
+    elbows bent: 100
+    elbows point: back-out
+  2:
+    grip width: 1.3
+    hand up: 14
+    elbows bent: 25
+  3:
+    grip width: 2
+    hand up: 0
+    elbows bent: 80
+    elbows point: out
 steps:
-  - Start in a high plank position with your hands slightly wider than shoulder-width apart and your feet together.
-  - Lower your chest towards the ground, keeping your elbows close to your body.
-  - Once your chest is just above the ground, explosively push yourself up, lifting your hands off the ground.
-  - As you push up, quickly move your hands out to the sides and slightly forward, allowing your body to drop down towards the ground.
-  - Catch yourself with your hands in the wider position and immediately lower your chest towards the ground again.
-  - Repeat the push-up motion, dropping down and catching yourself with your hands in the narrower position.
-  - Continue alternating between the wider and narrower hand positions for the desired number of repetitions.
-
+  - Start in a push-up position with a plate on your upper back and your hands close together.
+  - Lower your chest, then push up hard enough for your hands to leave the floor.
+  - Land with your hands wide and your elbows soft, and go straight down.
+  - Push off again to bring your hands back together.
 ---
 id: edbv1_JmMVpR3
-waiting for: a description   # take this line out when the movement is written
 name: Wide Hand Push-Up
 other names:
   - wide hand push up
 muscles:
   main: [lower chest]
   helping: [upper chest, triceps, front delt]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: front left
+  height: 15
+body: hands and feet
+equipment: none
+grip width: 2
 start:
+  elbows bent: 5
+  elbows point: out
 end:
+  elbows bent: 85
 steps:
   - Start in a high plank position with your hands wider than shoulder-width apart.
   - Keep your body in a straight line from head to toe.
@@ -973,16 +1577,54 @@ steps:
 
 ---
 id: edbv1_pX9Elbe
-waiting for: a description   # take this line out when the movement is written
 name: Medicine Ball Chest Push with Run Release
 muscles:
   main: [lower chest]
   helping: [upper chest, triceps, front delt, abdominals]
-# the app says: medicine ball
-body: 
-equipment: 
-start:
-end:
+camera:
+  from: left
+body: standing
+equipment: medicine ball
+positions:
+  1:
+    lean: 40
+    knees: 60
+    arms raised: 45
+    arms to the side: 0
+    elbows bent: 15
+    elbows point: out
+    palms face: in
+  2:
+    lean: 25
+    knees: 45
+    arms raised: 25
+    arms to the side: 35
+    elbows bent: 115
+    elbows point: down-out
+    left:
+      foot forward: 35
+    right:
+      foot forward: -30
+  3:
+    lean: 20
+    knees: 30
+    arms raised: 90
+    arms to the side: 0
+    elbows bent: 5
+    left:
+      foot forward: -35
+    right:
+      foot forward: 40
+  4:
+    lean: 22
+    knees: 40
+    left:
+      hips bent: 75
+      knees: 95
+    right:
+      foot forward: 0
+      knees: 15
+      heels up: 30
 steps:
   - Stand with your feet shoulder-width apart, holding a medicine ball at chest level.
   - Step forward with your right foot and simultaneously push the medicine ball forward, extending your arms fully.
@@ -993,18 +1635,36 @@ steps:
 
 ---
 id: edbv1_oROuvrX
-waiting for: a description   # take this line out when the movement is written
 name: Machine Unilateral Row
 other names:
   - lever unilateral row
 muscles:
   main: [upper back]
   helping: [biceps, forearms]
-# the app says: leverage machine
-body: 
-equipment: 
+camera:
+  from: right
+body: seated
+on: machine seat
+back rest: no
+equipment: machine
+machine moves: hands
+held with: right hand
+also show: [chest pad]
 start:
+  left:
+    hands: on knees
+  right:
+    arms raised: 80
+    arms to the side: 5
+    elbows bent: 5
+    elbows point: down-out
+    palms face: down
 end:
+  right:
+    arms raised: 5
+    arms to the side: 40
+    elbows bent: 95
+    elbows point: back-out
 steps:
   - Adjust the seat height and position yourself facing the machine.
   - Grasp the handles with an overhand grip and keep your back straight.
@@ -1014,18 +1674,25 @@ steps:
 
 ---
 id: edbv1_qLpO4vV
-waiting for: a description   # take this line out when the movement is written
 name: Stability Ball Back Extension
 other names:
   - back extension on exercise ball
 muscles:
   main: [lower back]
   helping: [glutes, hamstrings]
-# the app says: stability ball
-body: 
-equipment: 
+camera:
+  from: left
+body: face down
+on: ball
+equipment: none
 start:
+  lean: -22
+  back rounded: 30
+  knees: 35
+  hands: on shoulders
 end:
+  lean: 15
+  back rounded: 0
 steps:
   - Place the stability ball on the ground and lie face down on top of it, with your hips resting on the ball and your feet against a wall or other stable surface.
   - Position your hands behind your head or crossed over your chest.
@@ -1035,16 +1702,26 @@ steps:
 
 ---
 id: edbv1_cA9FuWG
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Bent Arm Pullover
 muscles:
   main: [lats]
   helping: [triceps, lower chest]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: left
+body: lying
+equipment: barbell
+grip width: 1
 start:
+  arms raised: 82
+  arms to the side: 0
+  elbows bent: 65
+  elbows point: down
+  palms face: forward-down
 end:
+  arms raised: 155
+  elbows bent: 58
+  elbows point: forward-down
+  palms face: forward-up
 steps:
   - Lie flat on a bench with your head at one end and your feet on the floor.
   - Hold a barbell with a shoulder-width grip and extend your arms straight above your chest.

@@ -1,17 +1,29 @@
 ---
 id: edbv1_U3ffHlY
-waiting for: a description   # take this line out when the movement is written
 name: Cable Rope Lying on Floor Triceps Extension
 other names:
   - cable rope lying on floor tricep extension
 muscles:
   main: [triceps]
   helping: [front delt]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: left
+body: lying
+on: floor
+equipment: cable
+handle: rope
+pulls from: behind
+pulls from height: floor
+distance: 80
 start:
+  knees: 90
+  arms raised: 95
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: down
+  palms face: in
 end:
+  elbows bent: 100
 steps:
   - Attach a rope to a cable machine and set it to the lowest position.
   - Lie on the floor facing up, with your head towards the cable machine.
@@ -22,18 +34,35 @@ steps:
 
 ---
 id: edbv1_i11JWU7
-waiting for: a description   # take this line out when the movement is written
 name: Cable Standing Reverse-Grip Single-Arm Overhead Triceps Extension
 other names:
   - cable standing reverse grip one arm overhead tricep extension
 muscles:
   main: [triceps]
   helping: [front delt]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: right
+body: standing
+equipment: cable
+handle: single
+held with: right hand
+pulls from: behind
+pulls from height: middle
+distance: 60
 start:
+  lean: 15
+  knees: 10
+  left:
+    hands: on hips
+  right:
+    arms raised: 155
+    arms to the side: 5
+    elbows bent: 120
+    elbows point: forward
+    palms face: up
 end:
+  right:
+    elbows bent: 5
 steps:
   - Stand facing away from the cable machine with your feet shoulder-width apart.
   - Hold the cable handle with an underhand grip and extend your arm overhead, keeping your elbow close to your head.
@@ -43,18 +72,29 @@ steps:
 
 ---
 id: edbv1_vvNjDJS
-waiting for: a description   # take this line out when the movement is written
 name: Cable Two-Arm Triceps Kickback
 other names:
   - cable two arm tricep kickback
 muscles:
   main: [triceps]
   helping: [front delt]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: cable
+handle: single
+pulls from height: low
+distance: 60
 start:
+  lean: 65
+  knees: 20
+  arms raised: -5
+  arms to the side: -25
+  elbows bent: 95
+  elbows point: back
+  palms face: in
 end:
+  elbows bent: 5
 steps:
   - Stand with your feet shoulder-width apart and knees slightly bent.
   - Hold the cable handle in each hand with your palms facing inwards and your arms bent at a 90-degree angle.
@@ -64,18 +104,25 @@ steps:
 
 ---
 id: edbv1_NfP83rA
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Lying Alternating Extension
 other names:
   - dumbbell lying alternate extension
 muscles:
   main: [triceps]
   helping: [front delt]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: left
+body: lying
+equipment: dumbbells
 start:
+  arms raised: 90
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: down
+  palms face: in
 end:
+  left:
+    elbows bent: 105
 steps:
   - Lie flat on a bench with a dumbbell in each hand, palms facing each other.
   - Extend your arms straight up over your chest, keeping a slight bend in your elbows.
@@ -85,18 +132,29 @@ steps:
 
 ---
 id: edbv1_x0lwvfq
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Seated Bent-Over Alternating Kickback
 other names:
   - dumbbell seated bent over alternate kickback
 muscles:
   main: [triceps]
   helping: [front delt, upper back]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: left
+body: seated
+back rest: no
+feet width: 0.45
+equipment: dumbbells
 start:
+  lean: 62
+  arms raised: -18
+  arms to the side: -15
+  elbows bent: 90
+  elbows point: back
+  palms face: in
 end:
+  left:
+    arms raised: -22
+    elbows bent: 5
 steps:
   - Sit on a bench with a dumbbell in each hand, palms facing inwards.
   - Bend forward at the waist, keeping your back straight and parallel to the ground.
@@ -107,16 +165,27 @@ steps:
 
 ---
 id: edbv1_XalXcvM
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Forward Lunge Triceps Extension
 muscles:
   main: [triceps]
   helping: [front delt, abdominals]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: dumbbells
 start:
+  knees: 90
+  left:
+    foot forward: 50
+  right:
+    foot forward: -40
+  arms raised: 172
+  arms to the side: 10
+  elbows bent: 5
+  elbows point: forward
+  palms face: in
 end:
+  elbows bent: 120
 steps:
   - Stand with your feet shoulder-width apart, holding a dumbbell in each hand.
   - Take a step forward with your right foot, lowering your body into a lunge position.
@@ -128,18 +197,26 @@ steps:
 
 ---
 id: edbv1_U7D9Fx3
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Incline Two-Arm Extension
 other names:
   - dumbbell incline two arm extension
 muscles:
   main: [triceps]
   helping: [front delt]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front left
+body: lying
+bench angle: 30
+equipment: dumbbells
 start:
+  arms raised: 118
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: down
+  palms face: down
 end:
+  arms raised: 115
+  elbows bent: 105
 steps:
   - Sit on an incline bench with a dumbbell in each hand, resting on your thighs.
   - Slowly lie back on the bench, keeping the dumbbells close to your chest.
@@ -149,18 +226,28 @@ steps:
 
 ---
 id: edbv1_cAvTaSg
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Kickback on Exercise Ball
 other names:
   - dumbbell kickbacks on exercise ball
 muscles:
   main: [triceps]
   helping: [front delt, upper back]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: left
+body: seated
+on: ball
+feet width: 0.45
+equipment: dumbbells
 start:
+  lean: 55
+  arms raised: -22
+  arms to the side: -15
+  elbows bent: 90
+  elbows point: back
+  palms face: in
 end:
+  arms raised: -28
+  elbows bent: 5
 steps:
   - Sit on an exercise ball with your feet flat on the ground and your back straight.
   - Hold a dumbbell in each hand with your palms facing inwards and your arms bent at a 90-degree angle.
@@ -170,16 +257,27 @@ steps:
 
 ---
 id: edbv1_6MfS53i
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Lying Single Extension
 muscles:
   main: [triceps]
   helping: [front delt]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: right
+body: lying
+equipment: dumbbell
+held with: right hand
 start:
+  left:
+    hands: on hips
+  right:
+    arms raised: 90
+    arms to the side: 0
+    elbows bent: 5
+    elbows point: down
+    palms face: in
 end:
+  right:
+    elbows bent: 105
 steps:
   - Lie flat on a bench with a dumbbell in one hand and your arm fully extended above your chest.
   - Lower the dumbbell in a controlled manner towards your forehead, keeping your upper arm stationary.
@@ -188,18 +286,31 @@ steps:
 
 ---
 id: edbv1_ziFKQXP
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Single-Arm French Press on Exercise Ball
 other names:
   - dumbbell one arm french press on exercise ball
 muscles:
   main: [triceps]
   helping: [front delt]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: right
+body: seated
+on: ball
+equipment: dumbbell
+held with: right hand
 start:
+  left:
+    hands: on hips
+  right:
+    arms raised: 172
+    arms to the side: 15
+    elbows bent: 5
+    elbows point: forward
+    palms face: in
 end:
+  right:
+    arms raised: 165
+    elbows bent: 125
 steps:
   - Sit on an exercise ball with your feet flat on the ground and your back straight.
   - Hold a dumbbell in one hand with your palm facing up and your elbow bent at a 90-degree angle.
@@ -209,18 +320,28 @@ steps:
 
 ---
 id: edbv1_4ievMJ9
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Seated Bent-Over Triceps Extension
 other names:
   - dumbbell seated bent over triceps extension
 muscles:
   main: [triceps]
   helping: [front delt, upper back]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front left
+body: seated
+back rest: no
+feet width: 0.45
+equipment: dumbbells
 start:
+  lean: 70
+  arms raised: -6
+  arms to the side: -30
+  elbows bent: 88
+  elbows point: back
+  palms face: in
 end:
+  arms raised: -10
+  elbows bent: 5
 steps:
   - Sit on a bench with your feet flat on the ground and hold a dumbbell in each hand.
   - Bend forward at the waist, keeping your back straight and your head up.
@@ -230,18 +351,31 @@ steps:
 
 ---
 id: edbv1_5fKX7wi
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Seated Reverse-Grip Single-Arm Overhead Triceps Extension
 other names:
   - dumbbell seated reverse grip one arm overhead tricep extension
 muscles:
   main: [triceps]
   helping: [front delt]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: right
+body: seated
+back rest: no
+equipment: dumbbell
+held with: right hand
 start:
+  left:
+    hands: on hips
+  right:
+    arms raised: 170
+    arms to the side: 5
+    elbows bent: 5
+    elbows point: forward
+    palms face: back
 end:
+  right:
+    elbows bent: 120
+    palms face: up
 steps:
   - Sit on a bench with your back straight and feet flat on the ground.
   - Hold a dumbbell with an underhand grip and extend your arm straight up overhead.
@@ -251,18 +385,29 @@ steps:
 
 ---
 id: edbv1_Gi2BXfK
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Standing Alternating Triceps Kickback
 other names:
   - dumbbell standing alternating tricep kickback
 muscles:
   main: [triceps]
   helping: [front delt]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+feet width: 0.6
+equipment: dumbbells
 start:
+  lean: 68
+  knees: 20
+  arms raised: -18
+  arms to the side: -15
+  elbows bent: 90
+  elbows point: back
+  palms face: in
 end:
+  left:
+    arms raised: -22
+    elbows bent: 5
 steps:
   - Stand with your feet shoulder-width apart, holding a dumbbell in each hand.
   - Bend your knees slightly and hinge forward at the hips, keeping your back straight.
@@ -272,18 +417,33 @@ steps:
 
 ---
 id: edbv1_CJwa0vD
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Standing Bent-Over Single-Arm Triceps Extension
 other names:
   - dumbbell standing bent over one arm triceps extension
 muscles:
   main: [triceps]
   helping: [front delt, upper back]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: right
+body: standing
+feet width: 0.6
+equipment: dumbbell
+held with: right hand
 start:
+  lean: 80
+  knees: 25
+  left:
+    hands: on knees
+  right:
+    arms raised: -5
+    arms to the side: -12
+    elbows bent: 90
+    elbows point: back
+    palms face: in
 end:
+  right:
+    arms raised: -10
+    elbows bent: 5
 steps:
   - Stand with your feet shoulder-width apart and hold a dumbbell in one hand.
   - Bend forward at the waist, keeping your back straight and parallel to the ground.
@@ -293,18 +453,28 @@ steps:
 
 ---
 id: edbv1_3T12T87
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Standing Bent-Over Two-Arm Triceps Extension
 other names:
   - dumbbell standing bent over two arm triceps extension
 muscles:
   main: [triceps]
   helping: [front delt, upper back]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front left
+body: standing
+feet width: 0.6
+equipment: dumbbells
 start:
+  lean: 80
+  knees: 25
+  arms raised: -5
+  arms to the side: -12
+  elbows bent: 90
+  elbows point: back
+  palms face: in
 end:
+  arms raised: -10
+  elbows bent: 5
 steps:
   - Stand with your feet shoulder-width apart and hold a dumbbell in each hand.
   - Bend forward at the waist, keeping your back straight and your knees slightly bent.
@@ -314,18 +484,35 @@ steps:
 
 ---
 id: edbv1_wOLmCXc
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Triceps Kickback with Stork Stance
 other names:
   - dumbbell tricep kickback with stork stance
 muscles:
   main: [triceps]
   helping: [front delt]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: right
+body: standing
+feet width: 0.6
+equipment: dumbbell
+held with: right hand
 start:
+  lean: 52
+  knees: 15
+  left:
+    hands: on hips
+    hips bent: -10
+    knees: 90
+  right:
+    arms raised: -22
+    arms to the side: 0
+    elbows bent: 90
+    elbows point: back
+    palms face: in
 end:
+  right:
+    arms raised: -30
+    elbows bent: 5
 steps:
   - Stand with your feet shoulder-width apart and hold a dumbbell in your right hand.
   - Bend your knees slightly and hinge forward at the hips, keeping your back straight.
@@ -336,16 +523,32 @@ steps:
 
 ---
 id: edbv1_z6TAHoT
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Twisting Bench Press
 muscles:
   main: [triceps]
   helping: [lower chest, front delt]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: left
+body: lying
+equipment: dumbbells
 start:
+  arms raised: 90
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: out
+  palms face: down
+middle:
+  arms raised: 45
+  arms to the side: 20
+  elbows bent: 70
+  elbows point: back
+  palms face: in
 end:
+  arms raised: 8
+  arms to the side: 25
+  elbows bent: 105
+  elbows point: back
+  palms face: up
 steps:
   - Lie flat on a bench with your feet flat on the ground and your back pressed against the bench.
   - Hold a dumbbell in each hand with an overhand grip, palms facing away from you.
@@ -358,18 +561,32 @@ steps:
 
 ---
 id: edbv1_kprile3
-waiting for: a description   # take this line out when the movement is written
 name: Stability Ball Dip
 other names:
   - exercise ball dip
 muscles:
   main: [triceps]
   helping: [lower chest, front delt]
-# the app says: stability ball
-body: 
-equipment: 
+camera:
+  from: left
+body: hands and feet
+facing: ceiling
+hands on: ball
+equipment: none
 start:
+  hips bent: 80
+  knees: 60
+  palms face: down
+  arms raised: -20
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: back
 end:
+  arms raised: -55
+  elbows bent: 80
+  hips bent: 95
+  knees: 50
+  hands move: yes
 steps:
   - Sit on the stability ball with your feet flat on the ground and your knees bent at a 90-degree angle.
   - Place your hands on the ball beside your hips, fingers pointing forward.
@@ -379,18 +596,26 @@ steps:
 
 ---
 id: edbv1_Gm2Uv1z
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Exercise Ball Supine Triceps Extension
 other names:
   - exercise ball supine triceps extension
 muscles:
   main: [triceps]
   helping: [front delt]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: left
+body: lying
+on: ball
+equipment: dumbbell
 start:
+  arms raised: 95
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: down
+  palms face: up
 end:
+  arms raised: 115
+  elbows bent: 90
 steps:
   - Sit on an exercise ball with your feet flat on the ground and your knees bent at a 90-degree angle.
   - Hold a dumbbell with both hands and extend your arms straight up towards the ceiling.
@@ -400,18 +625,28 @@ steps:
 
 ---
 id: edbv1_CFN9P8G
-waiting for: a description   # take this line out when the movement is written
 name: EZ-Bar French Press on Exercise Ball
 other names:
   - ez bar french press on exercise ball
 muscles:
   main: [triceps]
   helping: [front delt]
-# the app says: ez barbell
-body: 
-equipment: 
+camera:
+  from: left
+body: seated
+on: ball
+equipment: ez bar
+grip width: 0.9
 start:
+  arms raised: 168
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: forward
+  palms face: forward
 end:
+  arms raised: 166
+  elbows bent: 115
+  palms face: up
 steps:
   - Sit on an exercise ball and hold an EZ barbell with an overhand grip.
   - Extend your arms straight up, keeping your elbows close to your head.
@@ -421,18 +656,28 @@ steps:
 
 ---
 id: edbv1_6CKUx7o
-waiting for: a description   # take this line out when the movement is written
 name: EZ-Bar Lying Close-Grip Triceps Extension Behind Head
 other names:
   - ez bar lying close grip triceps extension behind head
 muscles:
   main: [triceps]
   helping: [front delt]
-# the app says: ez barbell
-body: 
-equipment: 
+camera:
+  from: back left
+  height: 10
+body: lying
+equipment: ez bar
+grip width: 0.45
 start:
+  arms raised: 118
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: forward-down
+  palms face: forward-down
 end:
+  arms raised: 151
+  elbows bent: 69
+  palms face: forward-up
 steps:
   - Lie flat on a bench with your feet flat on the ground and your head at the end of the bench.
   - Hold the ez barbell with a close grip, palms facing up, and extend your arms straight up over your chest.
@@ -442,18 +687,30 @@ steps:
 
 ---
 id: edbv1_1cTf2Ux
-waiting for: a description   # take this line out when the movement is written
 name: EZ-Bar Standing French Press
 other names:
   - ez bar standing french press
 muscles:
   main: [triceps]
   helping: [front delt]
-# the app says: ez barbell
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: ez bar
+grip width: 0.9
 start:
+  lean: 2
+  arms raised: 168
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: forward
+  palms face: forward
 end:
+  lean: 5
+  arms raised: 150
+  elbows bent: 118
+  elbows point: forward-down
+  palms face: up
 steps:
   - Stand with your feet shoulder-width apart and hold the ez barbell with an overhand grip.
   - Raise the barbell above your head, fully extending your arms.
@@ -463,16 +720,25 @@ steps:
 
 ---
 id: edbv1_Al3tP0D
-waiting for: a description   # take this line out when the movement is written
 name: Medicine Ball Supine Chest Throw
 muscles:
   main: [triceps]
   helping: [lower chest, rear delt]
-# the app says: medicine ball
-body: 
-equipment: 
+camera:
+  from: left
+body: lying
+bench angle: 0
+equipment: medicine ball
 start:
+  arms raised: 35
+  arms to the side: 30
+  elbows bent: 100
+  elbows point: down-out
+  palms face: in
 end:
+  arms raised: 90
+  arms to the side: 0
+  elbows bent: 5
 steps:
   - Lie flat on your back on a bench with your knees bent and feet flat on the ground.
   - Hold the medicine ball with both hands, extending your arms straight up above your chest.
@@ -482,16 +748,27 @@ steps:
 
 ---
 id: edbv1_bndCa3Q
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Pin Presses
 muscles:
   main: [triceps]
   helping: [front delt]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: front left
+  height: 10
+body: lying
+equipment: barbell
+grip width: 1.4
 start:
+  arms raised: 74
+  arms to the side: 100
+  elbows bent: 92
+  elbows point: back
+  palms face: down
 end:
+  arms raised: 88
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: out
 steps:
   - Set up a barbell on a power rack at chest height.
   - Stand facing the barbell and position yourself underneath it, with your feet shoulder-width apart.
@@ -504,18 +781,27 @@ steps:
 
 ---
 id: edbv1_o8aOcrz
-waiting for: a description   # take this line out when the movement is written
 name: Smith Machine Incline Triceps Extension
 other names:
   - smith machine incline tricep extension
 muscles:
   main: [triceps]
   helping: [rear delt]
-# the app says: smith machine
-body: 
-equipment: 
+camera:
+  from: left
+body: lying
+bench angle: 35
+equipment: smith machine
+grip width: 0.9
 start:
+  arms raised: 129
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: down
+  palms face: down
 end:
+  arms raised: 74
+  elbows bent: 117
 steps:
   - Adjust the seat of the smith machine so that the bar is at shoulder height.
   - Sit on the bench with your back against the pad and your feet flat on the ground.
@@ -527,16 +813,27 @@ steps:
 
 ---
 id: edbv1_DQ0cqkT
-waiting for: a description   # take this line out when the movement is written
 name: Three Bench Dip
 muscles:
   main: [triceps]
   helping: [lower chest, front delt]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: front left
+body: hands and feet
+facing: ceiling
+hands on: bench
+feet on: bench
+equipment: none
+grip width: 1.9
 start:
+  hips bent: 85
+  knees: 5
+  arms raised: -5
+  arms to the side: 60
+  elbows bent: 5
+  elbows point: back
 end:
+  elbows bent: 90
 steps:
   - Sit on a bench with your hands gripping the edge, fingers pointing forward.
   - Slide your butt off the bench, supporting your weight with your hands.
@@ -546,18 +843,29 @@ steps:
 
 ---
 id: edbv1_gtO1ErP
-waiting for: a description   # take this line out when the movement is written
 name: Weighted Three Bench Dip
 other names:
   - weighted three bench dips
 muscles:
   main: [triceps]
   helping: [lower chest, front delt]
-# the app says: weighted
-body: 
-equipment: 
+camera:
+  from: left
+body: hands and feet
+facing: ceiling
+hands on: bench
+feet on: bench
+equipment: none
+also show: [weight on lap]
 start:
+  hips bent: 85
+  knees: 5
+  arms raised: -20
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: back
 end:
+  elbows bent: 90
 steps:
   - Sit on the edge of a bench with your hands gripping the edge, fingers pointing forward.
   - Walk your feet forward, sliding your butt off the bench and supporting your weight with your arms.
@@ -567,18 +875,28 @@ steps:
 
 ---
 id: edbv1_bZq4bwK
-waiting for: a description   # take this line out when the movement is written
 name: Weighted Triceps Dip
 other names:
   - weighted tricep dips
 muscles:
   main: [triceps]
   helping: [lower chest, front delt]
-# the app says: weighted
-body: 
-equipment: 
+camera:
+  from: left
+body: hands and feet
+facing: ceiling
+hands on: bench
+equipment: none
+also show: [weight on lap]
 start:
+  hips bent: 60
+  knees: 5
+  arms raised: -20
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: back
 end:
+  elbows bent: 90
 steps:
   - Sit on the edge of a bench or chair with your hands gripping the edge next to your hips.
   - Slide your butt off the front of the bench with your legs extended in front of you.
@@ -589,18 +907,31 @@ steps:
 
 ---
 id: edbv1_gEyURal
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Single-Leg Deadlift
 other names:
   - barbell single leg deadlift
 muscles:
   main: [glutes]
   helping: [hamstrings, lower back]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: barbell
+grip width: 1.25
 start:
+  knees: 5
+  arms raised: 8
+  arms to the side: 0
+  elbows bent: 2
+  palms face: back
 end:
+  lean: 75
+  arms raised: 75
+  left:
+    knees: 18
+  right:
+    hips bent: -5
+    knees: 8
 steps:
   - Stand with your feet hip-width apart, holding a barbell in front of your thighs with an overhand grip.
   - Shift your weight onto your left foot and lift your right foot slightly off the ground.
@@ -611,18 +942,38 @@ steps:
 
 ---
 id: edbv1_gKozT8X
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Single-Leg Deadlift
 other names:
   - dumbbell single leg deadlift
 muscles:
   main: [glutes]
   helping: [hamstrings, lower back]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: right
+body: standing
+equipment: dumbbell
+held with: right hand
 start:
+  knees: 5
+  right:
+    arms raised: 5
+    palms face: in
+    hips bent: -5
+    knees: 12
+  left:
+    arms raised: 10
+    arms to the side: 80
+    palms face: in
 end:
+  lean: 75
+  right:
+    arms raised: 75
+    arms to the side: 0
+    hips bent: 0
+    knees: 5
+  left:
+    knees: 18
+    arms raised: 30
 steps:
   - Stand with your feet hip-width apart, holding a dumbbell in your right hand.
   - Shift your weight onto your left leg and lift your right foot slightly off the ground.
@@ -634,15 +985,21 @@ steps:
 
 ---
 id: edbv1_aumB2IV
-waiting for: a description   # take this line out when the movement is written
 name: Assisted Sit-Up
 muscles:
   main: [abdominals]
-# the app says: assisted
-body: 
-equipment: 
+camera:
+  from: front left
+body: lying
+on: floor
+equipment: none
+also show: [ankle pad]
 start:
+  knees: 80
+  hands: behind head
 end:
+  lean: 55
+  back rounded: 25
 steps:
   - Sit on the edge of a bench or have someone hold your feet down.
   - Lie flat on your back with your knees bent and feet flat on the ground.
@@ -653,18 +1010,33 @@ steps:
 
 ---
 id: edbv1_nqs5HGV
-waiting for: a description   # take this line out when the movement is written
 name: Single-Leg Squat (Pistol) Male
 other names:
   - single leg squat (pistol) male
 muscles:
   main: [quadriceps, glutes]
   helping: [hamstrings, calves]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: none
 start:
+  knees: 5
+  arms raised: 88
+  arms to the side: 5
+  elbows bent: 5
+  palms face: down
+  right:
+    hips bent: 45
+    knees: 5
 end:
+  lean: 35
+  arms raised: 115
+  left:
+    knees: 130
+  right:
+    hips bent: 125
+    knees: 5
 steps:
   - Stand with your feet shoulder-width apart and arms extended in front of you.
   - Lift your right foot off the ground and extend it forward.
@@ -702,15 +1074,25 @@ steps:
 
 ---
 id: edbv1_BaE7O6U
-waiting for: a description   # take this line out when the movement is written
 name: Hanging Oblique Knee Raise
 muscles:
   main: [obliques]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: front
+body: hanging
+equipment: none
 start:
+  knees: 10
 end:
+  lean: -15
+  back rounded: 20
+  side bend: 10
+  hips bent: 110
+  knees: 110
+  left:
+    legs to the side: 35
+  right:
+    legs to the side: -35
 steps:
   - Hang from a pull-up bar with your arms fully extended and your palms facing away from you.
   - Engage your core and lift your knees towards your chest, twisting your torso to the side as you do so.
@@ -720,16 +1102,23 @@ steps:
 
 ---
 id: edbv1_YtgD7Xq
-waiting for: a description   # take this line out when the movement is written
 name: Shoulder Grip Pull-Up
 muscles:
   main: [lats]
   helping: [biceps, forearms]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: back left
+body: hanging
+equipment: none
+grip width: 1
 start:
+  arms raised: 175
+  arms to the side: 60
+  elbows bent: 5
 end:
+  arms raised: 50
+  arms to the side: 40
+  elbows bent: 130
 steps:
   - Grab the pull-up bar with a shoulder-width grip, palms facing away from you.
   - Hang freely with your arms fully extended.
@@ -739,16 +1128,22 @@ steps:
 
 ---
 id: edbv1_VEcJRo2
-waiting for: a description   # take this line out when the movement is written
 name: Hanging Leg Hip Raise
 muscles:
   main: [abdominals]
   helping: [lower back]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: left
+body: hanging
+equipment: none
 start:
+  knees: 5
 end:
+  lean: -40
+  back rounded: 45
+  arms raised: 150
+  hips bent: 125
+  knees: 115
 steps:
   - Hang from a pull-up bar with your arms fully extended and your palms facing away from you.
   - Engage your core and lift your legs up by flexing your hips and knees until your thighs are parallel to the ground.
@@ -757,16 +1152,25 @@ steps:
 
 ---
 id: edbv1_K1vlode
-waiting for: a description   # take this line out when the movement is written
 name: Weighted Triceps Dip on High Parallel Bars
 muscles:
   main: [triceps]
   helping: [lower chest, front delt]
-# the app says: weighted
-body: 
-equipment: 
+camera:
+  from: left
+body: dips
+equipment: none
+also show: [weight on belt]
 start:
+  arms raised: 0
+  elbows bent: 5
+  hips bent: 0
+  knees: 5
 end:
+  lean: 5
+  arms raised: -45
+  arms to the side: 0
+  elbows bent: 95
 steps:
   - Position yourself between two parallel bars with your hands gripping the bars and your arms fully extended.
   - Bend your elbows and lower your body until your upper arms are parallel to the ground.
@@ -775,18 +1179,30 @@ steps:
 
 ---
 id: edbv1_gscGLOU
-waiting for: a description   # take this line out when the movement is written
 name: Side Lying Biceps Curl
 other names:
   - bodyweight side lying biceps curl
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: front
+body: on the side
+equipment: none
 start:
+  left:
+    arms raised: 5
+    arms to the side: 0
+    elbows bent: 5
+    elbows point: back
+    palms face: forward
+  right:
+    arms raised: 172
+    arms to the side: 0
+    elbows bent: 5
 end:
+  left:
+    elbows bent: 135
 steps:
   - Lie on your side with your legs extended and your head supported by your arm.
   - Hold your upper arm against your side and bend your elbow to curl your forearm towards your shoulder.
@@ -795,16 +1211,38 @@ steps:
 
 ---
 id: edbv1_sJFIDIp
-waiting for: a description   # take this line out when the movement is written
 name: Biceps Leg Concentration Curl
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: front right
+body: seated
+back rest: no
+equipment: none
+feet width: 2
+held with: right hand
 start:
+  lean: 40
+  right:
+    arms raised: 45
+    arms to the side: 5
+    elbows bent: 10
+    palms face: forward
+  left:
+    hands: on hips
+    hips bent: 93
+    knees: 76
+    legs to the side: -11
+    knees out: 36
 end:
+  right:
+    elbows bent: 80
+  left:
+    hips bent: 101
+    knees: 52
+    legs to the side: -1
+    knees out: 68
 steps:
   - Sit on a bench with your legs spread apart and your feet flat on the ground.
   - Hold a dumbbell in one hand and place your elbow on the inside of your thigh, just above the knee.
@@ -814,18 +1252,25 @@ steps:
 
 ---
 id: edbv1_s0HKO2I
-waiting for: a description   # take this line out when the movement is written
 name: Kneeling Triceps Extension
 other names:
   - bodyweight kneeling triceps extension
 muscles:
   main: [triceps]
   helping: [front delt, lower chest]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: left
+body: hands and knees
+equipment: none
+grip width: 0.8
 start:
+  hips bent: 20
+  arms raised: 100
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: down
 end:
+  elbows bent: 100
 steps:
   - Kneel down on the ground with your knees hip-width apart.
   - Place your hands on the ground in front of you, shoulder-width apart, fingers pointing forward.
@@ -836,16 +1281,26 @@ steps:
 
 ---
 id: edbv1_wbUYILZ
-waiting for: a description   # take this line out when the movement is written
 name: Elbow Lift - Reverse Push-Up
 muscles:
   main: [upper back]
   helping: [triceps, front delt]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: left
+body: lying
+on: floor
+equipment: none
 start:
+  knees: 5
+  arms raised: 55
+  arms to the side: 90
+  elbows bent: 90
+  elbows point: down-back
+  palms face: in
 end:
+  lean: 16
+  arms raised: 59
+  arms to the side: 114
 steps:
   - Start by lying face down on the ground with your legs extended and your hands placed directly under your shoulders.
   - Engage your core and press through your palms to lift your upper body off the ground, keeping your elbows close to your sides.
@@ -855,18 +1310,33 @@ steps:
 
 ---
 id: edbv1_bKWbrTA
-waiting for: a description   # take this line out when the movement is written
 name: Single-Arm Towel Row
 other names:
   - one arm towel row
 muscles:
   main: [upper back]
   helping: [biceps, forearms]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: right
+body: hands and feet
+facing: ceiling
+hands on: 110
+grip width: 0.8
+equipment: towel
+held with: right hand
 start:
+  knees: 60
+  hips bent: 45
+  arms raised: 85
+  arms to the side: 0
+  elbows bent: 5
+  palms face: in
+  elbows point: down
+  left:
+    hands: on hips
 end:
+  right:
+    elbows bent: 105
 steps:
   - Stand with your feet shoulder-width apart, knees slightly bent, and hold a towel with one hand.
   - Bend forward at the waist, keeping your back straight and your core engaged.
@@ -877,16 +1347,20 @@ steps:
 
 ---
 id: edbv1_WL4EmxJ
-waiting for: a description   # take this line out when the movement is written
 name: Side Bridge Hip Abduction
 muscles:
   main: [abductors]
   helping: [glutes, obliques]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: front
+body: side plank
+equipment: none
 start:
+  left:
+    hands: on hips
 end:
+  left:
+    legs to the side: 40
 steps:
   - Lie on your side with your legs extended and stacked on top of each other.
   - Prop yourself up on your forearm, keeping your elbow directly below your shoulder.
@@ -897,16 +1371,21 @@ steps:
 
 ---
 id: edbv1_VO2qeJg
-waiting for: a description   # take this line out when the movement is written
 name: Side Plank Hip Adduction
 muscles:
   main: [adductors]
   helping: [obliques, glutes]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: front
+body: side plank
+equipment: none
 start:
+  left:
+    hands: on hips
+    legs to the side: 38
 end:
+  left:
+    legs to the side: 0
 steps:
   - Start by lying on your side with your legs extended and stacked on top of each other.
   - Prop yourself up on your forearm, keeping your elbow directly below your shoulder.
@@ -917,18 +1396,38 @@ steps:
 
 ---
 id: edbv1_qPEzJjA
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Farmers Walk
 other names:
   - farmers walk
 muscles:
   main: [quadriceps]
   helping: [calves, forearms, abdominals]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: dumbbells
+weight size: large
 start:
+  knees: 8
+  arms raised: 5
+  palms face: in
+  left:
+    foot forward: 30
+  right:
+    foot forward: -30
+middle:
+  left:
+    foot forward: 0
+  right:
+    hips bent: 25
+    knees: 45
 end:
+  left:
+    foot forward: -30
+  right:
+    hips bent: no
+    knees: 8
+    foot forward: 30
 steps:
   - Stand up straight with a dumbbell in each hand, palms facing your sides.
   - Keep your back straight and your shoulders back.
@@ -938,16 +1437,24 @@ steps:
 
 ---
 id: edbv1_VBAWRPG
-waiting for: a description   # take this line out when the movement is written
 name: Weighted Front Plank
 muscles:
   main: [abdominals]
   helping: [front delt, lower back]
-# the app says: weighted
-body: 
-equipment: 
+camera:
+  from: left
+body: hands and feet
+rests on: forearms
+equipment: none
+also show: [weight on back]
 start:
+  knees: 45
+  hips bent: 25
+  arms raised: 85
+  elbows bent: 90
 end:
+  knees: 0
+  hips bent: 0
 steps:
   - Start by lying face down on the floor.
   - Place your forearms on the ground, with your elbows directly under your shoulders.
@@ -960,18 +1467,32 @@ steps:
 
 ---
 id: edbv1_Xy4jlWA
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Arnold Press
 other names:
   - dumbbell arnold press v. 2
 muscles:
   main: [front delt]
   helping: [middle delt, triceps, upper chest]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front left
+body: seated
+equipment: dumbbells
 start:
+  arms raised: 60
+  arms to the side: 10
+  elbows bent: 130
+  elbows point: down
+  palms face: back
+middle:
+  arms raised: 90
+  arms to the side: 80
+  elbows bent: 95
+  palms face: in
 end:
+  arms raised: 172
+  arms to the side: 85
+  elbows bent: 5
+  palms face: forward
 steps:
   - Sit on a bench with back support and hold a dumbbell in each hand at shoulder level, palms facing your body and elbows bent.
   - Press the dumbbells upward until your arms are fully extended and your palms are facing forward.
@@ -981,16 +1502,51 @@ steps:
 
 ---
 id: edbv1_pAIWRGu
-waiting for: a description   # take this line out when the movement is written
 name: Hands Bike
 muscles:
   main: [lower chest]
   helping: [upper chest, triceps, front delt]
-# the app says: upper body ergometer
-body: 
-equipment: 
-start:
-end:
+camera:
+  from: left
+body: seated
+on: machine seat
+back rest: no
+equipment: machine
+machine moves: hands
+movement: around
+positions:
+  1:
+    lean: 5
+    arms to the side: 0
+    elbows point: down
+    palms face: down
+    left:
+      arms raised: 20
+      elbows bent: 120
+    right:
+      arms raised: 37
+      elbows bent: 56
+  2:
+    left:
+      arms raised: 50
+      elbows bent: 71
+    right:
+      arms raised: -2
+      elbows bent: 106
+  3:
+    left:
+      arms raised: 37
+      elbows bent: 56
+    right:
+      arms raised: 20
+      elbows bent: 120
+  4:
+    left:
+      arms raised: -2
+      elbows bent: 106
+    right:
+      arms raised: 50
+      elbows bent: 71
 steps:
   - Adjust the seat height and handlebar position to a comfortable level.
   - Sit on the ergometer with your back straight and feet on the pedals.
@@ -1000,16 +1556,33 @@ steps:
 
 ---
 id: edbv1_vpQaQkH
-waiting for: a description   # take this line out when the movement is written
 name: Ski Ergometer
 muscles:
   main: [triceps]
   helping: [front delt, forearms]
-# the app says: skierg machine
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: cable
+handle: single
+pulls from: front
+pulls from height: high
+distance: 50
 start:
+  knees: 8
+  lean: 5
+  arms raised: 145
+  arms to the side: 5
+  elbows bent: 25
+  elbows point: down-out
+  palms face: down
 end:
+  knees: 45
+  lean: 50
+  back rounded: 15
+  arms raised: 15
+  arms to the side: 20
+  elbows bent: 10
 steps:
   - Adjust the seat height and footrests to a comfortable position.
   - Grasp the handles with an overhand grip, palms facing down.
@@ -1021,16 +1594,30 @@ steps:
 
 ---
 id: edbv1_RSOsp5d
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Standing Around World
 muscles:
   main: [front delt]
   helping: [triceps, forearms]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front
+body: standing
+equipment: dumbbells
+weight size: small
 start:
+  arms raised: 14
+  arms to the side: 15
+  elbows bent: 5
+  elbows point: back
+  palms face: forward
+middle:
+  arms raised: 90
+  arms to the side: 90
+  elbows point: down
+  palms face: up
 end:
+  arms raised: 172
+  arms to the side: 85
+  palms face: in
 steps:
   - Stand with your feet shoulder-width apart and hold a dumbbell in each hand.
   - Extend your arms straight out to the sides at shoulder height, palms facing down.

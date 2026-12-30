@@ -1,17 +1,26 @@
 ---
 id: edbv1_cwsAI4G
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Decline Shrug
 other names:
   - dumbbell decline shrug v. 2
 muscles:
   main: [traps]
   helping: [rear delt, upper back]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: left
+body: face down
+on: bench
+bench angle: 20
+equipment: dumbbells
 start:
+  knees: 10
+  arms raised: 70
+  arms to the side: 0
+  elbows bent: 2
+  palms face: in
+  shoulders lifted: -10
 end:
+  shoulders lifted: 25
 steps:
   - Set up a decline bench at a 45-degree angle.
   - Lie face down on the bench with your chest and stomach resting against it.
@@ -22,16 +31,24 @@ steps:
 
 ---
 id: edbv1_OTgkHwR
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Decline Triceps Extension
 muscles:
   main: [triceps]
   helping: [front delt]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: left
+body: lying
+bench angle: -20
+equipment: dumbbells
 start:
+  arms raised: 75
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: down
+  palms face: in
 end:
+  arms raised: 80
+  elbows bent: 110
 steps:
   - Lie on a decline bench with your head lower than your feet and hold a dumbbell in each hand, palms facing each other.
   - Extend your arms fully, keeping your elbows close to your head.
@@ -41,16 +58,28 @@ steps:
 
 ---
 id: edbv1_reFHapa
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Decline Twist Fly
 muscles:
   main: [lower chest]
   helping: [front delt, triceps]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: back
+  height: 40
+body: lying
+bench angle: -20
+equipment: dumbbells
 start:
+  arms raised: 75
+  arms to the side: 5
+  elbows bent: 10
+  elbows point: out
+  palms face: in
 end:
+  arms raised: 80
+  arms to the side: 85
+  elbows bent: 15
+  elbows point: back
+  palms face: down
 steps:
   - Lie down on a decline bench with your head lower than your hips.
   - Hold a dumbbell in each hand with your palms facing each other and your arms extended straight up over your chest.
@@ -104,18 +133,25 @@ steps:
 
 ---
 id: edbv1_3eGE2JC
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Front Raise
 other names:
   - dumbbell front raise v. 2
 muscles:
   main: [front delt]
   helping: [biceps, traps]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: dumbbells
 start:
+  arms raised: 14
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: out
+  palms face: back
 end:
+  arms raised: 90
+  palms face: down
 steps:
   - Stand with your feet shoulder-width apart, holding a dumbbell in each hand with your palms facing your thighs.
   - Keeping your arms straight, exhale and lift the dumbbells in front of you until they are at shoulder level.
@@ -124,16 +160,25 @@ steps:
 
 ---
 id: edbv1_AQ0mC4Y
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Full Can Lateral Raise
 muscles:
   main: [middle delt]
   helping: [traps]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front left
+body: standing
+equipment: dumbbells
+weight size: small
 start:
+  arms raised: 12
+  arms to the side: 55
+  elbows bent: 5
+  elbows point: down-back
+  palms face: in-forward
 end:
+  arms raised: 90
+  arms to the side: 55
+  palms face: in-forward
 steps:
   - Stand with your feet shoulder-width apart, holding a dumbbell in each hand with your palms facing your body.
   - Keep your back straight and engage your core.
@@ -143,18 +188,26 @@ steps:
 
 ---
 id: edbv1_slDvUAU
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Hammer Curl
 other names:
   - dumbbell hammer curl v. 2
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front left
+body: standing
+equipment: dumbbells
 start:
+  arms raised: 12
+  arms to the side: 80
+  elbows bent: 8
+  elbows point: back
+  palms face: in
 end:
+  arms raised: 16
+  elbows bent: 130
+  palms face: in
 steps:
   - Stand up straight with a dumbbell in each hand, palms facing your torso.
   - Keep your elbows close to your torso and rotate the palms of your hands until they are facing forward.
@@ -167,18 +220,29 @@ steps:
 
 ---
 id: Incline_Dumbbell_Press
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Incline Bench Press
 other names:
   - Incline Dumbbell Press
 muscles:
   main: [upper chest]
   helping: [front delt, lower chest, triceps]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front left
+  height: 10
+body: lying
+bench angle: 40
+equipment: dumbbells
 start:
+  arms raised: 130
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: out
+  palms face: down
 end:
+  arms raised: 60
+  arms to the side: 85
+  elbows bent: 95
+  elbows point: back-down
 steps:
   - Set up an incline bench at a 45-degree angle.
   - Sit on the bench with your feet flat on the ground and your back pressed firmly against the bench.
@@ -189,16 +253,26 @@ steps:
 
 ---
 id: edbv1_F3xgbjF
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Incline Biceps Curl
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: left
+body: seated
+bench angle: 50
+equipment: dumbbells
 start:
+  arms raised: -40
+  arms to the side: -30
+  elbows bent: 6
+  elbows point: back
+  palms face: forward
 end:
+  arms raised: -34
+  elbows bent: 128
+  palms face: back-up
+  arms to the side: -40
 steps:
   - Sit on an incline bench with a dumbbell in each hand, palms facing forward, and arms fully extended.
   - Keeping your upper arms stationary, exhale and curl the weights while contracting your biceps.
@@ -209,16 +283,27 @@ steps:
 
 ---
 id: edbv1_B3Rxp6L
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Incline Breeding
 muscles:
   main: [upper chest]
   helping: [lower chest, front delt, triceps]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front
+body: lying
+bench angle: 45
+equipment: dumbbells
 start:
+  arms raised: 130
+  arms to the side: 5
+  elbows bent: 10
+  elbows point: out
+  palms face: down
 end:
+  arms raised: 88
+  arms to the side: 85
+  elbows bent: 45
+  elbows point: back
+  palms face: down-forward
 steps:
   - Set up an incline bench at a 45-degree angle.
   - Sit on the bench with your back against the pad and feet flat on the ground.
@@ -230,7 +315,6 @@ steps:
 
 ---
 id: Incline_Dumbbell_Curl
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Incline Curl
 other names:
   - Incline Dumbbell Curl
@@ -238,11 +322,22 @@ other names:
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front left
+body: seated
+bench angle: 40
+equipment: dumbbells
 start:
+  arms raised: -48
+  arms to the side: -30
+  elbows bent: 6
+  elbows point: back
+  palms face: forward
 end:
+  arms raised: -40
+  elbows bent: 128
+  palms face: back-up
+  arms to the side: -40
 steps:
   - Set an incline bench to a 45-degree angle and sit on it with a dumbbell in each hand, palms facing forward.
   - Rest your upper arms on the incline bench and let your elbows hang down, fully extending your arms.
@@ -254,16 +349,27 @@ steps:
 
 ---
 id: edbv1_ESOd5Pl
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Incline Fly
 muscles:
   main: [upper chest]
   helping: [lower chest, front delt]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front left
+body: lying
+bench angle: 40
+equipment: dumbbells
 start:
+  arms raised: 125
+  arms to the side: 5
+  elbows bent: 15
+  elbows point: out
+  palms face: in
 end:
+  arms raised: 90
+  arms to the side: 85
+  elbows bent: 25
+  elbows point: back
+  palms face: forward
 steps:
   - Set an incline bench to a 45-degree angle.
   - Sit on the bench with a dumbbell in each hand, palms facing each other.
@@ -274,18 +380,28 @@ steps:
 
 ---
 id: Incline_Hammer_Curls
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Incline Hammer Curl
 other names:
   - Incline Hammer Curls
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: left
+body: seated
+bench angle: 50
+equipment: dumbbells
 start:
+  arms raised: -40
+  arms to the side: -30
+  elbows bent: 6
+  elbows point: back
+  palms face: in
 end:
+  arms raised: -34
+  elbows bent: 128
+  palms face: in
+  arms to the side: -40
 steps:
   - Sit on an incline bench with a dumbbell in each hand, palms facing your torso and arms fully extended.
   - Keep your back against the bench and your feet flat on the floor.
@@ -297,16 +413,26 @@ steps:
 
 ---
 id: edbv1_PG1kcIb
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Incline Hammer Press
 muscles:
   main: [upper chest]
   helping: [lower chest, front delt, triceps]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: left
+body: lying
+bench angle: 45
+equipment: dumbbells
 start:
+  arms raised: 40
+  arms to the side: 65
+  elbows bent: 105
+  elbows point: back-down
+  palms face: in
 end:
+  arms raised: 130
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: out
 steps:
   - Set an incline bench to a 45-degree angle and sit on it with a dumbbell in each hand, resting on your thighs.
   - Lie back on the bench and position the dumbbells at shoulder level with your palms facing each other.
@@ -316,16 +442,25 @@ steps:
 
 ---
 id: edbv1_LCtQPn8
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Incline Inner Biceps Curl
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front
+body: seated
+bench angle: 50
+equipment: dumbbells
 start:
+  arms raised: -38
+  arms to the side: -20
+  elbows bent: 6
+  elbows point: back-in
+  palms face: forward
 end:
+  arms raised: -30
+  elbows bent: 125
+  palms face: back-up
 steps:
   - Sit on an incline bench with a dumbbell in each hand, palms facing each other.
   - Rest your upper arms on the bench, allowing your elbows to hang down and your palms to face forward.
@@ -337,18 +472,31 @@ steps:
 
 ---
 id: edbv1_aTNKZiC
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Incline Single-Arm Lateral Raise
 other names:
   - dumbbell incline one arm lateral raise
 muscles:
   main: [middle delt]
   helping: [traps, triceps]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front right
+body: seated
+bench angle: 50
+equipment: dumbbell
+held with: right hand
 start:
+  left:
+    hands: on knees
+  right:
+    arms raised: 18
+    arms to the side: 85
+    elbows bent: 10
+    elbows point: back
+    palms face: in
 end:
+  right:
+    arms raised: 88
+    palms face: down
 steps:
   - Sit on an incline bench with a dumbbell in one hand, resting it on your thigh.
   - Lean forward and position your upper arm against the inside of your thigh.
@@ -359,16 +507,26 @@ steps:
 
 ---
 id: edbv1_OVLmUuL
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Incline Palm-in Press
 muscles:
   main: [upper chest]
   helping: [lower chest, front delt, triceps]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front left
+body: lying
+bench angle: 30
+equipment: dumbbells
 start:
+  arms raised: 30
+  arms to the side: 50
+  elbows bent: 110
+  elbows point: back-down
+  palms face: in
 end:
+  arms raised: 120
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: out
 steps:
   - Set up an incline bench at a 45-degree angle.
   - Sit on the bench with a dumbbell in each hand, palms facing each other.
@@ -380,16 +538,25 @@ steps:
 
 ---
 id: edbv1_nxW6BkN
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Incline Raise
 muscles:
   main: [front delt]
   helping: [traps, triceps]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: left
+body: lying
+bench angle: 45
+equipment: dumbbells
 start:
+  arms raised: 34
+  arms to the side: 40
+  elbows bent: 5
+  elbows point: out
+  palms face: back
 end:
+  arms raised: 110
+  arms to the side: 0
+  palms face: down
 steps:
   - Sit on an incline bench with a dumbbell in each hand, resting on your thighs.
   - Lean back on the bench and raise the dumbbells to shoulder height, palms facing forward.
@@ -399,16 +566,29 @@ steps:
 
 ---
 id: edbv1_vYk8lqw
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Incline Rear Lateral Raise
 muscles:
   main: [rear delt]
   helping: [traps, upper back]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: back left
+body: face down
+on: bench
+bench angle: 45
+equipment: dumbbells
 start:
+  knees: 15
+  arms raised: 50
+  arms to the side: 0
+  elbows bent: 6
+  elbows point: out
+  palms face: in
 end:
+  arms raised: 80
+  arms to the side: 95
+  elbows bent: 20
+  elbows point: up
+  palms face: forward
 steps:
   - Set up an incline bench at a 45-degree angle.
   - Sit on the bench with your chest against the backrest and hold a dumbbell in each hand.
@@ -448,15 +628,22 @@ steps:
 
 ---
 id: edbv1_6e2DcYX
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Incline Shoulder Raise
 muscles:
   main: [front delt, traps]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: left
+body: lying
+bench angle: 45
+equipment: dumbbells
 start:
+  arms raised: 130
+  arms to the side: 5
+  elbows bent: 3
+  palms face: forward
+  shoulders lifted: -20
 end:
+  shoulders lifted: 30
 steps:
   - Set an incline bench to a 45-degree angle and sit on it with a dumbbell in each hand, palms facing down.
   - Rest the dumbbells on your thighs and lean back onto the bench.
@@ -467,16 +654,25 @@ steps:
 
 ---
 id: edbv1_JymLInS
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Incline Shrug
 muscles:
   main: [traps]
   helping: [rear delt]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: back left
+body: face down
+on: bench
+bench angle: 45
+equipment: dumbbells
 start:
+  knees: 15
+  arms raised: 45
+  arms to the side: 5
+  elbows bent: 2
+  palms face: in
+  shoulders lifted: -10
 end:
+  shoulders lifted: 25
 steps:
   - Set an incline bench to a 45-degree angle and sit on it with a dumbbell in each hand.
   - Place your feet flat on the ground and let your arms hang straight down with your palms facing your body.
@@ -486,16 +682,23 @@ steps:
 
 ---
 id: edbv1_OVIKwsd
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Incline Triceps Extension
 muscles:
   main: [triceps]
   helping: [front delt]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: left
+body: lying
+bench angle: 40
+equipment: dumbbells
 start:
+  arms raised: 150
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: down
+  palms face: in
 end:
+  elbows bent: 105
 steps:
   - Sit on an incline bench with a dumbbell in each hand, palms facing inwards.
   - Extend your arms fully overhead, keeping your elbows close to your head.
@@ -505,18 +708,30 @@ steps:
 
 ---
 id: edbv1_1PLE8e9
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Incline Twisted Fly
 other names:
   - dumbbell incline twisted flyes
 muscles:
   main: [upper chest]
   helping: [lower chest, front delt, triceps]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front left
+  height: 15
+body: lying
+bench angle: 40
+equipment: dumbbells
 start:
+  arms raised: 125
+  arms to the side: 5
+  elbows bent: 8
+  elbows point: out
+  palms face: in
 end:
+  arms raised: 92
+  arms to the side: 85
+  elbows bent: 12
+  elbows point: back
+  palms face: down
 steps:
   - Set an incline bench to a 45-degree angle and sit on it with a dumbbell in each hand, palms facing each other.
   - Lie back on the bench and press the dumbbells up to the starting position, directly above your chest, with your arms extended.
@@ -527,16 +742,24 @@ steps:
 
 ---
 id: edbv1_cALkHHX
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Iron Cross
 muscles:
   main: [front delt]
   helping: [triceps, lower chest]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front
+body: standing
+equipment: dumbbells
 start:
+  arms raised: 16
+  arms to the side: 75
+  elbows bent: 5
+  elbows point: back
+  palms face: forward
 end:
+  arms raised: 90
+  arms to the side: 88
+  palms face: forward
 steps:
   - Stand with your feet shoulder-width apart, holding a dumbbell in each hand at your sides.
   - Raise your arms out to the sides until they are parallel to the ground, forming a T shape with your body.
@@ -545,16 +768,26 @@ steps:
 
 ---
 id: edbv1_W6PxUkg
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Kickback
 muscles:
   main: [triceps]
   helping: [front delt]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+feet width: 0.6
+equipment: dumbbells
 start:
+  lean: 62
+  knees: 25
+  arms raised: -22
+  arms to the side: -15
+  elbows bent: 90
+  elbows point: back
+  palms face: in
 end:
+  arms raised: -26
+  elbows bent: 5
 steps:
   - Stand with your feet shoulder-width apart and hold a dumbbell in each hand.
   - Bend your knees slightly and hinge forward at the hips, keeping your back straight.
@@ -606,16 +839,35 @@ steps:
 
 ---
 id: edbv1_xMjBKwn
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Lateral to Front Raise
 muscles:
   main: [middle delt]
   helping: [traps, biceps]
-# the app says: dumbbell
-body: 
-equipment: 
-start:
-end:
+camera:
+  from: front left
+body: standing
+equipment: dumbbells
+weight size: small
+positions:
+  1:
+    arms raised: 10
+    arms to the side: 80
+    elbows bent: 8
+    elbows point: back
+    palms face: in
+  2:
+    arms raised: 88
+    palms face: down
+  3:
+    arms raised: 16
+    arms to the side: 20
+    palms face: back
+    elbows point: out
+  4:
+    arms raised: 90
+    arms to the side: 0
+    palms face: down
+movement: around
 steps:
   - Stand with your feet shoulder-width apart, holding a dumbbell in each hand with your palms facing your body.
   - Keep your back straight and engage your core.
@@ -657,16 +909,31 @@ steps:
 
 ---
 id: edbv1_L2V5Nan
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Lying Extension (Across Face)
 muscles:
   main: [triceps]
   helping: [front delt]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front
+  height: 35
+body: lying
+equipment: dumbbell
+held with: right hand
 start:
+  left:
+    hands: on hips
+  right:
+    arms raised: 90
+    arms to the side: 0
+    elbows bent: 5
+    elbows point: down
+    palms face: in
 end:
+  right:
+    arms raised: 88
+    arms to the side: 0
+    elbows bent: 100
+    elbows point: out
 steps:
   - Lie flat on a bench with your feet flat on the ground and your head at the end of the bench.
   - Hold a dumbbell with both hands and extend your arms straight up above your chest, palms facing each other.
@@ -676,16 +943,25 @@ steps:
 
 ---
 id: edbv1_eOCOwIR
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Lying Elbow Press
 muscles:
   main: [triceps]
   helping: [lower chest, front delt]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: left
+body: lying
+equipment: dumbbells
 start:
+  arms raised: 90
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: down
+  palms face: in
 end:
+  arms raised: 65
+  arms to the side: 35
+  elbows bent: 130
+  elbows point: down-out
 steps:
   - Lie flat on a bench with a dumbbell in each hand, palms facing each other and arms extended straight up over your chest.
   - Lower the dumbbells towards your shoulders by bending your elbows, keeping your upper arms stationary.
@@ -694,34 +970,51 @@ steps:
 
 ---
 id: edbv1_FkBIE6a
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Lying Femoral
 muscles:
   main: [hamstrings]
   helping: [glutes]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: left
+body: face down
+on: bench
+equipment: none
+also show: [dumbbell between feet]
 start:
+  hips bent: 0
+  knees: 8
+  arms raised: 110
+  arms to the side: 5
+  elbows bent: 100
+  elbows point: out
 end:
+  knees: 95
 steps:
-  - Lie flat on your back with your legs extended and a dumbbell resting on your lower abdomen.
-  - Bend your knees and bring the dumbbell towards your glutes, keeping your feet flat on the ground.
-  - Pause for a moment at the top, then slowly lower the dumbbell back to the starting position.
-  - Repeat for the desired number of repetitions.
-
+  - Lie face down on a flat bench with your knees just past the end and a dumbbell held upright between your feet.
+  - Hold the bench and press your hips into it.
+  - Bend your knees and curl the dumbbell up until your shins are upright.
+  - Lower it slowly until your legs are almost straight, squeezing your feet together the whole time.
 ---
 id: edbv1_7gdLIXa
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Lying Hammer Press
 muscles:
   main: [lower chest]
   helping: [upper chest, triceps, front delt]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: left
+body: lying
+equipment: dumbbells
 start:
+  arms raised: 90
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: out
+  palms face: in
 end:
+  arms raised: 30
+  arms to the side: 60
+  elbows bent: 90
+  elbows point: back
 steps:
   - Lie flat on a bench with a dumbbell in each hand, palms facing each other and arms extended straight up.
   - Lower the dumbbells to the sides of your chest, keeping your elbows at a 90-degree angle.
@@ -730,18 +1023,35 @@ steps:
 
 ---
 id: edbv1_gSw59a4
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Lying Single-Arm Deltoid Rear
 other names:
   - dumbbell lying one arm deltoid rear
 muscles:
   main: [front delt]
   helping: [traps, upper back]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: right
+body: face down
+on: bench
+bench angle: 16
+equipment: dumbbell
+held with: right hand
 start:
+  right:
+    arms raised: 78
+    arms to the side: 5
+    elbows bent: 18
+    elbows point: back
+    palms face: in
+  left:
+    arms raised: 78
+    elbows bent: 35
+    arms to the side: 5
 end:
+  right:
+    arms raised: 20
+    arms to the side: 110
+    elbows bent: 5
 steps:
   - Lie face down on a flat bench with a dumbbell in one hand, palm facing inwards.
   - Extend your arm straight down towards the floor, keeping it close to your body.
@@ -751,7 +1061,6 @@ steps:
 
 ---
 id: edbv1_zGSIWQi
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Lying Single-Arm Press
 other names:
   - dumbbell lying one arm press
@@ -759,11 +1068,26 @@ other names:
 muscles:
   main: [lower chest]
   helping: [upper chest, triceps, front delt]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: right
+body: lying
+equipment: dumbbell
+held with: right hand
 start:
+  left:
+    hands: on hips
+  right:
+    arms raised: 60
+    arms to the side: 80
+    elbows bent: 95
+    elbows point: back
+    palms face: down
 end:
+  right:
+    arms raised: 90
+    arms to the side: 0
+    elbows bent: 5
+    elbows point: out
 steps:
   - Lie flat on a bench with a dumbbell in one hand and your feet flat on the ground.
   - Hold the dumbbell at shoulder level with your palm facing forward.
@@ -773,18 +1097,30 @@ steps:
 
 ---
 id: edbv1_wyaqzOS
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Lying Single-Arm Pronated Triceps Extension
 other names:
   - dumbbell lying one arm pronated triceps extension
 muscles:
   main: [triceps]
   helping: [front delt]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: back right
+  height: 30
+body: lying
+equipment: dumbbell
+held with: right hand
 start:
+  left:
+    hands: on chest
+  right:
+    arms raised: 90
+    arms to the side: 0
+    elbows bent: 5
+    elbows point: down
+    palms face: down
 end:
+  right:
+    elbows bent: 110
 steps:
   - Lie flat on a bench with your back and head supported, and your feet flat on the ground.
   - Hold a dumbbell in one hand with your palm facing down, and extend your arm straight up above your shoulder.
@@ -794,18 +1130,37 @@ steps:
 
 ---
 id: edbv1_KwFGiEP
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Lying Single-Arm Rear Lateral Raise
 other names:
   - dumbbell lying one arm rear lateral raise
 muscles:
   main: [rear delt]
   helping: [traps, upper back]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front right
+body: face down
+on: bench
+bench angle: 16
+equipment: dumbbell
+held with: right hand
+weight size: small
 start:
+  right:
+    arms raised: 78
+    arms to the side: 5
+    elbows bent: 18
+    elbows point: out
+    palms face: in
+  left:
+    arms raised: 78
+    elbows bent: 35
+    arms to the side: 5
 end:
+  right:
+    arms raised: 88
+    arms to the side: 95
+    elbows point: back
+    palms face: forward
 steps:
   - Lie face down on a flat bench with a dumbbell in one hand, hanging towards the floor.
   - Keep your arm straight and lift the dumbbell out to the side, away from your body.
@@ -814,18 +1169,30 @@ steps:
 
 ---
 id: edbv1_zZlORz6
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Lying Single-Arm Supinated Triceps Extension
 other names:
   - dumbbell lying one arm supinated triceps extension
 muscles:
   main: [triceps]
   helping: [forearms]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: back right
+  height: 30
+body: lying
+equipment: dumbbell
+held with: right hand
 start:
+  left:
+    hands: on hips
+  right:
+    arms raised: 90
+    arms to the side: 0
+    elbows bent: 5
+    elbows point: down
+    palms face: up
 end:
+  right:
+    elbows bent: 98
 steps:
   - Lie flat on a bench with your back and head supported, and your feet flat on the ground.
   - Hold a dumbbell in one hand with an underhand grip, and extend your arm straight up above your shoulder.
@@ -835,16 +1202,24 @@ steps:
 
 ---
 id: edbv1_mym4hJo
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Lying Pronation
 muscles:
   main: [forearms]
   helping: [biceps, front delt]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: left
+body: face down
+on: bench
+bench angle: 0
+equipment: dumbbells
 start:
+  arms raised: 88
+  arms to the side: 20
+  elbows bent: 90
+  elbows point: down
+  palms face: in-back
 end:
+  palms face: forward
 steps:
   - Lie flat on a bench with your chest facing down and your arms extended straight down, holding a dumbbell in each hand.
   - Rotate your palms so they are facing up.
@@ -854,16 +1229,29 @@ steps:
 
 ---
 id: edbv1_53Ttlck
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Lying Rear Lateral Raise
 muscles:
   main: [rear delt]
   helping: [traps, upper back]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front left
+body: face down
+on: bench
+bench angle: 16
+equipment: dumbbells
+weight size: small
 start:
+  arms raised: 78
+  arms to the side: 5
+  elbows bent: 18
+  elbows point: out
+  palms face: in
 end:
+  arms raised: 88
+  arms to the side: 95
+  elbows bent: 15
+  elbows point: back
+  palms face: forward
 steps:
   - Lie face down on a flat bench with a dumbbell in each hand, palms facing each other.
   - Extend your arms straight down towards the floor, keeping a slight bend in your elbows.
@@ -873,16 +1261,22 @@ steps:
 
 ---
 id: edbv1_M2Pm3zj
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Lying Supination
 muscles:
   main: [forearms]
   helping: [biceps, front delt]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: left
+body: lying
+equipment: dumbbells
 start:
+  arms raised: 0
+  arms to the side: 0
+  elbows bent: 90
+  elbows point: back
+  palms face: in-down
 end:
+  palms face: up
 steps:
   - Lie flat on a bench with your feet flat on the ground.
   - Hold a dumbbell in each hand with your palms facing up and your arms fully extended.
@@ -892,16 +1286,25 @@ steps:
 
 ---
 id: edbv1_KUaZst7
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Lying Supine Curl
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front left
+  height: 30
+body: lying
+equipment: dumbbells
 start:
+  arms raised: -55
+  arms to the side: -30
+  elbows bent: 6
+  elbows point: back
+  palms face: forward
 end:
+  arms raised: -45
+  elbows bent: 128
+  palms face: back-up
 steps:
   - Lie flat on a bench with a dumbbell in each hand, palms facing up and arms fully extended.
   - Keeping your upper arms stationary, exhale and curl the weights while contracting your biceps.
@@ -912,16 +1315,22 @@ steps:
 
 ---
 id: edbv1_mpKZGWz
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Lying Triceps Extension
 muscles:
   main: [triceps]
   helping: [front delt]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: left
+body: lying
+equipment: dumbbells
 start:
+  arms raised: 90
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: down
+  palms face: in
 end:
+  elbows bent: 105
 steps:
   - Lie flat on a bench with a dumbbell in each hand, palms facing each other.
   - Extend your arms straight up over your chest, keeping your elbows close to your body.
@@ -931,18 +1340,28 @@ steps:
 
 ---
 id: edbv1_pP8wP2P
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Neutral-Grip Bench Press
 other names:
   - dumbbell neutral grip bench press
 muscles:
   main: [triceps]
   helping: [lower chest, front delt]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front left
+  height: 20
+body: lying
+equipment: dumbbells
 start:
+  arms raised: 90
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: out
+  palms face: in
 end:
+  arms raised: 14
+  arms to the side: 52
+  elbows bent: 98
+  elbows point: back
 steps:
   - Lie flat on a bench with your feet flat on the ground and your back pressed against the bench.
   - Hold a dumbbell in each hand with a neutral grip (palms facing each other) and your arms extended straight up over your chest.
@@ -952,18 +1371,32 @@ steps:
 
 ---
 id: edbv1_k5IpyHg
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Single-Arm Concentration Curl (On Stability Ball)
 other names:
   - dumbbell one arm concentration curl (on stability ball)
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front right
+body: seated
+on: ball
+feet width: 2
+equipment: dumbbell
+held with: right hand
 start:
+  lean: 40
+  left:
+    hands: on knees
+  right:
+    arms raised: 50
+    arms to the side: 5
+    elbows bent: 10
+    elbows point: back
+    palms face: forward
 end:
+  right:
+    elbows bent: 130
 steps:
   - Sit on a stability ball with your feet flat on the ground and your knees bent at a 90-degree angle.
   - Hold a dumbbell in one hand with your palm facing up and your arm extended down towards the floor.
@@ -974,18 +1407,33 @@ steps:
 
 ---
 id: edbv1_bQy2Eni
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Single-Arm Kickback
 other names:
   - dumbbell one arm kickback
 muscles:
   main: [triceps]
   helping: [front delt]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: right
+body: standing
+feet width: 0.6
+equipment: dumbbell
+held with: right hand
 start:
+  lean: 58
+  knees: 20
+  left:
+    hands: on hips
+  right:
+    arms raised: -22
+    arms to the side: -15
+    elbows bent: 90
+    elbows point: back
+    palms face: in
 end:
+  right:
+    arms raised: -28
+    elbows bent: 5
 steps:
   - Stand with your feet shoulder-width apart and hold a dumbbell in your right hand.
   - Bend your knees slightly and hinge forward at the hips, keeping your back straight.
@@ -996,18 +1444,30 @@ steps:
 
 ---
 id: edbv1_n5cWCsI
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Single-Arm Lateral Raise
 other names:
   - dumbbell one arm lateral raise
 muscles:
   main: [middle delt]
   helping: [traps, triceps]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front
+body: standing
+equipment: dumbbell
+held with: right hand
 start:
+  left:
+    hands: on hips
+  right:
+    arms raised: 10
+    arms to the side: 85
+    elbows bent: 5
+    elbows point: back
+    palms face: in
 end:
+  right:
+    arms raised: 90
+    palms face: down
 steps:
   - Stand with your feet shoulder-width apart, holding a dumbbell in one hand with your palm facing your body.
   - Keep your back straight and your core engaged throughout the exercise.
@@ -1018,18 +1478,36 @@ steps:
 
 ---
 id: edbv1_Yg7MJAT
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Single-Arm Lateral Raise with Support
 other names:
   - dumbbell one arm lateral raise with support
 muscles:
   main: [middle delt]
   helping: [traps]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front
+body: standing
+equipment: dumbbell
+held with: right hand
+also show: [hand rail]
 start:
+  side bend: 14
+  left:
+    arms raised: 45
+    arms to the side: 85
+    elbows bent: 10
+    elbows point: down-back
+    palms face: down
+  right:
+    arms raised: 18
+    arms to the side: 85
+    elbows bent: 5
+    elbows point: back
+    palms face: in
 end:
+  right:
+    arms raised: 95
+    palms face: down
 steps:
   - Stand with your feet shoulder-width apart and hold a dumbbell in one hand, with your palm facing your body.
   - Place your other hand on a stable surface, such as a bench or wall, for support.
@@ -1041,17 +1519,32 @@ steps:
 
 ---
 id: edbv1_BwSNDGt
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Single-Arm Reverse Wrist Curl
 other names:
   - dumbbell one arm reverse wrist curl
 muscles:
   main: [forearms]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front right
+  height: 20
+body: seated
+back rest: no
+equipment: dumbbell
+held with: right hand
 start:
+  lean: 35
+  left:
+    hands: on knees
+  right:
+    arms raised: 45
+    arms to the side: 0
+    elbows bent: 75
+    elbows point: back-down
+    palms face: down
+    wrists bent: 50
 end:
+  right:
+    wrists bent: -50
 steps:
   - Sit on a bench or chair with your feet flat on the ground.
   - Hold a dumbbell in one hand with an overhand grip, palm facing down.
@@ -1062,18 +1555,37 @@ steps:
 
 ---
 id: edbv1_e25F58f
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Single-Arm Reverse Fly (With Support)
 other names:
   - dumbbell one arm reverse fly (with support)
 muscles:
   main: [rear delt]
   helping: [traps, upper back]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front right
+  height: 0
+body: standing
+on: bench
+equipment: dumbbell
+held with: right hand
+weight size: small
 start:
+  lean: 75
+  knees: 20
+  right:
+    arms raised: 75
+    arms to the side: 0
+    elbows bent: 10
+    elbows point: out
+    palms face: in
+  left:
+    hands: on bench
 end:
+  right:
+    arms raised: 88
+    arms to the side: 92
+    elbows point: back
+    palms face: forward
 steps:
   - Sit on a bench with your feet flat on the ground and your back straight.
   - Hold a dumbbell in one hand with your palm facing inwards.

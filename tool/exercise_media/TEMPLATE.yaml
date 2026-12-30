@@ -20,6 +20,7 @@ muscles:                       # biceps, triceps, forearms, quadriceps, hamstrin
 
 # ---------- THE BODY ----------
 body: standing                 # standing | kneeling | one knee down | seated | lying (on the back) | face down | on the side | side plank
+                               # flag (sideways on a pole)
                                # bridge (shoulders down, hips go up) | hands and feet (push-up, plank, bench dip, row under a bar)
                                # hands and knees | hanging | dips | upside down (handstand) | hips on pad (back extension)
 # on: floor                    # floor | bench | machine seat | ball | half ball | box | foam roller | row seat | bike
@@ -29,21 +30,27 @@ body: standing                 # standing | kneeling | one knee down | seated | 
 # feet width: 0.65             # 1 = as wide as the shoulders
 # toes out: 12
 # feet on: 12                  # a height in cm, or bench, box, ball: what the feet are on
-# hands on: bench              # hands and feet / hands and knees: a height in cm, or floor, bench, box, ball
+# hands on: bench              # hands and feet / hands and knees: a height in cm, or floor, bench, box, ball,
+                               # medicine ball, dumbbell
 # facing: ceiling              # hands and feet: floor (push-up) | ceiling (bench dip, row under a bar)
 # rests on: forearms           # hands | forearms, for planks and the captain's chair
 # lower side: right            # on the side, side plank: right | left
 # pad angle: 45                # hips on pad: 45 = the slanted bench, 0 = the level one
-# also show: [wall behind]     # wall behind, wall in front, preacher pad, chest pad, ankle pad, hand rail, treadmill, stairs, elliptical
+# also show: [wall behind]     # wall behind, wall in front, preacher pad, chest pad, ankle pad, hand rail, treadmill, stairs, elliptical,
+                               # two benches, arm blaster, ball behind (between the back and a wall),
+                               # weight on belt | lap | back | hips, dumbbell between feet, band from knees,
+                               # small ball between knees | ankles, roller under thighs | calves | ankles
 
 # ---------- THE EQUIPMENT ----------
 equipment: dumbbells           # none | dumbbells (one in each hand) | dumbbell (one) | kettlebells | kettlebell | barbell | ez bar | trap bar
                                # smith machine | landmine | plate | plates | medicine ball | cable | bands | machine | ab wheel | stick
-                               # towel | battle ropes | sledgehammer | tire | straps | rings
+                               # towel | battle ropes | sledgehammer | tire | straps | rings | triceps bar
+                               # barbells (one in each hand) | wrist roller | climbing rope | pole
 # held with: both hands        # both hands | left hand | right hand. For one arm at a time, draw the right one
 # weight size: medium          # small | medium | large
 # grip width: 1.5              # on a bar or the floor: 1 = hands as wide as the shoulders
 # bar rests on: hands          # hands | upper back | front shoulders | hips | inside elbows | thighs
+# hands stay: yes              # the hands hold on to one spot (a wall, a rail) while the body moves
 # bottoms up: yes              # kettlebell held upside down
 #
 # Cable and bands:
@@ -97,6 +104,9 @@ camera:
 #   wrists bent        50 = curled in, -50 = bent back
 #   shoulders lifted   25 = a full shrug
 #   hands              instead of all that: on hips | behind head | on chest | on shoulders | on knees | behind back | on floor | on bench
+#   hand up            cm: this hand higher on a rope, pole or bar than the other
+#   grip width         on a bar or the floor, when it changes on the way
+#   fingers            open | closed
 #   hands move         yes: hands and feet only, when the hands walk or slide along the floor
 #
 # up = to the head, forward = where the chest faces. Lying on the back, "forward" is the ceiling; face down it is the floor.
@@ -134,3 +144,12 @@ steps:                         # how to do it, for the app
 #     lean: 0
 #     jump: 35
 # movement: around             # there and back (standard) | around: the last position goes straight on to the first
+#
+# Someone who helps. The partner is drawn in blue-grey and has a start and an end like the exerciser:
+# partner:
+#   forward: 92                # where they stand, in cm from the exerciser. left: 40 = to the exerciser's left
+#   turned: 180                # 180 = facing the exerciser, 0 = looking the same way
+#   start:
+#     arms raised: 40
+#   end:
+#     arms raised: 60

@@ -24,7 +24,9 @@ import '../../tutorials/presentation/exercise_demo.dart';
 import '../domain/exercise_info.dart';
 import '../domain/v2/library_meta.dart';
 import '../domain/load_kinds.dart';
+import '../domain/gear.dart';
 import '../domain/log_guide.dart';
+import 'gear_icon.dart';
 
 /// The tabs of the exercise page.
 enum ExerciseTab { about, rank, stats, history }
@@ -173,11 +175,11 @@ class _AboutTab extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final primary = info.targets.primary.toList()..sort((a, b) => info.targets.weightFor(b).compareTo(info.targets.weightFor(a)));
     final secondary = info.targets.secondary.toList()..sort((a, b) => info.targets.weightFor(b).compareTo(info.targets.weightFor(a)));
-    final equipment = equipmentTiles(info);
+    final equipment = gearFor(info);
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 40),
       children: [
-        // 1 · The demo. The library's thumbnail grows into it (the flight shows the thumbnail, not the animated GIF).
+        // 1 · The demo. The library's thumbnail grows into it (the flight shows the thumbnail, not the moving picture).
         Hero(
           tag: 'ex-hero-${info.id}',
           flightShuttleBuilder: (_, _, direction, fromContext, toContext) {
@@ -207,33 +209,13 @@ class _AboutTab extends ConsumerWidget {
           _MuscleTiles(muscles: secondary, color: ExerciseBodyFigures.secondaryColor),
         ],
         // 5 · Equipment
-        const SectionHeader('Equipment'),
-        Wrap(spacing: 10, runSpacing: 10, children: [
-          for (final t in equipment)
-            Container(
-              key: ValueKey('equipment-${t.label}'),
-              width: 104,
-              padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
-              decoration: BoxDecoration(color: AppColors.surfaceHigh, borderRadius: BorderRadius.circular(Radii.card), border: Border.all(color: AppColors.outline)),
-              child: Column(children: [
-                Icon(t.icon, size: 30, color: AppColors.textPrimary),
-                const SizedBox(height: 8),
-                Text(t.label, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
-              ]),
-            ),
-        ]),
+        if (equipment.isNotEmpty) ...[
+          const SectionHeader('Equipment'),
+          Wrap(spacing: 10, runSpacing: 10, children: [for (final g in equipment) _GearTile(g)]),
+        ],
         // 6 · Instructions
         const SectionHeader('Instructions'),
         _Steps(info: info),
-        if (!info.isCustom && LibraryMeta.of(info.id) != null)
-          Padding(
-            padding: EdgeInsets.only(top: 8),
-            child: Text(
-              'Exercise data: exercises-dataset (MIT). Animation © Gym visual, gymvisual.com',
-              key: ValueKey('exercise-credit'),
-              style: TextStyle(color: AppColors.textTertiary, fontSize: 11),
-            ),
-          ),
       ],
     );
   }
@@ -326,7 +308,7 @@ class _Steps extends StatelessWidget {
               CircleAvatar(
                 radius: 14,
                 backgroundColor: AppColors.surfaceHigh,
-                child: Text('${i + 1}', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
+                child: Text('${i + 1}', style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w800, fontSize: 13)),
               ),
               const SizedBox(width: 12),
               Expanded(child: Text(info.instructions[i], style: const TextStyle(fontSize: 15, height: 1.4))),
@@ -488,4 +470,20 @@ class _LadderPosition extends StatelessWidget {
   }
 }
 
+class _GearTile extends StatelessWidget {
+  const _GearTile(this.gear);
+  final Gear gear;
 
+  @override
+  Widget build(BuildContext context) => Container(
+        key: ValueKey('equipment-${gear.label}'),
+        width: 104,
+        padding: const EdgeInsets.fromLTRB(8, 12, 8, 12),
+        decoration: BoxDecoration(color: AppColors.surfaceHigh, borderRadius: BorderRadius.circular(Radii.card), border: Border.all(color: AppColors.outline)),
+        child: Column(children: [
+          GearIcon(gear),
+          const SizedBox(height: 8),
+          Text(gear.label, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+        ]),
+      );
+}

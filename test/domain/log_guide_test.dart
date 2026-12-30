@@ -9,7 +9,9 @@ import 'package:spotter/core/db/database.dart';
 import 'package:spotter/core/domain/load_types.dart';
 import 'package:spotter/features/library/data/exercise_repository.dart';
 import 'package:spotter/features/library/domain/load_kinds.dart';
+import 'package:spotter/features/library/domain/gear.dart';
 import 'package:spotter/features/library/domain/log_guide.dart';
+import 'package:spotter/features/library/domain/v2/library_meta.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -71,10 +73,16 @@ void main() {
     addTearDown(db.close);
     await bootstrapDatabase(db);
     final catalog = await ExerciseRepository(db).watchCatalog().first;
-    List<String> tiles(String id) => equipmentTiles(catalog[id]!).map((t) => t.label).toList();
+    List<String> tiles(String id) => gearFor(catalog[id]!).map((g) => g.label).toList();
     expect(tiles('Cable_Crossover'), ['Cable']);
     expect(tiles('Smith_Machine_Overhead_Shoulder_Press'), contains('Smith machine'));
-    expect(tiles('Barbell_Bench_Press_-_Medium_Grip'), containsAll(['Barbell', 'Bench']));
+    expect(tiles('Barbell_Bench_Press_-_Medium_Grip'), ['Barbell', 'Bench']);
     expect(tiles('Preacher_Hammer_Dumbbell_Curl'), containsAll(['Dumbbells', 'Preacher bench']));
+    expect(tiles('Pullups'), ['Pull-up bar']);
+    // Every word in the library has its drawing, and every exercise says something.
+    for (final e in catalog.values) {
+      expect((LibraryMeta.kitOf(e.id) ?? ['?']).where((k) => Gear.of(k) == null), isEmpty, reason: e.name);
+      expect(gearFor(e), isNotEmpty, reason: e.name);
+    }
   });
 }

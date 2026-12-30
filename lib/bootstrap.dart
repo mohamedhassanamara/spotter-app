@@ -1,6 +1,5 @@
 import 'package:flutter/services.dart' show rootBundle;
 
-import 'core/content.dart';
 import 'core/db/data_fixes.dart';
 import 'core/db/database.dart';
 import 'core/theme/active_theme.dart';
@@ -11,14 +10,13 @@ import 'features/library/data/exercise_repository.dart';
 import 'features/library/domain/muscle_mapping.dart';
 import 'features/program/data/program_repository.dart';
 import 'features/ranks/data/rank_exclusions.dart';
-import 'features/tutorials/data/edb_v2/edb_mapping_repository.dart';
 import 'features/workout/data/history_repository.dart';
 
 /// Work that must finish before the first frame (shared by main() and the integration tests): the
 /// muscle contributions table, the exercise library, then the start-up data fixes.
 Future<void> bootstrapDatabase(AppDatabase db) async {
   if (!ExerciseMuscleTable.isLoaded) ExerciseMuscleTable.load(await rootBundle.loadString('assets/exercise_muscles.json'));
-  // Library v2: the bundled library, and on an existing install the one-time migration onto it (full export written first).
+  // The bundled exercises, and on an existing install the move onto a newer set (full export written first).
   await ExerciseRepository(db).ensureSeeded();
   await ProgramRepository.ensureMyRoutinesInstalled(db);
   if ((await ProgramRepository.load()).days.isEmpty) {
@@ -33,7 +31,6 @@ Future<void> bootstrapDatabase(AppDatabase db) async {
   await HistoryRepository.markSavedValuesFixed(db, DateTime.now());
   await GymRepository.ensureSmallestPlate(db);
   await RankExclusions.ensureMigrated(db);
-  if (await Content.ownerText(EdbMappingRepository.assetPath) case final edb?) await EdbMappingRepository(db).seedFromAsset(edb, now: DateTime.now());
   // The equipped theme, before the first frame (themes are data files: assets/themes/).
   await ThemeRegistry.load();
   ActiveTheme.equip(await shownTheme(db));

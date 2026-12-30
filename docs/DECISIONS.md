@@ -1937,7 +1937,7 @@ Signing needed no change: the existing extension target and the `NSSupportsLiveA
 
 ## Round 2, item 9: exercise audit (names, GIFs, ranking entries)
 
-Full table: `docs/EXERCISE_AUDIT.md` (112 exercises from my routines and the Liftoff history; regenerate with
+Full table: in the git history, `docs/EXERCISE_AUDIT.md` (112 exercises from my routines and the Liftoff history; regenerate with
 `LIFTOFF_CSV=… flutter test test/tool/exercise_audit_report_test.dart`). The same check runs live in **Settings → Debug menu → Exercise audit**.
 
 **The strict rule, for GIFs too** (`tutorials/domain/gif_rule.dart`): a GIF is shown only for the *same movement on the same equipment*, otherwise the
@@ -2307,3 +2307,14 @@ Three sets of nine icons, one per overall tier: the rank's emblem on a weight pl
 
 - **Effort in Apple Health (1–10)** comes from the time in each heart-rate zone: zones 1–5 are worth 2, 4, 6, 8 and 10, averaged as fourth powers so that hard minutes weigh more than the walks between them; under 15 minutes is one less, over an hour one more. With less than half of the session measured, the zones of the planned steps that were done stand in. The iPhone (`effort_score.dart`) and the Watch (`CardioRun.swift`) use the same rule and the same test numbers; the result screen shows the score and what it is based on. Health Connect has no such field.
 - **The cardio rank-up waits until it was seen.** The rank follows VO2 max, which the watch writes to Health seconds to hours after an outdoor session. So the end of a session reads it again, the result screen keeps looking for a minute, and Home and Cardio look whenever they are opened (`engine_moment.dart`). It never shows during a workout, and only once.
+
+## Our own exercise set (schema v21)
+
+**Why.** The animations belonged to someone else and could not ship in a published app, most had to be downloaded first, and their style was not ours. Every exercise now has a picture drawn for Spotter (`tool/exercise_media`), so everything works offline and the app makes no network requests for exercises. This replaces all earlier sections about ExerciseDB, GIFs and the library review.
+
+- **The ids did not change.** All 1,192 exercises and the 14 the app adds as custom ones keep theirs, so history, ranks, routines and settings point where they did. Muscles, equipment and how the weight is logged are the same too: no rank or suggestion moves.
+- **Pictures:** an animated WebP that goes through three positions (`steps`, about 30 KB) and a still for lists (`small`). About 41 MB in the app, against 12 MB plus up to 108 MB of downloads before. Three clear positions explain a movement at a glance and stay small; videos were tried and dropped.
+- **On an update** a full export is written, the tables `media_matches` and `edb_v2_maps` and the column `exercises.edb_v1_id` go, and the new names and steps are taken over once. Favorites, notes, and exercises people added or edited stay.
+- **Corrections saved on a device** by the old review screen still apply: ranks depend on them.
+- **38 exercises stay hidden** because their main muscle in the source data looks wrong. They have pictures; take out `hidden` once the muscles are right.
+- **Removed:** the GIFs and thumbnails, the download cache, the ExerciseDB client and its key, the matching and review tools and screens.

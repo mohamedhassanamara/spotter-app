@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../../core/domain/dates.dart';
 import '../../../core/ui/ui.dart';
 import '../../../core/providers.dart';
 import '../../../core/theme/app_theme.dart';
@@ -33,11 +34,14 @@ class _EngineHistoryCardState extends ConsumerState<EngineHistoryCard> {
   @override
   Widget build(BuildContext context) {
     final async = ref.watch(engineHistoryProvider);
-    final now = ref.watch(clockProvider)();
+    // Whole days, like the readings: the line stays where it is while the day goes by.
+    final now = dateOnly(ref.watch(clockProvider)());
     return GameCard(
       key: const ValueKey('engine-history'),
       padding: const EdgeInsets.fromLTRB(14, 14, 14, 10),
       child: Swap(id: async.hasValue, child: async.when(
+        // New numbers take the place of the old ones: never back to the loading box.
+        skipLoadingOnReload: true,
         loading: () => const SkeletonBox(height: 296, radius: 14),
         error: (e, _) => Text('Could not build the Engine history: $e'),
         data: (all) {

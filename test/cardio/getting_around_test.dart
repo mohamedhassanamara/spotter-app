@@ -2,6 +2,7 @@ import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spotter/core/db/database.dart';
+import 'package:spotter/features/readiness/domain/metrics_aggregator.dart';
 import 'package:spotter/features/cardio/data/cardio_health_source.dart';
 import 'package:spotter/features/cardio/data/cardio_plan.dart';
 import 'package:spotter/features/cardio/data/cardio_providers.dart';
@@ -21,7 +22,7 @@ void main() {
   final q = Questionnaire(healthGoals: HealthGoal.values.toSet(), preferredWeekdays: const {1, 2, 4, 6}, equipment: const Equipment(treadmill: true), age: 29, sex: BiologicalSex.male);
 
   Future<AppDriver> open(WidgetTester t, {String phone = '17pro', double text = 1, DateTime? at, bool old = false}) => AppDriver.open(t, 'around-$phone-$text', phone: phone, text: text, at: at ?? sunday, overrides: [
-        cardioHealthSourceProvider.overrideWithValue(FakeCardioHealthSource(vo2: 36.6, rhr: 68, profileValue: CardioProfile(dateOfBirth: DateTime(1997, 5, 4), sex: BiologicalSex.male))),
+        cardioHealthSourceProvider.overrideWithValue(FakeCardioHealthSource(vo2: 36.6, vo2Samples: [TimedValue(sunday.subtract(const Duration(days: 2)), sunday.subtract(const Duration(days: 2)), 36.6)], rhr: 68, profileValue: CardioProfile(dateOfBirth: DateTime(1997, 5, 4), sex: BiologicalSex.male))),
       ], seed: (db, now) async {
         await fillDemo(db, at: now);
         final spec = await CardioPlanController(db).create(q, level: 3, now: sunday);

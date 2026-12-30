@@ -73,13 +73,11 @@ class AppDriver {
     rootBundle.clear();
     driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
     // What a stranger gets: none of the owner's files (flutter_test_config.dart serves them to the other tests).
-    final (file, licensed, streak) = (Content.ownerFile, Content.gymVisualLicensed, liftoffStreakDays);
+    final (file, streak) = (Content.ownerFile, liftoffStreakDays);
     Content.ownerFile = null;
-    Content.gymVisualLicensed = false;
     liftoffStreakDays = 0;
     addTearDown(() {
       Content.ownerFile = file;
-      Content.gymVisualLicensed = licensed;
       liftoffStreakDays = streak;
     });
     final now = at ?? DateTime(2026, 10, 14, 18);

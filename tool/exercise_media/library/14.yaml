@@ -1,15 +1,23 @@
 ---
 id: edbv1_TFA88iB
-waiting for: a description   # take this line out when the movement is written
 name: Band Front Raise
 muscles:
   main: [front delt]
   helping: [triceps, upper back]
-# the app says: band
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: bands
+handle: single
+pulls from: under feet
 start:
+  arms raised: 12
+  arms to the side: 0
+  elbows bent: 3
+  palms face: back
 end:
+  arms raised: 90
+  palms face: down
 steps:
   - Stand with your feet shoulder-width apart and hold the band in front of your thighs with your palms facing down.
   - Keep your arms straight and slowly raise them forward until they are parallel to the ground.
@@ -53,16 +61,30 @@ steps:
 
 ---
 id: edbv1_wSScovH
-waiting for: a description   # take this line out when the movement is written
 name: Band Bent-Over Hip Extension
 muscles:
   main: [glutes]
   helping: [hamstrings, lower back]
-# the app says: band
-body: 
-equipment: 
+camera:
+  from: right
+body: standing
+equipment: bands
+handle: ankle
+held with: right hand
+pulls from: front
+pulls from height: low
 start:
+  lean: 55
+  knees: 22
+  hands: on knees
+  right:
+    hips bent: 65
+    knees: 35
+    toes pointed: -15
 end:
+  right:
+    hips bent: -5
+    knees: 5
 steps:
   - Attach the band to a sturdy anchor point at ankle height.
   - Stand facing away from the anchor point with your feet shoulder-width apart.
@@ -74,15 +96,30 @@ steps:
 
 ---
 id: edbv1_KCBKjma
-waiting for: a description   # take this line out when the movement is written
 name: Band Jack Knife Sit-Up
 muscles:
   main: [abdominals]
-# the app says: band
-body: 
-equipment: 
+camera:
+  from: left
+body: lying
+on: floor
+equipment: bands
+handle: single
+pulls from: behind
+pulls from height: low
 start:
+  arms raised: 170
+  arms to the side: 20
+  elbows bent: 5
+  palms face: up
+  hips bent: 5
+  knees: 5
 end:
+  lean: 25
+  back rounded: 40
+  arms raised: 118
+  arms to the side: 0
+  hips bent: 90
 steps:
   - Lie flat on your back with your legs straight and your arms extended overhead, holding the band.
   - Engage your abs and lift your legs and upper body simultaneously, bringing your hands towards your feet.
@@ -91,18 +128,38 @@ steps:
 
 ---
 id: edbv1_pmnrOp0
-waiting for: a description   # take this line out when the movement is written
 name: Band Kneeling Single-Arm Pulldown
 other names:
   - band kneeling one arm pulldown
 muscles:
   main: [lats]
   helping: [biceps, upper back]
-# the app says: band
-body: 
-equipment: 
+camera:
+  from: right
+body: kneeling
+equipment: bands
+handle: single
+held with: right hand
+pulls from: front
+pulls from height: high
+distance: 40
 start:
+  lean: 5
+  left:
+    hands: on hips
+  right:
+    arms raised: 155
+    arms to the side: 0
+    elbows bent: 8
+    elbows point: down
+    palms face: down
 end:
+  lean: 0
+  right:
+    arms raised: 5
+    arms to the side: 40
+    elbows bent: 115
+    palms face: in
 steps:
   - Attach the band to a sturdy anchor point above your head.
   - Kneel down and hold the band with one hand, palm facing down.
@@ -113,16 +170,24 @@ steps:
 
 ---
 id: edbv1_vIICElP
-waiting for: a description   # take this line out when the movement is written
 name: Band Lying Hip Internal Rotation
 muscles:
   main: [glutes]
   helping: [hamstrings, quadriceps]
-# the app says: band
-body: 
-equipment: 
+camera:
+  from: front
+  height: 30
+body: lying
+on: floor
+equipment: bands
+handle: around ankles
 start:
+  arms raised: 25
+  arms to the side: 90
+  hips bent: 90
+  knees: 90
 end:
+  knees out: -35
 steps:
   - Lie on your back with your legs straight and a resistance band looped around your feet.
   - Bend your knees and bring them towards your chest, keeping your feet together.
@@ -132,15 +197,26 @@ steps:
 
 ---
 id: edbv1_225x2Vd
-waiting for: a description   # take this line out when the movement is written
 name: Band Kneeling Twisting Crunch
 muscles:
   main: [obliques]
-# the app says: band
-body: 
-equipment: 
+camera:
+  from: front right
+body: kneeling
+equipment: bands
+handle: rope
+pulls from: behind
+pulls from height: high
 start:
+  arms raised: 110
+  arms to the side: 50
+  elbows bent: 140
+  elbows point: down
+  palms face: in
 end:
+  lean: 30
+  back rounded: 40
+  twist: 50
 steps:
   - Attach the band to a sturdy anchor point at waist height.
   - Kneel down facing away from the anchor point and hold the band with both hands, keeping your elbows bent and close to your sides.
@@ -151,18 +227,33 @@ steps:
 
 ---
 id: edbv1_UNAB8ak
-waiting for: a description   # take this line out when the movement is written
 name: Band Single-Arm Overhead Biceps Curl
 other names:
   - band one arm overhead biceps curl
 muscles:
   main: [biceps]
   helping: [forearms, front delt]
-# the app says: band
-body: 
-equipment: 
+camera:
+  from: front
+body: standing
+equipment: bands
+handle: single
+held with: right hand
+pulls from: right
+pulls from height: high
+distance: 95
 start:
+  left:
+    hands: on hips
+  right:
+    arms raised: 105
+    arms to the side: 90
+    elbows bent: 5
+    elbows point: down
+    palms face: up
 end:
+  right:
+    elbows bent: 130
 steps:
   - Stand with your feet shoulder-width apart and place one end of the band under your foot.
   - Hold the other end of the band with your arm fully extended overhead, palm facing forward.
@@ -172,18 +263,36 @@ steps:
 
 ---
 id: edbv1_arsYEd3
-waiting for: a description   # take this line out when the movement is written
 name: Band Single-Arm Single-Leg Split Squat
 other names:
   - band one arm single leg split squat
 muscles:
   main: [quadriceps]
   helping: [glutes, hamstrings]
-# the app says: band
-body: 
-equipment: 
+camera:
+  from: right
+body: standing
+equipment: bands
+handle: single
+held with: right hand
+pulls from: under feet
 start:
+  knees: 8
+  right:
+    foot forward: 22
+    arms raised: 5
+    arms to the side: 80
+    palms face: in
+  left:
+    foot forward: -50
+    foot up: 42
+    knees: 60
+    hands: on hips
 end:
+  lean: 12
+  knees: 90
+  right:
+    arms raised: 28
 steps:
   - Stand with your feet hip-width apart and place a resistance band around your ankles.
   - Extend one leg forward and rest the top of your foot on a bench or step behind you.
@@ -194,18 +303,35 @@ steps:
 
 ---
 id: edbv1_km0sQC0
-waiting for: a description   # take this line out when the movement is written
 name: Band Single-Arm Standing Low Row
 other names:
   - band one arm standing low row
 muscles:
   main: [upper back]
   helping: [biceps, rear delt]
-# the app says: band
-body: 
-equipment: 
+camera:
+  from: right
+body: standing
+equipment: bands
+handle: single
+held with: right hand
+pulls from: front
+pulls from height: low
 start:
+  lean: 25
+  knees: 25
+  left:
+    hands: on hips
+  right:
+    arms raised: 70
+    arms to the side: 0
+    elbows bent: 5
+    elbows point: back
+    palms face: in
 end:
+  right:
+    arms raised: -10
+    elbows bent: 85
 steps:
   - Attach the band to a stable anchor point at waist height.
   - Stand facing the anchor point with your feet shoulder-width apart.
@@ -217,18 +343,38 @@ steps:
 
 ---
 id: edbv1_c16nYGA
-waiting for: a description   # take this line out when the movement is written
 name: Band Single-Arm Twisting Chest Press
 other names:
   - band one arm twisting chest press
 muscles:
   main: [lower chest]
   helping: [upper chest, front delt, triceps]
-# the app says: band
-body: 
-equipment: 
+camera:
+  from: front right
+body: standing
+equipment: bands
+handle: single
+held with: right hand
+pulls from: behind
+pulls from height: chest
 start:
+  twist: -40
+  left:
+    hands: on hips
+    foot forward: 20
+  right:
+    foot forward: -20
+    arms raised: 65
+    arms to the side: 70
+    elbows bent: 115
+    elbows point: back
+    palms face: down
 end:
+  twist: 35
+  right:
+    arms raised: 88
+    arms to the side: 15
+    elbows bent: 5
 steps:
   - Attach the band to a sturdy anchor point at chest height.
   - Stand with your side facing the anchor point and grab the band with one hand.
@@ -241,18 +387,37 @@ steps:
 
 ---
 id: edbv1_DKBwJrL
-waiting for: a description   # take this line out when the movement is written
 name: Band Single-Arm Twisting Seated Row
 other names:
   - band one arm twisting seated row
 muscles:
   main: [upper back]
   helping: [biceps, rear delt]
-# the app says: band
-body: 
-equipment: 
+camera:
+  from: right
+body: seated
+back rest: no
+equipment: bands
+handle: single
+held with: right hand
+pulls from: front
+pulls from height: middle
 start:
+  twist: 30
+  left:
+    hands: on knees
+  right:
+    arms raised: 85
+    arms to the side: 0
+    elbows bent: 5
+    elbows point: down
+    palms face: down
 end:
+  twist: -40
+  right:
+    arms raised: 0
+    elbows bent: 95
+    palms face: in
 steps:
   - Sit on a bench or chair with your feet flat on the ground and your back straight.
   - Hold the band with one hand and extend your arm fully in front of you.
@@ -263,16 +428,29 @@ steps:
 
 ---
 id: edbv1_VtTbiP3
-waiting for: a description   # take this line out when the movement is written
 name: Band Pull Through
 muscles:
   main: [glutes]
   helping: [hamstrings, lower back]
-# the app says: band
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+feet width: 1.4
+equipment: bands
+handle: rope
+pulls from: behind
+pulls from height: low
 start:
+  lean: 75
+  knees: 25
+  arms raised: 28
+  arms to the side: 0
+  elbows bent: 5
+  palms face: in
 end:
+  lean: 0
+  knees: 3
+  arms raised: 12
 steps:
   - Attach a resistance band to a sturdy anchor point at ground level.
   - Stand facing away from the anchor point with your feet shoulder-width apart.
@@ -284,16 +462,31 @@ steps:
 
 ---
 id: edbv1_zFzbBfL
-waiting for: a description   # take this line out when the movement is written
 name: Band Push Sit-Up
 muscles:
   main: [abdominals]
   helping: [front delt, lower chest]
-# the app says: band
-body: 
-equipment: 
+camera:
+  from: left
+body: lying
+on: floor
+equipment: bands
+handle: single
+pulls from: behind
+pulls from height: low
 start:
+  knees: 95
+  arms raised: 45
+  arms to the side: 50
+  elbows bent: 125
+  elbows point: down-out
+  palms face: down
 end:
+  lean: 50
+  back rounded: 20
+  arms raised: 110
+  arms to the side: 5
+  elbows bent: 5
 steps:
   - Attach the band securely to a stable anchor point.
   - Lie flat on your back with your knees bent and feet flat on the ground.
@@ -304,16 +497,28 @@ steps:
 
 ---
 id: edbv1_sTfvVsG
-waiting for: a description   # take this line out when the movement is written
 name: Band Reverse Fly
 muscles:
   main: [rear delt]
   helping: [upper back, traps]
-# the app says: band
-body: 
-equipment: 
+camera:
+  from: back left
+  height: 8
+body: standing
+equipment: bands
+handle: single
+pulls from: front
+pulls from height: chest
+distance: 70
 start:
+  arms raised: 88
+  arms to the side: 5
+  elbows bent: 8
+  elbows point: out
+  palms face: in
 end:
+  arms to the side: 95
+  palms face: forward
 steps:
   - Attach the band to a stationary object at chest height.
   - Stand with your feet shoulder-width apart and hold the band with both hands in front of you.
@@ -324,15 +529,26 @@ steps:
 
 ---
 id: edbv1_Ezpnw9d
-waiting for: a description   # take this line out when the movement is written
 name: Band Reverse Wrist Curl
 muscles:
   main: [forearms]
-# the app says: band
-body: 
-equipment: 
+camera:
+  from: front left
+body: seated
+back rest: no
+equipment: bands
+handle: single
+pulls from: under feet
 start:
+  lean: 35
+  arms raised: 45
+  arms to the side: 0
+  elbows bent: 75
+  elbows point: back-down
+  palms face: down
+  wrists bent: 50
 end:
+  wrists bent: -45
 steps:
   - Sit on a bench or chair with your feet flat on the ground.
   - Hold the band with an overhand grip, palms facing down, and wrap it around your fingers.
@@ -343,16 +559,22 @@ steps:
 
 ---
 id: edbv1_9gbyYKk
-waiting for: a description   # take this line out when the movement is written
 name: Band Seated Hip Internal Rotation
 muscles:
   main: [glutes]
   helping: [hamstrings, quadriceps]
-# the app says: band
-body: 
-equipment: 
+camera:
+  from: front
+body: seated
+back rest: no
+equipment: bands
+handle: around ankles
 start:
+  hands: on bench
+  hips bent: 90
+  knees: 90
 end:
+  knees out: -35
 steps:
   - Sit on a chair or bench with your back straight and feet flat on the ground.
   - Place a resistance band around your thighs, just above your knees.
@@ -363,16 +585,26 @@ steps:
 
 ---
 id: edbv1_peAeMR3
-waiting for: a description   # take this line out when the movement is written
 name: Band Shoulder Press
 muscles:
   main: [front delt]
   helping: [middle delt, triceps, upper back]
-# the app says: band
-body: 
-equipment: 
+camera:
+  from: front
+body: standing
+equipment: bands
+handle: single
+pulls from: under feet
 start:
+  arms raised: 60
+  arms to the side: 80
+  elbows bent: 135
+  elbows point: down
+  palms face: forward
 end:
+  arms raised: 165
+  arms to the side: 40
+  elbows bent: 5
 steps:
   - Stand with your feet shoulder-width apart and place the band under your feet.
   - Hold the band with your palms facing forward and raise your hands to shoulder height, elbows bent.
@@ -382,16 +614,23 @@ steps:
 
 ---
 id: edbv1_obe5LMq
-waiting for: a description   # take this line out when the movement is written
 name: Band Side Triceps Extension
 muscles:
   main: [triceps]
   helping: [front delt]
-# the app says: band
-body: 
-equipment: 
+camera:
+  from: front
+body: standing
+equipment: bands
+handle: across back
 start:
+  arms raised: 88
+  arms to the side: 85
+  elbows bent: 125
+  elbows point: out
+  palms face: down
 end:
+  elbows bent: 5
 steps:
   - Stand with your feet shoulder-width apart and hold the band with both hands, palms facing down.
   - Extend your arms straight out to the sides, keeping them parallel to the ground.
@@ -401,17 +640,31 @@ steps:
 
 ---
 id: edbv1_9JprnPh
-waiting for: a description   # take this line out when the movement is written
 name: Band Single-Leg Calf Raise
 other names:
   - band single leg calf raise
 muscles:
   main: [calves]
-# the app says: band
-body: 
-equipment: 
+camera:
+  from: right
+body: standing
+equipment: bands
+handle: single
+held with: right hand
+pulls from: under feet
 start:
+  left:
+    hips bent: 5
+    knees: 80
+    hands: on hips
+  right:
+    arms raised: 5
+    arms to the side: 70
+    elbows bent: 5
+    palms face: in
 end:
+  right:
+    heels up: 35
 steps:
   - Stand with your feet hip-width apart and place the band around the ball of your left foot.
   - Hold onto a stable object for balance if needed.
@@ -421,18 +674,32 @@ steps:
 
 ---
 id: edbv1_QsSQWbf
-waiting for: a description   # take this line out when the movement is written
 name: Band Single-Leg Reverse Calf Raise
 other names:
   - band single leg reverse calf raise
 muscles:
   main: [calves]
   helping: [hamstrings, glutes]
-# the app says: band
-body: 
-equipment: 
+camera:
+  from: right
+body: standing
+equipment: bands
+handle: ankle
+held with: right hand
+pulls from: front
+pulls from height: floor
+distance: 90
 start:
+  left:
+    hands: on hips
+  right:
+    hands: on hips
+    hips bent: 28
+    knees: 5
+    toes pointed: 45
 end:
+  right:
+    toes pointed: -25
 steps:
   - Stand with your feet hip-width apart and place the band around the ball of your foot.
   - Hold onto a stable object for balance.
@@ -442,18 +709,35 @@ steps:
 
 ---
 id: edbv1_y8bYM8w
-waiting for: a description   # take this line out when the movement is written
 name: Band Single-Leg Split Squat
 other names:
   - band single leg split squat
 muscles:
   main: [quadriceps]
   helping: [glutes, hamstrings]
-# the app says: band
-body: 
-equipment: 
+camera:
+  from: right
+body: standing
+equipment: bands
+handle: single
+held with: right hand
+pulls from: under feet
 start:
+  arms raised: 25
+  arms to the side: 0
+  elbows bent: 125
+  elbows point: down
+  palms face: in
+  right:
+    foot forward: 22
+    knees: 8
+  left:
+    foot forward: -50
+    foot up: 42
+    knees: 60
 end:
+  knees: 90
+  lean: 12
 steps:
   - Stand with your feet hip-width apart and place a resistance band around your ankles.
   - Take a big step forward with your right foot and a smaller step back with your left foot.
@@ -463,17 +747,27 @@ steps:
 
 ---
 id: edbv1_bbLR7fB
-waiting for: a description   # take this line out when the movement is written
 name: Band Lying Straight-Leg Raise
 other names:
   - band lying straight leg raise
 muscles:
   main: [abdominals]
-# the app says: band
-body: 
-equipment: 
+camera:
+  from: left
+body: lying
+on: floor
+equipment: bands
+handle: single
+pulls from: under feet
 start:
+  arms raised: 20
+  arms to the side: 30
+  elbows bent: 10
+  palms face: down
+  hips bent: 5
+  knees: 2
 end:
+  hips bent: 90
 steps:
   - Lie flat on your back with your legs straight and your feet together.
   - Place the band around the arches of your feet and hold the ends of the band with your hands.
@@ -483,16 +777,32 @@ steps:
 
 ---
 id: edbv1_w1NOByi
-waiting for: a description   # take this line out when the movement is written
 name: Band Squat Row
 muscles:
   main: [quadriceps, glutes]
   helping: [hamstrings, upper back]
-# the app says: band
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: bands
+handle: single
+pulls from: front
+pulls from height: middle
 start:
+  knees: 100
+  lean: 25
+  arms raised: 105
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: down
+  palms face: in
 end:
+  knees: 5
+  lean: 0
+  arms raised: -15
+  arms to the side: 5
+  elbows bent: 100
+  elbows point: back
 steps:
   - Attach the band to a sturdy anchor point at waist height.
   - Stand facing the anchor point with your feet shoulder-width apart.
@@ -504,16 +814,27 @@ steps:
 
 ---
 id: edbv1_TUZLh71
-waiting for: a description   # take this line out when the movement is written
 name: Band Squat
 muscles:
   main: [quadriceps, glutes]
   helping: [hamstrings, calves]
-# the app says: band
-body: 
-equipment: 
+camera:
+  from: front left
+body: standing
+feet width: 1.1
+equipment: bands
+handle: around knees
 start:
+  knees: 5
+  arms raised: 20
+  arms to the side: 5
+  elbows bent: 5
+  palms face: in
 end:
+  arms raised: 105
+  knees: 110
+  lean: 25
+  knees out: 6
 steps:
   - Stand with your feet shoulder-width apart, with the band placed just above your knees.
   - Keeping your chest up and core engaged, push your hips back and bend your knees to lower into a squat position.
@@ -523,16 +844,27 @@ steps:
 
 ---
 id: edbv1_Kzg30R7
-waiting for: a description   # take this line out when the movement is written
 name: Band Standing Crunch
 muscles:
   main: [abdominals]
   helping: [obliques]
-# the app says: band
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: bands
+handle: single
+pulls from: behind
+pulls from height: high
 start:
+  knees: 10
+  arms raised: 35
+  arms to the side: 40
+  elbows bent: 140
+  elbows point: down
+  palms face: in
 end:
+  lean: 35
+  back rounded: 45
 steps:
   - Attach the band to a sturdy anchor point at waist height.
   - Stand facing away from the anchor point with your feet shoulder-width apart.
@@ -543,15 +875,27 @@ steps:
 
 ---
 id: edbv1_euq4pwp
-waiting for: a description   # take this line out when the movement is written
 name: Band Standing Twisting Crunch
 muscles:
   main: [obliques]
-# the app says: band
-body: 
-equipment: 
+camera:
+  from: front right
+body: standing
+equipment: bands
+handle: rope
+pulls from: behind
+pulls from height: high
 start:
+  knees: 8
+  arms raised: 80
+  arms to the side: 60
+  elbows bent: 145
+  elbows point: down
+  palms face: in
 end:
+  lean: 30
+  back rounded: 40
+  twist: 50
 steps:
   - Stand with your feet shoulder-width apart and place the band around your upper back, crossing it in front of your chest.
   - Hold the ends of the band with your hands, keeping your elbows bent and close to your sides.
@@ -562,16 +906,31 @@ steps:
 
 ---
 id: edbv1_d5bTEPV
-waiting for: a description   # take this line out when the movement is written
 name: Band Step-Up
 muscles:
   main: [quadriceps, glutes]
   helping: [hamstrings, calves]
-# the app says: band
-body: 
-equipment: 
+camera:
+  from: right
+body: standing
+equipment: bands
+handle: around knees
 start:
+  lean: 15
+  hands: on hips
+  right:
+    foot up: 35
+    foot forward: 34
+    knees: 81
+  left:
+    knees: 5
 end:
+  lean: 0
+  right:
+    knees: 5
+  left:
+    hips bent: -22
+    knees: 25
 steps:
   - Place a band around your thighs, just above your knees.
   - Stand facing a step or platform with your feet hip-width apart.
@@ -583,18 +942,28 @@ steps:
 
 ---
 id: edbv1_kuMiR2T
-waiting for: a description   # take this line out when the movement is written
 name: Band Stiff-Leg Deadlift
 other names:
   - band stiff leg deadlift
 muscles:
   main: [glutes]
   helping: [hamstrings, lower back]
-# the app says: band
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: bands
+handle: single
+pulls from: under feet
 start:
+  knees: 12
+  arms raised: 10
+  arms to the side: 5
+  palms face: back
 end:
+  lean: 80
+  knees: 20
+  arms raised: 80
+  arms to the side: 0
 steps:
   - Stand with your feet shoulder-width apart and place the band around your ankles.
   - Hold the band with both hands in front of your thighs, palms facing your body.
@@ -606,18 +975,29 @@ steps:
 
 ---
 id: edbv1_KUaoUV8
-waiting for: a description   # take this line out when the movement is written
 name: Band Straight-Leg Deadlift
 other names:
   - band straight leg deadlift
 muscles:
   main: [lower back]
   helping: [hamstrings, glutes]
-# the app says: band
-body: 
-equipment: 
+camera:
+  from: right
+body: standing
+equipment: bands
+handle: single
+pulls from: under feet
 start:
+  knees: 0
+  arms raised: 5
+  arms to the side: 80
+  palms face: in
 end:
+  lean: 88
+  back rounded: 15
+  knees: 0
+  arms raised: 80
+  arms to the side: 5
 steps:
   - Stand with your feet shoulder-width apart and place the band around your feet.
   - Hold the band with both hands, palms facing your body, and keep your arms straight.
@@ -629,15 +1009,27 @@ steps:
 
 ---
 id: edbv1_S1JXDAG
-waiting for: a description   # take this line out when the movement is written
 name: Band Seated Twist
 muscles:
   main: [obliques]
-# the app says: band
-body: 
-equipment: 
+camera:
+  from: front left
+body: seated
+on: floor
+equipment: bands
+handle: close grip
+pulls from: right
+pulls from height: low
+distance: 110
 start:
+  knees: 5
+  arms raised: 80
+  arms to the side: 0
+  elbows bent: 10
+  palms face: in
+  twist: -40
 end:
+  twist: 45
 steps:
   - Sit on the ground with your legs extended in front of you and your back straight.
   - Wrap the band around your waist and hold the ends with both hands.
@@ -648,16 +1040,27 @@ steps:
 
 ---
 id: edbv1_u4bAmKp
-waiting for: a description   # take this line out when the movement is written
 name: Band Twisting Overhead Press
 muscles:
   main: [front delt]
   helping: [middle delt, triceps, upper back]
-# the app says: band
-body: 
-equipment: 
+camera:
+  from: front
+body: standing
+equipment: bands
+handle: single
+pulls from: under feet
 start:
+  arms raised: 60
+  arms to the side: 80
+  elbows bent: 135
+  elbows point: down
+  palms face: forward
 end:
+  twist: 50
+  arms raised: 155
+  arms to the side: 75
+  elbows bent: 5
 steps:
   - Stand with your feet shoulder-width apart and place the band under your feet.
   - Hold the band handles at shoulder height with your palms facing forward.
@@ -669,16 +1072,28 @@ steps:
 
 ---
 id: edbv1_k6tUeqS
-waiting for: a description   # take this line out when the movement is written
 name: Band Underhand Pulldown
 muscles:
   main: [lats]
   helping: [biceps, forearms]
-# the app says: band
-body: 
-equipment: 
+camera:
+  from: back left
+body: standing
+equipment: bands
+handle: single
+pulls from: above
 start:
+  knees: 8
+  arms raised: 165
+  arms to the side: 40
+  elbows bent: 5
+  elbows point: down
+  palms face: up
 end:
+  lean: -5
+  arms raised: 8
+  arms to the side: 60
+  elbows bent: 125
 steps:
   - Attach the band to a high anchor point, such as a pull-up bar or sturdy beam.
   - Stand facing the anchor point with your feet shoulder-width apart.
@@ -690,15 +1105,30 @@ steps:
 
 ---
 id: edbv1_H6ETwO9
-waiting for: a description   # take this line out when the movement is written
 name: Band V-Up
 muscles:
   main: [abdominals]
-# the app says: band
-body: 
-equipment: 
+camera:
+  from: left
+body: lying
+on: floor
+equipment: bands
+handle: single
+pulls from: behind
+pulls from height: low
 start:
+  arms raised: 170
+  arms to the side: 20
+  elbows bent: 5
+  palms face: up
+  hips bent: 5
+  knees: 2
 end:
+  lean: 50
+  back rounded: 15
+  arms raised: 90
+  arms to the side: 0
+  hips bent: 70
 steps:
   - Lie flat on your back with your legs straight and your arms extended overhead, holding the band.
   - Engaging your abs, lift your legs and upper body off the ground simultaneously, reaching your hands towards your toes.
@@ -707,16 +1137,27 @@ steps:
 
 ---
 id: edbv1_G7PXMlT
-waiting for: a description   # take this line out when the movement is written
 name: Band Vertical Pallof Press
 muscles:
   main: [obliques]
   helping: [glutes]
-# the app says: band
-body: 
-equipment: 
+camera:
+  from: front
+body: standing
+equipment: bands
+handle: close grip
+pulls from: right
+pulls from height: chest
 start:
+  arms raised: 25
+  arms to the side: 20
+  elbows bent: 130
+  elbows point: down
+  palms face: in
 end:
+  arms raised: 170
+  arms to the side: 0
+  elbows bent: 5
 steps:
   - Stand with your feet shoulder-width apart and wrap the band around a sturdy object at chest height.
   - Hold the band with both hands and step away from the anchor point, creating tension in the band.
@@ -728,16 +1169,27 @@ steps:
 
 ---
 id: edbv1_vUTfFHw
-waiting for: a description   # take this line out when the movement is written
 name: Band Wrist Curl
 muscles:
   main: [forearms]
   helping: [biceps, triceps]
-# the app says: band
-body: 
-equipment: 
+camera:
+  from: front right
+body: seated
+back rest: no
+equipment: bands
+handle: single
+pulls from: under feet
 start:
+  lean: 35
+  arms raised: 45
+  arms to the side: 0
+  elbows bent: 75
+  elbows point: back-down
+  palms face: up
+  wrists bent: -45
 end:
+  wrists bent: 50
 steps:
   - Sit on a bench or chair with your feet flat on the ground.
   - Hold the band with both hands, palms facing up, and rest your forearms on your thighs.
@@ -747,18 +1199,26 @@ steps:
 
 ---
 id: edbv1_aHDy5O5
-waiting for: a description   # take this line out when the movement is written
 name: Band Y Raise
 other names:
   - band y-raise
 muscles:
   main: [middle delt]
   helping: [traps, upper back]
-# the app says: band
-body: 
-equipment: 
+camera:
+  from: front
+body: standing
+equipment: bands
+handle: single
+pulls from: under feet
 start:
+  arms raised: 10
+  arms to the side: 30
+  elbows bent: 3
+  palms face: in
 end:
+  arms raised: 145
+  arms to the side: 60
 steps:
   - Stand with your feet shoulder-width apart and hold the band in front of your thighs with your palms facing inwards.
   - Keep your arms straight and lift them up and out to the sides, forming a 'Y' shape with your body.
@@ -768,16 +1228,22 @@ steps:
 
 ---
 id: edbv1_trmte8s
-waiting for: a description   # take this line out when the movement is written
 name: Band Shrug
 muscles:
   main: [traps]
   helping: [rear delt]
-# the app says: band
-body: 
-equipment: 
+camera:
+  from: front
+body: standing
+equipment: bands
+handle: single
+pulls from: under feet
 start:
+  arms raised: 5
+  arms to the side: 70
+  palms face: in
 end:
+  shoulders lifted: 25
 steps:
   - Stand with your feet shoulder-width apart and place the band under your feet, holding the ends with your hands.
   - Keep your arms straight and relaxed, and let the band hang in front of your thighs.
@@ -787,16 +1253,29 @@ steps:
 
 ---
 id: edbv1_tc5dYrf
-waiting for: a description   # take this line out when the movement is written
 name: Band Standing Rear Delt Row
 muscles:
   main: [rear delt]
   helping: [traps, upper back, biceps]
-# the app says: band
-body: 
-equipment: 
+camera:
+  from: front left
+body: standing
+equipment: bands
+handle: single
+pulls from: under feet
 start:
+  lean: 60
+  knees: 20
+  arms raised: 60
+  arms to the side: 5
+  elbows bent: 5
+  elbows point: out
+  palms face: back
 end:
+  arms raised: 80
+  arms to the side: 85
+  elbows bent: 95
+  elbows point: up-out
 steps:
   - Stand with your feet shoulder-width apart and place the band under your feet.
   - Hold the band handles with your palms facing each other and your arms extended in front of you.
@@ -807,18 +1286,33 @@ steps:
 
 ---
 id: edbv1_lHeUULr
-waiting for: a description   # take this line out when the movement is written
 name: Band Straight Back Stiff-Leg Deadlift
 other names:
   - band straight back stiff leg deadlift
 muscles:
   main: [glutes]
   helping: [hamstrings, lower back]
-# the app says: band
-body: 
-equipment: 
+camera:
+  from: front left
+body: standing
+feet width: 0.9
+equipment: bands
+handle: straight bar
+grip width: 1
+pulls from: under feet
 start:
+  knees: 8
+  back rounded: -5
+  arms raised: 10
+  arms to the side: 5
+  palms face: back
 end:
+  lean: 70
+  back rounded: -12
+  head bent: -20
+  knees: 12
+  arms raised: 70
+  arms to the side: 0
 steps:
   - Stand with your feet shoulder-width apart and place the band around your upper legs.
   - Hold the band with both hands in front of your thighs, palms facing your body.
@@ -829,18 +1323,31 @@ steps:
 
 ---
 id: edbv1_C9LuR4A
-waiting for: a description   # take this line out when the movement is written
 name: Machine Donkey Calf Raise
 other names:
   - lever donkey calf raise
 muscles:
   main: [calves]
   helping: [hamstrings, glutes]
-# the app says: leverage machine
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: machine
+hands stay: yes
+machine moves: chest
+feet on: 12
+also show: [hand rail]
 start:
+  foot forward: 18
+  lean: 90
+  arms raised: 54
+  arms to the side: 5
+  elbows bent: 77
+  elbows point: down
+  palms face: forward
+  heels up: -20
 end:
+  heels up: 35
 steps:
   - Adjust the leverage machine to the appropriate height for your body.
   - Position yourself facing the machine, with your toes on the foot platform and your heels hanging off the edge.
@@ -851,16 +1358,26 @@ steps:
 
 ---
 id: edbv1_khlHMqs
-waiting for: a description   # take this line out when the movement is written
 name: Band Bench Press
 muscles:
   main: [lower chest]
   helping: [upper chest, triceps, front delt]
-# the app says: band
-body: 
-equipment: 
+camera:
+  from: left
+body: lying
+on: bench
+equipment: bands
+handle: across back
 start:
+  arms raised: 85
+  arms to the side: 5
+  elbows bent: 5
+  elbows point: out
+  palms face: down
 end:
+  arms raised: 55
+  arms to the side: 85
+  elbows bent: 95
 steps:
   - Lie flat on a bench with your feet flat on the ground and your back pressed against the bench.
   - Grasp the band handles with an overhand grip, slightly wider than shoulder-width apart.
@@ -870,16 +1387,26 @@ steps:
 
 ---
 id: edbv1_9sgNE2O
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Decline Pullover
 muscles:
   main: [lower chest]
   helping: [triceps, front delt]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: left
+body: lying
+equipment: barbell
+bench angle: -20
+grip width: 1.2
 start:
+  arms raised: 84
+  arms to the side: 0
+  elbows bent: 18
+  elbows point: down
+  palms face: down
 end:
+  arms raised: 150
+  elbows point: forward-down
+  palms face: forward
 steps:
   - Lie down on a decline bench with your head lower than your hips and your feet secured.
   - Hold the barbell with a pronated grip (palms facing away from you) and your hands slightly wider than shoulder-width apart.
@@ -890,18 +1417,29 @@ steps:
 
 ---
 id: edbv1_DotAgEF
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Reverse-Grip Decline Bench Press
 other names:
   - barbell reverse grip decline bench press
 muscles:
   main: [lower chest]
   helping: [triceps, front delt]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: left
+body: lying
+equipment: barbell
+bench angle: -20
+grip width: 1.3
 start:
+  arms raised: 73
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: down-out
+  palms face: up
 end:
+  arms raised: 33
+  arms to the side: 150
+  elbows bent: 122
+  elbows point: back
 steps:
   - Lie on a decline bench with your feet secured and your head lower than your hips.
   - Grasp the barbell with a reverse grip, slightly wider than shoulder-width apart.
@@ -911,18 +1449,29 @@ steps:
 
 ---
 id: edbv1_DU7I633
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Reverse-Grip Incline Bench Press
 other names:
   - barbell reverse grip incline bench press
 muscles:
   main: [upper chest]
   helping: [lower chest, triceps, front delt]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: front left
+body: lying
+equipment: barbell
+bench angle: 30
+grip width: 1.5
 start:
+  arms raised: 116
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: down-out
+  palms face: up
 end:
+  arms raised: 44
+  arms to the side: 112
+  elbows bent: 128
+  elbows point: back-down
 steps:
   - Set up an incline bench at a 45-degree angle.
   - Lie down on the bench with your feet flat on the ground.
@@ -934,18 +1483,29 @@ steps:
 
 ---
 id: edbv1_945zpRg
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Wide Reverse-Grip Bench Press
 other names:
   - barbell wide reverse grip bench press
 muscles:
   main: [upper chest]
   helping: [lower chest, triceps, front delt]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: front
+  height: 22
+body: lying
+equipment: barbell
+grip width: 1.9
 start:
+  arms raised: 88
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: down-out
+  palms face: up
 end:
+  arms raised: 58
+  arms to the side: 134
+  elbows bent: 124
+  elbows point: back
 steps:
   - Lie flat on a bench with your feet flat on the ground and your back pressed against the bench.
   - Grasp the barbell with a wide reverse grip, slightly wider than shoulder-width apart.
@@ -956,18 +1516,39 @@ steps:
 
 ---
 id: edbv1_KHGNa16
-waiting for: a description   # take this line out when the movement is written
 name: Cable Decline Single-Arm Press
 other names:
   - cable decline one arm press
 muscles:
   main: [lower chest]
   helping: [triceps, front delt]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: left
+  height: 22
+body: lying
+on: bench
+bench angle: -20
+equipment: cable
+handle: single
+held with: right hand
+pulls from: right
+pulls from height: low
+distance: 90
 start:
+  left:
+    hands: on hips
+  right:
+    arms raised: 55
+    arms to the side: 85
+    elbows bent: 95
+    elbows point: back
+    palms face: down
 end:
+  right:
+    arms raised: 80
+    arms to the side: 5
+    elbows bent: 5
+    elbows point: out
 steps:
   - Adjust the cable machine to a decline position.
   - Stand facing away from the machine and grab the handle with one hand.
@@ -978,16 +1559,32 @@ steps:
 
 ---
 id: edbv1_2Pya1cP
-waiting for: a description   # take this line out when the movement is written
 name: Cable Decline Press
 muscles:
   main: [lower chest]
   helping: [triceps, front delt]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: back left
+  height: 20
+body: lying
+on: bench
+bench angle: -20
+equipment: cable
+handle: single
+pulls from: both sides
+pulls from height: low
+distance: 80
 start:
+  arms raised: 55
+  arms to the side: 85
+  elbows bent: 95
+  elbows point: back
+  palms face: down
 end:
+  arms raised: 80
+  arms to the side: 5
+  elbows bent: 5
+  elbows point: out
 steps:
   - Adjust the cable machine to a decline position.
   - Sit on the decline bench facing the cable machine.
@@ -1000,18 +1597,40 @@ steps:
 
 ---
 id: edbv1_w4dLzSx
-waiting for: a description   # take this line out when the movement is written
 name: Cable Single-Arm Decline Chest Fly
 other names:
   - cable one arm decline chest fly
 muscles:
   main: [lower chest]
   helping: [front delt, triceps]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: back left
+  height: 25
+body: lying
+on: bench
+bench angle: -20
+equipment: cable
+handle: single
+held with: right hand
+pulls from: right
+pulls from height: low
+distance: 60
 start:
+  left:
+    hands: on hips
+  right:
+    arms raised: 80
+    arms to the side: 85
+    elbows bent: 25
+    elbows point: back
+    palms face: forward
 end:
+  right:
+    arms raised: 82
+    arms to the side: 5
+    elbows bent: 12
+    elbows point: out
+    palms face: in
 steps:
   - Attach a D-handle to a low pulley cable machine and set the bench to a decline angle.
   - Lie down on the bench with your head towards the machine and grab the handle with your right hand.
@@ -1022,18 +1641,39 @@ steps:
 
 ---
 id: edbv1_hHy8tQG
-waiting for: a description   # take this line out when the movement is written
 name: Cable Single-Arm Fly on Exercise Ball
 other names:
   - cable one arm fly on exercise ball
 muscles:
   main: [lower chest]
   helping: [upper chest, front delt, triceps]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: front left
+  height: 10
+body: lying
+on: ball
+equipment: cable
+handle: single
+held with: right hand
+pulls from: right
+pulls from height: low
+distance: 60
 start:
+  left:
+    hands: on hips
+  right:
+    arms raised: 85
+    arms to the side: 85
+    elbows bent: 25
+    elbows point: back
+    palms face: forward
 end:
+  right:
+    arms raised: 88
+    arms to the side: 5
+    elbows bent: 12
+    elbows point: out
+    palms face: in
 steps:
   - Sit on an exercise ball with your feet flat on the ground and your back straight.
   - Hold a cable handle in one hand and extend your arm out to the side, parallel to the ground.

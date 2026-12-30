@@ -1,17 +1,30 @@
 ---
 id: edbv1_ZfyAGhK
-waiting for: a description   # take this line out when the movement is written
 name: Cable Standing Rear Delt Row (Rope)
 other names:
   - cable standing rear delt row (with rope)
 muscles:
   main: [rear delt]
   helping: [traps, upper back, biceps]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: front left
+body: standing
+equipment: cable
+handle: rope
+pulls from height: chest
 start:
+  knees: 10
+  lean: 5
+  arms raised: 90
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: out
+  palms face: in
 end:
+  lean: -5
+  arms raised: 84
+  arms to the side: 80
+  elbows bent: 118
 steps:
   - Stand facing a cable machine with your feet shoulder-width apart.
   - Hold the cable attachment with both hands, palms facing each other, and step back to create tension in the cable.
@@ -22,16 +35,29 @@ steps:
 
 ---
 id: edbv1_4f8RXP8
-waiting for: a description   # take this line out when the movement is written
 name: Cable Standing Row (V-Bar)
 muscles:
   main: [upper back]
   helping: [biceps, rear delt]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: cable
+handle: close grip
+pulls from height: middle
 start:
+  knees: 20
+  lean: 10
+  arms raised: 85
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: back
+  palms face: in
 end:
+  lean: -3
+  arms raised: -15
+  arms to the side: 15
+  elbows bent: 100
 steps:
   - Stand facing the cable machine with your feet shoulder-width apart.
   - Grasp the v-bar attachment with an overhand grip, palms facing down.
@@ -42,16 +68,32 @@ steps:
 
 ---
 id: edbv1_FWdVhcW
-waiting for: a description   # take this line out when the movement is written
 name: Cable Standing Shoulder External Rotation
 muscles:
   main: [front delt]
   helping: [traps]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: front
+body: standing
+equipment: cable
+handle: single
+held with: right hand
+pulls from: left
+pulls from height: middle
+distance: 60
 start:
+  knees: 6
+  left:
+    hands: on hips
+  right:
+    arms raised: 5
+    arms to the side: 60
+    elbows bent: 90
+    elbows point: out-back
+    palms face: in
 end:
+  right:
+    elbows point: in-back
 steps:
   - Stand with your feet shoulder-width apart and your knees slightly bent.
   - Hold the cable handle with your arm extended in front of you, parallel to the ground.
@@ -62,16 +104,30 @@ steps:
 
 ---
 id: edbv1_JOZhu2h
-waiting for: a description   # take this line out when the movement is written
 name: Cable Standing Twist Row (V-Bar)
 muscles:
   main: [upper back]
   helping: [biceps, rear delt]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: front left
+body: standing
+equipment: cable
+handle: close grip
+pulls from height: chest
 start:
+  knees: 20
+  lean: 5
+  arms raised: 85
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: back
+  palms face: in
 end:
+  lean: 0
+  twist: -45
+  arms raised: 0
+  arms to the side: 20
+  elbows bent: 105
 steps:
   - Attach a v-bar attachment to a cable machine at chest height.
   - Stand facing the cable machine with your feet shoulder-width apart.
@@ -86,18 +142,30 @@ steps:
 
 ---
 id: edbv1_DT14T9T
-waiting for: a description   # take this line out when the movement is written
 name: Cable Straight Arm Pulldown (Rope)
 other names:
   - cable straight arm pulldown (with rope)
 muscles:
   main: [lats]
   helping: [biceps, forearms]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: cable
+handle: rope
+pulls from height: high
 start:
+  lean: 40
+  knees: 20
+  arms raised: 150
+  arms to the side: 0
+  elbows bent: 10
+  elbows point: out
+  palms face: in
 end:
+  lean: 25
+  arms raised: 28
+  arms to the side: 15
 steps:
   - Attach a rope to the cable machine at the highest setting.
   - Stand facing the machine with your feet shoulder-width apart.
@@ -109,18 +177,30 @@ steps:
 
 ---
 id: Straight-Arm_Pulldown
-waiting for: a description   # take this line out when the movement is written
 name: Cable Straight Arm Pulldown
 other names:
   - Straight-Arm Pulldown
 muscles:
   main: [lats]
   helping: [triceps]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: cable
+handle: straight bar
+grip width: 1.1
+pulls from height: high
 start:
+  lean: 25
+  knees: 12
+  arms raised: 135
+  arms to the side: 0
+  elbows bent: 8
+  elbows point: out
+  palms face: down
 end:
+  lean: 10
+  arms raised: 15
 steps:
   - Attach a straight bar to the high pulley of a cable machine.
   - Stand facing the machine with your feet shoulder-width apart.
@@ -131,16 +211,30 @@ steps:
 
 ---
 id: edbv1_Tq6gbK6
-waiting for: a description   # take this line out when the movement is written
 name: Cable Straight Back Seated Row
 muscles:
   main: [upper back]
   helping: [biceps, forearms, rear delt]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: left
+body: seated
+on: row seat
+equipment: cable
+handle: straight bar
+grip width: 1.2
+pulls from height: low
 start:
+  knees: 25
+  lean: 0
+  arms raised: 65
+  arms to the side: 0
+  elbows bent: 3
+  elbows point: back
+  palms face: down
 end:
+  arms raised: -15
+  arms to the side: 25
+  elbows bent: 88
 steps:
   - Sit on the cable row machine with your feet flat on the footrests and your knees slightly bent.
   - Grasp the cable handles with an overhand grip, palms facing down.
@@ -151,16 +245,29 @@ steps:
 
 ---
 id: edbv1_PQcUlDi
-waiting for: a description   # take this line out when the movement is written
 name: Cable Supine Reverse Fly
 muscles:
   main: [rear delt]
   helping: [traps, upper back]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: front left
+  height: 15
+body: lying
+on: bench
+bench angle: 0
+feet width: 1.6
+equipment: cable
+handle: single
+pulls from: above
 start:
+  arms raised: 88
+  arms to the side: -15
+  elbows bent: 8
+  elbows point: out
+  palms face: down
 end:
+  arms raised: 85
+  arms to the side: 88
 steps:
   - Attach a D-handle to a low pulley cable machine and lie face down on a flat bench.
   - Grasp the D-handle with each hand, palms facing down, and extend your arms straight out in front of you.
@@ -170,16 +277,27 @@ steps:
 
 ---
 id: edbv1_gAwDzB3
-waiting for: a description   # take this line out when the movement is written
 name: Cable Triceps Pushdown (V-Bar)
 muscles:
   main: [triceps]
   helping: [forearms]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: cable
+handle: close grip
+pulls from height: high
+distance: 40
 start:
+  lean: 12
+  knees: 10
+  arms raised: 8
+  arms to the side: 10
+  elbows bent: 112
+  elbows point: back
+  palms face: down-in
 end:
+  elbows bent: 5
 steps:
   - Attach a v-bar attachment to the cable machine at the highest setting.
   - Stand facing the cable machine with your feet shoulder-width apart.
@@ -192,15 +310,25 @@ steps:
 
 ---
 id: edbv1_TXtXc84
-waiting for: a description   # take this line out when the movement is written
 name: Cable Tuck Reverse Crunch
 muscles:
   main: [abdominals]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: left
+body: lying
+on: floor
+equipment: cable
+handle: ankle
+pulls from height: low
+distance: 110
 start:
+  hips bent: 35
+  knees: 60
+  arms raised: 15
 end:
+  lean: -25
+  hips bent: 125
+  knees: 130
 steps:
   - Attach a cable to a low pulley and lie down on a mat facing up.
   - Hold the cable with both hands and extend your arms straight up above your chest.
@@ -211,15 +339,26 @@ steps:
 
 ---
 id: edbv1_aVs3BR3
-waiting for: a description   # take this line out when the movement is written
 name: Cable Twist
 muscles:
   main: [obliques]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: front
+body: standing
+equipment: cable
+handle: close grip
+pulls from: left
+pulls from height: chest
 start:
+  knees: 15
+  twist: 50
+  arms raised: 82
+  arms to the side: 0
+  elbows bent: 20
+  elbows point: down
+  palms face: in
 end:
+  twist: -50
 steps:
   - Stand with your feet shoulder-width apart, facing the cable machine.
   - Hold the cable handle with both hands in front of your chest, keeping your arms slightly bent.
@@ -231,16 +370,37 @@ steps:
 
 ---
 id: edbv1_zCgxPbV
-waiting for: a description   # take this line out when the movement is written
 name: Cable Twisting Pull
 muscles:
   main: [lats]
   helping: [rear delt, biceps]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: front left
+body: standing
+equipment: cable
+handle: single
+held with: left hand
+pulls from height: low
 start:
+  knees: 20
+  lean: 25
+  twist: -25
+  left:
+    arms raised: 80
+    arms to the side: 0
+    elbows bent: 5
+    elbows point: back
+    palms face: down
+  right:
+    hands: on hips
 end:
+  lean: 5
+  twist: 40
+  left:
+    arms raised: -10
+    arms to the side: 15
+    elbows bent: 100
+    palms face: in
 steps:
   - Attach a cable handle to a low pulley and stand facing the machine.
   - Grasp the handle with your left hand and step away from the machine, extending your arm fully.
@@ -253,18 +413,32 @@ steps:
 
 ---
 id: Underhand_Cable_Pulldowns
-waiting for: a description   # take this line out when the movement is written
 name: Cable Underhand Pulldown
 other names:
   - Underhand Cable Pulldowns
 muscles:
   main: [lats]
   helping: [biceps, upper back]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: front left
+body: seated
+on: machine seat
+back rest: no
+equipment: cable
+handle: straight bar
+grip width: 1.05
+pulls from: above
 start:
+  arms raised: 165
+  arms to the side: 5
+  elbows bent: 10
+  elbows point: down
+  palms face: back
 end:
+  lean: -15
+  arms raised: 15
+  arms to the side: 30
+  elbows bent: 128
 steps:
   - Adjust the cable machine so that the pulldown bar is at a height above your head.
   - Sit down on the seat and grab the pulldown bar with an underhand grip, hands slightly wider than shoulder-width apart.
@@ -275,18 +449,30 @@ steps:
 
 ---
 id: Upright_Cable_Row
-waiting for: a description   # take this line out when the movement is written
 name: Cable Upright Row
 other names:
   - Upright Cable Row
 muscles:
   main: [middle delt, traps]
   helping: [biceps]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: front left
+body: standing
+equipment: cable
+handle: straight bar
+grip width: 0.9
+pulls from height: low
+distance: 35
 start:
+  arms raised: 12
+  arms to the side: 15
+  palms face: back
+  elbows point: out-up
 end:
+  arms raised: 100
+  arms to the side: 58
+  elbows bent: 122
+  elbows point: up-out
 steps:
   - Stand with your feet shoulder-width apart, knees slightly bent, and hold the cable attachment with an overhand grip.
   - Keep your back straight and your core engaged throughout the exercise.
@@ -297,15 +483,28 @@ steps:
 
 ---
 id: Cable_Wrist_Curl
-waiting for: a description   # take this line out when the movement is written
 name: Cable Wrist Curl
 muscles:
   main: [forearms]
-# the app says: cable
-body: 
-equipment: 
+camera:
+  from: left
+body: kneeling
+also show: [preacher pad]
+equipment: cable
+handle: straight bar
+grip width: 0.8
+pulls from height: low
+distance: 60
 start:
+  lean: 60
+  arms raised: 148
+  arms to the side: 0
+  elbows bent: 4
+  elbows point: forward-down
+  palms face: back-up
+  wrists bent: -50
 end:
+  wrists bent: 50
 steps:
   - Attach a straight bar to a low pulley cable machine.
   - Stand facing the machine with your feet shoulder-width apart.
@@ -317,18 +516,31 @@ steps:
 
 ---
 id: edbv1_R5swFnc
-waiting for: a description   # take this line out when the movement is written
 name: Barbell Cambered Bar Lying Row
 other names:
   - cambered bar lying row
 muscles:
   main: [upper back]
   helping: [biceps, forearms]
-# the app says: barbell
-body: 
-equipment: 
+camera:
+  from: left
+body: face down
+on: bench
+bench angle: 20
+equipment: ez bar
+weight size: small
+grip width: 1.3
 start:
+  knees: 15
+  arms raised: 70
+  arms to the side: 0
+  elbows bent: 45
+  elbows point: out-back
+  palms face: back
 end:
+  arms raised: 20
+  arms to the side: 50
+  elbows bent: 100
 steps:
   - Set up a barbell on the floor and lie face down on a bench with your chest just off the edge.
   - Reach down and grab the barbell with an overhand grip, slightly wider than shoulder-width apart.
@@ -364,18 +576,27 @@ steps:
 
 ---
 id: edbv1_G70mEAJ
-waiting for: a description   # take this line out when the movement is written
 name: Chin-Up (Narrow Parallel-Grip)
 other names:
   - chin-ups (narrow parallel grip)
 muscles:
   main: [upper back]
   helping: [biceps, forearms]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: back left
+body: hanging
+equipment: none
+grip width: 0.6
 start:
+  arms raised: 172
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: down-forward
+  palms face: in
 end:
+  arms raised: 40
+  elbows bent: 140
+  elbows point: down
 steps:
   - Hang from a pull-up bar with a narrow parallel grip, palms facing towards you.
   - Engage your back muscles and pull your body up towards the bar, keeping your elbows close to your body.
@@ -385,16 +606,24 @@ steps:
 
 ---
 id: edbv1_CMAxnsG
-waiting for: a description   # take this line out when the movement is written
 name: Clock Push-Up
 muscles:
   main: [lower chest]
   helping: [upper chest, triceps, front delt, abdominals]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: front
+  height: 20
+body: hands and feet
+equipment: none
 start:
+  elbows bent: 5
 end:
+  elbows bent: 95
+  twist: 12
+  left:
+    arms raised: 90
+    arms to the side: 90
+    elbows bent: 3
 steps:
   - Start in a high plank position with your hands directly under your shoulders and your body in a straight line.
   - Lower your body towards the ground by bending your elbows, keeping them close to your sides.
@@ -405,16 +634,20 @@ steps:
 
 ---
 id: edbv1_x6KpKpq
-waiting for: a description   # take this line out when the movement is written
 name: Close-Grip Push-Up
 muscles:
   main: [triceps]
   helping: [lower chest, front delt]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: front left
+body: hands and feet
+equipment: none
+grip width: 0.6
 start:
+  elbows bent: 5
+  elbows point: down
 end:
+  elbows bent: 100
 steps:
   - Start in a high plank position with your hands placed close together, directly under your shoulders.
   - Engage your core and lower your body towards the ground, keeping your elbows close to your sides.
@@ -423,16 +656,29 @@ steps:
 
 ---
 id: edbv1_SLKj2pX
-waiting for: a description   # take this line out when the movement is written
 name: Cocoons
 muscles:
   main: [abdominals]
   helping: [lower back]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: left
+body: lying
+on: floor
+equipment: none
 start:
+  hips bent: 3
+  knees: 3
+  arms raised: 172
+  arms to the side: 20
+  elbows bent: 5
+  palms face: forward
 end:
+  lean: 35
+  back rounded: 40
+  hips bent: 130
+  knees: 130
+  arms raised: 95
+  arms to the side: 15
 steps:
   - Lie flat on your back with your knees bent and feet flat on the ground.
   - Place your hands behind your head with your elbows pointing outwards.
@@ -442,16 +688,26 @@ steps:
 
 ---
 id: edbv1_rbu5UUb
-waiting for: a description   # take this line out when the movement is written
 name: Cross Body Crunch
 muscles:
   main: [abdominals]
   helping: [obliques]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: front left
+  height: 15
+body: lying
+on: floor
+equipment: none
 start:
+  knees: 95
+  hands: behind head
 end:
+  lean: 15
+  back rounded: 35
+  twist: 40
+  left:
+    hips bent: 105
+    knees: 100
 steps:
   - Lie flat on your back with your knees bent and feet flat on the ground.
   - Place your hands behind your head with your elbows pointing outwards.
@@ -462,15 +718,22 @@ steps:
 
 ---
 id: edbv1_kjJ3VoQ
-waiting for: a description   # take this line out when the movement is written
 name: Crunch (Hands Overhead)
 muscles:
   main: [abdominals]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: left
+body: lying
+on: floor
+equipment: none
 start:
+  knees: 95
+  arms raised: 172
+  arms to the side: 10
+  elbows bent: 5
+  palms face: forward
 end:
+  back rounded: 40
 steps:
   - Lie flat on your back with your knees bent and feet flat on the ground.
   - Extend your arms straight above your head.
@@ -504,17 +767,24 @@ steps:
 
 ---
 id: edbv1_Sn8wxAI
-waiting for: a description   # take this line out when the movement is written
 name: Stability Ball Crunch (Arms Straight)
 other names:
   - crunch (on stability ball, arms straight)
 muscles:
   main: [abdominals]
-# the app says: stability ball
-body: 
-equipment: 
+camera:
+  from: left
+body: lying
+on: ball
+equipment: none
 start:
+  arms raised: 172
+  arms to the side: 0
+  elbows bent: 3
+  palms face: in
+  back rounded: -15
 end:
+  back rounded: 35
 steps:
   - Sit on the stability ball with your feet flat on the ground and your knees bent at a 90-degree angle.
   - Lie back on the ball until your lower back is supported and your upper body is parallel to the floor.
@@ -549,16 +819,28 @@ steps:
 
 ---
 id: edbv1_iny3m5y
-waiting for: a description   # take this line out when the movement is written
 name: Dead Bug
 muscles:
   main: [abdominals]
   helping: [lower back]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: left
+body: lying
+on: floor
+equipment: none
 start:
+  hips bent: 90
+  knees: 90
+  arms raised: 90
+  arms to the side: 0
+  elbows bent: 3
+  palms face: in
 end:
+  right:
+    arms raised: 165
+  left:
+    hips bent: 12
+    knees: 3
 steps:
   - Lie flat on your back with your arms extended towards the ceiling.
   - Bend your knees and lift your legs off the ground, creating a 90-degree angle at your hips and knees.
@@ -570,16 +852,20 @@ steps:
 
 ---
 id: Decline_Crunch
-waiting for: a description   # take this line out when the movement is written
 name: Decline Crunch
 muscles:
   main: [abdominals]
   helping: [obliques]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: left
+body: lying
+bench angle: -25
+equipment: none
 start:
+  hands: behind head
 end:
+  lean: 8
+  back rounded: 45
 steps:
   - Lie on a decline bench with your feet secured and your knees bent at a 90-degree angle.
   - Place your hands behind your head or across your chest.
@@ -589,16 +875,20 @@ steps:
 
 ---
 id: edbv1_i5cEhka
-waiting for: a description   # take this line out when the movement is written
 name: Decline Push-Up
 muscles:
   main: [lower chest]
   helping: [triceps, front delt]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: left
+body: hands and feet
+feet on: bench
+equipment: none
+grip width: 1.4
 start:
+  elbows bent: 5
 end:
+  elbows bent: 95
 steps:
   - Place your hands on the ground slightly wider than shoulder-width apart, with your feet elevated on a stable surface.
   - Keep your body in a straight line from head to toe, engaging your core muscles.
@@ -630,16 +920,22 @@ steps:
 
 ---
 id: edbv1_soIB2rj
-waiting for: a description   # take this line out when the movement is written
 name: Diamond Push-Up
 muscles:
   main: [triceps]
   helping: [lower chest, front delt]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: front
+  height: 15
+body: hands and feet
+equipment: none
+grip width: 0.3
 start:
+  arms raised: 75
+  elbows bent: 10
+  elbows point: down-out
 end:
+  elbows bent: 100
 steps:
   - Start in a high plank position with your hands close together, forming a diamond shape with your thumbs and index fingers.
   - Keep your body in a straight line from head to toe, engaging your core and glutes.
@@ -649,16 +945,24 @@ steps:
 
 ---
 id: edbv1_u5ESqzH
-waiting for: a description   # take this line out when the movement is written
 name: Donkey Calf Raise
 muscles:
   main: [calves]
   helping: [hamstrings, glutes]
-# the app says: body weight
-body: 
-equipment: 
+camera:
+  from: left
+on: bench
+body: standing
+equipment: none
+feet on: 12
 start:
+  lean: 98
+  knees: 3
+  heels up: -20
+  hands: on bench
 end:
+  lean: 106
+  heels up: 35
 steps:
   - Stand with your toes on an elevated surface, such as a step or block.
   - Place your hands on a stable support, such as a wall or railing, for balance.
@@ -668,18 +972,27 @@ steps:
 
 ---
 id: edbv1_BU15nH4
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Alternating Biceps Curl
 other names:
   - dumbbell alternate biceps curl
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front right
+body: standing
+equipment: dumbbells
 start:
+  arms raised: 20
+  arms to the side: 80
+  elbows bent: 8
+  elbows point: back
+  palms face: forward
 end:
+  right:
+    arms raised: 16
+    elbows bent: 130
+    palms face: back-up
 steps:
   - Stand up straight with a dumbbell in each hand, palms facing forward and arms fully extended.
   - Keeping your upper arms stationary, exhale and curl the weights while contracting your biceps.
@@ -690,18 +1003,35 @@ steps:
 
 ---
 id: edbv1_izMnLqz
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Alternating Side Press
 other names:
   - dumbbell alternate side press
 muscles:
   main: [front delt]
   helping: [middle delt, triceps, abdominals]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front
+body: standing
+equipment: dumbbells
 start:
+  arms to the side: 85
+  elbows point: down
+  palms face: in-forward
+  side bend: -10
+  left:
+    arms raised: 168
+    elbows bent: 5
+  right:
+    arms raised: 40
+    elbows bent: 130
 end:
+  side bend: 10
+  left:
+    arms raised: 40
+    elbows bent: 130
+  right:
+    arms raised: 168
+    elbows bent: 5
 steps:
   - Stand with your feet shoulder-width apart, holding a dumbbell in each hand at shoulder height.
   - Press one dumbbell overhead while keeping the other dumbbell at shoulder height.
@@ -710,16 +1040,27 @@ steps:
 
 ---
 id: edbv1_vi8EhoE
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Around Pullover
 muscles:
   main: [lower chest]
   helping: [upper chest, triceps, lats]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front left
+  height: 30
+body: lying
+equipment: dumbbells
 start:
+  arms raised: 24
+  arms to the side: 85
+  elbows bent: 8
+  palms face: forward
+  elbows point: out
+middle:
+  arms raised: 85
+  arms to the side: 88
 end:
+  arms raised: 165
+  arms to the side: 80
 steps:
   - Lie flat on a bench with your head at one end and your feet firmly on the ground.
   - Hold a dumbbell with both hands and extend your arms straight above your chest.
@@ -729,16 +1070,26 @@ steps:
 
 ---
 id: Dumbbell_Bench_Press
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Bench Press
 muscles:
   main: [lower chest]
   helping: [upper chest, front delt, triceps]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front left
+  height: 20
+body: lying
+equipment: dumbbells
 start:
+  arms raised: 90
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: out
+  palms face: down
 end:
+  arms raised: 60
+  arms to the side: 85
+  elbows bent: 90
+  elbows point: back
 steps:
   - Lie flat on a bench with your feet flat on the ground and your back pressed against the bench.
   - Hold a dumbbell in each hand, with your palms facing forward and your arms extended above your chest.
@@ -748,16 +1099,24 @@ steps:
 
 ---
 id: edbv1_3d7wHyd
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Bench Seated Press
 muscles:
   main: [front delt]
   helping: [middle delt, triceps, lower chest]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front left
+body: seated
+back rest: no
+equipment: dumbbells
 start:
+  arms raised: 70
+  arms to the side: 80
+  elbows bent: 115
+  elbows point: down
+  palms face: forward
 end:
+  arms raised: 172
+  elbows bent: 5
 steps:
   - Sit on a bench with a dumbbell in each hand, resting on your thighs.
   - Lean back and position the dumbbells to the sides of your chest, palms facing forward.
@@ -767,16 +1126,25 @@ steps:
 
 ---
 id: edbv1_mnzcrIB
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Bench Squat
 muscles:
   main: [quadriceps, glutes]
   helping: [hamstrings, calves]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+on: bench
+equipment: dumbbells
 start:
+  knees: 5
+  foot forward: -8
+  arms raised: 5
+  palms face: in
 end:
+  knees: 110
+  lean: 35
+  arms raised: 32
+  arms to the side: 30
 steps:
   - Place a dumbbell on the ground in front of a bench.
   - Stand facing away from the bench with your feet shoulder-width apart.
@@ -821,18 +1189,28 @@ steps:
 
 ---
 id: edbv1_BJ0Hz5L
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Bent-Over Row
 other names:
   - dumbbell bent over row
 muscles:
   main: [upper back]
   helping: [biceps, forearms]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: dumbbells
 start:
+  lean: 60
+  knees: 25
+  arms raised: 60
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: back
+  palms face: in
 end:
+  arms raised: -18
+  arms to the side: -35
+  elbows bent: 92
 steps:
   - Stand with your feet shoulder-width apart, knees slightly bent, and hold a dumbbell in each hand with your palms facing your body.
   - Bend forward at the hips, keeping your back straight and your core engaged.
@@ -843,18 +1221,26 @@ steps:
 
 ---
 id: Dumbbell_Bicep_Curl
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Biceps Curl
 other names:
   - Dumbbell Bicep Curl
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front left
+body: standing
+equipment: dumbbells
 start:
+  arms raised: 20
+  arms to the side: 80
+  elbows bent: 8
+  elbows point: back
+  palms face: forward
 end:
+  arms raised: 16
+  elbows bent: 130
+  palms face: back-up
 steps:
   - Stand up straight with a dumbbell in each hand, palms facing forward and arms fully extended.
   - Keeping your upper arms stationary, exhale and curl the weights while contracting your biceps.
@@ -865,16 +1251,43 @@ steps:
 
 ---
 id: edbv1_7Hg55JG
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Clean
 muscles:
   main: [glutes]
   helping: [hamstrings, quadriceps, calves]
-# the app says: dumbbell
-body: 
-equipment: 
-start:
-end:
+camera:
+  from: left
+body: standing
+equipment: dumbbells
+positions:
+  1:
+    lean: 45
+    knees: 70
+    arms raised: 45
+    arms to the side: 5
+    palms face: in
+    elbows point: back
+  2:
+    lean: -3
+    knees: 5
+    heels up: 30
+    shoulders lifted: 20
+    arms raised: 55
+    arms to the side: 50
+    elbows bent: 85
+    elbows point: up-out
+  3:
+    lean: 12
+    knees: 50
+    heels up: 0
+    shoulders lifted: 0
+    arms raised: 12
+    arms to the side: 30
+    elbows bent: 140
+    elbows point: back
+  4:
+    lean: 0
+    knees: 5
 steps:
   - Stand with your feet shoulder-width apart, holding a dumbbell in each hand with an overhand grip.
   - Bend your knees and lower your hips into a squat position, keeping your back straight and chest up.
@@ -886,7 +1299,6 @@ steps:
 
 ---
 id: Close-Grip_Dumbbell_Press
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Close-Grip Press
 other names:
   - Close-Grip Dumbbell Press
@@ -894,11 +1306,21 @@ other names:
 muscles:
   main: [triceps]
   helping: [lower chest, upper chest, front delt]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: left
+body: lying
+equipment: dumbbells
 start:
+  arms raised: 90
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: out
+  palms face: down
 end:
+  arms raised: 5
+  arms to the side: 15
+  elbows bent: 100
+  elbows point: back
 steps:
   - Sit on a flat bench with a dumbbell in each hand, resting on your thighs.
   - Using your thighs to help raise the dumbbells, lift the dumbbells one at a time so that you can hold them in front of you at shoulder width.
@@ -944,7 +1366,6 @@ steps:
 
 ---
 id: Cross_Body_Hammer_Curl
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Cross Body Hammer Curl
 other names:
   - Cross Body Hammer Curl
@@ -952,11 +1373,23 @@ other names:
 muscles:
   main: [biceps]
   helping: [forearms]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: front
+body: standing
+equipment: dumbbells
 start:
+  arms raised: 12
+  arms to the side: 80
+  elbows bent: 8
+  elbows point: back
+  palms face: in
 end:
+  right:
+    arms raised: 25
+    arms to the side: 10
+    elbows bent: 125
+    elbows point: back-out
+    palms face: back
 steps:
   - Stand up straight with a dumbbell in each hand, palms facing your body.
   - Keep your elbows close to your torso and your upper arms stationary.
@@ -968,18 +1401,35 @@ steps:
 
 ---
 id: edbv1_QfAKy1G
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Cuban Press
 other names:
   - dumbbell cuban press v. 2
 muscles:
   main: [middle delt]
   helping: [triceps, upper back]
-# the app says: dumbbell
-body: 
-equipment: 
-start:
-end:
+camera:
+  from: front
+body: standing
+equipment: dumbbells
+weight size: small
+positions:
+  1:
+    arms raised: 15
+    arms to the side: 30
+    elbows bent: 5
+    elbows point: up-out
+    palms face: back
+  2:
+    arms raised: 85
+    arms to the side: 85
+    elbows bent: 90
+    elbows point: up
+  3:
+    elbows point: down
+    palms face: forward
+  4:
+    arms raised: 172
+    elbows bent: 5
 steps:
   - Stand with your feet shoulder-width apart, holding a dumbbell in each hand at shoulder height with your palms facing down.
   - Keeping your core engaged and your elbows slightly bent, press the dumbbells up and overhead until your arms are fully extended.
@@ -989,16 +1439,25 @@ steps:
 
 ---
 id: edbv1_nUwVh7b
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Deadlift
 muscles:
   main: [glutes]
   helping: [hamstrings, lower back]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: left
+body: standing
+equipment: dumbbells
 start:
+  lean: 65
+  knees: 95
+  arms raised: 65
+  arms to the side: 12
+  elbows bent: 2
+  palms face: in
 end:
+  lean: 0
+  knees: 4
+  arms raised: 6
 steps:
   - Stand with your feet shoulder-width apart, toes pointing forward.
   - Hold a dumbbell in each hand, palms facing your body, arms extended downwards.
@@ -1008,16 +1467,26 @@ steps:
 
 ---
 id: edbv1_DwhEmmE
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Decline Bench Press
 muscles:
   main: [lower chest]
   helping: [triceps, front delt]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: left
+body: lying
+bench angle: -20
+equipment: dumbbells
 start:
+  arms raised: 72
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: out
+  palms face: down
 end:
+  arms raised: 50
+  arms to the side: 85
+  elbows bent: 92
+  elbows point: back-up
 steps:
   - Lie down on a decline bench with your feet secured and your head lower than your hips.
   - Hold a dumbbell in each hand and extend your arms straight up above your chest, palms facing forward.
@@ -1027,16 +1496,28 @@ steps:
 
 ---
 id: edbv1_xXm4nYq
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Decline Fly
 muscles:
   main: [lower chest]
   helping: [front delt]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: back left
+  height: 25
+body: lying
+bench angle: -20
+equipment: dumbbells
 start:
+  arms raised: 75
+  arms to the side: 5
+  elbows bent: 15
+  elbows point: out
+  palms face: in
 end:
+  arms raised: 75
+  arms to the side: 85
+  elbows bent: 25
+  elbows point: back
+  palms face: forward
 steps:
   - Lie on a decline bench with your feet secured and your head lower than your hips.
   - Hold a dumbbell in each hand with your palms facing each other and your arms extended above your chest.
@@ -1046,16 +1527,26 @@ steps:
 
 ---
 id: edbv1_1qrWgZ2
-waiting for: a description   # take this line out when the movement is written
 name: Dumbbell Decline Hammer Press
 muscles:
   main: [lower chest]
   helping: [triceps, front delt]
-# the app says: dumbbell
-body: 
-equipment: 
+camera:
+  from: left
+body: lying
+bench angle: -20
+equipment: dumbbells
 start:
+  arms raised: 72
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: out
+  palms face: in
 end:
+  arms raised: 0
+  arms to the side: 30
+  elbows bent: 85
+  elbows point: back
 steps:
   - Lie on a decline bench with your feet secured and your head lower than your hips.
   - Hold a dumbbell in each hand with your palms facing each other and your arms extended above your chest.
