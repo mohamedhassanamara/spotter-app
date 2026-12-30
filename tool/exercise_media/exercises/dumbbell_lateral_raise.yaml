@@ -1,0 +1,39 @@
+id: Side_Lateral_Raise
+name: Dumbbell Lateral Raise
+body: standing
+equipment: dumbbells
+weight size: small
+
+muscles:
+  main: [middle delt]
+  helping: [front delt, traps]
+
+camera:
+  video from: front left
+  video height: 18
+  pictures from: front
+
+tempo:
+  start to end: 1.2
+  hold: 0.3
+  end to start: 1.8
+  rest: 0.3
+
+start:
+  arms raised: 10
+  arms to the side: 80
+  elbows bent: 14
+  elbows point: back
+  palms face: in
+end:
+  arms raised: 88
+  arms to the side: 80
+  elbows bent: 14
+  elbows point: back
+  palms face: down
+  shoulders lifted: 5
+
+steps:
+  - Stand tall with the dumbbells at your sides, elbows a little bent.
+  - Raise your arms to the side until your hands are at shoulder height.
+  - Lower them slowly. If you need to swing, take a lighter weight.

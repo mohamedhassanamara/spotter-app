@@ -1,0 +1,1936 @@
+# Finished documents of every kind, with the ids and names the app uses. Copy the nearest one and change it.
+# They are examples of how to write a movement: check the details of an exercise before it goes in the app.
+
+# ---------- STANDING, FREE WEIGHTS ----------
+---
+id: Dumbbell_Lunges
+name: Dumbbell Lunge
+other names:
+  - Dumbbell Lunges
+muscles:
+  main: [quadriceps, glutes]
+  helping: [adductors, hamstrings]
+camera:
+  from: left
+equipment: dumbbells
+start:
+  knees: 5
+  arms raised: 10
+  arms to the side: 80
+  palms face: in
+  left:
+    foot forward: 50
+  right:
+    foot forward: -40
+end:
+  knees: 95
+steps:
+  - Stand with your feet shoulder-width apart, holding a dumbbell in each hand.
+  - Take a step forward with your right foot, lowering your body into a lunge position.
+  - Keep your back straight and your chest up as you lower your body.
+  - Push through your right heel to return to the starting position.
+  - Repeat with your left leg.
+  - Alternate legs for the desired number of repetitions.
+---
+id: edbv1_yn8yg1r
+name: Dumbbell Goblet Squat
+muscles:
+  main: [quadriceps]
+  helping: [glutes, hamstrings, calves]
+camera:
+  from: left
+equipment: dumbbell
+start:
+  arms raised: 20
+  arms to the side: 20
+  elbows bent: 135
+  elbows point: down
+  palms face: in
+  knees: 5
+end:
+  knees: 115
+  lean: 22
+steps:
+  - Stand with your feet shoulder-width apart, holding a dumbbell vertically against your chest with both hands.
+  - Keeping your chest up and core engaged, lower your body down into a squat position by pushing your hips back and bending your knees.
+  - Continue lowering until your thighs are parallel to the ground, or as low as you can comfortably go.
+  - Pause for a moment at the bottom, then push through your heels to return to the starting position.
+  - Repeat for the desired number of repetitions.
+---
+id: edbv1_zG0zs85
+name: Barbell Front Squat
+muscles:
+  main: [quadriceps, glutes]
+  helping: [hamstrings, calves, abdominals]
+camera:
+  from: front left
+equipment: barbell
+bar rests on: front shoulders
+start:
+  knees: 5
+end:
+  knees: 115
+  lean: 20
+steps:
+  - Start by standing with your feet shoulder-width apart, toes slightly turned out.
+  - Hold the barbell in front of your shoulders, resting it on your collarbone and shoulders.
+  - Engage your core and keep your chest up as you lower your body down into a squat position, pushing your hips back and bending your knees.
+  - Lower until your thighs are parallel to the ground, or as low as you can comfortably go.
+  - Pause for a moment at the bottom, then push through your heels to return to the starting position.
+  - Repeat for the desired number of repetitions.
+---
+id: Barbell_Deadlift
+name: Barbell Deadlift
+muscles:
+  main: [lower back, glutes, hamstrings]
+  helping: [quadriceps, traps, forearms, lats]
+camera:
+  from: left
+equipment: barbell
+grip width: 1.25
+start:
+  lean: 60
+  knees: 70
+  arms raised: 60
+  arms to the side: 0
+  elbows bent: 2
+  palms face: back
+end:
+  lean: 0
+  knees: 3
+  arms raised: 8
+steps:
+  - Stand with your feet shoulder-width apart and the barbell on the ground in front of you.
+  - Bend your knees and hinge at the hips to lower your torso and grip the barbell with an overhand grip, hands slightly wider than shoulder-width apart.
+  - Keep your back straight and chest lifted as you drive through your heels to lift the barbell off the ground, extending your hips and knees.
+  - As you stand up straight, squeeze your glutes and keep your core engaged.
+  - Lower the barbell back down to the ground by bending at the hips and knees, keeping your back straight.
+  - Repeat for the desired number of repetitions.
+---
+id: edbv1_jQGwmxN
+name: Trap Bar Deadlift
+muscles:
+  main: [glutes]
+  helping: [hamstrings, quadriceps, lower back]
+camera:
+  from: left
+equipment: trap bar
+start:
+  lean: 45
+  knees: 85
+  arms raised: 45
+  arms to the side: 0
+  palms face: in
+end:
+  lean: 0
+  knees: 4
+  arms raised: 3
+steps:
+  - Stand with your feet shoulder-width apart and the trap bar on the ground in front of you.
+  - Bend at the hips and knees to lower yourself down and grip the handles of the trap bar with an overhand grip.
+  - Keep your back straight and chest up as you begin to lift the trap bar off the ground by extending your hips and knees.
+  - As you lift, focus on driving through your heels and squeezing your glutes at the top of the movement.
+  - Lower the trap bar back down to the ground by bending at the hips and knees, keeping your back straight throughout the movement.
+  - Repeat for the desired number of repetitions.
+---
+id: One-Arm_Dumbbell_Row
+name: Dumbbell Single-Arm Bent-Over Row
+other names:
+  - One-Arm Dumbbell Row
+  - dumbbell one arm bent-over row
+muscles:
+  main: [lats, upper back]
+  helping: [biceps, rear delt]
+camera:
+  from: right
+equipment: dumbbell
+held with: right hand
+on: bench
+start:
+  lean: 75
+  knees: 20
+  arms raised: 75
+  arms to the side: 0
+  palms face: in
+  elbows point: back-up
+  left:
+    hands: on bench
+end:
+  right:
+    arms raised: 14
+    elbows bent: 72
+steps:
+  - Stand with your feet shoulder-width apart, holding a dumbbell in one hand with your palm facing your body.
+  - Bend your knees slightly and hinge forward at the hips, keeping your back straight and your core engaged.
+  - Let the dumbbell hang straight down towards the floor, with your arm fully extended.
+  - Pull the dumbbell up towards your chest, keeping your elbow close to your body and squeezing your shoulder blades together.
+  - Pause for a moment at the top, then slowly lower the dumbbell back down to the starting position.
+  - Repeat for the desired number of repetitions, then switch sides.
+---
+id: Dumbbell_Shrug
+name: Dumbbell Shrug
+muscles:
+  main: [traps]
+  helping: [forearms]
+camera:
+  from: front
+equipment: dumbbells
+start:
+  palms face: in
+end:
+  shoulders lifted: 25
+steps:
+  - Stand with your feet shoulder-width apart and hold a dumbbell in each hand with your palms facing your body.
+  - Keep your arms straight and let the dumbbells hang by your sides.
+  - Raise your shoulders as high as possible, as if you are trying to touch your ears with your shoulders.
+  - Hold the contraction for a second, then slowly lower your shoulders back down to the starting position.
+  - Repeat for the desired number of repetitions.
+---
+id: edbv1_UDlhcO8
+name: Barbell Upright Row
+other names:
+  - barbell upright row v. 2
+  - barbell upright row v. 3
+muscles:
+  main: [middle delt]
+  helping: [traps, biceps]
+camera:
+  from: front
+equipment: barbell
+grip width: 1
+start:
+  arms raised: 10
+  arms to the side: 20
+  palms face: back
+  elbows point: out-up
+end:
+  arms raised: 80
+  arms to the side: 75
+  elbows bent: 125
+  elbows point: up-out
+steps:
+  - Stand with your feet shoulder-width apart and hold a barbell with an overhand grip, hands slightly wider than shoulder-width apart.
+  - Let the barbell hang in front of your thighs, arms fully extended.
+  - Keeping your back straight and core engaged, exhale and lift the barbell straight up towards your chin, leading with your elbows.
+  - Pause for a moment at the top, then inhale and slowly lower the barbell back down to the starting position.
+  - Repeat for the desired number of repetitions.
+---
+id: Dumbbell_Side_Bend
+name: Dumbbell Side Bend
+muscles:
+  main: [obliques]
+  helping: [lower back]
+camera:
+  from: front
+equipment: dumbbell
+held with: right hand
+start:
+  side bend: -25
+  palms face: in
+  arms raised: 20
+  arms to the side: 90
+  left:
+    hands: behind head
+end:
+  side bend: 15
+  arms raised: 5
+steps:
+  - Stand up straight with your feet shoulder-width apart and hold a dumbbell in one hand, letting it hang down by your side.
+  - Keeping your back straight and your core engaged, slowly bend sideways at the waist towards the opposite side of the dumbbell, lowering the weight as far as you comfortably can.
+  - Pause for a moment, then slowly return to the starting position.
+  - Repeat for the desired number of repetitions, then switch sides and repeat.
+---
+id: edbv1_e4aFmFY
+name: Weighted Front Raise
+muscles:
+  main: [front delt]
+  helping: [biceps, forearms]
+camera:
+  from: left
+equipment: plate
+start:
+  arms raised: 15
+  arms to the side: 0
+  palms face: in
+end:
+  arms raised: 90
+steps:
+  - Stand with your feet shoulder-width apart, holding a dumbbell in each hand with your palms facing your thighs.
+  - Keeping your arms straight, exhale and lift the dumbbells in front of you until they are at shoulder level.
+  - Pause for a moment at the top, then inhale and slowly lower the dumbbells back down to the starting position.
+  - Repeat for the desired number of repetitions.
+---
+id: edbv1_UHJlbu3
+name: Kettlebell Swing
+muscles:
+  main: [glutes]
+  helping: [hamstrings, abdominals]
+camera:
+  from: left
+equipment: kettlebell
+start:
+  lean: 60
+  knees: 35
+  arms raised: 5
+  arms to the side: 0
+  elbows bent: 5
+  palms face: back
+end:
+  lean: 0
+  knees: 5
+  arms raised: 85
+steps:
+  - Stand with your feet shoulder-width apart, toes pointed slightly outward.
+  - Hold the kettlebell with both hands in front of your body, arms extended.
+  - Bend your knees slightly and hinge at the hips, pushing your butt back.
+  - Swing the kettlebell back between your legs, keeping your arms straight and maintaining a flat back.
+  - Drive your hips forward and swing the kettlebell up to shoulder height, using the momentum generated by your hips.
+  - Allow the kettlebell to swing back down between your legs and repeat the movement for the desired number of repetitions.
+---
+id: edbv1_blBXysN
+name: Kettlebell Two-Arm Military Press
+other names:
+  - kettlebell two arm military press
+muscles:
+  main: [front delt]
+  helping: [middle delt, triceps, upper back]
+camera:
+  from: front
+equipment: kettlebells
+start:
+  arms raised: 30
+  arms to the side: 60
+  elbows bent: 140
+  elbows point: down
+  palms face: in-forward
+end:
+  arms raised: 172
+  elbows bent: 5
+  palms face: forward
+steps:
+  - Stand with your feet shoulder-width apart, holding a kettlebell in each hand at shoulder level with your palms facing forward.
+  - Engage your core and press the kettlebells overhead, fully extending your arms.
+  - Pause for a moment at the top, then slowly lower the kettlebells back to the starting position.
+  - Repeat for the desired number of repetitions.
+---
+id: edbv1_X3cqyXz
+name: Barbell Lever Bent-Over Row
+other names:
+  - lever bent over row
+muscles:
+  main: [upper back]
+  helping: [biceps, forearms]
+camera:
+  from: left
+equipment: landmine
+pulls from: behind
+start:
+  lean: 60
+  knees: 30
+  arms raised: 60
+  arms to the side: 0
+  elbows bent: 5
+  palms face: in
+end:
+  arms raised: 5
+  elbows bent: 100
+steps:
+  - Stand with your feet shoulder-width apart and knees slightly bent.
+  - Hold the barbell with an overhand grip, hands slightly wider than shoulder-width apart.
+  - Bend forward at the hips, keeping your back straight and chest up.
+  - Pull the barbell towards your lower chest, squeezing your shoulder blades together.
+  - Pause for a moment at the top, then slowly lower the barbell back to the starting position.
+  - Repeat for the desired number of repetitions.
+
+# ---------- STANDING, NO WEIGHT OR SOMETHING ELSE ----------
+---
+id: edbv1_LIlE5Tn
+name: Jump Squat
+other names:
+  - jump squat v. 2
+muscles:
+  main: [quadriceps, glutes]
+  helping: [hamstrings, calves]
+camera:
+  from: left
+positions:
+  1:
+    knees: 5
+  2:
+    knees: 90
+    lean: 35
+    arms raised: 30
+    arms to the side: 90
+  3:
+    knees: 5
+    lean: 0
+    jump: 35
+    arms raised: 10
+steps:
+  - Stand with your feet shoulder-width apart.
+  - Lower your body into a squat position by bending your knees and pushing your hips back.
+  - Jump explosively off the ground, extending your hips, knees, and ankles.
+  - While in mid-air, quickly bring your arms forward for balance.
+  - Land softly on the balls of your feet and immediately go into the next repetition.
+  - Repeat for the desired number of repetitions.
+---
+id: edbv1_6HmFgmx
+name: Standing Calf Raise (On a Staircase)
+muscles:
+  main: [calves]
+camera:
+  from: left
+feet on: 12
+start:
+  heels up: -20
+end:
+  heels up: 35
+steps:
+  - Stand on the edge of a step or a sturdy platform with your heels hanging off and your toes on the step.
+  - Hold onto a railing or wall for balance if needed.
+  - Slowly raise your heels as high as possible, lifting your body weight onto the balls of your feet.
+  - Pause for a moment at the top, then slowly lower your heels back down to the starting position.
+  - Repeat for the desired number of repetitions.
+---
+id: edbv1_oHg8eop
+name: Medicine Ball Overhead Slam
+muscles:
+  main: [upper back]
+  helping: [front delt, abdominals]
+camera:
+  from: left
+equipment: medicine ball
+positions:
+  1:
+    arms raised: 170
+    arms to the side: 0
+    elbows bent: 20
+    palms face: in
+    elbows point: out
+  2:
+    arms raised: 90
+    lean: 20
+    knees: 30
+  3:
+    arms raised: 55
+    lean: 60
+    knees: 60
+steps:
+  - Stand with your feet shoulder-width apart, holding a medicine ball with both hands above your head.
+  - Engage your core and keep your back straight.
+  - Bend your knees slightly and forcefully slam the medicine ball down to the ground in front of you.
+  - As you slam the ball down, use your entire body to generate power, including your shoulders and core.
+  - Catch the ball on the bounce and repeat for the desired number of repetitions.
+---
+id: edbv1_oZjMu1t
+name: Tire Flip
+muscles:
+  main: [glutes]
+  helping: [hamstrings, quadriceps, abdominals]
+camera:
+  from: left
+equipment: tire
+start:
+  lean: 55
+  knees: 80
+  arms raised: 55
+  arms to the side: 0
+  palms face: up
+end:
+  lean: 5
+  knees: 10
+  arms raised: 30
+  elbows bent: 60
+steps:
+  - Stand with your feet shoulder-width apart, facing the tire.
+  - Bend your knees and hinge at the hips, lowering into a squat position.
+  - Reach down and grab the bottom edge of the tire with both hands, fingers facing towards you.
+  - Engage your glutes and leg muscles, and explosively drive through your legs to lift the tire off the ground.
+  - As the tire flips over, use your upper body strength to guide it and maintain control.
+  - Once the tire is fully flipped, quickly step back and reset your stance.
+  - Repeat for the desired number of repetitions.
+---
+id: edbv1_REXmfVC
+name: Sledgehammer
+other names:
+  - sledge hammer
+muscles:
+  main: [abdominals]
+  helping: [forearms, front delt]
+camera:
+  from: left
+equipment: sledgehammer
+start:
+  arms raised: 150
+  arms to the side: 0
+  elbows bent: 60
+  palms face: in
+end:
+  lean: 45
+  knees: 40
+  arms raised: 50
+  elbows bent: 10
+steps:
+  - Stand with your feet shoulder-width apart and hold the sledge hammer with both hands.
+  - Engage your core and keep your back straight.
+  - Swing the sledge hammer down towards the ground, using your core and upper body strength.
+  - As you swing down, pivot your hips and transfer the force to the hammer.
+  - Repeat for the desired number of repetitions.
+---
+id: edbv1_RJa4tCo
+name: Battling Ropes
+muscles:
+  main: [front delt]
+  helping: [forearms, abdominals]
+camera:
+  from: left
+equipment: battle ropes
+start:
+  lean: 25
+  knees: 45
+  elbows bent: 60
+  arms to the side: 5
+  left:
+    arms raised: 60
+  right:
+    arms raised: 20
+end:
+  left:
+    arms raised: 20
+  right:
+    arms raised: 60
+steps:
+  - Stand with your feet shoulder-width apart and knees slightly bent.
+  - Hold one end of the rope in each hand, with your palms facing each other.
+  - Raise your arms to shoulder height, keeping your elbows slightly bent.
+  - Begin making alternating waves with the ropes by rapidly raising and lowering each arm.
+  - Continue for the desired duration or number of repetitions.
+
+# ---------- SEATED AND LYING, FREE WEIGHTS ----------
+---
+id: Seated_Dumbbell_Press
+name: Dumbbell Seated Shoulder Press
+other names:
+  - Seated Dumbbell Press
+muscles:
+  main: [front delt]
+  helping: [middle delt, triceps]
+camera:
+  from: front
+body: seated
+equipment: dumbbells
+start:
+  arms raised: 80
+  elbows bent: 110
+  elbows point: down
+  palms face: forward
+end:
+  arms raised: 170
+  elbows bent: 5
+steps:
+  - Sit on a bench with a dumbbell in each hand, resting on your thighs.
+  - Raise the dumbbells to shoulder height, palms facing forward.
+  - Press the dumbbells upward until your arms are fully extended overhead.
+  - Pause for a moment at the top, then slowly lower the dumbbells back to shoulder height.
+  - Repeat for the desired number of repetitions.
+---
+id: edbv1_gvsWLQw
+name: Dumbbell Concentration Curl
+muscles:
+  main: [biceps]
+  helping: [forearms]
+camera:
+  from: front right
+body: seated
+back rest: no
+feet width: 2
+equipment: dumbbell
+held with: right hand
+start:
+  lean: 40
+  left:
+    hands: on knees
+  right:
+    arms raised: 40
+    arms to the side: 25
+    elbows bent: 10
+    elbows point: back
+    palms face: forward
+end:
+  right:
+    elbows bent: 130
+steps:
+  - Sit on a bench with your legs spread apart and a dumbbell in one hand, resting your elbow on the inside of your thigh.
+  - Fully extend your arm and hold the dumbbell with an underhand grip.
+  - Keeping your upper arm stationary, exhale and curl the weight up towards your shoulder while contracting your biceps.
+  - Continue to raise the dumbbell until your biceps are fully contracted and the dumbbell is at shoulder level.
+  - Hold the contracted position for a brief pause as you squeeze your biceps.
+  - Inhale and slowly lower the dumbbell back to the starting position.
+  - Repeat for the desired number of repetitions, then switch arms.
+---
+id: edbv1_82LxxkW
+name: Barbell Wrist Curl
+other names:
+  - barbell wrist curl v. 2
+muscles:
+  main: [forearms]
+  helping: [biceps]
+camera:
+  from: left
+body: seated
+back rest: no
+equipment: barbell
+grip width: 0.8
+start:
+  lean: 35
+  arms raised: 45
+  arms to the side: 0
+  elbows bent: 75
+  elbows point: back-down
+  palms face: up
+  wrists bent: -50
+end:
+  wrists bent: 50
+steps:
+  - Sit on a bench with your feet flat on the ground and your forearms resting on your thighs, holding a barbell with an underhand grip.
+  - Allow the barbell to roll down to your fingertips, keeping your wrists straight.
+  - Slowly curl the barbell up towards your forearms by flexing your wrists.
+  - Pause for a moment at the top, then slowly lower the barbell back down to the starting position.
+  - Repeat for the desired number of repetitions.
+---
+id: edbv1_hacCyUv
+name: EZ-Bar Close-Grip Preacher Curl
+other names:
+  - ez barbell close grip preacher curl
+muscles:
+  main: [biceps]
+  helping: [forearms]
+camera:
+  from: left
+body: seated
+back rest: no
+equipment: ez bar
+also show: [preacher pad]
+start:
+  lean: 10
+  arms raised: 50
+  arms to the side: 0
+  elbows bent: 10
+  elbows point: down
+  palms face: up
+end:
+  elbows bent: 125
+steps:
+  - Sit on a preacher curl bench and place your upper arms on the pad, gripping the ez barbell with an underhand grip.
+  - Rest your triceps on the pad and fully extend your arms, keeping your back straight.
+  - Slowly curl the barbell towards your shoulders, contracting your biceps.
+  - Pause for a moment at the top, squeezing your biceps.
+  - Lower the barbell back to the starting position, fully extending your arms.
+  - Repeat for the desired number of repetitions.
+---
+id: edbv1_GrO65fd
+name: Barbell Decline Bench Press
+muscles:
+  main: [lower chest]
+  helping: [triceps, front delt]
+camera:
+  from: left
+body: lying
+bench angle: -20
+equipment: barbell
+start:
+  arms raised: 80
+  arms to the side: 0
+  elbows bent: 5
+  palms face: down
+  elbows point: out
+end:
+  arms raised: 55
+  arms to the side: 85
+  elbows bent: 95
+steps:
+  - Lie on a decline bench with your feet secured and your head lower than your hips.
+  - Grasp the barbell with an overhand grip slightly wider than shoulder-width apart.
+  - Unrack the barbell and lower it slowly towards your chest, keeping your elbows tucked in.
+  - Pause for a moment at the bottom, then push the barbell back up to the starting position.
+  - Repeat for the desired number of repetitions.
+---
+id: EZ-Bar_Skullcrusher
+name: EZ-Bar Skullcrusher
+muscles:
+  main: [triceps]
+  helping: [forearms]
+camera:
+  from: left
+body: lying
+equipment: ez bar
+start:
+  arms raised: 90
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: down
+  palms face: down
+end:
+  elbows bent: 100
+---
+id: edbv1_9XjtHvS
+name: Dumbbell Pullover
+muscles:
+  main: [lower chest]
+  helping: [upper chest, lats, triceps]
+camera:
+  from: left
+body: lying
+equipment: dumbbell
+start:
+  arms raised: 90
+  arms to the side: 0
+  elbows bent: 15
+  elbows point: out
+  palms face: up
+end:
+  arms raised: 170
+steps:
+  - Lie flat on a bench with your head at one end and your feet on the floor.
+  - Hold a dumbbell with both hands and extend your arms straight above your chest.
+  - Keeping a slight bend in your elbows, slowly lower the dumbbell behind your head until you feel a stretch in your chest and shoulders.
+  - Pause for a moment, then raise the dumbbell back to the starting position.
+  - Repeat for the desired number of repetitions.
+---
+id: edbv1_7vG5o25
+name: Dumbbell Incline Row
+muscles:
+  main: [upper back]
+  helping: [biceps, rear delt]
+camera:
+  from: left
+body: face down
+on: bench
+bench angle: 35
+equipment: dumbbells
+start:
+  arms raised: 80
+  arms to the side: 0
+  elbows point: back
+  palms face: in
+  knees: 20
+end:
+  arms raised: 0
+  elbows bent: 90
+steps:
+  - Set up an incline bench at a 45-degree angle.
+  - Grab a dumbbell in each hand and sit on the bench with your chest against the incline.
+  - Extend your arms fully, allowing the dumbbells to hang straight down from your shoulders.
+  - Pull the dumbbells up towards your chest, squeezing your shoulder blades together.
+  - Pause for a moment at the top, then slowly lower the dumbbells back to the starting position.
+  - Repeat for the desired number of repetitions.
+---
+id: Barbell_Hip_Thrust
+name: Barbell Hip Thrust
+muscles:
+  main: [glutes]
+  helping: [calves, hamstrings]
+camera:
+  from: left
+body: bridge
+on: bench
+equipment: barbell
+bar rests on: hips
+start:
+  hips height: 22
+end:
+  hips height: 50
+
+# ---------- CABLES AND BANDS ----------
+---
+id: edbv1_qdRxqCj
+name: Cable Pulldown (Pro Lat Bar)
+muscles:
+  main: [lats]
+  helping: [biceps, forearms]
+camera:
+  from: back left
+body: seated
+on: machine seat
+back rest: no
+equipment: cable
+handle: wide bar
+pulls from: above
+start:
+  arms raised: 165
+  elbows bent: 10
+  palms face: forward
+  elbows point: out-down
+end:
+  lean: -12
+  arms raised: 50
+  elbows bent: 120
+steps:
+  - Adjust the seat height so that your thighs are parallel to the ground and your feet are flat on the floor.
+  - Grasp the lat bar with an overhand grip, slightly wider than shoulder-width apart.
+  - Sit down and lean back slightly, keeping your chest up and your back straight.
+  - Pull the bar down towards your chest, squeezing your shoulder blades together.
+  - Pause for a moment at the bottom of the movement, then slowly release the bar back up to the starting position.
+  - Repeat for the desired number of repetitions.
+---
+id: Seated_Cable_Rows
+name: Cable Seated Row
+other names:
+  - Seated Cable Rows
+muscles:
+  main: [upper back, lats]
+  helping: [biceps, rear delt, traps]
+camera:
+  from: left
+body: seated
+on: row seat
+equipment: cable
+handle: close grip
+pulls from height: low
+start:
+  knees: 25
+  lean: 15
+  arms raised: 70
+  arms to the side: 0
+  elbows bent: 5
+  palms face: in
+end:
+  lean: -5
+  arms raised: -20
+  elbows bent: 95
+steps:
+  - Sit on the cable row machine with your feet flat on the footrests and your knees slightly bent.
+  - Grasp the handles with an overhand grip, keeping your back straight and your shoulders relaxed.
+  - Pull the handles towards your body, squeezing your shoulder blades together.
+  - Pause for a moment at the peak of the movement, then slowly release the handles back to the starting position.
+  - Repeat for the desired number of repetitions.
+---
+id: Triceps_Pushdown_-_Rope_Attachment
+name: Cable Pushdown (Rope)
+other names:
+  - Triceps Pushdown - Rope Attachment
+  - cable pushdown (with rope attachment)
+muscles:
+  main: [triceps]
+camera:
+  from: left
+equipment: cable
+handle: rope
+pulls from height: high
+distance: 40
+start:
+  lean: 10
+  arms raised: 5
+  arms to the side: 20
+  elbows bent: 115
+  palms face: in
+end:
+  elbows bent: 5
+steps:
+  - Attach a rope attachment to a high pulley on a cable machine.
+  - Stand facing the machine with your feet shoulder-width apart and a slight bend in your knees.
+  - Grasp the rope with an overhand grip, palms facing each other.
+  - Keep your elbows close to your sides and your upper arms stationary throughout the exercise.
+  - Exhale and push the rope downward by extending your elbows until your arms are fully extended.
+  - Pause for a moment, then inhale and slowly return to the starting position by allowing your elbows to flex.
+  - Repeat for the desired number of repetitions.
+---
+id: Cable_Crossover
+name: Cable Crossover
+other names:
+  - cable cross-over variation
+muscles:
+  main: [lower chest]
+  helping: [upper chest, front delt]
+camera:
+  from: front
+equipment: cable
+handle: single
+pulls from: both sides
+pulls from height: high
+start:
+  lean: 15
+  arms raised: 85
+  elbows bent: 20
+  elbows point: back
+  palms face: forward
+end:
+  arms raised: 45
+  arms to the side: 10
+steps:
+  - Adjust the cable pulleys to chest height.
+  - Stand in the center of the cable machine with one foot in front of the other.
+  - Grasp the handles with your palms facing down and your arms extended out to the sides.
+  - Take a step forward, keeping your arms slightly bent.
+  - With a slight bend in your elbows, bring your hands together in front of your chest.
+  - Pause for a moment, then slowly return your arms back to the starting position.
+  - Repeat for the desired number of repetitions.
+---
+id: One-Legged_Cable_Kickback
+name: Cable Standing Hip Extension
+other names:
+  - One-Legged Cable Kickback
+muscles:
+  main: [glutes]
+  helping: [hamstrings]
+camera:
+  from: left
+equipment: cable
+handle: ankle
+held with: right hand
+pulls from height: low
+start:
+  lean: 20
+  hands: on hips
+  right:
+    hips bent: 10
+    knees: 10
+end:
+  right:
+    hips bent: -40
+steps:
+  - Attach a cable to a low pulley and stand facing away from the machine.
+  - Place the cable around your ankle and stand with your feet shoulder-width apart.
+  - Keep your core engaged and your back straight throughout the exercise.
+  - Slowly extend your leg straight back, squeezing your glutes at the top of the movement.
+  - Pause for a moment, then return to the starting position.
+  - Repeat for the desired number of repetitions.
+  - Switch sides and repeat with the other leg.
+---
+id: edbv1_hBGWILP
+name: Cable Hip Adduction
+muscles:
+  main: [adductors]
+  helping: [glutes, quadriceps]
+camera:
+  from: front
+equipment: cable
+handle: ankle
+held with: left hand
+pulls from: left
+pulls from height: low
+start:
+  hands: on hips
+  left:
+    hips bent: 5
+    knees: 5
+    legs to the side: 30
+end:
+  left:
+    legs to the side: -15
+steps:
+  - Attach the ankle cuff to your ankle and stand facing the cable machine.
+  - Position yourself far enough away from the machine so that there is tension on the cable.
+  - Place your hands on the machine for support.
+  - Keeping your leg straight, slowly move your leg across your body towards the midline.
+  - Pause for a moment at the end of the movement, then slowly return to the starting position.
+  - Repeat for the desired number of repetitions.
+---
+id: Cable_Crunch
+name: Cable Kneeling Crunch
+other names:
+  - Cable Crunch
+muscles:
+  main: [abdominals]
+  helping: [obliques]
+camera:
+  from: left
+body: kneeling
+equipment: cable
+handle: rope
+pulls from height: high
+distance: 75
+start:
+  lean: 15
+  arms raised: 120
+  arms to the side: 20
+  elbows bent: 120
+  elbows point: down
+  palms face: in
+end:
+  lean: 50
+  back rounded: 50
+steps:
+  - Attach a rope handle to a high pulley and kneel down facing away from the machine.
+  - Hold the rope handle with both hands and place it behind your head, keeping your elbows out to the sides.
+  - Keeping your hips stationary, flex your waist and crunch your torso down towards your thighs.
+  - Pause for a moment at the bottom, then slowly return to the starting position.
+  - Repeat for the desired number of repetitions.
+---
+id: edbv1_9pa4H5m
+name: Band Horizontal Pallof Press
+muscles:
+  main: [obliques]
+  helping: [glutes]
+camera:
+  from: front left
+equipment: bands
+handle: close grip
+pulls from: right
+pulls from height: chest
+start:
+  arms raised: 25
+  arms to the side: 20
+  elbows bent: 130
+  elbows point: down
+  palms face: in
+end:
+  arms raised: 85
+  arms to the side: 0
+  elbows bent: 5
+steps:
+  - Attach the band to a sturdy anchor point at waist height.
+  - Stand perpendicular to the anchor point with your feet shoulder-width apart.
+  - Grasp the band handle with both hands and step away from the anchor point to create tension in the band.
+  - Bring your hands to your chest, keeping your elbows bent and close to your body.
+  - Engage your core and maintain a stable stance.
+  - Extend your arms straight out in front of you, pushing the band away from your body.
+  - Hold the extended position for a few seconds, focusing on maintaining tension in your core.
+  - Slowly bring your hands back to your chest, resisting the pull of the band.
+  - Repeat for the desired number of repetitions.
+
+# ---------- MACHINES ----------
+---
+id: Leg_Press
+name: Sled 45° Leg Press
+other names:
+  - Leg Press
+  - sled 45° leg press (side pov)
+  - sled 45в° leg press
+  - sled 45в° leg press (back pov)
+muscles:
+  main: [quadriceps]
+  helping: [glutes, adductors, hamstrings]
+camera:
+  from: left
+body: seated
+on: machine seat
+bench angle: 45
+equipment: machine
+machine moves: feet
+start:
+  hips bent: 165
+  knees: 80
+  arms raised: 5
+end:
+  hips bent: 130
+  knees: 10
+steps:
+  - Adjust the seat and footplate of the sled machine to a comfortable position.
+  - Sit on the sled machine with your back against the backrest and your feet shoulder-width apart on the footplate.
+  - Grip the handles on the sides of the seat for stability.
+  - Push the footplate away from your body by extending your legs, keeping your heels on the footplate.
+  - Continue pushing until your legs are almost fully extended, but without locking your knees.
+  - Pause for a moment at the top of the movement, then slowly lower the footplate back towards your body by bending your knees.
+  - Repeat for the desired number of repetitions.
+---
+id: Leg_Extensions
+name: Machine Leg Extension
+other names:
+  - Leg Extensions
+  - lever leg extension
+muscles:
+  main: [quadriceps]
+camera:
+  from: left
+body: seated
+on: machine seat
+equipment: machine
+machine moves: shins
+start:
+  hips bent: 90
+  knees: 95
+  arms raised: 5
+end:
+  knees: 5
+steps:
+  - Adjust the seat height and backrest of the machine to fit your body.
+  - Sit on the machine with your back against the backrest and your feet on the footpad.
+  - Grasp the handles or sidebars for stability.
+  - Extend your legs forward by straightening your knees, lifting the weight.
+  - Pause for a moment at the top, then slowly lower the weight back to the starting position.
+  - Repeat for the desired number of repetitions.
+---
+id: Lying_Leg_Curls
+name: Lying Leg Curl (Machine)
+other names:
+  - Lying Leg Curls
+  - lever lying leg curl
+muscles:
+  main: [hamstrings]
+  helping: [calves]
+camera:
+  from: left
+body: face down
+on: bench
+equipment: machine
+machine moves: heels
+start:
+  hips bent: 0
+  knees: 5
+  arms raised: 130
+  elbows bent: 60
+  elbows point: out
+end:
+  knees: 110
+steps:
+  - Adjust the machine to fit your body and select the desired weight.
+  - Lie face down on the machine with your legs straight and your heels against the padded lever.
+  - Grasp the handles or the sides of the machine for stability.
+  - Keeping your upper body stationary, exhale and curl your legs up as far as possible without lifting your hips off the pad.
+  - Hold the contracted position for a brief pause as you squeeze your hamstrings.
+  - Inhale and slowly lower the lever back to the starting position.
+  - Repeat for the desired number of repetitions.
+---
+id: Thigh_Abductor
+name: Machine Seated Hip Abduction
+other names:
+  - lever seated hip abduction
+muscles:
+  main: [abductors]
+  helping: [glutes]
+camera:
+  from: front
+body: seated
+on: machine seat
+equipment: machine
+machine moves: outside knees
+start:
+  hips bent: 90
+  knees: 90
+  legs to the side: 5
+end:
+  legs to the side: 40
+steps:
+  - Adjust the seat height so that your knees are at a 90-degree angle.
+  - Sit on the machine with your back against the backrest and your feet on the footrests.
+  - Place your hands on the side handles for stability.
+  - Engage your abductors and slowly push your legs apart, away from the midline of your body.
+  - Pause for a moment at the end of the movement, then slowly bring your legs back together to the starting position.
+  - Repeat for the desired number of repetitions.
+---
+id: Leverage_Chest_Press
+name: Machine Chest Press
+other names:
+  - Leverage Chest Press
+  - lever chest press
+muscles:
+  main: [lower chest]
+  helping: [upper chest, front delt, triceps]
+camera:
+  from: left
+body: seated
+on: machine seat
+equipment: machine
+machine moves: hands
+start:
+  arms raised: 60
+  arms to the side: 80
+  elbows bent: 110
+  elbows point: back
+  palms face: down
+end:
+  arms raised: 85
+  arms to the side: 15
+  elbows bent: 5
+steps:
+  - Adjust the seat height and position yourself on the machine with your back flat against the pad.
+  - Grasp the handles with an overhand grip and position your elbows at a 90-degree angle.
+  - Push the handles forward until your arms are fully extended, exhaling during the movement.
+  - Pause briefly at the end of the movement, then slowly return to the starting position, inhaling as you do so.
+  - Repeat for the desired number of repetitions.
+---
+id: edbv1_67n3r98
+name: Machine Shoulder Press
+other names:
+  - lever shoulder press
+  - lever shoulder press v. 2
+  - lever shoulder press v. 3
+muscles:
+  main: [rear delt]
+  helping: [triceps, lower chest]
+camera:
+  from: left
+body: seated
+on: machine seat
+equipment: machine
+machine moves: hands
+start:
+  arms raised: 65
+  arms to the side: 95
+  elbows bent: 110
+  elbows point: down
+  palms face: forward
+end:
+  arms raised: 165
+  elbows bent: 10
+steps:
+  - Adjust the seat height and position yourself on the machine with your back against the backrest.
+  - Grasp the handles with an overhand grip and position your hands at shoulder level.
+  - Push the handles upward until your arms are fully extended, but do not lock your elbows.
+  - Pause for a moment at the top, then slowly lower the handles back down to the starting position.
+  - Repeat for the desired number of repetitions.
+---
+id: Butterfly
+name: Machine Seated Fly
+other names:
+  - Butterfly
+  - lever seated fly
+muscles:
+  main: [lower chest]
+  helping: [upper chest, front delt]
+camera:
+  from: front
+body: seated
+on: machine seat
+equipment: machine
+machine moves: hands
+start:
+  arms raised: 85
+  elbows bent: 25
+  elbows point: back
+  palms face: forward
+end:
+  arms to the side: 10
+steps:
+  - Adjust the seat height and position yourself on the machine with your back against the pad.
+  - Grasp the handles with a pronated grip and keep your elbows slightly bent.
+  - Exhale and push the handles forward, bringing them together in front of your chest.
+  - Pause for a moment, squeezing your chest muscles.
+  - Inhale and slowly return to the starting position, allowing your chest muscles to stretch.
+  - Repeat for the desired number of repetitions.
+---
+id: liftoff_machine_row
+name: Machine Seated Row
+other names:
+  - Machine Row
+  - lever seated row
+muscles:
+  main: [upper back, lats]
+  helping: [biceps, rear delt]
+camera:
+  from: left
+body: seated
+on: machine seat
+back rest: no
+equipment: machine
+machine moves: hands
+also show: [chest pad]
+start:
+  arms raised: 80
+  arms to the side: 5
+  elbows bent: 5
+  elbows point: down-out
+  palms face: in
+end:
+  arms raised: 10
+  elbows bent: 90
+steps:
+  - Adjust the seat height and footrests to a comfortable position.
+  - Sit on the machine with your chest against the pad and your feet on the footrests.
+  - Grasp the handles with an overhand grip, shoulder-width apart.
+  - Keep your back straight and your core engaged.
+  - Pull the handles towards your body, squeezing your shoulder blades together.
+  - Pause for a moment at the peak of the movement.
+  - Slowly release the handles and return to the starting position.
+  - Repeat for the desired number of repetitions.
+---
+id: edbv1_Qa55kX1
+name: Sled Hack Squat
+muscles:
+  main: [quadriceps, glutes]
+  helping: [hamstrings, calves]
+camera:
+  from: left
+equipment: machine
+machine moves: shoulders
+start:
+  lean: -20
+  knees: 5
+  foot forward: 45
+end:
+  knees: 95
+steps:
+  - Adjust the sled machine to a comfortable position for your height.
+  - Stand with your feet shoulder-width apart on the platform, toes slightly pointed outwards.
+  - Hold onto the handles or bars for stability.
+  - Lower your body by bending your knees and hips, keeping your back straight and chest up.
+  - Continue lowering until your thighs are parallel to the ground or slightly below.
+  - Pause for a moment, then push through your heels to raise your body back up to the starting position.
+  - Repeat for the desired number of repetitions.
+---
+id: Smith_Machine_Squat
+name: Smith Machine Squat
+other names:
+  - smith squat
+muscles:
+  main: [quadriceps]
+  helping: [glutes, adductors, hamstrings]
+camera:
+  from: front left
+equipment: smith machine
+bar rests on: upper back
+start:
+  knees: 5
+end:
+  knees: 95
+  lean: 20
+steps:
+  - Set up the smith machine with the barbell at an appropriate height for your squat.
+  - Stand with your feet shoulder-width apart, toes slightly turned out.
+  - Position yourself under the barbell, resting it on your upper traps and shoulders.
+  - Grip the barbell with a wide grip, slightly wider than shoulder-width apart.
+  - Engage your core and unrack the barbell, stepping back to clear the rack.
+  - Keeping your chest up and back straight, initiate the squat by bending at the hips and knees.
+  - Lower your body until your thighs are parallel to the ground or slightly below.
+  - Pause for a moment at the bottom, then drive through your heels to return to the starting position.
+  - Repeat for the desired number of repetitions.
+---
+id: edbv1_bOOdeyc
+name: Machine Seated Calf Raise
+other names:
+  - lever seated calf raise
+muscles:
+  main: [calves]
+camera:
+  from: left
+body: seated
+back rest: no
+equipment: machine
+machine moves: knees
+feet on: 8
+start:
+  heels up: -15
+end:
+  heels up: 30
+steps:
+  - Adjust the seat height so that your knees are slightly bent and your feet are flat on the footplate.
+  - Place your toes on the footplate with your heels hanging off the edge.
+  - Grasp the handles or the sides of the seat for stability.
+  - Push through the balls of your feet to raise your heels as high as possible.
+  - Pause for a moment at the top, then slowly lower your heels back down to the starting position.
+  - Repeat for the desired number of repetitions.
+---
+id: edbv1_ZnJHhMk
+name: Machine Seated Crunch (Chest Pad)
+other names:
+  - lever seated crunch (chest pad)
+muscles:
+  main: [abdominals]
+  helping: [obliques]
+camera:
+  from: left
+body: seated
+on: machine seat
+equipment: machine
+machine moves: chest
+start:
+  arms raised: 60
+  arms to the side: 20
+  elbows bent: 130
+end:
+  back rounded: 40
+  lean: 20
+steps:
+  - Adjust the seat height and chest pad position according to your comfort.
+  - Sit on the machine with your back against the chest pad and your feet flat on the floor.
+  - Grasp the handles or side bars for stability.
+  - Engage your abs and slowly lean back, allowing the chest pad to move with you.
+  - Pause for a moment at the maximum contraction, feeling the tension in your abs.
+  - Slowly return to the starting position by contracting your abs and pulling yourself back up.
+  - Repeat for the desired number of repetitions.
+---
+id: sp_assisted_pull_up_machine
+name: Assisted Pull-Up
+other names:
+  - Assisted Pull-Up (Machine)
+muscles:
+  main: [lats]
+  helping: [upper back, biceps, rear delt]
+camera:
+  from: left
+body: hanging
+equipment: machine
+machine moves: knees
+start:
+  hips bent: 20
+  knees: 100
+  elbows bent: 10
+end:
+  arms raised: 70
+  elbows bent: 120
+steps:
+  - Adjust the machine to your desired weight and height settings.
+  - Grasp the handles with an overhand grip, slightly wider than shoulder-width apart.
+  - Hang with your arms fully extended and your feet off the ground.
+  - Engage your back muscles and pull your body up towards the handles, keeping your elbows close to your body.
+  - Continue pulling until your chin is above the handles.
+  - Pause for a moment at the top, then slowly lower your body back down to the starting position.
+  - Repeat for the desired number of repetitions.
+
+# ---------- ON THE FLOOR ----------
+---
+id: edbv1_I4hDWkc
+name: Push-Up
+muscles:
+  main: [lower chest]
+  helping: [upper chest, triceps, front delt, abdominals]
+camera:
+  from: left
+body: hands and feet
+start:
+  elbows bent: 5
+end:
+  elbows bent: 95
+steps:
+  - Start in a high plank position with your hands slightly wider than shoulder-width apart and your feet together.
+  - Engage your core and lower your body towards the ground by bending your elbows, keeping your body in a straight line.
+  - Pause for a moment when your chest is just above the ground, then push yourself back up to the starting position by straightening your arms.
+  - Repeat for the desired number of repetitions.
+---
+id: edbv1_ZOuKWir
+name: Kneeling Push-Up
+other names:
+  - kneeling push-up (male)
+muscles:
+  main: [lower chest]
+  helping: [upper chest, triceps, front delt]
+camera:
+  from: left
+body: hands and knees
+start:
+  hips bent: 0
+  elbows bent: 5
+end:
+  elbows bent: 90
+steps:
+  - Start by kneeling on the ground with your hands shoulder-width apart, fingers pointing forward.
+  - Extend your legs behind you, resting on the balls of your feet, so that your body forms a straight line from head to heels.
+  - Engage your core and lower your body towards the ground by bending your elbows, keeping them close to your sides.
+  - Continue lowering until your chest is just above the ground, then push back up to the starting position by straightening your arms.
+  - Repeat for the desired number of repetitions.
+---
+id: edbv1_LEH9jxP
+name: Push-Up (Wall)
+other names:
+  - push-up (wall) v. 2
+muscles:
+  main: [lower chest]
+  helping: [upper chest, triceps, front delt]
+camera:
+  from: left
+body: hands and feet
+hands on: 120
+also show: [wall in front]
+start:
+  arms raised: 80
+  elbows bent: 5
+end:
+  elbows bent: 90
+steps:
+  - Stand facing a wall, about arm's length away.
+  - Place your hands on the wall at shoulder height, slightly wider than shoulder-width apart.
+  - Step back a few feet, keeping your body straight and your feet hip-width apart.
+  - Bend your elbows and lower your chest towards the wall, keeping your body in a straight line.
+  - Push back up to the starting position, straightening your arms.
+  - Repeat for the desired number of repetitions.
+---
+id: edbv1_rQxwMxO
+name: Handstand Push-Up
+muscles:
+  main: [triceps]
+  helping: [front delt, lower chest, abdominals]
+camera:
+  from: left
+body: upside down
+also show: [wall behind]
+start:
+  elbows bent: 5
+end:
+  elbows bent: 100
+steps:
+  - Find a wall and face away from it, standing a few feet away.
+  - Place your hands on the ground shoulder-width apart and kick your feet up against the wall, coming into a handstand position.
+  - Bend your elbows and lower your head towards the ground, keeping your body in a straight line.
+  - Push through your hands and extend your arms to return to the starting position.
+  - Repeat for the desired number of repetitions.
+---
+id: Crunches
+name: Crunch
+other names:
+  - Crunches
+  - crunch floor
+muscles:
+  main: [abdominals]
+camera:
+  from: left
+body: lying
+on: floor
+start:
+  knees: 95
+  hands: behind head
+end:
+  back rounded: 40
+steps:
+  - Lie flat on your back with your knees bent and feet flat on the ground.
+  - Place your hands behind your head with your elbows pointing outwards.
+  - Engage your abs and lift your shoulders off the ground, curling forward towards your knees.
+  - Pause for a moment at the top, then slowly lower your shoulders back down to the starting position.
+  - Repeat for the desired number of repetitions.
+---
+id: edbv1_6ZCiYWQ
+name: Sit-Up with Arms on Chest
+muscles:
+  main: [abdominals]
+camera:
+  from: left
+body: lying
+on: floor
+start:
+  knees: 95
+  hands: on chest
+end:
+  lean: 75
+  back rounded: 20
+steps:
+  - Lie flat on your back with your knees bent and feet flat on the ground.
+  - Cross your arms over your chest.
+  - Engaging your abs, lift your upper body off the ground towards your knees.
+  - Pause for a moment at the top, then slowly lower your upper body back down to the starting position.
+  - Repeat for the desired number of repetitions.
+---
+id: Reverse_Crunch
+name: Reverse Crunch
+muscles:
+  main: [abdominals]
+camera:
+  from: left
+body: lying
+on: floor
+start:
+  hips bent: 90
+  knees: 90
+  arms raised: 15
+end:
+  lean: -35
+  hips bent: 110
+steps:
+  - Lie flat on your back with your arms extended along your sides.
+  - Bend your knees and lift your feet off the ground, bringing your thighs perpendicular to the floor.
+  - Contract your abs and curl your hips off the floor, bringing your knees towards your chest.
+  - Pause for a moment at the top, then slowly lower your hips back down to the starting position.
+  - Repeat for the desired number of repetitions.
+---
+id: edbv1_QLL2gdc
+name: Decline Sit-Up
+muscles:
+  main: [abdominals]
+  helping: [lower back]
+camera:
+  from: left
+body: lying
+bench angle: -25
+start:
+  hands: behind head
+end:
+  lean: 70
+  back rounded: 15
+steps:
+  - Lie on a decline bench with your feet secured and your knees bent.
+  - Place your hands behind your head or across your chest.
+  - Engage your abs and lift your upper body off the bench, curling forward towards your knees.
+  - Pause for a moment at the top, then slowly lower your upper body back down to the starting position.
+  - Repeat for the desired number of repetitions.
+---
+id: edbv1_u0cNiij
+name: Low Glute Bridge on Floor
+muscles:
+  main: [glutes]
+  helping: [hamstrings, abdominals]
+camera:
+  from: left
+body: bridge
+start:
+  hips height: 10
+  knees: 90
+  arms raised: 0
+  palms face: in
+end:
+  hips height: 33
+  arms raised: -35
+  arms to the side: 0
+steps:
+  - Lie flat on your back with your knees bent and feet flat on the ground.
+  - Place your arms by your sides, palms facing down.
+  - Engage your glutes and core, then lift your hips off the ground until your body forms a straight line from your knees to your shoulders.
+  - Pause for a moment at the top, squeezing your glutes.
+  - Slowly lower your hips back down to the starting position.
+  - Repeat for the desired number of repetitions.
+---
+id: edbv1_RKjH6Lt
+name: Side Bridge
+other names:
+  - side bridge v. 2
+muscles:
+  main: [obliques]
+  helping: [glutes]
+camera:
+  from: front
+body: side plank
+start:
+  side bend: 0
+  left:
+    hands: on hips
+end:
+  side bend: -20
+steps:
+  - Lie on your side with your legs extended and stacked on top of each other.
+  - Place your forearm on the ground directly below your shoulder, with your elbow bent at a 90-degree angle.
+  - Engage your core and lift your hips off the ground, creating a straight line from your head to your feet.
+  - Hold this position for the desired amount of time.
+  - Lower your hips back down to the starting position.
+  - Repeat on the other side.
+---
+id: Side_Leg_Raises
+name: Side Hip Abduction
+other names:
+  - Side Leg Raises
+muscles:
+  main: [abductors]
+  helping: [obliques]
+camera:
+  from: front
+body: on the side
+start:
+  left:
+    hands: on hips
+end:
+  left:
+    legs to the side: 40
+steps:
+  - Stand with your feet shoulder-width apart and your hands on your hips.
+  - Shift your weight to one leg and lift the opposite leg out to the side, keeping it straight.
+  - Pause for a moment at the top, then slowly lower your leg back down to the starting position.
+  - Repeat on the other side.
+  - Continue alternating sides for the desired number of repetitions.
+---
+id: edbv1_NAgVB3t
+name: Ab Wheel Wheel Rollerout
+other names:
+  - wheel rollerout
+muscles:
+  main: [abdominals]
+  helping: [lower back]
+camera:
+  from: left
+body: hands and knees
+equipment: ab wheel
+start:
+  hips bent: 80
+  arms raised: 80
+  elbows bent: 5
+end:
+  hips bent: 15
+  arms raised: 150
+steps:
+  - Kneel on the floor and place the wheel roller in front of you.
+  - Place your hands on the handles of the wheel roller and extend your arms straight out in front of you.
+  - Engage your core muscles and slowly roll the wheel forward, keeping your back straight and your abs tight.
+  - Continue rolling forward until your body is fully extended and your arms are overhead.
+  - Pause for a moment, then slowly roll the wheel back towards your knees, maintaining control and keeping your abs engaged.
+  - Repeat for the desired number of repetitions.
+---
+id: edbv1_MCUhf1F
+name: Stability Ball Crunch
+other names:
+  - crunch (on stability ball)
+muscles:
+  main: [abdominals]
+camera:
+  from: left
+body: lying
+on: ball
+start:
+  hands: behind head
+  back rounded: -15
+end:
+  back rounded: 35
+steps:
+  - Sit on the stability ball with your feet flat on the ground and your knees bent at a 90-degree angle.
+  - Lie back on the ball until your lower back is supported and your upper body is parallel to the floor.
+  - Place your hands behind your head or across your chest.
+  - Engage your abs and lift your upper body towards your knees, curling your torso forward.
+  - Pause for a moment at the top of the movement, then slowly lower your upper body back down to the starting position.
+  - Repeat for the desired number of repetitions.
+---
+id: edbv1_sVvXT5J
+name: Stability Ball Pike Push-Up
+other names:
+  - exercise ball pike push up
+muscles:
+  main: [lower chest]
+  helping: [upper chest, front delt, triceps, abdominals]
+camera:
+  from: left
+body: hands and feet
+feet on: ball
+start:
+  hips bent: 0
+end:
+  hips bent: 80
+steps:
+  - Start in a push-up position with your hands on the floor and your shins resting on the stability ball.
+  - Engage your core and lift your hips up towards the ceiling, rolling the ball towards your hands.
+  - Keep your legs straight and your body in a pike position, forming an inverted V shape.
+  - Bend your elbows and lower your upper body towards the floor, keeping your head in line with your hands.
+  - Push through your hands and extend your arms to return to the starting position.
+  - Repeat for the desired number of repetitions.
+
+# ---------- HANGING, DIPS, STRAPS ----------
+---
+id: Pullups
+name: Pull-Up
+other names:
+  - Pullups
+muscles:
+  main: [lats]
+  helping: [biceps, forearms]
+camera:
+  from: back left
+body: hanging
+grip width: 1.7
+start:
+  arms raised: 175
+  elbows bent: 5
+  arms to the side: 80
+end:
+  arms raised: 60
+  elbows bent: 125
+steps:
+  - Hang from a pull-up bar with your palms facing away from you and your arms fully extended.
+  - Engage your core and squeeze your shoulder blades together.
+  - Pull your body up towards the bar by bending your elbows and bringing your chest towards the bar.
+  - Pause at the top of the movement, then slowly lower your body back down to the starting position.
+  - Repeat for the desired number of repetitions.
+---
+id: edbv1_4Ml7QFO
+name: Hanging Straight-Leg Raise
+other names:
+  - hanging straight leg raise
+muscles:
+  main: [abdominals]
+camera:
+  from: left
+body: hanging
+start:
+  hips bent: 0
+end:
+  hips bent: 95
+steps:
+  - Hang from a pull-up bar with your arms fully extended and your palms facing away from you.
+  - Engage your core and lift your legs up in front of you, keeping them straight.
+  - Continue lifting until your legs are parallel to the ground or as high as you can comfortably go.
+  - Pause for a moment at the top, then slowly lower your legs back down to the starting position.
+  - Repeat for the desired number of repetitions.
+---
+id: edbv1_weoDEpH
+name: Captains Chair Straight-Leg Raise
+other names:
+  - captains chair straight leg raise
+muscles:
+  main: [abdominals]
+camera:
+  from: left
+body: dips
+rests on: forearms
+start:
+  hips bent: 0
+  arms raised: 5
+  elbows bent: 90
+  elbows point: back
+end:
+  hips bent: 90
+  knees: 5
+steps:
+  - Sit on the captain's chair with your back against the backrest and your forearms resting on the arm pads.
+  - Keep your upper body stable and your back straight.
+  - Engage your abs and lift your legs up in front of you, keeping them straight.
+  - Continue lifting until your legs are parallel to the ground or as high as you can comfortably go.
+  - Pause for a moment at the top, then slowly lower your legs back down to the starting position.
+  - Repeat for the desired number of repetitions.
+---
+id: edbv1_PkCN2lv
+name: Front Lever
+muscles:
+  main: [abdominals]
+  helping: [lats, front delt, forearms]
+camera:
+  from: left
+body: hanging
+start:
+  arms raised: 170
+end:
+  lean: -85
+  arms raised: 85
+  arms to the side: 0
+steps:
+  - Start by hanging from a pull-up bar with an overhand grip, hands shoulder-width apart.
+  - Engage your core and pull your shoulder blades down and back.
+  - Bend your knees and tuck them towards your chest.
+  - Simultaneously, lift your legs up and extend them straight out in front of you, keeping your body parallel to the ground.
+  - Hold this position for as long as you can, aiming for a full front lever position.
+  - To release, slowly lower your legs back down and return to the starting position.
+  - Repeat for the desired number of repetitions.
+---
+id: edbv1_bZGHsAZ
+name: Inverted Row
+other names:
+  - inverted row v. 2
+muscles:
+  main: [upper back]
+  helping: [biceps, forearms]
+camera:
+  from: left
+body: hands and feet
+facing: ceiling
+hands on: 95
+start:
+  arms raised: 85
+  arms to the side: 10
+  elbows bent: 5
+  palms face: up
+  elbows point: down-out
+end:
+  elbows bent: 110
+steps:
+  - Set up a bar at waist height or use a suspension trainer.
+  - Stand facing the bar or suspension trainer, with your feet shoulder-width apart.
+  - Grab the bar or handles with an overhand grip, slightly wider than shoulder-width apart.
+  - Lean back, keeping your body straight and your heels on the ground.
+  - Pull your chest towards the bar or handles, squeezing your shoulder blades together.
+  - Pause for a moment at the top, then slowly lower yourself back to the starting position.
+  - Repeat for the desired number of repetitions.
+---
+id: edbv1_9WTm7dq
+name: Chest Dip
+muscles:
+  main: [lower chest]
+  helping: [triceps, front delt]
+camera:
+  from: left
+body: dips
+start:
+  arms raised: 0
+  elbows bent: 5
+  hips bent: 15
+  knees: 60
+end:
+  lean: 25
+  hips bent: 40
+  arms raised: -45
+  arms to the side: 0
+  elbows bent: 95
+steps:
+  - Position yourself on parallel bars with your arms fully extended and your body straight.
+  - Lower your body by bending your elbows until your shoulders are below your elbows.
+  - Push yourself back up to the starting position by straightening your arms.
+  - Repeat for the desired number of repetitions.
+---
+id: edbv1_VuoerH0
+name: Triceps Dip (Bench Leg)
+muscles:
+  main: [triceps]
+  helping: [lower chest, front delt]
+camera:
+  from: left
+body: hands and feet
+facing: ceiling
+hands on: bench
+start:
+  hips bent: 80
+  knees: 40
+  arms raised: -20
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: back
+end:
+  elbows bent: 90
+steps:
+  - Sit on the edge of a bench with your hands gripping the edge, fingers pointing forward.
+  - Walk your feet forward, sliding your butt off the bench, and straighten your arms.
+  - Bend your elbows and lower your body towards the ground, keeping your back close to the bench.
+  - Push through your palms to straighten your arms and return to the starting position.
+  - Repeat for the desired number of repetitions.
+---
+id: Hyperextensions_Back_Extensions
+name: Hyperextension
+other names:
+  - Hyperextensions (Back Extensions)
+muscles:
+  main: [lower back]
+  helping: [glutes, hamstrings]
+camera:
+  from: left
+body: hips on pad
+start:
+  lean: 85
+  hands: on chest
+end:
+  lean: 0
+steps:
+  - Adjust the hyperextension bench so that your upper thighs are resting on the pad and your feet are secured.
+  - Cross your arms over your chest or place your hands behind your head.
+  - Lower your upper body towards the ground while keeping your back straight.
+  - Pause for a moment at the bottom, then raise your upper body back up until it is in line with your legs.
+  - Repeat for the desired number of repetitions.
+---
+id: edbv1_4OaumBr
+name: Suspended Row
+muscles:
+  main: [upper back]
+  helping: [biceps, rear delt]
+camera:
+  from: left
+body: hands and feet
+facing: ceiling
+equipment: straps
+hands on: 100
+start:
+  arms raised: 80
+  arms to the side: 0
+  elbows bent: 5
+  palms face: in
+end:
+  elbows bent: 110
+steps:
+  - Set up a suspension trainer at an appropriate height.
+  - Stand facing the anchor point with your feet shoulder-width apart.
+  - Hold the handles with an overhand grip, palms facing each other.
+  - Lean back, keeping your body straight and your heels on the ground.
+  - Pull your chest towards the handles, squeezing your shoulder blades together.
+  - Pause for a moment at the top, then slowly lower yourself back to the starting position.
+  - Repeat for the desired number of repetitions.
+---
+id: edbv1_ezTvXcr
+name: Ring Dip
+other names:
+  - ring dips
+muscles:
+  main: [triceps]
+  helping: [lower chest, front delt]
+camera:
+  from: front left
+body: dips
+equipment: rings
+start:
+  elbows bent: 5
+  arms raised: 0
+end:
+  elbows bent: 90
+  arms raised: -40
+  arms to the side: 0
+steps:
+  - Start by hanging from the rings with your arms fully extended and your body straight.
+  - Lower your body by bending your elbows until your shoulders are below your elbows.
+  - Push yourself back up to the starting position by straightening your arms.
+  - Repeat for the desired number of repetitions.

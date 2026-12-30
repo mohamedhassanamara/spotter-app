@@ -1,0 +1,317 @@
+import Foundation
+import simd
+
+/// What the equipment is made of; follows the body's tags (0 to 21).
+enum Stuff { static let steel = 22, plate = 23, pad = 24, frame = 25, bell = 26, shoe = 27, sole = 28, band = 29, ball = 30, wood = 31, wall = 32, arm = 33, stack = 34, rubber = 35 }
+
+extension Mesh {
+  private mutating func add(_ p: V3, _ n: V3, _ tag: Int, _ bone: Int) -> UInt32 {
+    v.append(Vertex(p: p, n: n.unit, rest: p, tag: tag, core: 0, shade: 1, bone: SIMD3(bone, 0, 0), weight: V3(1, 0, 0))); return UInt32(v.count - 1)
+  }
+
+  /// A solid turned round the left–right axis; `profile` is (x, radius) from left to right.
+  mutating func turned(_ profile: [(Float, Float)], _ tag: Int, _ bone: Int, sides: Int = 48) {
+    for i in 0..<profile.count - 1 {
+      let (x0, r0) = profile[i], (x1, r1) = profile[i + 1], l = hypot(x1 - x0, r1 - r0)
+      if l < 1e-7 { continue }
+      let base = UInt32(v.count)
+      for k in 0...sides {
+        let a = 2 * Float.pi * Float(k) / Float(sides), c = cos(a), s = sin(a), nr = (x1 - x0) / l, n = V3(-(r1 - r0) / l, nr * c, nr * s)
+        _ = add(V3(x0, r0 * c, r0 * s), n, tag, bone); _ = add(V3(x1, r1 * c, r1 * s), n, tag, bone)
+      }
+      for k in 0..<UInt32(sides) { let a = base + k * 2; t += [SIMD3(a, a + 2, a + 1), SIMD3(a + 1, a + 2, a + 3)] }
+    }
+  }
+
+  /// A box with round edges.
+  mutating func box(_ mid: V3, _ half: V3, _ tag: Int, round r: Float = 0.008, turn: Rot = .none, bone: Int = Bone.world) {
+    let r = min(r, half.min()), n = 5, inner = half - V3(repeating: r)
+    for axis in 0..<3 { for sign: Float in [-1, 1] {
+      let u = (axis + 1) % 3, w = (axis + 2) % 3
+      // The flat middle, then the rounding in `n` steps on each side.
+      func line(_ h: Float) -> [(Float, Float)] { (0...n).map { (-h, -tan(Float.pi / 4 * (1 - Float($0) / Float(n)))) } + (0...n).map { (h, tan(Float.pi / 4 * Float($0) / Float(n))) } }
+      let us = line(inner[u]), ws = line(inner[w]), base = UInt32(v.count), stride = UInt32(ws.count)
+      for (a, da) in us { for (b, db) in ws {
+        var c = V3.zero, d = V3.zero
+        c[axis] = inner[axis] * sign; c[u] = a; c[w] = b; d[axis] = sign; d[u] = da; d[w] = db; d = d.unit
+        _ = add(mid + turn * (c + d * r), turn * d, tag, bone)
+      } }
+      for i in 0..<UInt32(us.count - 1) { for j in 0..<stride - 1 { let a = base + i * stride + j; t += [SIMD3(a, a + stride, a + 1), SIMD3(a + 1, a + stride, a + stride + 1)] } }
+    } }
+  }
+
+  mutating func dumbbell(_ s: Int, _ size: Float) {
+    let b = Bone.held(s), head = 0.072 * size, len: Float = 0.165 + 0.02 * size, e: Float = 0.010
+    turned([(-0.09, 0.0165), (-0.04, 0.0185), (0.04, 0.0185), (0.09, 0.0165)], Stuff.steel, b)
+    for m: Float in [-1, 1] {
+      let a: Float = 0.078, way: [(Float, Float)] = [(a, 0), (a, head - e), (a + e * 0.3, head - e * 0.3), (a + e, head), (len - e, head), (len - e * 0.3, head - e * 0.3), (len, head - e), (len, head * 0.55), (len - 0.006, head * 0.5), (len - 0.006, 0)]
+      turned(m > 0 ? way : way.reversed().map { (-$0.0, $0.1) }, Stuff.bell, b)
+    }
+  }
+
+  mutating func barbell(_ size: Float, _ bone: Int = Bone.bar) {
+    let r: Float = 0.0155, inner: Float = 0.728, end: Float = 1.10, sleeve: Float = 0.0278, plate = 0.25 * min(size, 1), wide = 0.045 * size
+    turned([(-inner, r), (inner, r)], Stuff.steel, bone)
+    for m: Float in [-1, 1] {
+      func way(_ l: [(Float, Float)]) -> [(Float, Float)] { m > 0 ? l : l.reversed().map { (-$0.0, $0.1) } }
+      turned(way([(inner, r), (inner, 0.042), (inner + 0.03, 0.042), (inner + 0.03, sleeve)]), Stuff.steel, bone)
+      let a = inner + 0.032, b = a + wide
+      turned(way([(a, 0.03), (a, plate * 0.34), (a + 0.010, plate * 0.38), (a + 0.010, plate * 0.80), (a, plate * 0.84), (a, plate * 0.97), (a + 0.008, plate), (b - 0.008, plate), (b, plate * 0.97), (b, plate * 0.84), (b - 0.010, plate * 0.80), (b - 0.010, plate * 0.38), (b, plate * 0.34), (b, 0.03)]), Stuff.plate, bone, sides: 96)
+      turned(way([(b, sleeve), (end - 0.004, sleeve), (end, sleeve - 0.004), (end, 0)]), Stuff.steel, bone)
+    }
+  }
+
+  /// A trainer over the foot, lofted from heel to toe in the figure's standing pose.
+  mutating func shoe(_ s: Int, _ rest: V3) {
+    let rows = 40, sides = 40, back: Float = -0.130, front: Float = 0.196
+    func table(_ t: [(Float, Float)], _ z: Float) -> Float { for i in 1..<t.count where z <= t[i].0 { return mix(t[i - 1].1, t[i].1, ease((z - t[i - 1].0) / (t[i].0 - t[i - 1].0))) }; return t.last!.1 }
+    func ring(_ i: Int, _ grow: Float) -> (z: Float, x: Float, w: Float, h: Float) {
+      let k = Float(i) / Float(rows), z = back - grow + (front - back + 2 * grow) * (1 - cos(k * .pi)) / 2, round = sqrt(max(0, 1 - pow(max(0, (z - 0.10) / (front + grow - 0.10)), 2.4))) * sqrt(max(0, 1 - pow(max(0, (-0.085 - z) / (-0.085 - back + grow)), 2.4)))
+      return (z, table([(-0.13, 0.182), (0.02, 0.182), (0.10, 0.180), (0.2, 0.170)], z), (table([(-0.13, 0.040), (-0.02, 0.042), (0.09, 0.056), (0.2, 0.052)], z) + grow) * round,
+              table([(-0.13, 0.128), (-0.02, 0.134), (0.015, 0.118), (0.09, 0.076), (0.2, 0.050)], z) * mix(0.55, 1, round))
+    }
+    for part in 0..<2 {
+      let base = UInt32(v.count), n = sides + 1, m: Float = s == 0 ? 1 : -1; var g: [V3] = []
+      for i in 0...rows { let r = ring(i, part == 0 ? 0 : 0.004); for j in 0...sides {
+        let a = Float(j) / Float(sides) * 2 * .pi, c = cos(a), d = sin(a), e: Float = part == 0 ? 0.72 : 0.35, hi = part == 0 ? r.h : 0.026
+        func p(_ q: Float) -> Float { (q < 0 ? -1 : 1) * pow(abs(q), e) }
+        g.append(V3((r.x + p(c) * r.w) * m, floorY + hi / 2 + p(d) * hi / 2, r.z))
+      } }
+      for i in 0...rows { for j in 0...sides {
+        let up = g[min(i + 1, rows) * n + j] - g[max(i - 1, 0) * n + j], around = g[i * n + (j + 1) % sides] - g[i * n + (j + sides - 1) % sides]
+        var q = simd_cross(up, around) * -m; if simd_length(q) < 1e-9 { q = V3(0, 0, i == 0 ? -1 : 1) }
+        let r = g[i * n + j]; if simd_dot(q, r - V3(0.180 * m, -0.965, min(max(r.z, -0.08), 0.12))) < 0 { q = -q }
+        _ = add(r, q, part == 0 ? Stuff.shoe : Stuff.sole, Bone.foot(s))
+      } }
+      for i in 0..<UInt32(rows) { for j in 0..<UInt32(sides) { let a = base + i * UInt32(n) + j, b = a + UInt32(n); t += [SIMD3(a, b, a + 1), SIMD3(a + 1, b, b + 1)] } }
+    }
+  }
+
+  mutating func ball(_ mid: V3, _ r: Float, _ tag: Int, _ bone: Int = Bone.world, half: Bool = false) {
+    let n = 32; turned((0...n).map { let a = Float.pi * Float($0) / Float(n); return (-cos(a) * r, sin(a) * r) }, tag, bone, sides: 64)
+    for i in v.count - n * 65 * 2..<v.count { var q = v[i].p; if half, q.y < 0 { q.y *= 0.12 }; v[i].p = q + mid; v[i].rest = v[i].p }
+  }
+  /// A round bar from point to point.
+  mutating func tube(_ points: [V3], _ r: Float, _ tag: Int, _ bone: Int = Bone.world) {
+    for i in 0..<points.count - 1 {
+      let a = points[i], d = points[i + 1] - a, l = simd_length(d); if l < 1e-4 { continue }
+      let from = v.count, m = Rot.match(right, up, d, abs(d.unit.y) > 0.9 ? forward : up); turned([(0, 0), (0, r), (l, r), (l, 0)], tag, bone, sides: 20)
+      for k in from..<v.count { v[k].p = a + m * v[k].p; v[k].n = m * v[k].n; v[k].rest = v[k].p }
+      if i > 0 { ball(a, r, tag, bone) }
+    }
+  }
+  mutating func disc(_ r: Float, _ wide: Float, _ tag: Int, _ bone: Int, hole: Float = 0.03) {
+    let h = wide / 2; turned([(-h, hole), (-h, r * 0.86), (-h + 0.006, r * 0.9), (-h, r - 0.006), (-h + 0.006, r), (h - 0.006, r), (h, r - 0.006), (h - 0.006, r * 0.9), (h, r * 0.86), (h, hole)], tag, bone, sides: 72)
+  }
+  /// A flat open hand in the place of the fist.
+  mutating func openHand(_ s: Int, _ rest: [V3]) {
+    let b = Bone.hand(s), w = rest[b], f = (w - rest[Bone.forearm(s)]).unit, p0 = rest[Bone.palm(s)] - rest[Bone.grip(s)], p = p0.off(f).unit, a = simd_cross(p, f).unit, thumb: Float = simd_dot(a, rest[Bone.axis(s)] - rest[Bone.grip(s)]) > 0 ? 1 : -1
+    for i in v.indices where v[i].tag < 22 && (v[i].bone.x == b || v[i].bone.y == b && v[i].weight.y > 0.45) { let d = v[i].p - w, k = simd_dot(d, f); if k > 0.012 { v[i].p = w + f * (0.012 + (k - 0.012) * 0.12) + (d - f * k) * 0.45 } }
+    let from = v.count, r = Rot(a * thumb, f, simd_cross(a * thumb, f))
+    func part(_ mid: V3, _ half: V3, _ round: Float, _ turn: Rot = .none) { box(mid, half, 20, round: round, turn: turn, bone: b) }
+    part(V3(0, 0.048, 0), V3(0.042, 0.055, 0.0155), 0.015)
+    for (i, l) in [Float(0.040), 0.046, 0.043, 0.034].enumerated() { part(V3(0.0315 - Float(i) * 0.021, 0.098 + l * 0.8, 0), V3(0.0105, l, 0.0105), 0.0104) }
+    part(V3(0.055, 0.052, 0.004), V3(0.012, 0.042, 0.012), 0.0118, Rot.about(forward, -32))
+    for i in from..<v.count { v[i].p = w + r * v[i].p; v[i].n = r * v[i].n; v[i].rest = w }
+  }
+
+  /// Something that moves with the figure: `place` says where it is, `build` draws it round the origin.
+  mutating func part(_ rig: Rig, _ place: @escaping (Rig) -> (Rot, V3), _ build: (inout Mesh, Int) -> Void) { rig.parts.append(Part(place: place)); build(&self, Bone.total + rig.parts.count - 1) }
+  /// A cable, a band or a lever between two points, however far apart they are.
+  mutating func link(_ rig: Rig, _ r: Float, _ tag: Int, _ a: @escaping (Rig) -> V3, _ b: @escaping (Rig) -> V3) {
+    part(rig, { let p = a($0), d = b($0) - p, l = max(0.001, simd_length(d)), m = Rot.match(right, up, d, abs(d.unit.y) > 0.9 ? forward : up); return (Rot(m[0] * l, m[1], m[2]), p) }) { m, bone in m.turned([(0, 0), (0, r), (1, r), (1, 0)], tag, bone, sides: 20) }
+  }
+
+  mutating func equip(_ rig: Rig) {
+    let ex = rig.ex, rest = rig.rest, f = Stuff.frame, half = rig.shoulderHalf * ex.grip
+    // The bare foot goes inside the shoe.
+    for i in v.indices where v[i].tag < 22 && v[i].p.y < -0.885 {
+      let m: Float = v[i].p.x > 0 ? 1 : -1, k = min(1, (-0.885 - v[i].p.y) / 0.03), to = V3(0.180 * m + (v[i].p.x - 0.180 * m) * 0.6, -0.965 + (v[i].p.y + 0.965) * 0.5, 0.01 + (v[i].p.z - 0.01) * 0.75)
+      v[i].p = mix(v[i].p, to, k)
+    }
+    shoe(0, rest[Bone.foot(0)]); shoe(1, rest[Bone.foot(1)])
+    // Where things are all the way through.
+    func track(_ q: (Rig) -> V3) -> [V3] { ex.moments.map { rig.solve($0); return q(rig) } }
+    func mid(_ l: [V3]) -> V3 { l.reduce(.zero, +) / Float(l.count) }
+    func hand(_ s: Int) -> (Rig) -> V3 { { $0.at[Bone.held(s)] } }
+    let twoHands: (Rig) -> V3 = { ($0.at[Bone.held(0)] + $0.at[Bone.held(1)]) / 2 }, hold: (Rig) -> V3 = ex.hands == .both ? twoHands : hand(ex.hands == .left ? 0 : 1)
+    let start = track { $0.hips }[0], hands0 = track(hold)[0], used = (0..<2).filter { ex.hands($0) }
+    func fore(_ r: Rig, _ s: Int) -> V3 { (r.at[Bone.hand(s)] - r.at[Bone.forearm(s)]).unit }
+    func fores(_ r: Rig) -> V3 { ex.hands == .both ? (fore(r, 0) + fore(r, 1)).unit : fore(r, used[0]) }
+    func post(_ x: Float, _ z: Float, _ y: Float, _ r: Float = 0.026) { beam(V3(x, y, z), V3(x, floorY + 0.03, z), r); sill(V3(x, 0, z), forward, 0.22) }
+
+    // ---- open hands ----
+    let gripping = ex.body == .hanging || ex.body == .dips && !ex.forearms || ex.body == .handsFeet && ex.faceUp && (ex.handsHeight ?? 0) > 0.7
+    for s in 0..<2 {
+      let holds = ex.item != .none && ex.item != .machine && !(ex.item == .band || ex.item == .cable) && ex.hands(s) || (ex.item == .band || ex.item == .cable) && ex.hands(s) && ![.ankle, .waist, .none, .knees, .ankles, .across].contains(ex.handle) || ex.item == .machine && ex.moves == .hands && ex.hands(s) || ex.barOn == .elbows, feet = [.straps, .rings].contains(ex.item) && ex.handle == .ankle
+      if ex.positions.contains(where: { $0.arms[s].spot != .free }) || feet || !holds && !gripping { openHand(s, rest) }
+    }
+
+    // ---- what holds the body ----
+    var column: Float?
+    switch ex.body {
+    case .seated, .lying, .faceDown:
+      switch ex.on {
+      case .bench, .seat: column = seating(rig, machineLift(rig))
+      case .ball: let z = mid(track { $0.hips }).z; ball(V3(0, floorY + 0.33, ex.body == .lying ? z - 0.12 : z), 0.33, Stuff.ball)
+      case .halfBall: ball(V3(0, floorY + 0.03, start.z), 0.29, Stuff.ball, half: true)
+      case .box: let z = start.z - 0.02; box(V3(0, floorY + ex.on.height / 2, z), V3(0.24, ex.on.height / 2, 0.22), Stuff.wood, round: 0.015)
+      case .roller: let z = mid(track { ex.body == .lying ? $0.at[Bone.chest] : $0.hips }).z; let k = v.count; turned([(-0.32, 0), (-0.32, 0.08), (0.32, 0.08), (0.32, 0)], Stuff.ball, Bone.world); for i in k..<v.count { v[i].p += V3(0, floorY + 0.08, z) }
+      case .rowSeat:
+        part(rig, { (.none, $0.hips) }) { m, b in m.cushion(V3(0, -0.105, 0.02), 0.17, 0.18, .none, b); m.beam(V3(0, -0.18, 0.02), V3(0, -0.36, 0.02), 0.045, Stuff.frame, b) }
+        beam(V3(0, floorY + 0.15, -0.55), V3(0, floorY + 0.15, 0.92), 0.034); for z: Float in [-0.48, 0.86] { beam(V3(0, floorY + 0.15, z), V3(0, floorY + 0.03, z), 0.03); sill(V3(0, 0, z), right, 0.2) }
+        if ex.positions[0].legs[0].hips == nil { box(V3(0, floorY + 0.30, 0.80), V3(0.27, 0.16, 0.015), Stuff.plate, turn: .lean(-35)) }
+      case .bike:
+        box(V3(0, start.y - 0.13, start.z - 0.02), V3(0.10, 0.03, 0.14), Stuff.pad, round: 0.028); tube([V3(0, start.y - 0.15, start.z - 0.02), V3(0, floorY + 0.33, 0.22)], 0.028, f)
+        let c = V3(0, floorY + 0.33, 0.22), bar = V3(0, start.y + 0.12, 0.62); tube([c, V3(0, floorY + 0.36, 0.62), bar], 0.028, f); tube([V3(-0.22, bar.y, bar.z), V3(0.22, bar.y, bar.z)], 0.018, f)
+        let k = v.count; disc(0.27, 0.05, Stuff.plate, Bone.world); for i in k..<v.count { v[i].p += V3(0, floorY + 0.33, 0.62) }
+        for z: Float in [-0.2, 0.8] { box(V3(0, floorY + 0.02, z), V3(0.25, 0.02, 0.03), f) }; tube([V3(0, floorY + 0.04, -0.2), V3(0, floorY + 0.04, 0.8)], 0.02, f)
+        for s in 0..<2 { link(rig, 0.014, f, { _ in c + V3(s == 0 ? 0.09 : -0.09, 0, 0) }, { let q = $0.at[Bone.foot(s)] + $0.turn[Bone.foot(s)] * V3(0, -0.095, 0.1); return V3(s == 0 ? 0.09 : -0.09, q.y, q.z) }) }
+      case .floor: break
+      }
+    case .bridge:
+      let z = track { ($0.at[Bone.upperArm(0)] + $0.at[Bone.upperArm(1)]) / 2 }[0].z + 0.06
+      if ex.on == .ball { ball(V3(0, floorY + 0.33, z), 0.33, Stuff.ball) } else if ex.on != .floor { benchAcross(V3(0, floorY + ex.on.height, z), 0.58) }
+    case .hipPad:
+      let r = Rot.lean(90 - ex.padAngle), h = start + r * V3(0, -0.10, 0.165); box(h, V3(0.21, 0.13, 0.05), Stuff.pad, round: 0.04, turn: r); tube([h + r * V3(0, 0, 0.04), V3(0, floorY + 0.03, h.z + 0.04)], 0.032, f)
+      let k = track { ($0.at[Bone.foot(0)] + $0.at[Bone.foot(1)]) / 2 }[0]; if ex.positions.allSatisfy({ $0.legs[0].hips == ex.positions[0].legs[0].hips }) { roller(k + r * V3(0, 0.03, -0.10), 0.27); let q = k + r * V3(0, 0.03, -0.10); tube([V3(0, q.y, q.z), V3(0, floorY + 0.03, q.z)], 0.026, f) }
+      box(V3(0, floorY + 0.03, (h.z + k.z) / 2), V3(0.035, 0.025, abs(h.z - k.z) / 2 + 0.12), f); for z in [h.z + 0.1, k.z - 0.1] { box(V3(0, floorY + 0.02, z), V3(0.28, 0.02, 0.03), f) }
+    case .hanging:
+      let y = rig.barY
+      switch ex.item {
+      case .rings, .straps: break
+      default: tube([V3(-0.8, y, 0), V3(0.8, y, 0)], 0.0165, Stuff.steel); for x: Float in [-0.8, 0.8] { post(x, 0, y + 0.03) }
+        if ex.positions[0].arms[0].palms.x < -0.8 { for m: Float in [-1, 1] { tube([V3(half * m, y, -0.12), V3(half * m, y, 0.12)], 0.0165, Stuff.steel) } }
+      }
+    case .dips:
+      let y = rig.barY
+      if ex.item == .rings || ex.item == .straps { break }
+      if ex.handsOn == .bench || ex.extras.contains(.rail) { tube([V3(-0.6, y, 0), V3(0.6, y, 0)], 0.018, Stuff.steel); for x: Float in [-0.6, 0.6] { post(x, 0, y) }; break }
+      for m: Float in [-1, 1] {
+        let x = (ex.forearms ? rig.shoulderHalf * 1.1 : half) * m, z0: Float = ex.forearms ? 0.06 : 0; tube([V3(x, y - (ex.forearms ? 0.10 : 0), -0.32 + z0), V3(x, y - (ex.forearms ? 0.10 : 0), 0.34 + z0)], 0.0175, Stuff.steel)
+        if ex.forearms { box(V3(x, y - 0.065, 0.10), V3(0.055, 0.025, 0.17), Stuff.pad, round: 0.02); tube([V3(x, y - 0.08, 0.34), V3(x, y + 0.05, 0.36)], 0.015, Stuff.steel) }
+        tube([V3(x, y - (ex.forearms ? 0.10 : 0), -0.30), V3(x, floorY, -0.30)], 0.026, f); if !ex.forearms { tube([V3(x, y, 0.32), V3(x, floorY, 0.32)], 0.026, f) }; box(V3(x, floorY + 0.015, 0), V3(0.03, 0.015, 0.42), f)
+      }
+      if ex.forearms { let c = track { $0.at[Bone.chest] }[0]; box(V3(0, c.y - 0.05, c.z - 0.19), V3(0.16, 0.30, 0.04), Stuff.pad, round: 0.03); tube([V3(0, c.y - 0.05, c.z - 0.24), V3(0, floorY, c.z - 0.24)], 0.03, f) }
+    case .handsFeet, .handsKnees, .sidePlank:
+      let h = ex.handsHeight ?? 0, w = track { ($0.at[Bone.hand(0)] + $0.at[Bone.hand(1)]) / 2 }[0], y = floorY + h
+      if gripping, ![.straps, .rings].contains(ex.item) { let g = hands0; tube([V3(-0.75, g.y, g.z), V3(0.75, g.y, g.z)], 0.0165, Stuff.steel); for x: Float in [-0.75, 0.75] { post(x, g.z, g.y) } }
+      else if h > 0.02, ![.straps, .rings].contains(ex.item), !ex.extras.contains(.wallFront) {
+        switch ex.handsOn {
+        case .ball: ball(V3(0, y - 0.33, w.z), 0.33, Stuff.ball)
+        case .halfBall: ball(V3(0, floorY + 0.03, w.z), 0.29, Stuff.ball, half: true)
+        case .bench, .seat: benchAcross(V3(0, y, w.z), 0.58)
+        default: box(V3(0, floorY + h / 2, w.z), V3(0.42, h / 2, 0.2), Stuff.wood, round: 0.015)
+        }
+      }
+      if ex.feetHeight > 0.02 {
+        let k = track { ($0.at[Bone.foot(0)] + $0.at[Bone.foot(1)]) / 2 }[0], t = floorY + ex.feetHeight
+        switch ex.feetOn {
+        case .ball: part(rig, { (.none, V3(0, floorY + 0.33, ($0.at[Bone.foot(0)].z + $0.at[Bone.foot(1)].z) / 2)) }) { m, b in m.ball(.zero, 0.33, Stuff.ball, b) }
+        case .bench, .seat: benchAcross(V3(0, t, k.z), 0.50)
+        default: if ex.item != .straps { box(V3(0, floorY + ex.feetHeight / 2, k.z), V3(0.35, ex.feetHeight / 2, 0.2), Stuff.wood, round: 0.015) }
+        }
+      }
+    case .kneeling, .oneKnee: if ex.on != .floor { let h = ex.on.height, z: Float = -0.2; if ex.on == .bench { box(V3(0, floorY + h - 0.045, z), V3(0.17, 0.045, 0.6), Stuff.pad, round: 0.03); for q: Float in [-0.65, 0.25] { box(V3(0, (floorY + h - 0.09 + floorY) / 2, q), V3(0.03, (h - 0.09) / 2, 0.03), f); box(V3(0, floorY + 0.02, q), V3(0.26, 0.02, 0.03), f) } } else if ex.on == .halfBall { ball(V3(0, floorY + 0.03, 0), 0.29, Stuff.ball, half: true) } else { box(V3(0, floorY + h / 2, z), V3(0.3, h / 2, 0.45), Stuff.pad, round: 0.03) } }
+    case .standing:
+      if ex.on == .halfBall { ball(V3(0, floorY - 0.02, 0.03), 0.34, Stuff.ball, half: true) }
+      if ex.on == .bench { let w = (0..<2).first { s in ex.positions.contains { $0.arms[s].spot == .bench } }, z = w.map { track(hand($0))[0].z + 0.02 } ?? -0.36, wide = w.map { track(hand($0))[0].x } ?? 0; benchAcross(V3(wide, Rig.benchTop, z), 0.45) }
+    default: break
+    }
+    // Under every foot that stands higher than the floor.
+    if [.standing, .oneKnee, .seated, .bridge, .lying].contains(ex.body), !(ex.item == .machine && ex.moves == .feet) {
+      var seen = Set<SIMD3<Int>>()
+      for (i, p) in ex.positions.enumerated() { for s in 0..<2 where p.legs[s].hips == nil {
+        let h = p.legs[s].foot.y + ex.feetHeight; if h < 0.03 { continue }; rig.solve(Float(i)); let a = rig.at[Bone.foot(s)], behind = p.legs[s].foot.z < -0.25 && h > 0.25, z = a.z + (behind ? -0.02 : p.legs[s].heels != 0 ? 0.21 : 0.06), y = floorY + h
+        if !seen.insert(SIMD3(Int((h * 10).rounded()), Int((z * 5).rounded()), abs(a.x) > 0.35 ? s + 1 : 0)).inserted { continue }
+        let x = abs(a.x) > 0.35 ? a.x : 0
+        if behind || ex.feetOn == .bench { benchAcross(V3(x, y, z), 0.42) }
+        else if ex.feetOn == .ball { ball(V3(x, y - 0.33, z), 0.33, Stuff.ball) }
+        else { box(V3(x, floorY + h / 2, z), V3(0.32, h / 2, p.legs[s].heels != 0 ? 0.12 : 0.19), Stuff.wood, round: 0.012) }
+      } }
+    }
+
+    // ---- what the hands hold ----
+    let barBone = ex.hands == .both ? Bone.bar : Bone.held(used[0])
+    /// What two hands hold goes on where the forearms point, and hangs straight down once the hands are above the elbows.
+    func hangs(_ r: Rig) -> V3 { let q = fores(r), bent = simd_dot((r.at[Bone.forearm(used[0])] - r.at[Bone.upperArm(used[0])]).unit, fore(r, used[0])) < 0.6; return q.y > (bent ? -0.6 : 0.15) ? -up : (q - up * 0.45).unit }
+    switch ex.item {
+    case .none: break
+    case .dumbbells: for s in used { dumbbell(s, ex.size) }
+    case .dumbbell: if ex.hands != .both { dumbbell(used[0], ex.size) } else { part(rig, { let d = hangs($0); return (.match(right, up, d, abs(d.y) > 0.9 ? forward : up), hold($0) + d * 0.10 + (d == -up ? ($0.turn[Bone.chest] * forward) * 0.05 : .zero)) }) { m, b in let n = m.v.count; m.dumbbell(0, ex.size * 1.1); for i in n..<m.v.count { m.v[i].bone.x = b } } }
+    case .kettlebells, .kettlebell:
+      let one = ex.item == .kettlebell && ex.hands == .both
+      for s in one ? [0] : used {
+        part(rig, { r in
+          let q = fore(r, s), g = r.at[Bone.held(s)], axis = one ? (r.at[Bone.held(0)] - r.at[Bone.held(1)]).unit : r.turn[Bone.held(s)] * right, back = -(r.turn[Bone.held(s)] * up)
+          let d = one ? hangs(r) : ex.bottomsUp && q.y > 0.2 ? q : q.y > 0.3 ? back * 0.8 - q * 0.6 : q.y < -0.1 ? q - up * 0.4 : q * 0.8 - up * 0.45
+          return (.match(right, up, axis, -d), one ? hold(r) : g)
+        }) { m, b in
+          let z = ex.size; m.tube([V3(-0.062, -0.10, 0), V3(-0.058, -0.03, 0), V3(-0.035, 0, 0), V3(0.035, 0, 0), V3(0.058, -0.03, 0), V3(0.062, -0.10, 0)], 0.0155, Stuff.steel, b); m.ball(V3(0, -0.10 - 0.085 * z, 0), 0.115 * z, Stuff.bell, b)
+        }
+      }
+    case .barbell, .smith:
+      barbell(ex.size, barBone)
+      if ex.item == .smith {
+        // The bar runs on two rods; the frame is behind it, away from the camera.
+        let z = mid(track { $0.at[Bone.bar] }).z, back: Float = abs(ex.pictures.yaw) > 90 ? 0.30 : -0.30, top = max(floorY + 2.1, track { $0.at[Bone.bar] }.map(\.y).max()! + 0.25)
+        for m: Float in [-1, 1] { let x = 0.69 * m; tube([V3(x, floorY + 0.05, z), V3(x, top, z)], 0.013, Stuff.steel); beam(V3(x, floorY + 0.03, z + back), V3(x, top, z + back), 0.028); beam(V3(x, top, z + back * 1.09), V3(x, top, z - back * 0.12), 0.028); beam(V3(x, floorY + 0.03, z + back * 1.2), V3(x, floorY + 0.03, z - back * 0.9), 0.028); part(rig, { V3(x, $0.at[Bone.bar].y, $0.at[Bone.bar].z).asPlace }) { q, b in q.box(.zero, V3(0.03, 0.05, 0.034), Stuff.arm, round: 0.01, bone: b) } }
+        beam(V3(-0.69, top, z + back), V3(0.69, top, z + back), 0.028)
+      }
+    case .ezBar:
+      let w: [V3] = [V3(-0.66, 0, 0), V3(-0.30, 0, 0), V3(-0.20, 0, 0.035), V3(-0.10, 0, -0.012), V3(0.10, 0, -0.012), V3(0.20, 0, 0.035), V3(0.30, 0, 0), V3(0.66, 0, 0)]; tube(w, 0.0145, Stuff.steel, barBone)
+      for m: Float in [-1, 1] { let n = v.count; disc(0.165 * ex.size, 0.045, Stuff.plate, barBone); for i in n..<v.count { v[i].p.x += 0.50 * m } }
+    case .trapBar:
+      part(rig, { (.none, twoHands($0)) }) { m, b in
+        let y: Float = 0; m.tube([V3(0.38, y, 0), V3(0.24, y, 0.36), V3(-0.24, y, 0.36), V3(-0.38, y, 0), V3(-0.24, y, -0.36), V3(0.24, y, -0.36), V3(0.38, y, 0)], 0.0155, Stuff.steel, b)
+        for q: Float in [-1, 1] { m.tube([V3(0.30 * q, y, 0.23), V3(0.30 * q, y, -0.23)], 0.0155, Stuff.steel, b); m.tube([V3(0.38 * q, y, 0), V3(0.72 * q, y, 0)], 0.024, Stuff.steel, b); let n = m.v.count; m.disc(0.25, 0.05, Stuff.plate, b); for i in n..<m.v.count { m.v[i].p.x += 0.50 * q } }
+      }
+    case .landmine:
+      // One end stays on the floor, 2 m away.
+      let back = ex.from == .behind, long: Float = back ? 1.75 : 2.25, z = hands0.z + (back ? -1 : 1) * sqrt(max(0.4, long * long - pow(hands0.y - floorY, 2))), p = V3(0, floorY + 0.05, z)
+      part(rig, { let d = hold($0) - p, r = Rot.match(right, up, d, abs(d.unit.y) > 0.95 ? forward : up); return (Rot(r[0] * (simd_length(d) / long), r[1], r[2]), p) }) { m, b in
+        m.tube([V3(0, 0, 0), V3(1.92, 0, 0)], 0.0165, Stuff.steel, b); m.tube([V3(1.90, 0, 0), V3(2.30, 0, 0)], 0.027, Stuff.steel, b); let n = m.v.count; m.disc(0.20 * ex.size, 0.05, Stuff.plate, b); for i in n..<m.v.count { m.v[i].p.x += back ? 2.0 : 1.95 }
+      }
+      box(V3(0, floorY + 0.02, z), V3(0.14, 0.02, 0.14), f)
+    case .plate:
+      part(rig, { r in let c = hold(r), n = ex.hands == .both ? simd_cross(r.at[Bone.held(0)] - r.at[Bone.held(1)], fores(r)) : r.turn[Bone.held(used[0])] * up; return (.match(right, up, n, up), ex.hands == .both ? c : c + fores(r) * 0.12) }) { m, b in m.disc(0.20 * ex.size, 0.042, Stuff.plate, b) }
+    case .plates: for s in used { part(rig, { (.match(right, up, $0.turn[Bone.held(s)] * up, fore($0, s)), $0.at[Bone.held(s)] + (fore($0, s) - up * 0.3).unit * 0.14) }) { m, b in m.disc(0.16 * ex.size, 0.035, Stuff.plate, b) } }
+    case .medicineBall: part(rig, { r in (.none, ex.hands == .both ? hold(r) + fores(r) * 0.03 : hold(r) + r.turn[Bone.held(used[0])] * up * 0.13) }) { m, b in m.ball(.zero, 0.145 * ex.size, Stuff.ball, b) }
+    case .wheel: part(rig, { (.none, twoHands($0)) }) { m, b in m.tube([V3(-0.17, 0, 0), V3(0.17, 0, 0)], 0.016, Stuff.steel, b); m.disc(0.10, 0.05, Stuff.plate, b) }
+    case .stick: turned([(-0.75, 0), (-0.75, 0.014), (0.75, 0.014), (0.75, 0)], Stuff.wood, barBone)
+    case .towel: if ex.hands == .both { link(rig, 0.02, Stuff.band, hand(0), hand(1)) } else { let y = floorY + 2.4; link(rig, 0.02, Stuff.band, hand(used[0]), { V3($0.at[Bone.held(used[0])].x, y, 0) }) }
+    case .ropes: for s in used { link(rig, 0.02, Stuff.band, hand(s), { _ in V3(0, floorY + 0.03, hands0.z + 1.7) }) }
+    case .hammer: part(rig, { let q = fores($0); return (.match(right, up, q, abs(q.y) > 0.9 ? forward : up), hold($0)) }) { m, b in m.tube([V3(-0.15, 0, 0), V3(0.62, 0, 0)], 0.016, Stuff.wood, b); m.box(V3(0.62, 0, 0), V3(0.045, 0.10, 0.045), Stuff.bell, round: 0.01, bone: b) }
+    case .tire: let far = hands0.z + 1.0; part(rig, { let h = hold($0), d = h - V3(0, floorY + 0.02, far); return (.match(up, right, d.off(right), right), V3(0, h.y, h.z)) }) { m, b in let n = m.v.count; m.turned([(-0.13, 0.26), (-0.14, 0.42), (-0.10, 0.52), (0.10, 0.52), (0.14, 0.42), (0.13, 0.26), (-0.13, 0.26)], Stuff.plate, b, sides: 72); for i in n..<m.v.count { let q = m.v[i].p, k = m.v[i].n; m.v[i].p = V3(q.y, q.z - 0.50, q.x) ; m.v[i].n = V3(k.y, k.z, k.x) } }
+    case .straps, .rings:
+      let y = floorY + 2.6, feet = ex.handle == .ankle
+      for s in 0..<2 {
+        let e: (Rig) -> V3 = feet ? { $0.at[Bone.foot(s)] + V3(0, 0.03, 0) } : hand(s), z = track(e)[0]
+        link(rig, 0.009, Stuff.band, e, { _ in V3(z.x * 0.7, max(y, rig.barY + 0.5), z.z + (ex.body == .standing ? 0.7 : 0)) })
+        if !feet { if ex.item == .rings { part(rig, { ($0.turn[Bone.held(s)], $0.at[Bone.held(s)]) }) { m, b in let n = 20; m.tube((0...n).map { let a = 2 * Float.pi * Float($0) / Float(n); return V3(sin(a) * 0.11, 0, cos(a) * 0.11) }, 0.014, Stuff.wood, b) } } else { part(rig, { ($0.turn[Bone.held(s)], $0.at[Bone.held(s)]) }) { m, b in m.tube([V3(-0.075, 0, 0), V3(0.075, 0, 0)], 0.017, Stuff.bell, b) } } }
+      }
+    case .cable, .band: pull(rig, start, hands0)
+    case .machine: machine(rig, start, column)
+    }
+
+    // ---- the rest of the room ----
+    let low = track { $0.hips }.map { $0.z }.min()!
+    if ex.extras.contains(.wallBehind) { box(V3(0, floorY + 1.15, low - 0.155), V3(0.6, 1.15, 0.02), Stuff.wall) }
+    if ex.extras.contains(.wallFront) { let z = track { ($0.at[Bone.hand(0)] + $0.at[Bone.hand(1)]) / 2 }.map { $0.z }.max()!; box(V3(0, floorY + 1.15, z + 0.06), V3(0.6, 1.15, 0.02), Stuff.wall) }
+    if ex.extras.contains(.preacher) {
+      rig.solve(0); let s = used[0], a = rig.at[Bone.upperArm(s)], b = rig.at[Bone.forearm(s)], d = (b - a).unit, n = V3(0, d.z, -d.y).unit * (d.z >= 0 ? 1 : -1), c = a + d * 0.24 - n * 0.095
+let m = Rot.match(up, forward, V3(0, n.y, n.z), V3(0, -d.y, -d.z)); cushion(V3(0, c.y + n.y * 0.04, c.z + n.z * 0.04), 0.26, 0.21, m); let k = V3(0, c.y - n.y * 0.05, c.z - n.z * 0.05), foot = V3(0, floorY + 0.03, max(c.z + 0.02, start.z + 0.42)); beam(k, foot, 0.028); sill(foot); beam(V3(0, floorY + 0.03, start.z), foot, 0.027)
+    }
+    if ex.extras.contains(.chestPad) { let c = chestPad(rig); rig.solve(0); let r = rig.turn[Bone.chest]; cushion(c, 0.15, 0.17, r * .lean(-90)); let k = c + r * V3(0, 0, 0.09), z = k.z + 0.03; beam(k, V3(0, k.y, z), 0.024); beam(V3(0, k.y + 0.03, z), V3(0, floorY + 0.03, z), 0.027); beam(V3(0, floorY + 0.03, start.z), V3(0, floorY + 0.03, z), 0.027) }
+    if ex.extras.contains(.ankles) { let k = track { ($0.at[Bone.foot(0)] + $0.at[Bone.foot(1)]) / 2 }[0], d: Float = [.kneeling, .faceDown].contains(ex.body) ? 0 : 1; roller(k + (d == 0 ? V3(0, 0.10, 0.03) : V3(0, 0.05, 0.11)), 0.27); tube([V3(0.27, k.y + 0.08, k.z + 0.05), V3(0.27, floorY, k.z + 0.05)], 0.02, f) }
+    if ex.extras.contains(.rail), ex.body != .dips { let h = track(hand(ex.hands == .right ? 0 : 1))[0]; tube([V3(h.x - 0.25, h.y, h.z), V3(h.x + 0.25, h.y, h.z)], 0.018, Stuff.steel); post(h.x, h.z, h.y, 0.022) }
+    if ex.extras.contains(.treadmill) { box(V3(0, floorY - 0.05, 0.05), V3(0.36, 0.05, 0.95), Stuff.plate, round: 0.02); for x: Float in [-0.38, 0.38] { tube([V3(x, floorY, 0.85), V3(x, floorY + 1.15, 1.0)], 0.028, f); tube([V3(x, floorY + 0.95, 0.97), V3(x, floorY + 0.95, 0.5)], 0.02, f) }; box(V3(0, floorY + 1.17, 0.98), V3(0.4, 0.09, 0.03), Stuff.plate, turn: .lean(-25)) }
+    if ex.extras.contains(.elliptical) { for s in 0..<2 { let m: Float = s == 0 ? 1 : -1; link(rig, 0.022, f, { $0.at[Bone.foot(s)] + V3(0, -0.10, -0.1) }, { _ in V3(0.12 * m, floorY + 0.25, 0.9) }); link(rig, 0.018, f, hand(s), { _ in V3(0.2 * m, floorY + 0.25, 0.85) }) }; let k = v.count; disc(0.27, 0.12, Stuff.plate, Bone.world); for i in k..<v.count { v[i].p += V3(0, floorY + 0.28, 0.98) }; box(V3(0, floorY + 0.015, 0.2), V3(0.3, 0.015, 0.95), f) }
+    if ex.extras.contains(.stairs) { for i in 0..<5 { let h = 0.2 * Float(i + 1); box(V3(0, floorY + h / 2, 0.30 + 0.28 * Float(i)), V3(0.4, h / 2, 0.14), Stuff.wood) } }
+  }
+
+  /// A round pad across, as leg machines have.
+  mutating func roller(_ c: V3, _ half: Float, _ bone: Int = Bone.world) {
+    let n = v.count; turned([(-half, 0), (-half, 0.045), (-half + 0.01, 0.055), (half - 0.01, 0.055), (half, 0.045), (half, 0)], Stuff.pad, bone); for i in n..<v.count { v[i].p += c }
+  }
+}

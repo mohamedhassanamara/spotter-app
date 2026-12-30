@@ -1,0 +1,1017 @@
+---
+id: edbv1_HsvHqgf
+waiting for: a description   # take this line out when the movement is written
+name: Dumbbell Squat
+muscles:
+  main: [quadriceps, glutes]
+  helping: [hamstrings, calves]
+# the app says: dumbbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand with your feet shoulder-width apart, holding a dumbbell in each hand at your sides.
+  - Keeping your chest up and core engaged, lower your body down by bending at the knees and hips, as if sitting back into a chair.
+  - Continue lowering until your thighs are parallel to the ground, or as low as you can comfortably go.
+  - Pause for a moment at the bottom, then push through your heels to return to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_bBi35y3
+waiting for: a description   # take this line out when the movement is written
+name: Dumbbell Standing Alternating Overhead Press
+other names:
+  - dumbbell standing alternate overhead press
+muscles:
+  main: [front delt]
+  helping: [middle delt, triceps, abdominals]
+# the app says: dumbbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand with your feet shoulder-width apart, holding a dumbbell in each hand at shoulder level with your palms facing forward.
+  - Press one dumbbell overhead, fully extending your arm.
+  - Lower the dumbbell back to shoulder level.
+  - Repeat with the other arm.
+  - Continue alternating arms for the desired number of repetitions.
+
+---
+id: edbv1_SxHteRW
+waiting for: a description   # take this line out when the movement is written
+name: Dumbbell Standing Alternating Raise
+other names:
+  - dumbbell standing alternate raise
+muscles:
+  main: [front delt]
+  helping: [traps, forearms]
+# the app says: dumbbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand with your feet shoulder-width apart, holding a dumbbell in each hand with your palms facing your body.
+  - Keep your back straight and your core engaged.
+  - Raise one dumbbell to the side, keeping your arm straight and your palm facing down.
+  - Continue lifting until your arm is parallel to the ground.
+  - Pause for a moment at the top, then slowly lower the dumbbell back to the starting position.
+  - Repeat with the other arm.
+  - Alternate between arms for the desired number of repetitions.
+
+---
+id: edbv1_3s4NnTh
+waiting for: a description   # take this line out when the movement is written
+name: Dumbbell Standing Biceps Curl
+muscles:
+  main: [biceps]
+  helping: [forearms]
+# the app says: dumbbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand up straight with a dumbbell in each hand, palms facing forward and arms fully extended.
+  - Keeping your upper arms stationary, exhale and curl the weights while contracting your biceps.
+  - Continue to raise the dumbbells until your biceps are fully contracted and the dumbbells are at shoulder level.
+  - Hold the contracted position for a brief pause as you squeeze your biceps.
+  - Inhale and slowly begin to lower the dumbbells back to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: Standing_Dumbbell_Calf_Raise
+waiting for: a description   # take this line out when the movement is written
+name: Dumbbell Standing Calf Raise
+other names:
+  - Standing Dumbbell Calf Raise
+muscles:
+  main: [calves]
+# the app says: dumbbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand with your feet shoulder-width apart, holding a dumbbell in each hand.
+  - Raise your heels off the ground as high as possible, using your calves.
+  - Pause for a moment at the top, then slowly lower your heels back down to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_7inpWch
+waiting for: a description   # take this line out when the movement is written
+name: Dumbbell Standing Concentration Curl
+muscles:
+  main: [biceps]
+  helping: [forearms]
+# the app says: dumbbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand with your feet shoulder-width apart and hold a dumbbell in one hand, with your arm fully extended and palm facing inwards.
+  - Place your opposite hand on your thigh for support.
+  - Keeping your upper arm stationary, exhale and curl the dumbbell towards your shoulder by contracting your biceps.
+  - Continue to raise the dumbbell until your biceps are fully contracted and the dumbbell is at shoulder level.
+  - Hold the contracted position for a brief pause as you squeeze your biceps.
+  - Inhale and slowly lower the dumbbell back to the starting position.
+  - Repeat for the desired number of repetitions, then switch arms.
+
+---
+id: edbv1_laVRfDf
+waiting for: a description   # take this line out when the movement is written
+name: Dumbbell Standing Front Raise Above Head
+muscles:
+  main: [front delt]
+  helping: [traps, biceps]
+# the app says: dumbbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand with your feet shoulder-width apart, holding a dumbbell in each hand with an overhand grip.
+  - Keep your arms straight and lift the dumbbells in front of you, raising them above your head.
+  - Pause for a moment at the top, then slowly lower the dumbbells back to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_UmpPAAe
+waiting for: a description   # take this line out when the movement is written
+name: Dumbbell Standing Kickback
+muscles:
+  main: [triceps]
+  helping: [front delt]
+# the app says: dumbbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand with your feet shoulder-width apart and hold a dumbbell in each hand.
+  - Bend your knees slightly and hinge forward at the hips, keeping your back straight.
+  - Extend your arms straight back, squeezing your triceps at the top of the movement.
+  - Pause for a moment, then slowly lower the dumbbells back to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_8fgqP5a
+waiting for: a description   # take this line out when the movement is written
+name: Dumbbell Standing Single-Arm Concentration Curl
+other names:
+  - dumbbell standing one arm concentration curl
+muscles:
+  main: [biceps]
+  helping: [forearms]
+# the app says: dumbbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand up straight with your feet shoulder-width apart and hold a dumbbell in one hand, palm facing up.
+  - Place your free hand on your thigh for support.
+  - Keeping your upper arm stationary, exhale and curl the dumbbell towards your shoulder by contracting your biceps.
+  - Continue to raise the dumbbell until your biceps are fully contracted and the dumbbell is at shoulder level.
+  - Hold the contracted position for a brief pause as you squeeze your biceps.
+  - Inhale and slowly lower the dumbbell back to the starting position.
+  - Repeat for the desired number of repetitions, then switch arms.
+
+---
+id: edbv1_BIb1tGo
+waiting for: a description   # take this line out when the movement is written
+name: Dumbbell Standing Single-Arm Curl (Over Incline Bench)
+other names:
+  - dumbbell standing one arm curl (over incline bench)
+muscles:
+  main: [biceps]
+  helping: [forearms]
+# the app says: dumbbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand with your feet shoulder-width apart, holding a dumbbell in one hand with your palm facing forward.
+  - Place your other hand on an incline bench for support.
+  - Keeping your upper arm stationary, exhale and curl the dumbbell towards your shoulder by contracting your biceps.
+  - Pause for a moment at the top, then inhale and slowly lower the dumbbell back to the starting position.
+  - Repeat for the desired number of repetitions, then switch arms.
+
+---
+id: edbv1_BCUR88E
+waiting for: a description   # take this line out when the movement is written
+name: Dumbbell Standing Single-Arm Extension
+other names:
+  - dumbbell standing one arm extension
+muscles:
+  main: [triceps]
+  helping: [front delt]
+# the app says: dumbbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand with your feet shoulder-width apart, holding a dumbbell in one hand.
+  - Raise the dumbbell overhead, fully extending your arm.
+  - Keep your upper arm close to your head and perpendicular to the ground.
+  - Slowly lower the dumbbell behind your head, bending your elbow.
+  - Pause for a moment, then raise the dumbbell back to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_ocYc6Db
+waiting for: a description   # take this line out when the movement is written
+name: Dumbbell Standing Single-Arm Palm in Press
+other names:
+  - dumbbell standing one arm palm in press
+muscles:
+  main: [front delt]
+  helping: [middle delt, triceps, abdominals]
+# the app says: dumbbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand with your feet shoulder-width apart, holding a dumbbell in one hand at shoulder height with your palm facing inwards.
+  - Engage your core and keep your back straight.
+  - Press the dumbbell upwards until your arm is fully extended.
+  - Pause for a moment at the top, then slowly lower the dumbbell back to the starting position.
+  - Repeat for the desired number of repetitions, then switch to the other arm.
+
+---
+id: edbv1_DU5Kkj2
+waiting for: a description   # take this line out when the movement is written
+name: Dumbbell Standing Single-Arm Reverse Curl
+other names:
+  - dumbbell standing one arm reverse curl
+muscles:
+  main: [biceps]
+  helping: [forearms]
+# the app says: dumbbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand up straight with your feet shoulder-width apart and hold a dumbbell in one hand with an overhand grip.
+  - Keep your arm fully extended and close to your body, with your palm facing down.
+  - Slowly curl the dumbbell up towards your shoulder, keeping your upper arm stationary.
+  - Pause for a moment at the top, then slowly lower the dumbbell back down to the starting position.
+  - Repeat for the desired number of repetitions, then switch to the other arm.
+
+---
+id: edbv1_A6wtbuL
+waiting for: a description   # take this line out when the movement is written
+name: Dumbbell Standing Overhead Press
+muscles:
+  main: [front delt]
+  helping: [middle delt, triceps, upper back]
+# the app says: dumbbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand with your feet shoulder-width apart, holding a dumbbell in each hand at shoulder level with your palms facing forward.
+  - Press the dumbbells upward until your arms are fully extended overhead.
+  - Pause for a moment at the top, then slowly lower the dumbbells back down to shoulder level.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_UilDHSs
+waiting for: a description   # take this line out when the movement is written
+name: Dumbbell Standing Palms in Press
+muscles:
+  main: [front delt]
+  helping: [middle delt, triceps, lower chest]
+# the app says: dumbbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand with your feet shoulder-width apart, holding a dumbbell in each hand at shoulder level with your palms facing inwards.
+  - Keeping your core engaged and your back straight, press the dumbbells upwards until your arms are fully extended overhead.
+  - Pause for a moment at the top, then slowly lower the dumbbells back to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_hq2hyDH
+waiting for: a description   # take this line out when the movement is written
+name: Dumbbell Standing Preacher Curl
+muscles:
+  main: [biceps]
+  helping: [forearms]
+# the app says: dumbbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand upright with your feet shoulder-width apart and hold a dumbbell in each hand, palms facing forward.
+  - Rest the back of your upper arms against the preacher bench or an incline bench, with your elbows slightly bent.
+  - Keeping your upper arms stationary, exhale and curl the weights while contracting your biceps.
+  - Continue to raise the dumbbells until your biceps are fully contracted and the dumbbells are at shoulder level.
+  - Hold the contracted position for a brief pause as you squeeze your biceps.
+  - Inhale and slowly begin to lower the dumbbells back to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_0IgNjSM
+waiting for: a description   # take this line out when the movement is written
+name: Dumbbell Standing Reverse Curl
+muscles:
+  main: [biceps]
+  helping: [forearms]
+# the app says: dumbbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand up straight with your feet shoulder-width apart and hold a dumbbell in each hand, palms facing your body.
+  - Keeping your upper arms stationary, exhale and curl the weights while contracting your biceps. Continue to raise the weights until your biceps are fully contracted and the dumbbells are at shoulder level.
+  - Hold the contracted position for a brief pause as you squeeze your biceps.
+  - Inhale and slowly begin to lower the dumbbells back to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_PdmaD0N
+waiting for: a description   # take this line out when the movement is written
+name: Dumbbell Standing Triceps Extension
+muscles:
+  main: [triceps]
+  helping: [front delt]
+# the app says: dumbbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand with your feet shoulder-width apart and hold a dumbbell in one hand.
+  - Raise the dumbbell overhead, keeping your arm straight.
+  - Bend your elbow and lower the dumbbell behind your head, keeping your upper arm stationary.
+  - Extend your arm back up to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_aXtJhlg
+waiting for: a description   # take this line out when the movement is written
+name: Dumbbell Step-Up
+muscles:
+  main: [quadriceps, glutes]
+  helping: [hamstrings, calves]
+# the app says: dumbbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand in front of a bench or step with a dumbbell in each hand, palms facing your body.
+  - Place your right foot on the bench or step, ensuring your entire foot is in contact with the surface.
+  - Push through your right heel and lift your body up onto the bench or step, straightening your right leg.
+  - Bring your left foot up onto the bench or step, standing fully upright.
+  - Step back down with your left foot, followed by your right foot, returning to the starting position.
+  - Repeat for the desired number of repetitions, then switch legs.
+
+---
+id: edbv1_5eLRITT
+waiting for: a description   # take this line out when the movement is written
+name: Dumbbell Stiff-Leg Deadlift
+other names:
+  - dumbbell stiff leg deadlift
+muscles:
+  main: [glutes]
+  helping: [hamstrings, lower back]
+# the app says: dumbbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand with your feet shoulder-width apart, holding a dumbbell in each hand with an overhand grip.
+  - Keeping your back straight and your core engaged, hinge at the hips and lower the dumbbells towards the ground, allowing a slight bend in your knees.
+  - Lower the dumbbells until you feel a stretch in your hamstrings, then squeeze your glutes and push through your heels to return to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_i8BdLTK
+waiting for: a description   # take this line out when the movement is written
+name: Dumbbell Straight Arm Pullover
+muscles:
+  main: [lower chest]
+  helping: [upper chest, lats, triceps]
+# the app says: dumbbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Lie flat on a bench with your head at one end and your feet planted firmly on the ground.
+  - Hold a dumbbell with both hands and extend your arms straight above your chest.
+  - Keeping your arms straight, slowly lower the dumbbell behind your head in an arc-like motion.
+  - Pause for a moment, then raise the dumbbell back to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_oom75KC
+waiting for: a description   # take this line out when the movement is written
+name: Dumbbell Straight-Leg Deadlift
+other names:
+  - dumbbell straight leg deadlift
+muscles:
+  main: [glutes]
+  helping: [hamstrings, lower back]
+# the app says: dumbbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand with your feet shoulder-width apart, holding a dumbbell in each hand with an overhand grip.
+  - Keeping your back straight and your core engaged, hinge at the hips and lower the dumbbells towards the ground, allowing your torso to lean forward.
+  - Continue lowering the dumbbells until you feel a stretch in your hamstrings, keeping your knees slightly bent.
+  - Pause for a moment at the bottom, then engage your glutes and hamstrings to lift your torso back up to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_s5PdDyY
+waiting for: a description   # take this line out when the movement is written
+name: Dumbbell Tate Press
+muscles:
+  main: [triceps]
+  helping: [front delt]
+# the app says: dumbbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Sit on a flat bench with a dumbbell in each hand, palms facing each other.
+  - Raise the dumbbells to shoulder height, then rotate your wrists so that your palms are facing away from you.
+  - Press the dumbbells up until your arms are fully extended, then lower them back down to shoulder height.
+  - Rotate your wrists back to the starting position and repeat for the desired number of repetitions.
+
+---
+id: edbv1_ainizkb
+waiting for: a description   # take this line out when the movement is written
+name: Dumbbell Upright Row
+other names:
+  - dumbbell upright row (back pov)
+muscles:
+  main: [middle delt]
+  helping: [traps, biceps]
+# the app says: dumbbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand with your feet shoulder-width apart, holding a dumbbell in each hand with an overhand grip.
+  - Let the dumbbells hang in front of your thighs, with your arms fully extended.
+  - Keeping your back straight and your core engaged, exhale and lift the dumbbells straight up towards your chin, leading with your elbows.
+  - Pause for a moment at the top, then inhale and slowly lower the dumbbells back down to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_vmwLyCg
+waiting for: a description   # take this line out when the movement is written
+name: Dumbbell W-Press
+muscles:
+  main: [front delt]
+  helping: [middle delt, triceps, lower chest]
+# the app says: dumbbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Sit on a bench with a dumbbell in each hand, palms facing forward.
+  - Raise the dumbbells to shoulder height, elbows bent and palms facing forward.
+  - Press the dumbbells upward until your arms are fully extended overhead.
+  - Lower the dumbbells back to shoulder height.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_kXaIn5A
+waiting for: a description   # take this line out when the movement is written
+name: Dumbbell Zottman Curl
+muscles:
+  main: [biceps]
+  helping: [forearms]
+# the app says: dumbbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand up straight with a dumbbell in each hand, palms facing your body.
+  - Keep your elbows close to your torso and rotate your palms to face forward.
+  - Curl the dumbbells up to your shoulders while keeping your upper arms stationary.
+  - At the top of the movement, rotate your wrists so that your palms are facing away from your body.
+  - Slowly lower the dumbbells back to the starting position, rotating your palms back to facing your body.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_jvp6DiD
+waiting for: a description   # take this line out when the movement is written
+name: Elbow-to-Knee
+muscles:
+  main: [abdominals]
+  helping: [obliques]
+# the app says: body weight
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Start by lying flat on your back with your knees bent and feet flat on the ground.
+  - Place your hands behind your head with your elbows pointing outwards.
+  - Engage your abs and lift your upper body off the ground, bringing your right elbow towards your left knee.
+  - At the same time, bring your left knee towards your right elbow, creating a twisting motion.
+  - Pause for a moment at the top, then slowly lower your upper body and extend your legs back to the starting position.
+  - Repeat the movement, this time bringing your left elbow towards your right knee and your right knee towards your left elbow.
+  - Continue alternating sides for the desired number of repetitions.
+
+---
+id: edbv1_fprd84i
+waiting for: a description   # take this line out when the movement is written
+name: EZ-Bar Anti Gravity Press
+other names:
+  - ez barbell anti gravity press
+muscles:
+  main: [front delt]
+  helping: [middle delt, triceps, lower chest]
+# the app says: ez barbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Start by standing with your feet shoulder-width apart and holding the ez barbell with an overhand grip.
+  - Raise the barbell to shoulder height, keeping your elbows slightly bent and your palms facing forward.
+  - Press the barbell overhead, extending your arms fully.
+  - Lower the barbell back to shoulder height and repeat for the desired number of repetitions.
+
+---
+id: edbv1_V4ryaZa
+waiting for: a description   # take this line out when the movement is written
+name: EZ-Bar Close-Grip Curl
+other names:
+  - ez barbell close-grip curl
+muscles:
+  main: [biceps]
+  helping: [forearms]
+# the app says: ez barbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand up straight with your feet shoulder-width apart and hold the ez barbell with an underhand grip, hands shoulder-width apart.
+  - Keep your elbows close to your torso and your upper arms stationary throughout the movement.
+  - Curl the barbell up towards your shoulders, contracting your biceps.
+  - Pause for a moment at the top, then slowly lower the barbell back down to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: EZ-Bar_Curl
+waiting for: a description   # take this line out when the movement is written
+name: EZ-Bar Curl
+other names:
+  - ez barbell curl
+muscles:
+  main: [biceps]
+  helping: [forearms]
+# the app says: ez barbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand up straight with your feet shoulder-width apart and hold the ez barbell with an underhand grip, palms facing up.
+  - Keep your elbows close to your torso and your upper arms stationary throughout the movement.
+  - Exhale as you curl the barbell up towards your shoulders, contracting your biceps.
+  - Pause for a moment at the top, then inhale as you slowly lower the barbell back down to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_DgZQ11d
+waiting for: a description   # take this line out when the movement is written
+name: EZ-Bar Decline Close-Grip Face Press
+other names:
+  - ez barbell decline close grip face press
+muscles:
+  main: [triceps]
+  helping: [lower chest, front delt]
+# the app says: ez barbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Lie on a decline bench with your head lower than your feet.
+  - Grasp the ez barbell with a close grip, palms facing each other.
+  - Extend your arms straight up above your chest, keeping your elbows close to your body.
+  - Lower the barbell towards your forehead by bending your elbows.
+  - Pause for a moment, then press the barbell back up to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_KyLtiLT
+waiting for: a description   # take this line out when the movement is written
+name: EZ-Bar Incline Triceps Extension
+other names:
+  - ez barbell incline triceps extension
+muscles:
+  main: [triceps]
+  helping: [front delt]
+# the app says: ez barbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Set up an incline bench at a 45-degree angle.
+  - Sit on the bench with your back against the pad and hold the ez barbell with an overhand grip.
+  - Extend your arms fully overhead, keeping your elbows close to your head.
+  - Lower the barbell behind your head by bending your elbows, keeping your upper arms stationary.
+  - Pause for a moment, then extend your arms back to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_hnOYgH3
+waiting for: a description   # take this line out when the movement is written
+name: EZ-Bar JM Bench Press
+other names:
+  - ez barbell jm bench press
+muscles:
+  main: [triceps]
+  helping: [lower chest, front delt]
+# the app says: ez barbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Lie flat on a bench with your feet flat on the ground and your back pressed against the bench.
+  - Grasp the ez barbell with an overhand grip, slightly wider than shoulder-width apart.
+  - Lower the barbell to your chest, keeping your elbows tucked in close to your body.
+  - Push the barbell back up to the starting position, fully extending your arms.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_Y5X65IB
+waiting for: a description   # take this line out when the movement is written
+name: EZ-Bar Reverse-Grip Curl
+other names:
+  - ez barbell reverse grip curl
+muscles:
+  main: [biceps]
+  helping: [forearms]
+# the app says: ez barbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand up straight with your feet shoulder-width apart and hold the ez barbell with an underhand grip.
+  - Keep your elbows close to your torso and your upper arms stationary throughout the exercise.
+  - Curl the barbell upwards by contracting your biceps, while exhaling.
+  - Continue to raise the barbell until your biceps are fully contracted and the barbell is at shoulder level.
+  - Hold the contracted position for a brief pause as you squeeze your biceps.
+  - Slowly begin to bring the barbell back to the starting position as you inhale.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_vBNyir7
+waiting for: a description   # take this line out when the movement is written
+name: EZ-Bar Reverse-Grip Preacher Curl
+other names:
+  - ez barbell reverse grip preacher curl
+muscles:
+  main: [biceps]
+  helping: [forearms]
+# the app says: ez barbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Sit on a preacher bench with your chest against the pad and your feet flat on the floor.
+  - Grasp the ez barbell with an underhand grip, hands shoulder-width apart.
+  - Rest your upper arms on the pad, allowing your forearms to hang down.
+  - Keeping your upper arms stationary, exhale and curl the barbell up towards your shoulders.
+  - Pause for a moment at the top, then inhale and slowly lower the barbell back down to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_iaapw0g
+waiting for: a description   # take this line out when the movement is written
+name: EZ-Bar Seated Triceps Extension
+other names:
+  - ez barbell seated triceps extension
+muscles:
+  main: [triceps]
+  helping: [front delt]
+# the app says: ez barbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Sit on a bench with your back straight and feet flat on the ground.
+  - Hold the ez barbell with an overhand grip, hands shoulder-width apart.
+  - Raise the barbell overhead, fully extending your arms.
+  - Keeping your upper arms stationary, lower the barbell behind your head by bending your elbows.
+  - Pause for a moment, then raise the barbell back to the starting position by extending your arms.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_Ye5Qxb0
+waiting for: a description   # take this line out when the movement is written
+name: EZ-Bar Spider Curl
+other names:
+  - ez barbell spider curl
+muscles:
+  main: [biceps]
+  helping: [forearms]
+# the app says: ez barbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand with your feet shoulder-width apart and hold the ez barbell with an underhand grip, palms facing up.
+  - Rest your upper arms on a preacher bench or stability ball, allowing your elbows to hang down.
+  - Keeping your upper arms stationary, exhale and curl the barbell up towards your shoulders.
+  - Pause for a moment at the top, squeezing your biceps.
+  - Inhale and slowly lower the barbell back to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_awG04cF
+waiting for: a description   # take this line out when the movement is written
+name: Barbell Finger Curl
+other names:
+  - finger curls
+muscles:
+  main: [forearms]
+# the app says: barbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Sit on a bench with your feet flat on the ground and hold a barbell with an underhand grip, palms facing up.
+  - Rest your forearms on your thighs, allowing your wrists to hang off the edge.
+  - Slowly curl your fingers towards your palms, squeezing the barbell tightly.
+  - Hold the contraction for a moment, then slowly release your fingers back to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_AR0ig3o
+waiting for: a description   # take this line out when the movement is written
+name: Flexion Leg Sit-Up (Bent Knee)
+other names:
+  - flexion leg sit up (bent knee)
+muscles:
+  main: [abdominals]
+# the app says: body weight
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Lie flat on your back with your knees bent and feet flat on the ground.
+  - Place your hands behind your head with your elbows pointing outwards.
+  - Engaging your abs, slowly lift your upper body off the ground, curling forward until your torso is at a 45-degree angle.
+  - At the same time, lift your legs off the ground, bending your knees and bringing them towards your chest.
+  - Pause for a moment at the top, then slowly lower your upper body and legs back down to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_KZn52RC
+waiting for: a description   # take this line out when the movement is written
+name: Flexion Leg Sit-Up (Straight Arm)
+other names:
+  - flexion leg sit up (straight arm)
+muscles:
+  main: [abdominals]
+  helping: [quadriceps]
+# the app says: body weight
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Lie flat on your back with your legs extended and arms straight above your head.
+  - Engaging your abs, lift your upper body off the ground while simultaneously lifting your legs towards your chest.
+  - Reach your hands towards your toes as you lift your upper body and legs.
+  - Pause for a moment at the top, then slowly lower your upper body and legs back down to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_neonEDL
+waiting for: a description   # take this line out when the movement is written
+name: Barbell Floor Fly
+other names:
+  - floor fly (with barbell)
+muscles:
+  main: [lower chest]
+  helping: [upper chest, front delt, triceps]
+# the app says: barbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Lie flat on your back on the floor with your knees bent and feet flat on the ground.
+  - Hold a barbell with an overhand grip, arms extended straight up over your chest.
+  - Slowly lower the barbell out to the sides, keeping a slight bend in your elbows.
+  - Lower the barbell until your arms are parallel to the floor, feeling a stretch in your chest.
+  - Pause for a moment, then squeeze your chest muscles to bring the barbell back to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_UVo2Qs2
+waiting for: a description   # take this line out when the movement is written
+name: Flutter Kicks
+muscles:
+  main: [glutes]
+  helping: [abdominals]
+# the app says: body weight
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Lie flat on your back with your legs extended and your hands by your sides.
+  - Engage your core and lift your legs off the ground about 6 inches.
+  - Keeping your legs straight, alternate lifting one leg slightly higher than the other.
+  - Continue this fluttering motion for the desired number of repetitions.
+
+---
+id: edbv1_CosupLu
+waiting for: a description   # take this line out when the movement is written
+name: Front Plank with Twist
+muscles:
+  main: [obliques]
+  helping: [front delt]
+# the app says: body weight
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Start in a high plank position with your hands directly under your shoulders and your body in a straight line from head to toe.
+  - Engage your core and glutes to maintain a stable position.
+  - Rotate your torso to the right, lifting your right arm and extending it towards the ceiling.
+  - Keep your hips and legs stable as you twist.
+  - Hold for a moment, then return to the starting position.
+  - Repeat the twist on the left side.
+  - Continue alternating sides for the desired number of repetitions.
+
+---
+id: edbv1_IL0JUxR
+waiting for: a description   # take this line out when the movement is written
+name: Gironda Sternum Chin
+muscles:
+  main: [lats]
+  helping: [biceps, upper back, rear delt]
+# the app says: body weight
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand facing a high bar with your feet shoulder-width apart.
+  - Reach up and grab the bar with an overhand grip, slightly wider than shoulder-width apart.
+  - Hang from the bar with your arms fully extended and your body straight.
+  - Engage your lats and biceps to pull your chest up towards the bar, leading with your sternum.
+  - Pause for a moment at the top, then slowly lower yourself back down to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_bmwlYvD
+waiting for: a description   # take this line out when the movement is written
+name: Gorilla Chin
+muscles:
+  main: [abdominals]
+  helping: [forearms, biceps]
+# the app says: body weight
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand with your feet shoulder-width apart and your knees slightly bent.
+  - Grasp a pull-up bar with an overhand grip, slightly wider than shoulder-width apart.
+  - Hang from the bar with your arms fully extended and your palms facing away from you.
+  - Engage your core and pull your body up towards the bar, bringing your chin above the bar.
+  - Pause for a moment at the top, then slowly lower your body back down to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_mWppALS
+waiting for: a description   # take this line out when the movement is written
+name: Groin Crunch
+muscles:
+  main: [abdominals]
+  helping: [adductors]
+# the app says: body weight
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Lie flat on your back with your knees bent and feet flat on the ground.
+  - Place your hands behind your head with your elbows pointing outwards.
+  - Engaging your abs, lift your legs off the ground, bringing your knees towards your chest.
+  - Pause for a moment at the top, then slowly lower your legs back down to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_rQxwMxO
+name: Handstand Push-Up
+muscles:
+  main: [triceps]
+  helping: [front delt, lower chest, abdominals]
+camera:
+  from: left
+body: upside down
+also show: [wall behind]
+start:
+  elbows bent: 5
+end:
+  elbows bent: 100
+steps:
+  - Find a wall and face away from it, standing a few feet away.
+  - Place your hands on the ground shoulder-width apart and kick your feet up against the wall, coming into a handstand position.
+  - Bend your elbows and lower your head towards the ground, keeping your body in a straight line.
+  - Push through your hands and extend your arms to return to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: Hanging_Leg_Raise
+waiting for: a description   # take this line out when the movement is written
+name: Hanging Leg Raise
+muscles:
+  main: [abdominals]
+  helping: [obliques, forearms]
+# the app says: body weight
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Hang from a pull-up bar with your arms fully extended and your palms facing away from you.
+  - Engage your core and lift your legs up in front of you, keeping them straight.
+  - Continue lifting until your legs are parallel to the ground or as high as you can comfortably go.
+  - Pause for a moment at the top, then slowly lower your legs back down to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_nuBF9MO
+waiting for: a description   # take this line out when the movement is written
+name: Hanging Pike
+muscles:
+  main: [abdominals]
+  helping: [front delt]
+# the app says: body weight
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Hang from a pull-up bar with your arms fully extended and your palms facing away from you.
+  - Engage your core and lift your legs up towards the bar, keeping them straight.
+  - Continue lifting until your body forms a 'V' shape, with your legs parallel to the ground.
+  - Hold the position for a moment, then slowly lower your legs back down to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_pj0X0tF
+waiting for: a description   # take this line out when the movement is written
+name: Hanging Straight-Leg Hip Raise
+other names:
+  - hanging straight leg hip raise
+muscles:
+  main: [abdominals]
+# the app says: body weight
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Hang from a pull-up bar with your arms fully extended and your palms facing away from you.
+  - Engage your core and lift your legs up in front of you until they are parallel to the ground.
+  - Pause for a moment at the top, then slowly lower your legs back down to the starting position.
+  - Repeat for the desired number of repetitions.

@@ -1,0 +1,1015 @@
+---
+id: edbv1_VuoerH0
+name: Triceps Dip (Bench Leg)
+muscles:
+  main: [triceps]
+  helping: [lower chest, front delt]
+camera:
+  from: left
+body: hands and feet
+facing: ceiling
+hands on: bench
+start:
+  hips bent: 80
+  knees: 40
+  arms raised: -20
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: back
+end:
+  elbows bent: 90
+steps:
+  - Sit on the edge of a bench with your hands gripping the edge, fingers pointing forward.
+  - Walk your feet forward, sliding your butt off the bench, and straighten your arms.
+  - Bend your elbows and lower your body towards the ground, keeping your back close to the bench.
+  - Push through your palms to straighten your arms and return to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_Wgbn9qo
+waiting for: a description   # take this line out when the movement is written
+name: Triceps Dip (Between Benches)
+muscles:
+  main: [triceps]
+  helping: [lower chest, front delt]
+# the app says: body weight
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Sit on a bench with your hands gripping the edge of the bench, fingers pointing forward.
+  - Slide your butt off the bench, supporting your weight with your hands.
+  - Bend your elbows and lower your body towards the ground, keeping your back close to the bench.
+  - Pause for a moment at the bottom, then push yourself back up to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_X6C6i5Y
+waiting for: a description   # take this line out when the movement is written
+name: Triceps Dip
+muscles:
+  main: [triceps]
+  helping: [lower chest, front delt]
+# the app says: body weight
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Sit on the edge of a bench or chair with your hands gripping the edge, fingers pointing forward.
+  - Slide your butt off the bench, supporting your weight with your hands.
+  - Bend your elbows and lower your body towards the ground, keeping your back close to the bench.
+  - Pause for a moment at the bottom, then push yourself back up to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_7aVz15j
+waiting for: a description   # take this line out when the movement is written
+name: Triceps Dip Floor
+other names:
+  - triceps dips floor
+muscles:
+  main: [triceps]
+  helping: [lower chest, front delt]
+# the app says: body weight
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Sit on the edge of a chair or bench with your hands next to your hips, fingers pointing forward.
+  - Slide your butt off the front of the chair with your legs extended in front of you.
+  - Straighten your arms, keeping a little bend in your elbows to keep tension on your triceps and off your elbow joints.
+  - Slowly bend your elbows to lower your body toward the floor until your elbows are at about a 90-degree angle.
+  - Once you reach the bottom of the movement, press down into the chair to straighten your elbows, returning to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_fSrPP6B
+waiting for: a description   # take this line out when the movement is written
+name: Triceps Press
+muscles:
+  main: [triceps]
+  helping: [front delt]
+# the app says: body weight
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand with your feet shoulder-width apart and your knees slightly bent.
+  - Extend your arms straight out in front of you, parallel to the ground.
+  - Bend your elbows and lower your body towards the ground, keeping your upper arms close to your sides.
+  - Pause for a moment at the bottom, then push yourself back up to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_rkg41Fb
+waiting for: a description   # take this line out when the movement is written
+name: Cable Twin Handle Parallel-Grip Lat Pulldown
+other names:
+  - twin handle parallel grip lat pulldown
+muscles:
+  main: [lats]
+  helping: [biceps, upper back, rear delt]
+# the app says: cable
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Adjust the seat height and position yourself facing the cable machine.
+  - Grasp the handles with an overhand grip, hands shoulder-width apart.
+  - Sit down and position your thighs under the thigh pads, keeping your feet flat on the floor.
+  - Lean back slightly and keep your chest up, maintaining a neutral spine.
+  - Pull the handles down towards your upper chest, squeezing your shoulder blades together.
+  - Pause for a moment at the bottom of the movement, feeling the contraction in your lats.
+  - Slowly release the handles and return to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_ZNgOYQU
+waiting for: a description   # take this line out when the movement is written
+name: Vertical Leg Raise (On Parallel Bars)
+muscles:
+  main: [abdominals]
+# the app says: body weight
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Hang from the parallel bars with your arms fully extended and your body straight.
+  - Engage your core and lift your legs up in front of you, keeping them straight.
+  - Continue lifting until your legs are parallel to the ground or slightly higher.
+  - Pause for a moment at the top, then slowly lower your legs back down to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_MU9HnE7
+waiting for: a description   # take this line out when the movement is written
+name: Weighted Bench Dip
+muscles:
+  main: [triceps]
+  helping: [lower chest, front delt]
+# the app says: weighted
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Sit on a bench with your hands gripping the edge, fingers pointing forward.
+  - Slide your butt off the bench, supporting your weight with your hands.
+  - Lower your body by bending your elbows until your upper arms are parallel to the floor.
+  - Push yourself back up to the starting position by straightening your arms.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_s8nrDXF
+waiting for: a description   # take this line out when the movement is written
+name: Weighted Crunch
+muscles:
+  main: [abdominals]
+  helping: [obliques]
+# the app says: weighted
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Lie flat on your back with your knees bent and feet flat on the ground.
+  - Hold a weight plate or dumbbell on your chest.
+  - Engage your abs and lift your upper body off the ground, curling forward until your shoulder blades are off the ground.
+  - Pause for a moment at the top, then slowly lower your upper body back down to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_LmaFNZS
+waiting for: a description   # take this line out when the movement is written
+name: Weighted Donkey Calf Raise
+muscles:
+  main: [calves]
+  helping: [hamstrings, glutes]
+# the app says: weighted
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand on a raised platform with your toes on the edge and your heels hanging off.
+  - Hold onto a stable object for support.
+  - Raise your heels as high as possible by extending your ankles.
+  - Pause for a moment at the top, then slowly lower your heels back down to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_e4aFmFY
+name: Weighted Front Raise
+muscles:
+  main: [front delt]
+  helping: [biceps, forearms]
+camera:
+  from: left
+equipment: plate
+start:
+  arms raised: 15
+  arms to the side: 0
+  palms face: in
+end:
+  arms raised: 90
+steps:
+  - Stand with your feet shoulder-width apart, holding a dumbbell in each hand with your palms facing your thighs.
+  - Keeping your arms straight, exhale and lift the dumbbells in front of you until they are at shoulder level.
+  - Pause for a moment at the top, then inhale and slowly lower the dumbbells back down to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_8urJS9b
+waiting for: a description   # take this line out when the movement is written
+name: Weighted Hyperextension (On Stability Ball)
+muscles:
+  main: [lower back]
+  helping: [glutes, hamstrings]
+# the app says: weighted
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Position yourself face down on a stability ball with your hips resting on the ball and your feet against a wall for stability.
+  - Place your hands behind your head or cross them over your chest.
+  - Engage your core and slowly lift your upper body off the ball, extending your back until your body forms a straight line.
+  - Pause for a moment at the top, then slowly lower your upper body back down to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_xmM75XG
+waiting for: a description   # take this line out when the movement is written
+name: Weighted Overhead Crunch (On Stability Ball)
+muscles:
+  main: [abdominals]
+  helping: [obliques, lower back]
+# the app says: weighted
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Sit on a stability ball with your feet flat on the ground and your knees bent at a 90-degree angle.
+  - Hold a weight plate or dumbbell with both hands and extend your arms overhead.
+  - Engage your abs and slowly curl your torso forward, bringing your chest towards your knees.
+  - Pause for a moment at the top, then slowly lower your torso back to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_HMzLjXx
+waiting for: a description   # take this line out when the movement is written
+name: Weighted Pull-Up
+muscles:
+  main: [lats]
+  helping: [biceps, forearms]
+# the app says: weighted
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Grab the pull-up bar with an overhand grip, slightly wider than shoulder-width apart.
+  - Hang from the bar with your arms fully extended and your body straight.
+  - Engage your back muscles and pull your body up towards the bar, keeping your elbows close to your body.
+  - Continue pulling until your chin is above the bar.
+  - Pause for a moment at the top, then slowly lower your body back down to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_VLYXo8S
+waiting for: a description   # take this line out when the movement is written
+name: Weighted Round Arm
+muscles:
+  main: [front delt]
+  helping: [triceps, upper back]
+# the app says: weighted
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand with your feet shoulder-width apart and hold a dumbbell in each hand.
+  - Bend your knees slightly and hinge forward at the hips, keeping your back straight.
+  - Raise your arms out to the sides, keeping a slight bend in your elbows.
+  - Continue lifting your arms until they are parallel to the ground.
+  - Pause for a moment at the top, then slowly lower your arms back down to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_WU9BLIs
+waiting for: a description   # take this line out when the movement is written
+name: Weighted Russian Twist (Legs Up)
+muscles:
+  main: [obliques]
+# the app says: weighted
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Sit on the ground with your knees bent and feet lifted off the ground, keeping your legs together.
+  - Hold the weight with both hands in front of your chest, keeping your elbows slightly bent.
+  - Lean back slightly to engage your core muscles.
+  - Twist your torso to the right, bringing the weight towards the ground on your right side.
+  - Pause for a moment, then twist your torso to the left, bringing the weight towards the ground on your left side.
+  - Continue alternating sides for the desired number of repetitions.
+
+---
+id: edbv1_fZFZ704
+waiting for: a description   # take this line out when the movement is written
+name: Weighted Russian Twist
+other names:
+  - weighted russian twist v. 2
+muscles:
+  main: [obliques]
+  helping: [lower back]
+# the app says: weighted
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Sit on the ground with your knees bent and your feet flat on the floor.
+  - Hold a weight or medicine ball with both hands in front of your chest.
+  - Lean back slightly, keeping your back straight and your core engaged.
+  - Slowly twist your torso to the right, bringing the weight or medicine ball towards the floor on your right side.
+  - Pause for a moment, then twist your torso to the left, bringing the weight or medicine ball towards the floor on your left side.
+  - Continue alternating sides for the desired number of repetitions.
+
+---
+id: edbv1_b4b6afT
+waiting for: a description   # take this line out when the movement is written
+name: Medicine Ball Weighted Seated Biceps Curl (On Stability Ball)
+other names:
+  - weighted seated bicep curl (on stability ball)
+muscles:
+  main: [biceps]
+  helping: [forearms]
+# the app says: medicine ball
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Sit on a stability ball with your feet flat on the ground and your back straight.
+  - Hold a medicine ball with an underhand grip, palms facing up, and let your arms hang down by your sides.
+  - Keeping your upper arms stationary, exhale and curl the medicine ball up towards your shoulders.
+  - Pause for a moment at the top, squeezing your biceps.
+  - Inhale and slowly lower the medicine ball back down to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_s34Y4LR
+waiting for: a description   # take this line out when the movement is written
+name: Weighted Seated Twist (On Stability Ball)
+muscles:
+  main: [obliques]
+  helping: [lower back]
+# the app says: weighted
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Sit on a stability ball with your feet flat on the ground and your knees bent at a 90-degree angle.
+  - Hold a weight plate or dumbbell with both hands close to your chest.
+  - Engage your core and slowly rotate your torso to one side, keeping your hips stable.
+  - Pause for a moment at the end of the rotation, then slowly return to the starting position.
+  - Repeat the rotation to the other side.
+  - Continue alternating sides for the desired number of repetitions.
+
+---
+id: edbv1_6bOA1Oi
+waiting for: a description   # take this line out when the movement is written
+name: Weighted Side Bend (On Stability Ball)
+muscles:
+  main: [obliques]
+  helping: [lower back]
+# the app says: weighted
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Sit on a stability ball with your feet shoulder-width apart and flat on the ground.
+  - Hold a weight in one hand and place your other hand on your hip.
+  - Engage your core and slowly bend sideways towards the weighted side, keeping your back straight.
+  - Pause for a moment at the bottom, then slowly return to the starting position.
+  - Repeat for the desired number of repetitions, then switch sides.
+
+---
+id: edbv1_0lQnxMZ
+waiting for: a description   # take this line out when the movement is written
+name: Weighted Sissy Squat
+muscles:
+  main: [quadriceps]
+  helping: [glutes, hamstrings, calves]
+# the app says: weighted
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand with your feet shoulder-width apart and your toes pointing slightly outward.
+  - Hold a weight in front of your chest with both hands, or place a barbell across your upper back.
+  - Keeping your chest up and your core engaged, slowly lower your body down by bending at the knees and hips.
+  - Continue lowering until your thighs are parallel to the ground or as low as you can comfortably go.
+  - Pause for a moment at the bottom, then push through your heels to return to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_JZuApnB
+waiting for: a description   # take this line out when the movement is written
+name: Weighted Squat
+muscles:
+  main: [quadriceps, glutes]
+  helping: [hamstrings, calves]
+# the app says: weighted
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand with your feet shoulder-width apart, toes pointing slightly outward.
+  - Hold a weight in front of your chest or on your shoulders.
+  - Engage your core and keep your chest up as you lower your hips down and back, as if sitting into a chair.
+  - Lower until your thighs are parallel to the ground, or as low as you can comfortably go.
+  - Push through your heels to stand back up, squeezing your glutes at the top.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_M5Y7GPg
+waiting for: a description   # take this line out when the movement is written
+name: Weighted Standing Curl
+muscles:
+  main: [biceps]
+  helping: [forearms]
+# the app says: weighted
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand with your feet shoulder-width apart and hold a dumbbell in each hand, palms facing forward.
+  - Keep your elbows close to your torso and exhale as you curl the weights up to shoulder level.
+  - Pause for a moment at the top, then inhale as you slowly lower the weights back down to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_bjqbauy
+waiting for: a description   # take this line out when the movement is written
+name: Weighted Standing Hand Squeeze
+muscles:
+  main: [forearms]
+  helping: [biceps, triceps]
+# the app says: weighted
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand with your feet shoulder-width apart and hold a weight in each hand.
+  - Extend your arms straight in front of you, palms facing each other.
+  - Squeeze your hands together as hard as you can, engaging your forearms.
+  - Hold the squeeze for a few seconds, then release.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_I1OBLnn
+waiting for: a description   # take this line out when the movement is written
+name: Weighted Svend Press
+muscles:
+  main: [lower chest]
+  helping: [upper chest, front delt, triceps]
+# the app says: weighted
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand with your feet shoulder-width apart and hold a weight plate in front of your chest with both hands.
+  - Keep your elbows slightly bent and your palms facing each other.
+  - Press the weight plate straight out in front of you, fully extending your arms.
+  - Pause for a moment at the end of the movement, then slowly bring the weight plate back to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_NAgVB3t
+name: Ab Wheel Wheel Rollerout
+other names:
+  - wheel rollerout
+muscles:
+  main: [abdominals]
+  helping: [lower back]
+camera:
+  from: left
+body: hands and knees
+equipment: ab wheel
+start:
+  hips bent: 80
+  arms raised: 80
+  elbows bent: 5
+end:
+  hips bent: 15
+  arms raised: 150
+steps:
+  - Kneel on the floor and place the wheel roller in front of you.
+  - Place your hands on the handles of the wheel roller and extend your arms straight out in front of you.
+  - Engage your core muscles and slowly roll the wheel forward, keeping your back straight and your abs tight.
+  - Continue rolling forward until your body is fully extended and your arms are overhead.
+  - Pause for a moment, then slowly roll the wheel back towards your knees, maintaining control and keeping your abs engaged.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_Qoujh3Q
+waiting for: a description   # take this line out when the movement is written
+name: Wind Sprints
+muscles:
+  main: [abdominals]
+  helping: [quadriceps, hamstrings, calves]
+# the app says: body weight
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Find an open space or a track to perform the exercise.
+  - Start by standing with your feet shoulder-width apart.
+  - Begin running as fast as you can, pumping your arms and driving your knees up.
+  - Continue sprinting for a specific distance or time period.
+  - Rest and repeat for the desired number of repetitions.
+
+---
+id: edbv1_bd5b860
+waiting for: a description   # take this line out when the movement is written
+name: Weighted Wrist Rollerer
+other names:
+  - wrist rollerer
+muscles:
+  main: [forearms]
+  helping: [biceps, triceps]
+# the app says: weighted
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Attach a weight to one end of a rope or bar.
+  - Hold the other end of the rope or bar with both hands, palms facing down.
+  - Stand with your feet shoulder-width apart and your arms fully extended in front of you.
+  - Slowly roll the weight up towards your hands by flexing your wrists.
+  - Pause for a moment at the top, then slowly lower the weight back down to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_HEJ6DIX
+waiting for: a description   # take this line out when the movement is written
+name: Cable Kickback
+muscles:
+  main: [triceps]
+  helping: [front delt]
+# the app says: cable
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand facing a cable machine with your feet shoulder-width apart.
+  - Hold the cable handle with your right hand and step back to create tension in the cable.
+  - Bend your knees slightly and hinge forward at the hips, keeping your back straight.
+  - Keep your upper arm close to your body and your elbow bent at a 90-degree angle.
+  - Extend your forearm backward, straightening your arm fully.
+  - Pause for a moment, then slowly return to the starting position.
+  - Repeat for the desired number of repetitions, then switch sides.
+
+---
+id: Seated_Cable_Rows
+name: Cable Seated Row
+other names:
+  - Seated Cable Rows
+muscles:
+  main: [upper back, lats]
+  helping: [biceps, rear delt, traps]
+camera:
+  from: left
+body: seated
+on: row seat
+equipment: cable
+handle: close grip
+pulls from height: low
+start:
+  knees: 25
+  lean: 15
+  arms raised: 70
+  arms to the side: 0
+  elbows bent: 5
+  palms face: in
+end:
+  lean: -5
+  arms raised: -20
+  elbows bent: 95
+steps:
+  - Sit on the cable row machine with your feet flat on the footrests and your knees slightly bent.
+  - Grasp the handles with an overhand grip, keeping your back straight and your shoulders relaxed.
+  - Pull the handles towards your body, squeezing your shoulder blades together.
+  - Pause for a moment at the peak of the movement, then slowly release the handles back to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: Standing_Cable_Wood_Chop
+waiting for: a description   # take this line out when the movement is written
+name: Cable Twist (Up-Down)
+other names:
+  - Standing Cable Wood Chop
+muscles:
+  main: [obliques]
+  helping: [abdominals, front delt]
+# the app says: cable
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand with your feet shoulder-width apart, facing the cable machine.
+  - Hold the cable handle with both hands in front of your chest, keeping your arms slightly bent.
+  - Engage your core and slowly rotate your torso to one side, keeping your hips and legs stable.
+  - Pause for a moment at the end of the rotation, then slowly return to the starting position.
+  - Repeat the rotation to the opposite side.
+  - Continue alternating sides for the desired number of repetitions.
+
+---
+id: edbv1_bmBf7LN
+waiting for: a description   # take this line out when the movement is written
+name: Dumbbell Lying External Shoulder Rotation
+muscles:
+  main: [front delt]
+  helping: [triceps]
+# the app says: dumbbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Lie on your side on a flat bench with your upper arm against your side and your elbow bent 90 degrees.
+  - Hold a dumbbell in your hand with your palm facing down.
+  - Keeping your upper arm against your side, slowly rotate your forearm upward as far as possible.
+  - Pause for a moment at the top, then slowly lower your forearm back down to the starting position.
+  - Repeat for the desired number of repetitions, then switch sides.
+
+---
+id: edbv1_x306lCW
+waiting for: a description   # take this line out when the movement is written
+name: Dumbbell Upright Shoulder External Rotation
+muscles:
+  main: [front delt]
+  helping: [traps]
+# the app says: dumbbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand with your feet shoulder-width apart and hold a dumbbell in each hand with your palms facing your body.
+  - Raise your arms out to the sides until they are parallel to the ground, keeping your elbows slightly bent.
+  - Rotate your arms externally, bringing the dumbbells up towards your head while keeping your elbows in the same position.
+  - Pause for a moment at the top, then slowly lower the dumbbells back to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_9IxJdtC
+waiting for: a description   # take this line out when the movement is written
+name: Lying Leg-Hip Raise
+muscles:
+  main: [abdominals]
+# the app says: body weight
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Lie flat on your back with your legs extended and your arms by your sides.
+  - Place your hands under your glutes for support.
+  - Engage your core and lift your legs off the ground, raising them towards the ceiling.
+  - Pause for a moment at the top, then slowly lower your legs back down to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_QOA0FD0
+waiting for: a description   # take this line out when the movement is written
+name: Weighted Hanging Leg-Hip Raise
+muscles:
+  main: [abdominals]
+  helping: [lower back]
+# the app says: weighted
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Hang from a pull-up bar with your arms fully extended and your palms facing away from you.
+  - Engage your core and lift your legs up in front of you, keeping them straight.
+  - Continue lifting until your legs are parallel to the ground or slightly higher.
+  - Pause for a moment at the top, then slowly lower your legs back down to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: Standing_Biceps_Cable_Curl
+waiting for: a description   # take this line out when the movement is written
+name: Cable Curl
+other names:
+  - Standing Biceps Cable Curl
+muscles:
+  main: [biceps]
+  helping: [forearms]
+# the app says: cable
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand facing the cable machine with your feet shoulder-width apart.
+  - Grasp the cable attachment with an underhand grip, palms facing up.
+  - Keep your elbows close to your sides and your upper arms stationary.
+  - Exhale and curl the cable attachment towards your shoulders, contracting your biceps.
+  - Pause for a moment at the top of the movement, squeezing your biceps.
+  - Inhale and slowly lower the cable attachment back to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_qcNN2FN
+waiting for: a description   # take this line out when the movement is written
+name: Butt-Ups
+muscles:
+  main: [abdominals]
+  helping: [lower back]
+# the app says: body weight
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Lie flat on your back with your knees bent and feet flat on the ground.
+  - Place your hands by your sides, palms facing down.
+  - Engaging your abs, lift your legs off the ground, bringing your knees towards your chest.
+  - At the top of the movement, squeeze your abs and pause for a moment.
+  - Slowly lower your legs back down to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_BMMolZ3
+waiting for: a description   # take this line out when the movement is written
+name: Tuck Crunch
+muscles:
+  main: [abdominals]
+# the app says: body weight
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Lie flat on your back with your knees bent and feet flat on the ground.
+  - Place your hands behind your head with your elbows pointing outwards.
+  - Engaging your abs, lift your shoulder blades off the ground and bring your knees towards your chest, simultaneously curling your upper body towards your knees.
+  - Pause for a moment at the top, then slowly lower your shoulder blades and extend your legs back to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: Reverse_Crunch
+name: Reverse Crunch
+muscles:
+  main: [abdominals]
+camera:
+  from: left
+body: lying
+on: floor
+start:
+  hips bent: 90
+  knees: 90
+  arms raised: 15
+end:
+  lean: -35
+  hips bent: 110
+steps:
+  - Lie flat on your back with your arms extended along your sides.
+  - Bend your knees and lift your feet off the ground, bringing your thighs perpendicular to the floor.
+  - Contract your abs and curl your hips off the floor, bringing your knees towards your chest.
+  - Pause for a moment at the top, then slowly lower your hips back down to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_RqOtqD7
+waiting for: a description   # take this line out when the movement is written
+name: Cable Reverse Crunch
+muscles:
+  main: [abdominals]
+# the app says: cable
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Attach a cable to a low pulley and lie down facing up on a mat.
+  - Hold the cable with both hands and extend your arms straight up towards the ceiling.
+  - Bend your knees and lift your legs up, bringing your thighs towards your chest.
+  - While keeping your upper body stable, curl your pelvis up towards your chest, lifting your hips off the mat.
+  - Pause for a moment at the top, then slowly lower your hips back down to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_XU3ePuv
+waiting for: a description   # take this line out when the movement is written
+name: Cable Standing Crunch (Rope)
+other names:
+  - cable standing crunch (with rope attachment)
+muscles:
+  main: [abdominals]
+  helping: [obliques]
+# the app says: cable
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Attach a rope to a cable machine at chest height.
+  - Stand facing away from the machine with your feet shoulder-width apart.
+  - Hold the rope with both hands and bring it behind your head, keeping your elbows bent.
+  - Engage your abs and slowly crunch your torso forward, bringing your elbows towards your knees.
+  - Pause for a moment at the top of the crunch, then slowly return to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_3omWx6P
+waiting for: a description   # take this line out when the movement is written
+name: Band Alternating Biceps Curl
+muscles:
+  main: [biceps]
+  helping: [forearms]
+# the app says: band
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand with your feet shoulder-width apart and hold the band with an underhand grip, palms facing up.
+  - Keep your elbows close to your sides and slowly curl one arm up towards your shoulder, squeezing your biceps at the top.
+  - Lower the arm back down to the starting position and repeat with the other arm.
+  - Continue alternating arms for the desired number of repetitions.
+
+---
+id: edbv1_ztAa1RK
+waiting for: a description   # take this line out when the movement is written
+name: Band Alternating V-Up
+muscles:
+  main: [abdominals]
+# the app says: band
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Lie flat on your back with your legs straight and your arms extended overhead, holding the band.
+  - Engage your abs and lift your legs and upper body off the ground simultaneously, reaching your hands towards your toes.
+  - As you lower your legs and upper body back down, switch the position of your legs, crossing one over the other.
+  - Repeat the movement, alternating the position of your legs with each repetition.
+  - Continue for the desired number of repetitions.
+
+---
+id: Band_Assisted_Pull-Up
+waiting for: a description   # take this line out when the movement is written
+name: Band Assisted Pull-Up
+muscles:
+  main: [lats]
+  helping: [biceps, forearms]
+# the app says: band
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Attach the band to a pull-up bar or sturdy anchor point.
+  - Step onto the band and grip the bar with your palms facing away from you, hands slightly wider than shoulder-width apart.
+  - Hang with your arms fully extended, keeping your core engaged and your shoulders down and back.
+  - Pull your body up towards the bar by squeezing your shoulder blades together and driving your elbows down towards your hips.
+  - Continue pulling until your chin is above the bar, then slowly lower yourself back down to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_zhF9lW4
+waiting for: a description   # take this line out when the movement is written
+name: Band Assisted Wheel Rollerout
+muscles:
+  main: [abdominals]
+  helping: [lower back]
+# the app says: band
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Kneel on the floor and hold the handles of the band with both hands, palms facing down.
+  - Place the band on the ground in front of you and position your hands shoulder-width apart.
+  - Engage your core and slowly roll the wheel forward, extending your body as far as you can while maintaining control.
+  - Pause for a moment at the furthest point, then slowly roll the wheel back towards your knees to return to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_tZkGYZ9
+waiting for: a description   # take this line out when the movement is written
+name: Band Bicycle Crunch
+muscles:
+  main: [obliques]
+# the app says: band
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Lie flat on your back with your hands behind your head and your knees bent.
+  - Lift your feet off the ground and bring your right knee towards your chest while simultaneously twisting your torso to bring your left elbow towards your right knee.
+  - Straighten your right leg while bringing your left knee towards your chest and twisting your torso to bring your right elbow towards your left knee.
+  - Continue alternating the twisting motion, as if you are pedaling a bicycle, while keeping your core engaged throughout the movement.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_DptumMx
+waiting for: a description   # take this line out when the movement is written
+name: Band Close-Grip Pulldown
+muscles:
+  main: [lats]
+  helping: [biceps, forearms]
+# the app says: band
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Attach the band to a high anchor point, such as a pull-up bar or sturdy beam.
+  - Stand facing the anchor point and grab the band with an underhand grip, hands shoulder-width apart.
+  - Step back to create tension in the band, keeping your feet hip-width apart.
+  - Engage your core and keep your back straight as you pull the band down towards your chest, squeezing your shoulder blades together.
+  - Pause for a moment at the bottom of the movement, then slowly release the band back to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_ufaxB52
+waiting for: a description   # take this line out when the movement is written
+name: Band Close-Grip Push-Up
+muscles:
+  main: [triceps]
+  helping: [lower chest, front delt]
+# the app says: band
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Place a band around your upper arms, just above the elbows.
+  - Assume a push-up position with your hands directly under your shoulders and your body in a straight line from head to heels.
+  - Bend your elbows and lower your chest towards the ground, keeping your elbows close to your sides.
+  - Push through your palms to extend your arms and return to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_kmVVAfu
+waiting for: a description   # take this line out when the movement is written
+name: Band Concentration Curl
+muscles:
+  main: [biceps]
+  helping: [forearms]
+# the app says: band
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Sit on a bench or chair with your legs spread apart and your feet flat on the ground.
+  - Hold one end of the band in your hand and step on the other end with your foot on the same side.
+  - Lean forward slightly and rest your elbow on the inside of your thigh, just above the knee.
+  - With your palm facing up, slowly curl your hand towards your shoulder, keeping your upper arm stationary.
+  - Pause for a moment at the top, then slowly lower your hand back down to the starting position.
+  - Repeat for the desired number of repetitions, then switch sides.
+
+---
+id: edbv1_sTg7iys
+waiting for: a description   # take this line out when the movement is written
+name: Band Front Lateral Raise
+muscles:
+  main: [middle delt]
+  helping: [traps, upper back]
+# the app says: band
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand with your feet shoulder-width apart and hold the band in front of your thighs with your palms facing down.
+  - Keep your arms straight and lift the band up in front of you until your arms are parallel to the ground.
+  - Pause for a moment at the top, then slowly lower the band back down to the starting position.
+  - Repeat for the desired number of repetitions.

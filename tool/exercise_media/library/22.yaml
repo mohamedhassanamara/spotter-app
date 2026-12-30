@@ -1,0 +1,1063 @@
+---
+id: edbv1_LQFOrMn
+waiting for: a description   # take this line out when the movement is written
+name: Chest Dip on Straight Bar
+muscles:
+  main: [lower chest]
+  helping: [triceps, front delt]
+# the app says: body weight
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Grab the parallel bars with your palms facing down and your arms fully extended.
+  - Bend your knees and cross your ankles.
+  - Lower your body by bending your arms until your shoulders are below your elbows.
+  - Push yourself back up to the starting position by straightening your arms.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_ZgwWBoC
+waiting for: a description   # take this line out when the movement is written
+name: Cable Thibaudeau Kayak Row
+muscles:
+  main: [lats]
+  helping: [biceps, upper back, rear delt]
+# the app says: cable
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Attach a cable handle to a low pulley and sit facing the machine with your feet flat on the floor.
+  - Grasp the handle with your right hand and extend your arm fully, keeping a slight bend in your elbow.
+  - Lean forward from your hips, keeping your back straight and your abs engaged.
+  - Pull the handle towards your torso by retracting your shoulder blade and bending your elbow, keeping your arm close to your body.
+  - Squeeze your back muscles at the top of the movement, then slowly return to the starting position.
+  - Repeat for the desired number of repetitions, then switch sides and perform with your left arm.
+
+---
+id: edbv1_9c6T1YX
+waiting for: a description   # take this line out when the movement is written
+name: Bridge - Mountain Climber (Cross Body)
+muscles:
+  main: [abdominals]
+  helping: [glutes, quadriceps, hamstrings, front delt, triceps]
+# the app says: body weight
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Start in a high plank position with your hands directly under your shoulders and your body in a straight line.
+  - Engage your core and lift your right foot off the ground, bringing your right knee towards your left elbow.
+  - Return your right foot to the starting position and repeat the movement with your left foot towards your right elbow.
+  - Continue alternating sides, moving at a controlled pace.
+  - Keep your hips level and avoid lifting your hips too high or sagging them too low.
+  - Maintain a steady breathing pattern throughout the exercise.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_Ion0XWz
+waiting for: a description   # take this line out when the movement is written
+name: Dumbbell Lying on Floor Rear Delt Raise
+muscles:
+  main: [rear delt]
+  helping: [traps, upper back]
+# the app says: dumbbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Lie face down on the floor with a dumbbell in each hand, palms facing each other.
+  - Extend your arms straight out in front of you, keeping a slight bend in your elbows.
+  - Engaging your shoulder muscles, lift your arms up and out to the sides, squeezing your shoulder blades together.
+  - Pause for a moment at the top, then slowly lower your arms back down to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_9KU9TYF
+waiting for: a description   # take this line out when the movement is written
+name: Machine Horizontal Single-Leg Press
+other names:
+  - lever horizontal one leg press
+muscles:
+  main: [quadriceps, glutes]
+  helping: [hamstrings, calves]
+# the app says: leverage machine
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Adjust the seat of the machine so that your knees are at a 90-degree angle when your feet are on the footplate.
+  - Sit on the machine with your back against the backrest and your feet shoulder-width apart on the footplate.
+  - Place your hands on the handles or sides of the machine for stability.
+  - Push the footplate away from your body by extending your leg, keeping your back against the backrest.
+  - Pause for a moment at the fully extended position, then slowly bend your leg to return to the starting position.
+  - Repeat for the desired number of repetitions, then switch legs.
+
+---
+id: V-Bar_Pulldown
+waiting for: a description   # take this line out when the movement is written
+name: Cable Lat Pulldown with V-Bar
+other names:
+  - V-Bar Pulldown
+  - cable lateral pulldown with v-bar
+muscles:
+  main: [lats]
+  helping: [biceps, upper back]
+# the app says: cable
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Sit down on the cable pulldown machine and grab the v-bar attachment with an overhand grip.
+  - Adjust the knee pad so that your thighs are secured under it.
+  - Keep your back straight and lean back slightly.
+  - Pull the v-bar down towards your upper chest while keeping your elbows close to your body.
+  - Squeeze your back muscles at the bottom of the movement.
+  - Slowly return the v-bar to the starting position and repeat for the desired number of repetitions.
+
+---
+id: edbv1_7RWNjiB
+waiting for: a description   # take this line out when the movement is written
+name: Dumbbell Lying Pronation on Floor
+muscles:
+  main: [forearms]
+  helping: [biceps, triceps]
+# the app says: dumbbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Lie flat on the floor with your face down and your arms extended straight out in front of you, holding a dumbbell in each hand.
+  - Rotate your palms so they are facing down towards the floor.
+  - Keeping your arms straight, lift the dumbbells off the floor by contracting your forearms.
+  - Continue lifting until your forearms are fully contracted and the dumbbells are at shoulder level.
+  - Hold for a moment, then slowly lower the dumbbells back down to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_rEhi2o5
+waiting for: a description   # take this line out when the movement is written
+name: Dumbbell Lying Supination on Floor
+muscles:
+  main: [forearms]
+  helping: [biceps, front delt]
+# the app says: dumbbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Lie flat on your back on the floor with your legs extended and your arms by your sides, holding a dumbbell in each hand.
+  - Rotate your palms to face up, keeping your elbows close to your sides.
+  - Slowly curl the dumbbells towards your shoulders, squeezing your forearms.
+  - Pause for a moment at the top, then slowly lower the dumbbells back down to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_OVTZ65k
+waiting for: a description   # take this line out when the movement is written
+name: EZ-Bar Standing Wide-Grip Biceps Curl
+other names:
+  - ez-barbell standing wide grip biceps curl
+muscles:
+  main: [biceps]
+  helping: [forearms]
+# the app says: ez barbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand up straight with your feet shoulder-width apart and hold the ez barbell with an underhand grip, hands wider than shoulder-width apart.
+  - Keep your elbows close to your torso and your upper arms stationary throughout the movement.
+  - Curl the barbell up towards your shoulders by contracting your biceps.
+  - Pause for a moment at the top, then slowly lower the barbell back to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_gFyFj9z
+waiting for: a description   # take this line out when the movement is written
+name: Dumbbell Step-Up Lunge
+muscles:
+  main: [quadriceps]
+  helping: [glutes, hamstrings, calves]
+# the app says: dumbbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand in front of a step or platform with a dumbbell in each hand, palms facing your sides.
+  - Place your right foot on the step, ensuring your entire foot is on the surface.
+  - Push through your right heel and lift your body up onto the step, bringing your left foot up as well.
+  - Once both feet are on the step, lower your left foot back down to the starting position, keeping your right foot on the step.
+  - Repeat the movement, alternating which foot you step up with each time.
+  - Continue for the desired number of repetitions.
+
+---
+id: edbv1_RYcV1kH
+waiting for: a description   # take this line out when the movement is written
+name: Barbell Squat Jump Step Rear Lunge
+muscles:
+  main: [quadriceps]
+  helping: [glutes, hamstrings, calves]
+# the app says: barbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Start by standing with your feet shoulder-width apart, holding a barbell across your upper back.
+  - Lower your body into a squat position by bending your knees and pushing your hips back.
+  - Explode upwards, jumping off the ground as high as you can.
+  - Land softly on your feet and immediately step back with one leg into a reverse lunge.
+  - Lower your body down until your front thigh is parallel to the ground, keeping your back straight.
+  - Push through your front heel to return to the starting position.
+  - Repeat the jump and lunge sequence on the other leg.
+  - Continue alternating legs for the desired number of repetitions.
+
+---
+id: edbv1_G7xoEzr
+waiting for: a description   # take this line out when the movement is written
+name: Barbell Sitted Alternating Leg Raise
+other names:
+  - barbell sitted alternate leg raise
+  - barbell sitted alternate leg raise (female)
+muscles:
+  main: [abdominals]
+# the app says: barbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Sit on a bench with your back straight and hold a barbell across your thighs.
+  - Keeping your legs straight, lift one leg up as high as possible while keeping the other leg on the ground.
+  - Lower the raised leg back down and repeat with the other leg.
+  - Continue alternating legs for the desired number of repetitions.
+
+---
+id: edbv1_C0eCeEt
+waiting for: a description   # take this line out when the movement is written
+name: Twisted Leg Raise
+other names:
+  - twisted leg raise (female)
+muscles:
+  main: [obliques]
+# the app says: body weight
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Lie flat on your back with your legs extended and your arms by your sides.
+  - Place your hands under your glutes for support.
+  - Engage your abs and lift both legs off the ground, keeping them straight.
+  - As you lift your legs, twist your hips to one side, bringing your legs towards your opposite shoulder.
+  - Pause for a moment at the top, then slowly lower your legs back down to the starting position.
+  - Repeat the movement, this time twisting your hips to the other side.
+  - Continue alternating sides for the desired number of repetitions.
+
+---
+id: edbv1_r5DgrW9
+waiting for: a description   # take this line out when the movement is written
+name: Dumbbell Supported Squat
+muscles:
+  main: [quadriceps]
+  helping: [glutes, hamstrings, calves]
+# the app says: dumbbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand with your feet shoulder-width apart, holding a dumbbell in each hand at your sides.
+  - Keeping your chest up and core engaged, slowly lower your body down by bending your knees and pushing your hips back.
+  - Continue lowering until your thighs are parallel to the ground, or as low as you can comfortably go.
+  - Pause for a moment at the bottom, then push through your heels to return to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_daBmy1Y
+waiting for: a description   # take this line out when the movement is written
+name: Dumbbell Single-Leg Deadlift with Stepbox Support
+other names:
+  - dumbbell single leg deadlift with stepbox support
+muscles:
+  main: [glutes]
+  helping: [hamstrings, lower back]
+# the app says: dumbbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand with your feet hip-width apart, holding a dumbbell in your right hand.
+  - Place your left foot on a stepbox or elevated surface behind you.
+  - Keeping your back straight and core engaged, hinge forward at the hips, lowering the dumbbell towards the ground.
+  - As you lower the dumbbell, simultaneously lift your left leg behind you, maintaining a straight line from head to heel.
+  - Lower the dumbbell until you feel a stretch in your right hamstring, then return to the starting position.
+  - Repeat for the desired number of repetitions, then switch sides.
+
+---
+id: edbv1_BmrwWzo
+waiting for: a description   # take this line out when the movement is written
+name: Dumbbell Sumo Pull Through
+muscles:
+  main: [glutes]
+  helping: [hamstrings, quadriceps, abdominals]
+# the app says: dumbbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand with your feet wider than shoulder-width apart, toes pointed outwards.
+  - Hold a dumbbell with both hands in front of your body, arms extended.
+  - Bend your knees and lower your hips down into a squat position, keeping your back straight.
+  - Lower the dumbbell down between your legs, keeping your arms straight.
+  - Drive through your heels and extend your hips forward, pulling the dumbbell up and in front of your body.
+  - Squeeze your glutes at the top of the movement, then lower the dumbbell back down between your legs.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_HBYyX94
+waiting for: a description   # take this line out when the movement is written
+name: Barbell Split Squat
+other names:
+  - barbell split squat v. 2
+muscles:
+  main: [quadriceps]
+  helping: [glutes, hamstrings, calves]
+# the app says: barbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Start by standing with your feet shoulder-width apart, holding a barbell across your upper back.
+  - Take a large step forward with your right foot, keeping your torso upright.
+  - Lower your body by bending your knees and hips until your right thigh is parallel to the ground.
+  - Pause for a moment, then push through your right heel to return to the starting position.
+  - Repeat with your left leg forward for the desired number of repetitions.
+
+---
+id: edbv1_QjE2DcA
+waiting for: a description   # take this line out when the movement is written
+name: Dumbbell Step-Up Split Squat
+muscles:
+  main: [quadriceps]
+  helping: [glutes, hamstrings, calves]
+# the app says: dumbbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand in front of a bench or step with a dumbbell in each hand, palms facing your body.
+  - Place your right foot on the bench or step, ensuring your entire foot is in contact with the surface.
+  - Step up onto the bench or step with your right foot, pushing through your heel to lift your body up.
+  - As you step up, simultaneously lift your left knee towards your chest.
+  - Pause at the top of the movement, then slowly lower your left foot back to the ground while keeping your right foot on the bench or step.
+  - Repeat the movement with your left foot on the bench or step.
+  - Continue alternating between your right and left foot for the desired number of repetitions.
+
+---
+id: edbv1_weoDEpH
+name: Captains Chair Straight-Leg Raise
+other names:
+  - captains chair straight leg raise
+muscles:
+  main: [abdominals]
+camera:
+  from: left
+body: dips
+rests on: forearms
+start:
+  hips bent: 0
+  arms raised: 5
+  elbows bent: 90
+  elbows point: back
+end:
+  hips bent: 90
+  knees: 5
+steps:
+  - Sit on the captain's chair with your back against the backrest and your forearms resting on the arm pads.
+  - Keep your upper body stable and your back straight.
+  - Engage your abs and lift your legs up in front of you, keeping them straight.
+  - Continue lifting until your legs are parallel to the ground or as high as you can comfortably go.
+  - Pause for a moment at the top, then slowly lower your legs back down to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_Gk1r408
+waiting for: a description   # take this line out when the movement is written
+name: Weighted Close-Grip Chin-Up on Dip Cage
+other names:
+  - weighted close grip chin-up on dip cage
+muscles:
+  main: [lats]
+  helping: [biceps, forearms]
+# the app says: weighted
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand in front of the dip cage and grab the parallel bars with an underhand grip, hands shoulder-width apart.
+  - Hang from the bars with your arms fully extended, feet off the ground, and body straight.
+  - Engage your back muscles and pull your body up towards the bars, keeping your elbows close to your sides.
+  - Continue pulling until your chin is above the bars, then pause for a moment.
+  - Slowly lower your body back down to the starting position, fully extending your arms.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_0xDpB4L
+waiting for: a description   # take this line out when the movement is written
+name: Band Seated Hip Abduction
+other names:
+  - resistance band seated hip abduction
+muscles:
+  main: [abductors]
+  helping: [glutes, hamstrings]
+# the app says: resistance band
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Sit on a chair or bench with your back straight and feet flat on the ground.
+  - Wrap the resistance band around your thighs, just above your knees.
+  - Place your hands on the sides of the chair or bench for support.
+  - Engage your abductors (outer thigh muscles) and slowly push your knees apart, against the resistance of the band.
+  - Pause for a moment at the end of the movement, then slowly bring your knees back together.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_Y1MsI1l
+waiting for: a description   # take this line out when the movement is written
+name: Band Leg Extension
+other names:
+  - resistance band leg extension
+muscles:
+  main: [quadriceps]
+  helping: [hamstrings]
+# the app says: resistance band
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Attach the resistance band to a sturdy anchor point and secure it around your ankle.
+  - Stand facing the anchor point with your feet shoulder-width apart.
+  - Keeping your core engaged and your upper body stable, extend your leg straight out in front of you.
+  - Pause for a moment at the top, then slowly return your leg to the starting position.
+  - Repeat for the desired number of repetitions, then switch legs.
+
+---
+id: edbv1_nDK1HJ0
+waiting for: a description   # take this line out when the movement is written
+name: EZ-Bar Lying Bent Arms Pullover
+other names:
+  - ez bar lying bent arms pullover
+muscles:
+  main: [lats]
+  helping: [triceps, lower chest]
+# the app says: ez barbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Lie flat on a bench with your head at one end and your feet on the floor.
+  - Hold the EZ barbell with a pronated grip (palms facing away from you) and your hands shoulder-width apart.
+  - Extend your arms straight above your chest, keeping a slight bend in your elbows.
+  - Lower the barbell in an arc motion behind your head, maintaining the slight bend in your elbows.
+  - Pause for a moment, then return the barbell to the starting position by reversing the arc motion.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_GdMa1ET
+waiting for: a description   # take this line out when the movement is written
+name: Incline Scapula Push-Up
+other names:
+  - incline scapula push up
+muscles:
+  main: [triceps, front delt]
+# the app says: body weight
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Set up an incline bench at a 45-degree angle.
+  - Place your hands on the bench slightly wider than shoulder-width apart.
+  - Position your feet on the ground, hip-width apart.
+  - Lower your chest towards the bench, keeping your elbows tucked in.
+  - As you lower, retract your shoulder blades, squeezing your scapulae together.
+  - Push through your palms to extend your arms and return to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_7xeukSt
+waiting for: a description   # take this line out when the movement is written
+name: Scapula Dip
+other names:
+  - scapula dips
+muscles:
+  main: [traps]
+  helping: [upper back, front delt]
+# the app says: body weight
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Start by standing with your feet shoulder-width apart and your arms extended in front of you.
+  - Bend your knees slightly and hinge forward at the hips, keeping your back straight.
+  - Lower your body by bending your elbows and retracting your shoulder blades, as if you are trying to squeeze a pencil between them.
+  - Pause for a moment at the bottom, then push through your hands to extend your elbows and return to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_u0cNiij
+name: Low Glute Bridge on Floor
+muscles:
+  main: [glutes]
+  helping: [hamstrings, abdominals]
+camera:
+  from: left
+body: bridge
+start:
+  hips height: 10
+  knees: 90
+  arms raised: 0
+  palms face: in
+end:
+  hips height: 33
+  arms raised: -35
+  arms to the side: 0
+steps:
+  - Lie flat on your back with your knees bent and feet flat on the ground.
+  - Place your arms by your sides, palms facing down.
+  - Engage your glutes and core, then lift your hips off the ground until your body forms a straight line from your knees to your shoulders.
+  - Pause for a moment at the top, squeezing your glutes.
+  - Slowly lower your hips back down to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_g2oKspu
+waiting for: a description   # take this line out when the movement is written
+name: Curl-Up
+muscles:
+  main: [abdominals]
+# the app says: body weight
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Lie flat on your back with your knees bent and feet flat on the ground.
+  - Place your hands behind your head with your elbows pointing outwards.
+  - Engaging your abs, slowly lift your upper body off the ground, curling forward until your torso is at a 45-degree angle.
+  - Pause for a moment at the top, then slowly lower your upper body back down to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_r0z6xzQ
+waiting for: a description   # take this line out when the movement is written
+name: Barbell Pendlay Row
+muscles:
+  main: [upper back]
+  helping: [biceps, forearms]
+# the app says: barbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand with your feet shoulder-width apart and your knees slightly bent.
+  - Bend forward at the hips, keeping your back straight and your chest up.
+  - Grasp the barbell with an overhand grip, slightly wider than shoulder-width apart.
+  - Pull the barbell towards your upper abdomen, squeezing your shoulder blades together.
+  - Lower the barbell back down to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_mExgrF9
+waiting for: a description   # take this line out when the movement is written
+name: Bench Pull-Up
+other names:
+  - bench pull-ups
+muscles:
+  main: [lats]
+  helping: [biceps, forearms]
+# the app says: body weight
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Position yourself under a bar or a sturdy horizontal surface that is at chest height.
+  - Grab the bar or surface with an overhand grip, slightly wider than shoulder-width apart.
+  - Hang with your arms fully extended and your body straight.
+  - Pull your chest towards the bar or surface by squeezing your shoulder blades together and bending your elbows.
+  - Continue pulling until your chin is above the bar or surface.
+  - Lower yourself back down to the starting position with control.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_jV65tKx
+waiting for: a description   # take this line out when the movement is written
+name: Scapula Push-Up
+muscles:
+  main: [triceps, front delt]
+# the app says: body weight
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Start in a high plank position with your hands directly under your shoulders and your body in a straight line.
+  - Lower your chest towards the ground, keeping your elbows close to your body.
+  - As you lower, squeeze your shoulder blades together and push your chest forward.
+  - Pause for a moment at the bottom, then push back up to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_ZH68exZ
+waiting for: a description   # take this line out when the movement is written
+name: Band Fixed Back Underhand Pulldown
+muscles:
+  main: [lats]
+  helping: [biceps, upper back, rear delt]
+# the app says: band
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Attach the band to a sturdy anchor point above your head.
+  - Stand facing the anchor point with your feet shoulder-width apart.
+  - Grasp the band with an underhand grip, hands slightly wider than shoulder-width apart.
+  - Step back to create tension in the band, keeping your arms fully extended.
+  - Engage your core and squeeze your shoulder blades together.
+  - Pull the band down towards your chest, leading with your elbows.
+  - Pause for a moment at the bottom of the movement, feeling the contraction in your lats.
+  - Slowly release the tension in the band and return to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_4LoWllp
+waiting for: a description   # take this line out when the movement is written
+name: Band Fixed Back Close-Grip Pulldown
+other names:
+  - band fixed back close grip pulldown
+muscles:
+  main: [lats]
+  helping: [biceps, forearms]
+# the app says: band
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Attach the band to a fixed point above you, such as a pull-up bar or sturdy beam.
+  - Sit down on a bench or chair facing the band, with your feet flat on the ground and your knees bent.
+  - Grasp the band with a close grip, palms facing towards you.
+  - Keep your back straight and engage your core.
+  - Pull the band down towards your chest, squeezing your shoulder blades together.
+  - Pause for a moment at the bottom of the movement, feeling the contraction in your lats.
+  - Slowly release the band back to the starting position, maintaining control throughout the movement.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_75Bgtjy
+waiting for: a description   # take this line out when the movement is written
+name: Potty Squat
+muscles:
+  main: [abdominals]
+  helping: [quadriceps, glutes]
+# the app says: body weight
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand with your feet shoulder-width apart, toes pointing slightly outward.
+  - Lower your body down by bending your knees and pushing your hips back as if you were sitting on a chair.
+  - Keep your chest up and your back straight throughout the movement.
+  - Lower yourself until your thighs are parallel to the ground or as low as you can comfortably go.
+  - Pause for a moment at the bottom, then push through your heels to return to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_S93zLTG
+waiting for: a description   # take this line out when the movement is written
+name: Band Seated Shoulder Press
+other names:
+  - resistance band seated shoulder press
+muscles:
+  main: [front delt]
+  helping: [middle delt, triceps, upper back]
+# the app says: resistance band
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Sit on a chair or bench with your back straight and feet flat on the ground.
+  - Hold the resistance band with both hands, palms facing forward, and bring it up to shoulder level.
+  - Press the band overhead, extending your arms fully.
+  - Pause for a moment at the top, then slowly lower the band back down to shoulder level.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_XFc3vpY
+waiting for: a description   # take this line out when the movement is written
+name: Band Seated Biceps Curl
+other names:
+  - resistance band seated biceps curl
+muscles:
+  main: [biceps]
+  helping: [forearms]
+# the app says: resistance band
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Sit on a chair or bench with your back straight and feet flat on the ground.
+  - Hold the resistance band with an underhand grip, palms facing up, and arms extended down by your sides.
+  - Keeping your upper arms stationary, exhale and curl the resistance band up towards your shoulders.
+  - Pause for a moment at the top, squeezing your biceps.
+  - Inhale and slowly lower the resistance band back to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_4x5Okof
+waiting for: a description   # take this line out when the movement is written
+name: Band Seated Chest Press
+other names:
+  - resistance band seated chest press
+muscles:
+  main: [lower chest]
+  helping: [upper chest, front delt, triceps]
+# the app says: resistance band
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Sit on a chair or bench with your back straight and feet flat on the ground.
+  - Hold the resistance band handles in each hand, with your palms facing down and elbows bent at a 90-degree angle.
+  - Extend your arms forward, pushing the resistance band away from your chest.
+  - Pause for a moment at the end of the movement, then slowly return to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_b63ZzGe
+waiting for: a description   # take this line out when the movement is written
+name: Potty Squat with Support
+muscles:
+  main: [quadriceps, glutes]
+  helping: [hamstrings, calves]
+# the app says: body weight
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand with your feet shoulder-width apart, toes pointing slightly outward.
+  - Hold onto a stable support, such as a chair or wall, for balance.
+  - Lower your body down into a squat position by bending your knees and pushing your hips back.
+  - Keep your chest up and your back straight throughout the movement.
+  - Pause for a moment at the bottom, then push through your heels to return to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_dzz6BiV
+waiting for: a description   # take this line out when the movement is written
+name: Smith Machine Sumo Squat
+other names:
+  - smith sumo squat
+muscles:
+  main: [quadriceps, glutes]
+  helping: [hamstrings, calves]
+# the app says: smith machine
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Set up the smith machine with the barbell at hip height.
+  - Stand with your feet wider than shoulder-width apart, toes pointing outwards.
+  - Position yourself under the barbell, resting it on your upper back and shoulders.
+  - Engage your core and keep your chest up as you lower your body down into a squat position, pushing your hips back and bending your knees.
+  - Lower yourself until your thighs are parallel to the ground, or as low as you can comfortably go.
+  - Pause for a moment at the bottom, then push through your heels to return to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_Nu7jqFE
+waiting for: a description   # take this line out when the movement is written
+name: Band Seated Straight Back Row
+other names:
+  - resistance band seated straight back row
+muscles:
+  main: [upper back]
+  helping: [biceps, rear delt]
+# the app says: resistance band
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Sit on the floor with your legs extended and loop the resistance band around your feet.
+  - Hold the ends of the resistance band with your hands, palms facing each other.
+  - Keep your back straight and lean slightly back, engaging your core.
+  - Pull the resistance band towards your chest, squeezing your shoulder blades together.
+  - Pause for a moment at the top, then slowly release the tension and return to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_pvBMLHA
+waiting for: a description   # take this line out when the movement is written
+name: Push-Up Plus
+muscles:
+  main: [lower chest]
+  helping: [upper chest, triceps, front delt]
+# the app says: body weight
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Start in a high plank position with your hands slightly wider than shoulder-width apart and your body in a straight line from head to heels.
+  - Lower your body towards the ground by bending your elbows, keeping them close to your sides.
+  - Once your chest is just above the ground, push through your hands to extend your arms and lift your upper body up.
+  - At the top of the movement, protract your shoulder blades by pushing your upper back towards the ceiling.
+  - Pause for a moment, then reverse the movement by retracting your shoulder blades and lowering your body back down to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_NKJ8o6x
+waiting for: a description   # take this line out when the movement is written
+name: Pelvic Tilt
+muscles:
+  main: [abdominals]
+  helping: [lower back]
+# the app says: body weight
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Lie flat on your back with your knees bent and feet flat on the ground.
+  - Place your hands by your sides.
+  - Engage your abs and tilt your pelvis upward, pressing your lower back into the ground.
+  - Hold this position for a few seconds, focusing on contracting your abs.
+  - Release the tilt and return to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_v2DfH14
+waiting for: a description   # take this line out when the movement is written
+name: Standing Close-Grip Single-Arm Row
+other names:
+  - bodyweight standing close-grip one arm row
+muscles:
+  main: [upper back]
+  helping: [biceps, forearms]
+# the app says: body weight
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand with your feet shoulder-width apart, knees slightly bent, and hold a dumbbell in one hand with a neutral grip.
+  - Bend forward at the hips, keeping your back straight and your core engaged.
+  - Pull the dumbbell up towards your chest, keeping your elbow close to your body and squeezing your shoulder blades together.
+  - Pause for a moment at the top, then slowly lower the dumbbell back down to the starting position.
+  - Repeat for the desired number of repetitions, then switch sides.
+
+---
+id: edbv1_tig3PXb
+waiting for: a description   # take this line out when the movement is written
+name: Standing Close-Grip Row
+other names:
+  - bodyweight standing close-grip row
+muscles:
+  main: [upper back]
+  helping: [biceps, forearms]
+# the app says: body weight
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand with your feet shoulder-width apart and knees slightly bent.
+  - Bend forward at the waist, keeping your back straight and your core engaged.
+  - Extend your arms straight in front of you, gripping the bar or handles with a close grip.
+  - Pull the bar or handles towards your body, squeezing your shoulder blades together.
+  - Pause for a moment at the top of the movement, then slowly release and return to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_O4oIqQD
+waiting for: a description   # take this line out when the movement is written
+name: Standing Single-Arm Row (With Towel)
+other names:
+  - bodyweight standing one arm row (with towel)
+muscles:
+  main: [upper back]
+  helping: [biceps, forearms]
+# the app says: body weight
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand with your feet shoulder-width apart, knees slightly bent, and hold a towel with one hand.
+  - Bend forward at the hips, keeping your back straight and your core engaged.
+  - Pull the towel towards your chest, squeezing your shoulder blades together.
+  - Pause for a moment at the top, then slowly lower the towel back to the starting position.
+  - Repeat for the desired number of repetitions, then switch to the other arm.
+
+---
+id: edbv1_xbkPfaw
+waiting for: a description   # take this line out when the movement is written
+name: Standing Single-Arm Row
+other names:
+  - bodyweight standing one arm row
+muscles:
+  main: [upper back]
+  helping: [biceps, forearms]
+# the app says: body weight
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand with your feet shoulder-width apart, knees slightly bent, and hold a dumbbell in one hand.
+  - Bend forward at the hips, keeping your back straight and your core engaged.
+  - Let the dumbbell hang straight down in front of you, with your arm fully extended.
+  - Pull the dumbbell up towards your chest, keeping your elbow close to your body.
+  - Squeeze your shoulder blades together at the top of the movement.
+  - Lower the dumbbell back down to the starting position.
+  - Repeat for the desired number of repetitions, then switch sides.
+
+---
+id: edbv1_uTv34oq
+waiting for: a description   # take this line out when the movement is written
+name: Standing Row (With Towel)
+other names:
+  - bodyweight standing row (with towel)
+muscles:
+  main: [upper back]
+  helping: [biceps, rear delt]
+# the app says: body weight
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand with your feet shoulder-width apart and hold a towel in front of you with both hands.
+  - Bend your knees slightly and hinge forward at the hips, keeping your back straight.
+  - Pull the towel towards your chest, squeezing your shoulder blades together.
+  - Pause for a moment at the top, then slowly release the tension and return to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_wd4ds3s
+waiting for: a description   # take this line out when the movement is written
+name: Standing Row
+other names:
+  - bodyweight standing row
+muscles:
+  main: [upper back]
+  helping: [biceps, rear delt]
+# the app says: body weight
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand with your feet shoulder-width apart and knees slightly bent.
+  - Grasp a bar or handles with an overhand grip, palms facing down.
+  - Keep your back straight and core engaged.
+  - Pull the bar or handles towards your body, squeezing your shoulder blades together.
+  - Pause for a moment at the top of the movement.
+  - Slowly release and extend your arms back to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_BReCuOn
+waiting for: a description   # take this line out when the movement is written
+name: Squatting Row (With Towel)
+other names:
+  - bodyweight squatting row (with towel)
+muscles:
+  main: [upper back]
+  helping: [biceps, rear delt]
+# the app says: body weight
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand with your feet shoulder-width apart, holding a towel in front of you with your palms facing down.
+  - Bend your knees and lower your body into a squat position, keeping your back straight and your chest up.
+  - As you lower into the squat, simultaneously pull the towel towards your chest, squeezing your shoulder blades together.
+  - Pause for a moment at the bottom of the squat, then slowly return to the starting position while extending your arms.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_3xK09Sk
+waiting for: a description   # take this line out when the movement is written
+name: Squatting Row
+other names:
+  - bodyweight squatting row
+muscles:
+  main: [upper back]
+  helping: [biceps, rear delt]
+# the app says: body weight
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand with your feet shoulder-width apart, holding onto a sturdy object or suspension trainer with your arms extended.
+  - Lower your body into a squat position, keeping your back straight and your knees behind your toes.
+  - From the squat position, pull your body up towards the object or suspension trainer, squeezing your shoulder blades together.
+  - Pause for a moment at the top, then slowly lower your body back down to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_Vvwjz6N
+waiting for: a description   # take this line out when the movement is written
+name: Glute-Ham Raise
+muscles:
+  main: [hamstrings]
+  helping: [glutes, lower back]
+# the app says: body weight
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Adjust the glute-ham raise machine to fit your body.
+  - Position yourself face down on the machine with your ankles secured.
+  - Place your hands on your chest or cross them over your chest.
+  - Engage your hamstrings and glutes to lift your upper body up towards the ceiling.
+  - Continue lifting until your body is in a straight line from your head to your heels.
+  - Pause for a moment at the top, then slowly lower your body back down to the starting position.
+  - Repeat for the desired number of repetitions.

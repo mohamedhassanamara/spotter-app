@@ -1,0 +1,88 @@
+---
+id: EZ-Bar_Skullcrusher
+name: EZ-Bar Skullcrusher
+muscles:
+  main: [triceps]
+  helping: [forearms]
+camera:
+  from: left
+body: lying
+equipment: ez bar
+start:
+  arms raised: 90
+  arms to the side: 0
+  elbows bent: 5
+  elbows point: down
+  palms face: down
+end:
+  elbows bent: 100
+
+---
+id: Barbell_Hip_Thrust
+name: Barbell Hip Thrust
+muscles:
+  main: [glutes]
+  helping: [calves, hamstrings]
+camera:
+  from: left
+body: bridge
+on: bench
+equipment: barbell
+bar rests on: hips
+start:
+  hips height: 22
+end:
+  hips height: 50
+
+# ---------- CABLES AND BANDS ----------
+
+---
+id: T-Bar_Row_with_Handle
+waiting for: a description   # take this line out when the movement is written
+name: T-Bar Row with Handle
+muscles:
+  main: [upper back]
+  helping: [biceps, lats]
+# the app says: barbell
+body: 
+equipment: 
+start:
+end:
+
+---
+id: Leverage_Iso_Row
+waiting for: a description   # take this line out when the movement is written
+name: Leverage Iso Row
+muscles:
+  main: [lats]
+  helping: [biceps, upper back]
+# the app says: machine
+body: 
+equipment: 
+start:
+end:
+
+---
+id: Pallof_Press
+waiting for: a description   # take this line out when the movement is written
+name: Pallof Press
+muscles:
+  main: [abdominals]
+  helping: [chest, shoulders, triceps]
+# the app says: cable
+body: 
+equipment: 
+start:
+end:
+
+---
+id: wger_1193
+waiting for: a description   # take this line out when the movement is written
+name: Russian Twist
+muscles:
+  main: [lats, abdominals]
+# the app says: dumbbell
+body: 
+equipment: 
+start:
+end:

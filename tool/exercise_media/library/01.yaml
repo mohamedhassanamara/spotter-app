@@ -1,0 +1,1049 @@
+---
+id: edbv1_2gPfomN
+waiting for: a description   # take this line out when the movement is written
+name: 3/4 Sit-Up
+muscles:
+  main: [abdominals]
+  helping: [lower back]
+# the app says: body weight
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Lie flat on your back with your knees bent and feet flat on the ground.
+  - Place your hands behind your head with your elbows pointing outwards.
+  - Engaging your abs, slowly lift your upper body off the ground, curling forward until your torso is at a 45-degree angle.
+  - Pause for a moment at the top, then slowly lower your upper body back down to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: liftoff_roman_chair_side_bend
+waiting for: a description   # take this line out when the movement is written
+name: 45° Side Bend
+other names:
+  - Roman Chair Side Bend
+muscles:
+  main: [obliques]
+  helping: [lower back]
+# the app says: body weight
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand with your feet shoulder-width apart and your arms extended straight down by your sides.
+  - Keeping your back straight and your core engaged, slowly bend your torso to one side, lowering your hand towards your knee.
+  - Pause for a moment at the bottom, then slowly return to the starting position.
+  - Repeat on the other side.
+  - Continue alternating sides for the desired number of repetitions.
+
+---
+id: edbv1_1ZFqTDN
+waiting for: a description   # take this line out when the movement is written
+name: Air Bike
+muscles:
+  main: [abdominals]
+# the app says: body weight
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Lie flat on your back with your hands placed behind your head.
+  - Lift your legs off the ground and bend your knees at a 90-degree angle.
+  - Bring your right elbow towards your left knee while simultaneously straightening your right leg.
+  - Return to the starting position and repeat the movement on the opposite side, bringing your left elbow towards your right knee while straightening your left leg.
+  - Continue alternating sides in a pedaling motion for the desired number of repetitions.
+
+---
+id: edbv1_qaZVsGk
+waiting for: a description   # take this line out when the movement is written
+name: Alternating Heel Touchers
+other names:
+  - alternate heel touchers
+muscles:
+  main: [abdominals]
+  helping: [obliques]
+# the app says: body weight
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Lie flat on your back with your knees bent and feet flat on the ground.
+  - Extend your arms straight out to the sides, parallel to the ground.
+  - Engaging your abs, lift your shoulders off the ground and reach your right hand towards your right heel.
+  - Return to the starting position and repeat on the left side, reaching your left hand towards your left heel.
+  - Continue alternating sides for the desired number of repetitions.
+
+---
+id: edbv1_4IKbhHV
+waiting for: a description   # take this line out when the movement is written
+name: Cable Alternating Lat Pulldown
+other names:
+  - alternate lateral pulldown
+muscles:
+  main: [lats]
+  helping: [biceps, upper back]
+# the app says: cable
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Sit on the cable machine with your back straight and feet flat on the ground.
+  - Grasp the handles with an overhand grip, slightly wider than shoulder-width apart.
+  - Lean back slightly and pull the handles towards your chest, squeezing your shoulder blades together.
+  - Pause for a moment at the peak of the movement, then slowly release the handles back to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_PAgTVaK
+waiting for: a description   # take this line out when the movement is written
+name: Assisted Chest Dip (Kneeling)
+muscles:
+  main: [lower chest]
+  helping: [triceps, front delt]
+# the app says: leverage machine
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Adjust the machine to your desired height and secure your knees on the pad.
+  - Grasp the handles with your palms facing down and your arms fully extended.
+  - Lower your body by bending your elbows until your upper arms are parallel to the floor.
+  - Pause for a moment, then push yourself back up to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_8K0w2yA
+waiting for: a description   # take this line out when the movement is written
+name: Assisted Hanging Knee Raise with Throw Down
+muscles:
+  main: [abdominals]
+  helping: [lower back]
+# the app says: assisted
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Hang from a pull-up bar with your arms fully extended and your palms facing away from you.
+  - Engage your core and lift your knees towards your chest, keeping your legs together.
+  - Once your knees are at chest level, explosively throw your legs down towards the ground, extending them fully.
+  - Allow your legs to swing back up and repeat the movement for the desired number of repetitions.
+
+---
+id: edbv1_03lzqwk
+waiting for: a description   # take this line out when the movement is written
+name: Assisted Hanging Knee Raise
+muscles:
+  main: [abdominals]
+# the app says: assisted
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Hang from a pull-up bar with your arms fully extended and your palms facing away from you.
+  - Engage your core muscles and lift your knees towards your chest, bending at the hips and knees.
+  - Pause for a moment at the top of the movement, squeezing your abs.
+  - Slowly lower your legs back down to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_UGhRD1A
+waiting for: a description   # take this line out when the movement is written
+name: Assisted Lying Leg Raise with Lateral Throw Down
+muscles:
+  main: [abdominals]
+  helping: [obliques]
+# the app says: assisted
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Lie flat on your back with your legs extended and your arms by your sides.
+  - Place your hands under your glutes for support.
+  - Engage your abs and lift your legs off the ground, keeping them straight.
+  - While keeping your legs together, lower them to one side until they are a few inches above the ground.
+  - Pause for a moment, then lift your legs back to the starting position.
+  - Repeat the movement to the other side.
+  - Continue alternating sides for the desired number of repetitions.
+
+---
+id: edbv1_VX5YKR5
+waiting for: a description   # take this line out when the movement is written
+name: Assisted Lying Leg Raise with Throw Down
+muscles:
+  main: [abdominals]
+  helping: [quadriceps]
+# the app says: assisted
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Lie flat on your back with your legs extended and your arms by your sides.
+  - Place your hands under your glutes for support.
+  - Engage your core and lift your legs off the ground, keeping them straight.
+  - Raise your legs until they are perpendicular to the ground.
+  - Lower your legs back down to the starting position.
+  - Simultaneously, throw your legs down towards the ground, keeping them straight.
+  - Raise your legs back up to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_r7cT9YD
+waiting for: a description   # take this line out when the movement is written
+name: Medicine Ball Assisted Motion Russian Twist
+other names:
+  - assisted motion russian twist
+muscles:
+  main: [obliques]
+  helping: [lower back]
+# the app says: medicine ball
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Sit on the ground with your knees bent and feet flat on the floor.
+  - Hold the medicine ball with both hands in front of your chest.
+  - Lean back slightly, engaging your abs and keeping your back straight.
+  - Slowly twist your torso to the right, bringing the medicine ball towards the right side of your body.
+  - Pause for a moment, then twist your torso to the left, bringing the medicine ball towards the left side of your body.
+  - Continue alternating sides for the desired number of repetitions.
+
+---
+id: edbv1_vrhHa6D
+waiting for: a description   # take this line out when the movement is written
+name: Assisted Parallel Close-Grip Pull-Up
+other names:
+  - assisted parallel close grip pull-up
+muscles:
+  main: [lats]
+  helping: [biceps, forearms]
+# the app says: leverage machine
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Adjust the machine to your desired weight and height.
+  - Place your hands on the parallel bars with a close grip, palms facing each other.
+  - Hang from the bars with your arms fully extended and your feet off the ground.
+  - Engage your back muscles and pull your body up towards the bars, keeping your elbows close to your body.
+  - Continue pulling until your chin is above the bars.
+  - Pause for a moment at the top, then slowly lower your body back down to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_VedGSby
+waiting for: a description   # take this line out when the movement is written
+name: Assisted Prone Hamstring
+muscles:
+  main: [hamstrings]
+  helping: [glutes, lower back]
+# the app says: assisted
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Lie face down on a mat or bench with your legs fully extended.
+  - Have a partner or use a resistance band to secure your ankles.
+  - Engage your hamstrings and lift your legs towards your glutes, keeping your knees straight.
+  - Pause for a moment at the top, then slowly lower your legs back down to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: sp_assisted_pull_up_machine
+name: Assisted Pull-Up
+other names:
+  - Assisted Pull-Up (Machine)
+muscles:
+  main: [lats]
+  helping: [upper back, biceps, rear delt]
+camera:
+  from: left
+body: hanging
+equipment: machine
+machine moves: knees
+start:
+  hips bent: 20
+  knees: 100
+  elbows bent: 10
+end:
+  arms raised: 70
+  elbows bent: 120
+steps:
+  - Adjust the machine to your desired weight and height settings.
+  - Grasp the handles with an overhand grip, slightly wider than shoulder-width apart.
+  - Hang with your arms fully extended and your feet off the ground.
+  - Engage your back muscles and pull your body up towards the handles, keeping your elbows close to your body.
+  - Continue pulling until your chin is above the handles.
+  - Pause for a moment at the top, then slowly lower your body back down to the starting position.
+  - Repeat for the desired number of repetitions.
+
+# ---------- ON THE FLOOR ----------
+
+---
+id: edbv1_7HcfMBP
+waiting for: a description   # take this line out when the movement is written
+name: Assisted Standing Triceps Extension (With Towel)
+muscles:
+  main: [triceps]
+  helping: [front delt]
+# the app says: assisted
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand with your feet shoulder-width apart and hold a towel with both hands behind your head.
+  - Keep your elbows close to your ears and your upper arms stationary.
+  - Slowly extend your forearms upward, squeezing your triceps at the top.
+  - Pause for a moment, then slowly lower the towel back down to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: sp_assisted_dip_machine
+waiting for: a description   # take this line out when the movement is written
+name: Assisted Triceps Dip (Kneeling)
+other names:
+  - Assisted Dip (Machine)
+muscles:
+  main: [lower chest, triceps]
+  helping: [front delt]
+# the app says: leverage machine
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Adjust the machine to your desired weight and height.
+  - Kneel down on the pad facing the machine, with your hands gripping the handles.
+  - Lower your body by bending your elbows, keeping your back straight and close to the machine.
+  - Pause for a moment at the bottom, then push yourself back up to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_xAySMB0
+waiting for: a description   # take this line out when the movement is written
+name: Balance Board
+muscles:
+  main: [quadriceps]
+  helping: [calves, hamstrings, glutes]
+# the app says: body weight
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Place the balance board on a flat surface.
+  - Step onto the balance board with one foot, ensuring it is centered.
+  - Slowly shift your weight onto the foot on the balance board, keeping your core engaged.
+  - Maintain your balance and stability as you hold the position for a desired amount of time.
+  - Repeat the exercise with the other foot.
+
+---
+id: edbv1_znLogoF
+waiting for: a description   # take this line out when the movement is written
+name: Barbell Pullover to Press
+muscles:
+  main: [lats]
+  helping: [triceps, lower chest, front delt]
+# the app says: barbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Lie flat on a bench with your head at one end and your feet on the ground.
+  - Hold the barbell with a pronated grip (palms facing away from you) and extend your arms straight above your chest.
+  - Keeping your arms straight, lower the barbell behind your head in an arc-like motion until you feel a stretch in your lats.
+  - Pause for a moment, then reverse the motion and press the barbell back to the starting position above your chest.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_Yza7XrQ
+waiting for: a description   # take this line out when the movement is written
+name: Barbell Alternating Biceps Curl
+other names:
+  - barbell alternate biceps curl
+muscles:
+  main: [biceps]
+  helping: [forearms]
+# the app says: barbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand up straight with your feet shoulder-width apart and hold a barbell in each hand, palms facing forward.
+  - Keep your upper arms stationary and exhale as you curl the weights while contracting your biceps.
+  - Continue to raise the barbells until your biceps are fully contracted and the barbells are at shoulder level.
+  - Hold the contracted position for a brief pause as you squeeze your biceps.
+  - Inhale as you slowly begin to lower the barbells back to the starting position.
+  - Repeat for the desired number of repetitions, alternating arms.
+
+---
+id: edbv1_Y7YcmIJ
+waiting for: a description   # take this line out when the movement is written
+name: Barbell Bench Front Squat
+muscles:
+  main: [quadriceps]
+  helping: [hamstrings, glutes, calves]
+# the app says: barbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Start by standing with your feet shoulder-width apart and the barbell resting on your upper chest, just below your collarbone.
+  - Hold the barbell with an overhand grip, keeping your elbows up and your upper arms parallel to the ground.
+  - Lower your body down into a squat position by bending at the knees and hips, keeping your back straight and your chest up.
+  - Pause for a moment at the bottom of the squat, then push through your heels to return to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: Barbell_Bench_Press_-_Medium_Grip
+waiting for: a description   # take this line out when the movement is written
+name: Barbell Bench Press
+other names:
+  - Barbell Bench Press - Medium Grip
+muscles:
+  main: [lower chest]
+  helping: [upper chest, front delt, triceps]
+# the app says: barbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Lie flat on a bench with your feet flat on the ground and your back pressed against the bench.
+  - Grasp the barbell with an overhand grip slightly wider than shoulder-width apart.
+  - Lift the barbell off the rack and hold it directly above your chest with your arms fully extended.
+  - Lower the barbell slowly towards your chest, keeping your elbows tucked in.
+  - Pause for a moment when the barbell touches your chest.
+  - Push the barbell back up to the starting position by extending your arms.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_W9pFVv1
+waiting for: a description   # take this line out when the movement is written
+name: Barbell Bench Squat
+muscles:
+  main: [quadriceps]
+  helping: [glutes, hamstrings, calves]
+# the app says: barbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Set up a barbell on a squat rack at chest height.
+  - Stand facing away from the rack, with your feet shoulder-width apart.
+  - Bend your knees and lower your body down into a squat position, keeping your back straight and chest up.
+  - Grasp the barbell with an overhand grip, slightly wider than shoulder-width apart.
+  - Lift the barbell off the rack and step back, ensuring your feet are still shoulder-width apart.
+  - Lower your body down into a squat, keeping your knees in line with your toes.
+  - Pause for a moment at the bottom, then push through your heels to return to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: Bent_Over_Barbell_Row
+waiting for: a description   # take this line out when the movement is written
+name: Barbell Bent-Over Row
+other names:
+  - Bent Over Barbell Row
+  - barbell bent over row
+muscles:
+  main: [upper back, lats]
+  helping: [rear delt, biceps, lower back, traps]
+# the app says: barbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand with your feet shoulder-width apart and knees slightly bent.
+  - Bend forward at the hips while keeping your back straight and chest up.
+  - Grasp the barbell with an overhand grip, hands slightly wider than shoulder-width apart.
+  - Pull the barbell towards your lower chest by retracting your shoulder blades and squeezing your back muscles.
+  - Pause for a moment at the top, then slowly lower the barbell back to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_SGY8Zui
+waiting for: a description   # take this line out when the movement is written
+name: Barbell Clean and Press
+muscles:
+  main: [quadriceps]
+  helping: [hamstrings, glutes, front delt, triceps]
+# the app says: barbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand with your feet shoulder-width apart and the barbell on the floor in front of you.
+  - Bend your knees and hinge at the hips to lower down and grip the barbell with an overhand grip, hands slightly wider than shoulder-width apart.
+  - Drive through your heels and extend your hips and knees to lift the barbell off the floor, keeping it close to your body.
+  - As the barbell reaches your thighs, explosively extend your hips, shrug your shoulders, and pull the barbell up towards your chest.
+  - As the barbell reaches chest height, quickly drop under it and catch it at shoulder level, with your elbows pointing forward and your palms facing up.
+  - From the catch position, press the barbell overhead by extending your arms and pushing the barbell straight up.
+  - Lower the barbell back down to the starting position and repeat for the desired number of repetitions.
+
+---
+id: edbv1_qi996YS
+waiting for: a description   # take this line out when the movement is written
+name: Barbell Clean-Grip Front Squat
+muscles:
+  main: [quadriceps, glutes]
+  helping: [hamstrings, calves, abdominals]
+# the app says: barbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Start by standing with your feet shoulder-width apart and the barbell resting on your upper chest, with your elbows pointing forward.
+  - Lower your body by bending your knees and pushing your hips back, as if you are sitting back into a chair.
+  - Keep your chest up and your back straight as you lower down, making sure your knees do not go past your toes.
+  - Continue lowering until your thighs are parallel to the ground, or as low as you can comfortably go.
+  - Pause for a moment at the bottom, then push through your heels to stand back up, extending your hips and knees.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_J6Dx1Mu
+waiting for: a description   # take this line out when the movement is written
+name: Barbell Close-Grip Bench Press
+muscles:
+  main: [triceps]
+  helping: [lower chest, front delt]
+# the app says: barbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Lie flat on a bench with your feet flat on the ground and your back pressed against the bench.
+  - Grasp the barbell with a close grip, slightly narrower than shoulder-width apart.
+  - Unrack the barbell and lower it slowly towards your chest, keeping your elbows close to your body.
+  - Pause for a moment when the barbell touches your chest.
+  - Push the barbell back up to the starting position, fully extending your arms.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_25GPyDY
+waiting for: a description   # take this line out when the movement is written
+name: Barbell Curl
+muscles:
+  main: [biceps]
+  helping: [forearms]
+# the app says: barbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand up straight with your feet shoulder-width apart and hold a barbell with an underhand grip, palms facing forward.
+  - Keep your elbows close to your torso and exhale as you curl the weights while contracting your biceps.
+  - Continue to raise the bar until your biceps are fully contracted and the bar is at shoulder level.
+  - Hold the contracted position for a brief pause as you squeeze your biceps.
+  - Inhale as you slowly begin to lower the bar back to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: Barbell_Deadlift
+name: Barbell Deadlift
+muscles:
+  main: [lower back, glutes, hamstrings]
+  helping: [quadriceps, traps, forearms, lats]
+camera:
+  from: left
+equipment: barbell
+grip width: 1.25
+start:
+  lean: 60
+  knees: 70
+  arms raised: 60
+  arms to the side: 0
+  elbows bent: 2
+  palms face: back
+end:
+  lean: 0
+  knees: 3
+  arms raised: 8
+steps:
+  - Stand with your feet shoulder-width apart and the barbell on the ground in front of you.
+  - Bend your knees and hinge at the hips to lower your torso and grip the barbell with an overhand grip, hands slightly wider than shoulder-width apart.
+  - Keep your back straight and chest lifted as you drive through your heels to lift the barbell off the ground, extending your hips and knees.
+  - As you stand up straight, squeeze your glutes and keep your core engaged.
+  - Lower the barbell back down to the ground by bending at the hips and knees, keeping your back straight.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_GrO65fd
+name: Barbell Decline Bench Press
+muscles:
+  main: [lower chest]
+  helping: [triceps, front delt]
+camera:
+  from: left
+body: lying
+bench angle: -20
+equipment: barbell
+start:
+  arms raised: 80
+  arms to the side: 0
+  elbows bent: 5
+  palms face: down
+  elbows point: out
+end:
+  arms raised: 55
+  arms to the side: 85
+  elbows bent: 95
+steps:
+  - Lie on a decline bench with your feet secured and your head lower than your hips.
+  - Grasp the barbell with an overhand grip slightly wider than shoulder-width apart.
+  - Unrack the barbell and lower it slowly towards your chest, keeping your elbows tucked in.
+  - Pause for a moment at the bottom, then push the barbell back up to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_hMEptv0
+waiting for: a description   # take this line out when the movement is written
+name: Barbell Decline Bent Arm Pullover
+muscles:
+  main: [lats]
+  helping: [triceps, lower chest]
+# the app says: barbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Lie down on a decline bench with your head lower than your hips and your feet secured.
+  - Hold a barbell with a pronated grip (palms facing away from you) and extend your arms straight above your chest.
+  - Lower the barbell behind your head in a controlled manner, keeping your arms slightly bent.
+  - Pause for a moment, then raise the barbell back to the starting position by contracting your lats.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_LMGXZn8
+waiting for: a description   # take this line out when the movement is written
+name: Barbell Decline Close-Grip to Skull Press
+other names:
+  - barbell decline close grip to skull press
+muscles:
+  main: [triceps]
+  helping: [lower chest, front delt]
+# the app says: barbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Lie on a decline bench with your head lower than your feet and hold a barbell with a close grip.
+  - Lower the barbell towards your forehead by bending your elbows, keeping your upper arms stationary.
+  - Pause for a moment, then extend your arms to press the barbell back up to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_hl8DUh8
+waiting for: a description   # take this line out when the movement is written
+name: Barbell Decline Wide-Grip Press
+muscles:
+  main: [lower chest]
+  helping: [triceps, front delt]
+# the app says: barbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Lie on a decline bench with your feet secured and your head lower than your hips.
+  - Grasp the barbell with a wide grip, slightly wider than shoulder-width apart.
+  - Lower the barbell to your chest, keeping your elbows out to the sides.
+  - Push the barbell back up to the starting position, fully extending your arms.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_Hj4FOCd
+waiting for: a description   # take this line out when the movement is written
+name: Barbell Decline Wide-Grip Pullover
+muscles:
+  main: [lats]
+  helping: [triceps, lower chest]
+# the app says: barbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Lie on a decline bench with your head lower than your hips and your feet secured.
+  - Hold a barbell with a wide grip and extend your arms straight above your chest.
+  - Lower the barbell behind your head in a controlled manner, keeping your arms straight.
+  - Pause for a moment, then raise the barbell back to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_IENzBdA
+waiting for: a description   # take this line out when the movement is written
+name: Barbell Drag Curl
+muscles:
+  main: [biceps]
+  helping: [forearms]
+# the app says: barbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand with your feet shoulder-width apart and hold a barbell with an underhand grip, palms facing up.
+  - Let the barbell hang at arm's length in front of your thighs.
+  - Keeping your upper arms stationary, curl the barbell up towards your chest by contracting your biceps.
+  - Pause for a moment at the top, then slowly lower the barbell back down to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_IeTIEqg
+waiting for: a description   # take this line out when the movement is written
+name: Barbell Front Chest Squat
+muscles:
+  main: [quadriceps, glutes]
+  helping: [hamstrings, calves, abdominals]
+# the app says: barbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Start by standing with your feet shoulder-width apart, toes slightly turned out.
+  - Hold the barbell in front of your chest with your hands shoulder-width apart, elbows pointing forward.
+  - Engage your core and keep your chest up as you lower your body down into a squat position, pushing your hips back and bending your knees.
+  - Lower until your thighs are parallel to the ground, or as low as you can comfortably go.
+  - Pause for a moment at the bottom, then push through your heels to return to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_33AzZeV
+waiting for: a description   # take this line out when the movement is written
+name: Barbell Front Raise and Pullover
+muscles:
+  main: [lower chest]
+  helping: [upper chest, front delt, triceps]
+# the app says: barbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand with your feet shoulder-width apart and hold a barbell with an overhand grip, palms facing down.
+  - Keep your arms straight and raise the barbell in front of you until it reaches shoulder height.
+  - Pause for a moment at the top, then slowly lower the barbell back down to the starting position.
+  - Next, lower the barbell behind your head, keeping your arms straight.
+  - Pause for a moment at the bottom, then raise the barbell back up to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_b2Uoz54
+waiting for: a description   # take this line out when the movement is written
+name: Barbell Front Raise
+muscles:
+  main: [front delt]
+  helping: [biceps, triceps]
+# the app says: barbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand with your feet shoulder-width apart and hold a barbell in front of your thighs with an overhand grip.
+  - Keep your arms straight and lift the barbell forward and upward until it reaches shoulder level.
+  - Pause for a moment at the top, then slowly lower the barbell back down to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_zG0zs85
+name: Barbell Front Squat
+muscles:
+  main: [quadriceps, glutes]
+  helping: [hamstrings, calves, abdominals]
+camera:
+  from: front left
+equipment: barbell
+bar rests on: front shoulders
+start:
+  knees: 5
+end:
+  knees: 115
+  lean: 20
+steps:
+  - Start by standing with your feet shoulder-width apart, toes slightly turned out.
+  - Hold the barbell in front of your shoulders, resting it on your collarbone and shoulders.
+  - Engage your core and keep your chest up as you lower your body down into a squat position, pushing your hips back and bending your knees.
+  - Lower until your thighs are parallel to the ground, or as low as you can comfortably go.
+  - Pause for a moment at the bottom, then push through your heels to return to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: Barbell_Squat
+name: Barbell Full Squat
+body: standing
+equipment: barbell
+bar rests on: upper back
+grip width: 1.65
+feet width: 1.0
+toes out: 20
+
+muscles:
+  main: [quadriceps, glutes]
+  helping: [adductors, hamstrings, lower back]
+
+camera:
+  video from: front left
+  pictures from: front left
+  small picture shows: end
+
+tempo:
+  start to end: 1.9
+  hold: 0.3
+  end to start: 1.4
+  rest: 0.4
+
+start:
+  lean: 7
+  knees: 4
+end:
+  lean: 38
+  knees: 128
+
+steps:
+  - Bar on your upper back, feet as wide as your shoulders, toes a little out.
+  - Sit down between your hips until they are just below your knees. Heels stay on the floor.
+  - Drive up through the whole foot, hips and chest together.
+
+---
+id: edbv1_XlZ4lAC
+waiting for: a description   # take this line out when the movement is written
+name: Barbell Good Morning
+muscles:
+  main: [hamstrings]
+  helping: [lower back]
+# the app says: barbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Start by standing with your feet shoulder-width apart and the barbell resting on your upper back.
+  - Keeping your back straight and your core engaged, hinge forward at the hips, pushing your buttocks back as if you were trying to touch the wall behind you with your glutes.
+  - Lower your torso until it is parallel to the ground, feeling a stretch in your hamstrings.
+  - Pause for a moment, then return to the starting position by squeezing your glutes and pushing your hips forward.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_GXoaSgn
+waiting for: a description   # take this line out when the movement is written
+name: Barbell Guillotine Bench Press
+muscles:
+  main: [lower chest]
+  helping: [upper chest, front delt, triceps]
+# the app says: barbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Lie flat on a bench with your feet flat on the ground and your back pressed against the bench.
+  - Grasp the barbell with an overhand grip, slightly wider than shoulder-width apart.
+  - Lower the barbell slowly towards your neck, keeping your elbows pointed outwards.
+  - Pause for a moment when the barbell is just above your neck.
+  - Push the barbell back up to the starting position, fully extending your arms.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_5VCj6iH
+waiting for: a description   # take this line out when the movement is written
+name: Barbell Hack Squat
+muscles:
+  main: [quadriceps, glutes]
+  helping: [hamstrings, calves]
+# the app says: barbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Start by standing with your feet shoulder-width apart and your toes slightly turned out.
+  - Hold the barbell behind your legs, resting it on your upper thighs.
+  - Lower your body by bending at the knees and hips, keeping your back straight and your chest up.
+  - Continue lowering until your thighs are parallel to the ground, or as low as you can comfortably go.
+  - Pause for a moment, then push through your heels to return to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: Barbell_Incline_Bench_Press_-_Medium_Grip
+waiting for: a description   # take this line out when the movement is written
+name: Barbell Incline Bench Press
+other names:
+  - Barbell Incline Bench Press - Medium Grip
+muscles:
+  main: [upper chest]
+  helping: [front delt, lower chest, triceps]
+# the app says: barbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Set up an incline bench at a 45-degree angle.
+  - Lie down on the bench with your feet flat on the ground.
+  - Grasp the barbell with an overhand grip, slightly wider than shoulder-width apart.
+  - Unrack the barbell and lower it slowly towards your chest, keeping your elbows at a 45-degree angle.
+  - Pause for a moment at the bottom, then push the barbell back up to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_641mIfk
+waiting for: a description   # take this line out when the movement is written
+name: Barbell Incline Reverse-Grip Press
+muscles:
+  main: [triceps]
+  helping: [upper chest, front delt]
+# the app says: barbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Set up an incline bench at a 45-degree angle.
+  - Lie back on the bench and grasp the barbell with a reverse grip, hands slightly wider than shoulder-width apart.
+  - Unrack the barbell and lower it towards your upper chest, keeping your elbows tucked in.
+  - Pause for a moment at the bottom, then push the barbell back up to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_dmgMp3n
+waiting for: a description   # take this line out when the movement is written
+name: Barbell Incline Row
+muscles:
+  main: [upper back]
+  helping: [biceps, forearms]
+# the app says: barbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Set up an incline bench at a 45-degree angle.
+  - Lie face down on the bench with your chest against the pad and your feet flat on the ground.
+  - Grasp the barbell with an overhand grip, slightly wider than shoulder-width apart.
+  - Keep your back straight and your core engaged.
+  - Pull the barbell towards your chest, squeezing your shoulder blades together.
+  - Pause for a moment at the top, then slowly lower the barbell back to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_xi0yckC
+waiting for: a description   # take this line out when the movement is written
+name: Barbell Incline Shoulder Raise
+muscles:
+  main: [front delt, traps]
+# the app says: barbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Set up an incline bench at a 45-degree angle.
+  - Sit on the bench with your back against the pad and feet flat on the ground.
+  - Hold a barbell with an overhand grip, slightly wider than shoulder-width apart.
+  - Lift the barbell up to shoulder height, keeping your elbows slightly bent.
+  - Slowly raise the barbell overhead, extending your arms fully.
+  - Pause for a moment at the top, then slowly lower the barbell back to shoulder height.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_pkSoCW9
+waiting for: a description   # take this line out when the movement is written
+name: Barbell Jefferson Squat
+muscles:
+  main: [quadriceps, glutes]
+  helping: [hamstrings, calves]
+# the app says: barbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand with your feet shoulder-width apart and toes slightly turned out.
+  - Hold the barbell with an overhand grip, resting it on the front of your body, just below your waist.
+  - Step your left foot forward and your right foot back, keeping your feet shoulder-width apart.
+  - Bend your knees and lower your body down into a squat position, keeping your back straight and chest up.
+  - Push through your heels to stand back up to the starting position.
+  - Repeat the movement, alternating your forward and back foot with each repetition.
+
+---
+id: edbv1_ZsiqXYa
+waiting for: a description   # take this line out when the movement is written
+name: Barbell JM Bench Press
+muscles:
+  main: [triceps]
+  helping: [lower chest, front delt]
+# the app says: barbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Lie flat on a bench with your feet flat on the ground and your back pressed against the bench.
+  - Grasp the barbell with an overhand grip, slightly wider than shoulder-width apart.
+  - Lower the barbell to your chest, keeping your elbows tucked in close to your body.
+  - Push the barbell back up to the starting position, fully extending your arms.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_1gFNTZV
+waiting for: a description   # take this line out when the movement is written
+name: Barbell Jump Squat
+muscles:
+  main: [quadriceps, glutes]
+  helping: [hamstrings, calves]
+# the app says: barbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Start by standing with your feet shoulder-width apart, holding a barbell across your upper back.
+  - Lower your body into a squat position by bending your knees and pushing your hips back.
+  - Once you reach the bottom of the squat, explode upwards by jumping off the ground.
+  - As you jump, extend your hips, knees, and ankles, pushing through your toes.
+  - Land softly back into the squat position and immediately repeat the movement for the desired number of repetitions.
+
+---
+id: Barbell_Lunge
+waiting for: a description   # take this line out when the movement is written
+name: Barbell Lunge
+muscles:
+  main: [quadriceps, glutes]
+  helping: [adductors, hamstrings]
+# the app says: barbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Start by standing with your feet shoulder-width apart and a barbell resting on your upper back.
+  - Take a step forward with your right foot, keeping your torso upright.
+  - Lower your body by bending your right knee until your thigh is parallel to the ground.
+  - Push through your right heel to return to the starting position.
+  - Repeat with your left leg, alternating legs for the desired number of repetitions.

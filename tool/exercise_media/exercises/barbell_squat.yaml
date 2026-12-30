@@ -1,0 +1,35 @@
+id: Barbell_Squat
+name: Barbell Full Squat
+body: standing
+equipment: barbell
+bar rests on: upper back
+grip width: 1.65
+feet width: 1.0
+toes out: 20
+
+muscles:
+  main: [quadriceps, glutes]
+  helping: [adductors, hamstrings, lower back]
+
+camera:
+  video from: front left
+  pictures from: front left
+  small picture shows: end
+
+tempo:
+  start to end: 1.9
+  hold: 0.3
+  end to start: 1.4
+  rest: 0.4
+
+start:
+  lean: 7
+  knees: 4
+end:
+  lean: 38
+  knees: 128
+
+steps:
+  - Bar on your upper back, feet as wide as your shoulders, toes a little out.
+  - Sit down between your hips until they are just below your knees. Heels stay on the floor.
+  - Drive up through the whole foot, hips and chest together.

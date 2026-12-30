@@ -1,0 +1,136 @@
+# EXERCISE TEMPLATE
+# One exercise is one document. Put as many as you like in one file, each starting with a line ---
+# Check them:  tool/exercise_media/images.sh --check <your file>.yaml
+# Draw them:   tool/exercise_media/images.sh <your file>.yaml
+#
+# Needed: id, name, muscles (main), start and end. Leave out any other line you don't need: it gets a sensible value.
+# Angles are in degrees, lengths in centimetres (the person is 180 cm). "left" and "right" are the exerciser's own.
+# Use only the words listed here. EXAMPLES.yaml has a finished document for every kind of exercise: start from the nearest one.
+---
+id: edbv1_slDvUAU              # the id the app already uses. Copy it exactly, never change it: people's history hangs on it
+name: Dumbbell Hammer Curl     # the name the app shows
+other names:                   # everything else people call it, for the search. Leave out if there are none
+  - Neutral-Grip Dumbbell Curl
+  - Hammer Curl
+# new exercise: yes            # only for an exercise the app doesn't have yet; then make up an id (letters, numbers, - and _)
+
+muscles:                       # biceps, triceps, forearms, quadriceps, hamstrings, glutes, calves, adductors, abductors, abdominals,
+  main: [biceps, forearms]     # obliques, front delt, middle delt, rear delt, upper chest, lower chest, lats, upper back, traps,
+  helping: [front delt]        # lower back   (or a group: chest, shoulders, back, abs, quads)
+
+# ---------- THE BODY ----------
+body: standing                 # standing | kneeling | one knee down | seated | lying (on the back) | face down | on the side | side plank
+                               # bridge (shoulders down, hips go up) | hands and feet (push-up, plank, bench dip, row under a bar)
+                               # hands and knees | hanging | dips | upside down (handstand) | hips on pad (back extension)
+# on: floor                    # floor | bench | machine seat | ball | half ball | box | foam roller | row seat | bike
+                               # seated and lying are on a bench when you don't say; everything else is on the floor
+# bench angle: 30              # with on: bench or machine seat. 0 = flat, 30 = incline, 80 = upright, -20 = decline
+# back rest: no                # seated without anything behind the back
+# feet width: 0.65             # 1 = as wide as the shoulders
+# toes out: 12
+# feet on: 12                  # a height in cm, or bench, box, ball: what the feet are on
+# hands on: bench              # hands and feet / hands and knees: a height in cm, or floor, bench, box, ball
+# facing: ceiling              # hands and feet: floor (push-up) | ceiling (bench dip, row under a bar)
+# rests on: forearms           # hands | forearms, for planks and the captain's chair
+# lower side: right            # on the side, side plank: right | left
+# pad angle: 45                # hips on pad: 45 = the slanted bench, 0 = the level one
+# also show: [wall behind]     # wall behind, wall in front, preacher pad, chest pad, ankle pad, hand rail, treadmill, stairs, elliptical
+
+# ---------- THE EQUIPMENT ----------
+equipment: dumbbells           # none | dumbbells (one in each hand) | dumbbell (one) | kettlebells | kettlebell | barbell | ez bar | trap bar
+                               # smith machine | landmine | plate | plates | medicine ball | cable | bands | machine | ab wheel | stick
+                               # towel | battle ropes | sledgehammer | tire | straps | rings
+# held with: both hands        # both hands | left hand | right hand. For one arm at a time, draw the right one
+# weight size: medium          # small | medium | large
+# grip width: 1.5              # on a bar or the floor: 1 = hands as wide as the shoulders
+# bar rests on: hands          # hands | upper back | front shoulders | hips | inside elbows | thighs
+# bottoms up: yes              # kettlebell held upside down
+#
+# Cable and bands:
+# handle: rope                 # single | straight bar | ez bar | wide bar | close grip | rope | ankle | waist | around knees
+                               # around ankles | across back | hands only.   With ankle, "held with" says which leg
+# pulls from: front            # front | behind | left | right | both sides | above | front left | front right | under feet (bands)
+# pulls from height: high      # floor | low | middle | chest | high
+# distance: 65                 # how far away, in cm. Closer makes the person bigger in the picture
+#
+# Machine:
+# machine moves: hands         # what the body pushes or pulls: hands | feet | shins | heels | outside knees | inside knees | shoulders
+                               # chest | upper arms | knees | thighs | hips
+# machine turns at: behind     # where the lever is hinged: behind | front | above | under feet | both sides. Leave it out: the tool picks
+                               # the one real machines have (press and row: below, shoulder press: behind, fly: above)
+
+camera:
+  from: left                   # front | front left | left | back left | back | back right | right | front right
+  # height: 4                  # 0 = level with the body, 30 = from above
+  # muscles from: front left   # the 3D picture: the side where the main muscle can be seen
+  # small picture shows: end   # start | middle | end: the picture in lists
+
+# ---------- THE MOVEMENT ----------
+# Say where it starts and where it ends; the tool draws the step in between: 3 steps.
+# If the way between is not a straight one, add "middle:". For more than three, use "positions:" instead (at the bottom).
+#
+# Trunk
+#   lean               standing, kneeling, seated: 0 = upright, 45 = bent forward, -20 = leaning back
+#                      lying: how far the trunk has sat up; below 0 the hips come off the floor (reverse crunch: -40)
+#                      face down: how far the chest is lifted.   hanging, dips, upside down: tilt of the whole body
+#                      hips on pad: 90 = hanging down, 0 = in line with the legs
+#   back rounded       40 = crunch, -25 = arched
+#   twist              the shoulders turn: 45 = to the left, -45 = to the right
+#   side bend          20 = to the left, -20 = to the right
+#   head bent          30 = chin to chest, -30 = looking up.   head to the side: 30 = to the left
+#   hips to the left   cm, for side lunges; below 0 = to the right
+#   hips height        bridge only, cm from the floor: 10 = down, 33 = up; with the shoulders on a bench 22 = down, 50 = up
+#   jump               cm in the air
+# Legs. A foot stands on the ground until you give that leg a "hips bent"
+#   knees              0 = straight, 90 = right angle, 125 = deep squat
+#   heels up           -20 = heels below a step, 35 = on the toes
+#   foot forward, foot up, foot out     cm from where the foot stands otherwise: lunges, step-ups
+#   hips bent          lifts the leg: 0 = in line with the body, 90 = knee at hip height, -30 = behind. "no" puts it back on the ground
+#                      seated: 90 = level thigh, whatever the trunk does
+#   legs to the side   40 = spread.   knees out: 45 = frog.   toes pointed: 40, or -20 = pulled up
+# Arms
+#   arms raised        the upper arm: 0 = along the body, 90 = shoulder height, 180 = overhead, -40 = behind the back
+#   arms to the side   where it is raised to: 0 = straight in front, 90 = out to the side
+#   elbows bent        0 = straight, 90 = right angle, 140 = fully bent
+#   elbows point       out | in | up | down | forward | back, or two together: down-out
+#   palms face         the same words
+#   wrists bent        50 = curled in, -50 = bent back
+#   shoulders lifted   25 = a full shrug
+#   hands              instead of all that: on hips | behind head | on chest | on shoulders | on knees | behind back | on floor | on bench
+#   hands move         yes: hands and feet only, when the hands walk or slide along the floor
+#
+# up = to the head, forward = where the chest faces. Lying on the back, "forward" is the ceiling; face down it is the floor.
+# "end" only needs what changes. To move one side only, put its lines under "left:" or "right:".
+start:
+  arms raised: 8
+  arms to the side: 60
+  elbows bent: 8
+  elbows point: back
+  palms face: in
+end:
+  arms raised: 14
+  elbows bent: 130
+
+steps:                         # how to do it, for the app
+  - Stand tall with the dumbbells at your sides, palms facing each other.
+  - Curl the weights up without moving your elbows.
+  - Lower them slowly until your arms are straight.
+
+# One side only, inside start or end:
+#   right:
+#     arms raised: 90
+#   left:
+#     hands: on hips
+#
+# More than three steps, instead of start and end (2 to 8 of them, each only says what changes):
+# positions:
+#   1:
+#     knees: 5
+#   2:
+#     knees: 90
+#     lean: 35
+#   3:
+#     knees: 5
+#     lean: 0
+#     jump: 35
+# movement: around             # there and back (standard) | around: the last position goes straight on to the first

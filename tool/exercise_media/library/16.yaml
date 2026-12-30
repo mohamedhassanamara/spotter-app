@@ -1,0 +1,1084 @@
+---
+id: edbv1_8d8qJQI
+waiting for: a description   # take this line out when the movement is written
+name: Barbell Reverse-Grip Incline Bench Row
+other names:
+  - barbell reverse grip incline bench row
+muscles:
+  main: [upper back]
+  helping: [biceps, forearms]
+# the app says: barbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Set up an incline bench at a 45-degree angle.
+  - Sit on the bench facing the backrest with your chest against it.
+  - Grab the barbell with a reverse grip (palms facing down) and hands slightly wider than shoulder-width apart.
+  - Keep your back straight and core engaged.
+  - Pull the barbell towards your upper abdomen, squeezing your shoulder blades together.
+  - Pause for a moment at the top of the movement.
+  - Slowly lower the barbell back to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_yaMIo4D
+waiting for: a description   # take this line out when the movement is written
+name: Cable Incline Bench Row
+muscles:
+  main: [upper back]
+  helping: [biceps, rear delt]
+# the app says: cable
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Set up an incline bench at a 45-degree angle and attach a cable handle to the low pulley.
+  - Sit on the bench facing the cable machine with your feet flat on the floor and your knees slightly bent.
+  - Grasp the cable handle with an overhand grip and extend your arms fully in front of you.
+  - Lean forward from your hips while keeping your back straight and your core engaged.
+  - Pull the cable handle towards your chest by retracting your shoulder blades and bending your elbows.
+  - Squeeze your back muscles at the top of the movement, then slowly extend your arms back to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_OmQ8w0p
+waiting for: a description   # take this line out when the movement is written
+name: Cable Palm Rotational Row
+muscles:
+  main: [upper back]
+  helping: [biceps, forearms]
+# the app says: cable
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Attach a handle to a cable machine at waist height.
+  - Stand facing the machine with your feet shoulder-width apart.
+  - Grasp the handle with an overhand grip, palms facing down.
+  - Step back to create tension on the cable, keeping your back straight and knees slightly bent.
+  - Pull the handle towards your body, rotating your palms to face upwards as you do so.
+  - Squeeze your shoulder blades together at the end of the movement.
+  - Slowly release the handle back to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_UFGF6gk
+waiting for: a description   # take this line out when the movement is written
+name: Cable Rope Crossover Seated Row
+muscles:
+  main: [upper back]
+  helping: [biceps, forearms]
+# the app says: cable
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Sit on the rowing machine with your feet flat on the footrests and your knees slightly bent.
+  - Grasp the cable ropes with an overhand grip, palms facing each other.
+  - Lean back slightly, keeping your back straight and your core engaged.
+  - Pull the cable ropes towards your chest, squeezing your shoulder blades together.
+  - Pause for a moment at the peak of the movement, then slowly release the tension and return to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_c8oybX6
+waiting for: a description   # take this line out when the movement is written
+name: Cable Rope Elevated Seated Row
+muscles:
+  main: [upper back]
+  helping: [biceps, forearms]
+# the app says: cable
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Sit on the elevated seat facing the cable machine.
+  - Grab the cable rope handles with an overhand grip, palms facing each other.
+  - Keep your back straight and lean slightly back, maintaining a slight bend in your knees.
+  - Pull the cable towards your body by retracting your shoulder blades and squeezing your back muscles.
+  - Pause for a moment at the fully contracted position.
+  - Slowly release the tension and extend your arms back to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_MgKwAAo
+waiting for: a description   # take this line out when the movement is written
+name: Cable Rope Extension Incline Bench Row
+muscles:
+  main: [upper back]
+  helping: [biceps, rear delt]
+# the app says: cable
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Set up an incline bench at a 45-degree angle and attach a cable machine to the low pulley.
+  - Attach a rope handle to the cable machine and sit on the incline bench facing the machine.
+  - Grab the rope handle with an overhand grip and lean forward, keeping your back straight.
+  - Extend your arms fully, pulling the rope towards your upper chest while keeping your elbows close to your body.
+  - Squeeze your shoulder blades together at the end of the movement.
+  - Slowly release the tension and return to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_SJqRxOt
+waiting for: a description   # take this line out when the movement is written
+name: Cable Rope Seated Row
+muscles:
+  main: [upper back]
+  helping: [biceps, forearms]
+# the app says: cable
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Sit on the rowing machine with your feet flat on the footrests and knees slightly bent.
+  - Grasp the cable ropes with an overhand grip, palms facing each other.
+  - Keep your back straight and lean slightly forward, maintaining a slight bend in your elbows.
+  - Pull the cable ropes towards your body, squeezing your shoulder blades together.
+  - Pause for a moment at the peak of the movement, then slowly release the tension and return to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_PQStVXH
+waiting for: a description   # take this line out when the movement is written
+name: Cable Upper Row
+muscles:
+  main: [upper back]
+  helping: [biceps, rear delt]
+# the app says: cable
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Attach a straight bar to a cable machine at chest height.
+  - Stand facing the machine with your feet shoulder-width apart.
+  - Grasp the bar with an overhand grip, hands slightly wider than shoulder-width apart.
+  - Keep your back straight and your core engaged.
+  - Pull the bar towards your upper chest, squeezing your shoulder blades together.
+  - Pause for a moment at the top of the movement.
+  - Slowly release the bar back to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_CmEr4pM
+waiting for: a description   # take this line out when the movement is written
+name: Cable Wide-Grip Rear Pulldown Behind Neck
+other names:
+  - cable wide grip rear pulldown behind neck
+muscles:
+  main: [lats]
+  helping: [biceps, upper back, rear delt]
+# the app says: cable
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Adjust the cable machine so that the pulldown bar is at a height above your head.
+  - Sit down on the seat and grab the pulldown bar with a wide overhand grip.
+  - Keep your back straight and your chest up as you lean back slightly.
+  - Pull the bar down towards your upper chest, squeezing your shoulder blades together.
+  - Pause for a moment at the bottom of the movement, then slowly release the bar back up to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_T2mxWqc
+waiting for: a description   # take this line out when the movement is written
+name: Chin-Up
+muscles:
+  main: [lats]
+  helping: [biceps, forearms]
+# the app says: body weight
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Hang from a pull-up bar with your palms facing towards you and your hands shoulder-width apart.
+  - Engage your core and pull your body up towards the bar, leading with your chest.
+  - Continue pulling until your chin is above the bar.
+  - Pause for a moment at the top, then slowly lower your body back down to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_VnfUNW7
+waiting for: a description   # take this line out when the movement is written
+name: Close-Grip Chin-Up
+other names:
+  - close grip chin-up
+muscles:
+  main: [lats]
+  helping: [biceps, forearms]
+# the app says: body weight
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Grab the pull-up bar with your palms facing towards you and your hands shoulder-width apart.
+  - Hang from the bar with your arms fully extended and your feet off the ground.
+  - Engage your back muscles and pull your body up towards the bar, keeping your elbows close to your body.
+  - Continue pulling until your chin is above the bar.
+  - Pause for a moment at the top, then slowly lower your body back down to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_XUUD0Fs
+waiting for: a description   # take this line out when the movement is written
+name: Dumbbell Lying Rear Delt Row
+muscles:
+  main: [upper back]
+  helping: [rear delt, biceps]
+# the app says: dumbbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Lie face down on a flat bench with a dumbbell in each hand, palms facing inwards.
+  - Extend your arms straight down towards the floor, keeping a slight bend in your elbows.
+  - Engaging your back muscles, lift the dumbbells up towards your chest, squeezing your shoulder blades together.
+  - Pause for a moment at the top, then slowly lower the dumbbells back down to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_wt6rwjk
+waiting for: a description   # take this line out when the movement is written
+name: Dumbbell Palm Rotational Bent-Over Row
+other names:
+  - dumbbell palm rotational bent over row
+muscles:
+  main: [upper back]
+  helping: [biceps, forearms]
+# the app says: dumbbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand with your feet shoulder-width apart, holding a dumbbell in each hand with an overhand grip.
+  - Bend forward at the hips, keeping your back straight and your knees slightly bent.
+  - Let your arms hang straight down, palms facing your body.
+  - Engage your core and pull the dumbbells up towards your chest, keeping your elbows close to your body.
+  - As you pull the dumbbells up, rotate your palms so they face away from your body.
+  - Squeeze your shoulder blades together at the top of the movement.
+  - Slowly lower the dumbbells back down to the starting position, rotating your palms back to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_ZIViNh1
+waiting for: a description   # take this line out when the movement is written
+name: Dumbbell Reverse-Grip Incline Bench Single-Arm Row
+other names:
+  - dumbbell reverse grip incline bench one arm row
+muscles:
+  main: [upper back]
+  helping: [biceps, rear delt]
+# the app says: dumbbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Set up an incline bench at a 45-degree angle.
+  - Place a dumbbell on the floor next to the bench.
+  - Stand facing the bench with your feet shoulder-width apart.
+  - Bend at the waist and place your left knee and left hand on the bench for support.
+  - Pick up the dumbbell with your right hand using a reverse grip (palm facing down).
+  - Keep your back straight and your core engaged.
+  - Pull the dumbbell up towards your chest, keeping your elbow close to your body.
+  - Squeeze your back muscles at the top of the movement.
+  - Lower the dumbbell back down to the starting position in a controlled manner.
+  - Repeat for the desired number of repetitions.
+  - Switch sides and repeat the exercise with your left arm.
+
+---
+id: edbv1_9pQSkH8
+waiting for: a description   # take this line out when the movement is written
+name: Dumbbell Reverse-Grip Incline Bench Two-Arm Row
+other names:
+  - dumbbell reverse grip incline bench two arm row
+muscles:
+  main: [upper back]
+  helping: [biceps, forearms]
+# the app says: dumbbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Set up an incline bench at a 45-degree angle.
+  - Sit on the bench with your chest against the backrest and your feet flat on the ground.
+  - Hold a dumbbell in each hand with an underhand grip.
+  - Lean forward and let your arms hang straight down, fully extended.
+  - Pull the dumbbells up towards your chest, squeezing your shoulder blades together.
+  - Pause for a moment at the top, then slowly lower the dumbbells back down to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_EyLrNC2
+waiting for: a description   # take this line out when the movement is written
+name: Stability Ball Alternating Arm Ups
+other names:
+  - exercise ball alternating arm ups
+muscles:
+  main: [lats]
+  helping: [front delt, abdominals]
+# the app says: stability ball
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Sit on the stability ball with your feet flat on the ground and your back straight.
+  - Hold a dumbbell in each hand with your palms facing inwards and your arms extended down by your sides.
+  - Engage your core and slowly lift one arm up towards your shoulder, keeping your elbow slightly bent.
+  - Pause for a moment at the top, then slowly lower your arm back down to the starting position.
+  - Repeat the movement with the other arm.
+  - Continue alternating arms for the desired number of repetitions.
+
+---
+id: edbv1_PERjVm8
+waiting for: a description   # take this line out when the movement is written
+name: Stability Ball Back Extension with Arms Extended
+other names:
+  - exercise ball back extension with arms extended
+muscles:
+  main: [lower back]
+  helping: [glutes, hamstrings]
+# the app says: stability ball
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Place the stability ball on the ground and lie face down on top of it, with your hips resting on the ball and your feet against a wall for stability.
+  - Extend your arms straight out in front of you, with your palms facing down.
+  - Engage your core and slowly lift your upper body off the ball, keeping your back straight and your neck in line with your spine.
+  - Pause for a moment at the top, then slowly lower your upper body back down to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_o1HGDSq
+waiting for: a description   # take this line out when the movement is written
+name: Stability Ball Back Extension with Hands Behind Head
+other names:
+  - exercise ball back extension with hands behind head
+muscles:
+  main: [lower back]
+  helping: [glutes, hamstrings]
+# the app says: stability ball
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Place the stability ball on the ground and lie face down on top of it with your hips resting on the ball.
+  - Position your feet against a wall or other stable surface for support.
+  - Cross your arms behind your head, with your hands touching the back of your head.
+  - Engage your core and slowly lift your upper body off the ball, extending your back until your body forms a straight line from your head to your hips.
+  - Pause for a moment at the top of the movement, then slowly lower your upper body back down to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_WME869U
+waiting for: a description   # take this line out when the movement is written
+name: Stability Ball Back Extension with Knees Off Ground
+other names:
+  - exercise ball back extension with knees off ground
+muscles:
+  main: [lower back]
+  helping: [glutes, hamstrings]
+# the app says: stability ball
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Place the stability ball on the ground and lie face down on top of it, with your hips resting on the ball and your feet against a wall for stability.
+  - Position your hands behind your head or crossed over your chest.
+  - Engage your core and slowly lift your upper body off the ball, extending your back until your body forms a straight line from your head to your heels.
+  - Pause for a moment at the top, then slowly lower your upper body back down to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_WVD66ff
+waiting for: a description   # take this line out when the movement is written
+name: Stability Ball Back Extension with Rotation
+other names:
+  - exercise ball back extension with rotation
+muscles:
+  main: [lower back]
+  helping: [glutes, hamstrings]
+# the app says: stability ball
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Start by lying face down on the stability ball with your hips resting on the ball and your feet firmly planted on the ground.
+  - Place your hands behind your head or cross them over your chest.
+  - Engage your core and slowly lift your upper body off the ball, extending your back until your body forms a straight line from your head to your heels.
+  - Pause for a moment at the top, then slowly rotate your torso to one side, keeping your hips and legs stable.
+  - Return to the center and repeat the rotation to the other side.
+  - Lower your upper body back down to the starting position and repeat for the desired number of repetitions.
+
+---
+id: edbv1_d7z1Y7V
+waiting for: a description   # take this line out when the movement is written
+name: Stability Ball Hug
+other names:
+  - exercise ball hug
+muscles:
+  main: [lower back]
+  helping: [front delt, lower chest]
+# the app says: stability ball
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Sit on the stability ball with your feet flat on the ground and your back straight.
+  - Hold the stability ball with both hands, hugging it close to your chest.
+  - Engage your core muscles and slowly lean back, keeping your back straight and your feet planted on the ground.
+  - Continue leaning back until you feel a stretch in your back muscles.
+  - Hold the position for a few seconds, then slowly return to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_lCKm4Rs
+waiting for: a description   # take this line out when the movement is written
+name: Stability Ball Prone Leg Raise
+other names:
+  - exercise ball prone leg raise
+muscles:
+  main: [lower back]
+  helping: [abdominals, glutes]
+# the app says: stability ball
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Lie face down on a mat with your legs extended and your toes resting on top of the stability ball.
+  - Place your hands on the ground, shoulder-width apart, and engage your core muscles.
+  - Keeping your legs straight, slowly lift them off the ground, using your lower back and glutes to raise them as high as possible.
+  - Pause for a moment at the top, then slowly lower your legs back down to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_G8dXpNG
+waiting for: a description   # take this line out when the movement is written
+name: EZ-Bar Reverse-Grip Bent-Over Row
+other names:
+  - ez bar reverse grip bent over row
+muscles:
+  main: [upper back]
+  helping: [biceps, forearms]
+# the app says: ez barbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand with your feet shoulder-width apart and knees slightly bent.
+  - Hold the ez barbell with an underhand grip, palms facing up, and hands shoulder-width apart.
+  - Bend forward at the hips, keeping your back straight and chest up, until your torso is almost parallel to the floor.
+  - Pull the ez barbell towards your lower chest, squeezing your shoulder blades together.
+  - Pause for a moment at the top, then slowly lower the ez barbell back to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_wf24o8S
+waiting for: a description   # take this line out when the movement is written
+name: Kettlebell Two-Arm Row
+other names:
+  - kettlebell two arm row
+muscles:
+  main: [upper back]
+  helping: [biceps, forearms]
+# the app says: kettlebell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand with your feet shoulder-width apart, knees slightly bent, and hold a kettlebell in each hand with your palms facing your body.
+  - Bend forward at the hips, keeping your back straight and your core engaged.
+  - Pull the kettlebells up towards your chest, squeezing your shoulder blades together.
+  - Pause for a moment at the top, then slowly lower the kettlebells back down to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_tTuZSDT
+waiting for: a description   # take this line out when the movement is written
+name: Machine Single-Arm Lateral Wide Pulldown
+other names:
+  - lever one arm lateral wide pulldown
+muscles:
+  main: [lats]
+  helping: [biceps, upper back, rear delt]
+# the app says: leverage machine
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Adjust the seat height and position yourself on the machine with your chest against the pad and your feet flat on the floor.
+  - Grasp the handle with an overhand grip and fully extend your arm, keeping a slight bend in your elbow.
+  - Pull the handle down and across your body towards your opposite hip, squeezing your lat muscle at the bottom of the movement.
+  - Slowly return the handle to the starting position, fully extending your arm.
+  - Repeat for the desired number of repetitions, then switch sides.
+
+---
+id: edbv1_ZqNOWQ6
+waiting for: a description   # take this line out when the movement is written
+name: Machine Reverse-Grip Vertical Row
+other names:
+  - lever reverse grip vertical row
+muscles:
+  main: [upper back]
+  helping: [biceps, forearms]
+# the app says: leverage machine
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Adjust the seat height and footplate position to ensure proper alignment.
+  - Sit on the machine with your chest against the pad and your feet flat on the footplate.
+  - Grasp the handles with an underhand grip, palms facing up.
+  - Keep your back straight and engage your core.
+  - Pull the handles towards your chest, squeezing your shoulder blades together.
+  - Pause for a moment at the top of the movement, then slowly release and extend your arms back to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_BgljGjd
+waiting for: a description   # take this line out when the movement is written
+name: Machine Reverse T-Bar Row
+other names:
+  - lever reverse t-bar row
+muscles:
+  main: [upper back]
+  helping: [biceps, forearms]
+# the app says: leverage machine
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Adjust the seat height and footplate position on the leverage machine.
+  - Sit on the machine with your chest against the pad and your feet flat on the footplate.
+  - Grasp the handles with an overhand grip, slightly wider than shoulder-width apart.
+  - Keep your back straight and engage your core.
+  - Pull the handles towards your chest, squeezing your shoulder blades together.
+  - Pause for a moment at the top of the movement, then slowly release and extend your arms back to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: liftoff_machine_row
+name: Machine Seated Row
+other names:
+  - Machine Row
+  - lever seated row
+muscles:
+  main: [upper back, lats]
+  helping: [biceps, rear delt]
+camera:
+  from: left
+body: seated
+on: machine seat
+back rest: no
+equipment: machine
+machine moves: hands
+also show: [chest pad]
+start:
+  arms raised: 80
+  arms to the side: 5
+  elbows bent: 5
+  elbows point: down-out
+  palms face: in
+end:
+  arms raised: 10
+  elbows bent: 90
+steps:
+  - Adjust the seat height and footrests to a comfortable position.
+  - Sit on the machine with your chest against the pad and your feet on the footrests.
+  - Grasp the handles with an overhand grip, shoulder-width apart.
+  - Keep your back straight and your core engaged.
+  - Pull the handles towards your body, squeezing your shoulder blades together.
+  - Pause for a moment at the peak of the movement.
+  - Slowly release the handles and return to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_FVM1AUZ
+waiting for: a description   # take this line out when the movement is written
+name: Machine T-Bar Reverse-Grip Row
+other names:
+  - lever t-bar reverse grip row
+muscles:
+  main: [upper back]
+  helping: [biceps, forearms]
+# the app says: leverage machine
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Adjust the seat height and position yourself on the machine with your chest against the pad and your feet flat on the floor.
+  - Grasp the handles with an overhand grip, slightly wider than shoulder-width apart.
+  - Keep your back straight and engage your core.
+  - Pull the handles towards your chest, squeezing your shoulder blades together.
+  - Pause for a moment at the top of the movement, then slowly release and extend your arms back to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_ANbbry2
+waiting for: a description   # take this line out when the movement is written
+name: Lower Back Curl
+muscles:
+  main: [lower back]
+  helping: [glutes, hamstrings]
+# the app says: body weight
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Lie flat on your stomach with your legs extended and your arms by your sides.
+  - Engage your glutes and hamstrings, and slowly lift your upper body off the ground, curling your back upwards.
+  - Pause for a moment at the top, then slowly lower your upper body back down to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_PsVS1QP
+waiting for: a description   # take this line out when the movement is written
+name: Medicine Ball Catch and Overhead Throw
+muscles:
+  main: [lats]
+  helping: [rear delt, abdominals]
+# the app says: medicine ball
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand with your feet shoulder-width apart, holding a medicine ball in both hands at chest level.
+  - Bend your knees slightly and engage your core.
+  - Lower your body into a squat position, keeping your back straight and chest up.
+  - Explosively extend your hips and legs, while simultaneously throwing the medicine ball overhead.
+  - Release the ball at the top of the movement and catch it on the way down.
+  - Lower your body back into the squat position and repeat for the desired number of repetitions.
+
+---
+id: edbv1_oHg8eop
+name: Medicine Ball Overhead Slam
+muscles:
+  main: [upper back]
+  helping: [front delt, abdominals]
+camera:
+  from: left
+equipment: medicine ball
+positions:
+  1:
+    arms raised: 170
+    arms to the side: 0
+    elbows bent: 20
+    palms face: in
+    elbows point: out
+  2:
+    arms raised: 90
+    lean: 20
+    knees: 30
+  3:
+    arms raised: 55
+    lean: 60
+    knees: 60
+steps:
+  - Stand with your feet shoulder-width apart, holding a medicine ball with both hands above your head.
+  - Engage your core and keep your back straight.
+  - Bend your knees slightly and forcefully slam the medicine ball down to the ground in front of you.
+  - As you slam the ball down, use your entire body to generate power, including your shoulders and core.
+  - Catch the ball on the bounce and repeat for the desired number of repetitions.
+
+---
+id: edbv1_ZZTGMKh
+waiting for: a description   # take this line out when the movement is written
+name: Single-Arm Against Wall
+other names:
+  - one arm against wall
+muscles:
+  main: [lats]
+  helping: [front delt, triceps]
+# the app says: body weight
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand facing a wall with your feet shoulder-width apart.
+  - Extend one arm straight out in front of you and place your palm against the wall.
+  - Engage your core and lean your body forward, keeping your arm straight and your back flat.
+  - Slowly push against the wall with your palm, activating your lat muscles.
+  - Hold the position for a few seconds, then release and repeat with the other arm.
+
+---
+id: edbv1_OIFMAp1
+waiting for: a description   # take this line out when the movement is written
+name: Machine Single-Arm Lateral High Row
+other names:
+  - lever one arm lateral high row
+muscles:
+  main: [upper back]
+  helping: [biceps, rear delt]
+# the app says: leverage machine
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Adjust the seat height and position yourself facing the machine.
+  - Grasp the handle with one hand and keep your back straight.
+  - Pull the handle towards your body, keeping your elbow close to your side.
+  - Squeeze your back muscles at the top of the movement.
+  - Slowly release the handle back to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_ZX9UZmj
+waiting for: a description   # take this line out when the movement is written
+name: Smith Machine Bent-Over Row
+other names:
+  - smith bent over row
+muscles:
+  main: [upper back]
+  helping: [biceps, forearms]
+# the app says: smith machine
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Set up the smith machine with the bar at hip height.
+  - Stand facing the bar with your feet shoulder-width apart.
+  - Bend your knees slightly and hinge forward at the hips, keeping your back straight.
+  - Grasp the bar with an overhand grip, hands slightly wider than shoulder-width apart.
+  - Pull the bar towards your lower chest, squeezing your shoulder blades together.
+  - Pause for a moment at the top, then slowly lower the bar back down to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_Q4DSJPC
+waiting for: a description   # take this line out when the movement is written
+name: Smith Machine Single-Arm Row
+other names:
+  - smith one arm row
+muscles:
+  main: [upper back]
+  helping: [biceps, forearms]
+# the app says: smith machine
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Adjust the height of the smith machine bar to waist level.
+  - Stand facing the smith machine with your feet shoulder-width apart.
+  - Bend your knees slightly and hinge forward at the hips, keeping your back straight.
+  - Grasp the bar with one hand using an overhand grip, with your palm facing down.
+  - Keep your elbow close to your body and pull the bar towards your waist, squeezing your shoulder blades together.
+  - Pause for a moment at the top of the movement, then slowly lower the bar back to the starting position.
+  - Repeat for the desired number of repetitions, then switch to the other arm.
+
+---
+id: edbv1_aaxA3cm
+waiting for: a description   # take this line out when the movement is written
+name: Smith Machine Reverse-Grip Bent-Over Row
+other names:
+  - smith reverse grip bent over row
+muscles:
+  main: [upper back]
+  helping: [biceps, forearms]
+# the app says: smith machine
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Set up the smith machine with the bar at hip height.
+  - Stand facing the bar with your feet shoulder-width apart.
+  - Bend your knees slightly and hinge forward at the hips, keeping your back straight.
+  - Grasp the bar with an underhand grip, hands shoulder-width apart.
+  - Pull the bar towards your lower chest, squeezing your shoulder blades together.
+  - Pause for a moment at the top, then slowly lower the bar back down to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_DIVyqrU
+waiting for: a description   # take this line out when the movement is written
+name: Sphinx
+muscles:
+  main: [lower back]
+  helping: [glutes, hamstrings]
+# the app says: body weight
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Lie face down on the ground with your forearms flat on the floor, elbows directly under your shoulders.
+  - Engage your core and lift your chest off the ground, keeping your forearms and toes on the floor.
+  - Hold this position for a few seconds, making sure to keep your neck in a neutral position.
+  - Slowly lower your chest back down to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_cuKYxhu
+waiting for: a description   # take this line out when the movement is written
+name: Standing Pelvic Tilt
+muscles:
+  main: [lower back]
+  helping: [abdominals]
+# the app says: body weight
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand with your feet shoulder-width apart and your knees slightly bent.
+  - Place your hands on your hips or let them hang by your sides.
+  - Engage your core muscles and tilt your pelvis forward, pushing your lower back towards the wall behind you.
+  - Hold the position for a few seconds, then release and return to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_01qpYSe
+waiting for: a description   # take this line out when the movement is written
+name: Upward Facing Dog
+muscles:
+  main: [lower back]
+  helping: [front delt, lower chest]
+# the app says: body weight
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Lie face down on the floor with your legs extended behind you.
+  - Place your hands on the floor next to your lower ribs, fingers pointing forward.
+  - Press your hands firmly into the floor and straighten your arms, lifting your torso and thighs off the ground.
+  - Roll your shoulders back and down, opening your chest and lifting your gaze towards the ceiling.
+  - Hold this position for a few breaths, then slowly lower your body back down to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_OYFhXVD
+waiting for: a description   # take this line out when the movement is written
+name: Wide-Grip Rear Pull-Up
+other names:
+  - wide grip rear pull-up
+muscles:
+  main: [lats]
+  helping: [biceps, forearms]
+# the app says: body weight
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Grab the pull-up bar with a wide overhand grip, hands slightly wider than shoulder-width apart.
+  - Hang from the bar with your arms fully extended and your body straight.
+  - Engage your back muscles and pull your body up towards the bar, leading with your chest.
+  - Continue pulling until your chin is above the bar.
+  - Pause for a moment at the top, then slowly lower your body back down to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_uL9CsKm
+waiting for: a description   # take this line out when the movement is written
+name: Ankle Circles
+muscles:
+  main: [calves]
+# the app says: body weight
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Sit on the ground with your legs extended in front of you.
+  - Lift one leg off the ground and rotate your ankle in a circular motion.
+  - Perform the desired number of circles in one direction, then switch to the other direction.
+  - Repeat with the other leg.
+
+---
+id: edbv1_jl6uxZV
+waiting for: a description   # take this line out when the movement is written
+name: Band Two-Leg Calf Raise - (Band Under Both Legs)
+other names:
+  - band two legs calf raise - (band under both legs) v. 2
+muscles:
+  main: [calves]
+# the app says: band
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand with your feet shoulder-width apart and place a resistance band under both feet.
+  - Hold the ends of the band with your hands for stability.
+  - Raise your heels off the ground as high as possible, using your calves.
+  - Pause for a moment at the top, then slowly lower your heels back down to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_2IHEa2T
+waiting for: a description   # take this line out when the movement is written
+name: Barbell Floor Calf Raise
+muscles:
+  main: [calves]
+  helping: [hamstrings]
+# the app says: barbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Place a barbell on the floor in front of you.
+  - Stand with the balls of your feet on the edge of the barbell, with your heels hanging off.
+  - Hold onto a stable object for balance if needed.
+  - Raise your heels as high as possible, using your calves to lift your body.
+  - Pause for a moment at the top, then slowly lower your heels back down to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: Standing_Barbell_Calf_Raise
+waiting for: a description   # take this line out when the movement is written
+name: Barbell Standing Calf Raise
+other names:
+  - Standing Barbell Calf Raise
+muscles:
+  main: [calves]
+# the app says: barbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand with your feet shoulder-width apart and place a barbell across your upper back.
+  - Raise your heels off the ground as high as possible, using only your toes.
+  - Pause for a moment at the top, then slowly lower your heels back down to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_bJYHBIN
+waiting for: a description   # take this line out when the movement is written
+name: Standing Calf Raise
+other names:
+  - bodyweight standing calf raise
+muscles:
+  main: [calves]
+# the app says: body weight
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand with your feet shoulder-width apart, toes pointing forward.
+  - Place your hands on a wall or stable surface for balance.
+  - Slowly raise your heels off the ground, lifting your body weight onto the balls of your feet.
+  - Pause for a moment at the top, then slowly lower your heels back down to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_iPm26QU
+waiting for: a description   # take this line out when the movement is written
+name: Box Jump Down with Single-Leg Stabilization
+other names:
+  - box jump down with one leg stabilization
+muscles:
+  main: [calves]
+  helping: [quadriceps, hamstrings, glutes]
+# the app says: body weight
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand in front of a box or platform with your feet shoulder-width apart.
+  - Bend your knees and jump onto the box, landing softly with one foot on the box and the other foot hanging off the edge.
+  - Stabilize yourself on the box with the foot that is on it, while keeping the other foot off the ground.
+  - Hold this position for a few seconds, engaging your calf muscles to maintain balance.
+  - Slowly step down with the foot that is on the box, returning to the starting position.
+  - Repeat the exercise with the other leg.
+
+---
+id: edbv1_yl2IYyy
+waiting for: a description   # take this line out when the movement is written
+name: Cable Standing Calf Raise
+muscles:
+  main: [calves]
+  helping: [hamstrings, glutes]
+# the app says: cable
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand facing a cable machine with your feet shoulder-width apart.
+  - Hold onto the cable machine handles or attach a cable ankle strap to your ankles.
+  - Raise your heels off the ground by extending your ankles as high as possible.
+  - Pause for a moment at the top, then slowly lower your heels back down to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_fgc9Xdl
+waiting for: a description   # take this line out when the movement is written
+name: Cable Standing Single-Leg Calf Raise
+other names:
+  - cable standing one leg calf raise
+muscles:
+  main: [calves]
+# the app says: cable
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand facing a cable machine with your feet shoulder-width apart.
+  - Hold onto the cable machine for support.
+  - Lift one leg off the ground and balance on the other leg.
+  - Slowly raise your heel off the ground, lifting your body up onto your toes.
+  - Pause for a moment at the top, then slowly lower your heel back down to the starting position.
+  - Repeat for the desired number of repetitions, then switch legs.
+
+---
+id: edbv1_r29jP7S
+waiting for: a description   # take this line out when the movement is written
+name: Dumbbell Seated Calf Raise
+muscles:
+  main: [calves]
+  helping: [hamstrings]
+# the app says: dumbbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Sit on a bench or chair with your feet flat on the ground and a dumbbell resting on your thighs.
+  - Place the balls of your feet on a raised surface such as a step or block, with your heels hanging off the edge.
+  - Hold onto the dumbbell for stability.
+  - Raise your heels as high as possible, lifting your body weight onto the balls of your feet.
+  - Pause for a moment at the top, then slowly lower your heels back down to the starting position.
+  - Repeat for the desired number of repetitions.

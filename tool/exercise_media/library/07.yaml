@@ -1,0 +1,1044 @@
+---
+id: edbv1_84RyJf8
+waiting for: a description   # take this line out when the movement is written
+name: Dumbbell Single-Arm Shoulder Press
+other names:
+  - dumbbell one arm shoulder press
+  - dumbbell one arm shoulder press v. 2
+muscles:
+  main: [front delt]
+  helping: [middle delt, triceps, upper back]
+# the app says: dumbbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand with your feet shoulder-width apart and hold a dumbbell in one hand at shoulder level, palm facing forward.
+  - Press the dumbbell upward until your arm is fully extended overhead.
+  - Pause for a moment at the top, then slowly lower the dumbbell back to the starting position.
+  - Repeat for the desired number of repetitions, then switch to the other arm.
+
+---
+id: edbv1_nAuHPcD
+waiting for: a description   # take this line out when the movement is written
+name: Dumbbell Single-Arm Triceps Extension (On Bench)
+other names:
+  - dumbbell one arm triceps extension (on bench)
+muscles:
+  main: [triceps]
+  helping: [front delt]
+# the app says: dumbbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Sit on a bench with your back straight and feet flat on the ground.
+  - Hold a dumbbell in one hand and place your other hand on the bench for support.
+  - Raise the dumbbell overhead, keeping your upper arm close to your head and your elbow pointing forward.
+  - Lower the dumbbell behind your head by bending your elbow, keeping your upper arm stationary.
+  - Extend your arm back up to the starting position, fully straightening your elbow.
+  - Repeat for the desired number of repetitions, then switch arms.
+
+---
+id: edbv1_6cKQC5E
+waiting for: a description   # take this line out when the movement is written
+name: Dumbbell Single-Arm Upright Row
+other names:
+  - dumbbell one arm upright row
+muscles:
+  main: [middle delt]
+  helping: [traps, biceps]
+# the app says: dumbbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand with your feet shoulder-width apart, holding a dumbbell in one hand with an overhand grip.
+  - Let the dumbbell hang at arm's length in front of your thighs, with your palm facing your body.
+  - Keeping your back straight and your core engaged, exhale and lift the dumbbell straight up towards your chin, leading with your elbow.
+  - Pause for a moment at the top, then inhale and slowly lower the dumbbell back down to the starting position.
+  - Repeat for the desired number of repetitions, then switch to the other arm.
+
+---
+id: edbv1_q8aHNoF
+waiting for: a description   # take this line out when the movement is written
+name: Dumbbell Single-Arm Wrist Curl
+other names:
+  - dumbbell one arm wrist curl
+muscles:
+  main: [forearms]
+  helping: [biceps]
+# the app says: dumbbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Sit on a bench or chair with your feet flat on the ground.
+  - Hold a dumbbell in one hand with an underhand grip, resting your forearm on your thigh.
+  - Allow your wrist to extend, letting the dumbbell roll down towards your fingers.
+  - Slowly curl your wrist back up, bringing the dumbbell towards your forearm.
+  - Repeat for the desired number of repetitions, then switch to the other hand.
+
+---
+id: edbv1_BKa8dmT
+waiting for: a description   # take this line out when the movement is written
+name: Dumbbell Over Bench Neutral Wrist Curl
+muscles:
+  main: [biceps]
+  helping: [forearms]
+# the app says: dumbbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Sit on a bench with your feet flat on the ground and hold a dumbbell in each hand, palms facing up.
+  - Rest your forearms on the bench, allowing your wrists to hang off the edge.
+  - Keeping your upper arms stationary, exhale and curl the dumbbells up towards your shoulders.
+  - Pause for a moment at the top, then inhale and slowly lower the dumbbells back down to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_IvV6C9M
+waiting for: a description   # take this line out when the movement is written
+name: Dumbbell Over Bench Single-Arm Neutral Wrist Curl
+other names:
+  - dumbbell over bench one arm neutral wrist curl
+muscles:
+  main: [biceps]
+  helping: [forearms]
+# the app says: dumbbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Sit on a bench with a dumbbell in one hand and your arm extended over the bench, palm facing up.
+  - Keep your upper arm stationary and curl the dumbbell towards your shoulder, keeping your wrist in a neutral position.
+  - Pause for a moment at the top, then slowly lower the dumbbell back to the starting position.
+  - Repeat for the desired number of repetitions, then switch arms.
+
+---
+id: edbv1_KI1DjNN
+waiting for: a description   # take this line out when the movement is written
+name: Dumbbell Over Bench Single-Arm Wrist Curl
+other names:
+  - dumbbell over bench one arm wrist curl
+muscles:
+  main: [forearms]
+  helping: [biceps, front delt]
+# the app says: dumbbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Sit on a bench with your feet flat on the ground and hold a dumbbell in one hand, palm facing down.
+  - Rest your forearm on the bench with your wrist hanging off the edge.
+  - Slowly curl your wrist upwards, bringing the dumbbell towards your forearm.
+  - Pause for a moment at the top, then slowly lower the dumbbell back down to the starting position.
+  - Repeat for the desired number of repetitions, then switch to the other arm.
+
+---
+id: edbv1_3tAXPQ6
+waiting for: a description   # take this line out when the movement is written
+name: Dumbbell Over Bench Reverse Wrist Curl
+other names:
+  - dumbbell over bench revers wrist curl
+muscles:
+  main: [forearms]
+  helping: [biceps]
+# the app says: dumbbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Sit on a bench with your feet flat on the ground and hold a dumbbell in each hand, palms facing down.
+  - Rest your forearms on the bench, allowing your wrists to hang off the edge.
+  - Slowly curl your wrists upward, bringing the dumbbells towards your body.
+  - Pause for a moment at the top, then slowly lower the dumbbells back down to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: Palms-Up_Dumbbell_Wrist_Curl_Over_A_Bench
+waiting for: a description   # take this line out when the movement is written
+name: Dumbbell Over Bench Wrist Curl
+other names:
+  - Palms-Up Dumbbell Wrist Curl Over A Bench
+muscles:
+  main: [forearms]
+# the app says: dumbbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Sit on a bench with your forearms resting on the bench and your palms facing up, holding a dumbbell in each hand.
+  - Allow your wrists to hang over the edge of the bench.
+  - Slowly curl your wrists upward, squeezing your forearms at the top of the movement.
+  - Pause for a moment, then slowly lower your wrists back down to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: Preacher_Hammer_Dumbbell_Curl
+waiting for: a description   # take this line out when the movement is written
+name: Dumbbell Preacher Hammer Curl
+other names:
+  - Preacher Hammer Dumbbell Curl
+  - dumbbell peacher hammer curl
+muscles:
+  main: [biceps]
+  helping: [forearms]
+# the app says: dumbbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand up straight with a dumbbell in each hand, palms facing your torso.
+  - Keep your elbows close to your torso and rotate the palms of your hands until they are facing forward.
+  - This will be your starting position.
+  - Now, keeping the upper arms stationary, exhale and curl the weights while contracting your biceps.
+  - Continue to raise the weights until your biceps are fully contracted and the dumbbells are at shoulder level.
+  - Hold the contracted position for a brief pause as you squeeze your biceps.
+  - Then, inhale and slowly begin to lower the dumbbells back to the starting position.
+  - Repeat for the recommended amount of repetitions.
+
+---
+id: edbv1_S4pwGlc
+waiting for: a description   # take this line out when the movement is written
+name: Dumbbell Plyo Squat
+muscles:
+  main: [quadriceps, glutes]
+  helping: [hamstrings, calves]
+# the app says: dumbbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand with your feet shoulder-width apart, holding a dumbbell in each hand at your sides.
+  - Lower your body into a squat position by bending your knees and pushing your hips back.
+  - As you reach the bottom of the squat, explode upward, jumping off the ground.
+  - While in the air, quickly switch the position of your feet, landing with your opposite foot forward.
+  - Immediately lower your body back into a squat position and repeat the jump, switching your feet again.
+  - Continue alternating the position of your feet with each jump for the desired number of repetitions.
+
+---
+id: edbv1_jivWf8n
+waiting for: a description   # take this line out when the movement is written
+name: Dumbbell Preacher Curl
+muscles:
+  main: [biceps]
+  helping: [forearms]
+# the app says: dumbbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Sit on a preacher curl bench with your upper arms resting on the pad and your chest against it.
+  - Hold a dumbbell in each hand with your palms facing up and your arms fully extended.
+  - Keeping your upper arms stationary, exhale and curl the weights while contracting your biceps.
+  - Continue to raise the dumbbells until your biceps are fully contracted and the dumbbells are at shoulder level.
+  - Hold the contracted position for a brief pause as you squeeze your biceps.
+  - Inhale and slowly begin to lower the dumbbells back to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_bpJL2Qs
+waiting for: a description   # take this line out when the movement is written
+name: Dumbbell Pronate-Grip Triceps Extension
+muscles:
+  main: [triceps]
+  helping: [forearms]
+# the app says: dumbbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Sit on a bench or chair with your back straight and feet flat on the ground.
+  - Hold a dumbbell with both hands, palms facing down, and extend your arms straight up overhead.
+  - Keeping your upper arms close to your head and elbows pointing forward, slowly lower the dumbbell behind your head by bending your elbows.
+  - Pause for a moment, then extend your arms back up to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_mwpPcr1
+waiting for: a description   # take this line out when the movement is written
+name: Dumbbell Prone Incline Curl
+muscles:
+  main: [biceps]
+  helping: [forearms]
+# the app says: dumbbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Adjust the bench to a 45-degree incline.
+  - Lie face down on the bench with your chest and stomach resting against it.
+  - Hold a dumbbell in each hand with your palms facing down and your arms fully extended.
+  - Keeping your upper arms stationary, exhale and curl the weights while contracting your biceps.
+  - Continue to raise the weights until your biceps are fully contracted and the dumbbells are at shoulder level.
+  - Hold the contracted position for a brief pause as you squeeze your biceps.
+  - Inhale and slowly begin to lower the dumbbells back to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_9XjtHvS
+name: Dumbbell Pullover
+muscles:
+  main: [lower chest]
+  helping: [upper chest, lats, triceps]
+camera:
+  from: left
+body: lying
+equipment: dumbbell
+start:
+  arms raised: 90
+  arms to the side: 0
+  elbows bent: 15
+  elbows point: out
+  palms face: up
+end:
+  arms raised: 170
+steps:
+  - Lie flat on a bench with your head at one end and your feet on the floor.
+  - Hold a dumbbell with both hands and extend your arms straight above your chest.
+  - Keeping a slight bend in your elbows, slowly lower the dumbbell behind your head until you feel a stretch in your chest and shoulders.
+  - Pause for a moment, then raise the dumbbell back to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_c9MnDRp
+waiting for: a description   # take this line out when the movement is written
+name: Dumbbell Raise
+muscles:
+  main: [front delt]
+  helping: [traps, upper back]
+# the app says: dumbbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand with your feet shoulder-width apart and hold a dumbbell in each hand, palms facing your body.
+  - Keep your back straight and engage your core.
+  - Raise your arms out to the sides until they are parallel to the floor, keeping a slight bend in your elbows.
+  - Pause for a moment at the top, then slowly lower your arms back down to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_EKXOMEh
+waiting for: a description   # take this line out when the movement is written
+name: Dumbbell Rear Delt Row_shoulder
+muscles:
+  main: [rear delt]
+  helping: [traps, upper back]
+# the app says: dumbbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand with your feet shoulder-width apart and knees slightly bent.
+  - Hold a dumbbell in each hand with your palms facing your body.
+  - Bend forward at the waist, keeping your back straight and your core engaged.
+  - Extend your arms straight down towards the floor, with a slight bend in your elbows.
+  - Raise the dumbbells out to the sides, squeezing your shoulder blades together.
+  - Pause for a moment at the top, then slowly lower the dumbbells back to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_8DiFDVA
+waiting for: a description   # take this line out when the movement is written
+name: Dumbbell Rear Fly
+muscles:
+  main: [rear delt]
+  helping: [traps, upper back]
+# the app says: dumbbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand with your feet shoulder-width apart and hold a dumbbell in each hand.
+  - Bend your knees slightly and hinge forward at the hips, keeping your back straight.
+  - Extend your arms straight down towards the ground, palms facing each other.
+  - Keeping a slight bend in your elbows, lift your arms out to the sides and squeeze your shoulder blades together.
+  - Pause for a moment at the top, then slowly lower your arms back down to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_UzkLrem
+waiting for: a description   # take this line out when the movement is written
+name: Dumbbell Rear Lateral Raise (Support Head)
+muscles:
+  main: [rear delt]
+  helping: [traps, upper back]
+# the app says: dumbbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand with your feet shoulder-width apart and hold a dumbbell in each hand.
+  - Bend your knees slightly and hinge forward at the hips, keeping your back straight.
+  - Raise your arms out to the sides, keeping a slight bend in your elbows, until they are parallel to the ground.
+  - Pause for a moment at the top, then slowly lower your arms back down to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_v1qBec9
+waiting for: a description   # take this line out when the movement is written
+name: Dumbbell Rear Lateral Raise
+muscles:
+  main: [rear delt]
+  helping: [traps, upper back]
+# the app says: dumbbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand with your feet shoulder-width apart and hold a dumbbell in each hand, palms facing your body.
+  - Bend your knees slightly and hinge forward at the hips, keeping your back straight and core engaged.
+  - Raise your arms out to the sides, keeping a slight bend in your elbows, until they are parallel to the floor.
+  - Pause for a moment at the top, then slowly lower your arms back down to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_SSsBDwB
+waiting for: a description   # take this line out when the movement is written
+name: Dumbbell Rear Lunge
+muscles:
+  main: [quadriceps, glutes]
+  helping: [hamstrings, calves]
+# the app says: dumbbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand with your feet shoulder-width apart, holding a dumbbell in each hand.
+  - Take a step backward with your right foot, lowering your body into a lunge position.
+  - Bend your left knee and lower your body until your left thigh is parallel to the ground.
+  - Pause for a moment, then push through your left heel to return to the starting position.
+  - Repeat on the other side, stepping back with your left foot.
+
+---
+id: edbv1_e4ojVhP
+waiting for: a description   # take this line out when the movement is written
+name: Dumbbell Reverse-Grip Biceps Curl
+other names:
+  - dumbbell revers grip biceps curl
+muscles:
+  main: [biceps]
+  helping: [forearms]
+# the app says: dumbbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand up straight with a dumbbell in each hand, palms facing down and arms fully extended.
+  - Keeping your upper arms stationary, exhale and curl the weights while contracting your biceps.
+  - Continue to raise the weights until your biceps are fully contracted and the dumbbells are at shoulder level.
+  - Hold the contracted position for a brief pause as you squeeze your biceps.
+  - Inhale and slowly begin to lower the dumbbells back to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: Reverse_Flyes
+waiting for: a description   # take this line out when the movement is written
+name: Dumbbell Reverse Fly
+other names:
+  - Reverse Flyes
+muscles:
+  main: [rear delt]
+  helping: [upper back, traps]
+# the app says: dumbbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand with your feet shoulder-width apart and hold a dumbbell in each hand.
+  - Bend your knees slightly and hinge forward at the hips, keeping your back straight.
+  - Extend your arms straight down in front of you, palms facing each other.
+  - Keeping a slight bend in your elbows, raise your arms out to the sides until they are parallel to the ground.
+  - Pause for a moment at the top, then slowly lower your arms back down to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_O8Aq69u
+waiting for: a description   # take this line out when the movement is written
+name: Dumbbell Reverse Preacher Curl
+muscles:
+  main: [biceps]
+  helping: [forearms]
+# the app says: dumbbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Sit on a preacher bench with your upper arms resting on the pad and your chest against the support.
+  - Hold a dumbbell in each hand with an underhand grip, palms facing up.
+  - Keeping your upper arms stationary, exhale and curl the dumbbells as you contract your biceps.
+  - Continue to curl the dumbbells until your biceps are fully contracted and the dumbbells are at shoulder level.
+  - Hold the contracted position for a brief pause as you squeeze your biceps.
+  - Inhale and slowly lower the dumbbells back to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: Palms-Down_Dumbbell_Wrist_Curl_Over_A_Bench
+waiting for: a description   # take this line out when the movement is written
+name: Dumbbell Reverse Wrist Curl
+other names:
+  - Palms-Down Dumbbell Wrist Curl Over A Bench
+muscles:
+  main: [forearms]
+# the app says: dumbbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Sit on a bench or chair with your feet flat on the ground.
+  - Hold a dumbbell in each hand with an overhand grip, palms facing down.
+  - Rest your forearms on your thighs, allowing your wrists to hang off the edge.
+  - Slowly curl your wrists upward, bringing the dumbbells towards your body.
+  - Pause for a moment at the top, then slowly lower the dumbbells back down to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_prbWx1D
+waiting for: a description   # take this line out when the movement is written
+name: Dumbbell Rotation Reverse Fly
+muscles:
+  main: [rear delt]
+  helping: [traps, upper back]
+# the app says: dumbbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand with your feet shoulder-width apart and hold a dumbbell in each hand, palms facing inwards.
+  - Bend your knees slightly and hinge forward at the hips, keeping your back straight and chest up.
+  - Raise your arms out to the sides, keeping a slight bend in your elbows, until they are parallel to the floor.
+  - Rotate your arms so that your palms are facing downwards.
+  - Slowly lower your arms back to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_gH5fRsC
+waiting for: a description   # take this line out when the movement is written
+name: Dumbbell Seated Alternating Front Raise
+other names:
+  - dumbbell seated alternate front raise
+muscles:
+  main: [front delt]
+  helping: [traps, biceps]
+# the app says: dumbbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Sit on a bench with your back straight and feet flat on the ground.
+  - Hold a dumbbell in each hand with your palms facing your body and arms extended down by your sides.
+  - Keeping your arms straight, raise one dumbbell in front of you until it is parallel to the ground.
+  - Pause for a moment at the top, then slowly lower the dumbbell back down to the starting position.
+  - Repeat with the other arm.
+  - Alternate between arms for the desired number of repetitions.
+
+---
+id: edbv1_QT5Q0nK
+waiting for: a description   # take this line out when the movement is written
+name: Dumbbell Seated Alternating Press
+other names:
+  - dumbbell seated alternate press
+muscles:
+  main: [front delt]
+  helping: [middle delt, triceps, lower chest]
+# the app says: dumbbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Sit on a bench with a dumbbell in each hand, palms facing forward.
+  - Raise the dumbbells to shoulder height, with your elbows bent and palms facing forward.
+  - Press one dumbbell up overhead, fully extending your arm.
+  - Lower the dumbbell back down to shoulder height.
+  - Repeat with the other arm.
+  - Continue alternating arms for the desired number of repetitions.
+
+---
+id: edbv1_JhYSVwT
+waiting for: a description   # take this line out when the movement is written
+name: Dumbbell Seated Bench Extension
+muscles:
+  main: [triceps]
+  helping: [front delt]
+# the app says: dumbbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Sit on a bench with your back straight and feet flat on the ground.
+  - Hold a dumbbell with both hands and extend your arms straight up above your head.
+  - Slowly lower the dumbbell behind your head, keeping your elbows close to your ears.
+  - Pause for a moment, then raise the dumbbell back up to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_WgJnBH5
+waiting for: a description   # take this line out when the movement is written
+name: Dumbbell Seated Biceps Curl (On Stability Ball)
+muscles:
+  main: [biceps]
+  helping: [forearms]
+# the app says: dumbbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Sit on a stability ball with your feet flat on the ground and your back straight.
+  - Hold a dumbbell in each hand with your palms facing forward and your arms fully extended.
+  - Keeping your upper arms stationary, exhale and curl the dumbbells while contracting your biceps.
+  - Continue to raise the dumbbells until your biceps are fully contracted and the dumbbells are at shoulder level.
+  - Hold the contracted position for a brief pause as you squeeze your biceps.
+  - Inhale and slowly begin to lower the dumbbells back to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_TiaZTxx
+waiting for: a description   # take this line out when the movement is written
+name: Dumbbell Seated Curl
+muscles:
+  main: [biceps]
+  helping: [forearms]
+# the app says: dumbbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Sit on a bench with your feet flat on the ground and a dumbbell in each hand, palms facing forward.
+  - Keep your back straight and your elbows close to your torso.
+  - Exhale and curl the dumbbells up towards your shoulders, contracting your biceps.
+  - Pause for a moment at the top, then inhale and slowly lower the dumbbells back down to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_Ys97II0
+waiting for: a description   # take this line out when the movement is written
+name: Dumbbell Seated Front Raise
+muscles:
+  main: [front delt]
+  helping: [traps, biceps]
+# the app says: dumbbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Sit on a bench with your feet flat on the ground and a dumbbell in each hand, resting on your thighs.
+  - Keep your back straight and core engaged.
+  - Raise the dumbbells in front of you, with your palms facing down, until they are at shoulder level.
+  - Pause for a moment at the top, then slowly lower the dumbbells back down to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_KXyoEtA
+waiting for: a description   # take this line out when the movement is written
+name: Dumbbell Seated Inner Biceps Curl
+muscles:
+  main: [biceps]
+  helping: [forearms]
+# the app says: dumbbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Sit on a bench with your feet flat on the ground and hold a dumbbell in each hand, palms facing up.
+  - Rest your upper arms on your thighs, allowing the dumbbells to hang down.
+  - Keeping your upper arms stationary, curl the dumbbells up towards your shoulders by contracting your biceps.
+  - Pause for a moment at the top, then slowly lower the dumbbells back down to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_en550rk
+waiting for: a description   # take this line out when the movement is written
+name: Dumbbell Seated Kickback
+muscles:
+  main: [triceps]
+  helping: [front delt]
+# the app says: dumbbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Sit on a bench with your feet flat on the ground and hold a dumbbell in each hand.
+  - Bend your knees slightly and lean forward from your hips, keeping your back straight.
+  - Bring your upper arms close to your sides and keep your elbows bent at a 90-degree angle.
+  - Extend your arms straight back, squeezing your triceps at the top of the movement.
+  - Pause for a moment, then slowly lower the dumbbells back to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_hxyTtWj
+waiting for: a description   # take this line out when the movement is written
+name: Dumbbell Seated Lateral Raise
+other names:
+  - dumbbell seated lateral raise v. 2
+muscles:
+  main: [middle delt]
+  helping: [traps, upper back]
+# the app says: dumbbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Sit on a bench with your feet flat on the ground and a dumbbell in each hand, resting on your thighs.
+  - Keep your back straight and core engaged.
+  - Raise the dumbbells to your sides with a slight bend in your elbows, until your arms are parallel to the ground.
+  - Pause for a moment at the top, then slowly lower the dumbbells back down to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_uJmK7Z1
+waiting for: a description   # take this line out when the movement is written
+name: Dumbbell Seated Neutral Wrist Curl
+muscles:
+  main: [biceps]
+  helping: [forearms]
+# the app says: dumbbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Sit on a bench with your feet flat on the ground and hold a dumbbell in each hand, palms facing each other.
+  - Rest your forearms on your thighs, allowing the dumbbells to hang down.
+  - Keeping your wrists in a neutral position, curl the dumbbells up towards your shoulders.
+  - Pause for a moment at the top, then slowly lower the dumbbells back down to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_VQ3sNCn
+waiting for: a description   # take this line out when the movement is written
+name: Dumbbell Seated Single-Arm Kickback
+other names:
+  - dumbbell seated one arm kickback
+muscles:
+  main: [triceps]
+  helping: [front delt]
+# the app says: dumbbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Sit on a bench with your feet flat on the ground and hold a dumbbell in one hand.
+  - Bend your torso forward at the waist, keeping your back straight and parallel to the ground.
+  - Extend your arm straight back, keeping your elbow close to your body.
+  - Pause for a moment at the top, then slowly lower the dumbbell back to the starting position.
+  - Repeat for the desired number of repetitions, then switch arms.
+
+---
+id: edbv1_7f2jsqP
+waiting for: a description   # take this line out when the movement is written
+name: Dumbbell Seated Single-Arm Rotate
+other names:
+  - dumbbell seated one arm rotate
+muscles:
+  main: [forearms]
+  helping: [front delt, biceps]
+# the app says: dumbbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Sit on a bench with your back straight and hold a dumbbell in one hand, resting it on your thigh.
+  - Raise the dumbbell up to shoulder height, keeping your elbow close to your body.
+  - Rotate your forearm outward, away from your body, while keeping your upper arm stationary.
+  - Pause for a moment at the top, then slowly rotate your forearm back to the starting position.
+  - Repeat for the desired number of repetitions, then switch to the other arm.
+
+---
+id: edbv1_Ia7tumC
+waiting for: a description   # take this line out when the movement is written
+name: Dumbbell Seated Single-Leg Calf Raise
+other names:
+  - dumbbell seated one leg calf raise
+muscles:
+  main: [calves]
+  helping: [hamstrings, glutes]
+# the app says: dumbbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Sit on a bench or chair with your feet flat on the ground and a dumbbell resting on your right thigh.
+  - Extend your left leg straight out in front of you, keeping your foot flexed.
+  - Place the ball of your right foot on an elevated surface, such as a step or weight plate.
+  - Using your calf muscles, raise your right heel as high as possible.
+  - Pause for a moment at the top, then slowly lower your heel back down to the starting position.
+  - Repeat for the desired number of repetitions, then switch legs.
+
+---
+id: edbv1_2dImyQ8
+waiting for: a description   # take this line out when the movement is written
+name: Dumbbell Seated Palms Up Wrist Curl
+muscles:
+  main: [forearms]
+  helping: [biceps, front delt]
+# the app says: dumbbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Sit on a bench with your feet flat on the ground and hold a dumbbell in each hand, palms facing up.
+  - Rest your forearms on your thighs, allowing your wrists to hang off the edge.
+  - Slowly curl your wrists upward, squeezing your forearms at the top of the movement.
+  - Pause for a moment, then lower your wrists back down to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: edbv1_7D5bgLT
+waiting for: a description   # take this line out when the movement is written
+name: Dumbbell Seated Preacher Curl
+muscles:
+  main: [biceps]
+  helping: [forearms]
+# the app says: dumbbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Sit on a preacher curl bench with your feet flat on the floor.
+  - Hold a dumbbell in one hand with an underhand grip, resting your upper arm against the preacher pad.
+  - Keeping your upper arm stationary, exhale and curl the dumbbell up towards your shoulder.
+  - Pause for a moment at the top, then inhale and slowly lower the dumbbell back down to the starting position.
+  - Repeat for the desired number of repetitions, then switch arms.
+
+---
+id: edbv1_lyKCLmK
+waiting for: a description   # take this line out when the movement is written
+name: Dumbbell Seated Reverse-Grip Concentration Curl
+other names:
+  - dumbbell seated revers grip concentration curl
+muscles:
+  main: [biceps]
+  helping: [forearms]
+# the app says: dumbbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Sit on a bench with your feet flat on the ground and hold a dumbbell in one hand, palm facing up.
+  - Rest your elbow on the inside of your thigh, just above the knee.
+  - Keeping your upper arm stationary, exhale and curl the dumbbell towards your shoulder.
+  - Pause for a moment at the top, squeezing your biceps.
+  - Inhale and slowly lower the dumbbell back to the starting position.
+  - Repeat for the desired number of repetitions, then switch arms.
+
+---
+id: edbv1_f1jf47L
+waiting for: a description   # take this line out when the movement is written
+name: Dumbbell Seated Shoulder Press (Parallel-Grip)
+other names:
+  - dumbbell seated shoulder press (parallel grip)
+muscles:
+  main: [front delt]
+  helping: [middle delt, triceps, upper back]
+# the app says: dumbbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Sit on a bench with a dumbbell in each hand, palms facing inward.
+  - Raise the dumbbells to shoulder height, elbows bent and palms facing forward.
+  - Press the dumbbells upward until your arms are fully extended overhead.
+  - Pause for a moment at the top, then slowly lower the dumbbells back to shoulder height.
+  - Repeat for the desired number of repetitions.
+
+---
+id: Seated_Dumbbell_Press
+name: Dumbbell Seated Shoulder Press
+other names:
+  - Seated Dumbbell Press
+muscles:
+  main: [front delt]
+  helping: [middle delt, triceps]
+camera:
+  from: front
+body: seated
+equipment: dumbbells
+start:
+  arms raised: 80
+  elbows bent: 110
+  elbows point: down
+  palms face: forward
+end:
+  arms raised: 170
+  elbows bent: 5
+steps:
+  - Sit on a bench with a dumbbell in each hand, resting on your thighs.
+  - Raise the dumbbells to shoulder height, palms facing forward.
+  - Press the dumbbells upward until your arms are fully extended overhead.
+  - Pause for a moment at the top, then slowly lower the dumbbells back to shoulder height.
+  - Repeat for the desired number of repetitions.
+
+---
+id: Dumbbell_Shrug
+name: Dumbbell Shrug
+muscles:
+  main: [traps]
+  helping: [forearms]
+camera:
+  from: front
+equipment: dumbbells
+start:
+  palms face: in
+end:
+  shoulders lifted: 25
+steps:
+  - Stand with your feet shoulder-width apart and hold a dumbbell in each hand with your palms facing your body.
+  - Keep your arms straight and let the dumbbells hang by your sides.
+  - Raise your shoulders as high as possible, as if you are trying to touch your ears with your shoulders.
+  - Hold the contraction for a second, then slowly lower your shoulders back down to the starting position.
+  - Repeat for the desired number of repetitions.
+
+---
+id: Dumbbell_Side_Bend
+name: Dumbbell Side Bend
+muscles:
+  main: [obliques]
+  helping: [lower back]
+camera:
+  from: front
+equipment: dumbbell
+held with: right hand
+start:
+  side bend: -25
+  palms face: in
+  arms raised: 20
+  arms to the side: 90
+  left:
+    hands: behind head
+end:
+  side bend: 15
+  arms raised: 5
+steps:
+  - Stand up straight with your feet shoulder-width apart and hold a dumbbell in one hand, letting it hang down by your side.
+  - Keeping your back straight and your core engaged, slowly bend sideways at the waist towards the opposite side of the dumbbell, lowering the weight as far as you comfortably can.
+  - Pause for a moment, then slowly return to the starting position.
+  - Repeat for the desired number of repetitions, then switch sides and repeat.
+
+---
+id: edbv1_fTlkJop
+waiting for: a description   # take this line out when the movement is written
+name: Dumbbell Side Lying Single-Arm Raise
+other names:
+  - dumbbell side lying one hand raise
+muscles:
+  main: [front delt]
+  helping: [traps, upper back]
+# the app says: dumbbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Lie on your side with your legs extended and your head supported by your arm.
+  - Hold a dumbbell in your top hand with your palm facing down.
+  - Keeping your arm straight, raise the dumbbell up to shoulder height.
+  - Pause for a moment at the top, then slowly lower the dumbbell back down to the starting position.
+  - Repeat for the desired number of repetitions, then switch sides.
+
+---
+id: edbv1_1kB3Wmk
+waiting for: a description   # take this line out when the movement is written
+name: Dumbbell Single-Leg Calf Raise
+other names:
+  - dumbbell single leg calf raise
+muscles:
+  main: [calves]
+# the app says: dumbbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand on the edge of a step or platform with your heels hanging off and your toes on the step.
+  - Hold a dumbbell in one hand and place your other hand on a wall or railing for support.
+  - Raise your heel as high as possible, lifting your body up onto your toes.
+  - Pause for a moment at the top, then slowly lower your heel back down below the step.
+  - Repeat for the desired number of repetitions, then switch to the other leg.
+
+---
+id: Split_Squat_with_Dumbbells
+waiting for: a description   # take this line out when the movement is written
+name: Dumbbell Single-Leg Split Squat
+other names:
+  - Split Squat with Dumbbells
+  - dumbbell single leg split squat
+muscles:
+  main: [quadriceps, glutes]
+  helping: [adductors]
+# the app says: dumbbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand with your feet shoulder-width apart, holding a dumbbell in each hand.
+  - Take a step forward with one foot and position your feet so that your front foot is flat on the ground and your back foot is elevated on a bench or step.
+  - Lower your body by bending your front knee and hip, keeping your back knee slightly bent and your back heel off the ground.
+  - Continue lowering until your front thigh is parallel to the ground, then push through your front heel to return to the starting position.
+  - Repeat for the desired number of repetitions, then switch legs and repeat.
+
+---
+id: edbv1_H6ybluc
+waiting for: a description   # take this line out when the movement is written
+name: Dumbbell Single-Leg Squat
+other names:
+  - dumbbell single leg squat
+muscles:
+  main: [quadriceps, glutes]
+  helping: [hamstrings, calves]
+# the app says: dumbbell
+body: 
+equipment: 
+start:
+end:
+steps:
+  - Stand with your feet shoulder-width apart, holding a dumbbell in each hand.
+  - Extend one leg forward and keep it off the ground throughout the exercise.
+  - Bend your standing leg and lower your body down as if sitting back into a chair.
+  - Keep your chest up and your back straight.
+  - Pause for a moment at the bottom, then push through your heel to return to the starting position.
+  - Repeat for the desired number of repetitions, then switch legs.
