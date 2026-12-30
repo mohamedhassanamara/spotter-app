@@ -20,6 +20,7 @@ import '../domain/schedule.dart';
 import 'cardio_engine_providers.dart';
 import 'cardio_plan.dart';
 import 'cardio_providers.dart';
+import 'engine_moment.dart';
 import 'imported_providers.dart';
 import 'imported_session_repository.dart';
 
@@ -235,19 +236,13 @@ class CardioRewards {
       ErrorLog.instance.recordCaught(e, st);
     }
 
-    // The Engine: a new tier or level is a moment; a drop is quiet.
+    // The Engine: a new tier or level is a moment; a drop is quiet. It stays unseen until its screen was there.
     (EngineRank, EngineRank)? up;
-    final rank = _ref.read(engineRankProvider);
-    final s = _ref.read(currentCardioSettingsProvider);
-    final ctl = _ref.read(cardioSettingsControllerProvider);
-    if (rank != null) {
-      final seen = s.engineSeenPosition;
-      if (seen != null) {
-        final before = engineRankFromPercentile(_percentileOf(seen));
-        if (rank.ordinal > before.ordinal) up = (before, rank);
-      }
-      await ctl.setEngineSeen(rank.position);
-      if (s.enginePeakPosition == null || rank.position > s.enginePeakPosition!) await ctl.setEnginePeak(rank.position);
+    EngineRank? rank;
+    try {
+      (:rank, :up) = await _ref.read(engineMomentProvider).check();
+    } catch (e, st) {
+      ErrorLog.instance.recordCaught(e, st);
     }
     return CardioSummary(
       id: id,
@@ -263,12 +258,6 @@ class CardioRewards {
       rankUp: up,
       engineAfter: rank,
     );
-  }
-
-  double _percentileOf(double pos) {
-    final t = (pos ~/ 3).clamp(0, 6);
-    final lo = EngineRankConfig.bands[t], hi = EngineRankConfig.bands[t + 1];
-    return lo + ((pos - t * 3) / 3).clamp(0.0, 1.0) * (hi - lo);
   }
 }
 

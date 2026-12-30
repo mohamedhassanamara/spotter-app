@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -15,8 +17,11 @@ import '../../workout/presentation/finish_splash.dart';
 import '../data/cardio_live.dart';
 import '../data/cardio_plan.dart';
 import '../data/cardio_rewards.dart';
+import '../data/engine_moment.dart';
 import '../data/imported_providers.dart';
 import '../data/imported_session_repository.dart';
+import '../domain/effort_score.dart';
+import '../domain/engine_rank.dart';
 import 'after/emoji_rating.dart';
 import 'engine_rank_up_screen.dart';
 import 'imported_widgets.dart';
@@ -47,6 +52,33 @@ class _CardioResultScreenState extends ConsumerState<CardioResultScreen> {
   CardioSummary? _summary;
   var _known = false;
   _Stage? _stage;
+  (EngineRank, EngineRank)? _rankUp;
+
+  /// The VO2 max of a session often reaches Health while its result is being looked at.
+  static const _looksAgain = [Duration(seconds: 4), Duration(seconds: 12), Duration(seconds: 30), Duration(seconds: 60)];
+  final _timers = <Timer>[];
+
+  @override
+  void dispose() {
+    for (final t in _timers) {
+      t.cancel();
+    }
+    super.dispose();
+  }
+
+  void _found((EngineRank, EngineRank) up) {
+    ref.read(pendingEngineRankUpProvider.notifier).set(up);
+    setState(() => _rankUp = up);
+  }
+
+  Future<void> _lookAgain() async {
+    if (_rankUp != null || _stage == null || _stage!.index > _Stage.result.index) return;
+    try {
+      final up = (await ref.read(engineMomentProvider).check()).up;
+      // Later than its place in the show: Cardio shows it.
+      if (up != null && mounted && _rankUp == null && _stage!.index <= _Stage.result.index) _found(up);
+    } catch (_) {}
+  }
 
   @override
   void initState() {
@@ -57,7 +89,11 @@ class _CardioResultScreenState extends ConsumerState<CardioResultScreen> {
         _summary = s;
         _known = true;
       });
-      if (s?.rankUp case final up?) ref.read(pendingEngineRankUpProvider.notifier).set(up);
+      if (s?.rankUp case final up?) {
+        _found(up);
+      } else {
+        _timers.addAll([for (final d in _looksAgain) Timer(d, _lookAgain)]);
+      }
     });
   }
 
@@ -66,7 +102,7 @@ class _CardioResultScreenState extends ConsumerState<CardioResultScreen> {
     return [
       _Stage.splash,
       _Stage.result,
-      if (s?.rankUp != null) _Stage.engine,
+      if (_rankUp != null) _Stage.engine,
       if (s != null && s.streakAfter > s.streakBefore) _Stage.streak,
       if (s != null && (s.xp > 0 || s.credits.isNotEmpty) && s.levelBefore > 0) _Stage.rewards,
     ];
@@ -74,7 +110,10 @@ class _CardioResultScreenState extends ConsumerState<CardioResultScreen> {
 
   void _next() {
     final all = _stages, i = all.indexOf(_stage!) + 1;
-    if (i < all.length) return setState(() => _stage = all[i]);
+    if (i < all.length) {
+      if (all[i] == _Stage.engine) unawaited(ref.read(engineMomentProvider).shown(_rankUp!.$2));
+      return setState(() => _stage = all[i]);
+    }
     ref.read(pendingEngineRankUpProvider.notifier).set(null);
     context.go(Routes.cardio);
   }
@@ -186,6 +225,10 @@ class _Result extends ConsumerWidget {
             ]),
             const SizedBox(height: 10),
           ],
+          if (rec.effort case final effort?) ...[
+            FadeUp(delay: const Duration(milliseconds: 600), child: _EffortCard(effort: effort, measured: effortFromHeart(rec.zoneSeconds, row.durationSec))),
+            const SizedBox(height: 10),
+          ],
           if (plan != null) ...[
             const SizedBox(height: 2),
             FadeUp(delay: const Duration(milliseconds: 700), child: _PlanCard(plan: plan, rec: rec)),
@@ -248,6 +291,31 @@ class _Result extends ConsumerWidget {
           ]),
         ]),
       ),
+    );
+  }
+}
+
+/// How hard it was, as Health gets it, and what that is based on.
+class _EffortCard extends StatelessWidget {
+  const _EffortCard({required this.effort, required this.measured});
+  final int effort;
+  final bool measured;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    return SCard(
+      key: const ValueKey('result-effort'),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Expanded(child: Text('Effort', style: AppType.title)),
+          Text('$effort of 10 · ${effortWord(effort)}', key: const ValueKey('result-effort-value'), style: AppType.title.copyWith(color: AppColors.ink(AppColors.streak))),
+        ]),
+        const SizedBox(height: 12),
+        SProgressBar(value: effort / 10, height: 10, color: AppColors.streak),
+        const SizedBox(height: 10),
+        Text(measured ? 'From your time in each heart rate zone.' : 'From the plan, because there was too little heart rate.', style: AppType.bodyS.copyWith(color: t.textSecondary)),
+      ]),
     );
   }
 }

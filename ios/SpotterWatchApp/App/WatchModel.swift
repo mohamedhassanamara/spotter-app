@@ -254,7 +254,7 @@ final class WatchModel {
     Task {
       var ok = false
       if save && toHealth && recorded {
-        ok = await recorder.finish(at: end, segments: segments(t.session, end: end), effort: t.session.effortScore)
+        ok = await recorder.finish(at: end, segments: segments(t.session, end: end), effort: t.session.run.map { $0.effort(zoneSeconds: t.heart.zoneSeconds, end: end) } ?? t.session.effortScore)
       } else {
         recorder.discard()
       }

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 
 import '../../../core/db/database.dart';
+import '../domain/effort_score.dart';
 import '../domain/max_hr.dart';
 import '../domain/plan_json.dart';
 import '../domain/plan_models.dart';
@@ -32,6 +33,9 @@ class ImportedRecord {
       return const {};
     }
   }
+
+  /// How hard it was, 1–10, as Health gets it.
+  int? get effort => cardioEffort(zoneSeconds: zoneSeconds, steps: [for (final s in planned?.steps ?? const <SessionStep>[]) (seconds: s.seconds, zone: s.zone)], seconds: row.durationSec);
 
   /// Done with Spotter, on the phone or the watch.
   bool get isOwn => row.origin == 'watch' || row.origin == 'phone';

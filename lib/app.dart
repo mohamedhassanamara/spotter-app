@@ -13,7 +13,9 @@ import 'core/ui/mythic_effects.dart';
 import 'core/widgets/keyboard_dismisser.dart';
 import 'features/cardio/data/cardio_live.dart';
 import 'features/cardio/data/cardio_plan.dart';
+import 'features/cardio/data/engine_moment.dart';
 import 'features/cardio/data/health_access.dart';
+import 'features/cardio/presentation/engine_rank_up_screen.dart';
 import 'features/gamification/data/streak_service.dart';
 import 'features/tutorials/presentation/exercise_demo.dart';
 import 'features/workout/data/equipment_sync.dart';
@@ -226,13 +228,41 @@ class _SpotterAppState extends ConsumerState<SpotterApp> {
     await ref.read(healthSyncProvider.notifier).sync();
     // Types added after the first prompt (VO2 max, …) are asked for as soon as they are missing.
     await ref.read(cardioHealthAccessProvider).ensure();
+    await _engineRankUp();
   }
 
-  /// Back on Home with nothing over it: the moment for the app icon to catch up with the overall rank.
-  void _onPage() {
+  bool _on(Set<String> pages) {
     final at = _router?.routerDelegate.currentConfiguration;
-    if (at == null || at.isEmpty || at.uri.path != Routes.home || at.last is ImperativeRouteMatch) return;
-    _step(() => ref.read(appIconSyncProvider).run());
+    return at != null && at.isNotEmpty && pages.contains(at.uri.path) && at.last is! ImperativeRouteMatch;
+  }
+
+  bool _lookingAtEngine = false;
+
+  /// A cardio rank-up nobody has seen: its VO2 max reached Health after the session was over. Shown on Home or Cardio, never during a workout.
+  Future<void> _engineRankUp() async {
+    const pages = {Routes.home, Routes.cardio};
+    if (_lookingAtEngine || !_on(pages)) return;
+    _lookingAtEngine = true;
+    try {
+      final settings = await ref.read(settingsProvider.future);
+      if (!settings.onboarded || !settings.healthPermissionsRequested) return;
+      final up = (await ref.read(engineMomentProvider).check()).up;
+      if (up == null || await ref.read(sessionRepositoryProvider).loadActive() != null || await ref.read(cardioRunnerProvider).current() != null) return;
+      // Null: not told yet, right after the launch.
+      final life = WidgetsBinding.instance.lifecycleState;
+      if (!mounted || !_on(pages) || life != null && life != AppLifecycleState.resumed) return;
+      ref.read(pendingEngineRankUpProvider.notifier).set(up);
+      _show(Routes.cardioRankUp);
+      await ref.read(engineMomentProvider).shown(up.$2);
+    } finally {
+      _lookingAtEngine = false;
+    }
+  }
+
+  /// Back on Home with nothing over it: the moment for the app icon to catch up with the overall rank, and for a cardio rank-up that came late.
+  void _onPage() {
+    _step(_engineRankUp);
+    if (_on({Routes.home})) _step(() => ref.read(appIconSyncProvider).run());
   }
 
   void _onTheme() {

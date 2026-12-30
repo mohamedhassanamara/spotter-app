@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/ui/ui.dart';
+import '../../../core/widgets/fit_text.dart';
 import '../../../core/widgets/game_ui.dart';
 import '../../workout/data/finish_service.dart';
 import '../domain/ranks.dart';
@@ -237,21 +238,24 @@ class _RankUpScreenState extends State<RankUpScreen> with TickerProviderStateMix
                         // The lifts that went up as well.
                         Opacity(
                           opacity: rest,
-                          child: Wrap(
-                            alignment: WrapAlignment.center,
-                            spacing: 14,
-                            runSpacing: 10,
-                            children: [
-                              for (final o in others.take(3))
-                                SizedBox(
-                                  width: 96,
-                                  child: Column(mainAxisSize: MainAxisSize.min, children: [
-                                    RankBadge(score: o.toScore, size: BadgeSize.small, width: 44, animate: false),
-                                    const SizedBox(height: 4),
-                                    Text(o.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-                                  ]),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            // They share the whole width, so their names have room.
+                            child: Row(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                              for (final (i, o) in others.take(3).indexed) ...[
+                                if (i > 0) SizedBox(width: others.length == 2 ? 28 : 12),
+                                Flexible(
+                                  child: ConstrainedBox(
+                                    constraints: BoxConstraints(maxWidth: others.length == 1 ? 260 : 160),
+                                    child: Column(mainAxisSize: MainAxisSize.min, children: [
+                                      RankBadge(score: o.toScore, size: BadgeSize.small, width: 44, animate: false),
+                                      const SizedBox(height: 6),
+                                      FitText(o.name, maxLines: 2, minSize: 11, textAlign: TextAlign.center, style: TextStyle(fontSize: 14, height: 1.2, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
+                                    ]),
+                                  ),
                                 ),
-                            ],
+                              ],
+                            ]),
                           ),
                         ),
                         const Spacer(flex: 3),

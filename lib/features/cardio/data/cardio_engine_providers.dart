@@ -21,15 +21,8 @@ final enginePeakProvider = Provider.autoDispose<EngineRank?>((ref) {
   final stored = ref.watch(cardioSettingsProvider).value?.enginePeakPosition;
   if (cur == null && stored == null) return null;
   final pos = [?cur?.position, ?stored].reduce((a, b) => a > b ? a : b);
-  return engineRankFromPercentile(_percentileOfPosition(pos));
+  return engineRankAt(pos);
 });
-
-// The inverse of the band mapping (position → percentile).
-double _percentileOfPosition(double pos) {
-  final t = (pos ~/ 3).clamp(0, 6);
-  final lo = EngineRankConfig.bands[t], hi = EngineRankConfig.bands[t + 1];
-  return lo + ((pos - t * 3) / 3).clamp(0.0, 1.0) * (hi - lo);
-}
 
 /// The Engine over time, from the VO2 max readings (percentile for the age on that day).
 final engineHistoryProvider = FutureProvider<List<EvolutionSample>>((ref) async {

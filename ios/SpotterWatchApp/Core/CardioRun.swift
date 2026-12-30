@@ -85,6 +85,28 @@ public struct CardioRun: Codable, Equatable, Sendable {
   /// When it ended if it is ended now: a session left paused ended when the pause began.
   public func end(_ now: Date) -> Date { pausedAt.map { Date(timeIntervalSince1970: $0 / 1000) } ?? now }
 
+  /// How hard it was, 1–10, the same as on the iPhone (lib/features/cardio/domain/effort_score.dart): from the time in each heart-rate zone, hard
+  /// minutes weighing more; from the zones of the steps that were done when less than half was measured.
+  public func effort(zoneSeconds: [Double], end: Date) -> Int? {
+    let seconds = Double(active(end))
+    guard seconds > 0 else { return nil }
+    var time = zoneSeconds.count == 5 ? zoneSeconds : [0, 0, 0, 0, 0]
+    if time.reduce(0, +) * 2 < seconds {
+      time = [0, 0, 0, 0, 0]
+      var left = seconds
+      for s in steps {
+        let part = Swift.min(left, Double(s.s))
+        if part <= 0 { break }
+        time[Swift.min(5, Swift.max(1, s.z)) - 1] += part
+        left -= part
+      }
+    }
+    let total = time.reduce(0, +)
+    guard total > 0 else { return nil }
+    let mean = pow(time.enumerated().reduce(0.0) { $0 + $1.element * pow(Double(2 * ($1.offset + 1)), 4) } / total, 0.25)
+    return Swift.min(10, Swift.max(1, Int(mean.rounded()) + (seconds < 900 ? -1 : seconds > 3600 ? 1 : 0)))
+  }
+
   mutating func pause(_ at: Double) { if pausedAt == nil { pausedAt = Swift.max(at, startedAt) } }
   mutating func resume(_ at: Double) {
     guard let p = pausedAt else { return }

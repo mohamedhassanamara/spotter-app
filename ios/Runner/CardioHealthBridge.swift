@@ -167,10 +167,20 @@ final class CardioHealthBridge {
       builder.addMetadata(meta) { _, _ in
         builder.endCollection(withEnd: end) { ok, _ in
           guard ok else { done(false); return }
-          builder.finishWorkout { workout, _ in done(workout != nil) }
+          builder.finishWorkout { workout, _ in
+            guard let workout else { done(false); return }
+            self.rate(workout, args["effort"] as? NSNumber) { done(true) }
+          }
         }
       }
     }
+  }
+
+  /// Puts how hard it was (1–10) on a saved workout. The workout is there either way.
+  private func rate(_ workout: HKWorkout, _ effort: NSNumber?, _ then: @escaping () -> Void) {
+    guard #available(iOS 18.0, *), let effort, store.authorizationStatus(for: HKQuantityType(.workoutEffortScore)) == .sharingAuthorized else { then(); return }
+    let sample = HKQuantitySample(type: HKQuantityType(.workoutEffortScore), quantity: HKQuantity(unit: .appleEffortScore(), doubleValue: effort.doubleValue), start: workout.startDate, end: workout.endDate)
+    store.relateWorkoutEffortSample(sample, with: workout, activity: nil) { _, _ in then() }
   }
 
   /// The workout type of a session's machine (the Watch app has the same table: App/Recorder.swift).

@@ -13,6 +13,7 @@ import 'package:spotter/features/cardio/data/cardio_live.dart';
 import 'package:spotter/features/cardio/data/cardio_plan.dart';
 import 'package:spotter/features/cardio/data/cardio_providers.dart';
 import 'package:spotter/features/cardio/data/cardio_rewards.dart';
+import 'package:spotter/features/cardio/data/engine_moment.dart';
 import 'package:spotter/features/cardio/data/imported_providers.dart';
 import 'package:spotter/features/cardio/data/imported_session_repository.dart';
 import 'package:spotter/features/cardio/domain/cardio_goal.dart';
@@ -25,6 +26,7 @@ import 'package:spotter/features/cardio/domain/schedule.dart';
 import 'package:spotter/features/cardio/domain/session_results.dart';
 import 'package:spotter/features/cardio/domain/starting_level.dart';
 import 'package:spotter/features/cardio/domain/vo2_norms.dart';
+import 'package:spotter/features/readiness/domain/metrics_aggregator.dart' show TimedValue;
 import 'package:spotter/features/watch/domain/watch_protocol.dart' show watchLastKey;
 
 import '../support/fake_cardio.dart';
@@ -38,6 +40,7 @@ void main() {
   late AppDatabase db;
   late ProviderContainer c;
   late FakeCardioHealthSource health;
+  final vo2 = <TimedValue>[];
   List<HrSample> Function(DateTime, DateTime)? heart;
 
   const q = Questionnaire(healthGoals: {HealthGoal.generalHealth}, runAbility: RunAbility.fiveTo15, preferredWeekdays: {1, 3, 5}, equipment: Equipment(treadmill: true, bike: true));
@@ -46,7 +49,11 @@ void main() {
     now = monday;
     heart = null;
     db = AppDatabase(NativeDatabase.memory());
+    vo2
+      ..clear()
+      ..add(TimedValue(monday.subtract(const Duration(days: 9)), monday.subtract(const Duration(days: 9)), 38));
     health = FakeCardioHealthSource(
+      vo2Samples: vo2,
       profileValue: CardioProfile(dateOfBirth: DateTime(1996), sex: BiologicalSex.male),
       hrSource: (a, b) => heart?.call(a, b) ?? const [],
     );
@@ -241,6 +248,44 @@ void main() {
     final again = CardioRunner(_refOf(c));
     await again.settle();
     expect((health.saved.single['activity'], (await rows()).single.row.healthSynced), ('elliptical', true));
+  });
+
+  test('the effort goes to Health with the session', () async {
+    heart = (a, b) => [for (var t = a; t.isBefore(b); t = t.add(const Duration(seconds: 5))) HrSample(t, 185)];
+    var run = await runner().start(easySession(30, CardioModality.bike));
+    now = now.add(const Duration(minutes: 30));
+    await runner().summaryOf((await runner().finish(run.id))!);
+    await pumpEventQueue();
+    heart = null;
+    run = await runner().start(easySession(30, CardioModality.bike));
+    now = now.add(const Duration(minutes: 30));
+    await runner().summaryOf((await runner().finish(run.id))!);
+    await pumpEventQueue();
+    expect(health.saved.map((w) => w['effort']), [greaterThanOrEqualTo(8), inInclusiveRange(3, 4)]);
+  });
+
+  test('a VO2 max that came during the session: its rank-up is found at the end, and stays until it was shown', () async {
+    final moment = c.read(engineMomentProvider);
+    expect((await moment.check()).up, isNull, reason: 'the first rank is only noted');
+    final run = await runner().start(easySession(20, CardioModality.outdoorRun));
+    now = now.add(const Duration(minutes: 20));
+    vo2.add(TimedValue(now, now, 50));
+    final sum = (await runner().summaryOf((await runner().finish(run.id))!))!;
+    final (from, to) = sum.rankUp!;
+    expect(to.ordinal, greaterThan(from.ordinal));
+    expect((await moment.check()).up, isNotNull, reason: 'nobody has seen it');
+    await moment.shown(to);
+    expect((await moment.check()).up, isNull);
+  });
+
+  test('a VO2 max that came after the session is found the next time somebody looks', () async {
+    final moment = c.read(engineMomentProvider);
+    await moment.check();
+    final run = await runner().start(easySession(20, CardioModality.outdoorRun));
+    now = now.add(const Duration(minutes: 20));
+    expect((await runner().summaryOf((await runner().finish(run.id))!))!.rankUp, isNull);
+    vo2.add(TimedValue(now, now, 50));
+    expect((await moment.check()).up, isNotNull);
   });
 
   test('the kinds of session', () => expect(easySession(20, CardioModality.bike).type, SessionType.steadyMachine));

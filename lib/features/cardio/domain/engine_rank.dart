@@ -52,7 +52,12 @@ EngineRank engineRankFromPercentile(double percentile) {
   }
   final lo = EngineRankConfig.bands[t], hi = EngineRankConfig.bands[t + 1];
   final f = ((p - lo) / (hi - lo)).clamp(0.0, 1.0);
-  final position = (t * 3 + f * 3).clamp(0.0, 21.0 - 1e-9);
+  return engineRankAt(t * 3 + f * 3);
+}
+
+/// The rank at a [EngineRank.position].
+EngineRank engineRankAt(double at) {
+  final position = at.clamp(0.0, 21.0 - 1e-9);
   final tier = EngineTier.values[(position ~/ 3).clamp(0, 6)];
   final within = position - tier.index * 3;
   if (tier == EngineTier.supernova) {

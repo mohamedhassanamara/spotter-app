@@ -362,6 +362,7 @@ class CardioRunner {
       'title': row.title,
       'kcal': ?row.kcal,
       'metres': ?row.distanceM,
+      'effort': ?ImportedRecord(row).effort,
       ...?recorded,
     };
     // What a Wear OS watch measured can arrive with no screen open; its own channel is there then, the other one is not.

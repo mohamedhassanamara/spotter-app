@@ -29,6 +29,22 @@ final class CardioTests: XCTestCase {
     XCTAssertEqual(r.at(t(390)).over, 30)
   }
 
+  /// The same numbers as test/cardio/effort_score_test.dart.
+  func testEffortComesFromTheHeartOrElseFromTheSteps() {
+    func effort(_ zones: [Double], _ minutes: Double) -> Int? {
+      ride().effort(zoneSeconds: zones.map { $0 * 60 }, end: t(minutes * 60))
+    }
+    XCTAssertEqual(effort([30, 0, 0, 0, 0], 30), 2)
+    XCTAssertEqual(effort([10, 20, 0, 0, 0], 30), 4)
+    XCTAssertEqual(effort([10, 0, 20, 0, 0], 30), 5)
+    XCTAssertEqual(effort([10, 12, 0, 16, 0], 38), 7)
+    XCTAssertEqual(effort([0, 17, 0, 0, 8], 25), 8)
+    XCTAssertEqual(effort([0, 0, 0, 0, 30], 30), 10)
+    XCTAssertEqual(effort([0, 80, 0, 0, 0], 80), 5)
+    XCTAssertEqual(effort([0, 0, 0, 0, 0], 6), 2, "the steps: an easy walk-run, and short")
+    XCTAssertNil(effort([0, 0, 0, 0, 0], 0))
+  }
+
   func testAnotherMachineLowersTheRangesAndRenamesRunning() {
     let r = ride(on: 1)
     XCTAssertEqual(r.steps[1], RunStep(k: "work", s: 180, z: 2, n: "Faster", lo: 131, hi: 144))

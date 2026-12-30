@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/ui/ui.dart';
 import '../../../core/widgets/common.dart';
+import '../../../core/widgets/fit_text.dart';
 import '../../workout/data/finish_service.dart';
 import '../domain/ranks.dart';
 import 'rank_badge.dart';
@@ -312,7 +313,7 @@ class _GainRow extends StatelessWidget {
                     Expanded(
                       child: large
                           ? _rankText(from, to, shown, color, AppType.titleL)
-                          : Text(change.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppType.title.copyWith(fontSize: 16)),
+                          : FitText(change.name, maxLines: 2, minSize: 13, style: AppType.title.copyWith(fontSize: 16)),
                     ),
                     const SizedBox(width: 8),
                     Text(from == null ? 'NEW' : '+$gainLp RR',

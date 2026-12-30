@@ -2302,3 +2302,8 @@ Three sets of nine icons, one per overall tier: the rank's emblem on a weight pl
 - **iPhone:** alternate icon sets in Runner's asset catalog (`ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES`), switched by `AppDelegate`.
 - **Android:** one `activity-alias` per icon with exactly one enabled, switched by `AppIconBridge` when the app leaves the screen. `MainActivity` keeps a launcher filter no launcher matches, because `flutter run` doesn't know aliases.
 - **Watches** keep the main icon. watchOS has no alternate icons; Wear OS could switch aliases like the phone does, but both watches are kept the same.
+
+## The end of a cardio session: effort and rank-up
+
+- **Effort in Apple Health (1–10)** comes from the time in each heart-rate zone: zones 1–5 are worth 2, 4, 6, 8 and 10, averaged as fourth powers so that hard minutes weigh more than the walks between them; under 15 minutes is one less, over an hour one more. With less than half of the session measured, the zones of the planned steps that were done stand in. The iPhone (`effort_score.dart`) and the Watch (`CardioRun.swift`) use the same rule and the same test numbers; the result screen shows the score and what it is based on. Health Connect has no such field.
+- **The cardio rank-up waits until it was seen.** The rank follows VO2 max, which the watch writes to Health seconds to hours after an outdoor session. So the end of a session reads it again, the result screen keeps looking for a minute, and Home and Cardio look whenever they are opened (`engine_moment.dart`). It never shows during a workout, and only once.
