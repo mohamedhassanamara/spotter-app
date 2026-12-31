@@ -189,13 +189,14 @@ start:
   elbows bent: 5
 end:
   twist: -30
-  back rounded: 20
+  back rounded: 35
   right:
-    hips bent: 120
+    hips bent: 105
     knees: 5
   left:
-    arms raised: 85
-    arms to the side: -15
+    arms raised: 125
+    arms to the side: -10
+    elbows bent: 0
 steps:
   - Start by sitting on the ground with your knees bent and feet flat on the floor.
   - Place your hands behind you, fingers pointing towards your feet, and lift your hips off the ground.
@@ -401,8 +402,9 @@ name: Standing Calf Raise (On a Staircase)
 muscles:
   main: [calves]
 camera:
-  from: left
+  from: front left
 feet on: 12
+also show: [staircase]
 start:
   heels up: -20
 end:
@@ -451,17 +453,28 @@ muscles:
   helping: [forearms, front delt]
 camera:
   from: left
+body: standing
+also show: [tire on floor]
 equipment: sledgehammer
-start:
-  arms raised: 150
-  arms to the side: 0
-  elbows bent: 60
-  palms face: in
-end:
-  lean: 45
-  knees: 40
-  arms raised: 50
-  elbows bent: 10
+positions:
+  1:
+    knees: 10
+    lean: -4
+    arms raised: 140
+    arms to the side: 0
+    elbows bent: 95
+    elbows point: forward-up
+    palms face: in
+  2:
+    lean: 12
+    knees: 18
+    arms raised: 120
+    elbows bent: 15
+  3:
+    lean: 42
+    knees: 38
+    arms raised: 78
+    elbows bent: 8
 steps:
   - Stand with your feet shoulder-width apart and hold the sledge hammer with both hands.
   - Engage your core and keep your back straight.
@@ -543,6 +556,10 @@ muscles:
   helping: [forearms]
 camera:
   from: left
+  close up: left hand
+  close up from: front left
+  close up height: 30
+  small picture shows: end
 body: seated
 on: machine seat
 back rest: no
@@ -559,12 +576,11 @@ start:
 end:
   elbows bent: 120
 steps:
-  - Adjust the seat height and position yourself on the leverage machine.
-  - Grasp the handles with an underhand grip, palms facing up.
-  - Rest your upper arms on the preacher pad, ensuring your elbows are fully extended.
-  - Keeping your upper arms stationary, exhale and curl the handles towards your shoulders.
-  - Pause for a moment at the top of the movement, squeezing your biceps.
-  - Inhale and slowly lower the handles back to the starting position, fully extending your elbows.
+  - Set the seat so that your upper arms lie flat on the pad, and hold the handles from above, knuckles up.
+  - Keep your upper arms on the pad.
+  - Bend your elbows and raise the handles, knuckles first, until your forearms almost touch your upper arms.
+  - Pause for a moment. Your wrists stay straight and your palms never turn up.
+  - Lower slowly until your arms are almost straight.
   - Repeat for the desired number of repetitions.
 
 ---
@@ -611,16 +627,16 @@ muscles:
   helping: [upper chest, front delt]
 camera:
   from: left
-body: lying
+body: bridge
 on: ball
 equipment: dumbbells
 start:
-  lean: 30
   arms raised: 20
   arms to the side: 40
   elbows bent: 110
   elbows point: back-down
   palms face: in
+  hips height: 45
 end:
   arms raised: 115
   arms to the side: 0
@@ -682,12 +698,12 @@ muscles:
   helping: [front delt, upper chest]
 camera:
   from: right
-body: lying
+body: bridge
 on: ball
 equipment: dumbbell
 held with: right hand
 start:
-  lean: 30
+  hips height: 38
   left:
     hands: on hips
   right:
@@ -720,11 +736,12 @@ muscles:
   helping: [front delt, lower chest]
 camera:
   from: right
-body: lying
+body: bridge
 on: ball
 equipment: dumbbell
 held with: right hand
 start:
+  hips height: 52
   left:
     hands: on hips
   right:
@@ -921,7 +938,7 @@ muscles:
   main: [biceps]
   helping: [forearms]
 camera:
-  from: left
+  from: front left
 body: seated
 back rest: no
 equipment: ez bar
@@ -1033,8 +1050,8 @@ start:
   left:
     hands: on knees
   right:
-    arms raised: 40
-    arms to the side: 25
+    arms raised: 45
+    arms to the side: -5
     elbows bent: 10
     elbows point: back
     palms face: forward
@@ -1171,6 +1188,10 @@ muscles:
   helping: [forearms]
 camera:
   from: right
+  close up: right hand
+  close up from: front right
+  close up height: 30
+  small picture shows: end
 body: seated
 back rest: no
 equipment: cable
@@ -1193,15 +1214,12 @@ end:
   right:
     elbows bent: 112
 steps:
-  - Adjust the cable machine so that the pulley is at the lowest position.
-  - Stand facing the cable machine with your feet shoulder-width apart.
-  - Grasp the cable handle with an underhand grip and position your upper arm against the preacher bench pad.
-  - Keep your back straight and your core engaged throughout the exercise.
-  - Slowly curl your forearm towards your bicep, keeping your upper arm stationary against the pad.
-  - Pause for a moment at the top of the movement, squeezing your bicep.
-  - Slowly lower the cable handle back to the starting position.
-  - Repeat for the desired number of repetitions.
-  - Switch arms and repeat the exercise.
+  - Attach a single handle to the low pulley, facing the preacher bench, and hold it from above, knuckles up.
+  - Sit at the preacher bench with the back of your upper arm flat on the pad.
+  - Bend your elbow and raise the handle, knuckles first, until your forearm almost touches your upper arm.
+  - Pause for a moment. Your wrist stays straight and your palm never turns up.
+  - Lower slowly until your arm is almost straight.
+  - Repeat for the desired number of repetitions, then switch arms.
 
 ---
 id: edbv1_wDUqY2u
@@ -1396,13 +1414,14 @@ grip width: 1.0
 pulls from height: low
 distance: 75
 start:
-  arms raised: 30
+  arms raised: 45
   arms to the side: 10
-  elbows bent: 10
+  elbows bent: 25
   elbows point: back
   palms face: up
 end:
   elbows bent: 125
+  arms raised: 30
 steps:
   - Sit on a cable machine with your feet flat on the ground and your back straight.
   - Grasp the cable attachment with an underhand grip, palms facing up, and your arms fully extended.
@@ -1663,9 +1682,9 @@ muscles:
   main: [biceps]
   helping: [forearms, front delt]
 camera:
-  from: left
-body: standing
-feet on: ball
+  from: right
+body: seated
+on: ball
 equipment: dumbbells
 start:
   arms raised: 28
@@ -1673,12 +1692,9 @@ start:
   elbows bent: 8
   elbows point: back
   palms face: forward
-  right:
-    foot up: -66
-    foot forward: 35
   left:
-    foot forward: -22
-    knees: 60
+    hips bent: 95
+    knees: 10
 end:
   right:
     arms raised: 16

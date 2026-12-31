@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 import '../../../app_providers.dart';
 import '../../../core/db/database.dart';
 import '../../../core/diagnostics/error_log.dart';
+import '../../../core/domain/gym.dart';
 import '../../../core/domain/dates.dart';
 import '../../../core/domain/training.dart';
 import '../../../core/theme/active_theme.dart';
@@ -268,7 +269,7 @@ class WatchSync {
       'zones': zones,
       if (session != null)
         'active': {
-          ...watchSession(session, nameOf: _nameOf, gridOf: (id) => _ref.read(exerciseGridProvider(id)), lastOf: _lastOf),
+          ...watchSession(session, nameOf: _nameOf, gridOf: _gridOf, lastOf: _lastOf),
           'client': ?client,
           if (rest != null && rest.isAfter(now)) ...{'restEnd': rest.millisecondsSinceEpoch, 'restTotal': settings.restTotalSeconds ?? 0},
         },
@@ -308,7 +309,7 @@ class WatchSync {
       out.add({
         'id': r.routine.id,
         'minutes': routineMinutes(r.exercises),
-        ...watchSession(session, nameOf: _nameOf, gridOf: (id) => _ref.read(exerciseGridProvider(id)), lastOf: _lastOf, plan: true),
+        ...watchSession(session, nameOf: _nameOf, gridOf: _gridOf, lastOf: _lastOf, plan: true),
       });
     }
     return {
@@ -398,6 +399,14 @@ class WatchSync {
     };
   }
 
+  /// The weights the Watch moves along: the ones that exist, or every multiple of the step you set for this exercise, as on the keypad.
+  WeightGrid? _gridOf(String id) {
+    final steps = _ref.read(exerciseStepsProvider(id)), own = steps.own;
+    if (own == null || own <= 0) return _ref.read(exerciseGridProvider(id));
+    final max = steps.maxLoad, top = max ?? 400;
+    return WeightGrid([for (var i = 0; i * own <= top + 1e-9 && i <= 800; i++) steps.allowNegative ? -i * own : i * own, ?max], maxLoad: max);
+  }
+
   // ---- Watch → iPhone ----
 
   void _onEvent(Map<String, Object?> e) {
@@ -428,8 +437,7 @@ class WatchSync {
     if (e['sid'] case final String sid when CardioRun.isId(sid)) {
       if (sid != _cardioId) return;
       final at = _now;
-      await _ref.read(cardioRunnerProvider).watchRecords(sid, at);
-      if (_disposed) return;
+      // First on the screen, then in the notes: this comes with every reading.
       _ref.read(cardioBeatProvider.notifier).set(CardioBeat(
             runId: sid,
             at: at,
@@ -438,6 +446,7 @@ class WatchSync {
             zone: (e['zone'] as num?)?.round() ?? 0,
             metres: (e['m'] as num?)?.toDouble() ?? 0,
           ));
+      await _ref.read(cardioRunnerProvider).watchRecords(sid, at);
       return;
     }
     final id = await _sessionId(e['sid'] as String?);

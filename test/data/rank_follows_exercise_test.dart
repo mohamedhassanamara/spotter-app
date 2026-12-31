@@ -164,7 +164,7 @@ void main() {
     expect(other.score, isNull, reason: 'the new exercise ranks on its own');
     expect(other.hidden, isFalse);
     expect(other.nextLabel, 'Bronze 1');
-    expect(c.read(exerciseStepProvider(otherId)), 2.5);
+    expect(c.read(exerciseStepsProvider(otherId)).shown(40, 1), isNotNull);
   });
 
   test('swap with "move logged sets": they go to the new exercise and rank there, not on the original', () async {

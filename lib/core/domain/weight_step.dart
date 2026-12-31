@@ -10,8 +10,7 @@ enum WeightUnit {
   final double perKg;
 }
 
-/// THE place that says how far the keypad's − / + moves a weight, by equipment. One editable table.
-/// A per-exercise override (long-press on − / +) beats it; see [resolveStep].
+/// How far − / + move an exercise that has no list of weights (see [WeightSteps]), by equipment. One editable table.
 const double customExerciseStep = 2.5;
 
 /// Equipment (free-exercise-db strings, lowercase) → default step in kg.
@@ -42,9 +41,6 @@ double defaultStepFor({String? equipment, String name = '', bool isCustom = fals
   return defaultStepByEquipment[eq] ?? fallbackStep;
 }
 
-/// The step in effect: the exercise's own [override] (when positive) else [fallback].
-double resolveStep(double? override, double fallback) => override != null && override > 0 ? override : fallback;
-
 /// Steps offered by the long-press picker (kg); "Custom" takes any other positive number.
 const List<double> stepPresets = [0.5, 1, 1.25, 2, 2.5, 5, 10];
 
@@ -71,6 +67,56 @@ double stepWeight(double base, int direction, double step, {double? cap, bool al
   if (!allowNegative && v < 0) v = 0;
   if (direction > 0 && cap != null && v > cap) v = cap;
   return v;
+}
+
+/// How − and + move the weight of one exercise. Its own step (long-press on − / +) comes first; else they go from one weight of your gym to the
+/// next: the stack's step, a pair of your smallest plates, the next dumbbell on your list. The same weights the suggestions and the watch use, so
+/// the button shows what it will really do from where you are.
+class WeightSteps {
+  const WeightSteps({this.own, this.values = const [], this.fallback = fallbackStep, this.maxLoad, this.allowNegative = false});
+
+  /// Set by hand for this exercise.
+  final double? own;
+
+  /// The weights that exist, ascending.
+  final List<double> values;
+  final double fallback;
+  final double? maxLoad;
+
+  /// Assisted lifts: help is a weight below zero.
+  final bool allowNegative;
+
+  static const _eps = 0.01;
+
+  WeightSteps get withoutOwn => WeightSteps(values: values, fallback: fallback, maxLoad: maxLoad, allowNegative: allowNegative);
+
+  /// The step from [base] in [direction]. A weight between two that exist moves by the gap it lies in.
+  double stepAt(double base, int direction) {
+    if (own != null && own! > 0) return own!;
+    final v = values;
+    if (v.length < 2) return fallback;
+    final first = v[1] - v[0], last = v[v.length - 1] - v[v.length - 2];
+    // From nothing to the lightest weight and back, unless that is a leap (an empty barbell).
+    final entry = v.first > _eps && v.first <= first * 2 + _eps;
+    if (direction > 0) {
+      final i = v.lastIndexWhere((x) => x <= base + _eps);
+      if (i < 0) return cleanWeight(entry && base.abs() < _eps ? v.first : first);
+      return cleanWeight(i + 1 < v.length ? v[i + 1] - v[i] : last);
+    }
+    final i = v.indexWhere((x) => x >= base - _eps);
+    if (i < 0) return cleanWeight(last);
+    if (i == 0) return cleanWeight(entry && (base - v.first).abs() < _eps ? v.first : first);
+    return cleanWeight(v[i] - v[i - 1]);
+  }
+
+  /// Where [base] goes.
+  double move(double base, int direction) => stepWeight(base, direction, stepAt(base, direction), cap: maxLoad, allowNegative: allowNegative || base < 0);
+
+  /// What the button shows: how far [base] really moves; null when it cannot (nothing left to take off, or at the max load).
+  double? shown(double base, int direction) {
+    final d = cleanWeight((move(base, direction) - base) * direction);
+    return d < 0.001 ? null : d;
+  }
 }
 
 /// Per-exercise step overrides as stored in settings (exercise id → kg).

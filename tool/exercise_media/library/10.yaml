@@ -114,12 +114,6 @@ positions:
       arms raised: 55
       arms to the side: 25
   4:
-    lean: 25
-    right:
-      arms raised: 155
-    left:
-      hands: on hips
-  5:
     lean: 0
     knees: 4
     right:
@@ -258,29 +252,28 @@ steps:
 id: edbv1_v7p5bYl
 name: Kick Out Sit
 muscles:
-  main: [hamstrings]
-  helping: [quadriceps, glutes]
+  main: [quadriceps]
+  helping: [glutes, hamstrings]
 camera:
   from: left
-body: seated
-back rest: no
+body: standing
+also show: [wall behind]
 equipment: none
 start:
-  lean: -12
-  back rounded: 12
-  hips bent: 88
-  knees: 86
-  toes pointed: 0
-  hands: on bench
+  knees: 90
+  foot forward: 45
+  arms raised: 5
+  arms to the side: 10
 end:
-  hips bent: 92
-  knees: 5
+  left:
+    hips bent: 88
+    knees: 5
 steps:
-  - Sit on the edge of a bench or chair with your feet flat on the ground and your knees bent at a 90-degree angle.
-  - Lean back slightly and place your hands on the edge of the bench or chair for support.
-  - Engaging your hamstrings, lift your feet off the ground and extend your legs straight out in front of you.
-  - Pause for a moment at the top, then slowly bend your knees and bring your feet back towards your body.
-  - Repeat for the desired number of repetitions.
+  - Lean your back flat against a wall and slide down until your knees are bent at about 90 degrees.
+  - Keep your feet flat on the floor and your arms at your sides.
+  - Without moving your hips, stretch one leg straight out in front of you.
+  - Hold for a moment, then put the foot back on the floor.
+  - Repeat with the other leg and keep alternating for the desired number of repetitions.
 
 ---
 id: edbv1_pM07UxU
@@ -381,14 +374,14 @@ on: bench
 back rest: no
 equipment: none
 start:
-  lean: -20
-  hips bent: 88
+  lean: -32
+  hips bent: 76
   knees: 4
   hands: on bench
 end:
-  lean: -8
-  hips bent: 132
-  knees: 115
+  lean: -24
+  hips bent: 142
+  knees: 125
 steps:
   - Sit on a flat bench with your legs extended straight out in front of you.
   - Place your hands on the bench beside your hips for support.
@@ -615,7 +608,6 @@ camera:
   from: left
 body: standing
 equipment: machine
-machine moves: hands
 start:
   foot forward: 20
   lean: 45
@@ -639,6 +631,9 @@ steps:
   - Lower the weight back down in a controlled manner, keeping tension on your glutes and hamstrings.
   - Repeat for the desired number of repetitions.
 
+
+machine: loaded levers
+
 ---
 id: edbv1_7F1DVzn
 name: Machine Front Pulldown
@@ -653,6 +648,7 @@ body: seated
 on: machine seat
 back rest: no
 equipment: machine
+also show: [thigh pad]
 machine moves: hands
 start:
   arms raised: 160
@@ -685,14 +681,13 @@ camera:
   from: back left
 body: standing
 equipment: machine
-machine moves: upper arms
+machine: shrug
 start:
   arms raised: 5
-  elbows bent: 90
-  elbows point: back
+  elbows bent: 8
   palms face: in
 end:
-  shoulders lifted: 25
+  shoulders lifted: 24
 steps:
   - Adjust the seat height and position yourself on the leverage machine.
   - Grasp the handles with your palms facing inwards and your arms fully extended.
@@ -746,22 +741,20 @@ muscles:
   helping: [glutes]
 camera:
   from: right
-body: face down
+body: kneeling
 on: bench
-bench angle: 45
+seat height: 52
 equipment: machine
-machine moves: heels
+machine: kneeling leg curl
 start:
-  arms raised: 95
-  arms to the side: 15
-  elbows bent: 90
-  elbows point: forward
+  lean: 58
+  arms raised: 62
+  arms to the side: 5
+  elbows bent: 88
+  elbows point: down
   palms face: in
-  left:
-    hips bent: 45
-    knees: 90
   right:
-    hips bent: -20
+    hips bent: 58
     knees: 12
 end:
   right:
@@ -784,19 +777,24 @@ muscles:
   main: [obliques]
   helping: [lower back]
 camera:
-  from: front
+  from: back left
+  height: 10
 body: kneeling
+on: bench
+seat height: 45
 equipment: machine
-machine moves: hands
+machine: rotary torso
 start:
-  twist: 45
-  arms raised: 60
-  arms to the side: 45
-  elbows bent: 90
+  twist: 40
+  turned: -40
+  arms raised: 65
+  arms to the side: 40
+  elbows bent: 60
   elbows point: down-out
   palms face: in
 end:
-  twist: -45
+  twist: -40
+  turned: 40
 steps:
   - Adjust the seat height and position yourself on the machine with your knees resting on the pads and your upper body facing forward.
   - Grasp the handles or the sides of the machine for stability.
@@ -1117,17 +1115,19 @@ camera:
   from: left
 body: face down
 on: bench
+seat height: 105
 equipment: machine
-machine moves: heels
+machine: reverse hyper
 start:
-  hips bent: 50
-  knees: 42
-  arms raised: 130
-  elbows bent: 60
-  elbows point: out
+  hips bent: 86
+  knees: 4
+  arms raised: 88
+  arms to the side: 30
+  elbows bent: 70
+  elbows point: down
+  palms face: in
 end:
-  hips bent: -5
-  knees: 3
+  hips bent: -2
 steps:
   - Adjust the leverage machine to fit your body and secure your feet in the foot pads.
   - Lie face down on the machine with your upper body hanging off the edge and your hips resting on the pad.
@@ -1290,6 +1290,7 @@ body: seated
 on: machine seat
 bench angle: 75
 equipment: machine
+also show: [thigh pad]
 machine moves: heels
 start:
   hips bent: 90
@@ -1445,7 +1446,6 @@ camera:
   from: front left
 body: standing
 equipment: machine
-machine moves: hands
 start:
   arms raised: 8
   elbows bent: 5
@@ -1458,6 +1458,9 @@ steps:
   - Keeping your back straight, lift your shoulders up towards your ears as high as possible.
   - Hold the contraction for a moment, then slowly lower your shoulders back down to the starting position.
   - Repeat for the desired number of repetitions.
+
+
+machine: loaded levers
 
 ---
 id: Standing_Calf_Raises
@@ -1498,22 +1501,27 @@ muscles:
   main: [upper back]
   helping: [biceps, forearms]
 camera:
-  from: left
+  from: front left
+  height: 8
 body: standing
-equipment: machine
-machine moves: hands
+also show: [foot plates]
+equipment: landmine
+handle: wide bar
+grip width: 1.9
+weight size: large
+pulls from: behind
 start:
-  lean: 55
-  knees: 25
+  lean: 52
+  knees: 28
   arms raised: 55
   arms to the side: 10
   elbows bent: 5
   elbows point: out-back
   palms face: back
 end:
-  arms raised: 30
-  arms to the side: 70
-  elbows bent: 100
+  arms raised: 25
+  arms to the side: 65
+  elbows bent: 95
 steps:
   - Adjust the seat height and footplate position to ensure proper alignment.
   - Sit on the machine with your chest against the pad and your feet flat on the footplate.
@@ -1561,40 +1569,39 @@ muscles:
 camera:
   from: left
 body: standing
-equipment: towel
-held with: right hand
+equipment: climbing rope
 positions:
   1:
     hips bent: 0
     knees: 3
-    lean: -12
+    lean: -10
     toes pointed: 0
-    arms to the side: -12
+    moved up: 22
+    arms to the side: -4
     palms face: in
+    elbows point: down
     right:
-      arms raised: 125
-      elbows bent: 70
-      elbows point: down
+      arms raised: 135
+      elbows bent: 75
     left:
       arms raised: 105
       elbows bent: 90
-      elbows point: down
   2:
-    lean: -48
+    lean: -45
     right:
-      arms raised: 125
-      elbows bent: 5
+      arms raised: 128
+      elbows bent: 8
     left:
-      arms raised: 100
-      elbows bent: 70
+      arms raised: 105
+      elbows bent: 62
   3:
-    lean: -82
+    lean: -80
     right:
-      arms raised: 85
+      arms raised: 98
       elbows bent: 5
     left:
-      arms raised: 70
-      elbows bent: 40
+      arms raised: 80
+      elbows bent: 48
 steps:
   - Attach the rope to a high anchor point.
   - Stand facing away from the anchor point with your feet shoulder-width apart.
@@ -1603,6 +1610,9 @@ steps:
   - Pull the rope towards your body, squeezing your shoulder blades together.
   - Pause for a moment at the peak of the movement, then slowly release the tension and return to the starting position.
   - Repeat for the desired number of repetitions.
+
+
+feet stay: yes
 
 ---
 id: Flat_Bench_Lying_Leg_Raise

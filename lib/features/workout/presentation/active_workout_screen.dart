@@ -34,7 +34,6 @@ import 'exercise_block.dart';
 import 'exercise_navigator.dart';
 import 'keypad.dart';
 import 'step_picker.dart';
-import '../../../core/domain/weight_step.dart';
 import '../../coach/domain/praise.dart';
 import '../data/history_repository.dart' show loggedSetFromRow;
 import '../domain/rest_preview.dart';
@@ -379,7 +378,8 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
               : WorkoutKeypad(
             key: _keypadKey,
             field: target.field,
-            increment: ref.watch(exerciseStepProvider(targetEx.row.exerciseId)),
+            minus: ref.watch(exerciseStepsProvider(targetEx.row.exerciseId)).shown(_buffer!.value ?? _cellValue(session, target), -1),
+            plus: ref.watch(exerciseStepsProvider(targetEx.row.exerciseId)).shown(_buffer!.value ?? _cellValue(session, target), 1),
             unit: ref.watch(weightUnitProvider),
             onStepLongPress: () => _pickStep(targetEx!),
             signToggle: isAssisted(targetEx.row.exerciseId),
@@ -387,11 +387,7 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
             onDigit: (d) => setState(() => _buffer?.digit(d)),
             onDot: () => setState(() => _buffer?.dot()),
             onBackspace: () => setState(() => _buffer?.backspace()),
-            onStep: (dir) => setState(() => _buffer?.step(dir,
-                increment: ref.read(exerciseStepProvider(targetEx!.row.exerciseId)),
-                fallback: _cellValue(session, target),
-                maxLoad: ref.read(exerciseGridProvider(targetEx.row.exerciseId))?.maxLoad,
-                allowNegative: isAssisted(targetEx.row.exerciseId))),
+            onStep: (dir) => setState(() => _buffer?.step(dir, steps: ref.read(exerciseStepsProvider(targetEx!.row.exerciseId)), fallback: _cellValue(session, target))),
             onCopy: () => _copy(session, targetEx!),
             onSign: () => setState(() => _buffer?.toggleSign()),
             onNext: () => _next(session),
@@ -532,11 +528,12 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
   Future<void> _pickStep(ActiveExercise ex) async {
     final id = ex.row.exerciseId;
     final info = ref.read(catalogProvider).value?[id];
+    final steps = ref.read(exerciseStepsProvider(id)), weight = _buffer?.value ?? ex.sets.firstOrNull?.weight ?? 0;
     final picked = await showStepPicker(
       context,
       exerciseName: info?.name ?? 'this exercise',
-      currentKg: ref.read(exerciseStepProvider(id)),
-      defaultKg: info == null ? fallbackStep : defaultStepFor(equipment: info.equipment, name: info.name, isCustom: info.isCustom),
+      currentKg: steps.stepAt(weight, 1),
+      defaultKg: steps.withoutOwn.stepAt(weight, 1),
       unit: ref.read(weightUnitProvider),
     );
     if (picked == null) return;
@@ -932,6 +929,10 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
           await gymRepo.setMaxLoad(info.id, null);
           await gymRepo.setPlateSpec(info.id, null);
         } else {
+          // A new step or way of loading is the last word: an older step held on − / + would hide it.
+          if (choice.type != g.typeFor(info.id, loadTypeOf(info)) || (choice.stack != null && choice.stack != g.stackFor(info.id))) {
+            await ref.read(settingsControllerProvider).setExerciseStep(info.id, null);
+          }
           await gymRepo.setLoadType(info.id, choice.type);
           await gymRepo.setStack(info.id, choice.stack);
           await gymRepo.setMaxLoad(info.id, choice.maxLoad);

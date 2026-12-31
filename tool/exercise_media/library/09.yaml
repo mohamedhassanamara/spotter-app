@@ -84,14 +84,18 @@ muscles:
   helping: [glutes, hamstrings]
 camera:
   from: left
-body: hips on pad
-pad angle: 0
+body: face down
+on: bench
+seat height: 62
+also show: [bench under legs only, ankle pad]
 equipment: none
 start:
-  lean: 85
-  hands: behind head
+  hips bent: 0
+  knees: 3
+  lean: -48
+  hands: on chest
 end:
-  lean: 0
+  lean: 3
 steps:
   - Adjust the hyperextension bench so that your hips are resting comfortably on the pad and your feet are secured.
   - Cross your arms over your chest or place your hands behind your head.
@@ -157,13 +161,15 @@ camera:
 body: lying
 bench angle: 30
 equipment: none
+also show: [fists]
 start:
   hips bent: 5
   knees: 3
-  arms raised: -5
-  arms to the side: 0
-  elbows bent: 10
+  arms raised: 168
+  arms to the side: 15
+  elbows bent: 105
   palms face: in
+  elbows point: up-out
 end:
   lean: -20
   hips bent: 80
@@ -184,18 +190,23 @@ muscles:
   helping: [lower chest, triceps, front delt, abdominals]
 camera:
   from: front left
+  height: 10
 body: hands and feet
-hands on: 20
+feet on: 30
+also show: [two steps]
 equipment: none
-grip width: 1.1
 positions:
   1:
-    elbows bent: 5
-  2:
+    grip width: 1.05
     elbows bent: 95
+  2:
+    grip width: 1.4
+    hand up: 24
+    elbows bent: 12
   3:
-    elbows bent: 5
-    hands: on chest
+    grip width: 1.9
+    hand up: 14
+    elbows bent: 30
 steps:
   - Find an elevated surface, such as a bench or step, and place your hands shoulder-width apart on the edge.
   - Step your feet back, keeping your body in a straight line from head to heels.
@@ -287,6 +298,9 @@ steps:
   - Pause for a moment at the top, then slowly lower your upper body back down to the starting position.
   - Repeat the movement, this time twisting your torso to the other side.
   - Continue alternating sides for the desired number of repetitions.
+
+
+seat height: 58
 
 ---
 id: edbv1_ms7tjSG
@@ -438,7 +452,7 @@ camera:
 body: lying
 on: floor
 equipment: none
-also show: [ankle pad]
+also show: [strap behind calves]
 start:
   knees: 95
   hands: behind head
@@ -665,7 +679,7 @@ start:
   palms face: in
 end:
   right:
-    arms raised: 0
+    arms raised: -30
     elbows bent: 85
 steps:
   - Start in a high plank position with your hands gripping the kettlebells and your feet hip-width apart.
@@ -694,7 +708,7 @@ start:
   palms face: in
 end:
   right:
-    arms raised: -8
+    arms raised: -32
     elbows bent: 95
 steps:
   - Stand with your feet shoulder-width apart, knees slightly bent, and hold a kettlebell in each hand with your palms facing your body.
@@ -1175,9 +1189,9 @@ equipment: kettlebells
 feet width: 0.9
 start:
   knees: 5
-  arms raised: 30
-  arms to the side: 40
-  elbows bent: 140
+  arms raised: 25
+  arms to the side: 8
+  elbows bent: 148
   elbows point: down
   palms face: in
 end:
@@ -1526,8 +1540,8 @@ start:
     palms face: in
 end:
   right:
-    arms raised: -8
-    elbows bent: 95
+    arms raised: -35
+    elbows bent: 85
 steps:
   - Stand with your feet shoulder-width apart, holding a kettlebell in one hand with an overhand grip.
   - Bend your knees slightly and hinge forward at the hips, keeping your back straight and your core engaged.
@@ -1670,32 +1684,34 @@ muscles:
   main: [lower chest]
   helping: [upper chest, triceps, front delt, abdominals]
 camera:
-  from: left
-body: standing
-equipment: kettlebells
-weight size: small
-feet width: 0.7
+  from: front left
+  height: 10
+body: hands and feet
+also show: [kettlebell on floor]
+equipment: none
+grip width: 1.2
 positions:
   1:
-    lean: 56
-    hips bent: 0
-    knees: 3
-    toes pointed: -35
-    arms raised: 54
-    arms to the side: 10
-    elbows bent: 3
-    elbows point: back-out
-    palms face: in
+    moved left: -21
+    elbows bent: 92
+    left:
+      hand up: 20
   2:
-    lean: 66
-    arms raised: 20
-    arms to the side: 60
-    elbows bent: 80
+    moved left: 0
+    moved up: 10
+    grip width: 0.6
+    hand up: 20
+    elbows bent: 12
+    left:
+      hand up: 20
   3:
-    lean: 56
-    arms raised: 54
-    arms to the side: 10
-    elbows bent: 3
+    moved left: 21
+    moved up: 0
+    grip width: 1.2
+    hand up: 20
+    elbows bent: 92
+    left:
+      hand up: 0
 steps:
   - Start in a high plank position with your hands on the kettlebells, shoulder-width apart.
   - Lower your chest towards the ground, keeping your elbows close to your body.

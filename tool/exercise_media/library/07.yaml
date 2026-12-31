@@ -111,6 +111,10 @@ muscles:
   helping: [biceps]
 camera:
   from: right
+  close up: right hand
+  small picture shows: close up
+  close up from: front right
+  close up height: 30
 body: seated
 back rest: no
 equipment: dumbbell
@@ -130,26 +134,32 @@ end:
   right:
     wrists bent: 50
 steps:
-  - Sit on a bench or chair with your feet flat on the ground.
-  - Hold a dumbbell in one hand with an underhand grip, resting your forearm on your thigh.
-  - Allow your wrist to extend, letting the dumbbell roll down towards your fingers.
-  - Slowly curl your wrist back up, bringing the dumbbell towards your forearm.
-  - Repeat for the desired number of repetitions, then switch to the other hand.
+  - Sit on a bench and hold a dumbbell in one hand, palm facing up.
+  - Rest your forearm on your thigh so that your hand hangs past your knee.
+  - Let your knuckles drop towards the floor and let the dumbbell roll towards your fingertips.
+  - Close your fingers and curl your palm up towards you as far as it goes. Only your wrist moves.
+  - Pause for a moment, squeezing the inside of your forearm, then lower slowly.
+  - Repeat for the desired number of repetitions, then switch arms.
 
 ---
 id: edbv1_BKa8dmT
 name: Dumbbell Over Bench Neutral Wrist Curl
 muscles:
-  main: [biceps]
-  helping: [forearms]
+  main: [forearms]
+  helping: [biceps]
 camera:
   from: front left
   height: 15
+  close up: left hand
+  close up from: front left
+  close up height: 30
+  small picture shows: close up
 body: one knee down
 feet on: bench
 equipment: dumbbells
 start:
   lean: 55
+  wrists tilted: -38
   left:
     foot forward: 62
     foot out: 14
@@ -162,14 +172,16 @@ start:
   elbows bent: 72
   elbows point: down-back
   palms face: in
-  wrists bent: -50
+  wrists bent: 0
 end:
-  wrists bent: 50
+  wrists bent: 0
+  wrists tilted: 38
 steps:
-  - Sit on a bench with your feet flat on the ground and hold a dumbbell in each hand, palms facing up.
-  - Rest your forearms on the bench, allowing your wrists to hang off the edge.
-  - Keeping your upper arms stationary, exhale and curl the dumbbells up towards your shoulders.
-  - Pause for a moment at the top, then inhale and slowly lower the dumbbells back down to the starting position.
+  - Hold a dumbbell in each hand, palms facing each other.
+  - Kneel beside a flat bench and lay your forearms across it so that your hands hang over the far edge.
+  - Let your hands tip down so that the front of the dumbbells drops towards the floor.
+  - Tilt your hands up, thumb side first, as if raising a hammer. Your palms keep facing in towards each other and only your wrists move.
+  - Pause for a moment at the top, then lower slowly.
   - Repeat for the desired number of repetitions.
 
 ---
@@ -178,11 +190,15 @@ name: Dumbbell Over Bench Single-Arm Neutral Wrist Curl
 other names:
   - dumbbell over bench one arm neutral wrist curl
 muscles:
-  main: [biceps]
-  helping: [forearms]
+  main: [forearms]
+  helping: [biceps]
 camera:
   from: front right
   height: 15
+  close up: right hand
+  close up from: front right
+  close up height: 30
+  small picture shows: close up
 body: one knee down
 feet on: bench
 equipment: dumbbell
@@ -202,14 +218,18 @@ start:
     elbows bent: 72
     elbows point: down-back
     palms face: in
-    wrists bent: -50
+    wrists bent: 0
+    wrists tilted: -38
 end:
   right:
-    wrists bent: 50
+    wrists bent: 0
+    wrists tilted: 38
 steps:
-  - Sit on a bench with a dumbbell in one hand and your arm extended over the bench, palm facing up.
-  - Keep your upper arm stationary and curl the dumbbell towards your shoulder, keeping your wrist in a neutral position.
-  - Pause for a moment at the top, then slowly lower the dumbbell back to the starting position.
+  - Hold a dumbbell in one hand, palm facing inwards.
+  - Kneel beside a flat bench and lay your forearm across it so that your hand hangs over the far edge.
+  - Let your hand tip down so that the front of the dumbbell drops towards the floor.
+  - Tilt your hand up, thumb side first, as if raising a hammer. Your palm keeps facing inwards and only your wrist moves.
+  - Pause for a moment at the top, then lower slowly.
   - Repeat for the desired number of repetitions, then switch arms.
 
 ---
@@ -221,7 +241,12 @@ muscles:
   main: [forearms]
   helping: [biceps, front delt]
 camera:
-  from: right
+  from: front right
+  close up: right hand
+  close up from: front right
+  close up height: 30
+  small picture shows: close up
+  height: 15
 body: one knee down
 feet on: bench
 equipment: dumbbell
@@ -246,11 +271,12 @@ end:
   right:
     wrists bent: 50
 steps:
-  - Sit on a bench with your feet flat on the ground and hold a dumbbell in one hand, palm facing down.
-  - Rest your forearm on the bench with your wrist hanging off the edge.
-  - Slowly curl your wrist upwards, bringing the dumbbell towards your forearm.
-  - Pause for a moment at the top, then slowly lower the dumbbell back down to the starting position.
-  - Repeat for the desired number of repetitions, then switch to the other arm.
+  - Hold a dumbbell in one hand, palm facing up.
+  - Kneel beside a flat bench and lay your forearm across it so that your hand hangs over the far edge.
+  - Let your knuckles drop towards the floor and let the dumbbell roll towards your fingertips.
+  - Close your fingers and curl your palm up towards you as far as it goes. Only your wrist moves.
+  - Pause for a moment, squeezing the inside of your forearm, then lower slowly.
+  - Repeat for the desired number of repetitions, then switch arms.
 
 ---
 id: edbv1_3tAXPQ6
@@ -261,8 +287,12 @@ muscles:
   main: [forearms]
   helping: [biceps]
 camera:
-  from: front left
+  from: front right
   height: 15
+  close up: right hand
+  close up from: front right
+  close up height: 30
+  small picture shows: close up
 body: one knee down
 feet on: bench
 equipment: dumbbells
@@ -284,10 +314,11 @@ start:
 end:
   wrists bent: -50
 steps:
-  - Sit on a bench with your feet flat on the ground and hold a dumbbell in each hand, palms facing down.
-  - Rest your forearms on the bench, allowing your wrists to hang off the edge.
-  - Slowly curl your wrists upward, bringing the dumbbells towards your body.
-  - Pause for a moment at the top, then slowly lower the dumbbells back down to the starting position.
+  - Hold a dumbbell in each hand, palms facing the floor.
+  - Kneel beside a flat bench and lay your forearms across it so that your hands hang over the far edge.
+  - Let your hands bend down over the dumbbells until you feel a stretch on top of your forearms.
+  - Lift the backs of your hands up towards you as far as they go. Only your wrists move.
+  - Pause for a moment, squeezing the top of your forearms, then lower slowly.
   - Repeat for the desired number of repetitions.
 
 ---
@@ -298,7 +329,12 @@ other names:
 muscles:
   main: [forearms]
 camera:
-  from: left
+  from: front left
+  close up: left hand
+  close up from: front left
+  close up height: 30
+  small picture shows: close up
+  height: 15
 body: one knee down
 feet on: bench
 equipment: dumbbells
@@ -320,10 +356,11 @@ start:
 end:
   wrists bent: 50
 steps:
-  - Sit on a bench with your forearms resting on the bench and your palms facing up, holding a dumbbell in each hand.
-  - Allow your wrists to hang over the edge of the bench.
-  - Slowly curl your wrists upward, squeezing your forearms at the top of the movement.
-  - Pause for a moment, then slowly lower your wrists back down to the starting position.
+  - Hold a dumbbell in each hand, palms facing up.
+  - Kneel beside a flat bench and lay your forearms across it so that your hands hang over the far edge.
+  - Let your knuckles drop towards the floor and let the dumbbells roll towards your fingertips.
+  - Close your fingers and curl your palms up towards you as far as they go. Only your wrists move.
+  - Pause for a moment, squeezing the inside of your forearms, then lower slowly.
   - Repeat for the desired number of repetitions.
 
 ---
@@ -612,24 +649,22 @@ muscles:
 camera:
   from: left
 body: standing
-on: bench
+also show: [bench under head]
 equipment: dumbbells
 weight size: small
 start:
-  foot forward: -68
-  lean: 106
-  head bent: 45
-  knees: 78
-  arms raised: 90
+  lean: 80
+  head bent: 40
+  knees: 18
+  arms raised: 80
   arms to the side: 0
-  elbows bent: 45
+  elbows bent: 8
   elbows point: out
   palms face: in
 end:
+  arms raised: 85
+  arms to the side: 82
   elbows bent: 15
-  arms to the side: 90
-  elbows point: back
-  palms face: forward
 steps:
   - Stand with your feet shoulder-width apart and hold a dumbbell in each hand.
   - Bend your knees slightly and hinge forward at the hips, keeping your back straight.
@@ -705,6 +740,10 @@ muscles:
   helping: [forearms]
 camera:
   from: left
+  close up: left hand
+  close up from: front left
+  close up height: 30
+  small picture shows: end
 body: standing
 equipment: dumbbells
 start:
@@ -718,11 +757,11 @@ end:
   elbows bent: 115
   palms face: forward-down
 steps:
-  - Stand up straight with a dumbbell in each hand, palms facing down and arms fully extended.
-  - Keeping your upper arms stationary, exhale and curl the weights while contracting your biceps.
-  - Continue to raise the weights until your biceps are fully contracted and the dumbbells are at shoulder level.
-  - Hold the contracted position for a brief pause as you squeeze your biceps.
-  - Inhale and slowly begin to lower the dumbbells back to the starting position.
+  - Stand tall and hold a dumbbell in each hand at your sides, knuckles forward.
+  - Keep your upper arms still, close to your sides.
+  - Bend your elbows and raise the dumbbells, knuckles first, until your forearms almost touch your upper arms.
+  - Pause for a moment. Your wrists stay straight and your palms never turn up.
+  - Lower slowly until your arms are almost straight.
   - Repeat for the desired number of repetitions.
 
 ---
@@ -769,6 +808,10 @@ muscles:
 camera:
   from: front left
   height: 15
+  close up: left hand
+  close up from: front left
+  close up height: 30
+  small picture shows: end
 body: seated
 also show: [preacher pad]
 back rest: no
@@ -784,12 +827,11 @@ end:
   elbows bent: 115
   palms face: forward
 steps:
-  - Sit on a preacher bench with your upper arms resting on the pad and your chest against the support.
-  - Hold a dumbbell in each hand with an underhand grip, palms facing up.
-  - Keeping your upper arms stationary, exhale and curl the dumbbells as you contract your biceps.
-  - Continue to curl the dumbbells until your biceps are fully contracted and the dumbbells are at shoulder level.
-  - Hold the contracted position for a brief pause as you squeeze your biceps.
-  - Inhale and slowly lower the dumbbells back to the starting position.
+  - Hold a dumbbell in each hand from above, knuckles up.
+  - Sit at the preacher bench with the backs of your upper arms flat on the pad.
+  - Bend your elbows and raise the dumbbells, knuckles first, until your forearms almost touch your upper arms.
+  - Pause for a moment. Your wrists stay straight and your palms never turn up.
+  - Lower slowly until your arms are almost straight.
   - Repeat for the desired number of repetitions.
 
 ---
@@ -800,8 +842,12 @@ other names:
 muscles:
   main: [forearms]
 camera:
-  from: front left
+  from: front right
   height: 20
+  close up: right hand
+  close up from: front right
+  close up height: 30
+  small picture shows: close up
 body: seated
 back rest: no
 equipment: dumbbells
@@ -816,11 +862,11 @@ start:
 end:
   wrists bent: -50
 steps:
-  - Sit on a bench or chair with your feet flat on the ground.
-  - Hold a dumbbell in each hand with an overhand grip, palms facing down.
-  - Rest your forearms on your thighs, allowing your wrists to hang off the edge.
-  - Slowly curl your wrists upward, bringing the dumbbells towards your body.
-  - Pause for a moment at the top, then slowly lower the dumbbells back down to the starting position.
+  - Sit on a bench and hold a dumbbell in each hand, palms facing the floor.
+  - Rest your forearms on your thighs so that your hands hang past your knees.
+  - Let your hands bend down over the dumbbells until you feel a stretch on top of your forearms.
+  - Lift the backs of your hands up towards you as far as they go. Only your wrists move.
+  - Pause for a moment, squeezing the top of your forearms, then lower slowly.
   - Repeat for the desired number of repetitions.
 
 ---
@@ -1136,11 +1182,15 @@ steps:
 id: edbv1_uJmK7Z1
 name: Dumbbell Seated Neutral Wrist Curl
 muscles:
-  main: [biceps]
-  helping: [forearms]
+  main: [forearms]
+  helping: [biceps]
 camera:
   from: front left
   height: 25
+  close up: left hand
+  close up from: front left
+  close up height: 30
+  small picture shows: close up
 body: seated
 back rest: no
 equipment: dumbbells
@@ -1151,14 +1201,17 @@ start:
   elbows bent: 75
   elbows point: back-down
   palms face: in
-  wrists bent: -50
+  wrists bent: 0
+  wrists tilted: -38
 end:
-  wrists bent: 50
+  wrists bent: 0
+  wrists tilted: 38
 steps:
-  - Sit on a bench with your feet flat on the ground and hold a dumbbell in each hand, palms facing each other.
-  - Rest your forearms on your thighs, allowing the dumbbells to hang down.
-  - Keeping your wrists in a neutral position, curl the dumbbells up towards your shoulders.
-  - Pause for a moment at the top, then slowly lower the dumbbells back down to the starting position.
+  - Sit on a bench and hold a dumbbell in each hand, palms facing each other.
+  - Rest your forearms on your thighs so that your hands hang past your knees.
+  - Let your hands tip down so that the front of the dumbbells drops towards the floor.
+  - Tilt your hands up, thumb side first, as if raising a hammer. Your palms keep facing in towards each other and only your wrists move.
+  - Pause for a moment at the top, then lower slowly.
   - Repeat for the desired number of repetitions.
 
 ---
@@ -1255,9 +1308,9 @@ start:
     hands: on bench
   right:
     heels up: -20
-    arms raised: 38
+    arms raised: 18
     arms to the side: 5
-    elbows bent: 45
+    elbows bent: 72
     elbows point: out-back
     palms face: down
 end:
@@ -1278,7 +1331,12 @@ muscles:
   main: [forearms]
   helping: [biceps, front delt]
 camera:
-  from: left
+  from: front left
+  close up: left hand
+  close up from: front left
+  close up height: 30
+  small picture shows: close up
+  height: 20
 body: seated
 back rest: no
 equipment: dumbbells
@@ -1293,10 +1351,11 @@ start:
 end:
   wrists bent: 50
 steps:
-  - Sit on a bench with your feet flat on the ground and hold a dumbbell in each hand, palms facing up.
-  - Rest your forearms on your thighs, allowing your wrists to hang off the edge.
-  - Slowly curl your wrists upward, squeezing your forearms at the top of the movement.
-  - Pause for a moment, then lower your wrists back down to the starting position.
+  - Sit on a bench and hold a dumbbell in each hand, palms facing up.
+  - Rest your forearms on your thighs so that your hands hang past your knees.
+  - Let your knuckles drop towards the floor and let the dumbbells roll towards your fingertips.
+  - Close your fingers and curl your palms up towards you as far as they go. Only your wrists move.
+  - Pause for a moment, squeezing the inside of your forearms, then lower slowly.
   - Repeat for the desired number of repetitions.
 
 ---
@@ -1313,11 +1372,11 @@ back rest: no
 equipment: dumbbell
 held with: right hand
 start:
-  lean: 10
+  lean: 25
   left:
     hands: on knees
   right:
-    arms raised: 40
+    arms raised: 70
     arms to the side: 0
     elbows bent: 10
     elbows point: down
@@ -1342,32 +1401,40 @@ muscles:
   main: [biceps]
   helping: [forearms]
 camera:
-  from: front right
+  from: front
+  close up: right hand
+  close up from: front right
+  close up height: 30
+  small picture shows: end
 body: seated
 back rest: no
-feet width: 2
+feet width: 2.4
 equipment: dumbbell
 held with: right hand
 start:
-  lean: 40
+  lean: 50
   left:
     hands: on knees
   right:
-    arms raised: 40
-    arms to the side: 25
+    arms raised: 45
+    arms to the side: -25
     elbows bent: 10
-    elbows point: back
+    elbows point: back-out
     palms face: back
+middle:
+  right:
+    palms face: down
+    elbows bent: 64
 end:
   right:
     elbows bent: 118
     palms face: forward
 steps:
-  - Sit on a bench with your feet flat on the ground and hold a dumbbell in one hand, palm facing up.
-  - Rest your elbow on the inside of your thigh, just above the knee.
-  - Keeping your upper arm stationary, exhale and curl the dumbbell towards your shoulder.
-  - Pause for a moment at the top, squeezing your biceps.
-  - Inhale and slowly lower the dumbbell back to the starting position.
+  - Sit on a bench with your feet wide and hold a dumbbell in one hand, knuckles forward.
+  - Lean forward and rest the back of your upper arm against the inside of your thigh.
+  - Bend your elbow and raise the dumbbell, knuckles first, until your forearm almost touches your upper arm.
+  - Pause for a moment. Your wrist stays straight and your palm never turns up.
+  - Lower slowly until your arm is almost straight.
   - Repeat for the desired number of repetitions, then switch arms.
 
 ---
@@ -1461,7 +1528,7 @@ start:
   arms raised: 20
   arms to the side: 90
   left:
-    hands: behind head
+    hands: on hips
 end:
   side bend: 15
   arms raised: 5
@@ -1560,6 +1627,7 @@ camera:
   from: right
 body: standing
 equipment: dumbbells
+on: bench
 start:
   knees: 8
   arms raised: 5
@@ -1567,13 +1635,16 @@ start:
   right:
     foot forward: 22
   left:
-    foot forward: -50
-    foot up: 42
-    knees: 60
+    hips bent: -15
+    knees: 76
+    toes pointed: 45
 end:
   lean: 12
   knees: 90
   arms raised: 14
+  left:
+    hips bent: -5
+    knees: 100
 steps:
   - Stand with your feet shoulder-width apart, holding a dumbbell in each hand.
   - Take a step forward with one foot and position your feet so that your front foot is flat on the ground and your back foot is elevated on a bench or step.

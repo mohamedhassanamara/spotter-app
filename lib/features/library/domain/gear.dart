@@ -46,6 +46,10 @@ enum Gear {
   sledgehammer('sledgehammer', 'Sledgehammer'),
   tire('tire', 'Tire'),
   pole('pole', 'Pole'),
+  powerRack('power_rack', 'Power rack'),
+  balanceBoard('balance_board', 'Balance board'),
+  slidingDisc('sliding_disc', 'Sliding disc'),
+  armSlings('arm_slings', 'Arm slings'),
   bodyweight('', 'Bodyweight');
 
   const Gear(this.key, this.label);

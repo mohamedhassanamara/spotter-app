@@ -11,6 +11,9 @@ enum EngineTier {
   const EngineTier(this.label);
   final String label;
 
+  /// Two letters for the side of the chart (Spark and Supernova start the same).
+  String get short => this == supernova ? 'SN' : label.substring(0, 2);
+
   /// Lower bound of this tier's VO2 percentile band.
   double get percentileFrom => EngineRankConfig.bands[index];
   double get percentileTo => EngineRankConfig.bands[index + 1];
@@ -72,6 +75,9 @@ final List<EngineRank> engineSteps = [
   for (final t in EngineTier.values)
     if (t == EngineTier.supernova) EngineRank(tier: t, level: null, heat: 0, position: t.index * 3.0) else for (var l = 1; l <= 3; l++) EngineRank(tier: t, level: l, heat: 0, position: t.index * 3.0 + l - 1),
 ];
+
+/// Where Supernova, the last step, begins on [EngineRank.position].
+const double engineApex = 18;
 
 /// The VO2 max percentile at which [step] begins.
 double enginePercentileFrom(EngineRank step) {

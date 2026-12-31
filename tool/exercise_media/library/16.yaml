@@ -41,7 +41,7 @@ muscles:
   main: [upper back]
   helping: [biceps, rear delt]
 camera:
-  from: left
+  from: front left
 body: face down
 on: bench
 bench angle: 45
@@ -56,9 +56,10 @@ start:
   elbows point: out-up
   palms face: down
 end:
-  arms raised: 25
-  arms to the side: 40
-  elbows bent: 100
+  arms raised: -30
+  arms to the side: 0
+  elbows bent: 85
+  elbows point: back
 steps:
   - Set up an incline bench at a 45-degree angle and attach a cable handle to the low pulley.
   - Sit on the bench facing the cable machine with your feet flat on the floor and your knees slightly bent.
@@ -75,22 +76,25 @@ muscles:
   main: [upper back]
   helping: [biceps, forearms]
 camera:
-  from: left
+  from: right
 body: standing
 equipment: cable
+held with: right hand
 handle: single
-pulls from height: middle
+pulls from height: low
 distance: 70
 start:
   knees: 15
-  lean: 12
+  lean: 30
   arms raised: 72
   arms to the side: 5
   elbows bent: 5
   elbows point: back
   palms face: down
+  left:
+    hands: on knees
 end:
-  lean: 0
+  lean: 25
   arms raised: -25
   arms to the side: 15
   elbows bent: 100
@@ -113,7 +117,7 @@ muscles:
   helping: [biceps, forearms]
 camera:
   from: front left
-  height: 10
+  height: 14
 body: seated
 on: row seat
 equipment: cable
@@ -122,16 +126,19 @@ pulls from height: low
 start:
   knees: 25
   lean: 12
+  grip width: -0.45
   arms raised: 72
   arms to the side: -12
   elbows bent: 5
   elbows point: out
   palms face: in
 end:
-  lean: -10
-  arms raised: 65
-  arms to the side: 82
-  elbows bent: 118
+  lean: -8
+  grip width: 1.5
+  arms raised: 25
+  arms to the side: 60
+  elbows bent: 100
+  elbows point: back-out
 steps:
   - Sit on the rowing machine with your feet flat on the footrests and your knees slightly bent.
   - Grasp the cable ropes with an overhand grip, palms facing each other.
@@ -149,14 +156,15 @@ muscles:
 camera:
   from: left
 body: seated
-on: box
+on: row seat
+seat height: 52
 equipment: cable
 handle: rope
 pulls from height: low
 start:
-  knees: 50
+  knees: 28
   lean: 12
-  arms raised: 70
+  arms raised: 68
   arms to the side: 0
   elbows bent: 5
   elbows point: back
@@ -530,33 +538,38 @@ muscles:
   main: [lats]
   helping: [front delt, abdominals]
 camera:
-  from: front left
-body: seated
+  from: left
+body: face down
 on: ball
 equipment: none
 start:
+  lean: -12
+  knees: 5
   elbows bent: 5
   palms face: in
-  right:
-    arms raised: 8
-    arms to the side: 60
   left:
-    arms raised: 172
-    arms to the side: 10
+    arms raised: 168
+    arms to the side: 5
+  right:
+    hands: on floor
+middle:
+  left:
+    hands: on floor
+  right:
+    hands: on floor
 end:
-  right:
-    arms raised: 172
-    arms to the side: 10
   left:
-    arms raised: 8
-    arms to the side: 60
+    hands: on floor
+  right:
+    hands: free
+    arms raised: 168
+    arms to the side: 5
 steps:
-  - Sit on the stability ball with your feet flat on the ground and your back straight.
-  - Hold a dumbbell in each hand with your palms facing inwards and your arms extended down by your sides.
-  - Engage your core and slowly lift one arm up towards your shoulder, keeping your elbow slightly bent.
-  - Pause for a moment at the top, then slowly lower your arm back down to the starting position.
-  - Repeat the movement with the other arm.
-  - Continue alternating arms for the desired number of repetitions.
+  - Lie face down over a stability ball with your toes on the floor and both hands on the floor in front of you.
+  - Tighten your core and keep your head in line with your back.
+  - Lift one arm straight forward until it is in line with your body.
+  - Pause for a moment, then lower the hand back to the floor.
+  - Repeat with the other arm and keep alternating for the desired number of repetitions.
 
 ---
 id: edbv1_PERjVm8
@@ -689,24 +702,25 @@ muscles:
   helping: [front delt, lower chest]
 camera:
   from: left
-body: face down
-on: ball
-equipment: none
+body: seated
+on: floor
+equipment: stability ball
+feet width: 3.2
 start:
   lean: 5
-  knees: 50
-  arms raised: 100
-  arms to the side: 60
-  elbows bent: 20
+  knees: 88
+  arms raised: 78
+  arms to the side: 38
+  elbows bent: 45
   elbows point: out
-  palms face: down
+  palms face: in
 end:
-  lean: -28
-  back rounded: 32
-  arms raised: 70
-  arms to the side: 40
-  elbows bent: 50
-  elbows point: out
+  lean: 6
+  back rounded: 28
+  head bent: 15
+  arms raised: 72
+  arms to the side: 38
+  elbows bent: 55
 steps:
   - Sit on the stability ball with your feet flat on the ground and your back straight.
   - Hold the stability ball with both hands, hugging it close to your chest.
@@ -749,7 +763,7 @@ muscles:
   main: [upper back]
   helping: [biceps, forearms]
 camera:
-  from: left
+  from: front left
 body: standing
 equipment: ez bar
 grip width: 0.9
@@ -795,7 +809,7 @@ start:
   elbows point: back-up
   palms face: in
 end:
-  arms raised: -5
+  arms raised: -30
   arms to the side: 15
   elbows bent: 95
 steps:
@@ -819,6 +833,7 @@ body: seated
 on: machine seat
 back rest: no
 equipment: machine
+also show: [thigh pad]
 machine moves: hands
 held with: right hand
 start:
@@ -886,20 +901,26 @@ muscles:
   helping: [biceps, forearms]
 camera:
   from: front left
+  height: 6
 body: standing
+also show: [foot plates, chest pad]
 equipment: landmine
+handle: wide bar
+grip width: 1.7
+weight size: large
 pulls from: front
 start:
-  lean: 60
-  knees: 25
-  arms raised: 60
-  arms to the side: 0
+  lean: 42
+  knees: 18
+  arms raised: 62
+  arms to the side: 5
   elbows bent: 5
-  palms face: back
   elbows point: back
+  palms face: back
 end:
-  arms raised: 5
-  elbows bent: 95
+  arms raised: 15
+  arms to the side: 60
+  elbows bent: 92
 steps:
   - Adjust the seat height and footplate position on the leverage machine.
   - Sit on the machine with your chest against the pad and your feet flat on the footplate.
@@ -954,14 +975,19 @@ muscles:
   main: [upper back]
   helping: [biceps, forearms]
 camera:
-  from: left
+  from: front left
+  height: 8
 body: standing
-equipment: machine
-machine moves: hands
+also show: [foot plates]
+equipment: landmine
+handle: wide bar
+grip width: 1.1
+weight size: large
+pulls from: behind
 start:
-  lean: 55
-  knees: 25
-  arms raised: 55
+  lean: 52
+  knees: 28
+  arms raised: 52
   arms to the side: 0
   elbows bent: 5
   elbows point: back
@@ -1017,11 +1043,14 @@ equipment: medicine ball
 positions:
   1:
     knees: 10
-    arms raised: 95
+    arms raised: 105
     arms to the side: 0
-    elbows bent: 40
+    elbows bent: 35
     elbows point: down-out
     palms face: in
+    fingers: open
+    ball forward: 50
+    ball up: 12
   2:
     lean: -12
     back rounded: -10
@@ -1029,12 +1058,18 @@ positions:
     arms raised: 165
     elbows bent: 100
     elbows point: up-forward
+    fingers: closed
+    ball forward: 0
+    ball up: 0
   3:
     lean: 18
     back rounded: 5
     knees: 10
-    arms raised: 145
+    arms raised: 120
     elbows bent: 5
+    fingers: open
+    ball forward: 60
+    ball up: 8
 steps:
   - Stand with your feet shoulder-width apart, holding a medicine ball in both hands at chest level.
   - Bend your knees slightly and engage your core.
@@ -1083,23 +1118,29 @@ muscles:
   main: [lats]
   helping: [front delt, triceps]
 camera:
-  from: right
-body: hands and feet
-hands on: 125
-also show: [wall in front]
+  from: front
+body: standing
+held with: right hand
+also show: [wall at the side]
+hands stay: yes
 equipment: none
 start:
-  arms raised: 85
-  elbows bent: 3
-  left:
-    palms face: forward
-    wrists bent: -80
-end:
-  hips bent: 45
-  right:
-    arms raised: 140
+  knees: 3
   left:
     hands: on hips
+    foot forward: 12
+  right:
+    foot forward: -12
+    arms raised: 128
+    arms to the side: 88
+    elbows bent: 48
+    palms face: out
+    wrists bent: -35
+end:
+  side bend: 9
+  hips to the left: 3
+  right:
+    elbows bent: 6
 steps:
   - Stand facing a wall with your feet shoulder-width apart.
   - Extend one arm straight out in front of you and place your palm against the wall.

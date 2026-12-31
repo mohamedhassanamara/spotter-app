@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spotter/core/db/database.dart';
+import 'package:spotter/core/domain/gym.dart';
+import 'package:spotter/core/domain/load_types.dart';
 import 'package:spotter/core/domain/weight_step.dart';
 import 'package:spotter/core/providers.dart';
 import 'package:spotter/core/settings/app_settings.dart';
@@ -48,21 +50,77 @@ void main() {
     expect(stepWeight(48, 1, 5, cap: 50), 50, reason: 'max load');
   });
 
-  test('keypad buffer follows the step it is given (the label and the move are the same number)', () {
+  test('keypad buffer follows the steps it is given (the label and the move are the same number)', () {
     final b = KeypadBuffer(field: KeypadField.kg)..set(20);
-    b.step(1, increment: 1.25, fallback: 0);
+    b.step(1, steps: const WeightSteps(own: 1.25), fallback: 0);
     expect(b.text, '21.25');
-    b.step(-1, increment: 2, fallback: 0);
+    b.step(-1, steps: const WeightSteps(own: 2), fallback: 0);
     expect(b.text, '19.25');
     final c = KeypadBuffer(field: KeypadField.kg)..set(0.2);
-    c.step(1, increment: 0.1, fallback: 0);
+    c.step(1, steps: const WeightSteps(own: 0.1), fallback: 0);
     expect(c.text, '0.3');
   });
 
-  test('override beats the default; non-positive overrides are ignored', () {
-    expect(resolveStep(null, 2.5), 2.5);
-    expect(resolveStep(1.25, 2.5), 1.25);
-    expect(resolveStep(0, 2.5), 2.5);
+  group('the steps are the weights of the gym', () {
+    WeightSteps of(LoadType type, {GymEquipment gym = GymEquipment.defaults, double? own}) {
+      final g = gym.gridFor(exerciseId: 'x', type: type);
+      return WeightSteps(own: own, values: g.values, maxLoad: g.maxLoad, allowNegative: type == LoadType.assisted);
+    }
+
+    test('dumbbells go along your list, however uneven', () {
+      final s = of(LoadType.dumbbell, gym: const GymEquipment(dumbbells: [2, 4, 6, 8, 10, 12.5, 15, 20]));
+      expect([s.shown(8, 1), s.shown(10, 1), s.shown(10, -1), s.shown(15, 1), s.shown(20, 1)], [2, 2.5, 2, 5, 5]);
+      expect([s.move(10, 1), s.move(12.5, -1)], [12.5, 10]);
+      expect(of(LoadType.dumbbell).move(22.5, 1), 25, reason: 'the pair the suggestion would name, not 24.5');
+    });
+
+    test('a barbell takes a pair of your smallest plates, a one-sided machine one', () {
+      expect(of(LoadType.barbell).shown(60, 1), 5);
+      expect(of(LoadType.barbell, gym: const GymEquipment(smallestPlate: 1.25)).shown(60, 1), 2.5);
+      expect(of(LoadType.plateOneSide).shown(60, 1), 2.5);
+      expect(of(LoadType.barbell).move(0, 1), 5, reason: 'no leap to the empty bar: some bars are lighter');
+    });
+
+    test('Weight steps of a machine are what the buttons do', () {
+      const gym = GymEquipment(perExercise: {'x': StackSpec(start: 7, step: 5)}, maxLoads: {'x': 50});
+      final s = of(LoadType.stack, gym: gym);
+      expect([s.move(0, 1), s.move(7, 1), s.move(12, -1), s.move(7, -1)], [7, 12, 7, 0]);
+      expect(s.shown(47, 1), 3, reason: 'up to the max load, and the button says so');
+      expect(s.shown(50, 1), isNull);
+      expect(s.shown(0, -1), isNull);
+    });
+
+    test('a weight that is not on the list moves by the gap it lies in', () {
+      final s = of(LoadType.stack);
+      expect([s.move(61, 1), s.move(61, -1), s.shown(61, 1)], [66, 56, 5]);
+    });
+
+    test('assistance goes below zero', () {
+      final s = of(LoadType.assisted);
+      expect([s.move(-20, 1), s.move(-20, -1), s.move(0, -1)], [-15, -25, -5]);
+    });
+
+    test('your own step for the exercise beats all of it', () {
+      expect(of(LoadType.stack, own: 1.25).shown(60, 1), 1.25);
+      expect(of(LoadType.stack, own: 1.25).withoutOwn.shown(60, 1), 5);
+    });
+
+    test('label and move agree from everywhere', () {
+      for (final type in LoadType.values) {
+        final s = of(type);
+        for (var w = type == LoadType.assisted ? -80.0 : 0.0; w <= 120; w += 0.5) {
+          for (final d in const [-1, 1]) {
+            expect(cleanWeight((s.move(w, d) - w).abs()), s.shown(w, d) ?? 0, reason: '$type from $w');
+          }
+        }
+      }
+    });
+  });
+
+  test('your own step beats the gym; one that is not above zero is ignored', () {
+    expect(const WeightSteps(fallback: 2.5).stepAt(20, 1), 2.5);
+    expect(const WeightSteps(own: 1.25, fallback: 2.5).stepAt(20, 1), 1.25);
+    expect(const WeightSteps(own: 0, fallback: 2.5).stepAt(20, 1), 2.5);
   });
 
   test('the step persists per exercise (settings), is read back and can be reset', () async {
@@ -85,7 +143,8 @@ void main() {
           home: Scaffold(
             body: WorkoutKeypad(
               field: KeypadField.kg,
-              increment: step,
+              minus: step,
+              plus: step,
               unit: unit,
               onStepLongPress: () => long++,
               signToggle: false,

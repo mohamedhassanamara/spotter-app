@@ -149,7 +149,7 @@ start:
   palms face: back
   wrists bent: 32
 end:
-  hips height: 40
+  hips height: 52
   arms raised: -42
 steps:
   - Sit on the edge of a bench with your back against it and your feet flat on the ground.
@@ -221,7 +221,7 @@ steps:
 id: edbv1_jgbvVJ0
 name: Dumbbell Incline T-Raise
 muscles:
-  main: [front delt]
+  main: [rear delt]
   helping: [traps, upper back]
 camera:
   from: back left
@@ -330,7 +330,7 @@ muscles:
   main: [upper chest]
   helping: [lower chest, front delt, triceps]
 camera:
-  from: front
+  from: front left
 body: lying
 bench angle: 40
 equipment: dumbbells
@@ -757,7 +757,7 @@ start:
   palms face: forward
 end:
   left:
-    legs to the side: 55
+    legs to the side: 48
   right:
     legs to the side: -45
 steps:
@@ -807,7 +807,8 @@ muscles:
 camera:
   from: left
 body: kneeling
-equipment: dumbbells
+equipment: dumbbell
+held with: right hand
 start:
   arms raised: 5
   arms to the side: 20
@@ -870,11 +871,11 @@ muscles:
 camera:
   from: right
 body: standing
-equipment: dumbbells
+equipment: dumbbell
 start:
   knees: 5
   arms raised: 5
-  arms to the side: 60
+  arms to the side: 0
   elbows bent: 5
   palms face: in
 end:
@@ -1102,13 +1103,10 @@ camera:
   from: left
 body: lying
 bench angle: -25
-equipment: plate
+equipment: none
+also show: [weight on chest]
 start:
-  arms raised: -5
-  arms to the side: 0
-  elbows bent: 138
-  elbows point: back
-  palms face: in
+  hands: on chest
 end:
   lean: 75
   back rounded: 15
@@ -1213,22 +1211,18 @@ camera:
   from: left
 body: standing
 equipment: machine
-machine moves: hands
+machine: standing chest press
 start:
-  lean: 8
-  arms raised: 60
-  arms to the side: 80
-  elbows bent: 110
+  knees: 6
+  arms raised: 58
+  arms to the side: 85
+  elbows bent: 112
   elbows point: back
   palms face: down
-  left:
-    foot forward: 20
-  right:
-    foot forward: -20
 end:
-  arms raised: 85
-  arms to the side: 15
-  elbows bent: 5
+  arms raised: 82
+  arms to the side: 18
+  elbows bent: 12
 steps:
   - Adjust the seat height and position yourself on the machine with your feet flat on the ground.
   - Grasp the handles with an overhand grip and position your hands at chest level.
@@ -1396,6 +1390,7 @@ camera:
   from: front left
 body: standing
 equipment: dumbbell
+also show: [hands under the weight]
 start:
   arms raised: 12
   arms to the side: 10
@@ -1421,22 +1416,27 @@ muscles:
   helping: [biceps, lats]
 camera:
   from: front left
+  height: 10
 body: face down
 on: bench
-bench angle: 35
+bench angle: 38
+seat height: 62
 equipment: landmine
+handle: wide bar
+grip width: 1.3
+weight size: small
 pulls from: front
 start:
-  arms raised: 75
+  knees: 20
+  arms raised: 72
   arms to the side: 5
-  elbows bent: 5
+  elbows bent: 36
   elbows point: back
   palms face: back
-  knees: 20
 end:
-  arms raised: 5
+  arms raised: 25
   arms to the side: 60
-  elbows bent: 95
+  elbows bent: 90
 steps:
   - Load the bar, lie face down with your chest on the pad and set your feet on the supports.
   - Take the handles and let your arms hang straight.
@@ -1453,13 +1453,19 @@ camera:
   from: left
 body: standing
 equipment: machine
-machine moves: shoulders
+machine: pendulum squat
 start:
-  lean: -26
+  lean: -10
+  hips forward: -22
   knees: 5
-  foot forward: 56
+  arms raised: 25
+  elbows bent: 100
+  arms to the side: 20
+  palms face: in
 end:
-  knees: 108
+  lean: -20
+  hips forward: -50
+  knees: 105
 steps:
   - Step under the shoulder pads with your back flat on the rest and your feet shoulder-width apart on the platform.
   - Release the safety handles and brace your core.
@@ -1641,11 +1647,11 @@ back rest: no
 equipment: dumbbell
 held with: right hand
 start:
-  lean: 10
+  lean: 25
   left:
     hands: on knees
   right:
-    arms raised: 50
+    arms raised: 70
     arms to the side: 0
     elbows bent: 10
     elbows point: down

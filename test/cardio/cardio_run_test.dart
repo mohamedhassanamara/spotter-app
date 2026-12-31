@@ -23,6 +23,24 @@ CardioRun _run() => buildRun(
     );
 
 void main() {
+  test('intervals are counted in rounds, as the hills of the picture; the rest of a session is not', () {
+    const work = SessionStep(StepKind.work, 120, 4, 'hard'), easy = SessionStep(StepKind.recovery, 120, 1, 'easy');
+    final r = buildRun(
+      PlannedSession(week: 1, dayOffset: 0, weekday: 1, type: SessionType.intervals, modality: CardioModality.treadmill, why: '', blocks: const [
+        StepBlock([SessionStep(StepKind.warmup, 300, 1, 'easy')]),
+        StepBlock([work, easy, work, easy, work, easy]),
+        StepBlock([SessionStep(StepKind.cooldown, 300, 1, 'easy')]),
+      ]),
+      _zones,
+      id: 'c-2',
+      at: _at,
+      key: 'w1-d1',
+    );
+    expect([for (var i = 0; i < r.steps.length; i++) r.roundAt(i)?.round], [null, 1, 1, 2, 2, 3, 3, null]);
+    expect(r.roundAt(4)!.of, 3);
+    expect(_run().roundAt(1), isNull, reason: 'one hard part is no round');
+  });
+
   test('the clock says which step it is, how long is left and what comes next', () {
     final r = _run();
     expect((r.totalSeconds, r.activity, r.indoor), (300, 'cycling', true));

@@ -158,7 +158,7 @@ class _Today extends ConsumerWidget {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
             const Expanded(child: SLabel('Today')),
-            Icon(machineIcon(s.session.modality), size: 20, color: AppColors.textSecondary, semanticLabel: s.session.modality.label),
+            MachineIcon(s.session.modality, size: 22, color: AppColors.textSecondary, semanticLabel: s.session.modality.label),
           ]),
           const SizedBox(height: 6),
           Text(sessionTitle(s.session), key: const ValueKey('cardio-today-title'), style: AppType.titleL.copyWith(fontSize: 26)),

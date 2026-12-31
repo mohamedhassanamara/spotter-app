@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:spotter/core/domain/weight_step.dart';
 import 'package:spotter/features/workout/presentation/keypad.dart';
 
 void main() {
@@ -20,12 +21,12 @@ void main() {
 
   test('± uses the equipment increment, starting from the cell value when nothing is typed', () {
     final kg = KeypadBuffer(field: KeypadField.kg);
-    kg.step(1, increment: 1.25, fallback: 20);
+    kg.step(1, steps: const WeightSteps(own: 1.25), fallback: 20);
     expect(kg.value, 21.25);
-    kg.step(-1, increment: 1.25, fallback: 0);
+    kg.step(-1, steps: const WeightSteps(own: 1.25), fallback: 0);
     expect(kg.value, 20);
     final reps = KeypadBuffer(field: KeypadField.reps);
-    reps.step(1, increment: 2.5, fallback: 8);
+    reps.step(1, steps: const WeightSteps(own: 2.5), fallback: 8);
     expect(reps.value, 9, reason: 'reps always step by 1');
   });
 

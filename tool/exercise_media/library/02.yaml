@@ -118,20 +118,21 @@ camera:
   from: left
 body: face down
 on: bench
-equipment: barbell
+bench angle: 0
+seat height: 78
 also show: [preacher pad]
-bench angle: 30
+equipment: barbell
+weight size: small
 grip width: 1.1
 start:
-  knees: 20
-  arms raised: 90
+  knees: 5
+  arms raised: 130
   arms to the side: 0
   elbows bent: 8
-  elbows point: down
-  palms face: up
+  elbows point: down-forward
+  palms face: up-back
 end:
   elbows bent: 120
-  palms face: back-down
 steps:
   - Sit on a preacher bench with your chest against the pad and your arms extended over the edge, holding a barbell with an underhand grip.
   - Keeping your upper arms stationary, exhale and curl the weights while contracting your biceps.
@@ -250,8 +251,8 @@ start:
     palms face: in
 end:
   right:
-    arms raised: 0
-    elbows bent: 70
+    arms raised: -35
+    elbows bent: 95
 steps:
   - Stand with your feet shoulder-width apart, knees slightly bent, and hold a barbell with one hand using an overhand grip.
   - Bend forward at the hips, keeping your back straight and your head in a neutral position.
@@ -600,9 +601,11 @@ muscles:
   main: [glutes]
   helping: [hamstrings, lower back]
 camera:
-  from: left
+  from: front left
+  height: 6
 body: standing
 equipment: barbell
+also show: [rack with pins]
 grip width: 1.2
 start:
   lean: 38
@@ -641,8 +644,7 @@ start:
   elbows bent: 3
   palms face: back
 end:
-  lean: 15
-  arms raised: -55
+  arms raised: -45
 steps:
   - Stand with your feet shoulder-width apart and hold a barbell with an overhand grip, palms facing down.
   - Bend your knees slightly and hinge forward at the hips, keeping your back straight.
@@ -718,6 +720,10 @@ muscles:
   helping: [forearms]
 camera:
   from: front left
+  close up: left hand
+  close up from: front left
+  close up height: 30
+  small picture shows: end
 body: standing
 equipment: barbell
 grip width: 1.1
@@ -732,11 +738,11 @@ end:
   elbows bent: 108
   palms face: forward-down
 steps:
-  - Stand up straight with your feet shoulder-width apart and hold a barbell with an overhand grip, palms facing down.
-  - Keep your upper arms stationary and exhale as you curl the barbell upward, contracting your biceps.
-  - Continue to raise the barbell until your biceps are fully contracted and the barbell is at shoulder level.
-  - Hold the contracted position for a brief pause as you squeeze your biceps.
-  - Inhale as you slowly lower the barbell back to the starting position, keeping your upper arms stationary.
+  - Stand tall and hold a barbell from above in front of your thighs, knuckles forward, hands about shoulder-width apart.
+  - Keep your upper arms still, close to your sides.
+  - Bend your elbows and raise the bar, knuckles first, until your forearms almost touch your upper arms.
+  - Pause for a moment. Your wrists stay straight and your palms never turn up.
+  - Lower slowly until your arms are almost straight.
   - Repeat for the desired number of repetitions.
 
 ---
@@ -747,6 +753,10 @@ muscles:
   helping: [forearms]
 camera:
   from: front left
+  close up: left hand
+  close up from: front left
+  close up height: 30
+  small picture shows: end
 body: seated
 equipment: barbell
 also show: [preacher pad]
@@ -763,11 +773,11 @@ end:
   elbows bent: 106
   palms face: forward-down
 steps:
-  - Sit on a preacher bench with your chest against the pad and your arms extended straight down, holding a barbell with an overhand grip.
-  - Keeping your upper arms stationary, exhale and curl the barbell upward while contracting your biceps.
-  - Continue to raise the barbell until your biceps are fully contracted and the barbell is at shoulder level.
-  - Hold the contracted position for a brief pause as you squeeze your biceps.
-  - Inhale and slowly lower the barbell back to the starting position.
+  - Hold a barbell from above, knuckles up, hands about shoulder-width apart.
+  - Sit at the preacher bench with the backs of your upper arms flat on the pad.
+  - Bend your elbows and raise the bar, knuckles first, until your forearms almost touch your upper arms.
+  - Pause for a moment. Your wrists stay straight and your palms never turn up.
+  - Lower slowly until your arms are almost straight.
   - Repeat for the desired number of repetitions.
 
 ---
@@ -779,10 +789,16 @@ muscles:
   main: [forearms]
   helping: [biceps]
 camera:
-  from: left
+  from: front right
+  height: 12
+  close up: right hand
+  small picture shows: close up
+  close up from: front right
+  close up height: 30
 body: seated
 equipment: barbell
 back rest: no
+weight size: small
 grip width: 1
 start:
   lean: 35
@@ -795,10 +811,11 @@ start:
 end:
   wrists bent: -50
 steps:
-  - Sit on a bench with your feet flat on the ground and hold a barbell with an overhand grip, palms facing down.
-  - Rest your forearms on your thighs, allowing your wrists to hang off the edge.
-  - Slowly curl your wrists upward, bringing the barbell towards your body.
-  - Pause for a moment at the top, then slowly lower the barbell back down to the starting position.
+  - Sit on a bench and hold a barbell from above, palms facing the floor, hands about shoulder-width apart.
+  - Rest your forearms on your thighs so that your hands hang past your knees.
+  - Let your hands bend down over the bar until you feel a stretch on top of your forearms.
+  - Lift the backs of your hands up towards you as far as they go. Only your wrists move.
+  - Pause for a moment, squeezing the top of your forearms, then lower slowly.
   - Repeat for the desired number of repetitions.
 
 ---
@@ -821,9 +838,9 @@ start:
   elbows bent: 3
   palms face: down
 end:
-  knees: 60
-  lean: 105
-  arms raised: 130
+  knees: 50
+  lean: 100
+  arms raised: 145
 steps:
   - Start by kneeling on the floor with a barbell placed on a bench in front of you.
   - Grasp the barbell with an overhand grip, slightly wider than shoulder-width apart.
@@ -1348,8 +1365,8 @@ start:
   arms raised: 160
   elbows bent: 5
 end:
-  lean: -83
-  hips bent: 16
+  lean: -84
+  hips bent: 17
   arms raised: 165
 steps:
   - Stand upright with your feet shoulder-width apart and hold the barbell with both hands in front of your thighs.
@@ -1365,9 +1382,11 @@ muscles:
   main: [forearms]
   helping: [biceps, front delt]
 camera:
-  from: left
+  from: back left
+  height: 8
 body: standing
 equipment: barbell
+weight size: small
 grip width: 1.1
 start:
   arms raised: -18
@@ -1379,10 +1398,11 @@ start:
 end:
   wrists bent: 60
 steps:
-  - Stand up straight with your feet shoulder-width apart and hold a barbell with an overhand grip.
-  - Rest the barbell on the back of your hands with your palms facing down and your fingers pointing towards your body.
-  - Keeping your upper arms stationary, exhale and curl your wrists upwards as far as possible.
-  - Hold the contracted position for a brief pause, then inhale and slowly lower the barbell back to the starting position.
+  - Stand tall and hold a barbell behind your thighs, palms facing backwards.
+  - Keep your arms straight down and still.
+  - Let the bar roll down towards your fingertips.
+  - Close your fingers and curl your palms up behind you as far as they go. Only your wrists move.
+  - Pause for a moment, squeezing the inside of your forearms, then lower slowly.
   - Repeat for the desired number of repetitions.
 
 ---

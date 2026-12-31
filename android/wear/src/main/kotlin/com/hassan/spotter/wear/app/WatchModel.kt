@@ -117,6 +117,7 @@ class WatchModel(private val app: Application) {
     private var loop: Job? = null
     private var editing: Job? = null
     private var beatAt = 0L
+    private var beatOf: Long? = null
     private var savedAt = 0L
     private var rung: Long? = null
     private var awakeFor: Long? = null
@@ -151,6 +152,7 @@ class WatchModel(private val app: Application) {
             val run = session?.run
             // In a pause nothing is measured for the session.
             if (run?.isPaused != true) tracked?.let { tracked = it.copy(heart = it.heart.plus(r, bounds), log = if (run == null) it.log else it.log?.plus(r, run), recorded = true) }
+            beat()
         }
         recorder.onDistance = { m -> tracked?.let { if (it.session.run != null) tracked = it.copy(metres = max(it.metres ?: 0.0, m)) } }
         recorder.onEnergy = { kcal -> tracked?.let { tracked = it.copy(kcal = max(it.kcal, kcal), recorded = true) } }
@@ -271,7 +273,7 @@ class WatchModel(private val app: Application) {
                 restored = false
                 if (recorder.recover()) return@launch changed()
             }
-            frequent = !saver.isOn
+            frequent = saver.frequent(cardio = s.run != null)
             if (recorder.start(frequent, s.run)) {
                 val live = session
                 if (live == null || !same(live, s)) return@launch changed()
@@ -348,12 +350,10 @@ class WatchModel(private val app: Application) {
         coach()
         val t = tracked ?: return
         val up = SystemClock.elapsedRealtime()
-        if (recorder.isRecording && reachable && up - beatAt >= saver.beatEvery) {
-            beatAt = up
-            link.beat(Beat(t.session.id, t.kcal.roundToInt(), zone ?: 0, t.heart.latest?.roundToInt(), t.metres?.roundToInt()))
-        }
-        if (saver.isOn == frequent && recorder.isRecording) {
-            frequent = !saver.isOn
+        beat()
+        val often = saver.frequent(cardio = t.session.run != null)
+        if (often != frequent && recorder.isRecording) {
+            frequent = often
             scope.launch { recorder.setFrequent(frequent) }
         }
         if (up - savedAt >= 30_000) {
@@ -361,6 +361,18 @@ class WatchModel(private val app: Application) {
             Disk.write(app, TRACKED, Tracked.serializer(), t)
             if (t.missingSince != null) reconcile()
         }
+    }
+
+    /** The heart rate of the moment, for the phone: with every reading in cardio, now and then while lifting. */
+    private fun beat() {
+        val t = tracked ?: return
+        if (!recorder.isRecording || !reachable) return
+        val up = SystemClock.elapsedRealtime()
+        val last = t.heart.times.lastOrNull()
+        if (!saver.beatDue(cardio = t.session.run != null, since = up - beatAt, fresh = last != beatOf)) return
+        beatAt = up
+        beatOf = last
+        link.beat(Beat(t.session.id, t.kcal.roundToInt(), zone ?: 0, t.heart.latest?.roundToInt(), t.metres?.roundToInt()))
     }
 
     /** What a cardio session taps for and says. */

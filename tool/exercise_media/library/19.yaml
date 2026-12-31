@@ -234,14 +234,18 @@ start:
   elbows point: back
   palms face: forward
   left:
-    foot forward: 50
+    foot forward: 0
   right:
-    foot forward: -40
+    foot forward: 0
 end:
   arms raised: 16
   elbows bent: 130
   palms face: back-up
   knees: 92
+  left:
+    foot forward: 75
+  right:
+    foot forward: -15
 steps:
   - Stand with your feet shoulder-width apart, holding a dumbbell in each hand with your palms facing forward.
   - Take a step forward with your right foot, lowering your body into a lunge position. Your right knee should be bent at a 90-degree angle and your left knee should be hovering just above the ground.
@@ -294,7 +298,7 @@ body: one knee down
 feet on: ball
 equipment: dumbbells
 start:
-  lean: 40
+  lean: 47
   left:
     foot forward: 55
     foot out: 14
@@ -393,11 +397,11 @@ back rest: no
 equipment: dumbbell
 held with: right hand
 start:
-  lean: 10
+  lean: 25
   left:
     hands: on knees
   right:
-    arms raised: 50
+    arms raised: 70
     arms to the side: 0
     elbows bent: 10
     elbows point: down
@@ -524,6 +528,10 @@ muscles:
   helping: [forearms]
 camera:
   from: right
+  close up: right hand
+  close up from: front right
+  close up height: 30
+  small picture shows: end
 body: face down
 on: bench
 bench angle: 55
@@ -546,9 +554,11 @@ end:
     elbows bent: 118
     palms face: forward
 steps:
-  - Stand up straight with a dumbbell in one hand, palm facing down and arm fully extended.
-  - Keeping your upper arm stationary, curl the dumbbell towards your shoulder by flexing your elbow.
-  - Pause for a moment at the top, then slowly lower the dumbbell back to the starting position.
+  - Lie face down on an incline bench with your chest on the pad and one arm hanging straight down. Hold a dumbbell in that hand, knuckles forward.
+  - Keep your upper arm still, pointing at the floor.
+  - Bend your elbow and raise the dumbbell, knuckles first, until your forearm almost touches your upper arm.
+  - Pause for a moment. Your wrist stays straight and your palm never turns up.
+  - Lower slowly until your arm is almost straight.
   - Repeat for the desired number of repetitions, then switch arms.
 
 ---
@@ -711,11 +721,11 @@ equipment: dumbbell
 held with: right hand
 positions:
   1:
-    lean: 10
+    lean: 25
     left:
       hands: on knees
     right:
-      arms raised: 50
+      arms raised: 70
       arms to the side: 0
       elbows bent: 10
       elbows point: down
@@ -753,7 +763,7 @@ feet on: ball
 equipment: dumbbell
 held with: right hand
 start:
-  lean: 40
+  lean: 50
   left:
     hands: on hips
     foot forward: 55
@@ -762,7 +772,7 @@ start:
     hips bent: 40
     toes pointed: 80
     knees: 90
-    arms raised: 81
+    arms raised: 88
     arms to the side: 0
     elbows bent: 10
     elbows point: down
@@ -818,6 +828,10 @@ muscles:
   helping: [forearms]
 camera:
   from: front left
+  close up: left hand
+  close up from: front left
+  close up height: 30
+  small picture shows: end
 body: face down
 on: bench
 bench angle: 55
@@ -833,11 +847,11 @@ end:
   elbows bent: 118
   palms face: forward
 steps:
-  - Stand up straight with a dumbbell in each hand, palms facing your body and arms fully extended.
-  - Keeping your upper arms stationary, exhale and curl the weights while contracting your biceps.
-  - Continue to raise the dumbbells until your biceps are fully contracted and the dumbbells are at shoulder level.
-  - Hold the contracted position for a brief pause as you squeeze your biceps.
-  - Inhale and slowly begin to lower the dumbbells back to the starting position.
+  - Lie face down on an incline bench with your chest on the pad and your arms hanging straight down. Hold a dumbbell in each hand, knuckles forward.
+  - Keep your upper arms still, pointing at the floor.
+  - Bend your elbows and raise the dumbbells, knuckles first, until your forearms almost touch your upper arms.
+  - Pause for a moment. Your wrists stay straight and your palms never turn up.
+  - Lower slowly until your arms are almost straight.
   - Repeat for the desired number of repetitions.
 
 ---
@@ -983,16 +997,18 @@ muscles:
   helping: [forearms]
 camera:
   from: front right
+  height: 8
 body: standing
-also show: [preacher pad]
+also show: [bench under arm]
 equipment: dumbbell
 held with: right hand
 start:
-  lean: 12
+  lean: 14
+  knees: 10
   left:
     hands: on hips
   right:
-    arms raised: 45
+    arms raised: 62
     arms to the side: 0
     elbows bent: 10
     elbows point: down
@@ -1000,7 +1016,7 @@ start:
 end:
   right:
     elbows bent: 125
-    palms face: back-up
+    palms face: back
 steps:
   - Stand with your feet shoulder-width apart, holding a dumbbell in one hand.
   - Place your other hand on an incline bench for support.
@@ -1017,7 +1033,7 @@ muscles:
   main: [biceps]
   helping: [forearms]
 camera:
-  from: left
+  from: front left
 body: seated
 equipment: ez bar
 feet width: 2.3
@@ -1698,7 +1714,7 @@ bench angle: 45
 equipment: cable
 handle: rope
 pulls from: behind
-pulls from height: high
+pulls from height: middle
 distance: 65
 start:
   arms raised: 120

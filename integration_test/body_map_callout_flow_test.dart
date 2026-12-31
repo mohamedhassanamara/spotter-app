@@ -75,8 +75,8 @@ void main() {
     await tester.tapAt(const Offset(20, 80));
     await h.settle();
 
-    debugPrint('STEP regions list under the map: Chest · 2/2 ranked → muscle rows');
-    await h.waitFor(find.text('Chest · 2/2 ranked'), reason: 'region row');
+    debugPrint('STEP regions list under the map: Chest → muscle rows');
+    await h.waitFor(find.byKey(const ValueKey('region-chest')), reason: 'region row');
     await h.tap(find.byKey(const ValueKey('region-chest')));
     await h.waitFor(find.text('Upper Chest'), reason: 'muscle rows');
     await h.tap(find.text('Upper Chest').last);

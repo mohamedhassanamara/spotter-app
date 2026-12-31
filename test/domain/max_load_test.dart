@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spotter/core/domain/equipment.dart';
 import 'package:spotter/core/domain/gym.dart';
+import 'package:spotter/core/domain/weight_step.dart';
 import 'package:spotter/core/domain/load_types.dart';
 import 'package:spotter/core/domain/training.dart';
 import 'package:spotter/features/coach/domain/suggestion_engine.dart';
@@ -72,14 +73,14 @@ void main() {
 
   test('keypad + never goes above the max load; − still works', () {
     final b = KeypadBuffer(field: KeypadField.kg)..set(47.5);
-    b.step(1, increment: 2.5, fallback: 0, maxLoad: grid().maxLoad);
+    b.step(1, steps: WeightSteps(own: 2.5, maxLoad: grid().maxLoad), fallback: 0);
     expect(b.value, 50);
-    b.step(1, increment: 2.5, fallback: 0, maxLoad: grid().maxLoad);
+    b.step(1, steps: WeightSteps(own: 2.5, maxLoad: grid().maxLoad), fallback: 0);
     expect(b.value, 50, reason: 'already at the max');
     b.set(60);
-    b.step(1, increment: 2.5, fallback: 0, maxLoad: grid().maxLoad);
+    b.step(1, steps: WeightSteps(own: 2.5, maxLoad: grid().maxLoad), fallback: 0);
     expect(b.value, 50);
-    b.step(-1, increment: 2.5, fallback: 0, maxLoad: grid().maxLoad);
+    b.step(-1, steps: WeightSteps(own: 2.5, maxLoad: grid().maxLoad), fallback: 0);
     expect(b.value, 47.5);
   });
 }

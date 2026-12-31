@@ -89,20 +89,31 @@ class CardioBeat {
   final double metres;
 
   static const fresh = Duration(seconds: 75);
+
+  /// The watch speaks at least every five seconds. After this much silence its last number is no longer the heart rate of the moment.
+  static const current = Duration(seconds: 20);
+
+  CardioBeat withoutBpm() => CardioBeat(runId: runId, at: at, kcal: kcal, metres: metres);
 }
 
 class CardioBeatNotifier extends Notifier<CardioBeat?> {
-  Timer? _end;
+  Timer? _end, _old;
   @override
   CardioBeat? build() {
-    ref.onDispose(() => _end?.cancel());
+    ref.onDispose(() {
+      _end?.cancel();
+      _old?.cancel();
+    });
     return null;
   }
 
   void set(CardioBeat? b) {
     state = b;
     _end?.cancel();
-    if (b != null) _end = Timer(CardioBeat.fresh, () => state = null);
+    _old?.cancel();
+    if (b == null) return;
+    _old = Timer(CardioBeat.current, () => state = b.withoutBpm());
+    _end = Timer(CardioBeat.fresh, () => state = null);
   }
 }
 

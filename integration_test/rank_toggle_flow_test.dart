@@ -62,7 +62,7 @@ void main() {
     debugPrint('STEP default: routine exercises count, the imported-only Lat Pulldown is off');
     await h.goTab(Icons.insights_outlined);
     await h.tap(_tab('Ranks'));
-    await h.waitFor(find.text('HIDDEN FROM RANKS (1)'), reason: 'Lat Pulldown is in no routine');
+    await h.waitFor(find.textContaining('1 lift not counted'), reason: 'Lat Pulldown is in no routine');
     expect(await hidden(), contains('Wide-Grip_Lat_Pulldown'));
     expect((await policy()).sourceOf('Wide-Grip_Lat_Pulldown'), RankSource.off);
 
@@ -85,6 +85,7 @@ void main() {
 
     debugPrint('STEP Ranks tab shows it hidden, switch it on there (manual on)');
     await h.tap(_tab('Ranks'));
+    await h.tap(find.byKey(const ValueKey('show-hidden-lifts'))); // the switches appear when asked for
     await h.waitFor(find.text('HIDDEN FROM RANKS (2)'));
     final flyToggle = find.descendant(of: find.byKey(ValueKey('lift-rank-$flyId')), matching: find.byKey(ValueKey('rank-toggle-$flyId')));
     await h.waitFor(flyToggle, reason: 'hidden row with its switch');
@@ -102,11 +103,11 @@ void main() {
 
     debugPrint('STEP Ranks tab row → off; the exercise page agrees, and back on from there');
     await h.scrollToTop();
-    await h.waitFor(find.text('Chest Press'));
-    await h.tap(_switchOn('Chest Press', 'lift-rank-'));
+    await h.waitFor(find.byKey(const ValueKey('rank-toggle-Leverage_Chest_Press')));
+    await h.tap(find.byKey(const ValueKey('rank-toggle-Leverage_Chest_Press')));
     await h.settle();
     await h.waitFor(find.text('HIDDEN FROM RANKS (1)'));
-    await h.tap(find.text('Chest Press').last);
+    await h.tap(find.byKey(const ValueKey('lift-rank-Leverage_Chest_Press')));
     await h.waitFor(find.byKey(const ValueKey('tab-rank')), scroll: false);
     await h.tap(find.byKey(const ValueKey('tab-rank'))); // the switch lives on the Rank tab
     await h.waitFor(find.byKey(const ValueKey('count-toward-ranks')), reason: 'exercise page switch');

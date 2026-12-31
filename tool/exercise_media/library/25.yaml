@@ -55,18 +55,20 @@ camera:
   from: left
 body: standing
 equipment: landmine
-pulls from: behind
+handle: close grip
 weight size: large
+pulls from: behind
 start:
   lean: 45
   knees: 35
-  arms raised: 45
+  arms raised: 50
   arms to the side: 0
   elbows bent: 5
+  elbows point: back
   palms face: in
 end:
-  arms raised: -15
-  elbows bent: 100
+  arms raised: 0
+  elbows bent: 92
 steps:
   - Stand over the bar, hook the handle under it and hinge at your hips with a flat back.
   - Let your arms hang straight, knees slightly bent.
@@ -110,7 +112,7 @@ muscles:
   main: [abdominals]
   helping: [chest, shoulders, triceps]
 camera:
-  from: front left
+  from: front
   height: 10
 body: standing
 equipment: cable
@@ -139,7 +141,8 @@ steps:
 id: wger_1193
 name: Russian Twist
 muscles:
-  main: [lats, abdominals]
+  main: [obliques]
+  helping: [abdominals]
 camera:
   from: front left
 body: seated

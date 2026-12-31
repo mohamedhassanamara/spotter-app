@@ -29,6 +29,14 @@ final class CardioTests: XCTestCase {
     XCTAssertEqual(r.at(t(390)).over, 30)
   }
 
+  func testARoundIsTheWorkAndItsRecovery() {
+    var r = ride()
+    XCTAssertNil(r.round(at: 1), "one part of work is no interval session")
+    r.steps = [steps[0], steps[1], steps[2], steps[1], steps[2], steps[3]]
+    XCTAssertEqual((0..<6).map { r.round(at: $0)?.round }, [nil, 1, 1, 2, 2, nil])
+    XCTAssertEqual(r.round(at: 4)?.of, 2)
+  }
+
   /// The same numbers as test/cardio/effort_score_test.dart.
   func testEffortComesFromTheHeartOrElseFromTheSteps() {
     func effort(_ zones: [Double], _ minutes: Double) -> Int? {

@@ -24,14 +24,17 @@ body: standing                 # standing | kneeling | one knee down | seated | 
                                # bridge (shoulders down, hips go up) | hands and feet (push-up, plank, bench dip, row under a bar)
                                # hands and knees | hanging | dips | upside down (handstand) | hips on pad (back extension)
 # on: floor                    # floor | bench | machine seat | ball | half ball | box | foam roller | row seat | bike
+                               # balance board (standing)
                                # seated and lying are on a bench when you don't say; everything else is on the floor
 # bench angle: 30              # with on: bench or machine seat. 0 = flat, 30 = incline, 80 = upright, -20 = decline
+                               # with body: on the side it is a slanted pad, and the feet are on the floor
+# seat height: 48              # cm: a bench or seat that is lower or higher than usual
 # back rest: no                # seated without anything behind the back
 # feet width: 0.65             # 1 = as wide as the shoulders
 # toes out: 12
 # feet on: 12                  # a height in cm, or bench, box, ball: what the feet are on
 # hands on: bench              # hands and feet / hands and knees: a height in cm, or floor, bench, box, ball,
-                               # medicine ball, dumbbell
+                               # medicine ball, dumbbell, foam roller
 # facing: ceiling              # hands and feet: floor (push-up) | ceiling (bench dip, row under a bar)
 # rests on: forearms           # hands | forearms, for planks and the captain's chair
 # lower side: right            # on the side, side plank: right | left
@@ -39,24 +42,32 @@ body: standing                 # standing | kneeling | one knee down | seated | 
 # also show: [wall behind]     # wall behind, wall in front, preacher pad, chest pad, ankle pad, hand rail, treadmill, stairs, elliptical,
                                # two benches, arm blaster, ball behind (between the back and a wall),
                                # weight on belt | lap | back | hips, dumbbell between feet, band from knees,
-                               # small ball between knees | ankles, roller under thighs | calves | ankles
+                               # small ball between knees | ankles, roller under thighs | calves | ankles, roller behind knees
+                               # benches: bench under head | bench under arm | bench under legs only | bench under chest only | top foot on bench
+                               # things on the floor: two steps | staircase | kettlebell on floor | tire on floor | sliding disc (under the foot that moves)
+                               # stands: rack with pins | squat stand | pull-up cage | foot plates (landmine row) | arm slings (hanging)
+                               # thigh pad | strap behind calves | band around waist | weight on chest | wall at the side | partner holds towel
+                               # low bar (upper back, lower down) | hands under the weight (one dumbbell cupped in both hands) | fists (hands closed with nothing in them)
 
 # ---------- THE EQUIPMENT ----------
 equipment: dumbbells           # none | dumbbells (one in each hand) | dumbbell (one) | kettlebells | kettlebell | barbell | ez bar | trap bar
                                # smith machine | landmine | plate | plates | medicine ball | cable | bands | machine | ab wheel | stick
                                # towel | battle ropes | sledgehammer | tire | straps | rings | triceps bar
-                               # barbells (one in each hand) | wrist roller | climbing rope | pole
+                               # barbells (one in each hand) | wrist roller | climbing rope | pole | cambered bar | stability ball (held)
+                               # landmine takes a handle too: wide bar | close grip
 # held with: both hands        # both hands | left hand | right hand. For one arm at a time, draw the right one
 # weight size: medium          # small | medium | large
 # grip width: 1.5              # on a bar or the floor: 1 = hands as wide as the shoulders
-# bar rests on: hands          # hands | upper back | front shoulders | hips | inside elbows | thighs
+# bar rests on: hands          # hands | upper back | front shoulders | hips | inside elbows | thighs | feet (smith machine) | between legs
 # hands stay: yes              # the hands hold on to one spot (a wall, a rail) while the body moves
+# feet stay: yes               # the same for the feet, when the body moves away from them
 # bottoms up: yes              # kettlebell held upside down
 #
 # Cable and bands:
 # handle: rope                 # single | straight bar | ez bar | wide bar | close grip | rope | ankle | waist | around knees
-                               # around ankles | across back | hands only.   With ankle, "held with" says which leg
-# pulls from: front            # front | behind | left | right | both sides | above | front left | front right | under feet (bands)
+                               # around ankles | around foot | across back | hands only.   With ankle, "held with" says which leg
+# pulls from: front            # front | behind | left | right | both sides | above | front left | front right | under feet | under bench (bands)
+# cables cross: yes            # with both sides: the left hand has the right cable
 # pulls from height: high      # floor | low | middle | chest | high
 # distance: 65                 # how far away, in cm. Closer makes the person bigger in the picture
 #
@@ -66,11 +77,19 @@ equipment: dumbbells           # none | dumbbells (one in each hand) | dumbbell 
 # machine turns at: behind     # where the lever is hinged: behind | front | above | under feet | both sides. Leave it out: the tool picks
                                # the one real machines have (press and row: below, shoulder press: behind, fly: above)
 
+# A machine that isn't just a lever on a handle has a name of its own; then leave "machine moves" out:
+# machine: pendulum squat      # pendulum squat | lying sled | rotary calf | donkey calf raise | kneeling leg curl | reverse hyper | rotary torso
+                               # arm bike | pullover | standing chest press | shrug | glute ham | kneeling on pulldown | ski ergometer
+                               # hand gripper | loaded levers (plates on two arms: deadlift, shrug)
+
 camera:
   from: left                   # front | front left | left | back left | back | back right | right | front right
   # height: 4                  # 0 = level with the body, 30 = from above
   # muscles from: front left   # the 3D picture: the side where the main muscle can be seen
-  # small picture shows: end   # start | middle | end: the picture in lists
+  # small picture shows: end   # start | middle | end | close up: the picture in lists
+  # close up: left hand        # left hand | right hand: that hand large in a corner, for exercises that differ only in the grip (wrist curls, reverse curls)
+  # close up from: front left  # as "from"; the best side shows the fingers and the bar
+  # close up height: 30
 
 # ---------- THE MOVEMENT ----------
 # Say where it starts and where it ends; the tool draws the step in between: 3 steps.
@@ -88,9 +107,12 @@ camera:
 #   hips to the left   cm, for side lunges; below 0 = to the right
 #   hips height        bridge only, cm from the floor: 10 = down, 33 = up; with the shoulders on a bench 22 = down, 50 = up
 #   jump               cm in the air
+#   hips forward       standing against a pad or in a stand: cm the hips are in front of the feet, below 0 = behind
+#   turned             the whole body, degrees.   moved left, moved up, moved forward: the whole body, cm
+#   ball forward, ball up     cm from the hands, once a ball is thrown.   ball on floor: cm in front of the body, in that position only
 # Legs. A foot stands on the ground until you give that leg a "hips bent"
 #   knees              0 = straight, 90 = right angle, 125 = deep squat
-#   heels up           -20 = heels below a step, 35 = on the toes
+#   heels up           -20 = heels below a step, 35 = on the toes.   toes up: 25 = rocked back on the heels
 #   foot forward, foot up, foot out     cm from where the foot stands otherwise: lunges, step-ups
 #   hips bent          lifts the leg: 0 = in line with the body, 90 = knee at hip height, -30 = behind. "no" puts it back on the ground
 #                      seated: 90 = level thigh, whatever the trunk does
@@ -101,11 +123,11 @@ camera:
 #   elbows bent        0 = straight, 90 = right angle, 140 = fully bent
 #   elbows point       out | in | up | down | forward | back, or two together: down-out
 #   palms face         the same words
-#   wrists bent        50 = curled in, -50 = bent back
+#   wrists bent        50 = curled in, -50 = bent back.   wrists tilted: 35 = towards the thumb, -35 = towards the little finger
 #   shoulders lifted   25 = a full shrug
-#   hands              instead of all that: on hips | behind head | on chest | on shoulders | on knees | behind back | on floor | on bench
+#   hands              instead of all that: on hips | behind head | on chest | on shoulders | on knees | on thigh | behind back | on floor | on bench
 #   hand up            cm: this hand higher on a rope, pole or bar than the other
-#   grip width         on a bar or the floor, when it changes on the way
+#   grip width         on a bar or the floor, when it changes on the way. Below 0 = the hands are crossed
 #   fingers            open | closed
 #   hands move         yes: hands and feet only, when the hands walk or slide along the floor
 #
@@ -149,6 +171,7 @@ steps:                         # how to do it, for the app
 # partner:
 #   forward: 92                # where they stand, in cm from the exerciser. left: 40 = to the exerciser's left
 #   turned: 180                # 180 = facing the exerciser, 0 = looking the same way
+#   body: kneeling             # standing when you don't say
 #   start:
 #     arms raised: 40
 #   end:

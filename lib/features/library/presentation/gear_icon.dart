@@ -477,6 +477,31 @@ class _GearPainter extends CustomPainter {
         _box(17, 2.6, 31, 5.4, 1.2, _dark);
         _box(21.6, 4, 26.4, 43, 1, _light);
         _box(24.4, 4, 26.4, 43, 0.8, _steel);
+      case Gear.powerRack:
+        _box(8, 4, 40, 7.6, 1.2, _dark);
+        _mirrored(() {
+          _box(8, 5, 12.4, 44, 1.2, _plate);
+          _box(10.6, 5, 12.4, 44, 0.8, _dark);
+          _box(5, 41.4, 16, 45, 1.4, _deep);
+          _box(7.4, 29.6, 17, 32.4, 1.3, _orange);
+        });
+        _box(2, 24.8, 46, 27.6, 1.2, _light);
+        _mirrored(() => _solid(2.6, 17, 6.4, 35.4, 1.6, _plate, _dark));
+      case Gear.balanceBoard:
+        _ball(24, 32, 9, _blue, _navy);
+        _turned(-9, 24, 21, () => _solid(4, 19, 44, 23.6, 2.2, _wood, _woodDark));
+      case Gear.slidingDisc:
+        c.drawOval(const Rect.fromLTRB(4, 19, 44, 37), _fill(_navy));
+        c.drawOval(const Rect.fromLTRB(4, 15, 44, 33), _fill(_blue));
+        _stroke(Path()..addOval(const Rect.fromLTRB(11, 18.4, 37, 29.6)), 1.6, _navy);
+      case Gear.armSlings:
+        _box(3, 5, 45, 8.4, 1.6, _light);
+        _mirrored(() {
+          _line(const [(14, 8), (8.6, 30)], 2, _dark);
+          _line(const [(14, 8), (19.4, 30)], 2, _plate);
+          _stroke(Path()..moveTo(8.6, 29)..quadraticBezierTo(9, 40, 14, 40)..quadraticBezierTo(19, 40, 19.4, 29), 5, _dark);
+          _box(11.6, 4.4, 16.4, 9, 1, _deep);
+        });
       case Gear.bodyweight:
         // The figure of the pictures: skin, light top, graphite shorts.
         const skin = Color(0xFFF2BA90), shade = Color(0xFFC99470);

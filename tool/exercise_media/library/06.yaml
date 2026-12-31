@@ -288,7 +288,7 @@ muscles:
   main: [upper chest]
   helping: [lower chest, front delt, triceps]
 camera:
-  from: front
+  from: front left
 body: lying
 bench angle: 45
 equipment: dumbbells
@@ -479,31 +479,36 @@ muscles:
   main: [middle delt]
   helping: [traps, triceps]
 camera:
-  from: front right
-body: seated
-bench angle: 50
+  from: front
+body: on the side
+lower side: left
+on: bench
+bench angle: 45
 equipment: dumbbell
 held with: right hand
+weight size: small
 start:
   left:
-    hands: on knees
+    arms raised: 60
+    elbows bent: 60
   right:
-    arms raised: 18
-    arms to the side: 85
-    elbows bent: 10
-    elbows point: back
+    arms raised: 25
+    arms to the side: 10
+    elbows bent: 8
+    elbows point: out
     palms face: in
 end:
   right:
     arms raised: 88
+    arms to the side: 90
+    elbows point: back
     palms face: down
 steps:
-  - Sit on an incline bench with a dumbbell in one hand, resting it on your thigh.
-  - Lean forward and position your upper arm against the inside of your thigh.
-  - Raise the dumbbell to the side, keeping your arm slightly bent and your palm facing down.
-  - Continue lifting until your arm is parallel to the floor.
-  - Pause for a moment at the top, then slowly lower the dumbbell back to the starting position.
-  - Repeat for the desired number of repetitions, then switch to the other arm.
+  - Set a bench to about 45 degrees and lie on it on your side, with your feet on the floor.
+  - Hold a dumbbell in your upper hand and let the arm rest along your body.
+  - With a slight bend in the elbow, raise the arm out to the side until it is at shoulder height.
+  - Pause for a moment, then lower the dumbbell slowly.
+  - Repeat for the desired number of repetitions, then switch sides.
 
 ---
 id: edbv1_OVLmUuL
@@ -610,7 +615,7 @@ on: bench
 bench angle: 35
 equipment: dumbbells
 start:
-  arms raised: 80
+  arms raised: 58
   arms to the side: 0
   elbows point: back
   palms face: in
@@ -751,15 +756,18 @@ camera:
 body: standing
 equipment: dumbbells
 start:
-  arms raised: 16
-  arms to the side: 75
+  arms raised: 90
+  arms to the side: 88
   elbows bent: 5
   elbows point: back
   palms face: forward
+  knees: 5
 end:
   arms raised: 90
-  arms to the side: 88
-  palms face: forward
+  arms to the side: 0
+  palms face: in
+  knees: 100
+  lean: 25
 steps:
   - Stand with your feet shoulder-width apart, holding a dumbbell in each hand at your sides.
   - Raise your arms out to the sides until they are parallel to the ground, forming a T shape with your body.
@@ -894,11 +902,15 @@ start:
   arms to the side: 80
   palms face: in
   left:
-    foot forward: 50
+    foot forward: 0
   right:
-    foot forward: -40
+    foot forward: 0
 end:
   knees: 95
+  left:
+    foot forward: 75
+  right:
+    foot forward: -15
 steps:
   - Stand with your feet shoulder-width apart, holding a dumbbell in each hand.
   - Take a step forward with your right foot, lowering your body into a lunge position.
@@ -1027,7 +1039,7 @@ name: Dumbbell Lying Single-Arm Deltoid Rear
 other names:
   - dumbbell lying one arm deltoid rear
 muscles:
-  main: [front delt]
+  main: [rear delt]
   helping: [traps, upper back]
 camera:
   from: right
@@ -1207,19 +1219,25 @@ muscles:
   main: [forearms]
   helping: [biceps, front delt]
 camera:
-  from: left
-body: face down
+  from: front
+  height: 14
+body: on the side
 on: bench
-bench angle: 0
-equipment: dumbbells
+lower side: right
+equipment: dumbbell
+held with: left hand
 start:
-  arms raised: 88
-  arms to the side: 20
-  elbows bent: 90
-  elbows point: down
-  palms face: in-back
+  hips bent: 35
+  knees: 60
+  left:
+    arms raised: 0
+    arms to the side: 0
+    elbows bent: 90
+    elbows point: back
+    palms face: out
 end:
-  palms face: forward
+  left:
+    palms face: in
 steps:
   - Lie flat on a bench with your chest facing down and your arms extended straight down, holding a dumbbell in each hand.
   - Rotate your palms so they are facing up.
@@ -1266,17 +1284,25 @@ muscles:
   main: [forearms]
   helping: [biceps, front delt]
 camera:
-  from: left
-body: lying
-equipment: dumbbells
+  from: front
+  height: 14
+body: on the side
+on: bench
+lower side: right
+equipment: dumbbell
+held with: left hand
 start:
-  arms raised: 0
-  arms to the side: 0
-  elbows bent: 90
-  elbows point: back
-  palms face: in-down
+  hips bent: 35
+  knees: 60
+  left:
+    arms raised: 0
+    arms to the side: 0
+    elbows bent: 90
+    elbows point: back
+    palms face: in
 end:
-  palms face: up
+  left:
+    palms face: out
 steps:
   - Lie flat on a bench with your feet flat on the ground.
   - Hold a dumbbell in each hand with your palms facing up and your arms fully extended.
@@ -1381,18 +1407,18 @@ camera:
   from: front right
 body: seated
 on: ball
-feet width: 2
+feet width: 2.4
 equipment: dumbbell
 held with: right hand
 start:
-  lean: 40
+  lean: 50
   left:
     hands: on knees
   right:
-    arms raised: 50
-    arms to the side: 5
+    arms raised: 45
+    arms to the side: -25
     elbows bent: 10
-    elbows point: back
+    elbows point: back-out
     palms face: forward
 end:
   right:
@@ -1527,6 +1553,10 @@ muscles:
 camera:
   from: front right
   height: 20
+  close up: right hand
+  close up from: front right
+  close up height: 30
+  small picture shows: close up
 body: seated
 back rest: no
 equipment: dumbbell
@@ -1546,12 +1576,12 @@ end:
   right:
     wrists bent: -50
 steps:
-  - Sit on a bench or chair with your feet flat on the ground.
-  - Hold a dumbbell in one hand with an overhand grip, palm facing down.
-  - Rest your forearm on your thigh, with your wrist hanging off the edge.
-  - Slowly lower the dumbbell towards the ground by flexing your wrist.
-  - Pause for a moment at the bottom, then slowly curl your wrist back up towards your body.
-  - Repeat for the desired number of repetitions, then switch to the other arm.
+  - Sit on a bench and hold a dumbbell in one hand, palm facing the floor.
+  - Rest your forearm on your thigh so that your hand hangs past your knee.
+  - Let your hand bend down over the dumbbell until you feel a stretch on top of your forearm.
+  - Lift the back of your hand up towards you as far as it goes. Only your wrist moves.
+  - Pause for a moment, squeezing the top of your forearm, then lower slowly.
+  - Repeat for the desired number of repetitions, then switch arms.
 
 ---
 id: edbv1_e25F58f
@@ -1571,7 +1601,7 @@ held with: right hand
 weight size: small
 start:
   lean: 75
-  knees: 20
+  knees: 32
   right:
     arms raised: 75
     arms to the side: 0

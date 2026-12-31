@@ -13,7 +13,7 @@ start:
   knees: 95
   hands: behind head
 end:
-  lean: 55
+  lean: 30
   back rounded: 25
 steps:
   - Lie flat on your back with your knees bent and feet flat on the ground.
@@ -234,17 +234,32 @@ name: Assisted Hanging Knee Raise
 muscles:
   main: [abdominals]
 camera:
-  from: front left
+  from: left
 body: hanging
 equipment: none
 grip width: 1.2
+partner:
+  forward: 78
+  turned: 180
+  start:
+    lean: 14
+    knees: 15
+    arms raised: 52
+    arms to the side: 5
+    elbows bent: 25
+    palms face: up
+  end:
+    lean: 4
+    knees: 5
+    arms raised: 62
+    elbows bent: 30
 start:
-  hips bent: 5
-  knees: 10
+  hips bent: 12
+  knees: 22
 end:
-  hips bent: 115
-  knees: 115
-  back rounded: 20
+  hips bent: 112
+  knees: 112
+  back rounded: 15
 steps:
   - Hang from a pull-up bar with your arms fully extended and your palms facing away from you.
   - Engage your core muscles and lift your knees towards your chest, bending at the hips and knees.
@@ -414,11 +429,23 @@ camera:
   from: left
 body: face down
 on: floor
-equipment: bands
-handle: ankle
-pulls from: behind
-pulls from height: low
-distance: 100
+equipment: none
+partner:
+  forward: -150
+  turned: 0
+  body: kneeling
+  start:
+    lean: 22
+    knees: 105
+    arms raised: 55
+    arms to the side: 5
+    elbows bent: 30
+    palms face: down
+  end:
+    lean: 42
+    knees: 92
+    arms raised: 88
+    elbows bent: 8
 start:
   hips bent: 0
   knees: 5
@@ -426,7 +453,7 @@ start:
   elbows bent: 100
   elbows point: out
 end:
-  knees: 105
+  knees: 88
 steps:
   - Lie face down on a mat or bench with your legs fully extended.
   - Have a partner or use a resistance band to secure your ankles.
@@ -472,14 +499,28 @@ muscles:
   main: [triceps]
   helping: [front delt]
 camera:
-  from: back left
+  from: left
 body: standing
+also show: [partner holds towel]
 equipment: towel
-grip width: 0.5
+grip width: 0.4
+partner:
+  forward: -85
+  turned: 0
+  start:
+    knees: 12
+    arms raised: 45
+    arms to the side: 0
+    elbows bent: 50
+    palms face: in
+  end:
+    arms raised: 60
+    elbows bent: 15
 start:
-  lean: 8
+  lean: 6
+  knees: 8
   arms raised: 165
-  arms to the side: 20
+  arms to the side: 15
   elbows bent: 125
   elbows point: forward
   palms face: in
@@ -533,25 +574,20 @@ muscles:
 camera:
   from: front
   height: 8
-on: half ball
 body: standing
+on: balance board
+feet width: 1.1
 equipment: none
 start:
-  jump: 27
-  hips bent: 5
-  knees: 12
-  legs to the side: -3
-  toes pointed: -7
+  knees: 14
   arms raised: 80
   arms to the side: 90
   palms face: down
 end:
+  arms raised: 95
   right:
     hips bent: 65
     knees: 90
-    legs to the side: 5
-    toes pointed: 10
-  arms raised: 95
 steps:
   - Place the balance board on a flat surface.
   - Step onto the balance board with one foot, ensuring it is centered.
@@ -610,26 +646,20 @@ muscles:
   main: [biceps]
   helping: [forearms]
 camera:
-  from: front right
+  from: front
 body: standing
-equipment: barbell
-grip width: 1
-held with: right hand
+equipment: barbells
 start:
-  arms raised: 10
-  arms to the side: 0
+  arms raised: 28
+  arms to the side: 88
   elbows bent: 8
-  elbows point: back
+  elbows point: back-down
   palms face: forward
-  left:
-    hands: on hips
 end:
-  right:
-    arms raised: 16
-    arms to the side: 0
+  left:
+    arms raised: 22
     elbows bent: 128
-    elbows point: back
-    palms face: back-up
+    palms face: back
 steps:
   - Stand up straight with your feet shoulder-width apart and hold a barbell in each hand, palms facing forward.
   - Keep your upper arms stationary and exhale as you curl the weights while contracting your biceps.
@@ -653,8 +683,8 @@ bar rests on: front shoulders
 start:
   knees: 5
 end:
-  knees: 112
-  lean: 26
+  knees: 120
+  lean: 24
 steps:
   - Start by standing with your feet shoulder-width apart and the barbell resting on your upper chest, just below your collarbone.
   - Hold the barbell with an overhand grip, keeping your elbows up and your upper arms parallel to the ground.
@@ -818,11 +848,10 @@ muscles:
   main: [quadriceps, glutes]
   helping: [hamstrings, calves, abdominals]
 camera:
-  from: left
+  from: front left
 body: standing
 equipment: barbell
 bar rests on: front shoulders
-grip width: 1.2
 start:
   knees: 5
 end:
@@ -997,15 +1026,24 @@ body: lying
 equipment: barbell
 bench angle: -20
 grip width: 0.5
-start:
-  arms raised: 90
-  arms to the side: 0
-  elbows bent: 5
-  elbows point: down
-  palms face: down
-end:
-  elbows bent: 105
-  palms face: forward
+positions:
+  1:
+    arms raised: 90
+    arms to the side: 0
+    elbows bent: 5
+    elbows point: down
+    palms face: down
+  2:
+    arms raised: 10
+    arms to the side: 25
+    elbows bent: 110
+  3:
+    arms raised: 90
+    arms to the side: 0
+    elbows bent: 5
+  4:
+    elbows bent: 105
+    palms face: forward
 steps:
   - Lie on a decline bench with your head lower than your feet and hold a barbell with a close grip.
   - Lower the barbell towards your forehead by bending your elbows, keeping your upper arms stationary.
@@ -1138,7 +1176,7 @@ body: lying
 equipment: barbell
 grip width: 1.2
 start:
-  arms raised: 25
+  arms raised: 12
   arms to the side: 0
   elbows bent: 8
   elbows point: out
@@ -1171,6 +1209,7 @@ start:
   palms face: back
 end:
   arms raised: 92
+  lean: 4
 steps:
   - Stand with your feet shoulder-width apart and hold a barbell in front of your thighs with an overhand grip.
   - Keep your arms straight and lift the barbell forward and upward until it reaches shoulder level.
@@ -1359,7 +1398,7 @@ muscles:
   main: [triceps]
   helping: [upper chest, front delt]
 camera:
-  from: left
+  from: front left
 body: lying
 equipment: barbell
 bench angle: 45
@@ -1433,8 +1472,8 @@ start:
   elbows point: out
   palms face: down
 end:
-  back rounded: 14
-  arms raised: 144
+  arms raised: 134
+  shoulders lifted: 20
 steps:
   - Set up an incline bench at a 45-degree angle.
   - Sit on the bench with your back against the pad and feet flat on the ground.
@@ -1454,25 +1493,22 @@ camera:
   from: front left
 body: standing
 equipment: barbell
-held with: right hand
-feet width: 1.4
+bar rests on: between legs
+grip width: 0.95
+feet width: 2
 toes out: 25
 start:
-  knees: 8
-  right:
-    arms raised: 20
-    arms to the side: -20
-    elbows bent: 28
-    elbows point: out-forward
-    palms face: in
-  left:
-    arms raised: -25
-    arms to the side: 45
-    elbows bent: 5
-    palms face: in
-end:
   knees: 95
-  lean: 10
+  lean: 15
+  knees out: 10
+  palms face: in
+  left:
+    elbows point: out
+  right:
+    elbows point: out
+end:
+  knees: 5
+  lean: 0
 steps:
   - Stand with your feet shoulder-width apart and toes slightly turned out.
   - Hold the barbell with an overhand grip, resting it on the front of your body, just below your waist.

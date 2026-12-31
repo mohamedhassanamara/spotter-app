@@ -258,6 +258,7 @@ class _CardioLiveScreenState extends ConsumerState<CardioLiveScreen> {
 
   /// The part, its countdown, and the ring that empties with it.
   Widget _clock(BuildContext context, CardioRun run, RunPosition p, double largest) {
+    final round = p.isOver ? null : run.roundAt(p.index);
     final t = context.tokens, color = run.isPaused ? t.textTertiary : p.isOver ? AppColors.primary : AppColors.zone(p.step.zone);
     return Center(
       child: LayoutBuilder(builder: (context, box) {
@@ -283,7 +284,7 @@ class _CardioLiveScreenState extends ConsumerState<CardioLiveScreen> {
                   style: AppType.displayXL.copyWith(fontSize: size > 300 ? 84 : 74),
                 ),
               ),
-              FittedBox(child: Text(p.isOver ? 'Finish, or keep going' : 'Part ${p.index + 1} of ${run.steps.length}', style: AppType.bodyS.copyWith(color: t.textSecondary))),
+              FittedBox(child: Text(p.isOver ? 'Finish, or keep going' : round != null ? 'Round ${round.round} of ${round.of}' : 'Part ${p.index + 1} of ${run.steps.length}', key: const ValueKey('live-part'), style: AppType.bodyS.copyWith(color: t.textSecondary))),
             ])),
           ),
         );

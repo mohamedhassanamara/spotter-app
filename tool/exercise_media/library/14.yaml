@@ -37,9 +37,9 @@ handle: close grip
 pulls from: right
 pulls from height: chest
 start:
-  arms raised: 25
-  arms to the side: 20
-  elbows bent: 130
+  arms raised: 12
+  arms to the side: 30
+  elbows bent: 112
   elbows point: down
   palms face: in
 end:
@@ -76,11 +76,13 @@ pulls from height: low
 start:
   lean: 55
   knees: 22
-  hands: on knees
   right:
     hips bent: 65
     knees: 35
     toes pointed: -15
+    hands: on hips
+  left:
+    hands: on knees
 end:
   right:
     hips bent: -5
@@ -502,7 +504,7 @@ muscles:
   main: [rear delt]
   helping: [upper back, traps]
 camera:
-  from: back left
+  from: left
   height: 8
 body: standing
 equipment: bands
@@ -534,6 +536,10 @@ muscles:
   main: [forearms]
 camera:
   from: front left
+  close up: left hand
+  close up from: front left
+  close up height: 30
+  small picture shows: close up
 body: seated
 back rest: no
 equipment: bands
@@ -550,11 +556,11 @@ start:
 end:
   wrists bent: -45
 steps:
-  - Sit on a bench or chair with your feet flat on the ground.
-  - Hold the band with an overhand grip, palms facing down, and wrap it around your fingers.
-  - Rest your forearms on your thighs, with your wrists hanging off the edge.
-  - Slowly curl your wrists upward, squeezing your forearms.
-  - Pause for a moment at the top, then slowly lower your wrists back down to the starting position.
+  - Sit on a bench with the band under your feet and hold an end in each hand, palms facing the floor.
+  - Rest your forearms on your thighs so that your hands hang past your knees.
+  - Let your hands bend down over the band until you feel a stretch on top of your forearms.
+  - Lift the backs of your hands up towards you as far as they go. Only your wrists move.
+  - Pause for a moment, squeezing the top of your forearms, then lower slowly.
   - Repeat for the desired number of repetitions.
 
 ---
@@ -622,15 +628,23 @@ camera:
   from: front
 body: standing
 equipment: bands
-handle: across back
+held with: right hand
+handle: single
+pulls from: front left
+pulls from height: chest
+distance: 130
 start:
-  arms raised: 88
-  arms to the side: 85
-  elbows bent: 125
-  elbows point: out
-  palms face: down
+  left:
+    hands: on hips
+  right:
+    arms raised: 85
+    arms to the side: 80
+    elbows bent: 120
+    elbows point: out
+    palms face: down
 end:
-  elbows bent: 5
+  right:
+    elbows bent: 5
 steps:
   - Stand with your feet shoulder-width apart and hold the band with both hands, palms facing down.
   - Extend your arms straight out to the sides, keeping them parallel to the ground.
@@ -684,18 +698,18 @@ camera:
   from: right
 body: standing
 equipment: bands
-handle: ankle
+handle: around foot
 held with: right hand
 pulls from: front
 pulls from height: floor
-distance: 90
+distance: 85
 start:
   left:
     hands: on hips
   right:
     hands: on hips
-    hips bent: 28
-    knees: 5
+    hips bent: 26
+    knees: 4
     toes pointed: 45
 end:
   right:
@@ -1028,6 +1042,8 @@ start:
   elbows bent: 10
   palms face: in
   twist: -40
+  hips bent: 90
+  toes pointed: -15
 end:
   twist: 45
 steps:
@@ -1149,9 +1165,9 @@ handle: close grip
 pulls from: right
 pulls from height: chest
 start:
-  arms raised: 25
-  arms to the side: 20
-  elbows bent: 130
+  arms raised: 12
+  arms to the side: 30
+  elbows bent: 112
   elbows point: down
   palms face: in
 end:
@@ -1175,6 +1191,10 @@ muscles:
   helping: [biceps, triceps]
 camera:
   from: front right
+  close up: right hand
+  close up from: front right
+  close up height: 30
+  small picture shows: close up
 body: seated
 back rest: no
 equipment: bands
@@ -1191,10 +1211,11 @@ start:
 end:
   wrists bent: 50
 steps:
-  - Sit on a bench or chair with your feet flat on the ground.
-  - Hold the band with both hands, palms facing up, and rest your forearms on your thighs.
-  - Slowly curl your wrists upward, squeezing your forearms.
-  - Pause for a moment at the top, then slowly lower your wrists back down to the starting position.
+  - Sit on a bench with the band under your feet and hold an end in each hand, palms facing up.
+  - Rest your forearms on your thighs so that your hands hang past your knees.
+  - Let your knuckles drop towards the floor and let the band roll towards your fingertips.
+  - Close your fingers and curl your palms up towards you as far as they go. Only your wrists move.
+  - Pause for a moment, squeezing the inside of your forearms, then lower slowly.
   - Repeat for the desired number of repetitions.
 
 ---
@@ -1297,8 +1318,7 @@ camera:
 body: standing
 feet width: 0.9
 equipment: bands
-handle: straight bar
-grip width: 1
+handle: single
 pulls from: under feet
 start:
   knees: 8
@@ -1332,20 +1352,20 @@ muscles:
 camera:
   from: left
 body: standing
-equipment: machine
-hands stay: yes
-machine moves: chest
 feet on: 12
-also show: [hand rail]
+equipment: machine
+machine: donkey calf raise
+hands stay: yes
 start:
-  foot forward: 18
   lean: 90
-  arms raised: 54
+  knees: 3
+  foot forward: 18
+  heels up: -20
+  arms raised: 92
   arms to the side: 5
-  elbows bent: 77
+  elbows bent: 88
   elbows point: down
   palms face: forward
-  heels up: -20
 end:
   heels up: 35
 steps:
@@ -1363,21 +1383,24 @@ muscles:
   main: [lower chest]
   helping: [upper chest, triceps, front delt]
 camera:
-  from: left
+  from: front left
+  height: 12
 body: lying
 on: bench
 equipment: bands
-handle: across back
+handle: single
+pulls from: under bench
 start:
-  arms raised: 85
+  arms raised: 86
   arms to the side: 5
   elbows bent: 5
   elbows point: out
   palms face: down
 end:
-  arms raised: 55
-  arms to the side: 85
-  elbows bent: 95
+  arms raised: 68
+  arms to the side: 88
+  elbows bent: 92
+  elbows point: back
 steps:
   - Lie flat on a bench with your feet flat on the ground and your back pressed against the bench.
   - Grasp the band handles with an overhand grip, slightly wider than shoulder-width apart.
@@ -1424,7 +1447,7 @@ muscles:
   main: [lower chest]
   helping: [triceps, front delt]
 camera:
-  from: left
+  from: front left
 body: lying
 equipment: barbell
 bench angle: -20
@@ -1650,7 +1673,7 @@ muscles:
 camera:
   from: front left
   height: 10
-body: lying
+body: bridge
 on: ball
 equipment: cable
 handle: single
@@ -1659,6 +1682,7 @@ pulls from: right
 pulls from height: low
 distance: 60
 start:
+  hips height: 58
   left:
     hands: on hips
   right:

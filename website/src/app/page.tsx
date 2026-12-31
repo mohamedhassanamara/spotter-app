@@ -267,9 +267,9 @@ export default function Home() {
             </div>
             <div className="card span2 crop" data-reveal>
               <h3>Your rank, over time</h3>
-              <p>A glowing line that takes the color of every tier it crosses.</p>
+              <p>A glowing line in the color of every tier it crosses, a diamond on every rank-up, and the next rank always in sight.</p>
               <div className="shot">
-                <img decoding="async" src={shot("rank-history")} alt="Overall rank and rank evolution chart" loading="lazy" />
+                <img decoding="async" src={shot("rank-history")} alt="Overall rank with its chart: rank-ups marked and the next rank as a dashed line" loading="lazy" />
               </div>
             </div>
             <div className="card span2 crop" data-reveal>
@@ -354,7 +354,7 @@ export default function Home() {
               <h3>Lifts that keep climbing</h3>
               <p>Every exercise with its e1RM trend, sessions and last time trained.</p>
               <div className="shot">
-                <img decoding="async" src={shot("lifts")} alt="Lifts list with e1RM trends" loading="lazy" />
+                <img decoding="async" src={shot("lifts")} alt="How many lifts are going up, and each lift with its trend" loading="lazy" />
               </div>
             </div>
           </div>

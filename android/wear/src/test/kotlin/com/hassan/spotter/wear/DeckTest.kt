@@ -226,4 +226,17 @@ class HeartTest {
         assertTrue("the watch's own Battery Saver counts too", BatterySaver(false, true, true).isOn)
         assertEquals(10_000L, BatterySaver(false, false, true).beatEvery)
     }
+
+    @Test fun inCardioEveryReadingGoesToThePhone() {
+        for (saving in listOf(false, true)) {
+            val s = BatterySaver(wanted = saving, lowPower = false, inWorkout = true)
+            assertTrue("a new reading goes out at once", s.beatDue(cardio = true, since = 1000, fresh = true))
+            assertFalse("readings that come in a bunch do not flood the link", s.beatDue(cardio = true, since = 200, fresh = true))
+            assertFalse(s.beatDue(cardio = true, since = 3000, fresh = false))
+            assertTrue("a sign of life without a reading", s.beatDue(cardio = true, since = 5000, fresh = false))
+            assertFalse("lifting keeps its slow pace", s.beatDue(cardio = false, since = 9000, fresh = true))
+            assertTrue("the sensor keeps its pace in cardio", s.frequent(cardio = true))
+        }
+        assertFalse(BatterySaver(true, false, true).frequent(cardio = false))
+    }
 }

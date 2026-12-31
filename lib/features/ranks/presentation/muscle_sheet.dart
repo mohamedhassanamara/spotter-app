@@ -21,6 +21,7 @@ import 'anatomy_graph.dart';
 import '../../recovery/domain/recovery.dart';
 import '../../recovery/domain/recovery_config.dart';
 import 'rank_badge.dart';
+import 'volume_rows.dart' show setsText;
 import 'rank_toggle.dart';
 
 Future<void> showMuscleSheet(
@@ -220,8 +221,8 @@ List<Widget> _volumeContent(BuildContext context, Muscle group, GroupVolume? v) 
     ]),
     const SizedBox(height: 16),
     Row(children: [
-      Expanded(child: StatTile(label: 'Last 7 days', value: '${v?.recentSets ?? 0} sets')),
-      Expanded(child: StatTile(label: '4-week avg / week', value: (v?.weeklyAverage ?? 0).toStringAsFixed(1))),
+      Expanded(child: StatTile(label: 'Last 7 days', value: '${setsText(v?.sets ?? 0)} sets')),
+      Expanded(child: StatTile(label: '4-week avg / week', value: (v?.usual ?? 0).toStringAsFixed(1))),
       Expanded(child: StatTile(label: 'Ratio', value: ratio == null ? '—' : '${(ratio * 100).round()}%', color: color)),
     ]),
     const SizedBox(height: 16),
@@ -231,13 +232,18 @@ List<Widget> _volumeContent(BuildContext context, Muscle group, GroupVolume? v) 
         VolumeLevel.under => 'Well below your usual week. A good target for your next session.',
         VolumeLevel.low => 'A little under your usual weekly volume.',
         VolumeLevel.onTrack => 'In line with your usual weekly volume.',
-        VolumeLevel.high => 'Above 1.5× your usual week: the coach lowers readiness by 10 for exercises that train it.',
+        VolumeLevel.high when v!.coachEasesOff => 'Above 1.5× your usual week: the coach lowers readiness by 10 for exercises that train it.',
+        VolumeLevel.high => 'Above 1.5× your usual week, mostly from lifts it helps with.',
         VolumeLevel.new_ => 'Trained this week with no 4-week history yet.',
       },
       style: TextStyle(color: AppColors.textSecondary, height: 1.35),
     ),
     const SizedBox(height: 8),
-    Text('Counts working sets where this muscle does at least half the work (contribution ≥ 0.5).', style: TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+    Text(
+      'This week: ${v?.recentSets ?? 0} direct, ${v?.helpingSets ?? 0} helping. A lift where this muscle does under half the work counts as half a set.',
+      key: const ValueKey('volume-explained'),
+      style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
+    ),
   ];
 }
 

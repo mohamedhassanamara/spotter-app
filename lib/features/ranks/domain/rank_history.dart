@@ -7,11 +7,14 @@ import 'ranks.dart';
 
 /// The ranks as they stood on one day (each from the 90 days before it, like today's ranks).
 class RankPoint {
-  const RankPoint({required this.date, required this.overall, required this.regions, required this.muscles});
+  const RankPoint({required this.date, required this.overall, required this.regions, required this.muscles, this.exercises = const {}});
   final DateTime date;
   final RankScore? overall;
   final Map<BodyRegion, RankScore> regions;
   final Map<Muscle, RankScore> muscles;
+
+  /// The lifts that counted that day, by exercise id.
+  final Map<String, RankScore> exercises;
 }
 
 /// Overall, region and muscle rank over time, rebuilt from the whole history (the imported Liftoff sessions
@@ -58,6 +61,7 @@ List<RankPoint> rankEvolution({
       overall: s.overall,
       regions: {for (final r in s.regions.values) if (r.score != null) r.region: r.score!},
       muscles: {for (final m in s.muscles.values) m.muscle: m.score},
+      exercises: {for (final r in s.exercises) r.exerciseId: r.score},
     ));
   }
   return out;

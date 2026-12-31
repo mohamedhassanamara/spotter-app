@@ -137,27 +137,25 @@ camera:
   from: left
 body: hands and feet
 facing: ceiling
-feet on: foam roller
+hands on: foam roller
 equipment: none
-also show: [roller under thighs]
 start:
-  hands move: yes
-  hips bent: 62
-  knees: 4
+  hips bent: 78
+  knees: 3
   arms raised: -30
   arms to the side: 0
   elbows bent: 5
   elbows point: back
   shoulders lifted: 14
 end:
-  hips bent: 54
-  arms raised: -38
-  shoulders lifted: -8
+  hips bent: 66
+  shoulders lifted: -14
 steps:
   - Sit with your legs straight, the foam roller under your thighs and your hands on the floor behind you.
   - Push the floor away and pull your shoulders down and back, so that your hips lift.
   - Let the roller roll a little under your legs.
   - Sink back slowly between your shoulders and repeat.
+
 ---
 id: edbv1_XeMvLgE
 name: Foam Roller Body Saw
@@ -170,21 +168,21 @@ camera:
   from: left
 body: hands and feet
 rests on: forearms
-feet on: foam roller
+hands on: foam roller
 equipment: none
-also show: [roller under thighs]
 start:
   hands move: yes
-  arms raised: 70
+  arms raised: 78
   elbows bent: 90
   knees: 0
   hips bent: 0
 end:
-  arms raised: 105
+  arms raised: 112
 steps:
   - Rest on your forearms with the foam roller under your thighs and your body in one line.
   - Brace your abs and push yourself back over the roller as far as you can hold the line.
   - Pull yourself forward again until your shoulders are over your elbows.
+
 ---
 id: edbv1_SKXQAx3
 name: Foam Roller Reverse Crunch
@@ -194,27 +192,24 @@ muscles:
   main: [abdominals]
 camera:
   from: left
-body: hands and feet
-facing: ceiling
-feet on: foam roller
+body: lying
+on: floor
+also show: [roller behind knees]
 equipment: none
-also show: [roller under ankles]
 start:
-  hands move: yes
-  hips bent: 55
-  knees: 4
-  arms raised: -35
-  arms to the side: 0
-  elbows bent: 5
-  elbows point: back
+  hips bent: 78
+  knees: 105
+  arms raised: 12
+  arms to the side: 40
+  palms face: down
 end:
-  hips bent: 105
-  knees: 85
-  back rounded: 25
+  lean: -32
+  hips bent: 100
 steps:
   - Sit back on your hands with your legs straight and your calves on the foam roller.
   - Tighten your abs and pull your knees to your chest, letting the roller come with your legs.
   - Roll it back slowly until your legs are straight.
+
 ---
 id: edbv1_CjETvlw
 name: Foam Roller Seated Single-Leg Shoulder Flexor Depresor Retractor
@@ -227,33 +222,29 @@ camera:
   from: left
 body: hands and feet
 facing: ceiling
-feet on: foam roller
+hands on: foam roller
 equipment: none
-also show: [roller under calves]
 start:
-  hands move: yes
-  hips bent: 62
-  knees: 4
+  hips bent: 78
+  knees: 3
   arms raised: -30
   arms to the side: 0
   elbows bent: 5
   elbows point: back
   shoulders lifted: 14
   right:
-    hips bent: 100
-    knees: 95
+    hips bent: 98
 end:
-  arms raised: -38
-  shoulders lifted: -8
-  left:
-    hips bent: 48
+  hips bent: 66
+  shoulders lifted: -14
   right:
-    hips bent: 82
+    hips bent: 90
 steps:
   - Sit with one leg straight on the foam roller, the other foot on the floor and your hands behind you.
   - Push the floor away and pull your shoulders down and back, so that your hips lift.
   - Let the roller roll a little under your leg.
   - Sink back slowly, finish the set, then change legs.
+
 ---
 id: edbv1_hoXt6wv
 name: Left Hook. Boxing
@@ -261,17 +252,18 @@ muscles:
   main: [front delt]
   helping: [biceps, triceps, forearms]
 camera:
-  from: front
+  from: front right
 body: standing
+feet width: 1.1
+also show: [fists]
 equipment: none
-feet width: 1
 start:
-  knees: 20
+  knees: 22
   lean: 8
-  twist: -10
-  arms raised: 40
-  arms to the side: 25
-  elbows bent: 135
+  twist: -12
+  arms raised: 42
+  arms to the side: 12
+  elbows bent: 142
   elbows point: down
   palms face: in
   left:
@@ -279,13 +271,13 @@ start:
   right:
     foot forward: -20
 end:
-  twist: -50
+  twist: -48
   left:
-    arms raised: 85
-    arms to the side: 45
-    elbows bent: 85
-    elbows point: out
-    heels up: 25
+    arms raised: 88
+    arms to the side: 62
+    elbows bent: 88
+    elbows point: out-back
+    palms face: back
 steps:
   - Stand with your feet shoulder-width apart and your knees slightly bent.
   - Keep your left hand up to protect your face and your right hand by your chin.
@@ -307,11 +299,11 @@ body: seated
 on: machine seat
 bench angle: 80
 equipment: machine
-machine moves: hands
+machine: pullover
 start:
-  arms raised: 165
+  arms raised: 160
   arms to the side: 10
-  elbows bent: 40
+  elbows bent: 45
   elbows point: forward-out
   palms face: forward
 end:
@@ -406,8 +398,6 @@ body: seated
 on: machine seat
 back rest: no
 equipment: machine
-machine moves: hands
-machine turns at: front
 grip width: 0.8
 feet width: 1.5
 start:
@@ -426,6 +416,9 @@ steps:
   - Sit at the machine and put your hands on the grips between your knees, arms almost straight.
   - Close your hands to squeeze the grips together.
   - Hold for a second, then open your hands slowly.
+
+machine: hand gripper
+
 ---
 id: edbv1_7B4F5nZ
 name: Machine Calf Press
@@ -532,15 +525,15 @@ muscles:
   main: [biceps]
   helping: [forearms]
 camera:
-  from: left
+  from: front left
 body: seated
 also show: [preacher pad]
 back rest: no
 equipment: dumbbells
 positions:
   1:
-    lean: 10
-    arms raised: 50
+    lean: 25
+    arms raised: 70
     arms to the side: 0
     elbows bent: 10
     elbows point: down
@@ -692,11 +685,11 @@ body: seated
 on: machine seat
 bench angle: 80
 equipment: machine
-machine moves: feet
+machine: rotary calf
 start:
-  hips bent: 92
-  knees: 20
-  toes pointed: -20
+  hips bent: 90
+  knees: 8
+  toes pointed: -22
   arms raised: 5
 end:
   toes pointed: 40
@@ -816,7 +809,7 @@ grip width: 0.35
 start:
   elbows bent: 5
 end:
-  elbows bent: 100
+  elbows bent: 82
   elbows point: back
 steps:
   - Place the stability ball on the ground and position yourself in a push-up position with your hands on the ball, slightly narrower than shoulder-width apart.
@@ -902,18 +895,19 @@ muscles:
 camera:
   from: left
 body: hanging
-equipment: straps
-grip width: 1.1
+also show: [arm slings]
+equipment: none
+grip width: 1.2
 start:
-  arms raised: 100
+  arms raised: 98
   arms to the side: 5
-  elbows bent: 85
+  elbows bent: 92
   elbows point: down
   palms face: in
   hips bent: 0
   knees: 3
 end:
-  hips bent: 95
+  hips bent: 92
 steps:
   - Hang from a pull-up bar with your arms fully extended and your legs straight down.
   - Engage your core and lift your legs up in front of you until they are parallel to the ground.
@@ -930,13 +924,15 @@ camera:
   from: left
 body: lying
 on: bench
+seat height: 45
 equipment: machine
-machine moves: feet
+machine: lying sled
+feet stay: yes
 start:
-  hips bent: 8
-  knees: 5
-  toes pointed: -18
-  arms raised: -6
+  hips bent: 3
+  knees: 3
+  toes pointed: -20
+  arms raised: -4
   arms to the side: 40
   palms face: in
   elbows point: out
@@ -988,21 +984,22 @@ muscles:
   main: [abdominals]
   helping: [front delt, upper back]
 camera:
-  from: left
+  from: front left
 body: hanging
-equipment: straps
-grip width: 1.1
+also show: [arm slings]
+equipment: none
+grip width: 1.2
 start:
-  arms raised: 100
+  arms raised: 98
   arms to the side: 5
-  elbows bent: 85
+  elbows bent: 92
   elbows point: down
   palms face: in
   hips bent: 25
   knees: 85
 end:
   hips bent: 120
-  knees: 110
+  knees: 115
 steps:
   - Hang from a pull-up bar with your arms fully extended and your knees bent at a 90-degree angle.
   - Engage your core and lift your knees towards your chest, bringing them as close to your elbows as possible.
@@ -1195,14 +1192,19 @@ camera:
   from: front left
 body: kneeling
 on: bench
-also show: [ankle pad]
-equipment: none
+seat height: 50
+equipment: machine
+machine: kneeling on pulldown
 start:
   knees: 90
-  hands: on chest
+  arms raised: 45
+  arms to the side: 20
+  elbows bent: 110
+  elbows point: down
+  palms face: forward
 end:
-  knees: 25
-  lean: 65
+  knees: 28
+  lean: 62
 steps:
   - Adjust the cable machine so that the ankle straps are at the lowest setting.
   - Lie face down on the bench with your legs extended and the ankle straps attached to your feet.
@@ -1485,12 +1487,14 @@ body: lying
 on: floor
 equipment: none
 start:
-  hips bent: 55
-  knees: 125
-  knees out: 65
+  hips bent: 35
+  knees: 100
+  knees out: 70
   hands: behind head
+  legs to the side: 40
 end:
   back rounded: 40
+  hips bent: 65
 steps:
   - Lie flat on your back with your knees bent and feet flat on the ground.
   - Place your hands behind your head with your elbows pointing outwards.
@@ -1505,7 +1509,7 @@ muscles:
   main: [triceps]
   helping: [lower chest, front delt]
 camera:
-  from: left
+  from: front left
 body: lying
 equipment: ez bar
 grip width: 0.55

@@ -62,7 +62,7 @@ private func prepare(_ node: Node, _ body: (Mesh, [V3])) throws -> Job {
   func wrong(_ s: String) throws { if !anyway { throw Problem(s) }; if !warnings.contains(s) { warnings.append(s) } }
   var deep: (cm: Float, t: Float) = (0, 0), low: (y: Float, t: Float) = (9, 0)
   for t in moments {
-    rig.solve(t); if let w = rig.trouble { try wrong("\(name(t)): \(w)") }
+    rig.solve(t); if let w = rig.trouble, t == t.rounded() || !w.hasSuffix("lean more") { try wrong("\(name(t)): \(w)") }
     if rig.short > 0.03 { try wrong("\(name(t)): a hand or a foot can't reach by \(Int(rig.short * 90)) cm. Change \"grip width\" or the arm angles, or \"feet width\", \"foot forward\" or \"knees\"") }
     let pose = rig.pose(mesh); if ex.moments.contains(t) { poses[t] = pose }
     if pose.contains(where: { !$0.p.x.isFinite || !$0.p.y.isFinite || !$0.p.z.isFinite }) { throw Problem("\(name(t)): this position can't be worked out; check its angles") }

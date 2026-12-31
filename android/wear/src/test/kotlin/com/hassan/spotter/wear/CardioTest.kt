@@ -38,6 +38,13 @@ class CardioTest {
         assertEquals(30, r.at(t(390)).over)
     }
 
+    @Test fun aRoundIsTheWorkAndItsRecovery() {
+        assertNull("one part of work is no interval session", ride().round(1))
+        val r = ride().copy(steps = listOf(steps[0], steps[1], steps[2], steps[1], steps[2], steps[3]))
+        assertEquals(listOf(null, 1, 1, 2, 2, null), (0..5).map { r.round(it)?.first })
+        assertEquals(2, r.round(4)?.second)
+    }
+
     @Test fun anotherMachineLowersTheRangesAndRenamesRunning() {
         val r = ride(1)
         assertEquals(RunStep("work", 180, 2, "Faster", 131, 144), r.steps[1])

@@ -74,6 +74,13 @@ data class CardioRun(
 
     fun at(now: Long): RunPosition = position(active(now) + skipped)
 
+    /** Which round of the intervals step [index] belongs to, its recovery included, and of how many; null outside them. As on the phone. */
+    fun round(index: Int): Pair<Int, Int>? {
+        val work = steps.indices.filter { steps[it].k == "work" }
+        if (work.size < 2 || index < work[0] || steps[index].k !in listOf("work", "recovery")) return null
+        return work.count { it <= index } to work.size
+    }
+
     fun position(t: Int): RunPosition {
         var start = 0
         steps.forEachIndexed { i, s ->

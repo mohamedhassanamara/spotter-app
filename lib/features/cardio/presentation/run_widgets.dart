@@ -7,8 +7,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/providers.dart';
 import '../../../core/ui/ui.dart';
 import '../domain/cardio_run.dart';
-import '../domain/modality.dart';
 import '../domain/plan_models.dart';
+
+export 'machine_icon.dart';
 
 /// "1:05", "12:30", "1:02:00".
 String clockText(int seconds) {
@@ -19,14 +20,6 @@ String clockText(int seconds) {
 
 /// "45 s", "2 min", "2:30 min".
 String shortTime(int seconds) => seconds < 60 ? '$seconds s' : seconds % 60 == 0 ? '${seconds ~/ 60} min' : '${clockText(seconds)} min';
-
-IconData machineIcon(CardioModality m) => switch (m) {
-      CardioModality.outdoorRun => Icons.park_rounded,
-      CardioModality.treadmill => Icons.directions_run_rounded,
-      CardioModality.bike => Icons.directions_bike_rounded,
-      CardioModality.stairMachine => Icons.stairs_rounded,
-      CardioModality.elliptical => Icons.downhill_skiing_rounded,
-    };
 
 /// The shape of a session, drawn like the profile of a course: the line climbs where it gets harder and dips where you recover, in the colour
 /// of the zone, with the minutes under the parts that have room for them. [position] (seconds) puts you on it: the way behind is lit, the way
@@ -75,9 +68,10 @@ class _ShapePainter extends CustomPainter {
     for (final s in steps) {
       edges.add(edges.last + s.seconds / total * size.width);
     }
-    // Half the width of the slope between two parts, never more than what the shorter one has.
+    // Half the width of the slope between two parts. It is short, so every part is level for as long as it lasts and the line turns on the second
+    // the clock does; a wide one melts short intervals into waves nobody can follow.
     final slopes = [
-      for (var i = 0; i + 1 < steps.length; i++) math.min(9.0, math.min(edges[i + 1] - edges[i], edges[i + 2] - edges[i + 1]) / 2),
+      for (var i = 0; i + 1 < steps.length; i++) math.min(2.5, math.min(edges[i + 1] - edges[i], edges[i + 2] - edges[i + 1]) * 0.16),
     ];
 
     final line = Path()..moveTo(0, y(steps.first));
@@ -129,6 +123,15 @@ class _ShapePainter extends CustomPainter {
         ..restore();
     }
 
+    if (head != null) {
+      // The part under way stands out from the ones around it.
+      final i = _indexAt(head, edges), at = Rect.fromLTRB(edges[i], y(steps[i]), edges[i + 1], size.height);
+      canvas.drawRRect(
+        RRect.fromRectAndCorners(at, topLeft: const Radius.circular(3), topRight: const Radius.circular(3)),
+        Paint()..color = AppColors.zone(steps[i].zone).withValues(alpha: 0.32),
+      );
+    }
+
     if (head == null) {
       part(Rect.fromLTRB(0, 0, size.width, size.height), 1);
     } else {
@@ -160,7 +163,7 @@ class _ShapePainter extends CustomPainter {
       }
       final at = m.getTangentForOffset(low)?.position;
       if (at == null) break;
-      final c = Offset(at.dx.clamp(_dot + 1, math.max(_dot + 1, size.width - _dot - 1)), at.dy), zone = Color.lerp(AppColors.zone(_stepAt(head, edges).zone), mark, 0.1)!;
+      final c = Offset(at.dx.clamp(_dot + 1, math.max(_dot + 1, size.width - _dot - 1)), at.dy), zone = Color.lerp(AppColors.zone(steps[_indexAt(head, edges)].zone), mark, 0.1)!;
       canvas
         ..drawCircle(c, _dot + 5, Paint()..color = zone.withValues(alpha: 0.35)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5))
         ..drawCircle(c, _dot + 1.5, Paint()..color = ground)
@@ -169,11 +172,11 @@ class _ShapePainter extends CustomPainter {
     }
   }
 
-  RunStep _stepAt(double x, List<double> edges) {
+  int _indexAt(double x, List<double> edges) {
     for (var i = 0; i < steps.length; i++) {
-      if (x < edges[i + 1]) return steps[i];
+      if (x < edges[i + 1]) return i;
     }
-    return steps.last;
+    return steps.length - 1;
   }
 
   @override

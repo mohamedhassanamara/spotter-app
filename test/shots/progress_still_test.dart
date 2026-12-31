@@ -63,8 +63,7 @@ void main() {
       var now = start.add(const Duration(days: 1));
       final d = await AppDriver.open(t, 'still-$range', at: start, clock: () => now, seed: (db, at) => fillDemo(db, at: at));
       await d.go('/progress?tab=ranks', 40);
-      await t.ensureVisible(find.byKey(ValueKey('evolution-range-$range')));
-      await d.settle(4);
+      await d.tap(const ValueKey('evolution-range'));
       await t.tap(find.byKey(ValueKey('evolution-range-$range')));
       await d.settle(20);
       final plot = find.byKey(const ValueKey('evolution-plot')), tip = find.byKey(const ValueKey('evolution-tooltip'));

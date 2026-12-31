@@ -23,15 +23,33 @@ class TrendBand {
 
 /// A label on an axis.
 class TrendTick {
-  const TrendTick(this.at, this.label);
+  const TrendTick(this.at, this.label, {this.color});
   final double at;
   final String label;
+  final Color? color;
+}
+
+/// A moment worth seeing on the line (a rank-up): a small diamond on the point at [index], larger when [big].
+class TrendMark {
+  const TrendMark(this.index, this.color, {this.big = false});
+  final int index;
+  final Color color;
+  final bool big;
+}
+
+/// Where the line is heading: a dashed line across the plot with its name on it.
+class TrendGoal {
+  const TrendGoal({required this.at, required this.label, required this.color});
+  final double at;
+  final String label;
+  final Color color;
 }
 
 /// The app's line chart, drawn by hand so that it can feel alive:
 ///  * a smooth line that never overshoots its points, with a soft glow and an area that fades toward the axis;
 ///  * with [bands], the line takes the color of the band it is crossing (gold while in Gold) and each band is a quiet tint with
-///    its name at its lower edge; without bands, hairline grid lines at the [yTicks];
+///    its name at its lower edge, with [yTicks] as faint steps inside them; without bands, hairline grid lines at the [yTicks];
+///  * [marks] put a diamond on the points that matter and [goal] a dashed line where the next step is;
 ///  * it **draws itself** from left to right when it first appears; when its data or its range changes, the line and the scale **morph**
 ///    from what was on screen ([Motion.slow]), also in the middle of a previous morph;
 ///  * it answers the finger: a tap selects the nearest point, and a horizontal drag **scrubs** along the line with a haptic tick
@@ -48,6 +66,8 @@ class TrendChart extends StatefulWidget {
     this.bands = const [],
     this.yTicks = const [],
     this.xTicks = const [],
+    this.marks = const [],
+    this.goal,
     this._color,
     this._accent,
     this.labelColumn = 56,
@@ -66,6 +86,8 @@ class TrendChart extends StatefulWidget {
   final double spanX;
   final List<TrendBand> bands;
   final List<TrendTick> yTicks, xTicks;
+  final List<TrendMark> marks;
+  final TrendGoal? goal;
 
   /// The line's color when there are no bands.
   final Color? _color;
@@ -212,7 +234,8 @@ class _TrendChartState extends State<TrendChart> with TickerProviderStateMixin {
       Widget? tooltip;
       if (selected != null && w0.tooltipBuilder != null) {
         final at = pixels[selected];
-        final size = w0.tooltipSize;
+        // The card grows with the reader's text size.
+        final size = w0.tooltipSize * math.max(1.0, MediaQuery.textScalerOf(context).scale(1));
         final left = (at.dx - size.width / 2).clamp(0.0, math.max(0.0, w - size.width)).toDouble();
         final above = at.dy - size.height - 14;
         final top = above >= 0 ? above : math.min(at.dy + 14, h - size.height);
@@ -260,13 +283,13 @@ class _TrendChartState extends State<TrendChart> with TickerProviderStateMixin {
                 Positioned.fill(
                   child: RepaintBoundary(
                     child: CustomPaint(
-                      painter: _TrendPainter(geo: geo, pixels: pixels, bands: w0.bands, yTicks: w0.yTicks, color: w0.color, accent: w0.accent, selected: selected, draw: _draw),
+                      painter: _TrendPainter(geo: geo, pixels: pixels, bands: w0.bands, yTicks: w0.yTicks, color: w0.color, accent: w0.accent, selected: selected, draw: _draw, marks: _morph.value >= 1 ? w0.marks : const [], goal: w0.goal),
                     ),
                   ),
                 ),
                 // Band names at the lower edge of their band, right-aligned in the label column, in the band's color.
                 for (final b in w0.bands)
-                  if (b.from >= w0.minY - 0.001 && b.from < w0.maxY)
+                  if (b.label.isNotEmpty && b.from >= w0.minY - 0.001 && b.from < w0.maxY)
                     Positioned(
                       left: 0,
                       width: w0.labelColumn - 8,
@@ -277,15 +300,22 @@ class _TrendChartState extends State<TrendChart> with TickerProviderStateMixin {
                         child: Text(b.label, maxLines: 1, softWrap: false, style: labelStyle.copyWith(color: b.color, fontWeight: FontWeight.w700)),
                       ),
                     ),
-                if (w0.bands.isEmpty)
-                  for (final t in w0.yTicks)
+                for (final t in w0.yTicks)
+                  // Named bands say where the line is; then the ticks are only lines.
+                  if (t.label.isNotEmpty && w0.bands.every((b) => b.label.isEmpty))
                     Positioned(
                       left: 0,
                       width: w0.labelColumn - 8,
                       top: (geo.y(t.at) - 8).clamp(0.0, math.max(0.0, geo.plotBottom - 16)),
                       height: 16,
-                      child: Align(alignment: Alignment.centerRight, child: Opacity(opacity: labels, child: Text(t.label, maxLines: 1, softWrap: false, style: labelStyle))),
+                      child: Align(alignment: Alignment.centerRight, child: Opacity(opacity: labels, child: Text(t.label, maxLines: 1, softWrap: false, style: t.color == null ? labelStyle : labelStyle.copyWith(color: t.color, fontWeight: FontWeight.w700)))),
                     ),
+                if (w0.goal case final g? when g.at < w0.maxY && g.at > w0.minY)
+                  Positioned(
+                    left: geo.plotLeft + 10,
+                    top: geo.y(g.at) - 3 - MediaQuery.textScalerOf(context).scale(14),
+                    child: Opacity(opacity: labels, child: Text(g.label, maxLines: 1, softWrap: false, style: labelStyle.copyWith(color: g.color, fontWeight: FontWeight.w700))),
+                  ),
                 for (final t in w0.xTicks)
                   Positioned(
                     // Centered on its date, but never past the chart's edges.
@@ -330,7 +360,7 @@ class _Geometry {
 }
 
 class _TrendPainter extends CustomPainter {
-  _TrendPainter({required this.geo, required this.pixels, required this.bands, required this.yTicks, required this.color, required this.accent, required this.selected, required this.draw}) : super(repaint: draw);
+  _TrendPainter({required this.geo, required this.pixels, required this.bands, required this.yTicks, required this.color, required this.accent, required this.selected, required this.draw, required this.marks, required this.goal}) : super(repaint: draw);
   final _Geometry geo;
   final List<Offset> pixels;
   final List<TrendBand> bands;
@@ -338,6 +368,8 @@ class _TrendPainter extends CustomPainter {
   final Color color, accent;
   final int? selected;
   final Animation<double> draw;
+  final List<TrendMark> marks;
+  final TrendGoal? goal;
 
   /// A smooth curve through the points that never rises above or dips below them between two points (monotone cubic).
   Path _curve() {
@@ -375,7 +407,8 @@ class _TrendPainter extends CustomPainter {
 
   /// The line's paint: one color, or (with bands) the color of the band the line is in, blending over a short distance at each
   /// boundary.
-  Shader _lineShader() {
+  /// With [fade] it is the area's paint: the same colors, thinning out toward the axis.
+  Shader _lineShader({bool fade = false}) {
     final top = geo.plotTop, bottom = geo.plotBottom;
     if (bands.isEmpty) {
       return ui.Gradient.linear(Offset(geo.plotLeft, 0), Offset(geo.plotRight, 0), [Color.lerp(color, AppColors.background, 0.35)!, color]);
@@ -386,12 +419,13 @@ class _TrendPainter extends CustomPainter {
     for (final b in sorted) {
       final from = ((geo.y(b.to) - top) / (bottom - top)).clamp(0.0, 1.0), to = ((geo.y(b.from) - top) / (bottom - top)).clamp(0.0, 1.0);
       if (to <= from) continue;
+      final a = math.min(to, from + blend), z = math.max(from, to - blend);
       colors
-        ..add(b.color)
-        ..add(b.color);
+        ..add(fade ? b.color.withValues(alpha: 0.34 * (1 - a)) : b.color)
+        ..add(fade ? b.color.withValues(alpha: 0.34 * (1 - z)) : b.color);
       stops
-        ..add(math.min(to, from + blend))
-        ..add(math.max(from, to - blend));
+        ..add(a)
+        ..add(z);
     }
     if (colors.isEmpty) return ui.Gradient.linear(Offset(0, top), Offset(0, bottom), [color, color]);
     return ui.Gradient.linear(Offset(0, top), Offset(0, bottom), colors, stops);
@@ -416,13 +450,25 @@ class _TrendPainter extends CustomPainter {
       canvas.drawRect(r, Paint()..shader = ui.Gradient.linear(r.topCenter, r.bottomCenter, [b.color.withValues(alpha: 0.03), b.color.withValues(alpha: 0.13)]));
       canvas.drawLine(Offset(left, y2), Offset(right, y2), Paint()..color = b.color.withValues(alpha: 0.32)..strokeWidth = 1);
     }
-    if (bands.isEmpty) {
+    {
       final grid = Paint()
-        ..color = AppColors.outline
+        ..color = bands.isEmpty ? AppColors.outline : AppColors.textPrimary.withValues(alpha: 0.09)
         ..strokeWidth = 1;
       for (final tick in yTicks) {
         final y = geo.y(tick.at);
         if (y > top + 1 && y < bottom - 1) canvas.drawLine(Offset(left, y), Offset(right, y), grid);
+      }
+    }
+    final g = goal;
+    if (g != null) {
+      final y = geo.y(g.at);
+      final dash = Paint()
+        ..color = g.color.withValues(alpha: 0.75)
+        ..strokeWidth = 1.4;
+      if (y > top && y < bottom) {
+        for (var x = left; x < right; x += 9) {
+          canvas.drawLine(Offset(x, y), Offset(math.min(right, x + 5), y), dash);
+        }
       }
     }
     canvas.restore();
@@ -447,8 +493,7 @@ class _TrendPainter extends CustomPainter {
       ..lineTo(pixels.last.dx, bottom)
       ..lineTo(pixels.first.dx, bottom)
       ..close();
-    final lead = bands.isEmpty ? color : AppColors.textPrimary;
-    canvas.drawPath(area, Paint()..shader = ui.Gradient.linear(Offset(0, top), Offset(0, bottom), [lead.withValues(alpha: 0.22), lead.withValues(alpha: 0)]));
+    canvas.drawPath(area, Paint()..shader = bands.isEmpty ? ui.Gradient.linear(Offset(0, top), Offset(0, bottom), [color.withValues(alpha: 0.22), color.withValues(alpha: 0)]) : _lineShader(fade: true));
     canvas.restore();
 
     // Glow, then the line.
@@ -473,7 +518,7 @@ class _TrendPainter extends CustomPainter {
     );
 
     // Points: small hollow marks when there are few enough to count; each appears as the line reaches it.
-    if (pixels.length <= 16) {
+    if (pixels.length <= 16 && marks.isEmpty) {
       final ring = Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.8
@@ -484,6 +529,21 @@ class _TrendPainter extends CustomPainter {
         canvas.drawCircle(pixels[i], 3, hole);
         canvas.drawCircle(pixels[i], 3, ring);
       }
+    }
+
+    // The moments that matter, each as the line reaches it: a diamond cut out of the line.
+    for (final m in marks) {
+      if (m.index >= pixels.length || m.index == selected || pixels[m.index].dx > head.dx + 0.5) continue;
+      final p = pixels[m.index], r = m.big ? 7.5 : 4.5;
+      final gem = Path()
+        ..moveTo(p.dx, p.dy - r)
+        ..lineTo(p.dx + r * 0.8, p.dy)
+        ..lineTo(p.dx, p.dy + r)
+        ..lineTo(p.dx - r * 0.8, p.dy)
+        ..close();
+      canvas.drawPath(gem, Paint()..color = AppColors.surface..style = PaintingStyle.stroke..strokeWidth = 4..strokeJoin = StrokeJoin.round);
+      canvas.drawPath(gem, Paint()..color = m.color);
+      if (m.big) canvas.drawPath(gem, Paint()..color = AppColors.textPrimary..style = PaintingStyle.stroke..strokeWidth = 1.4..strokeJoin = StrokeJoin.round);
     }
 
     // The latest point: a solid dot in a soft halo, once the line has arrived.
@@ -521,7 +581,7 @@ class _TrendPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _TrendPainter old) =>
-      old.selected != selected || old.pixels.length != pixels.length || old.geo.size != geo.size || old.color != color || old.bands.length != bands.length || !_same(old.pixels, pixels);
+      old.selected != selected || old.marks.length != marks.length || old.goal?.at != goal?.at || old.pixels.length != pixels.length || old.geo.size != geo.size || old.color != color || old.bands.length != bands.length || !_same(old.pixels, pixels);
 
   static bool _same(List<Offset> a, List<Offset> b) {
     if (a.length != b.length) return false;

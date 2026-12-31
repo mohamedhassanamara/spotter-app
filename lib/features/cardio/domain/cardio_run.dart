@@ -81,6 +81,14 @@ class CardioRun {
     return RunPosition(index: steps.length - 1, step: steps.last, secondsIn: steps.last.seconds, secondsLeft: 0, over: t - start);
   }
 
+  /// Which round of the intervals step [index] belongs to, its recovery included: "round 5 of 6", the fifth hill of the picture. Null outside them.
+  ({int round, int of})? roundAt(int index) {
+    final work = [for (final (i, s) in steps.indexed) if (s.kind == StepKind.work) i];
+    if (work.length < 2 || index < work.first) return null;
+    if (steps[index].kind != StepKind.work && steps[index].kind != StepKind.recovery) return null;
+    return (round: work.where((i) => i <= index).length, of: work.length);
+  }
+
   /// 0–100: how much of the plan was really done. Skipped time does not count.
   double completionPct(DateTime end) => totalSeconds == 0 ? 0 : math.min(100, activeSeconds(end) / totalSeconds * 100);
 

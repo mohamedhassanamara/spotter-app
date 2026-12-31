@@ -85,7 +85,7 @@ void main() {
     await h.goTab(Icons.insights_outlined);
     await h.tap(tab('Ranks'));
     await h.waitFor(find.text('OVERALL RANK'), scroll: false);
-    await h.waitFor(find.textContaining('/2 ranked'), reason: 'Chest region shows X/2 ranked');
+    await h.waitFor(find.byKey(const ValueKey('region-chest')), reason: 'the regions, under the balance chart');
 
     debugPrint('STEP expand Chest, open Upper Chest');
     await h.tap(find.byKey(const ValueKey('region-chest')));
@@ -120,6 +120,7 @@ void main() {
     await h.scrollToTop();
     await tester.pageBack();
     await h.settle();
+    await h.tap(find.byKey(const ValueKey('choose-lifts')));
     await h.waitFor(find.text('HIDDEN FROM RANKS (2)'), reason: 'Lat Pulldown is off by default (in no routine), plus the fly');
     // Switch it back on from its (dimmed) row in the hidden section.
     final row = find.ancestor(of: find.text('Machine Chest Fly'), matching: find.byWidgetPredicate((w) => '${w.key}'.contains('lift-rank-'))).first;

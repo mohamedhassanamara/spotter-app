@@ -7,7 +7,7 @@ The iPhone owns the workout. The Watch shows it, changes it and records it; it n
 |---|---|---|
 | iPhone → Watch | `live`: the running workout, rest, what was applied (`acked`), the last result; `plan`: the routines as they would start now | zlib-packed JSON in the application context (the newest replaces the older), and as a message when the Watch app is open |
 | Watch → iPhone | one command per tap: `start`, `log`, `unlog`, `edit`, `addSet`, `rest`, `skipRest`, `finish`, `discard`, `recording`, `record`, `setting`, and for cardio `cardioStart`, `cardioPause`, `cardioResume`, `cardioSkip`, `cardioFinish`, `cardioDiscard` | a message when reachable, otherwise a queued transfer. All unconfirmed commands are sent again until the iPhone confirms them |
-| Watch → iPhone | the heart rate of the moment | messages only; lost ones do not matter |
+| Watch → iPhone | the heart rate of the moment: every reading in cardio (also in battery saver), every 10 s while lifting | messages only; lost ones do not matter |
 
 - A command is applied once (its id is remembered) and in order (`seq`), with the time of the tap: a set logged while the iPhone was away
   gets its real time.
@@ -42,7 +42,7 @@ Average, highest, energy, zones and a small graph are kept in the setting `heart
 
 ## Battery saver
 **No app can switch the system's Low Power Mode**; `isLowPowerModeEnabled` can only be read. Spotter has its own saver: no live graph, fewer
-screen updates and fewer messages. It is on exactly while a workout runs and either the setting or the system's Low Power Mode asks for it.
+screen updates and fewer messages (cardio still sends every reading). It is on exactly while a workout runs and either the setting or the system's Low Power Mode asks for it.
 It is computed, never stored, so it cannot stay on by mistake.
 
 ## Widgets

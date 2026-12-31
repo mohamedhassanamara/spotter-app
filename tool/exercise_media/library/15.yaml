@@ -9,7 +9,7 @@ muscles:
 camera:
   from: front left
   height: 10
-body: lying
+body: bridge
 on: ball
 equipment: cable
 handle: single
@@ -18,7 +18,7 @@ pulls from: right
 pulls from height: low
 distance: 60
 start:
-  lean: 30
+  hips height: 38
   left:
     hands: on hips
   right:
@@ -96,7 +96,7 @@ muscles:
 camera:
   from: front left
   height: 10
-body: lying
+body: bridge
 on: ball
 equipment: cable
 handle: single
@@ -105,7 +105,7 @@ pulls from: right
 pulls from height: low
 distance: 60
 start:
-  lean: 30
+  hips height: 38
   left:
     hands: on hips
   right:
@@ -138,7 +138,7 @@ muscles:
 camera:
   from: front left
   height: 10
-body: lying
+body: bridge
 on: ball
 equipment: cable
 handle: single
@@ -147,6 +147,7 @@ pulls from: right
 pulls from height: low
 distance: 60
 start:
+  hips height: 58
   left:
     hands: on hips
   right:
@@ -178,7 +179,7 @@ muscles:
 camera:
   from: front left
   height: 10
-body: lying
+body: bridge
 on: ball
 equipment: cable
 handle: single
@@ -191,6 +192,7 @@ start:
   elbows bent: 95
   elbows point: back
   palms face: down
+  hips height: 58
 end:
   arms raised: 88
   arms to the side: 5
@@ -344,21 +346,19 @@ muscles:
   main: [lower chest]
   helping: [upper chest, triceps, front delt]
 camera:
-  from: left
+  from: front left
+  height: 10
 body: hands and feet
+also show: [two steps]
 equipment: none
-positions:
-  1:
-    elbows bent: 5
-  2:
-    elbows bent: 95
-  3:
-    hips bent: -12
-    knees: 33
-  4:
-    hips bent: -9
-    knees: 46
-    elbows bent: 5
+start:
+  grip width: 1.8
+  hand up: 15
+  elbows bent: 6
+end:
+  grip width: 0.9
+  hand up: 0
+  elbows bent: 88
 steps:
   - Start in a high plank position with your hands slightly wider than shoulder-width apart.
   - Lower your chest towards the ground, keeping your elbows close to your body.
@@ -413,7 +413,7 @@ muscles:
   helping: [upper chest, front delt, triceps]
 camera:
   from: front left
-body: lying
+body: bridge
 on: ball
 equipment: dumbbells
 start:
@@ -422,6 +422,7 @@ start:
   elbows bent: 15
   elbows point: out
   palms face: in
+  hips height: 62
 end:
   arms raised: 85
   arms to the side: 85
@@ -444,16 +445,16 @@ muscles:
   helping: [lower chest, front delt]
 camera:
   from: front left
-body: lying
+body: bridge
 on: ball
 equipment: dumbbells
 start:
-  lean: 30
   arms raised: 115
   arms to the side: 5
   elbows bent: 15
   elbows point: out
   palms face: in
+  hips height: 45
 end:
   arms raised: 85
   arms to the side: 85
@@ -517,12 +518,12 @@ muscles:
   helping: [lower chest, front delt]
 camera:
   from: front right
-body: lying
+body: bridge
 on: ball
 equipment: dumbbell
 held with: right hand
 start:
-  lean: 30
+  hips height: 38
   left:
     hands: on hips
   right:
@@ -593,12 +594,12 @@ muscles:
   helping: [lower chest, front delt, triceps]
 camera:
   from: front right
-body: lying
+body: bridge
 on: ball
 equipment: dumbbell
 held with: right hand
 start:
-  lean: 30
+  hips height: 38
   left:
     hands: on hips
   right:
@@ -630,16 +631,16 @@ muscles:
 camera:
   from: front left
   height: 10
-body: lying
+body: bridge
 on: ball
 equipment: dumbbells
 start:
-  lean: 30
   arms raised: 60
   arms to the side: 85
   elbows bent: 95
   elbows point: back-down
   palms face: down
+  hips height: 45
 end:
   arms raised: 115
   arms to the side: 0
@@ -661,16 +662,16 @@ muscles:
   helping: [upper chest, triceps, front delt, upper back]
 camera:
   from: front left
-body: lying
+body: bridge
 on: ball
 equipment: dumbbell
 start:
-  lean: 15
   arms raised: 100
   arms to the side: 0
   elbows bent: 10
   elbows point: out
   palms face: up
+  hips height: 52
 end:
   arms raised: 168
 steps:
@@ -730,13 +731,14 @@ muscles:
 camera:
   from: front
   height: 15
-body: lying
+body: bridge
 on: ball
 equipment: dumbbell
 held with: right hand
 start:
+  hips height: 52
   left:
-    hands: on chest
+    hands: on hips
   right:
     arms raised: 90
     arms to the side: 5
@@ -806,11 +808,12 @@ muscles:
   helping: [upper chest, front delt, triceps]
 camera:
   from: front right
-body: lying
+body: bridge
 on: ball
 equipment: dumbbell
 held with: right hand
 start:
+  hips height: 52
   left:
     hands: on hips
   right:
@@ -843,14 +846,14 @@ muscles:
   main: [upper chest]
   helping: [lower chest, front delt, triceps]
 camera:
-  from: front
+  from: front right
 body: lying
 bench angle: 45
 equipment: dumbbell
 held with: right hand
 start:
   left:
-    hands: on knees
+    hands: on hips
   right:
     arms raised: 55
     arms to the side: 75
@@ -881,11 +884,12 @@ muscles:
   helping: [upper chest, front delt, triceps, abdominals]
 camera:
   from: right
-body: lying
+body: bridge
 on: ball
 equipment: dumbbell
 held with: right hand
 start:
+  hips height: 52
   left:
     hands: on hips
   right:
@@ -917,11 +921,12 @@ muscles:
   helping: [upper chest, triceps, lats, upper back]
 camera:
   from: right
-body: lying
+body: bridge
 on: ball
 equipment: dumbbell
 held with: right hand
 start:
+  hips height: 52
   left:
     hands: on hips
   right:
@@ -950,10 +955,11 @@ muscles:
   helping: [upper chest, front delt, triceps]
 camera:
   from: front left
-body: lying
+body: bridge
 on: ball
 equipment: dumbbells
 start:
+  hips height: 58
   right:
     hips bent: 0
     knees: 3
@@ -985,7 +991,7 @@ muscles:
 camera:
   from: front left
   height: 10
-body: lying
+body: bridge
 on: ball
 equipment: dumbbells
 start:
@@ -994,6 +1000,7 @@ start:
   elbows bent: 90
   elbows point: back
   palms face: down
+  hips height: 58
 end:
   arms raised: 90
   arms to the side: 0
@@ -1020,14 +1027,14 @@ on: ball
 equipment: dumbbell
 start:
   hips height: 30
-  arms raised: 132
+  arms raised: 180
   arms to the side: 0
   elbows bent: 10
   elbows point: out
   palms face: up
 end:
   hips height: 55
-  arms raised: 165
+  arms raised: 90
 steps:
   - Sit on an exercise ball with your feet flat on the ground and the dumbbell resting on your thighs.
   - Slowly walk your feet forward, rolling the exercise ball down your back until your head, neck, and upper back are supported on the ball.
@@ -1046,7 +1053,7 @@ muscles:
   helping: [upper chest, triceps, lats]
 camera:
   from: left
-body: lying
+body: bridge
 on: ball
 equipment: dumbbell
 start:
@@ -1055,6 +1062,7 @@ start:
   elbows bent: 10
   elbows point: out
   palms face: up
+  hips height: 52
 end:
   arms raised: 165
 steps:
@@ -1096,17 +1104,18 @@ muscles:
   main: [lower chest]
   helping: [upper chest, triceps, front delt]
 camera:
-  from: front left
+  from: front
 body: standing
 equipment: none
 start:
   knees: 8
-  arms raised: 85
+  arms raised: 45
   arms to the side: 25
-  elbows bent: 5
+  elbows bent: 110
   palms face: in
+  elbows point: out-down
 end:
-  arms to the side: -17
+  arms to the side: 18
 steps:
   - Stand with your feet shoulder-width apart and your knees slightly bent.
   - Extend your arms straight out in front of you, parallel to the ground, with your palms facing each other.
@@ -1262,22 +1271,26 @@ camera:
   from: left
 body: standing
 equipment: medicine ball
-start:
-  knees: 15
-  arms raised: 25
-  arms to the side: 35
-  elbows bent: 115
-  elbows point: down-out
-  palms face: in
-  left:
-    foot forward: 25
-  right:
-    foot forward: -20
-end:
-  lean: 8
-  arms raised: 85
-  arms to the side: 0
-  elbows bent: 5
+positions:
+  1:
+    knees: 15
+    arms raised: 25
+    arms to the side: 35
+    elbows bent: 115
+    elbows point: down-out
+    palms face: in
+    left:
+      foot forward: 25
+    right:
+      foot forward: -20
+  2:
+    lean: 8
+    arms raised: 88
+    arms to the side: 0
+    elbows bent: 5
+  3:
+    fingers: open
+    ball forward: 60
 steps:
   - Stand with your feet shoulder-width apart, holding the medicine ball at chest level.
   - Extend your arms forward, pushing the medicine ball away from your chest with force.
@@ -1298,16 +1311,21 @@ equipment: medicine ball
 feet width: 1.4
 positions:
   1:
-    lean: 68
-    knees: 72
-    arms raised: 80
+    lean: 74
+    knees: 78
+    ball on floor: 62
     arms to the side: 0
-    elbows bent: 5
     palms face: in
     left:
       foot forward: 25
+      arms raised: 35
+      elbows bent: 80
     right:
       foot forward: -35
+      arms raised: 78
+      elbows bent: 5
+      fingers: open
+      wrists bent: 60
   2:
     lean: 45
     knees: 55
@@ -1315,16 +1333,29 @@ positions:
     arms to the side: 35
     elbows bent: 115
     elbows point: down-out
+    right:
+      fingers: closed
+      wrists bent: 0
+      arms raised: 25
+      elbows bent: 115
+    left:
+      arms raised: 25
+      elbows bent: 115
   3:
     lean: 25
     knees: 45
-    arms raised: 95
     arms to the side: 0
-    elbows bent: 5
+    fingers: open
+    ball forward: 55
     left:
       foot forward: -45
+      arms raised: 95
+      elbows bent: 5
     right:
       foot forward: 45
+      arms raised: 95
+      elbows bent: 5
+      fingers: open
 steps:
   - Start in a 3 point stance with one hand on the medicine ball and the other hand on the ground.
   - Extend your legs and position your body in a straight line.
@@ -1342,20 +1373,25 @@ camera:
   from: left
 body: kneeling
 equipment: medicine ball
-start:
-  lean: 15
-  knees: 125
-  arms raised: 25
-  arms to the side: 35
-  elbows bent: 115
-  elbows point: down-out
-  palms face: in
-end:
-  lean: 8
-  knees: 85
-  arms raised: 90
-  arms to the side: 0
-  elbows bent: 5
+positions:
+  1:
+    lean: 15
+    knees: 125
+    arms raised: 25
+    arms to the side: 35
+    elbows bent: 115
+    elbows point: down-out
+    palms face: in
+  2:
+    lean: 8
+    knees: 90
+    arms raised: 90
+    arms to the side: 0
+    elbows bent: 5
+  3:
+    fingers: open
+    ball forward: 60
+    ball up: 4
 steps:
   - Stand with your feet shoulder-width apart, holding a medicine ball at chest level.
   - Extend your arms forward, pushing the medicine ball away from your chest.
@@ -1369,7 +1405,7 @@ muscles:
   main: [lower chest]
   helping: [upper chest, triceps, front delt]
 camera:
-  from: front left
+  from: left
 body: kneeling
 equipment: medicine ball
 positions:
@@ -1382,15 +1418,19 @@ positions:
     elbows point: down-out
     palms face: in
   2:
-    lean: 15
+    lean: 18
     knees: 75
     arms raised: 90
     arms to the side: 0
     elbows bent: 5
+    fingers: open
+    ball forward: 22
   3:
-    lean: 45
+    lean: 42
     knees: 45
-    arms raised: 95
+    arms raised: 80
+    ball forward: 75
+    ball up: 30
 steps:
   - Stand with your feet shoulder-width apart, holding the medicine ball at chest level.
   - Extend your arms forward, pushing the medicine ball away from your chest.
@@ -1526,29 +1566,24 @@ muscles:
   helping: [upper chest, triceps, front delt]
 camera:
   from: front left
+  height: 10
 body: hands and feet
+also show: [weight on back, two steps]
 equipment: none
-also show: [weight on back]
-positions:
-  1:
-    grip width: 0.85
-    arms raised: 80
-    elbows bent: 100
-    elbows point: back-out
-  2:
-    grip width: 1.3
-    hand up: 14
-    elbows bent: 25
-  3:
-    grip width: 2
-    hand up: 0
-    elbows bent: 80
-    elbows point: out
+start:
+  grip width: 1.8
+  hand up: 15
+  elbows bent: 6
+end:
+  grip width: 0.9
+  hand up: 0
+  elbows bent: 88
 steps:
   - Start in a push-up position with a plate on your upper back and your hands close together.
   - Lower your chest, then push up hard enough for your hands to leave the floor.
   - Land with your hands wide and your elbows soft, and go straight down.
   - Push off again to bring your hands back together.
+
 ---
 id: edbv1_JmMVpR3
 name: Wide Hand Push-Up
@@ -1608,23 +1643,33 @@ positions:
   3:
     lean: 20
     knees: 30
-    arms raised: 90
+    arms raised: 92
     arms to the side: 0
     elbows bent: 5
+    fingers: open
+    ball forward: 20
     left:
       foot forward: -35
     right:
       foot forward: 40
   4:
-    lean: 22
+    lean: 18
     knees: 40
+    fingers: closed
+    ball forward: 95
     left:
-      hips bent: 75
-      knees: 95
+      hips bent: 65
+      knees: 90
+      arms raised: -40
+      elbows bent: 85
+      elbows point: back
     right:
       foot forward: 0
       knees: 15
       heels up: 30
+      arms raised: 40
+      elbows bent: 90
+      elbows point: down
 steps:
   - Stand with your feet shoulder-width apart, holding a medicine ball at chest level.
   - Step forward with your right foot and simultaneously push the medicine ball forward, extending your arms fully.
@@ -1686,9 +1731,9 @@ body: face down
 on: ball
 equipment: none
 start:
-  lean: -22
+  lean: -10
   back rounded: 30
-  knees: 35
+  knees: 15
   hands: on shoulders
 end:
   lean: 15

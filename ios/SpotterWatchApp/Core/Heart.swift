@@ -63,6 +63,12 @@ public struct BatterySaver: Equatable, Sendable {
   public var isOn: Bool { inWorkout && (wanted || lowPower) }
   /// Seconds between two heart-rate messages to the iPhone.
   public var beatEvery: Double { isOn ? 60 : 10 }
+  /// Is it time to tell the iPhone? [since]: seconds after the last message; [fresh]: a reading it has not heard of. In cardio the iPhone shows the
+  /// heart rate to run by, so every reading goes out as it comes, battery saver or not, and a sign of life in between.
+  public func beatDue(cardio: Bool, since: Double, fresh: Bool) -> Bool {
+    cardio ? (fresh && since >= Self.cardioGap) || since >= Self.cardioAlive : since >= beatEvery
+  }
+  static let cardioGap = 0.8, cardioAlive = 5.0
   public var showsGraph: Bool { !isOn }
   public var animates: Bool { !isOn }
 }

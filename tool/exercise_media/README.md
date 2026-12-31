@@ -48,4 +48,4 @@ The tool names the exercise, the line and the reason when a word is unknown, an 
 
 ## Inside
 
-`src/document.swift` reads the documents, `rig.swift` poses the figure, `equipment.swift` builds what it holds, `gym.swift` the benches, cable stations and machines (pads are fitted to the body, weights go up with the movement), `shader.swift` has the light and the colours, `job.swift` checks and writes `info.json` and the overview, `main.swift` makes the pictures. `body.bin` is made from MakeHuman's CC0 base mesh.
+`src/document.swift` reads the documents, `rig.swift` poses the figure, `equipment.swift` builds what it holds, `gym.swift` the benches, cable stations and machines (pads are fitted to the body, weights go up with the movement), `special.swift` the machines with a name of their own and the smaller things in the room, `shader.swift` has the light and the colours, `job.swift` checks and writes `info.json` and the overview, `main.swift` makes the pictures. `body.bin` is made from MakeHuman's CC0 base mesh.

@@ -8,6 +8,10 @@ muscles:
   helping: [forearms]
 camera:
   from: front
+  close up: left hand
+  close up from: front left
+  close up height: 30
+  small picture shows: end
 body: standing
 equipment: barbell
 grip width: 1.4
@@ -22,11 +26,11 @@ end:
   elbows bent: 115
   palms face: forward-down
 steps:
-  - Stand up straight with your feet shoulder-width apart and hold a barbell with an underhand grip, palms facing up.
-  - Keep your elbows close to your torso and your upper arms stationary.
-  - Exhale and curl the weights while contracting your biceps, bringing the barbell as close to your shoulders as possible.
-  - Hold the contracted position for a brief pause as you squeeze your biceps.
-  - Inhale and slowly lower the barbell back to the starting position.
+  - Stand tall and hold a barbell from above in front of your thighs, knuckles forward, hands wider than your shoulders.
+  - Keep your upper arms still, close to your sides.
+  - Bend your elbows and raise the bar, knuckles first, until your forearms almost touch your upper arms.
+  - Pause for a moment. Your wrists stay straight and your palms never turn up.
+  - Lower slowly until your arms are almost straight.
   - Repeat for the desired number of repetitions.
 
 ---
@@ -42,11 +46,9 @@ equipment: barbell
 bar rests on: upper back
 start:
   knees: 5
-  right:
-    foot forward: 12
-  left:
-    foot forward: -12
+  toes up: 22
 end:
+  toes up: 0
   heels up: 36
 steps:
   - Stand with your feet shoulder-width apart and hold a barbell across your upper back.
@@ -244,7 +246,7 @@ muscles:
   main: [upper back]
   helping: [biceps, forearms]
 camera:
-  from: left
+  from: front left
 body: standing
 equipment: barbell
 grip width: 1
@@ -282,14 +284,14 @@ camera:
 equipment: barbell
 grip width: 1
 start:
-  arms raised: 10
-  arms to the side: 20
+  arms raised: 22
+  arms to the side: 30
   palms face: back
   elbows point: out-up
 end:
-  arms raised: 80
-  arms to the side: 75
-  elbows bent: 125
+  arms raised: 90
+  arms to the side: 50
+  elbows bent: 140
   elbows point: up-out
 steps:
   - Stand with your feet shoulder-width apart and hold a barbell with an overhand grip, hands slightly wider than shoulder-width apart.
@@ -341,14 +343,14 @@ body: standing
 equipment: barbell
 grip width: 1.9
 start:
-  arms raised: 10
+  arms raised: 25
   arms to the side: 60
   palms face: back
   elbows point: out-up
 end:
   arms raised: 90
-  arms to the side: 70
-  elbows bent: 105
+  arms to the side: 60
+  elbows bent: 120
   elbows point: up-out
 steps:
   - Stand with your feet shoulder-width apart and hold a barbell with an overhand grip, hands wider than shoulder-width apart.
@@ -392,10 +394,16 @@ muscles:
   main: [forearms]
   helping: [biceps]
 camera:
-  from: left
+  from: front left
+  height: 12
+  close up: left hand
+  small picture shows: close up
+  close up from: front left
+  close up height: 30
 body: seated
 back rest: no
 equipment: barbell
+weight size: small
 grip width: 0.8
 start:
   lean: 35
@@ -408,10 +416,11 @@ start:
 end:
   wrists bent: 50
 steps:
-  - Sit on a bench with your feet flat on the ground and your forearms resting on your thighs, holding a barbell with an underhand grip.
-  - Allow the barbell to roll down to your fingertips, keeping your wrists straight.
-  - Slowly curl the barbell up towards your forearms by flexing your wrists.
-  - Pause for a moment at the top, then slowly lower the barbell back down to the starting position.
+  - Sit on a bench and hold a barbell from below, palms facing up, hands a little closer than your shoulders.
+  - Rest your forearms on your thighs so that your hands hang past your knees.
+  - Let your knuckles drop towards the floor and let the bar roll towards your fingertips.
+  - Close your fingers and curl your palms up towards you as far as they go. Only your wrists move.
+  - Pause for a moment, squeezing the inside of your forearms, then lower slowly.
   - Repeat for the desired number of repetitions.
 
 ---
@@ -878,26 +887,25 @@ muscles:
   main: [rear delt]
   helping: [upper back, traps]
 camera:
-  from: front left
-  height: 15
+  from: front
+  height: 6
 body: standing
 equipment: cable
 handle: single
-pulls from: front
-pulls from height: low
-distance: 90
+cables cross: yes
+pulls from: both sides
+pulls from height: chest
+distance: 60
 start:
-  lean: 60
-  knees: 20
-  arms raised: 70
-  arms to the side: -22
-  elbows bent: 10
+  knees: 6
+  arms raised: 92
+  arms to the side: -16
+  elbows bent: 8
   elbows point: out
-  palms face: in
-end:
-  arms raised: 85
-  arms to the side: 88
   palms face: down
+end:
+  arms raised: 88
+  arms to the side: 88
 steps:
   - Attach a D-handle to each low pulley cable and stand in the middle of the cable crossover machine.
   - Grasp the handles with a pronated grip (palms facing down) and take a step forward, positioning your feet shoulder-width apart.
@@ -1094,7 +1102,7 @@ equipment: cable
 handle: straight bar
 grip width: 1.0
 pulls from height: low
-distance: 45
+distance: 58
 start:
   knees: 6
   arms raised: 15
@@ -1162,7 +1170,7 @@ camera:
 body: standing
 feet width: 1.8
 equipment: cable
-handle: single
+handle: rope
 pulls from: behind
 pulls from height: low
 distance: 50
@@ -1328,7 +1336,7 @@ muscles:
 camera:
   from: front
   height: 10
-body: lying
+body: bridge
 on: ball
 equipment: cable
 handle: single
@@ -1336,12 +1344,12 @@ pulls from: both sides
 pulls from height: low
 distance: 60
 start:
-  lean: 30
   arms raised: 85
   arms to the side: 85
   elbows bent: 25
   elbows point: back
   palms face: forward
+  hips height: 38
 end:
   arms raised: 115
   arms to the side: 5
@@ -1564,7 +1572,7 @@ equipment: cable
 handle: rope
 pulls from: behind
 pulls from height: high
-distance: 60
+distance: 85
 start:
   lean: 25
   arms raised: 145
@@ -1629,10 +1637,11 @@ camera:
   from: front
 body: standing
 equipment: cable
+held with: right hand
 handle: single
-pulls from: behind
+pulls from: front left
 pulls from height: low
-distance: 50
+distance: 80
 start:
   knees: 6
   arms raised: 12
@@ -1640,6 +1649,8 @@ start:
   elbows bent: 10
   elbows point: back
   palms face: in
+  left:
+    hands: on hips
 end:
   arms raised: 88
   palms face: down

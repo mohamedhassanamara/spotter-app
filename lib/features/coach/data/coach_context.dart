@@ -189,3 +189,10 @@ List<GroupSetEntry> groupSetEntries(TrainingHistory history) => [
           if (e.workingSets.isNotEmpty)
             GroupSetEntry(date: s.startedAt, groups: e.targets.primary, sets: e.workingSets.length),
     ];
+
+/// The same for the muscles each exercise only helps with (contribution under a half). Shown in Volume; the coach never reads it.
+List<GroupSetEntry> helpingSetEntries(TrainingHistory history) => [
+      for (final s in history.sessions)
+        for (final e in s.exercises)
+          if (e.workingSets.isNotEmpty) GroupSetEntry(date: s.startedAt, groups: e.targets.secondary, sets: e.workingSets.length),
+    ];

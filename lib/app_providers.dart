@@ -18,6 +18,7 @@ import 'features/store/data/store_providers.dart';
 import 'features/cardio/data/imported_providers.dart';
 import 'features/cardio/data/cardio_rewards.dart';
 import 'core/domain/gym.dart';
+import 'features/library/domain/load_kinds.dart';
 import 'core/domain/weight_step.dart';
 import 'features/coach/data/gym_repository.dart';
 import 'features/coach/domain/deload.dart';
@@ -169,13 +170,20 @@ final exerciseGridProvider = Provider.family<WeightGrid?, String>((ref, exercise
 /// The unit weights are shown in. The app stores kg; this is the one place a pounds setting would plug in.
 final weightUnitProvider = Provider<WeightUnit>((ref) => WeightUnit.kg);
 
-/// THE keypad step of one exercise (kg): its own override from settings, else the equipment default
-/// (`defaultStepFor`, one table in core/domain/weight_step.dart). Labels and increments both read this.
-final exerciseStepProvider = Provider.family<double, String>((ref, exerciseId) {
-  final override = ref.watch(currentSettingsProvider.select((s) => s.exerciseSteps[exerciseId]));
+/// THE − / + of one exercise: its own step from settings, else the weights of your gym (without odd ones from the log, which would make the
+/// buttons jump unevenly). Labels and moves both read this.
+final exerciseStepsProvider = Provider.family<WeightSteps, String>((ref, exerciseId) {
+  final own = ref.watch(currentSettingsProvider.select((s) => s.exerciseSteps[exerciseId]));
   final info = ref.watch(catalogProvider).value?[exerciseId];
-  final fallback = info == null ? fallbackStep : defaultStepFor(equipment: info.equipment, name: info.name, isCustom: info.isCustom);
-  return resolveStep(override, fallback);
+  if (info == null) return WeightSteps(own: own);
+  final grid = gridForExercise(ref.watch(gymEquipmentProvider).value ?? GymEquipment.defaults, TrainingHistory.empty, info);
+  return WeightSteps(
+    own: own,
+    values: grid.values,
+    fallback: defaultStepFor(equipment: info.equipment, name: info.name, isCustom: info.isCustom),
+    maxLoad: grid.maxLoad,
+    allowNegative: isAssisted(exerciseId),
+  );
 });
 
 final formResetsProvider = StreamProvider<Map<String, FormReset>>((ref) => ref.watch(gymRepositoryProvider).watchResets());
@@ -656,8 +664,9 @@ final rankLadderMigrationProvider = FutureProvider<LadderMigration>((ref) async 
 final groupVolumeProvider = Provider<Map<Muscle, GroupVolume>>((ref) {
   final history = ref.watch(historyProvider).value;
   if (history == null) return const {};
-  final counts = const TrainingLoad().counts(ref.watch(clockProvider)(), groupSetEntries(history));
-  return {for (final e in counts.entries) e.key: GroupVolume(recentSets: e.value.$1, weeklyAverage: e.value.$2)};
+  final now = ref.watch(clockProvider)();
+  final direct = const TrainingLoad().counts(now, groupSetEntries(history)), helping = const TrainingLoad().counts(now, helpingSetEntries(history));
+  return {for (final m in Muscle.values) m: GroupVolume(recentSets: direct[m]!.$1, weeklyAverage: direct[m]!.$2, helpingSets: helping[m]!.$1, helpingAverage: helping[m]!.$2)};
 });
 
 /// Muscle recovery now (display only; suggestions never read it). Today's readiness band scales the

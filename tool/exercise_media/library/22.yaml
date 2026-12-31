@@ -37,40 +37,43 @@ muscles:
   main: [lats]
   helping: [biceps, upper back, rear delt]
 camera:
-  from: front left
-body: seated
-on: row seat
+  from: front right
+body: standing
 equipment: cable
-handle: single
-held with: right hand
-pulls from height: low
-start:
-  knees: 25
-  lean: 28
-  twist: 25
-  right:
-    arms raised: 95
+grip width: 0.8
+handle: straight bar
+pulls from height: high
+distance: 60
+positions:
+  1:
+    knees: 12
+    lean: 15
+    twist: 0
+    arms raised: 105
     arms to the side: 0
-    elbows bent: 5
-    elbows point: back
+    elbows bent: 10
+    elbows point: out
     palms face: down
-  left:
-    hands: on knees
-end:
-  lean: 0
-  twist: -30
-  right:
-    arms raised: -20
-    arms to the side: 15
-    elbows bent: 95
-    palms face: in
+  2:
+    lean: 12
+    twist: -50
+    arms raised: 25
+    elbows bent: 15
+  3:
+    lean: 15
+    twist: 0
+    arms raised: 105
+    elbows bent: 10
+  4:
+    lean: 12
+    twist: 50
+    arms raised: 25
+    elbows bent: 15
+movement: around
 steps:
-  - Attach a cable handle to a low pulley and sit facing the machine with your feet flat on the floor.
-  - Grasp the handle with your right hand and extend your arm fully, keeping a slight bend in your elbow.
-  - Lean forward from your hips, keeping your back straight and your abs engaged.
-  - Pull the handle towards your torso by retracting your shoulder blade and bending your elbow, keeping your arm close to your body.
-  - Squeeze your back muscles at the top of the movement, then slowly return to the starting position.
-  - Repeat for the desired number of repetitions, then switch sides and perform with your left arm.
+  - Stand facing a high pulley and hold a short bar with both hands, arms almost straight in front of you.
+  - Sweep the bar down to one hip in an arc, like paddling a kayak, and let your trunk turn with it.
+  - Bring the bar back up under control and sweep it down to the other hip.
 
 ---
 id: edbv1_9c6T1YX
@@ -203,19 +206,23 @@ muscles:
   main: [forearms]
   helping: [biceps, triceps]
 camera:
-  from: left
-body: face down
+  from: front
+body: on the side
 on: floor
-equipment: dumbbells
+equipment: dumbbell
+lower side: right
+held with: left hand
 start:
-  lean: 8
-  arms raised: 160
-  arms to the side: 88
-  elbows bent: 12
-  elbows point: out
-  palms face: in-back
+  left:
+    arms raised: 0
+    elbows bent: 90
+    elbows point: back
+    palms face: in
+  right:
+    arms raised: 175
 end:
-  palms face: forward
+  left:
+    palms face: down
 steps:
   - Lie flat on the floor with your face down and your arms extended straight out in front of you, holding a dumbbell in each hand.
   - Rotate your palms so they are facing down towards the floor.
@@ -231,18 +238,23 @@ muscles:
   main: [forearms]
   helping: [biceps, front delt]
 camera:
-  from: left
-body: lying
+  from: front
+body: on the side
 on: floor
-equipment: dumbbells
+equipment: dumbbell
+lower side: right
+held with: left hand
 start:
-  arms raised: 15
-  arms to the side: 90
-  elbows bent: 90
-  elbows point: back
-  palms face: in-down
+  left:
+    arms raised: 0
+    elbows bent: 90
+    elbows point: back
+    palms face: in
+  right:
+    arms raised: 175
 end:
-  palms face: up
+  left:
+    palms face: up
 steps:
   - Lie flat on your back on the floor with your legs extended and your arms by your sides, holding a dumbbell in each hand.
   - Rotate your palms to face up, keeping your elbows close to your sides.
@@ -260,6 +272,7 @@ muscles:
   helping: [forearms]
 camera:
   from: front
+  height: 30
 body: standing
 equipment: ez bar
 grip width: 1.5
@@ -288,33 +301,43 @@ muscles:
   main: [quadriceps]
   helping: [glutes, hamstrings, calves]
 camera:
-  from: left
+  from: right
 body: standing
 equipment: dumbbells
 start:
   knees: 4
-  arms raised: 5
+  arms raised: 4
   palms face: in
   right:
-    foot up: 20
-  left:
-    foot up: 20
-end:
-  lean: 12
-  arms raised: 14
-  right:
-    knees: 95
-  left:
     foot up: 0
-    foot forward: -80
-    knees: 80
+    foot forward: 0
+middle:
+  lean: 16
+  arms raised: 15
+  right:
+    foot up: 40
+    foot forward: 40
+    knees: 90
+  left:
+    foot forward: 0
+    knees: 8
+end:
+  lean: 0
+  knees: 4
+  arms raised: 4
+  right:
+    foot up: 40
+    foot forward: 40
+    knees: 5
+  left:
+    foot up: 40
+    foot forward: 40
 steps:
-  - Stand in front of a step or platform with a dumbbell in each hand, palms facing your sides.
-  - Place your right foot on the step, ensuring your entire foot is on the surface.
-  - Push through your right heel and lift your body up onto the step, bringing your left foot up as well.
-  - Once both feet are on the step, lower your left foot back down to the starting position, keeping your right foot on the step.
-  - Repeat the movement, alternating which foot you step up with each time.
-  - Continue for the desired number of repetitions.
+  - Stand in front of a box or step with a dumbbell in each hand, palms facing your sides.
+  - Place your whole right foot on the box and lean forward slightly.
+  - Push through your right heel to step up, and bring your left foot up beside it.
+  - Stand tall for a moment, then step back down with control, left foot first.
+  - Repeat for the desired number of repetitions, then switch legs.
 
 ---
 id: edbv1_RYcV1kH
@@ -395,20 +418,21 @@ muscles:
   main: [obliques]
 camera:
   from: front left
+  height: 20
 body: lying
 on: floor
 equipment: none
 start:
   hips bent: 4
   knees: 4
-  arms raised: -8
-  arms to the side: 0
+  arms raised: 40
+  arms to the side: 90
 end:
-  hips bent: 85
+  hips bent: 70
   left:
-    legs to the side: -35
+    legs to the side: 45
   right:
-    legs to the side: 35
+    legs to the side: -40
 steps:
   - Lie flat on your back with your legs extended and your arms by your sides.
   - Place your hands under your glutes for support.
@@ -427,17 +451,20 @@ muscles:
 camera:
   from: left
 body: standing
-equipment: dumbbells
+also show: [squat stand, hands under the weight]
+equipment: dumbbell
 start:
   knees: 5
-  arms raised: 45
-  arms to the side: 45
-  elbows bent: 140
-  elbows point: down
+  hips forward: 2
+  arms raised: 8
+  arms to the side: 8
+  elbows bent: 142
+  elbows point: down-back
   palms face: in
 end:
-  knees: 115
-  lean: 22
+  knees: 98
+  hips forward: -42
+  lean: 24
 steps:
   - Stand with your feet shoulder-width apart, holding a dumbbell in each hand at your sides.
   - Keeping your chest up and core engaged, slowly lower your body down by bending your knees and pushing your hips back.
@@ -490,15 +517,15 @@ muscles:
   main: [glutes]
   helping: [hamstrings, quadriceps, abdominals]
 camera:
-  from: front left
+  from: left
 body: standing
 equipment: dumbbell
 feet width: 2
 toes out: 35
 start:
-  lean: 50
-  knees: 75
-  arms raised: 35
+  lean: 60
+  knees: 45
+  arms raised: 20
   arms to the side: 0
   elbows bent: 3
   palms face: in
@@ -1106,7 +1133,10 @@ camera:
 body: seated
 back rest: no
 equipment: bands
-handle: across back
+handle: single
+pulls from: behind
+pulls from height: middle
+distance: 60
 start:
   arms raised: 60
   arms to the side: 80
@@ -1137,7 +1167,7 @@ toes out: 25
 body: standing
 equipment: none
 hands stay: yes
-also show: [hand rail]
+also show: [hand rail, fists]
 start:
   knees: 5
   arms raised: 46
@@ -1209,6 +1239,8 @@ start:
   elbows bent: 5
   elbows point: back
   palms face: in
+  hips bent: 90
+  toes pointed: -15
 end:
   arms raised: -15
   elbows bent: 112
@@ -1553,15 +1585,16 @@ camera:
   from: left
 body: kneeling
 on: box
-equipment: none
-also show: [ankle pad]
+seat height: 78
+equipment: machine
+machine: glute ham
 start:
   knees: 3
-  lean: 88
+  lean: 87
   hands: on chest
 end:
-  knees: 85
-  lean: 5
+  knees: 88
+  lean: 2
 steps:
   - Adjust the glute-ham raise machine to fit your body.
   - Position yourself face down on the machine with your ankles secured.

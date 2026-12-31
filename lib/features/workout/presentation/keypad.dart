@@ -50,13 +50,10 @@ class KeypadBuffer {
     if (text.isNotEmpty) text = text.substring(0, text.length - 1);
   }
 
-  /// ± on the keypad: reps by one; kg by [increment] (the exercise's step, the same number the button label shows),
-  /// from what's typed or [fallback] (the cell's value). Float noise is cleaned (never 0.30000000000000004); never above
-  /// the machine's [maxLoad], never below 0 unless [allowNegative] (assisted lifts).
-  void step(int direction, {required double increment, required double fallback, double? maxLoad, bool allowNegative = false}) {
+  /// ± on the keypad: reps by one; kg by [steps], the same ones the button labels show, from what's typed or [fallback] (the cell's value).
+  void step(int direction, {required WeightSteps steps, required double fallback}) {
     final base = value ?? fallback;
-    if (field != KeypadField.kg) return set((base + direction).clamp(0, 999).toDouble());
-    set(stepWeight(base, direction, increment, cap: maxLoad, allowNegative: allowNegative || base < 0));
+    set(field == KeypadField.kg ? steps.move(base, direction) : (base + direction).clamp(0, 999).toDouble());
   }
 
   void set(double v) {
@@ -81,7 +78,8 @@ class WorkoutKeypad extends StatelessWidget {
   const WorkoutKeypad({
     super.key,
     required this.field,
-    required this.increment,
+    required this.minus,
+    required this.plus,
     this.unit = WeightUnit.kg,
     this.onStepLongPress,
     required this.signToggle,
@@ -96,7 +94,9 @@ class WorkoutKeypad extends StatelessWidget {
   });
 
   final KeypadField field;
-  final double increment;
+
+  /// How far − and + move the weight from where it is (kg); null when they cannot.
+  final double? minus, plus;
   final WeightUnit unit;
 
   /// Long-press on − / +: opens the step picker.
@@ -146,6 +146,12 @@ class WorkoutKeypad extends StatelessWidget {
       );
     }
 
+    Widget step(int direction, double? kg, String k) {
+      final weight = field == KeypadField.kg, sign = direction < 0 ? '−' : '+';
+      return key(weight ? (kg == null ? sign : stepLabel(kg, direction, unit: unit)) : '${sign}1', weight && kg == null ? null : () => onStep(direction),
+          k: ValueKey(k), pill: true, changes: true, onLong: weight ? onStepLongPress : null);
+    }
+
     Widget digit(String d) => key(d, () => onDigit(d), k: ValueKey('key-$d'));
 
     return TapRegion(
@@ -175,12 +181,7 @@ class WorkoutKeypad extends StatelessWidget {
             Expanded(
               flex: 2,
               child: Column(children: [
-                Row(children: [
-                  key(field == KeypadField.kg ? stepLabel(increment, -1, unit: unit) : '−1', () => onStep(-1),
-                      k: const ValueKey('key-minus-inc'), pill: true, changes: true, onLong: field == KeypadField.kg ? onStepLongPress : null),
-                  key(field == KeypadField.kg ? stepLabel(increment, 1, unit: unit) : '+1', () => onStep(1),
-                      k: const ValueKey('key-plus-inc'), pill: true, changes: true, onLong: field == KeypadField.kg ? onStepLongPress : null),
-                ]),
+                Row(children: [step(-1, minus, 'key-minus-inc'), step(1, plus, 'key-plus-inc')]),
                 Row(children: [
                   key('Copy', onCopy, k: const ValueKey('key-copy'), dim: true),
                   key('+/−', signToggle && field == KeypadField.kg ? onSign : null, k: const ValueKey('key-sign'), dim: true, changes: true),

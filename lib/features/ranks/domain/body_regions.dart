@@ -60,20 +60,34 @@ bool muscleOnBack(Muscle m) => const {
 
 /// Working sets in the last 7 days vs. the weekly average of the 4 weeks before.
 class GroupVolume {
-  const GroupVolume({required this.recentSets, required this.weeklyAverage});
+  const GroupVolume({required this.recentSets, required this.weeklyAverage, this.helpingSets = 0, this.helpingAverage = 0});
+
+  /// Sets of the lifts that train it directly (it does at least half the work).
   final int recentSets;
   final double weeklyAverage;
 
-  /// recent ÷ average; null when there's no 4-week baseline.
-  double? get ratio => weeklyAverage > 0 ? recentSets / weeklyAverage : null;
+  /// Sets of the lifts it only helps with (rows and pulldowns for the traps). They tire it, so they count, at [helpingShare] each.
+  final int helpingSets;
+  final double helpingAverage;
+
+  static const double helpingShare = 0.5;
+
+  double get sets => recentSets + helpingSets * helpingShare;
+  double get usual => weeklyAverage + helpingAverage * helpingShare;
+
+  /// This week ÷ the usual week; null when there's no 4-week baseline.
+  double? get ratio => usual > 0 ? sets / usual : null;
+
+  /// The coach's own load rule looks at the direct sets only.
+  bool get coachEasesOff => weeklyAverage > 0 && recentSets / weeklyAverage > 1.5;
 }
 
 enum VolumeLevel { none, under, low, onTrack, high, new_ }
 
 /// Heatmap buckets. Under < 50 % of the usual week, low < 85 %, on track ≤ 150 %, high above that
-/// (the same 1.5× that triggers the readiness load modifier).
+/// (the 1.5× of the readiness load modifier, which looks at the direct sets alone).
 VolumeLevel volumeLevel(GroupVolume? v) {
-  if (v == null || (v.recentSets == 0 && v.weeklyAverage == 0)) return VolumeLevel.none;
+  if (v == null || (v.sets == 0 && v.usual == 0)) return VolumeLevel.none;
   final r = v.ratio;
   if (r == null) return VolumeLevel.new_;
   if (r < 0.5) return VolumeLevel.under;

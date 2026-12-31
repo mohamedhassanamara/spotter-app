@@ -86,6 +86,13 @@ data class BatterySaver(val wanted: Boolean, val lowPower: Boolean, val inWorkou
 
     /** Milliseconds between two heart-rate messages to the phone. */
     val beatEvery get() = if (isOn) 60_000L else 10_000L
+
+    /** Is it time to tell the phone? [since]: milliseconds after the last message; [fresh]: a reading it has not heard of. In cardio the phone shows the
+     * heart rate to run by, so every reading goes out as it comes, battery saver or not, and a sign of life in between. */
+    fun beatDue(cardio: Boolean, since: Long, fresh: Boolean) = if (cardio) (fresh && since >= 800) || since >= 5000 else since >= beatEvery
+
+    /** Readings every few seconds with the screen off too. Cardio always needs them. */
+    fun frequent(cardio: Boolean) = cardio || !isOn
     val showsGraph get() = !isOn
     val animates get() = !isOn
 }

@@ -291,15 +291,16 @@ muscles:
 camera:
   from: right
 body: standing
-also show: [preacher pad]
+also show: [bench under arm]
 equipment: dumbbell
 held with: right hand
 start:
-  lean: 5
+  lean: 14
+  knees: 10
   left:
     hands: on hips
   right:
-    arms raised: 35
+    arms raised: 62
     arms to the side: 0
     elbows bent: 10
     elbows point: down
@@ -307,7 +308,7 @@ start:
 end:
   right:
     elbows bent: 125
-    palms face: back-up
+    palms face: back
 steps:
   - Stand with your feet shoulder-width apart, holding a dumbbell in one hand with your palm facing forward.
   - Place your other hand on an incline bench for support.
@@ -392,6 +393,10 @@ muscles:
   helping: [forearms]
 camera:
   from: front right
+  close up: right hand
+  close up from: front right
+  close up height: 30
+  small picture shows: end
 body: standing
 equipment: dumbbell
 held with: right hand
@@ -410,11 +415,12 @@ end:
     elbows bent: 115
     palms face: forward-down
 steps:
-  - Stand up straight with your feet shoulder-width apart and hold a dumbbell in one hand with an overhand grip.
-  - Keep your arm fully extended and close to your body, with your palm facing down.
-  - Slowly curl the dumbbell up towards your shoulder, keeping your upper arm stationary.
-  - Pause for a moment at the top, then slowly lower the dumbbell back down to the starting position.
-  - Repeat for the desired number of repetitions, then switch to the other arm.
+  - Stand tall and hold a dumbbell in one hand at your side, knuckles forward.
+  - Keep your upper arm still, close to your side.
+  - Bend your elbow and raise the dumbbell, knuckles first, until your forearm almost touches your upper arm.
+  - Pause for a moment. Your wrist stays straight and your palm never turns up.
+  - Lower slowly until your arm is almost straight.
+  - Repeat for the desired number of repetitions, then switch arms.
 
 ---
 id: edbv1_A6wtbuL
@@ -504,6 +510,10 @@ muscles:
   helping: [forearms]
 camera:
   from: front
+  close up: left hand
+  close up from: front left
+  close up height: 30
+  small picture shows: end
 body: standing
 equipment: dumbbells
 start:
@@ -517,10 +527,11 @@ end:
   elbows bent: 115
   palms face: forward-down
 steps:
-  - Stand up straight with your feet shoulder-width apart and hold a dumbbell in each hand, palms facing your body.
-  - Keeping your upper arms stationary, exhale and curl the weights while contracting your biceps. Continue to raise the weights until your biceps are fully contracted and the dumbbells are at shoulder level.
-  - Hold the contracted position for a brief pause as you squeeze your biceps.
-  - Inhale and slowly begin to lower the dumbbells back to the starting position.
+  - Stand tall and hold a dumbbell in each hand at your sides, knuckles forward.
+  - Keep your upper arms still, close to your sides.
+  - Bend your elbows and raise the dumbbells, knuckles first, until your forearms almost touch your upper arms.
+  - Pause for a moment. Your wrists stay straight and your palms never turn up.
+  - Lower slowly until your arms are almost straight.
   - Repeat for the desired number of repetitions.
 
 ---
@@ -715,8 +726,8 @@ start:
   palms face: back
 end:
   arms raised: 98
-  arms to the side: 66
-  elbows bent: 122
+  arms to the side: 60
+  elbows bent: 130
   elbows point: up
 steps:
   - Stand with your feet shoulder-width apart, holding a dumbbell in each hand with an overhand grip.
@@ -859,6 +870,7 @@ muscles:
   helping: [forearms]
 camera:
   from: front
+  height: 30
 body: standing
 equipment: ez bar
 grip width: 0.45
@@ -889,6 +901,7 @@ muscles:
   helping: [forearms]
 camera:
   from: front left
+  height: 30
 body: standing
 equipment: ez bar
 grip width: 0.95
@@ -1014,6 +1027,11 @@ muscles:
   helping: [forearms]
 camera:
   from: front left
+  height: 30
+  close up: left hand
+  close up from: front left
+  close up height: 30
+  small picture shows: end
 body: standing
 equipment: ez bar
 grip width: 0.95
@@ -1028,12 +1046,11 @@ end:
   elbows bent: 122
   palms face: forward-down
 steps:
-  - Stand up straight with your feet shoulder-width apart and hold the ez barbell with an underhand grip.
-  - Keep your elbows close to your torso and your upper arms stationary throughout the exercise.
-  - Curl the barbell upwards by contracting your biceps, while exhaling.
-  - Continue to raise the barbell until your biceps are fully contracted and the barbell is at shoulder level.
-  - Hold the contracted position for a brief pause as you squeeze your biceps.
-  - Slowly begin to bring the barbell back to the starting position as you inhale.
+  - Stand tall and hold an EZ-bar from above on its angled parts, knuckles forward.
+  - Keep your upper arms still, close to your sides.
+  - Bend your elbows and raise the bar, knuckles first, until your forearms almost touch your upper arms.
+  - Pause for a moment. Your wrists stay straight and your palms never turn up.
+  - Lower slowly until your arms are almost straight.
   - Repeat for the desired number of repetitions.
 
 ---
@@ -1045,7 +1062,11 @@ muscles:
   main: [biceps]
   helping: [forearms]
 camera:
-  from: left
+  from: front left
+  close up: left hand
+  close up from: front left
+  close up height: 30
+  small picture shows: end
 body: seated
 equipment: ez bar
 also show: [preacher pad]
@@ -1062,11 +1083,11 @@ end:
   elbows bent: 106
   palms face: forward-down
 steps:
-  - Sit on a preacher bench with your chest against the pad and your feet flat on the floor.
-  - Grasp the ez barbell with an underhand grip, hands shoulder-width apart.
-  - Rest your upper arms on the pad, allowing your forearms to hang down.
-  - Keeping your upper arms stationary, exhale and curl the barbell up towards your shoulders.
-  - Pause for a moment at the top, then inhale and slowly lower the barbell back down to the starting position.
+  - Hold an EZ-bar from above on its angled parts, knuckles up.
+  - Sit at the preacher bench with the backs of your upper arms flat on the pad.
+  - Bend your elbows and raise the bar, knuckles first, until your forearms almost touch your upper arms.
+  - Pause for a moment. Your wrists stay straight and your palms never turn up.
+  - Lower slowly until your arms are almost straight.
   - Repeat for the desired number of repetitions.
 
 ---
@@ -1155,9 +1176,11 @@ start:
   elbows bent: 75
   elbows point: back-down
   palms face: back-up
-  wrists bent: -60
+  wrists bent: -20
+  fingers: open
 end:
   wrists bent: 0
+  fingers: closed
 steps:
   - Sit on a bench with your feet flat on the ground and hold a barbell with an underhand grip, palms facing up.
   - Rest your forearms on your thighs, allowing your wrists to hang off the edge.
@@ -1258,8 +1281,8 @@ steps:
 id: edbv1_UVo2Qs2
 name: Flutter Kicks
 muscles:
-  main: [glutes]
-  helping: [abdominals]
+  main: [abdominals]
+  helping: [glutes]
 camera:
   from: left
 body: lying
@@ -1394,15 +1417,13 @@ body: lying
 on: floor
 equipment: none
 start:
-  hips bent: 60
-  knees: 90
-  legs to the side: 35
+  hips bent: 35
+  knees: 100
+  legs to the side: 40
   hands: behind head
+  knees out: 70
 end:
-  back rounded: 30
-  hips bent: 115
-  knees: 110
-  legs to the side: 45
+  back rounded: 35
 steps:
   - Lie flat on your back with your knees bent and feet flat on the ground.
   - Place your hands behind your head with your elbows pointing outwards.
@@ -1422,8 +1443,11 @@ body: upside down
 also show: [wall behind]
 start:
   elbows bent: 5
+  head bent: -15
 end:
   elbows bent: 100
+  head bent: -30
+  lean: 5
 steps:
   - Find a wall and face away from it, standing a few feet away.
   - Place your hands on the ground shoulder-width apart and kick your feet up against the wall, coming into a handstand position.

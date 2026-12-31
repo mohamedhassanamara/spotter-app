@@ -72,6 +72,13 @@ public struct CardioRun: Codable, Equatable, Sendable {
 
   public func at(_ now: Date) -> RunPosition { position(active(now) + skipped) }
 
+  /// Which round of the intervals step [index] belongs to, its recovery included; nil outside them. As on the iPhone.
+  public func round(at index: Int) -> (round: Int, of: Int)? {
+    let work = steps.indices.filter { steps[$0].k == "work" }
+    guard work.count > 1, index >= work[0], ["work", "recovery"].contains(steps[index].k) else { return nil }
+    return (work.filter { $0 <= index }.count, work.count)
+  }
+
   public func position(_ t: Int) -> RunPosition {
     var start = 0
     for (i, s) in steps.enumerated() {

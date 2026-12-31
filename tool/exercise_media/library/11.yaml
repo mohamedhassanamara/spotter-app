@@ -230,17 +230,19 @@ facing: ceiling
 hands on: bench
 equipment: none
 start:
-  hips bent: 75
-  knees: 5
-  arms raised: -20
+  hips bent: 63
+  knees: 8
+  arms raised: -33
   arms to the side: 0
   elbows bent: 5
   elbows point: back
   left:
-    hands: on hips
+    hands: behind back
 end:
+  hips bent: 85
+  knees: 37
   right:
-    elbows bent: 85
+    elbows bent: 90
 steps:
   - Stand facing away from a bench or chair, with your feet shoulder-width apart.
   - Place one hand on the bench or chair behind you, fingers pointing towards your body.
@@ -420,8 +422,9 @@ equipment: none
 start:
   hips bent: 0
 end:
-  hips bent: 110
-  knees: 110
+  hips bent: 90
+  knees: 95
+  arms raised: 95
 steps:
   - Start by sitting on the stability ball with your feet flat on the ground and your knees bent at a 90-degree angle.
   - Place your hands on the sides of the stability ball for support.
@@ -499,7 +502,7 @@ camera:
 body: hands and feet
 hands on: half ball
 equipment: none
-grip width: 0.95
+grip width: 0.6
 feet width: 1.2
 start:
   elbows bent: 5
@@ -526,7 +529,7 @@ camera:
 body: hands and feet
 hands on: ball
 equipment: none
-grip width: 0.8
+grip width: 0.5
 feet width: 1
 start:
   elbows bent: 5
@@ -742,7 +745,7 @@ start:
   arms raised: 0
   palms face: in
 end:
-  hips height: 38
+  hips height: 52
   arms raised: -33
   arms to the side: 0
 steps:
@@ -820,6 +823,7 @@ body: seated
 on: machine seat
 back rest: no
 equipment: machine
+also show: [thigh pad]
 machine moves: hands
 start:
   arms raised: 165
@@ -913,7 +917,8 @@ body: dips
 equipment: rings
 start:
   elbows bent: 5
-  arms raised: 0
+  arms raised: 14
+  arms to the side: 40
 end:
   elbows bent: 90
   arms raised: -40
@@ -1059,7 +1064,8 @@ start:
   shoulders lifted: 25
 end:
   lean: -8
-  shoulders lifted: -20
+  shoulders lifted: -8
+  elbows bent: 2
 steps:
   - Start by hanging from a pull-up bar with your palms facing away from you and your arms fully extended.
   - Retract your shoulder blades by pulling them down and back.
@@ -1170,12 +1176,17 @@ start:
   arms to the side: 10
   elbows bent: 110
   palms face: forward
+middle:
+  lean: 42
+  knees: 48
+  arms raised: 80
+  arms to the side: 10
+  elbows bent: 40
+  wrists bent: -60
 end:
   knees: 8
   lean: 88
-  arms raised: 90
-  elbows bent: 10
-  wrists bent: -80
+  hands: on floor
 steps:
   - Lie flat on your back on a mat or bench with your legs extended.
   - Place your hands by your sides or under your glutes for support.
@@ -1228,11 +1239,11 @@ camera:
   from: front
 body: side plank
 start:
-  side bend: 0
+  side bend: -30
   left:
     hands: on hips
 end:
-  side bend: -20
+  side bend: 10
 steps:
   - Lie on your side with your legs extended and stacked on top of each other.
   - Place your forearm on the ground directly below your shoulder, with your elbow bent at a 90-degree angle.
@@ -1257,7 +1268,7 @@ start:
   hips bent: 8
 end:
   side bend: 4
-  hips bent: 35
+  hips bent: 75
   left:
     legs to the side: 52
   right:
@@ -1279,13 +1290,17 @@ muscles:
   helping: [obliques]
 camera:
   from: front
-body: on the side
+body: standing
+equipment: none
 start:
-  left:
-    hands: on hips
+  hands: on hips
+  knees: 2
 end:
+  side bend: -5
   left:
-    legs to the side: 40
+    hips bent: 0
+    legs to the side: 38
+    knees: 2
 steps:
   - Stand with your feet shoulder-width apart and your hands on your hips.
   - Shift your weight to one leg and lift the opposite leg out to the side, keeping it straight.
@@ -1446,20 +1461,26 @@ muscles:
   main: [hamstrings]
   helping: [glutes, quadriceps]
 camera:
-  from: right
-body: standing
+  from: left
+  height: 8
+body: bridge
+also show: [sliding disc]
 equipment: none
 start:
-  knees: 8
-  hands: on hips
-end:
-  lean: 30
+  hips height: 26
+  arms raised: -12
+  arms to the side: 10
+  palms face: down
   left:
-    knees: 75
+    foot forward: 36
+    knees: 25
   right:
-    hips bent: -14
-    knees: 5
-    toes pointed: -12
+    foot forward: 0
+end:
+  hips height: 34
+  left:
+    foot forward: 0
+    knees: 90
 steps:
   - Start by standing with one foot on a platform or slide board.
   - Bend your knee slightly and slide the foot on the platform backward, extending your leg.

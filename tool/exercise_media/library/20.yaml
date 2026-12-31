@@ -174,18 +174,23 @@ camera:
 body: standing
 equipment: dumbbells
 start:
-  knees: 90
+  knees: 5
   left:
-    foot forward: 50
+    foot forward: 0
   right:
-    foot forward: -40
+    foot forward: 0
   arms raised: 172
   arms to the side: 10
-  elbows bent: 5
+  elbows bent: 120
   elbows point: forward
   palms face: in
 end:
-  elbows bent: 120
+  elbows bent: 5
+  knees: 90
+  left:
+    foot forward: 75
+  right:
+    foot forward: -15
 steps:
   - Stand with your feet shoulder-width apart, holding a dumbbell in each hand.
   - Take a step forward with your right foot, lowering your body into a lunge position.
@@ -234,19 +239,18 @@ muscles:
   helping: [front delt, upper back]
 camera:
   from: left
-body: seated
+body: face down
 on: ball
-feet width: 0.45
 equipment: dumbbells
 start:
-  lean: 55
-  arms raised: -22
-  arms to the side: -15
+  arms raised: -10
+  arms to the side: 30
   elbows bent: 90
   elbows point: back
   palms face: in
+  knees: 20
 end:
-  arms raised: -28
+  arms raised: -15
   elbows bent: 5
 steps:
   - Sit on an exercise ball with your feet flat on the ground and your back straight.
@@ -327,7 +331,7 @@ muscles:
   main: [triceps]
   helping: [front delt, upper back]
 camera:
-  from: front left
+  from: left
 body: seated
 back rest: no
 feet width: 0.45
@@ -574,18 +578,18 @@ facing: ceiling
 hands on: ball
 equipment: none
 start:
-  hips bent: 80
-  knees: 60
+  hips bent: 65
+  knees: 45
   palms face: down
-  arms raised: -20
+  arms raised: -35
   arms to the side: 0
   elbows bent: 5
   elbows point: back
 end:
-  arms raised: -55
-  elbows bent: 80
-  hips bent: 95
-  knees: 50
+  arms raised: -60
+  elbows bent: 60
+  hips bent: 85
+  knees: 55
   hands move: yes
 steps:
   - Sit on the stability ball with your feet flat on the ground and your knees bent at a 90-degree angle.
@@ -604,7 +608,7 @@ muscles:
   helping: [front delt]
 camera:
   from: left
-body: lying
+body: bridge
 on: ball
 equipment: dumbbell
 start:
@@ -613,6 +617,7 @@ start:
   elbows bent: 5
   elbows point: down
   palms face: up
+  hips height: 52
 end:
   arms raised: 115
   elbows bent: 90
@@ -727,18 +732,22 @@ muscles:
 camera:
   from: left
 body: lying
-bench angle: 0
+on: floor
 equipment: medicine ball
-start:
-  arms raised: 35
-  arms to the side: 30
-  elbows bent: 100
-  elbows point: down-out
-  palms face: in
-end:
-  arms raised: 90
-  arms to the side: 0
-  elbows bent: 5
+positions:
+  1:
+    arms raised: 35
+    arms to the side: 30
+    elbows bent: 100
+    elbows point: down-out
+    palms face: in
+  2:
+    arms raised: 90
+    arms to the side: 0
+    elbows bent: 5
+  3:
+    fingers: open
+    ball up: 45
 steps:
   - Lie flat on your back on a bench with your knees bent and feet flat on the ground.
   - Hold the medicine ball with both hands, extending your arms straight up above your chest.
@@ -757,6 +766,7 @@ camera:
   height: 10
 body: lying
 equipment: barbell
+also show: [rack with pins]
 grip width: 1.4
 start:
   arms raised: 74
@@ -819,10 +829,12 @@ muscles:
   helping: [lower chest, front delt]
 camera:
   from: front left
+  height: 14
 body: hands and feet
 facing: ceiling
 hands on: bench
 feet on: bench
+also show: [two benches]
 equipment: none
 grip width: 1.9
 start:
@@ -850,18 +862,20 @@ muscles:
   main: [triceps]
   helping: [lower chest, front delt]
 camera:
-  from: left
+  from: front left
+  height: 14
 body: hands and feet
 facing: ceiling
 hands on: bench
 feet on: bench
+also show: [two benches, weight on lap]
 equipment: none
-also show: [weight on lap]
+grip width: 1.9
 start:
   hips bent: 85
   knees: 5
-  arms raised: -20
-  arms to the side: 0
+  arms raised: -5
+  arms to the side: 60
   elbows bent: 5
   elbows point: back
 end:
@@ -1054,17 +1068,20 @@ muscles:
   helping: [glutes, hamstrings, calves]
 camera:
   from: left
+body: standing
+feet width: 1.1
 equipment: dumbbell
+also show: [hands under the weight]
 start:
-  arms raised: 20
-  arms to the side: 20
-  elbows bent: 135
-  elbows point: down
-  palms face: in
   knees: 5
+  arms raised: 8
+  arms to the side: 8
+  elbows bent: 142
+  elbows point: down-back
+  palms face: in
 end:
-  knees: 115
-  lean: 22
+  knees: 110
+  lean: 25
 steps:
   - Stand with your feet shoulder-width apart, holding a dumbbell vertically against your chest with both hands.
   - Keeping your chest up and core engaged, lower your body down into a squat position by pushing your hips back and bending your knees.
@@ -1190,19 +1207,22 @@ camera:
 body: on the side
 equipment: none
 start:
+  hips bent: 85
+  knees: 85
+  side bend: -4
   left:
-    arms raised: 5
-    arms to the side: 0
-    elbows bent: 5
-    elbows point: back
-    palms face: forward
+    hands: behind head
   right:
-    arms raised: 172
+    arms raised: 62
     arms to the side: 0
-    elbows bent: 5
+    elbows bent: 25
+    elbows point: down
+    palms face: down
 end:
-  left:
-    elbows bent: 135
+  side bend: 38
+  right:
+    arms raised: 45
+    elbows bent: 70
 steps:
   - Lie on your side with your legs extended and your head supported by your arm.
   - Hold your upper arm against your side and bend your elbow to curl your forearm towards your shoulder.
@@ -1300,7 +1320,7 @@ start:
 end:
   lean: 16
   arms raised: 59
-  arms to the side: 114
+  arms to the side: 122
 steps:
   - Start by lying face down on the ground with your legs extended and your hands placed directly under your shoulders.
   - Engage your core and press through your palms to lift your upper body off the ground, keeping your elbows close to your sides.
@@ -1378,14 +1398,18 @@ muscles:
 camera:
   from: front
 body: side plank
+also show: [top foot on bench]
 equipment: none
 start:
+  side bend: -20
   left:
     hands: on hips
-    legs to the side: 38
+  right:
+    legs to the side: 28
 end:
-  left:
-    legs to the side: 0
+  side bend: 0
+  right:
+    legs to the side: 2
 steps:
   - Start by lying on your side with your legs extended and stacked on top of each other.
   - Prop yourself up on your forearm, keeping your elbow directly below your shoulder.
@@ -1512,7 +1536,6 @@ body: seated
 on: machine seat
 back rest: no
 equipment: machine
-machine moves: hands
 movement: around
 positions:
   1:
@@ -1554,6 +1577,9 @@ steps:
   - Start pedaling with your hands, pushing and pulling the handles in a controlled motion.
   - Continue pedaling for the desired duration or number of repetitions.
 
+
+machine: arm bike
+
 ---
 id: edbv1_vpQaQkH
 name: Ski Ergometer
@@ -1563,26 +1589,25 @@ muscles:
 camera:
   from: left
 body: standing
-equipment: cable
-handle: single
-pulls from: front
-pulls from height: high
-distance: 50
+equipment: machine
+machine: ski ergometer
 start:
   knees: 8
-  lean: 5
-  arms raised: 145
-  arms to the side: 5
-  elbows bent: 25
+  lean: 2
+  arms raised: 150
+  arms to the side: 12
+  elbows bent: 28
   elbows point: down-out
   palms face: down
 end:
   knees: 45
-  lean: 50
-  back rounded: 15
-  arms raised: 15
-  arms to the side: 20
-  elbows bent: 10
+  lean: 48
+  back rounded: 12
+  arms raised: -12
+  arms to the side: 40
+  elbows bent: 12
+  elbows point: back-out
+  palms face: in
 steps:
   - Adjust the seat height and footrests to a comfortable position.
   - Grasp the handles with an overhand grip, palms facing down.

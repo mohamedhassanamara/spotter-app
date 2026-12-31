@@ -186,7 +186,7 @@ void main() {
       await tester.tap(tooltip, warnIfMissed: false);
       await h.settle(3);
       expect(tooltip, findsOneWidget, reason: '$what: tapping the tooltip keeps it');
-      await tester.tap(find.byKey(const ValueKey('evolution-series')));
+      await tester.tap(find.descendant(of: find.byType(AppBar), matching: find.text('Progress')).first); // outside the chart, always in sight
       await h.settle(3);
       expect(tooltip, findsNothing, reason: '$what: tapping outside dismisses');
     }
@@ -195,19 +195,24 @@ void main() {
     await h.settle(3);
     await tapAt(64);
     await h.shot('rank-chart-selected');
-    await tester.tap(find.byKey(const ValueKey('evolution-series')));
+    await tester.tap(find.descendant(of: find.byType(AppBar), matching: find.text('Progress')).first); // outside the chart, always in sight
     await h.settle(3);
     for (final key in ['week', 'month', 'threeMonths', 'year', 'all']) {
+      await h.tap(find.byKey(const ValueKey('evolution-range')));
       await h.tap(find.byKey(ValueKey('evolution-range-$key')));
       await h.settle(6);
       if (find.byKey(const ValueKey('evolution-empty')).evaluate().isNotEmpty) continue;
       await checkChart('overall/$key');
     }
 
-    final chips = find.descendant(of: find.byKey(const ValueKey('rank-evolution')), matching: find.byType(Scrollable)).last;
     for (final (chip, chart) in [('evolution-region-chest', 'chart-region-chest'), ('evolution-muscle-quadriceps', 'chart-muscle-quadriceps')]) {
-      await tester.ensureVisible(find.byKey(const ValueKey('rank-evolution')));
-      await tester.scrollUntilVisible(find.byKey(ValueKey(chip)), 100, scrollable: chips);
+      if (chip.contains('quadriceps')) {
+        await Scrollable.ensureVisible(tester.element(find.byKey(const ValueKey('evolution-region-legs'))), alignment: 0.5);
+        await h.settle(2);
+        await tester.tap(find.byKey(const ValueKey('evolution-region-legs')));
+        await h.settle(4);
+      }
+      await Scrollable.ensureVisible(tester.element(find.byKey(ValueKey(chip))), alignment: 0.5);
       await h.settle(2);
       await tester.tap(find.byKey(ValueKey(chip)));
       await h.settle(4);

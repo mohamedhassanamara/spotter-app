@@ -7,7 +7,7 @@ muscles:
   main: [calves]
   helping: [hamstrings, glutes]
 camera:
-  from: front right
+  from: right
 body: seated
 back rest: no
 feet on: 10
@@ -15,14 +15,14 @@ equipment: dumbbell
 held with: right hand
 start:
   left:
-    hips bent: 75
-    knees: 45
+    hips bent: 85
+    knees: 20
     hands: on hips
   right:
     heels up: -20
     arms raised: 35
-    arms to the side: 15
-    elbows bent: 48
+    arms to the side: 75
+    elbows bent: 85
     elbows point: back
     palms face: in
 end:
@@ -58,9 +58,9 @@ start:
     hands: on hips
   right:
     heels up: -20
-    arms raised: 25
+    arms raised: 5
     arms to the side: 5
-    elbows bent: 60
+    elbows bent: 80
     elbows point: back
     palms face: up
 end:
@@ -212,17 +212,18 @@ camera:
 on: bench
 body: standing
 equipment: none
-feet on: 8
+feet on: 14
 start:
   lean: 98
   knees: 4
-  heels up: -20
+  heels up: -28
   hands: on bench
   left:
     hips bent: 80
     knees: 75
 end:
   heels up: 35
+  lean: 108
 steps:
   - Stand with your feet shoulder-width apart, toes pointing forward.
   - Place your hands on a stable surface for support, such as a wall or a bar.
@@ -474,41 +475,43 @@ muscles:
   main: [lats]
   helping: [biceps, triceps, forearms]
 camera:
-  from: front left
+  from: left
 body: hanging
-equipment: none
-grip width: 0.75
+equipment: pole
 positions:
   1:
-    arms raised: 174
-    arms to the side: 10
+    lean: -14
+    hips bent: 15
+    knees: 12
+    arms raised: 132
     elbows bent: 5
+    elbows point: down-out
+    palms face: in
+    left:
+      hand up: 8
   2:
-    lean: -25
-    hips bent: 25
-    arms raised: 60
-    arms to the side: 10
-    elbows bent: 130
-    elbows point: down
+    lean: -18
+    hips bent: 45
+    knees: 60
+    arms raised: 70
+    elbows bent: 105
+    left:
+      hand up: 8
   3:
-    lean: 32
-    hips bent: 40
-    arms raised: -40
-    arms to the side: 5
-    elbows bent: 125
-    elbows point: back
-    palms face: down
-  4:
     lean: 8
     hips bent: 8
-    arms raised: 12
-    elbows bent: 5
-    palms face: back
+    knees: 12
+    arms raised: 20
+    elbows bent: 66
+    elbows point: back-out
+    left:
+      hand up: 0
 steps:
   - Hang from the bar with straight arms and a narrow grip.
   - Pull hard, lean back a little and bring your chest to the bar.
   - Turn your elbows over the bar so that your chest is above it.
   - Press up until your arms are straight, then lower yourself with control.
+
 ---
 id: edbv1_E4R8Hz1
 name: Band Hip Lift
@@ -598,26 +601,40 @@ other names:
 muscles:
   main: [forearms]
 camera:
-  from: left
-body: kneeling
-also show: [preacher pad]
+  from: front right
+  height: 10
+  close up: right hand
+  small picture shows: close up
+  close up from: front right
+  close up height: 30
+body: one knee down
 equipment: barbell
+feet on: bench
+weight size: small
 grip width: 1.05
 start:
-  lean: 58
-  arms raised: 139
-  arms to the side: 0
-  elbows bent: 12
-  elbows point: forward-down
-  palms face: forward-down
+  lean: 55
+  arms raised: 72
+  arms to the side: 5
+  elbows bent: 72
+  elbows point: down-back
+  palms face: down
   wrists bent: 50
+  left:
+    foot forward: 62
+    foot out: 14
+  right:
+    hips bent: 55
+    toes pointed: 80
+    knees: 90
 end:
   wrists bent: -50
 steps:
-  - Sit on a bench with your feet flat on the ground and your forearms resting on your thighs, palms facing down.
-  - Hold a barbell with an overhand grip, hands shoulder-width apart.
-  - Lower the barbell towards the ground by flexing your wrists, keeping your forearms stationary.
-  - Pause for a moment at the bottom, then slowly raise the barbell back up by extending your wrists.
+  - Hold a barbell from above, palms facing the floor.
+  - Kneel beside a flat bench and lay your forearms across it so that your hands hang over the far edge.
+  - Let your hands bend down over the bar until you feel a stretch on top of your forearms.
+  - Lift the backs of your hands up towards you as far as they go. Only your wrists move.
+  - Pause for a moment, squeezing the top of your forearms, then lower slowly.
   - Repeat for the desired number of repetitions.
 
 ---
@@ -629,25 +646,39 @@ muscles:
   main: [forearms]
 camera:
   from: front left
-body: kneeling
-also show: [preacher pad]
+  height: 10
+  close up: left hand
+  small picture shows: close up
+  close up from: front left
+  close up height: 30
+body: one knee down
 equipment: barbell
+feet on: bench
+weight size: small
 grip width: 0.8
 start:
-  lean: 58
-  arms raised: 139
-  arms to the side: 0
-  elbows bent: 12
-  elbows point: forward-down
-  palms face: back-up
+  lean: 55
+  arms raised: 72
+  arms to the side: 5
+  elbows bent: 72
+  elbows point: down-back
+  palms face: up
   wrists bent: -50
+  left:
+    foot forward: 62
+    foot out: 14
+  right:
+    hips bent: 55
+    toes pointed: 80
+    knees: 90
 end:
   wrists bent: 50
 steps:
-  - Sit on a bench with your feet flat on the ground and hold a barbell with an underhand grip, palms facing up.
-  - Rest your forearms on the bench, allowing your wrists to hang off the edge.
-  - Keeping your forearms stationary, exhale and curl your wrists upwards as far as possible.
-  - Hold the contracted position for a brief pause, then inhale and slowly lower the barbell back to the starting position.
+  - Hold a barbell from below, palms facing up.
+  - Kneel beside a flat bench and lay your forearms across it so that your hands hang over the far edge.
+  - Let your knuckles drop towards the floor and let the bar roll towards your fingertips.
+  - Close your fingers and curl your palms up towards you as far as they go. Only your wrists move.
+  - Pause for a moment, squeezing the inside of your forearms, then lower slowly.
   - Repeat for the desired number of repetitions.
 
 ---
@@ -660,6 +691,10 @@ muscles:
   helping: [forearms]
 camera:
   from: right
+  close up: right hand
+  close up from: front right
+  close up height: 30
+  small picture shows: end
 body: standing
 equipment: cable
 handle: single
@@ -681,11 +716,12 @@ end:
     arms raised: 18
     elbows bent: 118
 steps:
-  - Stand facing a cable machine with your feet shoulder-width apart.
-  - Grasp the cable handle with an underhand grip, palm facing down.
-  - Keep your elbow close to your side and slowly curl your forearm up towards your shoulder.
-  - Pause for a moment at the top, then slowly lower your forearm back down to the starting position.
-  - Repeat for the desired number of repetitions.
+  - Attach a single handle to the low pulley. Stand facing the machine and hold the handle from above, knuckles forward.
+  - Keep your upper arm still, close to your side.
+  - Bend your elbow and raise the handle, knuckles first, until your forearm almost touches your upper arm.
+  - Pause for a moment. Your wrist stays straight and your palm never turns up.
+  - Lower slowly until your arm is almost straight.
+  - Repeat for the desired number of repetitions, then switch arms.
 
 ---
 id: edbv1_bWxq4op
@@ -698,17 +734,21 @@ muscles:
 camera:
   from: front right
   height: 15
+  close up: right hand
+  close up from: front right
+  close up height: 30
+  small picture shows: end
 body: seated
 also show: [preacher pad]
 back rest: no
 equipment: dumbbell
 held with: right hand
 start:
-  lean: 10
+  lean: 25
   left:
     hands: on knees
   right:
-    arms raised: 50
+    arms raised: 70
     arms to the side: 0
     elbows bent: 10
     elbows point: down
@@ -718,10 +758,11 @@ end:
     elbows bent: 115
     palms face: forward
 steps:
-  - Sit on a preacher bench with your chest against the pad and your arm extended over the edge of the bench, holding a dumbbell with an underhand grip.
-  - Lower the dumbbell slowly until your arm is fully extended.
-  - Curl the dumbbell back up towards your shoulder, keeping your upper arm stationary.
-  - Squeeze your biceps at the top of the movement, then slowly lower the dumbbell back down to the starting position.
+  - Hold a dumbbell in one hand from above, knuckles up.
+  - Sit at the preacher bench with the back of your upper arm flat on the pad.
+  - Bend your elbow and raise the dumbbell, knuckles first, until your forearm almost touches your upper arm.
+  - Pause for a moment. Your wrist stays straight and your palm never turns up.
+  - Lower slowly until your arm is almost straight.
   - Repeat for the desired number of repetitions, then switch arms.
 
 ---
@@ -735,6 +776,10 @@ muscles:
 camera:
   from: front right
   height: 25
+  close up: right hand
+  close up from: front right
+  close up height: 30
+  small picture shows: close up
 body: seated
 back rest: no
 equipment: dumbbell
@@ -749,16 +794,19 @@ start:
     elbows bent: 75
     elbows point: back-down
     palms face: in
-    wrists bent: -50
+    wrists bent: 0
+    wrists tilted: -38
 end:
   right:
-    wrists bent: 50
+    wrists bent: 0
+    wrists tilted: 38
 steps:
-  - Sit on a bench with your feet flat on the ground and hold a dumbbell in one hand, palm facing up.
-  - Rest your forearm on your thigh, allowing your wrist to hang off the edge.
-  - Keeping your forearm stationary, curl your wrist upward as far as possible.
-  - Pause for a moment at the top, then slowly lower your wrist back down to the starting position.
-  - Repeat for the desired number of repetitions, then switch to the other hand.
+  - Sit on a bench and hold a dumbbell in one hand, palm facing inwards.
+  - Rest your forearm on your thigh so that your hand hangs past your knee.
+  - Let your hand tip down so that the front of the dumbbell drops towards the floor.
+  - Tilt your hand up, thumb side first, as if raising a hammer. Your palm keeps facing inwards and only your wrist moves.
+  - Pause for a moment at the top, then lower slowly.
+  - Repeat for the desired number of repetitions, then switch arms.
 
 ---
 id: edbv1_M72BExt
@@ -769,31 +817,28 @@ muscles:
   main: [glutes]
   helping: [hamstrings, quadriceps, obliques]
 camera:
-  from: back right
-  height: 10
-body: face down
-on: ball
+  from: left
+  height: 12
+body: hands and feet
+feet on: ball
 equipment: none
 start:
-  lean: -20
-  hands: on floor
-  knees: 3
+  hips bent: 0
   right:
-    hips bent: 0
-    knees: 3
+    hips bent: -15
+    knees: 5
 end:
+  twist: 25
   right:
-    hips bent: -5
-    legs to the side: 50
+    hips bent: 25
+    legs to the side: -40
+    knees: 5
 steps:
-  - Lie face down on the stability ball with your hips resting on the ball and your legs extended straight behind you.
-  - Place your hands on the ground in front of you for support.
-  - Engage your glutes and core muscles to stabilize your body.
-  - Slowly lift one leg off the ground, keeping it straight and parallel to the floor.
-  - Rotate your leg outward, away from your body, while keeping your hips and upper body stable.
-  - Pause for a moment at the end of the rotation, then slowly return your leg to the starting position.
-  - Repeat the rotation with the other leg.
-  - Continue alternating legs for the desired number of repetitions.
+  - Start in a push-up position with your hands on the floor and your lower legs on a stability ball.
+  - Tighten your core and lift one leg off the ball.
+  - Keeping your shoulders still, turn your hips and bring the lifted leg across to the other side.
+  - Pause for a moment, then turn back to the starting position.
+  - Repeat for the desired number of repetitions, then switch legs.
 
 ---
 id: edbv1_GOJKFfO
@@ -805,26 +850,30 @@ muscles:
   helping: [hamstrings, calves]
 camera:
   from: left
-  height: 25
+  height: 15
 body: bridge
 feet on: ball
 equipment: none
 start:
-  hips height: 36
+  hips height: 34
   knees: 20
-  arms raised: -35
+  arms raised: -30
   arms to the side: 10
   palms face: down
   left:
-    foot forward: 40
+    foot forward: 42
   right:
-    hips bent: 100
-    knees: 110
+    hips bent: 40
+    knees: 30
 end:
+  hips height: 45
+  left:
+    foot forward: 5
+    knees: 90
   right:
-    hips bent: 18
-    knees: 3
-    legs to the side: -20
+    hips bent: 60
+    knees: 5
+    legs to the side: -12
 steps:
   - Start by lying on your back with your legs extended and your heels resting on top of the stability ball.
   - Place your arms by your sides for stability.
@@ -836,7 +885,7 @@ steps:
 
 ---
 id: edbv1_znP9SIh
-name: Hug Keens to Chest
+name: Hug Knees to Chest
 muscles:
   main: [glutes]
   helping: [hamstrings, quadriceps]
@@ -978,12 +1027,15 @@ camera:
 body: face down
 on: bench
 equipment: none
+also show: [fists]
 start:
   hips bent: 40
   knees: 5
-  arms raised: 130
-  elbows bent: 60
-  elbows point: out
+  arms raised: 88
+  elbows bent: 95
+  elbows point: down-out
+  arms to the side: 45
+  palms face: in
 end:
   hips bent: -14
 steps:
@@ -1037,7 +1089,12 @@ muscles:
   main: [forearms]
   helping: [biceps]
 camera:
-  from: left
+  from: front left
+  height: 18
+  close up: left hand
+  close up from: front left
+  close up height: 30
+  small picture shows: close up
 body: seated
 back rest: no
 equipment: smith machine
@@ -1054,11 +1111,11 @@ start:
 end:
   wrists bent: 50
 steps:
-  - Sit on a bench in front of a Smith machine with your feet flat on the ground.
-  - Grasp the barbell with an underhand grip, hands shoulder-width apart.
-  - Rest your forearms on your thighs, allowing your wrists to hang off.
-  - Slowly curl your wrists upward, bringing the barbell towards your forearms.
-  - Pause for a moment at the top, then slowly lower the barbell back down to the starting position.
+  - Sit on a bench in front of the Smith machine and hold the bar from below, palms facing up.
+  - Rest your forearms on your thighs so that your hands hang past your knees.
+  - Let your knuckles drop towards the floor and let the bar roll towards your fingertips.
+  - Close your fingers and curl your palms up towards you as far as they go. Only your wrists move.
+  - Pause for a moment, squeezing the inside of your forearms, then lower slowly.
   - Repeat for the desired number of repetitions.
 
 ---
@@ -1103,6 +1160,7 @@ camera:
   from: front left
 body: standing
 equipment: none
+also show: [fists]
 movement: around
 positions:
   1:
@@ -1165,6 +1223,7 @@ camera:
   from: front left
 body: dips
 equipment: none
+also show: [pull-up cage]
 grip width: 1.4
 start:
   arms raised: 5
@@ -1197,9 +1256,10 @@ camera:
   from: left
 body: standing
 equipment: machine
+hands stay: yes
 machine moves: feet
 feet on: 45
-also show: [hand rail]
+also show: [hand rail, fists]
 start:
   knees: 4
   arms raised: 161
@@ -1232,9 +1292,10 @@ camera:
   from: left
 body: standing
 equipment: machine
+hands stay: yes
 machine moves: feet
 feet on: 45
-also show: [hand rail]
+also show: [hand rail, fists]
 start:
   knees: 4
   arms raised: 154
@@ -1329,6 +1390,7 @@ camera:
   from: left
 body: standing
 equipment: barbell
+also show: [low bar]
 bar rests on: upper back
 start:
   knees: 5
@@ -1391,10 +1453,12 @@ start:
     elbows bent: 75
     elbows point: back-down
     palms face: up
-    wrists bent: -55
+    wrists bent: -20
+    fingers: open
 end:
   right:
-    wrists bent: 5
+    wrists bent: 0
+    fingers: closed
 steps:
   - Sit on a bench or chair with your feet flat on the ground and your back straight.
   - Hold a dumbbell in one hand with an underhand grip, resting your forearm on your thigh, palm facing up.
@@ -1440,6 +1504,10 @@ muscles:
 camera:
   from: front right
   height: 15
+  close up: right hand
+  close up from: front right
+  close up height: 30
+  small picture shows: close up
 body: one knee down
 feet on: bench
 equipment: dumbbell
@@ -1464,11 +1532,12 @@ end:
   right:
     wrists bent: -50
 steps:
-  - Sit on a bench with your feet flat on the ground and hold a dumbbell in one hand, palm facing down.
-  - Rest your forearm on the bench with your wrist hanging off the edge.
-  - Slowly curl your wrist upwards, bringing the dumbbell towards your forearm.
-  - Pause for a moment at the top, then slowly lower the dumbbell back down to the starting position.
-  - Repeat for the desired number of repetitions, then switch to the other arm.
+  - Hold a dumbbell in one hand, palm facing the floor.
+  - Kneel beside a flat bench and lay your forearm across it so that your hand hangs over the far edge.
+  - Let your hand bend down over the dumbbell until you feel a stretch on top of your forearm.
+  - Lift the back of your hand up towards you as far as it goes. Only your wrist moves.
+  - Pause for a moment, squeezing the top of your forearm, then lower slowly.
+  - Repeat for the desired number of repetitions, then switch arms.
 
 ---
 id: edbv1_BRImeP8
@@ -1571,13 +1640,13 @@ muscles:
   main: [front delt]
   helping: [middle delt, triceps, upper back]
 camera:
-  from: front
+  from: front left
 body: standing
 equipment: barbell
 grip width: 2.1
 start:
-  arms raised: 60
-  arms to the side: 70
+  arms raised: 50
+  arms to the side: 50
   elbows bent: 120
   elbows point: down
   palms face: forward

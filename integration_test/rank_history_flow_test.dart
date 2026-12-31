@@ -60,32 +60,39 @@ void _flow() {
     await h.shot('rank-evolution-overall');
 
     debugPrint('STEP the range switch: Week · Month · 3 Months · Year · All, the axis adapts, the line stays');
+    Future<void> range(String key) async {
+      await h.tap(find.byKey(const ValueKey('evolution-range')));
+      await h.settle(4);
+      await h.tap(find.byKey(ValueKey('evolution-range-$key')));
+      await h.settle(6);
+    }
+
+    await h.tap(find.byKey(const ValueKey('evolution-range')));
+    await h.settle(4);
     for (final (key, label) in [
       ('week', 'Week'),
       ('month', 'Month'),
       ('threeMonths', '3 Months'),
       ('year', 'Year'),
-      ('all', 'All'),
+      ('all', 'All time'),
     ]) {
       final chip = find.byKey(ValueKey('evolution-range-$key'));
       expect(chip, findsOneWidget, reason: label);
       expect(find.descendant(of: chip, matching: find.text(label)), findsOneWidget);
     }
+    await h.tap(find.byKey(const ValueKey('evolution-range-week')));
+    await h.settle(6);
     for (final key in ['week', 'month', 'threeMonths', 'year']) {
-      await h.tap(find.byKey(ValueKey('evolution-range-$key')));
-      await h.settle(6);
+      await range(key);
       expect(find.byKey(const ValueKey('evolution-plot')), findsOneWidget, reason: 'the overall line draws in the $key range');
       expect(find.byKey(const ValueKey('evolution-empty')), findsNothing);
       await h.shot('rank-evolution-range-$key');
     }
-    await h.tap(find.byKey(const ValueKey('evolution-range-week')));
-    await h.settle(6);
+    await range('week');
 
     debugPrint('STEP a region and a muscle show their own line (the range stays)');
-    final chips = find.descendant(of: find.byKey(const ValueKey('rank-evolution')), matching: find.byType(Scrollable)).last;
     Future<void> pick(String key) async {
-      await tester.ensureVisible(find.byKey(const ValueKey('rank-evolution')));
-      await tester.scrollUntilVisible(find.byKey(ValueKey(key)), 100, scrollable: chips);
+      await Scrollable.ensureVisible(tester.element(find.byKey(ValueKey(key))), alignment: 0.5);
       await h.settle(2);
       await tester.tap(find.byKey(ValueKey(key)));
       await h.settle(4);
@@ -93,12 +100,13 @@ void _flow() {
 
     await pick('evolution-region-chest');
     await h.waitFor(find.byKey(const ValueKey('evolution-plot')), scroll: false);
-    expect(tester.widget<Text>(find.byKey(const ValueKey('evolution-series'))).data, 'Chest');
+    expect(tester.widget<Text>(find.byKey(const ValueKey('evolution-series'))).data, 'CHEST RANK');
+    await pick('evolution-region-legs'); // its muscles unfold under it
     await pick('evolution-muscle-quadriceps');
     await h.waitFor(find.byKey(const ValueKey('evolution-plot')), scroll: false);
-    expect(tester.widget<Text>(find.byKey(const ValueKey('evolution-series'))).data, 'Quadriceps');
+    expect(tester.widget<Text>(find.byKey(const ValueKey('evolution-series'))).data, 'QUADRICEPS RANK');
     await h.shot('rank-evolution-muscle');
-    await h.tap(find.byKey(const ValueKey('evolution-range-all')));
+    await range('all');
     await h.settle(6);
     expect(find.byKey(const ValueKey('evolution-plot')), findsOneWidget);
 

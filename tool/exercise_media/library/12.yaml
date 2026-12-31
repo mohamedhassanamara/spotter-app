@@ -112,11 +112,11 @@ start:
   knees: 3
   foot forward: -30
   heels up: -20
-  arms raised: 50
-  arms to the side: 60
-  elbows bent: 135
-  elbows point: down
-  palms face: forward
+  arms raised: 20
+  arms to the side: 30
+  elbows bent: 110
+  elbows point: back
+  palms face: in
 end:
   heels up: 35
 steps:
@@ -161,18 +161,21 @@ camera:
   from: left
 body: lying
 on: bench
+seat height: 45
 equipment: machine
+machine: lying sled
 machine moves: feet
+feet stay: yes
 start:
-  hips bent: 105
-  knees: 105
-  arms raised: -6
+  hips bent: 62
+  knees: 122
+  arms raised: -4
   arms to the side: 40
   palms face: in
   elbows point: out
 end:
-  hips bent: 31
-  knees: 4
+  hips bent: 3
+  knees: 5
 steps:
   - Adjust the sled machine to a comfortable weight.
   - Lie on your back on the sled machine with your feet on the footplate.
@@ -515,19 +518,20 @@ camera:
   from: left
 body: lying
 on: bench
-equipment: machine
-machine moves: feet
+seat height: 25
+equipment: smith machine
+bar rests on: feet
 start:
   hips bent: 92
-  knees: 5
+  knees: 3
   toes pointed: 0
-  arms raised: -6
+  arms raised: -4
   arms to the side: 40
   palms face: in
   elbows point: out
 end:
-  lean: -32
-  hips bent: 60
+  lean: -30
+  hips bent: 62
 steps:
   - Position yourself on the smith machine with your back against the pad and your feet shoulder-width apart.
   - Place your hands on the barbell, slightly wider than shoulder-width apart.
@@ -647,18 +651,20 @@ camera:
   from: left
 body: lying
 on: floor
-equipment: machine
-machine moves: feet
+equipment: smith machine
+bar rests on: feet
 start:
-  hips bent: 137
-  knees: 97
-  arms raised: -6
+  hips bent: 134
+  knees: 88
+  toes pointed: -38
+  arms raised: -4
   arms to the side: 40
   palms face: in
   elbows point: out
 end:
-  hips bent: 94
-  knees: 8
+  hips bent: 93
+  knees: 6
+  toes pointed: -2
 steps:
   - Adjust the seat and footplate of the smith machine to a comfortable position.
   - Sit on the machine with your back against the backrest and your feet shoulder-width apart on the footplate.
@@ -1003,7 +1009,8 @@ muscles:
   main: [forearms]
   helping: [biceps, triceps]
 camera:
-  from: left
+  from: back left
+  height: 8
 body: standing
 equipment: smith machine
 weight size: small
@@ -1020,11 +1027,11 @@ end:
   arms raised: -14
   wrists bent: 55
 steps:
-  - Stand facing the smith machine with your feet shoulder-width apart.
-  - Grasp the barbell with an overhand grip, hands shoulder-width apart.
-  - Keep your back straight and your elbows close to your body.
-  - Slowly curl your wrists upwards, bringing the barbell towards your body.
-  - Pause for a moment at the top, then slowly lower the barbell back down to the starting position.
+  - Stand with your back to the bar of the Smith machine and hold it behind your thighs, palms facing backwards.
+  - Keep your arms straight down and still.
+  - Let the bar roll down towards your fingertips.
+  - Close your fingers and curl your palms up behind you as far as they go. Only your wrists move.
+  - Pause for a moment, squeezing the inside of your forearms, then lower slowly.
   - Repeat for the desired number of repetitions.
 
 ---
@@ -1553,7 +1560,7 @@ muscles:
   main: [quadriceps]
   helping: [glutes, hamstrings, calves]
 camera:
-  from: left
+  from: front left
 body: standing
 equipment: bands
 handle: ankle

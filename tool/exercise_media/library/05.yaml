@@ -22,9 +22,10 @@ start:
   palms face: in
 end:
   lean: -5
-  arms raised: 84
-  arms to the side: 80
-  elbows bent: 118
+  arms raised: 80
+  arms to the side: 60
+  elbows bent: 130
+  elbows point: out
 steps:
   - Stand facing a cable machine with your feet shoulder-width apart.
   - Hold the cable attachment with both hands, palms facing each other, and step back to create tension in the cable.
@@ -70,7 +71,7 @@ steps:
 id: edbv1_FWdVhcW
 name: Cable Standing Shoulder External Rotation
 muscles:
-  main: [front delt]
+  main: [rear delt]
   helping: [traps]
 camera:
   from: front
@@ -456,7 +457,7 @@ muscles:
   main: [middle delt, traps]
   helping: [biceps]
 camera:
-  from: front left
+  from: right
 body: standing
 equipment: cable
 handle: straight bar
@@ -488,6 +489,10 @@ muscles:
   main: [forearms]
 camera:
   from: left
+  close up: left hand
+  small picture shows: close up
+  close up height: 30
+  close up from: front left
 body: kneeling
 also show: [preacher pad]
 equipment: cable
@@ -506,12 +511,11 @@ start:
 end:
   wrists bent: 50
 steps:
-  - Attach a straight bar to a low pulley cable machine.
-  - Stand facing the machine with your feet shoulder-width apart.
-  - Grasp the bar with an underhand grip, palms facing up, and your hands shoulder-width apart.
-  - Rest your forearms on a bench or pad, with your wrists hanging off the edge.
-  - Keeping your forearms stationary, exhale and curl your wrists upward as far as possible.
-  - Pause for a moment at the top, then inhale and slowly lower the bar back to the starting position.
+  - Attach a straight bar to the low pulley. Kneel behind a pad facing the machine and hold the bar from below, palms facing up.
+  - Lay your arms on the pad so that your hands hang over the far edge.
+  - Let your knuckles drop towards the floor and let the bar roll towards your fingertips.
+  - Close your fingers and curl your palms up towards you as far as they go. Only your wrists move.
+  - Pause for a moment, squeezing the inside of your forearms, then lower slowly.
   - Repeat for the desired number of repetitions.
 
 ---
@@ -523,24 +527,25 @@ muscles:
   main: [upper back]
   helping: [biceps, forearms]
 camera:
-  from: left
+  from: front left
+  height: 10
 body: face down
 on: bench
-bench angle: 20
-equipment: ez bar
-weight size: small
-grip width: 1.3
+bench angle: 0
+seat height: 88
+equipment: cambered bar
+grip width: 1.8
 start:
-  knees: 15
-  arms raised: 70
-  arms to the side: 0
-  elbows bent: 45
+  knees: 5
+  arms raised: 88
+  arms to the side: 5
+  elbows bent: 4
   elbows point: out-back
-  palms face: back
+  palms face: down
 end:
-  arms raised: 20
-  arms to the side: 50
-  elbows bent: 100
+  arms raised: 60
+  arms to the side: 78
+  elbows bent: 95
 steps:
   - Set up a barbell on the floor and lie face down on a bench with your chest just off the edge.
   - Reach down and grab the barbell with an overhand grip, slightly wider than shoulder-width apart.
@@ -612,18 +617,19 @@ muscles:
   helping: [upper chest, triceps, front delt, abdominals]
 camera:
   from: front
-  height: 20
+  height: 55
 body: hands and feet
 equipment: none
-start:
-  elbows bent: 5
-end:
-  elbows bent: 95
-  twist: 12
-  left:
-    arms raised: 90
-    arms to the side: 90
-    elbows bent: 3
+positions:
+  1:
+    elbows bent: 5
+  2:
+    elbows bent: 95
+  3:
+    turned: 32
+    elbows bent: 5
+  4:
+    elbows bent: 95
 steps:
   - Start in a high plank position with your hands directly under your shoulders and your body in a straight line.
   - Lower your body towards the ground by bending your elbows, keeping them close to your sides.
@@ -954,14 +960,14 @@ camera:
 on: bench
 body: standing
 equipment: none
-feet on: 12
+feet on: 14
 start:
   lean: 98
   knees: 3
-  heels up: -20
+  heels up: -28
   hands: on bench
 end:
-  lean: 106
+  lean: 113
   heels up: 35
 steps:
   - Stand with your toes on an elevated surface, such as a step or block.
@@ -1141,7 +1147,7 @@ start:
   arms raised: 5
   palms face: in
 end:
-  knees: 110
+  knees: 115
   lean: 35
   arms raised: 32
   arms to the side: 30
@@ -1167,7 +1173,7 @@ equipment: dumbbell
 held with: right hand
 on: bench
 start:
-  lean: 75
+  lean: 80
   knees: 20
   arms raised: 75
   arms to the side: 0
@@ -1175,6 +1181,8 @@ start:
   elbows point: back-up
   left:
     hands: on bench
+  right:
+    arms raised: 74
 end:
   right:
     arms raised: 14
@@ -1336,21 +1344,21 @@ muscles:
   main: [biceps]
   helping: [forearms]
 camera:
-  from: front right
+  from: front
 body: seated
 back rest: no
-feet width: 2
+feet width: 2.4
 equipment: dumbbell
 held with: right hand
 start:
-  lean: 40
+  lean: 50
   left:
     hands: on knees
   right:
-    arms raised: 40
-    arms to the side: 25
+    arms raised: 45
+    arms to the side: -25
     elbows bent: 10
-    elbows point: back
+    elbows point: back-out
     palms face: forward
 end:
   right:

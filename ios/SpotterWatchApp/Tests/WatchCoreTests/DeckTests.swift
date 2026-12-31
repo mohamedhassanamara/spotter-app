@@ -254,4 +254,16 @@ final class HeartTests: XCTestCase {
     XCTAssertFalse(s.isOn)
     XCTAssertEqual(s.beatEvery, 10)
   }
+
+  func testInCardioEveryReadingGoesToTheIPhone() {
+    for saving in [false, true] {
+      let s = BatterySaver(wanted: saving, lowPower: false, inWorkout: true)
+      XCTAssertTrue(s.beatDue(cardio: true, since: 1, fresh: true), "a new reading goes out at once")
+      XCTAssertFalse(s.beatDue(cardio: true, since: 0.2, fresh: true), "readings that come in a bunch do not flood the link")
+      XCTAssertFalse(s.beatDue(cardio: true, since: 3, fresh: false))
+      XCTAssertTrue(s.beatDue(cardio: true, since: 5, fresh: false), "a sign of life without a reading")
+      XCTAssertFalse(s.beatDue(cardio: false, since: 9, fresh: true), "lifting keeps its slow pace")
+    }
+    XCTAssertTrue(BatterySaver(wanted: false, lowPower: false, inWorkout: true).beatDue(cardio: false, since: 10, fresh: false))
+  }
 }

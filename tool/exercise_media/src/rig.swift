@@ -111,6 +111,7 @@ final class Rig {
   private var planted: (hand: V3, foot: V3)?
   /// Hands that stay where they were in the first position.
   private var fixed: [(Rot, V3)?] = [nil, nil]
+  private var feet0: V3?
   /// The moment that is shown, and how far apart the hands are in it.
   private(set) var now: Float = 0
   private var width: Float = 1
@@ -131,7 +132,7 @@ final class Rig {
 
   static let benchTop = floorY + 0.5
   /// The feet hang free under the seat of a leg extension.
-  var top: Float { floorY + ex.on.height + (ex.body == .seated && ex.on == .seat && ex.moves == .shins ? 0.10 : 0) }
+  var top: Float { floorY + (ex.seat ?? ex.on.height) + (ex.body == .seated && ex.on == .seat && ex.moves == .shins ? 0.10 : 0) }
   /// Which way the feet push the plate of a leg press: they stay flat on it.
   private var push: V3?
   var shoulderHalf: Float { rest[Bone.upperArm(0)].x }
@@ -177,7 +178,7 @@ final class Rig {
     let pressed = ex.body == .lying || (ex.bench.map { $0 < 45 } ?? false), follow: Float = pressed ? 0 : max(0, a.raise - 30) * 0.13, shrug = a.shrug + follow
     let upper = V3(sin(raise) * sin(sd), -cos(raise), sin(raise) * cos(sd)); var point = a.point.off(upper); if simd_length(point) < 0.05 { point = (-forward).off(upper) }; if simd_length(point) < 0.05 { point = right.off(upper) }; point = point.unit
     let fore = upper * cos(el) - point * sin(el); var palm = a.palms.off(fore); if simd_length(palm) < 0.05 { palm = (-right).off(fore) }; if simd_length(palm) < 0.05 { palm = (-up).off(fore) }; palm = palm.unit
-    let thumb = simd_cross(palm, fore); if a.wrist != 0 { palm = palm * cos(rad(a.wrist)) - fore * sin(rad(a.wrist)) }
+    var thumb = simd_cross(palm, fore); if a.tilt != 0 { thumb = thumb * cos(rad(a.tilt)) - fore * sin(rad(a.tilt)) }; if a.wrist != 0 { palm = palm * cos(rad(a.wrist)) - fore * sin(rad(a.wrist)) }
     let r = Rot.about(forward, shrug), shoulder = rest[Bone.clavicle(0)] - rest[Bone.chest] + r * (rest[Bone.upperArm(0)] - rest[Bone.clavicle(0)]), elbow = shoulder + upper * la, wrist = elbow + fore * lf
     let hold = Rot.match(rest[Bone.axis(0)] - rest[Bone.grip(0)], rest[Bone.palm(0)] - rest[Bone.grip(0)], thumb, palm), grip = wrist + hold * (rest[Bone.grip(0)] - rest[Bone.hand(0)])
     func m(_ v: V3) -> V3 { mirror(v, s) }
@@ -194,6 +195,7 @@ final class Rig {
 
   /// How far the hands are from the middle, when that is not up to the arms: on a bar, on the floor, on one small thing.
   private var half: Float? {
+    if ex.barOn == .feet { return nil }
     if [.hanging, .dips, .upsideDown, .handsFeet, .handsKnees].contains(ex.body), !ex.item.isShared || ex.body != .handsFeet { return shoulderHalf * width }
     guard ex.hands == .both else { return nil }
     if ex.item.isBar || ex.item == .cable && [.bar, .lat, .ez].contains(ex.handle) { return shoulderHalf * width }
@@ -202,15 +204,19 @@ final class Rig {
     case .kettlebell: return 0.055
     case .plate: return 0.19
     case .medicineBall: return 0.15
-    case .landmine: return 0.045
+    case .landmine: return ex.handle == .lat ? shoulderHalf * width : ex.handle == .close ? 0.07 : 0.045
+    case .bigBall: return 0.29
+    case .cable where ex.handle == .rope && spread: return shoulderHalf * width
     case .hammer: return 0.1
     case .cable where ex.handle == .close || ex.handle == .rope, .band where ex.handle == .close: return ex.handle == .close ? 0.07 : 0.085
     default: return nil
     }
   }
   /// On these both hands lie along it, whatever the palms do.
-  private var lies: Bool { ex.item.isBar && ex.item != .towel && ex.item != .tricepsBar || ex.item == .cable && [.bar, .lat, .ez].contains(ex.handle) || ex.body == .hanging && ![.rings, .straps, .rope].contains(ex.item) && !besides }
+  private var lies: Bool { ex.item == .landmine && ex.handle == .lat || ex.item.isBar && ex.barOn != .feet && ex.item != .towel && ex.item != .tricepsBar || ex.item == .cable && [.bar, .lat, .ez].contains(ex.handle) || ex.body == .hanging && ![.rings, .straps, .rope].contains(ex.item) && !besides }
   private var besides: Bool { ex.body == .hanging && abs(ex.positions[0].arms[0].palms.x) > 0.8 }
+  /// The two ends of a rope, pulled apart or crossed as the document says.
+  private var spread: Bool { ex.spread || ex.positions.contains { $0.grip != nil } }
   private var barFree: Bool { [.hanging, .dips, .upsideDown, .handsFeet, .handsKnees].contains(ex.body) }
 
   /// Turns `f` (which grows or falls with the angle) to zero, as near as possible to `like`.
@@ -227,7 +233,7 @@ final class Rig {
 
   func solve(_ t: Float) {
     short = 0; trouble = nil
-    let p = ex.at(t), g = ex.bench, H = top; now = t; width = p.grip ?? ex.grip
+    let p = ex.at(t), g = ex.bench, solving = t, H = top; now = t; width = p.grip ?? ex.grip
     var tr: Trunk, hips = V3.zero
     let reach = [arm(0, p.arms[0]), arm(1, p.arms[1])]
     var ankle = [V3.zero, .zero], pole = [V3.zero, .zero], foot = [Rot.none, .none], held: [V3?] = [nil, nil], wristAt: [V3?] = [nil, nil], elbowAt: [V3?] = [nil, nil]
@@ -258,6 +264,7 @@ final class Rig {
     // A foot on something, its heel up or down.
     func stand(_ s: Int, _ x: Float, _ y: Float, _ z: Float, _ heels: Float, _ l: Leg) {
       let a = V3(x + l.foot.x, ankleY + y + l.foot.y, z + l.foot.z), heel = max(heels, l.heels), ball = heel < 0 ? V3(a.x, a.y - 0.06, a.z - 0.06) : V3(a.x, a.y - 0.06, a.z + 0.17)
+      if l.lift > 0 { let h = V3(a.x, a.y - 0.08, a.z - 0.075), r = Rot.lean(-l.lift); ankle[s] = mirror(h + r * (a - h), s); foot[s] = Rot.about(up, ex.toesOut * side(s)) * r; return }
       ankle[s] = mirror(heel == 0 ? a : ball + Rot.lean(heel) * (a - ball), s); foot[s] = Rot.about(up, ex.toesOut * side(s)) * Rot.lean(heel)
     }
     func outward(_ l: Leg, _ v: V3) -> V3 { l.out == 0 ? v : Rot.about(up, l.out) * v }
@@ -276,8 +283,8 @@ final class Rig {
       }
       let l = p.legs[lead], mids = onFeet.map { s -> Float in let z = p.legs[s].foot.z; return p.legs[s].heels > 0 && gap <= 0.3 && !ex.extras.contains(.ballBehind) ? mix(0.03, 0.115, min(1, p.legs[s].heels / 15)) + z : 0.03 + z }
       // On a wall or in a machine the body stays where it is when the feet go forward.
-      let leaning = ex.item == .machine || ex.extras.contains(.wallBehind) || ex.extras.contains(.wallFront)
-      let mid = mids.reduce(0, +) / Float(mids.count) - (leaning || ex.item == .smith ? onFeet.reduce(Float(0)) { $0 + p.legs[$1].foot.z } / Float(onFeet.count) : 0), d = far(l.knees)
+      let leaning = ex.item == .machine || ex.extras.contains(.wallBehind) || ex.extras.contains(.wallFront) || ex.extras.contains(.squatStand)
+      let mid = mids.reduce(0, +) / Float(mids.count) - (leaning || ex.item == .smith ? onFeet.reduce(Float(0)) { $0 + p.legs[$1].foot.z } / Float(onFeet.count) : 0) + p.push, d = far(l.knees)
       hips = V3(onFeet.count == 1 ? ankle[lead].x * 0.75 : (ankle[0].x + ankle[1].x) / 2 + p.shift, 0, mid)
       let c = together(tr).mid, sh = tr.up2 + tr.rc * reach[0].shoulder, onBack = tr.up2 + tr.rc * (V3(0, 0.672, -0.158) - rest[Bone.chest])
       // Nobody falls over: the hips go back or forward until the weight is over the middle of the feet.
@@ -344,15 +351,21 @@ final class Rig {
 
     case .side:
       // The lower shoulder lies on the floor, so the trunk goes up a little to the head.
-      let m: Float = ex.rightDown ? 1 : -1; tr = trunk(p.lean, p).turned(.about(forward, 80 * m)); hips = V3(0, H + 0.19, 0); for s in 0..<2 { kick(s, p.legs[s], Rot.about(forward, 90 * m) * Rot.lean(p.lean), tr.rp) }
+      let m: Float = ex.rightDown ? 1 : -1
+      if let a = g {
+        // With one side on a slanted pad, straight down to the feet on the floor.
+        let r = Rot.about(forward, (90 - a) * m); tr = trunk(p.lean, p).turned(r); hips = V3(0, floorY + 0.11 + far(0) * sin(rad(a)) + shoulderHalf * 0.6 * cos(rad(a)), 0)
+        for s in 0..<2 { kick(s, p.legs[s], r * Rot.lean(p.lean), tr.rp) }; break
+      }
+      tr = trunk(p.lean, p).turned(.about(forward, 80 * m)); hips = V3(0, H + 0.19, 0); for s in 0..<2 { kick(s, p.legs[s], Rot.about(forward, 90 * m) * Rot.lean(p.lean), tr.rp) }
 
     case .hipPad:
       let r = 90 - ex.padAngle; tr = trunk(r + p.lean, p); hips = V3(0, floorY + mix(1.12, 1.0, ex.padAngle / 45), 0)
       for s in 0..<2 { kick(s, p.legs[s], Rot.lean(r), tr.rp); if p.legs[s].toes == nil { let k = (Rot.lean(r) * leg(s, p.legs[s]).shin).unit; foot[s] = Rot.match(up, forward, -k, pole[s].off(k)) } }
 
     case .sidePlank:
-      let d = ex.rightDown ? 1 : 0, sign: Float = ex.rightDown ? 1 : -1, flat = trunk(p.lean, p), sh = flat.up2 + flat.rc * reach[d].shoulder, legs = leg(d, p.legs[d])
-      let hip = flat.rp * (rest[Bone.thigh(d)] - hips0), foot0 = p.legs[d].knees > 60 ? hip + flat.line * legs.knee : hip + flat.line * legs.ankle, y0: Float = p.legs[d].knees > 60 ? 0.075 : 0.07 + ex.feetHeight
+      let d = ex.rightDown ? 1 : 0, sign: Float = ex.rightDown ? 1 : -1, flat = trunk(p.lean, p), sh = flat.up2 + flat.rc * reach[d].shoulder, onTop = ex.extras.contains(.topFoot), b = onTop ? 1 - d : d, legs = leg(b, p.legs[b])
+      let hip = flat.rp * (rest[Bone.thigh(b)] - hips0), foot0 = p.legs[b].knees > 60 ? hip + flat.line * legs.knee : hip + flat.line * legs.ankle, y0: Float = onTop ? 0.565 : p.legs[b].knees > 60 ? 0.075 : 0.07 + ex.feetHeight
       let tall = (ex.forearms ? la + 0.05 : (la + lf) * 0.99 + 0.05) + (ex.handsHeight ?? 0)
       let a = level(72) { x in let r = Rot.about(forward, x * sign); return (r * sh).y - (r * foot0).y - tall + y0 }
       let r = Rot.about(forward, a * sign); tr = flat.turned(r); hips = V3(0, floorY + y0 - (r * foot0).y, 0)
@@ -366,9 +379,9 @@ final class Rig {
       let s0 = bearing.first ?? 0, k = leg(s0, p.legs[s0]), low = flat.rp * (rest[Bone.thigh(s0)] - hips0) + flat.line * (onKnees ? k.knee : k.ankle)
       let flatFoot = ex.faceUp && p.legs[s0].knees > 45, footY = floorY + ex.feetHeight + (onKnees ? 0.075 : ex.faceUp ? 0.09 : 0.225)
       let hung = [.rings, .straps].contains(ex.item) && ex.handle != .ankle
-      let onBar = ex.faceUp && ex.handsHeight != nil && ![.bench, .box].contains(ex.handsOn) || hung || ex.faceUp && (ex.handsHeight ?? 0) > 0.7
-      let handY = floorY + (ex.handsHeight ?? (hung ? 1.0 : 0)) + (onBar ? 0 : [.dumbbells, .kettlebells].contains(ex.item) ? 0.13 : ex.item == .barbells ? 0.2 : ex.item == .wheel ? 0.1 : 0.05) + p.arms[0].up
       let w = (0..<2).filter { k in ex.positions.allSatisfy { $0.arms[k].spot == .free } }, hs = w.first { s in ex.positions.allSatisfy { $0.arms[s].raise == ex.positions[0].arms[s].raise } } ?? w.first ?? 0
+      let onBar = ex.faceUp && ex.handsHeight != nil && ![.bench, .box, .roller].contains(ex.handsOn) || hung || ex.faceUp && (ex.handsHeight ?? 0) > 0.7
+      let handY = floorY + (ex.handsHeight ?? (hung ? 1.0 : 0)) + (onBar ? 0 : [.dumbbells, .kettlebells].contains(ex.item) ? 0.13 : ex.item == .barbells ? 0.2 : ex.item == .wheel ? 0.1 : 0.05) + p.arms[hs].up
       let sh = flat.up2 + flat.rc * reach[hs].shoulder, hand = ex.forearms ? flat.up2 + flat.rc * reach[hs].elbow : onBar || ex.item == .wheel ? together(flat).mid : flat.up2 + flat.rc * reach[hs].wrist
       let slides = p.slide || ex.item == .wheel; var a: Float
       if let fix = planted, t > 0, !slides {
@@ -387,6 +400,7 @@ final class Rig {
         for s in 0..<2 { wristAt[s] = V3(shoulderHalf * width * side(s), handY, W.z) }; if ex.forearms { for s in 0..<2 { elbowAt[s] = V3(shoulderHalf * side(s), handY, W.z) } }
       }
       if ex.forearms { for s in 0..<2 { wristAt[s] = elbowAt[s]! + V3(-0.25 * lf * side(s), 0, lf * 0.96) } }
+      for s in 0..<2 where s != hs { wristAt[s]?.y += p.arms[s].up - p.arms[hs].up }
       if onBar || ex.item == .wheel || [.dumbbells, .kettlebells, .barbells].contains(ex.item) { for s in 0..<2 { held[s] = wristAt[s]; wristAt[s] = nil } }
       for s in 0..<2 where p.arms[s].spot != .free || !w.contains(s) && w.count == 1 { wristAt[s] = nil; held[s] = nil; elbowAt[s] = nil }
       // An arm that moves by itself while the other one holds.
@@ -402,10 +416,10 @@ final class Rig {
       let hold = (0..<2).filter { p.arms[$0].spot == .free && (ex.hands == .both || ex.hands($0) || ex.body == .upsideDown) }, c = together(tr).mid
       var rel = tr.up2 + tr.rc * (ex.forearms ? (reach[0].elbow + reach[1].elbow) / 2 : ex.body == .upsideDown ? (reach[0].wrist + reach[1].wrist) / 2 : hold.count == 1 ? reach[hold[0]].grip : reach[0].grip * 0.5 + reach[1].grip * 0.5); rel.x = 0
       if !ex.forearms, ex.body != .upsideDown, hold.count == 2 { rel = c; rel.x = 0 }
-      if ex.item == .rope { let s = p.arms[0].up > p.arms[1].up ? 0 : 1; rel = tr.up2 + tr.rc * reach[s].grip; rel.x = 0; rel.y -= p.arms[s].up }
+      if ex.item.upright { let s = p.arms[0].up > p.arms[1].up ? 0 : 1; rel = tr.up2 + tr.rc * reach[s].grip; rel.x = 0; rel.y -= p.arms[s].up }
       hips = V3(0, barY, 0) - rel; if hold.count == 1 { hips.x = 0 }
       for s in hold {
-        if ex.item == .rope { held[s] = V3(0, barY + p.arms[s].up, 0); continue }
+        if ex.item.upright { held[s] = V3(0, barY + p.arms[s].up, 0); continue }
         let x = shoulderHalf * width * side(s)
         if ex.forearms { elbowAt[s] = V3(shoulderHalf * 1.1 * side(s), barY, 0); wristAt[s] = elbowAt[s]! + V3(0, 0.0, lf) } else if ex.body == .upsideDown { wristAt[s] = V3(x, barY, 0) } else { held[s] = V3(hold.count == 1 ? x * 0.4 : x, barY, 0) }
       }
@@ -434,10 +448,16 @@ final class Rig {
     let onChest = { (q: V3) in self.at[Bone.chest] + rc * (q - self.rest[Bone.chest]) }
     switch ex.barOn {
     case .hands: break
-    case .back: bar = onChest(V3(0, 0.672, -0.158))
+    case .back: bar = onChest(ex.extras.contains(.lowBar) ? V3(0, 0.612, -0.182) : V3(0, 0.672, -0.158))
     case .front: bar = onChest(V3(0, 0.625, 0.125))
     case .hips: bar = hips + tr.rp * V3(0, 0.05, 0.145)
     case .thighs: bar = (at[Bone.shin(0)] + at[Bone.shin(1)]) / 2 + V3(0, 0.10, -0.06)
+    case .feet: bar = [0, 1].reduce(V3.zero) { $0 + at[Bone.foot($1)] + turn[Bone.foot($1)] * V3(0, -0.097, 0.03) } / 2; along = right
+    case .between:
+      // One hand in front of the body, the other behind it: as low as the arms are long.
+      along = forward; let h = shoulderHalf * width; var y: Float = 9
+      for s in 0..<2 { let q = hips + tr.up2 + rc * reach[s].shoulder, dz = q.z - hips.z - h * side(s), L = (la + lf) * 0.97 - 0.09; y = min(y, q.y - sqrt(max(0.01, L * L - q.x * q.x - dz * dz))) }
+      bar = V3(hips.x, y, hips.z)
     case .elbows: bar = hips + tr.up2 + rc * ((reach[0].elbow + reach[1].elbow) / 2 + (reach[0].fore + reach[1].fore) * 0.03 + V3(0, 0.05, 0.03))
     }
     put(Bone.bar, .match(right, up, along, rc * up), bar)
@@ -455,9 +475,10 @@ final class Rig {
         case .chest: wrist = onChest(V3(-0.02 * m, 0.46 + 0.02 * m, 0.175)); pole = rc * V3(m, -0.7, 0); resting = (rc * V3(-m, 0.5, 0), rc * -forward)
         case .shoulders: wrist = onChest(V3(-0.07 * m, 0.55, 0.17 + 0.03 * m)); pole = rc * V3(0.3 * m, -0.3, 1); resting = (rc * V3(-m, 0.5, 0), rc * -forward)
         case .knees: let k = at[Bone.shin(s)], th = (k - at[Bone.thigh(s)]).unit; wrist = k - th * 0.13 + self.pole(s) * 0.09; pole = V3(m, -0.2, -0.4); resting = (th, -self.pole(s))
+        case .thigh: let k = at[Bone.shin(s)], th = (k - at[Bone.thigh(s)]).unit; wrist = k - th * 0.10 + self.pole(s) * 0.095 - th * 0.02; pole = rc * r.point; resting = (V3(0, -1, 0).off(th), -self.pole(s))
         case .back: wrist = hips + tr.rp * V3(0.05 * m, 0.16, -0.155); pole = rc * V3(m, 0, -0.6); resting = (tr.rp * -out, tr.rp * forward)
         default:
-          let y = floorY + (a.spot == .bench ? ex.on == .floor ? 0.5 : ex.on.height : 0) + 0.05, flat = V3((rc * up).x, 0, (rc * up).z), way = simd_length(flat) > 0.3 ? flat.unit : forward
+          let y = floorY + (a.spot == .bench ? ex.on == .floor ? 0.5 : ex.on.height : 0) + 0.03, flat = V3((rc * up).x, 0, (rc * up).z), way = simd_length(flat) > 0.3 ? flat.unit : forward
           wrist = V3(sh.x, y, sh.z) + (rc * V3(0.05 * m, 0, 0)); let d = sh.y - y; if d > (la + lf) * 1.05 { trouble = "a hand can't reach the \(a.spot == .bench ? "bench" : "floor") by \(Int((d - (la + lf)) * 90) + 1) cm: lean more" }
           pole = rc * r.point; resting = (way, -up)
         }
@@ -500,6 +521,15 @@ final class Rig {
       put(Bone.forearm(s), Rot.about(line, twist * 0.55) * f, elbow); put(Bone.hand(s), hand, wrist)
       if t == 0 { fixed[s] = (hand, wrist) }
       put(Bone.held(s), .match(right, up, hand * ax, hand * pl), wrist + hand * (g0 - rest[Bone.hand(s)]))
+      // In open fingers the weight has rolled down to their tips.
+      if a.open, [.dumbbell, .dumbbells, .barbell, .ezBar].contains(ex.item) { let off = hand * (f0.unit * 0.055 + pl.unit * 0.012); at[Bone.held(s)] += off; if ex.item.isBar { at[Bone.bar] += off / 2 } }
+    }
+    // The whole body turned or moved, or moved so that its feet are where they were.
+    var by = p.moved
+    if ex.feetStay { let f = (at[Bone.foot(0)] + at[Bone.foot(1)]) / 2; if solving == 0 { feet0 = f }; if let feet0 { by += V3(0, 0, feet0.z - f.z) } }
+    if by != .zero || p.turned != 0 {
+      let r = Rot.about(up, p.turned), c = [.handsFeet, .handsKnees].contains(ex.body) ? V3(0, 0, planted?.foot.z ?? 0) : .zero
+      for b in 0..<Bone.total where b != Bone.world { turn[b] = r * turn[b]; at[b] = c + r * (at[b] - c) + by }
     }
     for (i, q) in parts.enumerated() { let (r, a) = q.place(self); put(Bone.total + i, r, a) }
   }

@@ -147,7 +147,7 @@ equipment: dumbbell
 held with: right hand
 on: bench
 start:
-  lean: 75
+  lean: 80
   knees: 20
   arms raised: 75
   arms to the side: 0

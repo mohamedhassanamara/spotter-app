@@ -80,7 +80,7 @@ private fun NowPage() {
         Column(Modifier.fillMaxSize().padding(top = u * 31), horizontalAlignment = Alignment.CenterHorizontally) {
             Row(Modifier.width(u * 150), Arrangement.Center, Alignment.CenterVertically) {
                 Line(p.step.n, text(u, 16), Modifier.weight(1f, fill = false), color = tint, weight = FontWeight.Bold)
-                Line("  ${p.index + 1}/${run.steps.size}", text(u, 12), color = look.quiet)
+                Line(run.round(p.index)?.let { (n, of) -> "  Round $n/$of" } ?: "  ${p.index + 1}/${run.steps.size}", text(u, 12), color = look.quiet)
             }
             Line(
                 if (run.isPaused) "Paused" else Show.clock(p.secondsLeft.toLong()), text(u, 44),
@@ -147,7 +147,7 @@ private fun Profile(steps: List<RunStep>, p: RunPosition, modifier: Modifier) {
             moveTo(0f, y(steps[0]))
             for (i in 0 until steps.lastIndex) {
                 val x = edges[i + 1]
-                val d = min(5.dp.toPx(), min(edges[i + 1] - edges[i], edges[i + 2] - edges[i + 1]) / 2)
+                val d = min(1.8.dp.toPx(), min(edges[i + 1] - edges[i], edges[i + 2] - edges[i + 1]) * 0.16f)
                 val a = y(steps[i])
                 val b = y(steps[i + 1])
                 lineTo(x - d, a)
@@ -172,6 +172,9 @@ private fun Profile(steps: List<RunStep>, p: RunPosition, modifier: Modifier) {
                 drawPath(line, across, alpha = strength, style = Stroke(2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
             }
         }
+        // The part under way stands out from the ones around it.
+        val from = Offset(edges[p.index], y(steps[p.index]))
+        drawRoundRect(look.zone(steps[p.index].z).copy(alpha = 0.35f), from, Size(edges[p.index + 1] - from.x, size.height - from.y), CornerRadius(1.5.dp.toPx()))
         part(head, size.width, 0.4f)
         part(0f, head, 1f)
         val r = 4.dp.toPx()

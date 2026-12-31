@@ -10,14 +10,16 @@ body: hands and feet
 facing: ceiling
 hands on: bench
 start:
-  hips bent: 80
-  knees: 40
-  arms raised: -20
+  hips bent: 63
+  knees: 8
+  arms raised: -33
   arms to the side: 0
   elbows bent: 5
   elbows point: back
 end:
   elbows bent: 90
+  hips bent: 85
+  knees: 37
 steps:
   - Sit on the edge of a bench with your hands gripping the edge, fingers pointing forward.
   - Walk your feet forward, sliding your butt off the bench, and straighten your arms.
@@ -39,14 +41,16 @@ hands on: bench
 feet on: bench
 equipment: none
 start:
-  hips bent: 90
+  hips bent: 80
   knees: 5
-  arms raised: -20
+  arms raised: -33
   arms to the side: 0
   elbows bent: 5
   elbows point: back
 end:
   elbows bent: 90
+  hips bent: 90
+  knees: 20
 steps:
   - Sit on a bench with your hands gripping the edge of the bench, fingers pointing forward.
   - Slide your butt off the bench, supporting your weight with your hands.
@@ -117,18 +121,23 @@ muscles:
   helping: [front delt]
 camera:
   from: left
-body: hands and feet
+body: dips
 hands on: bench
 equipment: none
-grip width: 0.8
+grip width: 1
 start:
-  arms raised: 110
+  lean: 40
+  arms raised: 85
   arms to the side: 0
   elbows bent: 5
-  elbows point: down
+  palms face: back
+  hips bent: 0
+  knees: 0
 end:
-  arms raised: 130
-  elbows bent: 100
+  lean: 58
+  arms raised: 140
+  elbows bent: 110
+  elbows point: down
 steps:
   - Stand with your feet shoulder-width apart and your knees slightly bent.
   - Extend your arms straight out in front of you, parallel to the ground.
@@ -236,14 +245,11 @@ camera:
   from: left
 body: lying
 on: floor
-equipment: plate
+equipment: none
+also show: [weight on chest]
 start:
   knees: 95
-  arms raised: -5
-  arms to the side: 0
-  elbows bent: 138
-  elbows point: back
-  palms face: in
+  hands: on chest
 end:
   back rounded: 40
 steps:
@@ -311,16 +317,12 @@ camera:
   from: left
 body: face down
 on: ball
-equipment: plate
-weight size: small
+equipment: none
+also show: [weight on chest]
 start:
   lean: -12
   back rounded: 20
-  arms raised: 80
-  arms to the side: 10
-  elbows bent: 100
-  elbows point: down
-  palms face: in
+  hands: on chest
 end:
   lean: 15
   back rounded: 0
@@ -557,6 +559,7 @@ camera:
 body: seated
 on: ball
 equipment: dumbbell
+feet width: 0.8
 held with: right hand
 start:
   arms raised: 18
@@ -564,8 +567,10 @@ start:
   palms face: in
   left:
     hands: on hips
+  right:
+    arms raised: 25
 end:
-  side bend: -28
+  side bend: -20
   arms raised: 42
 steps:
   - Sit on a stability ball with your feet shoulder-width apart and flat on the ground.
@@ -699,9 +704,9 @@ equipment: plate
 held with: right hand
 weight size: small
 start:
-  arms raised: 20
-  arms to the side: 90
-  elbows bent: 100
+  arms raised: 48
+  arms to the side: 70
+  elbows bent: 112
   elbows point: back-out
   palms face: in
 end:
@@ -732,6 +737,7 @@ start:
   hips bent: 80
   arms raised: 80
   elbows bent: 5
+  wrists bent: 50
 end:
   hips bent: 15
   arms raised: 150
@@ -750,38 +756,30 @@ muscles:
   main: [abdominals]
   helping: [quadriceps, hamstrings, calves]
 camera:
-  from: left
-body: standing
+  from: front left
+body: hanging
 equipment: none
+grip width: 1.2
 start:
-  lean: 20
-  jump: 8
-  elbows bent: 90
-  elbows point: back
-  arms to the side: 0
   left:
-    hips bent: 90
-    knees: 90
-    arms raised: -50
+    hips bent: 5
+    knees: 8
   right:
-    hips bent: -20
-    knees: 15
-    arms raised: 45
+    hips bent: 95
+    knees: 95
 end:
   left:
-    hips bent: -20
-    knees: 15
-    arms raised: 45
+    hips bent: 95
+    knees: 95
   right:
-    hips bent: 90
-    knees: 90
-    arms raised: -50
+    hips bent: 5
+    knees: 8
 steps:
-  - Find an open space or a track to perform the exercise.
-  - Start by standing with your feet shoulder-width apart.
-  - Begin running as fast as you can, pumping your arms and driving your knees up.
-  - Continue sprinting for a specific distance or time period.
-  - Rest and repeat for the desired number of repetitions.
+  - Hang from a pull-up bar with your arms straight and your hands about shoulder-width apart.
+  - Tighten your abs and pull one knee up until the thigh is level with your hips.
+  - Lower that leg while you pull the other knee up, as if you were running in the air.
+  - Keep your body from swinging.
+  - Continue alternating for the desired number of repetitions.
 
 ---
 id: edbv1_bd5b860
@@ -826,8 +824,8 @@ start:
   lean: 55
   knees: 25
   right:
-    arms raised: -8
-    arms to the side: 0
+    arms raised: -25
+    arms to the side: -30
     elbows bent: 95
     elbows point: back
     palms face: in
@@ -918,7 +916,7 @@ steps:
 id: edbv1_bmBf7LN
 name: Dumbbell Lying External Shoulder Rotation
 muscles:
-  main: [front delt]
+  main: [rear delt]
   helping: [triceps]
 camera:
   from: front
@@ -1126,7 +1124,11 @@ on: floor
 start:
   hips bent: 90
   knees: 90
-  arms raised: 15
+  arms raised: -4
+  arms to the side: 0
+  elbows bent: 2
+  palms face: back
+  wrists bent: 32
 end:
   lean: -35
   hips bent: 110
@@ -1279,14 +1281,19 @@ camera:
 body: hanging
 grip width: 1.7
 equipment: bands
-handle: hands only
-pulls from: under feet
+handle: around foot
+held with: right hand
 start:
-  hips bent: 20
-  knees: 60
   arms raised: 175
   arms to the side: 80
   elbows bent: 5
+  left:
+    hips bent: 25
+    knees: 70
+  right:
+    hips bent: 50
+    knees: 45
+    toes pointed: 0
 end:
   arms raised: 60
   elbows bent: 125
@@ -1307,8 +1314,8 @@ muscles:
 camera:
   from: left
 body: hands and knees
+also show: [band around waist]
 equipment: ab wheel
-also show: [band from knees]
 start:
   hips bent: 80
   arms raised: 80
@@ -1320,6 +1327,7 @@ steps:
   - Kneel with the band held under your knees and tied to the handles of the wheel.
   - Brace your abs and roll the wheel forward as far as you can without arching your back.
   - Let the band help you as you pull the wheel back to your knees.
+
 ---
 id: edbv1_tZkGYZ9
 name: Band Bicycle Crunch

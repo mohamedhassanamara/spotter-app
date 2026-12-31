@@ -113,7 +113,7 @@ class _CardioPrepScreenState extends ConsumerState<CardioPrepScreen> {
                 const SizedBox(height: 10),
                 Wrap(spacing: 8, runSpacing: 8, children: [
                   for (final m in machines)
-                    SChip(key: ValueKey('prep-machine-${m.name}'), avatar: Icon(machineIcon(m)), label: Text(m.label), selected: machine == m, onSelected: (_) => setState(() => _machine = m)),
+                    SChip(key: ValueKey('prep-machine-${m.name}'), avatar: MachineIcon(m), label: Text(m.label), selected: machine == m, onSelected: (_) => setState(() => _machine = m)),
                 ]),
               ],
               if (options != null) ...[

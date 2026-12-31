@@ -70,7 +70,7 @@ private struct NowPage: View {
       HStack(alignment: .firstTextBaseline) {
         Text(p.step.n).font(.system(size: 19, weight: .bold)).foregroundStyle(tint).lineLimit(1).minimumScaleFactor(0.7)
         Spacer(minLength: 4)
-        Text("\(p.index + 1)/\(run.steps.count)").font(.system(size: 12, weight: .semibold)).foregroundStyle(look.quiet).monospacedDigit()
+        Text(run.round(at: p.index).map { "Round \($0.round)/\($0.of)" } ?? "\(p.index + 1)/\(run.steps.count)").font(.system(size: 12, weight: .semibold)).foregroundStyle(look.quiet).monospacedDigit()
       }
       Text(run.isPaused ? "Paused" : Show.clock(p.secondsLeft))
         .font(.system(size: 46, weight: .bold, design: .rounded)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
@@ -178,7 +178,7 @@ private struct StepsBar: View {
       var line = Path(), stops = [Gradient.Stop(color: look.zone(steps[0].z), location: 0)]
       line.move(to: CGPoint(x: 0, y: y(steps[0])))
       for i in 0..<max(0, steps.count - 1) {
-        let x = edges[i + 1], d = min(5, min(edges[i + 1] - edges[i], edges[i + 2] - edges[i + 1]) / 2), a = y(steps[i]), b = y(steps[i + 1])
+        let x = edges[i + 1], d = min(1.8, min(edges[i + 1] - edges[i], edges[i + 2] - edges[i + 1]) * 0.16), a = y(steps[i]), b = y(steps[i + 1])
         line.addLine(to: CGPoint(x: x - d, y: a))
         line.addCurve(to: CGPoint(x: x + d, y: b), control1: CGPoint(x: x, y: a), control2: CGPoint(x: x, y: b))
         stops.append(.init(color: look.zone(steps[i].z), location: (x - d) / size.width))
@@ -192,6 +192,9 @@ private struct StepsBar: View {
       area.closeSubpath()
       let across = GraphicsContext.Shading.linearGradient(Gradient(stops: stops), startPoint: .zero, endPoint: CGPoint(x: size.width, y: 0))
       let head = edges[index] + (edges[index + 1] - edges[index]) * min(1, max(0, done))
+      // The part under way stands out from the ones around it.
+      let now = CGRect(x: edges[index], y: y(steps[index]), width: edges[index + 1] - edges[index], height: size.height - y(steps[index]))
+      ctx.fill(Path(roundedRect: now, cornerRadius: 1.5), with: .color(look.zone(steps[index].z).opacity(0.35)))
       for (from, to, strength) in [(head, Double(size.width), 0.4), (0, head, 1)] where to > from {
         var c = ctx
         c.clip(to: Path(CGRect(x: from, y: 0, width: to - from, height: size.height)))

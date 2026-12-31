@@ -2132,6 +2132,8 @@ details (editor) rows open the exercise page.
 
 ## Rank-fix round, item 1: keypad step
 
+*Replaced by "The − / + buttons follow your gym" at the end.*
+
 **Root cause.** The − / + labels printed `Increments.of(equipmentKind)` (one global number per equipment *category*, "Machine / cable" = 2.5), but the key itself jumped to the next weight on the exercise's *grid*
 (gym equipment: barbell = a pair of plates = 5, stack = its step…). Two sources of truth, so the label was often not what the key did, and changing a step never changed the label.
 
@@ -2316,5 +2318,42 @@ Three sets of nine icons, one per overall tier: the rank's emblem on a weight pl
 - **Pictures:** an animated WebP that goes through three positions (`steps`, about 30 KB) and a still for lists (`small`). About 41 MB in the app, against 12 MB plus up to 108 MB of downloads before. Three clear positions explain a movement at a glance and stay small; videos were tried and dropped.
 - **On an update** a full export is written, the tables `media_matches` and `edb_v2_maps` and the column `exercises.edb_v1_id` go, and the new names and steps are taken over once. Favorites, notes, and exercises people added or edited stay.
 - **Corrections saved on a device** by the old review screen still apply: ranks depend on them.
-- **38 exercises stay hidden** because their main muscle in the source data looks wrong. They have pictures; take out `hidden` once the muscles are right.
+- **34 exercises stay hidden** because their main muscle in the source data looks wrong. They have pictures; take out `hidden` once the muscles are right. Elevator and Push and Pull are hidden too, because no source says clearly which movement they are.
 - **Removed:** the GIFs and thumbnails, the download cache, the ExerciseDB client and its key, the matching and review tools and screens.
+
+- **A close-up of the hand** stands in a corner of every wrist curl and reverse curl, and is the list picture of the wrist curls: they differ only in the grip, which plates and dumbbells hide in the full picture. Their steps were rewritten by hand; many described the opposite grip.
+
+## The − / + buttons follow your gym
+
+The table of steps per kind of equipment ignored My gym equipment and the exercise's Weight steps…, so a suggestion could name a weight the buttons could never reach. Now they go to the next weight that exists: along your dumbbell list, one plate of the stack, a pair of your smallest plates on a bar (`WeightSteps`). Each button shows its own distance, since the way up and the way down can differ, and is off at the max load and at zero.
+
+- **A step you set on the button itself** (hold − or +) beats the gym, and the watch uses it too. Changing the exercise's Weight steps… removes it: the last thing you set counts.
+- A weight that is not on the list moves by the size of the gap it lies in.
+
+## Live cardio: every beat, and rounds
+
+- **Heart rate:** during cardio the watch sends every new reading, battery saver or not; during lifting it stays at one in ten seconds. After 20 seconds of silence the phone shows "--" instead of an old number.
+- **The course** is level for the whole length of a part and turns within a second or two of the clock, and the current part is lit. Intervals are counted in rounds ("Round 5 of 6"), one per hill, because "Part 11 of 14" matched nothing on the picture.
+- **The five machines** have drawn icons (`machine_icon.dart`): the icon font has no elliptical, no exercise bike and no stair machine.
+
+## Progress: what each tab answers (redesign of 2026-12-31)
+
+- **Ranks**, in the order of the questions people have. *Where am I and how did I get here*: one card with the badge, the RR to the next
+  rank and the line (`RankEvolutionCard`), instead of a rank card and a chart that said the same. The line has a diamond on every rank-up
+  (bigger for a new tier) and a dashed goal at the next rank; the scale follows the divisions, not whole tiers, so a month of work is
+  visible. The chart takes over a third of the screen, each division has a line with a two-character name ("D2"), and the time range is one
+  dropdown instead of a row of five buttons. The Engine's chart is the same chart with its own levels (`chart_parts.dart` holds what they
+  share); Supernova is one step, so nothing above it is a level-up. A region's muscles unfold when it is chosen. *What is next*: the three lifts that need the smallest step for their weight
+  (`closestRankUps`), with the set that does it. *What holds me back*: the six regions on a hexagon (`BalanceChart`), today against a
+  month ago. Its rings start one tier **under the weakest region**, not at Iron, or everybody's shape would look the same. *Every lift*:
+  grouped by tier, with twelve weeks of its own score. The switches for what counts are behind "What counts".
+- **A rank-up on the chart** is a division never reached before in that line; coming back to an old rank is not one.
+- **Lifts**: the best e1RM of the last 28 days against the 28 before (`liftTrend`). Under 1 % is "steady".
+- **History**: sets, volume or time of the last 12 weeks (`WeekBars`). "Usual week" is the mean of the finished weeks since training
+  started; the running week is never part of it.
+- A link to a tab (`/progress?tab=ranks`) works while Progress is already open.
+
+**Volume counts the lifts a muscle helps with.** Recovery counts every muscle a lift touches; Volume counted only lifts where it does at
+least half the work, so traps could be "Recovering" and "Not trained" at once. A helping set now counts as **half a set** in Volume, in the
+map, the list under it (direct solid, helping light) and the muscle's sheet. **Display only**: `TrainingLoad.overloaded`, which lowers
+readiness, still reads direct sets, and the sheet names the coach's rule only when it really applies (`GroupVolume.coachEasesOff`).

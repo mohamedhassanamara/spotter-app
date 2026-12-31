@@ -120,17 +120,17 @@ bench angle: 0
 equipment: cable
 handle: rope
 pulls from: behind
-pulls from height: high
+pulls from height: low
 distance: 70
 start:
-  arms raised: 90
+  arms raised: 165
   arms to the side: 0
-  elbows bent: 5
+  elbows bent: 40
   elbows point: out
   palms face: in
 end:
-  arms raised: 170
-  elbows bent: 15
+  arms raised: 60
+  elbows bent: 5
 steps:
   - Attach a rope to a cable machine and set the pulley at the highest position.
   - Lie down on a bench with your head towards the cable machine.
@@ -330,8 +330,8 @@ name: Cable Single-Arm Lateral Bent-Over
 other names:
   - cable one arm lateral bent-over
 muscles:
-  main: [lower chest]
-  helping: [upper chest, middle delt, traps]
+  main: [rear delt]
+  helping: [traps, upper back]
 camera:
   from: front
 body: standing
@@ -566,8 +566,9 @@ start:
   elbows point: out-down
 end:
   lean: -12
-  arms raised: 50
-  elbows bent: 120
+  arms raised: 40
+  elbows bent: 115
+  arms to the side: 65
 steps:
   - Adjust the seat height so that your thighs are parallel to the ground and your feet are flat on the floor.
   - Grasp the lat bar with an overhand grip, slightly wider than shoulder-width apart.
@@ -753,22 +754,26 @@ muscles:
   helping: [upper back, traps, middle delt]
 camera:
   from: front left
+  height: 8
 body: standing
 equipment: cable
 handle: rope
 pulls from height: high
 start:
   knees: 5
-  arms raised: 95
+  grip width: 0.35
+  arms raised: 98
   arms to the side: 0
   elbows bent: 5
   elbows point: out
-  palms face: in
+  palms face: down
 end:
-  lean: -5
-  arms raised: 98
-  arms to the side: 85
-  elbows bent: 135
+  lean: -4
+  grip width: 1.6
+  arms raised: 88
+  arms to the side: 80
+  elbows bent: 125
+  elbows point: down-forward
 steps:
   - Attach a rope handle to a low pulley cable machine.
   - Stand facing the machine with your feet shoulder-width apart.
@@ -785,21 +790,28 @@ muscles:
   main: [triceps]
   helping: [rear delt, upper back]
 camera:
-  from: left
+  from: front
 body: standing
 equipment: cable
-handle: single
-pulls from height: low
+held with: right hand
+handle: rope
+pulls from: front left
+pulls from height: chest
+distance: 80
 start:
-  lean: 40
-  knees: 20
-  arms raised: 60
-  arms to the side: 5
-  elbows bent: 5
-  elbows point: back
-  palms face: back
+  left:
+    hands: on hips
+  right:
+    arms raised: 88
+    arms to the side: 20
+    elbows bent: 100
+    elbows point: out
+    palms face: back
 end:
-  arms raised: -30
+  right:
+    arms raised: 88
+    arms to the side: 80
+    elbows bent: 5
 steps:
   - Attach a handle to a low pulley cable machine and stand facing away from the machine.
   - Grasp the handle with an overhand grip and extend your arms straight out in front of you.
@@ -852,6 +864,10 @@ muscles:
   helping: [forearms]
 camera:
   from: left
+  close up: left hand
+  close up from: front left
+  close up height: 30
+  small picture shows: end
 body: standing
 equipment: cable
 handle: straight bar
@@ -869,13 +885,11 @@ end:
   arms raised: 18
   elbows bent: 120
 steps:
-  - Attach a straight bar to a low pulley cable machine.
-  - Stand facing the machine with your feet shoulder-width apart and your knees slightly bent.
-  - Grasp the bar with an underhand grip, hands shoulder-width apart.
-  - Keep your elbows close to your sides and your upper arms stationary throughout the exercise.
-  - Exhale and curl the bar up towards your shoulders, contracting your biceps.
-  - Pause for a moment at the top, squeezing your biceps.
-  - Inhale and slowly lower the bar back to the starting position, fully extending your arms.
+  - Attach a straight bar to the low pulley. Stand facing the machine and hold the bar from above, knuckles forward.
+  - Keep your upper arms still, close to your sides.
+  - Bend your elbows and raise the bar, knuckles first, until your forearms almost touch your upper arms.
+  - Pause for a moment. Your wrists stay straight and your palms never turn up.
+  - Lower slowly until your arms are almost straight.
   - Repeat for the desired number of repetitions.
 
 ---
@@ -954,6 +968,10 @@ muscles:
   helping: [forearms]
 camera:
   from: left
+  close up: left hand
+  close up from: front left
+  close up height: 30
+  small picture shows: end
 body: seated
 back rest: no
 equipment: cable
@@ -972,12 +990,11 @@ start:
 end:
   elbows bent: 115
 steps:
-  - Adjust the cable machine so that the preacher curl pad is at chest height.
-  - Sit on the preacher curl bench and place your upper arms on the pad, with your palms facing down and your elbows fully extended.
-  - Grab the cable handles with an underhand grip, shoulder-width apart.
-  - Keeping your upper arms stationary, exhale and curl the handles towards your shoulders, contracting your biceps.
-  - Pause for a moment at the top of the movement, squeezing your biceps.
-  - Inhale and slowly lower the handles back to the starting position, fully extending your elbows.
+  - Attach a straight bar to the low pulley, facing the preacher bench, and hold it from above, knuckles up.
+  - Sit at the preacher bench with the backs of your upper arms flat on the pad.
+  - Bend your elbows and raise the bar, knuckles first, until your forearms almost touch your upper arms.
+  - Pause for a moment. Your wrists stay straight and your palms never turn up.
+  - Lower slowly until your arms are almost straight.
   - Repeat for the desired number of repetitions.
 
 ---
@@ -987,6 +1004,10 @@ muscles:
   main: [forearms]
 camera:
   from: left
+  close up: left hand
+  small picture shows: close up
+  close up height: 30
+  close up from: front left
 body: seated
 back rest: no
 equipment: cable
@@ -1005,11 +1026,11 @@ start:
 end:
   wrists bent: -50
 steps:
-  - Attach a cable to a low pulley and sit on a bench facing the cable machine.
-  - Grasp the cable handle with an overhand grip, palms facing down.
-  - Rest your forearms on your thighs, with your wrists hanging off the edge.
-  - Keeping your forearms stationary, exhale and curl your wrists upward as far as possible.
-  - Pause for a moment at the top, then inhale and slowly lower your wrists back down to the starting position.
+  - Attach a straight bar to the low pulley. Sit facing the machine and hold the bar from above, palms facing the floor.
+  - Rest your forearms on your thighs so that your hands hang past your knees.
+  - Let your hands bend down over the bar until you feel a stretch on top of your forearms.
+  - Lift the backs of your hands up towards you as far as they go. Only your wrists move.
+  - Pause for a moment, squeezing the top of your forearms, then lower slowly.
   - Repeat for the desired number of repetitions.
 
 ---
@@ -1021,20 +1042,20 @@ muscles:
 camera:
   from: front
   height: 12
-body: seated
+body: bridge
 on: ball
 equipment: cable
 handle: close grip
 pulls from: left
 pulls from height: middle
 start:
-  lean: -25
   twist: 45
   arms raised: 90
   arms to the side: 0
   elbows bent: 10
   elbows point: down
   palms face: in
+  hips height: 55
 end:
   twist: -45
 steps:
@@ -1161,24 +1182,28 @@ muscles:
   main: [rear delt]
   helping: [traps, upper back]
 camera:
-  from: front left
-  height: 10
+  from: front
+  height: 8
 body: seated
 on: bench
 back rest: no
 equipment: cable
 handle: single
-pulls from: front
-pulls from height: chest
-distance: 100
+cables cross: yes
+pulls from: both sides
+pulls from height: floor
+distance: 45
 start:
-  arms raised: 88
-  arms to the side: 2
-  elbows bent: 5
+  lean: 62
+  knees: 100
+  arms raised: 78
+  arms to the side: -8
+  elbows bent: 10
   elbows point: out
-  palms face: down
+  palms face: in
 end:
-  arms to the side: 92
+  arms raised: 85
+  arms to the side: 86
 steps:
   - Sit on a bench facing the cable machine with your feet flat on the ground.
   - Grasp the cable handles with an overhand grip and extend your arms straight in front of you.
@@ -1341,7 +1366,7 @@ start:
   arms raised: 20
   arms to the side: 90
   left:
-    hands: behind head
+    hands: on hips
 end:
   side bend: 25
   arms raised: 5
@@ -1401,7 +1426,7 @@ start:
   knees: 10
   right:
     arms raised: 85
-    arms to the side: 90
+    arms to the side: 70
     elbows bent: 110
     elbows point: down
     palms face: in
@@ -1412,6 +1437,7 @@ end:
   right:
     arms raised: 60
     elbows bent: 115
+    arms to the side: 70
 steps:
   - Attach a cable handle to a low pulley and stand sideways to the machine.
   - Grasp the handle with the hand furthest from the machine and place your other hand on your hip.
@@ -1427,7 +1453,8 @@ muscles:
   main: [forearms]
   helping: [biceps]
 camera:
-  from: left
+  from: back left
+  height: 8
 body: standing
 equipment: cable
 handle: straight bar
@@ -1445,11 +1472,11 @@ start:
 end:
   wrists bent: 60
 steps:
-  - Stand facing a cable machine with your feet shoulder-width apart.
-  - Hold the cable handle with an overhand grip, palms facing down.
-  - Keep your arms straight and your elbows close to your sides.
-  - Slowly curl your wrists upward, bringing the cable handle towards your body.
-  - Pause for a moment at the top, then slowly lower the cable handle back to the starting position.
+  - Attach a straight bar to the low pulley. Stand with your back to the machine and hold the bar behind you, palms facing backwards.
+  - Keep your arms straight down and still.
+  - Let the bar roll down towards your fingertips.
+  - Close your fingers and curl your palms up behind you as far as they go. Only your wrists move.
+  - Pause for a moment, squeezing the inside of your forearms, then lower slowly.
   - Repeat for the desired number of repetitions.
 
 ---
@@ -1459,24 +1486,25 @@ muscles:
   main: [rear delt]
   helping: [traps, upper back]
 camera:
-  from: front left
-  height: 15
+  from: front
+  height: 6
 body: standing
 equipment: cable
 handle: single
-pulls from: front
+cables cross: yes
+pulls from: both sides
 pulls from height: high
-distance: 90
+distance: 60
 start:
   knees: 6
-  arms raised: 100
-  arms to the side: -22
+  arms raised: 112
+  arms to the side: -14
   elbows bent: 8
   elbows point: out
   palms face: down
 end:
-  arms raised: 90
-  arms to the side: 92
+  arms raised: 72
+  arms to the side: 88
 steps:
   - Attach a D-handle to each side of a cable machine at shoulder height.
   - Stand in the middle of the cable machine with your feet shoulder-width apart.

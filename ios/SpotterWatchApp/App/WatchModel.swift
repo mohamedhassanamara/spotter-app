@@ -67,6 +67,7 @@ final class WatchModel {
   @ObservationIgnored private var loop: Task<Void, Never>?
   @ObservationIgnored private var editing: Task<Void, Never>?
   @ObservationIgnored private var beatAt = Date.distantPast
+  @ObservationIgnored private var beatOf: Double?
   @ObservationIgnored private var savedAt = Date.distantPast
   @ObservationIgnored private var sentAt = Date.distantPast
   @ObservationIgnored private var pauseAsked = Date.distantPast
@@ -110,6 +111,7 @@ final class WatchModel {
       }
       let zones = self.bounds // Read first: it looks at `tracked`, which the next line is changing.
       self.tracked?.heart.add(bpm, at: at, zones: zones)
+      self.beat()
     }
     recorder.onDistance = { [weak self] m in if self?.tracked?.session.run != nil { self?.tracked?.metres = m } }
     recorder.onEnergy = { [weak self] in self?.tracked?.kcal = $0 }
@@ -312,19 +314,26 @@ final class WatchModel {
     let now = Date()
     checkRest()
     coach(now)
-    if recorder.isRecording, let t = tracked, now.timeIntervalSince(beatAt) >= saver.beatEvery {
-      beatAt = now
-      var b: [String: Any] = ["sid": t.session.id, "kcal": Int(t.kcal.rounded()), "zone": zone ?? 0]
-      if let hr = t.heart.latest { b["hr"] = Int(hr.rounded()) }
-      if let m = t.metres { b["m"] = Int(m) }
-      link.beat(b)
-    }
+    beat()
     if now.timeIntervalSince(savedAt) >= 30 {
       savedAt = now
       if let tracked { Disk.write(tracked, "tracked.json") }
       if tracked?.missingSince != nil { reconcile() }
     }
     if !deck.outbox.isEmpty, reachable, now.timeIntervalSince(sentAt) >= 15 { push() }
+  }
+
+  /// The heart rate of the moment, for the iPhone: with every reading in cardio, now and then while lifting.
+  private func beat() {
+    guard recorder.isRecording, reachable, let t = tracked else { return }
+    let now = Date(), last = t.heart.samples.last?.t
+    guard saver.beatDue(cardio: t.session.run != nil, since: now.timeIntervalSince(beatAt), fresh: last != beatOf) else { return }
+    beatAt = now
+    beatOf = last
+    var b: [String: Any] = ["sid": t.session.id, "kcal": Int(t.kcal.rounded()), "zone": zone ?? 0]
+    if let hr = t.heart.latest { b["hr"] = Int(hr.rounded()) }
+    if let m = t.metres { b["m"] = Int(m) }
+    link.beat(b)
   }
 
   /// What a cardio session taps for and says.

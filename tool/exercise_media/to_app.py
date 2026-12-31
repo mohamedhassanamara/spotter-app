@@ -39,19 +39,24 @@ HELD = {'dumbbells': 'dumbbells', 'dumbbell': 'dumbbell', 'kettlebells': 'kettle
         'ez bar': 'ez_bar', 'trap bar': 'trap_bar', 'smith machine': 'smith', 'landmine': 'landmine', 'plate': 'plate', 'plates': 'plate',
         'medicine ball': 'medicine_ball', 'cable': 'cable', 'bands': 'band', 'machine': 'machine', 'ab wheel': 'ab_wheel', 'towel': 'towel',
         'battle ropes': 'battle_ropes', 'sledgehammer': 'sledgehammer', 'tire': 'tire', 'straps': 'straps', 'rings': 'rings', 'triceps bar': 'triceps_bar',
-        'wrist roller': 'wrist_roller', 'climbing rope': 'climbing_rope', 'pole': 'pole'}
+        'wrist roller': 'wrist_roller', 'climbing rope': 'climbing_rope', 'pole': 'pole',
+        'cambered bar': 'barbell', 'stability ball': 'exercise_ball'}
 UNDER = {'bench': 'bench', 'ball': 'exercise_ball', 'half ball': 'half_ball', 'box': 'box', 'foam roller': 'foam_roller', 'medicine ball': 'medicine_ball',
-         'dumbbell': 'dumbbell'}
+         'dumbbell': 'dumbbell', 'balance board': 'balance_board'}
 SHOWN = {'arm blaster': 'arm_blaster', 'two benches': 'bench', 'wall behind': 'wall',
          'wall in front': 'wall', 'ball behind': 'exercise_ball', 'weight on belt': 'dip_belt', 'weight on lap': 'plate', 'weight on back': 'plate',
          'weight on hips': 'plate', 'dumbbell between feet': 'dumbbell', 'band from knees': 'band', 'small ball between knees': 'small_ball',
-         'small ball between ankles': 'small_ball', 'roller under thighs': 'foam_roller', 'roller under calves': 'foam_roller', 'roller under ankles': 'foam_roller'}
+         'small ball between ankles': 'small_ball', 'roller under thighs': 'foam_roller', 'roller under calves': 'foam_roller', 'roller under ankles': 'foam_roller',
+         'rack with pins': 'power_rack', 'bench under head': 'bench', 'bench under arm': 'bench', 'top foot on bench': 'bench', 'sliding disc': 'sliding_disc',
+         'band around waist': 'band', 'kettlebell on floor': 'kettlebell', 'two steps': 'step', 'wall at the side': 'wall', 'partner holds towel': 'towel',
+         'arm slings': 'arm_slings', 'tire on floor': 'tire', 'roller behind knees': 'foam_roller', 'weight on chest': 'plate', 'pull-up cage': 'pull_up_bar',
+         'staircase': 'step', 'strap behind calves': 'ankle_strap'}
 
 
 def kit(doc):
     """What one needs for it, as in the picture: the names of the app's gear drawings (lib/features/library/domain/gear.dart)."""
     held, body, on = value(doc, 'equipment'), value(doc, 'body'), value(doc, 'on')
-    shown = re.findall(r'[a-z ]+[a-z]', value(doc, 'also show').strip('[]'))
+    shown = re.findall(r'[a-z -]+[a-z]', value(doc, 'also show').strip('[]'))
     out = [HELD[held]] if held in HELD else []
     if held == 'cable' and value(doc, 'handle') in ('rope', 'ankle'):
         out.append({'rope': 'rope_handle', 'ankle': 'ankle_strap'}[value(doc, 'handle')])
@@ -63,9 +68,11 @@ def kit(doc):
         else:
             under = [on or ('bench' if body in ('seated', 'lying') else ''), value(doc, 'hands on'), value(doc, 'feet on')]
             out += [UNDER[u] for u in under if u in UNDER]
-        if body == 'hanging' and held not in ('rings', 'climbing rope', 'pole', 'straps', 'towel'):
+        if body == 'hanging' and 'arm slings' not in shown and held not in ('rings', 'climbing rope', 'pole', 'straps', 'towel'):
             out.append('pull_up_bar')
-        if body == 'dips' and held not in ('rings', 'straps'):
+        if body == 'dips' and value(doc, 'hands on') == 'bench':  # drawn as one straight bar
+            out = [k for k in out if k != 'bench'] + ['low_bar']
+        elif body == 'dips' and held not in ('rings', 'straps'):
             out.append('dip_bars')
         if held in ('', 'none') and value(doc, 'hands on').isdigit() and 'wall in front' not in shown:
             out.append('low_bar' if value(doc, 'facing') == 'ceiling' else 'box')
