@@ -23,6 +23,7 @@ import 'package:spotter/features/cardio/domain/session_text.dart';
 import 'package:spotter/features/cardio/domain/starting_level.dart';
 import 'package:spotter/features/cardio/domain/vo2_norms.dart' show BiologicalSex;
 import 'package:spotter/features/ranks/presentation/rank_up_screen.dart';
+import 'package:spotter/features/readiness/domain/readiness.dart';
 import 'package:spotter/features/store/data/store_keys.dart';
 import 'package:spotter/features/store/data/store_repository.dart';
 import 'package:spotter/features/store/domain/ego_penalty.dart';
@@ -33,6 +34,7 @@ import 'package:spotter/router.dart';
 import '../support/demo_data.dart';
 import '../support/fake_cardio.dart';
 import 'app_driver.dart';
+import 'lighter_day_look_test.dart' show lighterWorkout;
 
 /// The website's pictures of the app, with the demo data in it. Written only with LOOK=<folder> (see tool/website_art.sh); skipped without.
 void main() {
@@ -168,6 +170,17 @@ void main() {
       await d.tap(chip);
       await d.shot('plates');
     }
+    await d.close();
+  });
+
+  // A Red day, one set done. (On a Yellow one the demo history is due for full weights.)
+  site('logger lighter', (t) async {
+    final d = await open(t, more: (db) => lighterWorkout(db, now, ReadinessBand.red, lastWeek: false));
+    await d.go('/workout', 40);
+    await d.tap(find.byTooltip('Complete set').hitTestable(), 30);
+    await t.drag(find.byType(CustomScrollView).first, const Offset(0, 900));
+    await d.settle(20);
+    await d.shot('logger-lighter');
     await d.close();
   });
 

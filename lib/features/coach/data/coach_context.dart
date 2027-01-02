@@ -71,6 +71,7 @@ class CoachContext {
     this.recovery,
     this.formResets = const {},
     this.deload = false,
+    this.redStreak = false,
   });
 
   final TrainingHistory history;
@@ -97,6 +98,9 @@ class CoachContext {
   /// A deload week you accepted is running: weights about 87.5 %, 3 reps before failure, not a base for progression.
   final bool deload;
 
+  /// Readiness has been Red for [DeloadAdvisor.redDays] days in a row.
+  final bool redStreak;
+
   /// The same context with other gym equipment (a Weight steps change during a workout: the one exception to the frozen plan).
   CoachContext withGym(GymEquipment g) => CoachContext(
         history: history,
@@ -112,6 +116,7 @@ class CoachContext {
         recovery: recovery,
         formResets: formResets,
         deload: deload,
+        redStreak: redStreak,
       );
 
   /// The loads that exist for [info]: the gym's grid plus every weight logged on it.
@@ -147,6 +152,7 @@ class CoachContext {
         efforts: efforts,
         earlierToday: earlierToday,
         deload: deload,
+        redStreak: redStreak,
         model: modelFor(info),
         increment: increments.of(info.equipmentKind),
         equipment: info.equipmentKind,

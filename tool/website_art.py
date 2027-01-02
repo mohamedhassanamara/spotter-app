@@ -33,7 +33,7 @@ SHOTS = {
     'home-eclipse': 'home-eclipse', 'home-celestial': 'home-celestial', 'home-2': 'ego-home', 'home-3': 'home-tasks', 'ego-rules': 'ego-rules',
     'train': 'train', 'progress': 'body', 'ladder': 'ranks', 'profile': 'profile-hub', 'store': 'store', 'store-themes': 'store-themes',
     'season': 'season', 'card': 'my-card', 'how-to-earn': 'how-to-earn', 'rankup': 'rankup', 'engine': 'engine', 'engine-ladder': 'engine-forms',
-    'volume': 'volume', 'lifts': 'lifts', 'history': 'rank-history', 'cardio-plan': 'cardio-plan', 'cardio-live': 'cardio-live', 'cardio-report': 'cardio-report', 'finish': 'finish',
+    'volume': 'volume', 'lifts': 'lifts', 'history': 'rank-history', 'cardio-plan': 'cardio-plan', 'cardio-live': 'cardio-live', 'cardio-report': 'cardio-report', 'finish': 'finish', 'logger-lighter': 'logger-lighter',
 }
 
 
@@ -56,7 +56,13 @@ def status_bar(im):
 for f in glob.glob(f'{src}/shots/site-*.png'):
     name = os.path.basename(f)[8:-4]
     if name in SHOTS:
-        save(status_bar(Image.open(f).convert('RGB')), f'shots/{SHOTS[name]}', 640, 82)
+        im = Image.open(f).convert('RGB')
+        if name == 'logger-lighter':  # tests have no font with an arrow, a phone has: "6 × 100 kg → Platinum 3"
+            k, d = im.width / 402, ImageDraw.Draw(im)
+            d.rectangle([80.5 * k, 465 * k, 88 * k, 478 * k], fill=im.getpixel((round(300 * k), round(471 * k))))
+            d.line([81.5 * k, 471.5 * k, 87.5 * k, 471.5 * k], fill=(139, 143, 152), width=max(1, round(1.1 * k)))
+            d.line([84.8 * k, 469 * k, 87.5 * k, 471.5 * k, 84.8 * k, 474 * k], fill=(139, 143, 152), width=max(1, round(1.1 * k)))
+        save(status_bar(im), f'shots/{SHOTS[name]}', 640, 82)
     if name == 'cardio-wide':  # on its side: no clock on top, the island on the left
         im = Image.open(f).convert('RGB')
         k = im.height / 402

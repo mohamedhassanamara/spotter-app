@@ -61,6 +61,9 @@ class LoggedSet {
     this.targetMax,
     this.targetRir,
     this.slotRir,
+    this.fullWeight,
+    this.fullReps,
+    this.fullRir,
   });
 
   final double weight;
@@ -100,13 +103,35 @@ class LoggedSet {
   /// It is what a set logged without effort counts as.
   final int? slotRir;
 
+  /// Last time's set, when a Yellow or Red day planned this one lighter (or ending earlier); null on any other set.
+  final double? fullWeight;
+  final int? fullReps;
+
+  /// The reps in reserve the set is normally prescribed (on a lighter day [slotRir] is today's).
+  final int? fullRir;
+
+  /// Done as the lighter set it was planned as. Lifting last time's weight after all is a normal set again.
+  bool get isLighter {
+    final w = fullWeight;
+    if (w == null) return false;
+    if (weight < w - 0.01) return true;
+    final plannedLighter = suggestedWeight != null && suggestedWeight! < w - 0.01;
+    return !plannedLighter && reps < (fullReps ?? 0);
+  }
+
+  /// The set it stands for: what it would have been on a normal day, for progression.
+  LoggedSet get asFull => !isLighter
+      ? this
+      : LoggedSet(weight: fullWeight!, reps: fullReps ?? reps, suggestedWeight: fullWeight, completed: completed, targetMin: targetMin, targetMax: targetMax, targetRir: fullRir, slotRir: fullRir);
+
   /// Completed, not a warm-up (drop sets included: they count for volume).
   bool get isWorking => !isWarmup && completed;
 
   /// The logged effort; when none was logged, the slot's prescribed effort (failure for an F slot), else [defaultRpe] (outside a program slot).
   double get effectiveRpe => rpe ?? (slotRir != null ? (10 - slotRir!).toDouble() : defaultRpe);
 
-  bool get belowRange => targetMin != null && reps < targetMin!;
+  /// A lighter day's set is not judged by the range: it may end early on purpose.
+  bool get belowRange => targetMin != null && !isLighter && reps < targetMin!;
 
   /// Reps under the bottom of the range that are still allowed: a 10-rep target accepts 9–11.
   static const int egoRepSlack = 1;
@@ -127,8 +152,8 @@ class LoggedSet {
   bool get isGoodOverride =>
       isOverride && isWorking && !isFollowUp && targetMin != null && !belowRange && (rpe == null || targetRir == null || rpe! <= 10 - targetRir! + 1e-9);
 
-  /// Valid for ranks and PRs: a completed working set that isn't a drop set or an ego set.
-  bool get isValidForRecords => isWorking && !isFollowUp && !isEgoSet;
+  /// Valid for ranks and PRs: a completed working set that isn't a drop set, an ego set or a lighter day's set.
+  bool get isValidForRecords => isWorking && !isFollowUp && !isEgoSet && !isLighter;
 
   /// e1RM including [bodyweight] for bodyweight-loaded lifts.
   double e1rm({double bodyweight = 0}) => estimateOneRm(weight + bodyweight, reps, effectiveRpe);
@@ -137,8 +162,10 @@ class LoggedSet {
   bool get isDisciplined => followedSuggestion || isGoodOverride;
 
   /// Within ±5 % of the suggestion and reps inside the prescribed range.
-  bool get followedSuggestion =>
-      followsSuggestion(weight, suggestedWeight) && !belowRange && (targetMax == null || reps <= targetMax!);
+  /// On a lighter day, anything from today's weight up to last time's is what the coach asked for.
+  bool get followedSuggestion => fullWeight != null && suggestedWeight != null
+      ? followsSuggestion(weight, suggestedWeight) || followsSuggestion(weight, fullWeight) || (weight > suggestedWeight! && weight < fullWeight!)
+      : followsSuggestion(weight, suggestedWeight) && !belowRange && (targetMax == null || reps <= targetMax!);
 }
 
 /// ±5 % tolerance. A suggestion of 0 kg (bodyweight) is followed only by 0 kg.
@@ -243,6 +270,17 @@ class ExerciseSessionLog {
     }
     return best;
   }
+
+  /// A Yellow or Red day done lighter: at least one set was.
+  bool get isLighter => workingSets.any((s) => s.isLighter);
+
+  /// Even the first set was lighter: says nothing about the next weight.
+  bool get startsLighter => workingSets.firstOrNull?.isLighter ?? false;
+
+  /// The same session with each lighter set as the set it stands for.
+  ExerciseSessionLog get asFull => isLighter
+      ? ExerciseSessionLog(sessionId: sessionId, date: date, suggestionKind: suggestionKind, techniqueDay: techniqueDay, sets: [for (final s in sets) s.asFull])
+      : this;
 
   bool get hasOverrides => workingSets.any((s) => s.isOverride);
 

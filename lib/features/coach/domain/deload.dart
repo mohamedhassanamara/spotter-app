@@ -44,7 +44,7 @@ abstract final class DeloadAdvisor {
     final from = now.subtract(window);
     final stalled = <String>[];
     for (final id in history.exerciseIds) {
-      final logs = [for (final l in history.logsFor(id)) if (l.hasWorkingSets && !l.techniqueDay) l];
+      final logs = [for (final l in history.logsFor(id)) if (l.hasWorkingSets && !l.techniqueDay && !l.startsLighter) l];
       if (logs.length < 2) continue;
       final latest = logs.last;
       if (latest.date.isBefore(from) || latest.date.isAfter(now)) continue;

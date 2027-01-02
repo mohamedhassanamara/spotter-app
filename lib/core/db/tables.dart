@@ -175,6 +175,12 @@ class WorkoutSets extends Table {
   RealColumn get adjustedFrom => real().nullable()();
   TextColumn get adjustReason => text().nullable()();
 
+  /// v22: a Yellow or Red day planned this set lighter: what it was last time (weight, reps) and the reps in reserve it is normally
+  /// prescribed. Null on every other set. [suggestedWeight] and [targetRir] are today's.
+  RealColumn get fullWeight => real().nullable()();
+  IntColumn get fullReps => integer().nullable()();
+  IntColumn get fullRir => integer().nullable()();
+
   /// v12: the rest actually taken before this set, in seconds: from the previous set's ✓ to this ✓, or to the moment the rest
   /// timer was skipped. Null for a first set, warm-ups after nothing, or an unticked set.
   IntColumn get restSeconds => integer().nullable()();

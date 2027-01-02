@@ -20,6 +20,7 @@ import '../domain/set_kinds.dart';
 import '../domain/set_targets.dart';
 import 'routine_repository.dart';
 import '../domain/drop_suggestions.dart';
+import '../domain/lighter_switch.dart';
 
 /// Suggestion as stored with a session exercise.
 extension on String {
@@ -50,6 +51,7 @@ class StoredSuggestion {
     this.repeat,
     this.dropNote,
     this.readyLine,
+    this.lighterDay,
   });
 
   final SuggestionKind kind;
@@ -98,6 +100,9 @@ class StoredSuggestion {
   /// Holding before a big jump: "Ready for 40 kg: 22 / 25 effective reps" (one line per slot that holds).
   final String? readyLine;
 
+  /// A Yellow or Red day planned lighter, with its work against last time's; null on any other day.
+  final LighterDayInfo? lighterDay;
+
   /// The target of working set [i] (0-based), or null for stored suggestions without per-set targets.
   SetTarget? target(int i) => i >= 0 && i < setTargets.length ? setTargets[i] : null;
 
@@ -120,6 +125,7 @@ class StoredSuggestion {
         'repeat': ?s.repeat,
         'drop_note': ?s.dropNote,
         'ready': ?(s.jumpReady?.line ?? s.readyLineOverride),
+        'lighter_day': ?s.lighterDay?.toJson(),
       });
 
   static StoredSuggestion? fromRow(SessionExercise e) {
@@ -149,6 +155,7 @@ class StoredSuggestion {
       repeat: j['repeat'] as String?,
       dropNote: j['drop_note'] as String?,
       readyLine: j['ready'] as String?,
+      lighterDay: LighterDayInfo.fromJson(j['lighter_day']),
     );
   }
 }
@@ -475,8 +482,12 @@ class SessionRepository {
             reps: Value(t.reps),
             suggestedWeight: Value(s.rampUp ? null : t.weight),
             suggestedReps: Value(t.reps),
+            targetRir: Value(t.full == null ? null : t.rir),
+            fullWeight: Value(t.full?.weight),
+            fullReps: Value(t.full?.reps),
+            fullRir: Value(t.full?.rir),
           ));
-      if (i < targets.length && t.drop != null) await _insertSuggestedDrop(exId, pos++, t.drop!);
+      if (i < targets.length && t.drop != null) await _insertPlannedDrop(exId, pos++, t.drop!, lighter: t.full != null);
     }
     return exId;
   }
@@ -592,6 +603,7 @@ class SessionRepository {
       repeat: main.repeat,
       recoveryInfo: main.recoveryInfo,
       techniqueDay: main.techniqueDay,
+      lighterDay: _lighterDay(suggestions),
       dropNote: [for (final x in suggestions) ?x.dropNote].firstOrNull,
       readyLineOverride: [
         for (var i = 0; i < groups.length; i++)
@@ -632,9 +644,12 @@ class SessionRepository {
               suggestedReps: Value(t.reps),
               targetRepMin: Value(p.repRange.min),
               targetRepMax: Value(p.repRange.max),
-              targetRir: Value(p.targetRir),
+              targetRir: Value(t.full == null ? p.targetRir : t.rir),
+              fullWeight: Value(t.full?.weight),
+              fullReps: Value(t.full?.reps),
+              fullRir: Value(t.full?.rir),
             ));
-        if (i < targets.length && t.drop != null) await _insertSuggestedDrop(exId, pos++, t.drop!);
+        if (i < targets.length && t.drop != null) await _insertPlannedDrop(exId, pos++, t.drop!, lighter: t.full != null);
       }
     }
     return exId;
@@ -642,15 +657,16 @@ class SessionRepository {
 
   /// A suggested drop row (big jump): a drop set under the working set before it, untouched until ticked; ignored ones are pruned
   /// at Finish and never count against you.
-  Future<void> _insertSuggestedDrop(int exId, int position, DropTarget d) => _db.into(_db.workoutSets).insert(WorkoutSetsCompanion.insert(
+  /// On a [lighter] day it is part of the plan, and may come after a short pause.
+  Future<void> _insertPlannedDrop(int exId, int position, DropTarget d, {required bool lighter}) => _db.into(_db.workoutSets).insert(WorkoutSetsCompanion.insert(
         sessionExerciseId: exId,
         position: position,
         setType: Value(SetKind.drop.setType),
-        technique: const Value(suggestedDropTechnique),
+        technique: Value(!lighter ? suggestedDropTechnique : d.pause != null ? lighterSplitTechnique : lighterDropTechnique),
         weight: Value(d.weight),
         reps: Value(d.reps),
         suggestedReps: Value(d.reps),
-        targetRir: const Value(0),
+        targetRir: Value(d.rir),
       ));
 
   /// Swaps a session exercise for [info] in the same position, keeping its program slots, set count
@@ -683,7 +699,7 @@ class SessionRepository {
       final ownSets = (planned?.setTargets != null || !decodeSlots(row.programSlots).any((id) => program?.slot(id) != null)) &&
               working.isNotEmpty &&
               working.every((s) => s.targetRepMin != null && s.targetRepMax != null)
-          ? [for (final s in working) PlannedSet(s.targetRepMin!, s.targetRepMax!, s.targetRir ?? row.targetRir)]
+          ? [for (final s in working) PlannedSet(s.targetRepMin!, s.targetRepMax!, s.fullRir ?? s.targetRir ?? row.targetRir)]
           : null;
       if (keepOld) {
         // The original keeps what was logged; the new exercise goes right below it.
@@ -763,6 +779,41 @@ class SessionRepository {
     }
   }
 
+  /// A Yellow or Red day's exercise to last time's weights ([full]), or back to the lighter plan: its open sets only, and none that was
+  /// changed by hand. A lighter set's drop goes and comes with it. Last time's weights are then the plan, so they are judged like any other day's.
+  Future<void> useFullWeights(Iterable<ActiveExercise> exercises, {required bool full}) => _db.transaction(() async {
+        for (final e in exercises) {
+          final ex = ActiveExercise(row: e.row, sets: await _setsOf(e.row.id), suggestion: e.suggestion);
+          final plan = LighterSwitch.of(ex);
+          if (plan == null) continue;
+          for (final s in ex.sets) {
+            final to = plan.others[s.id];
+            if (to == null || (to.full == null) != full) continue;
+            await (_db.update(_db.workoutSets)..where((t) => t.id.equals(s.id))).write(WorkoutSetsCompanion(
+              weight: Value(to.weight),
+              reps: Value(to.reps),
+              suggestedWeight: Value(to.weight),
+              suggestedReps: Value(to.reps),
+              targetRir: Value(to.rir),
+              fullWeight: Value(to.full?.weight),
+              fullReps: Value(to.full?.reps),
+              fullRir: Value(to.full?.rir),
+              adjustedFrom: const Value(null),
+              adjustReason: const Value(null),
+            ));
+            final now = await _setsOf(ex.row.id), i = now.indexWhere((x) => x.id == s.id);
+            final next = i + 1 < now.length && now[i + 1].isFollowUp ? now[i + 1] : null;
+            if (full) {
+              if (next != null && !next.completed && isLighterFollowUp(next)) await (_db.delete(_db.workoutSets)..where((t) => t.id.equals(next.id))).go();
+            } else if (to.drop != null && next == null) {
+              await _shiftAfter(ex.row.id, now[i].position, 1);
+              await _insertPlannedDrop(ex.row.id, now[i].position + 1, to.drop!, lighter: true);
+            }
+          }
+          await _renumber(ex.row.id);
+        }
+      });
+
   /// A Weight steps change (starting weight, step, load type, max load) in the middle of a workout: the one exception to the frozen plan.
   /// The not-yet-completed sets of [ex] snap to the new [grid] and cap at the max load at once; completed sets stay as logged. Each changed set
   /// is marked like any other changed target, with the reason. [newSuggested] is an optional replacement for the old suggestion (without it every set snaps to the nearest load).
@@ -841,8 +892,21 @@ class SessionRepository {
           targetRepMin: Value(warmup ? null : last?.targetRepMin),
           targetRepMax: Value(warmup ? null : last?.targetRepMax),
           targetRir: Value(warmup ? null : last?.targetRir),
+          fullWeight: Value(warmup ? null : last?.fullWeight),
+          fullReps: Value(warmup ? null : last?.fullReps),
+          fullRir: Value(warmup ? null : last?.fullRir),
         ));
     await _renumber(ex.row.id);
+  }
+
+  /// The day's work over all slots of an exercise; a slot with nothing lighter about it counts as it is.
+  static LighterDayInfo? _lighterDay(List<Suggestion> slots) {
+    final first = [for (final s in slots) ?s.lighterDay].firstOrNull;
+    if (first == null) return null;
+    return [
+      for (final s in slots)
+        s.lighterDay ?? switch (s.perSet.fold(0.0, (a, t) => a + first.of(t.weight, t.reps))) { final w => LighterDayInfo(before: w, work: w, reason: first.reason, bodyweight: first.bodyweight, inReps: first.inReps) },
+    ].reduce((a, b) => a + b);
   }
 
   Future<void> _renumber(int sessionExerciseId) async {
@@ -883,7 +947,7 @@ class SessionRepository {
 
   /// Would completing this set with [weight] count as an override (more than 5 % above the suggestion)?
   bool wouldOverride(WorkoutSet set, double weight, {bool? isWarmup}) =>
-      !set.isFollowUp && _guardrail.isOverride(weight: weight, suggested: set.suggestedWeight, isWarmup: isWarmup ?? set.isWarmup);
+      !set.isFollowUp && _guardrail.isOverride(weight: weight, suggested: set.suggestedWeight, isWarmup: isWarmup ?? set.isWarmup, full: set.fullWeight);
 
   /// Section 7: a reason is asked for only when the set was too heavy, i.e. an override whose reps also
   /// fell below the extended range (more than [LoggedSet.egoRepSlack] under the bottom). Failure inside the range is never flagged.
@@ -943,6 +1007,8 @@ class SessionRepository {
   /// Returns the sets that changed.
   Future<List<int>> adaptLaterSets(WorkoutSet done, {required WeightGrid? grid, required int exerciseRepMin}) async {
     if (done.isWarmup || done.isFollowUp || done.weight <= 0 || done.reps <= 0 || grid == null) return const [];
+    // A lighter day's set may end below the range on purpose.
+    if (done.fullWeight != null) return const [];
     final min = done.targetRepMin ?? exerciseRepMin;
     if (done.reps >= min) return const [];
     final lighter = grid.previous(done.weight);
@@ -983,6 +1049,7 @@ class SessionRepository {
       double bodyweight = 0}) async {
     const none = (id: null, note: null);
     if (done.isWarmup || done.isFollowUp || done.weight <= 0 || done.reps <= 0 || grid == null) return none;
+    if (done.fullWeight != null) return none;
     final min = done.targetRepMin ?? exerciseRepMin;
     if (done.reps >= min) return none;
     if (!failureAllowed) return (id: null, note: restAndRepeatNote);
@@ -1080,7 +1147,7 @@ class SessionRepository {
         for (final s in sets.skip(sets.indexWhere((x) => x.id == parent.id) + 1)) {
           if (!s.isFollowUp) break;
           if (s.setType != 'drop') continue;
-          if (!s.completed && s.technique != suggestedDropTechnique) {
+          if (!s.completed && !isPlannedDrop(s)) {
             final pct = s.technique == dropTechnique ? programDropPct : defaultDropPct;
             final w = _drop(from, pct, increment, grid);
             await (_db.update(_db.workoutSets)..where((t) => t.id.equals(s.id))).write(WorkoutSetsCompanion(weight: Value(w)));

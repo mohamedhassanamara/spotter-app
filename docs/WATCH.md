@@ -6,7 +6,7 @@ The iPhone owns the workout. The Watch shows it, changes it and records it; it n
 | Direction | What | How |
 |---|---|---|
 | iPhone → Watch | `live`: the running workout, rest, what was applied (`acked`), the last result; `plan`: the routines as they would start now | zlib-packed JSON in the application context (the newest replaces the older), and as a message when the Watch app is open |
-| Watch → iPhone | one command per tap: `start`, `log`, `unlog`, `edit`, `addSet`, `rest`, `skipRest`, `finish`, `discard`, `recording`, `record`, `setting`, and for cardio `cardioStart`, `cardioPause`, `cardioResume`, `cardioSkip`, `cardioFinish`, `cardioDiscard` | a message when reachable, otherwise a queued transfer. All unconfirmed commands are sent again until the iPhone confirms them |
+| Watch → iPhone | one command per tap: `start`, `log`, `unlog`, `edit`, `addSet`, `day`, `rest`, `skipRest`, `finish`, `discard`, `recording`, `record`, `setting`, and for cardio `cardioStart`, `cardioPause`, `cardioResume`, `cardioSkip`, `cardioFinish`, `cardioDiscard` | a message when reachable, otherwise a queued transfer. All unconfirmed commands are sent again until the iPhone confirms them |
 | Watch → phone (Wear OS only) | a press on the music page: toggle, next, previous, louder, quieter | message `/spotter/media`, never repeated |
 | Watch → iPhone | the heart rate of the moment: every reading in cardio (also in battery saver), every 10 s while lifting | messages only; lost ones do not matter |
 
@@ -14,6 +14,8 @@ The iPhone owns the workout. The Watch shows it, changes it and records it; it n
   gets its real time.
 - Sets of a workout started on the Watch are named `r{routine exercise}:{w|s|d|m|h}{n}` until the iPhone has given them ids.
 - The plan is the result of the real "Start" in a database transaction that is rolled back, so both show the same weights.
+- On a Yellow or Red day every open set that can change carries its other plan (`alt`), and an exercise says which one it follows (`day`). `I feel good` is
+  on the controls page (whole workout) and on top of the exercise list (this exercise). The change shows at once; the phone then sends the real sets.
 - A workout with logged sets is never replaced by one started on the other device: the newer one waits.
 
 Code: `lib/features/watch`, `ios/Runner/WatchBridge.swift`, `ios/SpotterWatchApp` (`Core` has no UI and is tested by `swift test` there).

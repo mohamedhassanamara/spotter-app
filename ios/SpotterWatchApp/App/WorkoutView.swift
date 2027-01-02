@@ -28,6 +28,9 @@ struct WorkoutView: View {
   }
 }
 
+/// Watches up to 42 mm: too low for everything at its normal size, and what doesn't fit would slide under the timer and the clock.
+private let small = WKInterfaceDevice.current().screenBounds.height < 224
+
 /// The heart rate in the corner of every page; the clock is in the other.
 private struct HeartBadge: View {
   @Environment(WatchModel.self) private var model
@@ -94,10 +97,10 @@ private struct LogPage: View {
         }
         .id(set.a)
 
-        Text(next(s)).font(.system(size: 11)).foregroundStyle(look.quiet).lineLimit(1).minimumScaleFactor(0.8)
+        if !small { Text(next(s)).font(.system(size: 11)).foregroundStyle(look.quiet).lineLimit(1).minimumScaleFactor(0.8) }
       }
       .padding(.horizontal, 4)
-      .padding(.top, 5)
+      .padding(.top, small ? 0 : 5)
       .sheet(isPresented: $asking) { ReasonSheet() }
       .sheet(isPresented: $listing) { ExerciseList() }
     }
@@ -147,7 +150,7 @@ struct NumberPad<Middle: View, Action: View>: View {
         cell(weight == 0 ? "BW" : Show.weight(weight), "KG", selected: !onReps) { onReps = false }
         cell("\(reps)", kind == .hold ? "SEC" : "REPS", selected: onReps) { onReps = true }
       }
-      .frame(minHeight: 44, maxHeight: 62)
+      .frame(minHeight: small ? 38 : 44, maxHeight: 62)
       .focusable()
       .focused($focused)
       .digitalCrownRotation($crown, from: -10_000, through: 10_000, by: 1, sensitivity: .low, isContinuous: false, isHapticFeedbackEnabled: true)
@@ -168,7 +171,7 @@ struct NumberPad<Middle: View, Action: View>: View {
           .buttonStyle(PadStyle(fill: look.panel)).frame(width: 44)
           .accessibilityLabel(onReps ? "More" : "Heavier")
       }
-      .frame(minHeight: 38, maxHeight: 46)
+      .frame(minHeight: small ? 34 : 38, maxHeight: 46)
     }
   }
 
@@ -180,7 +183,7 @@ struct NumberPad<Middle: View, Action: View>: View {
   private func cell(_ value: String, _ unit: String, selected: Bool, _ tap: @escaping () -> Void) -> some View {
     Button { tap(); focused = true } label: {
       VStack(spacing: -2) {
-        Text(value).font(.system(size: 30, weight: .bold, design: .rounded)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.5)
+        Text(value).font(.system(size: small ? 26 : 30, weight: .bold, design: .rounded)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.5)
         Text(unit).font(.system(size: 10, weight: .bold)).foregroundStyle(selected ? look.accent : look.quiet)
       }
       .padding(.horizontal, 4)
@@ -208,7 +211,7 @@ struct EffortRow: View {
           .accessibilityAddTraits(effort == e ? .isSelected : [])
       }
     }
-    .frame(minHeight: 26, maxHeight: 32)
+    .frame(minHeight: 26, maxHeight: small ? 28 : 32)
   }
 }
 
@@ -234,7 +237,15 @@ private struct ExerciseList: View {
 
   var body: some View {
     if let s = model.session {
-      List(Array(s.exercises.enumerated()), id: \.element.a) { i, e in
+      List {
+        // A Yellow or Red day: this exercise at last time's weights, or lighter.
+        if let i = model.current?.ex, s.exercises[i].canSwitch {
+          let full = s.exercises[i].day == "full"
+          Button { model.feelGood(!full, exercise: i); dismiss() } label: {
+            Label(full ? "This one lighter" : "This one at last time's weights", systemImage: full ? "arrow.down.right" : "bolt.fill").font(.footnote.weight(.semibold)).foregroundStyle(look.warm)
+          }
+        }
+        ForEach(Array(s.exercises.enumerated()), id: \.element.a) { i, e in
         Button { model.pick(exercise: i); dismiss() } label: {
           HStack {
             VStack(alignment: .leading, spacing: 1) {
@@ -247,6 +258,7 @@ private struct ExerciseList: View {
           }
         }
         .disabled(e.isDone)
+        }
       }
     }
   }
@@ -440,6 +452,9 @@ private struct ControlsPage: View {
         pad("End", "xmark", look.danger) { ending = true }.accessibilityIdentifier("end")
         pad(model.recording == .paused ? "Resume" : "Pause", model.recording == .paused ? "play.fill" : "pause.fill", look.warm) { model.togglePause() }
           .disabled(model.recording != .running && model.recording != .paused)
+        if let good = model.session?.feelsGood {
+          pad(good ? "Lighter" : "I feel good", good ? "arrow.down.right" : "bolt.fill", look.warm) { model.feelGood(!good); page = .log }.accessibilityIdentifier("day")
+        }
         pad("Add set", "plus", look.accent) { model.addSet(); page = .log }
         pad("Undo", "arrow.uturn.backward", .white) { model.undo(); page = .log }.disabled(model.lastDone == nil)
         pad("Lock", "drop.fill", .cyan) { page = .log; WKInterfaceDevice.current().enableWaterLock() }

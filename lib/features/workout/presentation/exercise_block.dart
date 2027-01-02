@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import '../../companion/application/workout_spotter.dart';
 import '../../../core/ui/ui.dart';
@@ -20,7 +22,10 @@ import '../../library/presentation/exercise_thumb.dart';
 import '../data/history_repository.dart' show loggedSetFromRow;
 import 'replace_sheet.dart';
 import '../data/session_repository.dart';
+import '../../coach/domain/lighter_day.dart';
 import '../domain/drop_suggestions.dart';
+import '../domain/lighter_switch.dart';
+import 'lighter_day_views.dart';
 import '../domain/set_kinds.dart';
 import 'keypad.dart';
 import 'plate_sheet.dart';
@@ -204,6 +209,7 @@ class _ExerciseBlockState extends ConsumerState<ExerciseBlock> {
     }
 
     final sug = ex.suggestion;
+    final light = LighterSwitch.of(ex);
     final fresh = !ex.sets.any((s) => s.completed);
     final active = visible.where((s) => s.id == ctx.activeSetId && !s.completed).firstOrNull;
     final typing = visible.any((s) => s.id == ctx.focused?.setId) ? ctx.focused : null;
@@ -225,7 +231,12 @@ class _ExerciseBlockState extends ConsumerState<ExerciseBlock> {
           ),
           // The coach's notes open and close: most of them leave with the first set ticked.
           _note(sug?.maxReached == true ? maxReachedMessage : null, 'max-reached', color: t.mint, icon: Icons.vertical_align_top_rounded),
-          _note(sug?.downNote, 'down-note', color: AppColors.warning, icon: Icons.south_east_rounded),
+          Reveal(
+            child: light == null
+                ? null
+                : LighterDayLine(exercise: ex, plan: light, onPick: (full) => ref.read(sessionRepositoryProvider).useFullWeights([ex], full: full)),
+          ),
+          _note(light == null ? sug?.downNote : null, 'down-note', color: AppColors.warning, icon: Icons.south_east_rounded),
           _note(fresh ? sug?.stepAdvice : null, 'step-advice', color: AppColors.warning, icon: Icons.straighten_rounded),
           _note(fresh ? sug?.dropNote : null, 'drop-note', color: t.textSecondary, icon: Icons.south_rounded),
           _note(fresh ? sug?.redOption : null, 'red-option', color: AppColors.warning),
@@ -426,6 +437,8 @@ class _ExerciseBlockState extends ConsumerState<ExerciseBlock> {
   String? _repsHint(WorkoutSet s, SetTarget? t) {
     final band = t?.band;
     final lo = band?.min ?? s.targetRepMin ?? ex.row.repMin, hi = band?.max ?? s.targetRepMax ?? ex.row.repMax;
+    // A lighter day's set goes past the range, or ends before it, on purpose.
+    if (s.fullWeight != null) return null;
     final text = lo == hi ? '$lo' : '$lo–$hi';
     return text == '${s.reps}' ? null : text;
   }
@@ -624,6 +637,8 @@ class _ExerciseBlockState extends ConsumerState<ExerciseBlock> {
       effort = 'all sets to failure';
     } else if (rirs.last == 0) {
       effort = 'last set to failure';
+    } else if (sug?.lighterDay != null && rirs.toSet().length > 1) {
+      effort = '${rirs.reduce(math.min)}–${rirs.reduce(math.max)} left in the tank';
     } else {
       effort = '${rirs.first} left in the tank';
     }
@@ -635,7 +650,8 @@ class _ExerciseBlockState extends ConsumerState<ExerciseBlock> {
         ? 'Calibration: ramp up each set, stop 2 reps short'
         : [...parts, if (effort.isNotEmpty) effort, if (techName != null) 'last set: $techName'].join(' · ');
     // Holding before a big jump: the progress toward it, inside the prescription area (its ⓘ explains it in the why).
-    final ready = sug?.readyLine;
+    // A lighter day has its own line to beat.
+    final ready = LighterSwitch.of(ex)?.isFull == false ? null : sug?.readyLine;
     return InkWell(
       key: ValueKey('prescription-${ex.row.id}'),
       onTap: () => setState(() => _infoOpen = !_infoOpen),
@@ -932,7 +948,7 @@ class _TableHeader extends StatelessWidget {
         Expanded(flex: 4, child: Text('PREV', style: style)),
         Expanded(flex: 3, child: Center(child: Text('KG', style: style))),
         Expanded(flex: 3, child: Center(child: Text('REPS', style: style))),
-        SizedBox(width: 46, child: Center(child: Text('EFFORT', style: style))),
+        SizedBox(width: 46, child: Center(child: FittedBox(fit: BoxFit.scaleDown, child: Text('EFFORT', maxLines: 1, style: style)))),
         const SizedBox(width: 44),
       ]),
     );
@@ -1047,9 +1063,12 @@ class _SetRow extends ConsumerWidget {
         ? ((s.weight - s.suggestedWeight!) / s.suggestedWeight! * 100).round()
         : null;
     final effort = s.isWarmup || kind == SetKind.hold ? null : (Effort.fromRpe(s.rpe) ?? Effort.fromRir(s.targetRir ?? exerciseRir));
-    final label = kind == SetKind.working ? '${number ?? ''}' : kind.letter;
+    // The second half of a split set: the same weight again after a short pause.
+    final split = s.technique == lighterSplitTechnique;
+    final label = kind == SetKind.working ? '${number ?? ''}' : split ? '+' : kind.letter;
     final from = above?.weight;
     final sub = switch (kind) {
+      SetKind.drop when split => '${LighterDay.pause}s',
       SetKind.drop => from != null && from > 0 && s.weight < from ? '−${((from - s.weight) / from * 100).round()}%' : null,
       SetKind.myo => '${myoRestSeconds}s',
       SetKind.hold => 'HOLD',
@@ -1170,7 +1189,12 @@ class _SetRow extends ConsumerWidget {
               : null,
         ),
         Reveal(
-          child: s.technique == suggestedDropTechnique
+          child: split && !done
+              ? Padding(
+                  padding: const EdgeInsets.fromLTRB(14, 4, 0, 0),
+                  child: Text('PAUSE ${LighterDay.pause} S, THEN GO ON', key: ValueKey('split-${s.id}'), style: AppType.label.copyWith(fontSize: 10, color: kindColor(kind))),
+                )
+              : s.technique == suggestedDropTechnique
               ? Padding(
                   padding: const EdgeInsets.fromLTRB(14, 4, 0, 0),
                   child: Text('SUGGESTED DROP', key: ValueKey('suggested-drop-${s.id}'), style: AppType.label.copyWith(fontSize: 10, color: kindColor(kind))),

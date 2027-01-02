@@ -123,6 +123,30 @@ final class DeckTests: XCTestCase {
     XCTAssertTrue(d.log("r1:s3", weight: 80, reps: 6, effort: 0, now: t0))
   }
 
+  func testAYellowDaySwitchesHereAtOnceAndOnlyOpenSetsChange() throws {
+    let json = """
+    {"name":"Upper","sid":"7","order":["1","2","3"],"exercises":[{"k":"9","a":"r1","x":"b","n":"Raise","grid":[],"last":[],"day":"lighter","sets":[
+    {"k":"1","a":"r1:s1","kind":"working","w":10,"r":11,"e":3,"rest":90,"done":true,"at":1,"alt":{"w":10,"r":15,"e":0,"rest":90}},
+    {"k":"2","a":"r1:s2","kind":"working","w":10,"r":9,"e":3,"rest":0,"alt":{"w":10,"r":13,"e":0,"rest":90}},
+    {"k":"3","a":"r1:d1","kind":"drop","w":7.5,"r":5,"e":2,"rest":90,"half":1}]}]}
+    """
+    var s = try JSONDecoder().decode(WatchSession.self, from: Data(json.utf8))
+    XCTAssertEqual(s.feelsGood, false)
+    var c = Command(op: .day, sid: "7")
+    c.full = true
+    Deck.apply(c, to: &s)
+    XCTAssertEqual(s.exercises[0].sets.map { $0.r }, [11, 13], "the done set stays, the drop is gone")
+    XCTAssertEqual(s.exercises[0].sets[1].rest, 90)
+    XCTAssertEqual(s.exercises[0].sets[1].e, 0)
+    XCTAssertEqual(s.order, ["1", "2"])
+    XCTAssertEqual(s.feelsGood, true)
+    c.full = false
+    c.ex = "9"
+    Deck.apply(c, to: &s)
+    XCTAssertEqual(s.exercises[0].sets[1].r, 9)
+    XCTAssertEqual(s.feelsGood, false)
+  }
+
   func testOnlyTheLastEditOfASetIsSent() {
     var d = Deck()
     d.start(routine(), now: t0)

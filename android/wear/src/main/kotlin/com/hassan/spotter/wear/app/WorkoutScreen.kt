@@ -287,6 +287,15 @@ private fun ExerciseList(close: () -> Unit) {
     val look = LocalLook.current
     val s = model.session ?: return
     Scroll { edge ->
+        // A Yellow or Red day: this exercise at last time's weights, or lighter.
+        val at = model.current?.ex
+        if (at != null && s.exercises[at].canSwitch) item {
+            val full = s.exercises[at].day == "full"
+            Button(
+                onClick = { model.feelGood(!full, at); close() }, modifier = Modifier.fillMaxWidth().transformedHeight(this, edge), transformation = SurfaceTransformation(edge),
+                colors = ButtonDefaults.filledTonalButtonColors(), label = { Line(if (full) "This one lighter" else "This one at last time's weights", 14.sp, color = look.warm, lines = 2, align = TextAlign.Start) },
+            )
+        }
         items(s.exercises.size) { i ->
             val e = s.exercises[i]
             Button(
@@ -461,7 +470,13 @@ private fun ControlsPage(back: () -> Unit) {
                 Control(u, "Undo", Icons.undo, Color.White, 92, model.session?.lastDone != null, "undo") { model.undo(); back() }
             }
             val on = model.deck.saver
-            Control(u, if (on) "Saver on" else "Saver", Icons.battery, if (on) look.warm else Color.White, 104, tag = "saver") { model.setSaver(!on) }
+            val s0 = model.session
+            val good = s0?.feelsGood
+            if (good == null) Control(u, if (on) "Saver on" else "Saver", Icons.battery, if (on) look.warm else Color.White, 104, tag = "saver") { model.setSaver(!on) }
+            else Row(horizontalArrangement = Arrangement.spacedBy(u * 5)) {
+                Control(u, if (good) "Lighter" else "Feel good", if (good) Icons.down else Icons.bolt, look.warm, 76, tag = "day") { model.feelGood(!good); back() }
+                Control(u, if (on) "Saver on" else "Saver", Icons.battery, if (on) look.warm else Color.White, 76, tag = "saver") { model.setSaver(!on) }
+            }
         }
     }
     val s = model.session

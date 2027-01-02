@@ -247,10 +247,17 @@ final coachContextBuilderProvider = Provider<Future<CoachContext> Function()>((r
       now: now,
       bodyweight: (await ref.read(bodyWeightRepositoryProvider).latest())?.kg ?? 0,
       bodyweightLoaded: await ref.read(bodyweightLoadedIdsProvider.future),
+      redStreak: _recentBands(readinessRepo, now, days).every((b) => b == ReadinessBand.red),
       deload: _deloadRunning(await ref.read(databaseProvider).getSetting(GymRepository.deloadUntilKey), now),
     );
   };
 });
+
+/// The readiness bands of the last [DeloadAdvisor.redDays] days, newest last; null for a day that says nothing.
+List<ReadinessBand?> _recentBands(ReadinessRepository repo, DateTime now, List<DailyMetric> rows) => [
+      for (var i = DeloadAdvisor.redDays - 1; i >= 0; i--)
+        switch (repo.computeFor(addDays(now, -i), rows)) { final r when r.calibrating || r.missing.length == 3 => null, final r => r.band },
+    ];
 
 bool _deloadRunning(String? until, DateTime now) {
   final end = DateTime.tryParse(until ?? '');
@@ -271,13 +278,7 @@ final deloadAdviceProvider = Provider<DeloadAdvice?>((ref) {
   final now = ref.watch(clockProvider)();
   if (state?.until != null && now.isBefore(state!.until!)) return null;
   final repo = ref.watch(readinessRepositoryProvider);
-  final bands = <ReadinessBand?>[];
-  if (rows != null) {
-    for (var i = DeloadAdvisor.redDays - 1; i >= 0; i--) {
-      final r = repo.computeFor(addDays(now, -i), rows);
-      bands.add(r.calibrating || r.missing.length == 3 ? null : r.band);
-    }
-  }
+  final bands = rows == null ? const <ReadinessBand?>[] : _recentBands(repo, now, rows);
   return DeloadAdvisor.advise(history: history, now: now, redStreakBands: bands, quietUntil: state?.quiet);
 });
 

@@ -25,6 +25,7 @@ import '../../recovery/domain/recovery.dart';
 import '../../recovery/presentation/recovery_card.dart' show muscleNames;
 import '../data/routine_sync.dart';
 import '../data/session_repository.dart';
+import 'lighter_day_views.dart';
 import '../data/set_logger.dart';
 import '../data/workout_finisher.dart';
 import '../domain/set_kinds.dart';
@@ -292,6 +293,13 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> with 
                   padding: EdgeInsets.fromLTRB(t.screenMargin, 4, t.screenMargin, 0),
                   sliver: SliverList(
                     delegate: SliverChildListDelegate([
+                      LighterDayBanner(
+                        session: session,
+                        onPick: (full) async {
+                          await _tapOutsideKeypad();
+                          await ref.read(sessionRepositoryProvider).useFullWeights(session.exercises, full: full);
+                        },
+                      ),
                       _FatigueHeadsUp(
                         show: session.session.routineId != null && !_headsUpDismissed,
                         session: session,

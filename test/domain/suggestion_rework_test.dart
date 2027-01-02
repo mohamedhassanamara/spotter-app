@@ -89,7 +89,12 @@ void main() {
         expect(s.why.first, startsWith('Base: last session (6/10)'));
         expect(s.why.any((w) => w.startsWith('Rule: set 1 within 10–12')), isTrue);
         expect(s.why.last, 'Weight: 7.5 kg exists in your gym.');
-        if (r == green) {
+        if (r == red) {
+          // The next pair down is a big step: the heavy sets end earlier, each with a drop to 5 kg.
+          expect(s.perSet.map((t) => t.weight), [7.5, 7.5, 5.0]);
+          expect(s.perSet.take(2).map((t) => t.drop?.weight), [5.0, 5.0]);
+          expect(s.lighterDay!.work, greaterThan(s.lighterDay!.before));
+        } else if (r == green) {
           expect(s.reps, 11, reason: 'beat last time\'s reps');
         } else {
           expect(s.reps, 10, reason: 'repeat what set 1 did last time, not the best reps of the session');
@@ -157,21 +162,23 @@ void main() {
   });
 
   group('no silent decreases, no drop spirals', () {
-    test('Yellow / Red never cut an isolation below last session, and never take a set', () {
+    test('Yellow keeps the first set, Red keeps the weight and adds a drop where the next one down is far; no set is taken', () {
       final h = [log(now.subtract(const Duration(days: 7)), [(12.5, 11), (12.5, 10)])];
       expect(suggest(h, readiness: yellow).weight, 12.5);
       final r = suggest(h, readiness: red);
       expect(r.weight, 12.5);
-      expect(r.reps, 11);
+      expect(r.reps, lessThan(11));
+      expect(r.perSet.every((t) => t.drop != null), isTrue);
       expect(r.sets, 3);
     });
 
-    test('Red on a compound: repeat, never a step down', () {
+    test('Red on a heavy barbell lift: a step down with more reps, said out loud', () {
       final grid = GymEquipment.defaults.gridFor(exerciseId: 'bb', kind: EquipmentKind.barbell);
       final h = [log(now.subtract(const Duration(days: 7)), [(65, 6), (65, 5)])];
       final s = suggest(h, range: const RepRange(4, 6), readiness: red, grid: grid, compound: true, eq: EquipmentKind.barbell);
-      expect(s.weight, 65);
-      expect(s.downNote, isNull);
+      expect(s.weight, 60);
+      expect(s.reps, greaterThan(6));
+      expect(s.downNote, startsWith('↓ from 65 kg: Red day'));
     });
 
     test('falling short three sessions in a row never lowers the weight by itself', () {
@@ -246,33 +253,34 @@ void main() {
       expect(s.why.any((w) => w.startsWith('Recovery: biceps Fatigued → repeat last session, each set as you did it (40 × 12, 40 × 12, 40 × 12)')), isTrue);
     });
 
-    test('readiness and recovery together repeat, they never lower', () {
+    test('readiness and recovery together: the readiness plan, naming both', () {
       final s = suggest(topReached, readiness: yellow, fatigued: const ['Biceps']);
       expect(s.weight, 40);
-      expect(s.why.any((w) => w.contains('Readiness Yellow (45) + biceps Fatigued → repeat last session')), isTrue);
+      expect(s.why.any((w) => w.contains('Readiness Yellow (45) + biceps Fatigued → ')), isTrue);
       final grid = GymEquipment.defaults.gridFor(exerciseId: 'bb', kind: EquipmentKind.barbell);
       final c = suggest([log(now.subtract(const Duration(days: 7)), [(65, 5), (65, 5)])],
           range: const RepRange(4, 6), readiness: red, fatigued: const ['Chest'], grid: grid, compound: true, eq: EquipmentKind.barbell);
-      expect(c.weight, 65, reason: 'repeat, not a step down');
+      expect(c.weight, lessThan(65));
+      expect(c.lighterDay!.work, greaterThanOrEqualTo(c.lighterDay!.before));
     });
 
-    test('Red + quads Fatigued on a compound → repeat last session, same weight, all sets', () {
+    test('Red + quads Fatigued on a machine compound → lighter work on all sets, more of it', () {
       final grid = GymEquipment.defaults.gridFor(exerciseId: 'm', kind: EquipmentKind.machineCable);
       final s = suggest([log(now.subtract(const Duration(days: 7)), [(40, 8), (40, 7)])],
           range: const RepRange(6, 8), readiness: red, fatigued: const ['Quadriceps'], grid: grid, compound: true, eq: EquipmentKind.machineCable);
-      expect(s.weight, 40);
-      expect(s.reps, 8);
       expect(s.sets, 3);
-      expect(s.why.any((w) => w.contains('Readiness Red (30) + quadriceps Fatigued → repeat last session, each set as you did it (40 × 8, 40 × 7, 40 × 7)')), isTrue);
+      expect(s.lighterDay!.before, 40 * 22);
+      expect(s.lighterDay!.work, greaterThan(40 * 22));
+      expect(s.why.any((w) => w.contains('Readiness Red (30) + quadriceps Fatigued → ')), isTrue);
     });
 
-    test('whatever the inputs, never below last time without a freeze', () {
+    test('whatever the inputs, never less work than last time without a freeze', () {
       final grid = GymEquipment.defaults.gridFor(exerciseId: 'm', kind: EquipmentKind.machineCable);
       // A missed range + Red + Fatigued + deficit on a compound.
       final s = suggest([log(now.subtract(const Duration(days: 7)), [(60, 4), (60, 3)])],
           range: const RepRange(6, 8), readiness: red, fatigued: const ['Chest'], grid: grid, compound: true, eq: EquipmentKind.machineCable,
           energy: const EnergyContext(avg7: 100, slopePerWeek: -0.5));
-      expect(s.weight, 60);
+      expect(s.lighterDay!.work, greaterThanOrEqualTo(s.lighterDay!.before));
       expect(s.sets, 3);
     });
 
@@ -388,8 +396,14 @@ void main() {
                 expect(s.sets, routineSets, reason: '${c.key}, $routineSets sets');
                 if (c.value.isNotEmpty) {
                   final last = c.value.last.topWeight;
-                  expect(s.weight, greaterThanOrEqualTo(last), reason: '${c.key}: never below last time');
-                  expect(s.downNote, isNull);
+                  final l = s.lighterDay;
+                  if (l != null) {
+                    expect(bandName, isNot('Green'));
+                    expect(l.work, greaterThanOrEqualTo(l.before), reason: '${c.key}: never less work');
+                  } else {
+                    expect(s.weight, greaterThanOrEqualTo(last), reason: '${c.key}: never below last time');
+                    expect(s.downNote, isNull);
+                  }
                 }
               }
             }

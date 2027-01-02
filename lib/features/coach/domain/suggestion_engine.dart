@@ -7,6 +7,7 @@ import '../../../core/domain/training.dart';
 import '../../readiness/domain/readiness.dart';
 import '../../workout/domain/drop_suggestions.dart';
 import 'energy.dart';
+import 'lighter_day.dart';
 import '../../../core/platform/platform_words.dart';
 
 /// An active progression freeze caused by an ego flag.
@@ -81,6 +82,7 @@ class SuggestionInput {
     this.recoveryGates = SuggestionEngine.recoveryGatesSuggestion,
     this.earlierToday = 0,
     this.failureAllowed = true,
+    this.redStreak = false,
   });
 
   /// The slot's prescribed rep range. A single number (20) has an internal band of ±10 % ([SuggestionEngine.bandOf]).
@@ -140,26 +142,38 @@ class SuggestionInput {
 
   /// False where the program forbids attempting failure (Hack / pendulum squat, Smith bench): no drop sets are suggested there.
   final bool failureAllowed;
+
+  /// Red for days on end: lighter sets, and no asking to beat last time (a deload is what is suggested then).
+  final bool redStreak;
 }
 
 /// A suggested drop set right after a working set: lighter, to failure, no rest; "aim [reps]+".
 class DropTarget {
-  const DropTarget({required this.weight, required this.reps, required this.why});
+  const DropTarget({required this.weight, required this.reps, required this.why, this.rir = 0, this.pause});
   final double weight;
   final int reps;
   final String why;
 
-  Map<String, Object> toJson() => {'w': weight, 'r': reps, 'y': why};
+  /// Reps left at the end of it: 0 on a normal day, more on a lighter one.
+  final int rir;
+
+  /// Seconds before it: the second half of a set split by a short pause, at the same weight. Null = right away.
+  final int? pause;
+
+  Map<String, Object> toJson() => {'w': weight, 'r': reps, 'y': why, if (rir > 0) 'e': rir, 'p': ?pause};
   static DropTarget fromJson(Map<String, dynamic> j) =>
-      DropTarget(weight: (j['w'] as num).toDouble(), reps: (j['r'] as num).toInt(), why: j['y'] as String? ?? '');
+      DropTarget(weight: (j['w'] as num).toDouble(), reps: (j['r'] as num).toInt(), why: j['y'] as String? ?? '', rir: (j['e'] as num?)?.toInt() ?? 0, pause: (j['p'] as num?)?.toInt());
 }
 
 /// What one working set should aim for.
 class SetTarget {
-  const SetTarget({required this.weight, required this.reps, required this.repsHi, required this.rir, this.note, this.weightNote, this.band, this.drop});
+  const SetTarget({required this.weight, required this.reps, required this.repsHi, required this.rir, this.note, this.weightNote, this.band, this.drop, this.full});
 
   /// A suggested drop set after this set (first sessions at a weight reached by a big jump); null = none.
   final DropTarget? drop;
+
+  /// On a lighter day: what this set was last time, for whoever feels strong today. Null when it is the same set.
+  final ({double weight, int reps, int rir})? full;
 
   /// The band of a single-number slot (20 → 18–22); null for a normal range.
   final RepRange? band;
@@ -192,6 +206,7 @@ class SetTarget {
         'wn': ?weightNote,
         if (band != null) 'b': [band!.min, band!.max],
         if (drop != null) 'd': drop!.toJson(),
+        if (full != null) 'f': [full!.weight, full!.reps, full!.rir],
       };
 
   static SetTarget fromJson(Map<String, dynamic> j) => SetTarget(
@@ -203,6 +218,7 @@ class SetTarget {
         weightNote: j['wn'] as String?,
         band: j['b'] == null ? null : RepRange((j['b'] as List)[0] as int, (j['b'] as List)[1] as int),
         drop: j['d'] == null ? null : DropTarget.fromJson(j['d'] as Map<String, dynamic>),
+        full: switch (j['f']) { [final num w, final num r, final num e] => (weight: w.toDouble(), reps: r.toInt(), rir: e.toInt()), _ => null },
       );
 }
 
@@ -228,6 +244,31 @@ class JumpReadiness {
 String formatReps(double r) {
   final t = (r * 10).floorToDouble() / 10;
   return t == t.roundToDouble() ? t.toStringAsFixed(0) : t.toStringAsFixed(1);
+}
+
+/// The work of a lighter day against last time's, in kg (working sets; reps when the bodyweight is unknown).
+class LighterDayInfo {
+  const LighterDayInfo({required this.before, required this.work, required this.reason, this.bodyweight = 0, this.inReps = false});
+  final double before, work;
+  final String reason;
+
+  /// Added to every set's load (pull-ups); [inReps]: it is not known, so the work is the reps alone.
+  final double bodyweight;
+  final bool inReps;
+
+  /// The work of one set, as [before] and [work] count it.
+  double of(double weight, int reps) => inReps ? reps.toDouble() : (weight + bodyweight) * reps;
+
+  /// Asks for more than last time (not after days of Red).
+  bool get beats => work > before + 0.01;
+
+  int get percent => before <= 0 ? 0 : ((work / before - 1) * 100).round();
+  LighterDayInfo operator +(LighterDayInfo o) => LighterDayInfo(before: before + o.before, work: work + o.work, reason: reason, bodyweight: bodyweight, inReps: inReps || o.inReps);
+
+  Map<String, Object> toJson() => {'before': before, 'work': work, 'reason': reason, if (bodyweight > 0) 'bw': bodyweight, if (inReps) 'reps': true};
+  static LighterDayInfo? fromJson(Object? j) => j is Map<String, dynamic>
+      ? LighterDayInfo(before: (j['before'] as num).toDouble(), work: (j['work'] as num).toDouble(), reason: j['reason'] as String? ?? '', bodyweight: (j['bw'] as num?)?.toDouble() ?? 0, inReps: j['reps'] == true)
+      : null;
 }
 
 class Suggestion {
@@ -257,6 +298,7 @@ class Suggestion {
     this.dropNote,
     this.jumpReady,
     this.readyLineOverride,
+    this.lighterDay,
   });
 
   final SuggestionKind kind;
@@ -326,6 +368,9 @@ class Suggestion {
   /// A suggestion combined from several slots: their [jumpReady] lines, each named by its slot.
   final String? readyLineOverride;
 
+  /// A Yellow or Red day planned with less weight and no less work; the sets' [SetTarget.full] is last time.
+  final LighterDayInfo? lighterDay;
+
   /// The targets of the sets, from [setTargets] or, for a stored suggestion without them, set 1's weight and reps repeated.
   List<SetTarget> get perSet => setTargets.isNotEmpty
       ? setTargets
@@ -350,7 +395,7 @@ String formatRpe(double rpe) => rpe == rpe.roundToDouble() ? rpe.toStringAsFixed
 
 /// Double progression on the weights that exist, driven by **set 1**: the weight goes up when set 1 reaches the top of its range at its
 /// prescribed effort and every later set stays within one rep of the bottom; it is "failed" only when set 1 misses the bottom. Every
-/// working set has its own target. Readiness / recovery / nutrition never lower the weight or the volume. Every step is explained in
+/// working set has its own target. A Yellow or Red day may lower the weight, never the work ([lighterPlan]); recovery and nutrition lower neither. Every step is explained in
 /// [Suggestion.why].
 class SuggestionEngine {
   const SuggestionEngine();
@@ -398,7 +443,7 @@ class SuggestionEngine {
       if (!x.isDrop || x.isWarmup || !x.completed || x.reps <= 0) continue;
       final ratio = (x.weight + bodyweight) / top;
       if (ratio < dropCreditMin - 1e-9 || ratio > dropCreditMax + 1e-9) continue;
-      if (x.rpe != null && x.rpe! < 9.5) continue;
+      if ((x.rpe ?? 10.0 - (x.slotRir ?? 0)) < 9.5) continue;
       if (best == null || x.reps > best.reps) best = x;
     }
     return best;
@@ -463,8 +508,10 @@ class SuggestionEngine {
 
     // Readiness is applied after progression, so a small-deload day (load cut for recovery, not performance) or a deload week is not the
     // progression base. Use the last normal session instead.
-    final normal = all.where((l) => !l.techniqueDay).toList();
-    final logs = normal.isEmpty ? all : normal;
+    // A lighter day says nothing about the next weight when even its first set was lighter; else its first set counts, and the lighter
+    // ones after it stand for what they were.
+    final normal = [for (final l in all) if (!l.techniqueDay && !l.startsLighter) l.asFull];
+    final logs = normal.isEmpty ? [for (final l in all) l.asFull] : normal;
     final slot = input.range;
     final range = bandOf(slot);
     final single = slot.min == slot.max;
@@ -821,6 +868,8 @@ class SuggestionEngine {
     String? repeat;
     String? redOption;
     String? recoveryInfo;
+    LighterPlan? plan;
+    LighterDayInfo? lighterDay;
     if (r.loadPenaltyGroups.isNotEmpty) {
       why.add('Readiness: ${r.loadPenaltyGroups.join(', ')} volume over the last 7 days is above 1.5× your 4-week average '
           '→ readiness −${ReadinessCalculator.loadPenalty} for this exercise.');
@@ -854,13 +903,71 @@ class SuggestionEngine {
       fastTrack = false;
       stepAdvice = null;
       if (kind == SuggestionKind.increase) kind = SuggestionKind.addReps;
+      final red = band == ReadinessBand.red;
+      var inARow = 0;
+      for (final l in all.reversed) {
+        if (!l.isLighter) break;
+        inARow++;
+      }
+      // Yellow goes back to last time's weights after two lighter sessions; Red never has to.
+      final due = !red && inARow >= LighterDay.inARow;
+      if (band != ReadinessBand.green && !input.deload && !due) {
+        plan = lighterPlan(
+          full: [
+            for (var k = 0; k < n; k++)
+              FullSet(
+                weight: rw[k],
+                reps: rr[k].$1,
+                left: math.max(0, (10 - lastSets[math.min(k, lastSets.length - 1)].effectiveRpe).round()),
+                rir: efforts[k],
+              ),
+          ],
+          red: red,
+          // The first set of the exercise is the heavy one; the sets of a later slot (a back-off set) are not.
+          keepFirst: !red && input.earlierToday == 0,
+          grid: grid,
+          model: input.model,
+          bodyweight: bw,
+          // Drops belong on machines, cables and dumbbells: not on a heavy barbell lift, and not where failure is off limits.
+          drops: input.failureAllowed && !(input.compound && input.equipment == EquipmentKind.barbell),
+          minLoad: _minLoad(input),
+          beat: !input.redStreak,
+        );
+      }
+      if (plan != null) {
+        weights = [for (final s in plan.sets) s.weight];
+        reps = [for (final s in plan.sets) (s.reps, s.reps)];
+        adjustment = 'Lighter';
+        final first = (plan.sets.first.weight - rw.first).abs() < 0.01 && plan.sets.first.reps == rr.first.$1;
+        final how = plan.isSplit
+            ? '${first ? 'the last set' : 'each set'} ends early and goes on after ${LighterDay.pause} seconds'
+            : plan.hasDrops
+                ? '${first ? 'the last set' : 'each set'} ends early and a drop set finishes the work'
+                : first
+                    ? 'first set as last time, then lighter with more reps'
+                    : 'lighter weight, more reps';
+        final more = ((plan.work / plan.before - 1) * 100).round();
+        final bare = bw <= 0 && rw.any((w) => w <= 0);
+        final unit = bare ? 'reps' : 'kg';
+        final reason = '${band.label} day: $how';
+        lighterDay = LighterDayInfo(before: plan.before, work: plan.work, reason: reason, bodyweight: bw, inReps: bare);
+        decreaseWhy = reason;
+        why.add('Readiness: $cause → $how (${[
+          for (final s in plan.sets)
+            '${formatKg(s.weight)} × ${s.reps}${s.drop == null ? '' : s.pause != null ? ' + ${s.drop!.reps} after a pause' : ' + drop ${formatKg(s.drop!.weight)} × ${s.drop!.reps}'}',
+        ].join(', ')}): ${plan.work.round()} $unit in all, ${more > 0 ? '$more % more than' : more == 0 ? 'the same as' : '${-more} % less than'} last time (${plan.before.round()} $unit).');
+        why.add('Option: feeling strong? Last time was ${[for (var k = 0; k < n; k++) '${formatKg(rw[k])} × ${rr[k].$1}'].join(', ')}. Doing that again is never ego lifting.');
+        if (input.redStreak) why.add('Readiness: Red for days in a row, so this only keeps you moving. A deload week would help more.');
+      } else {
+      if (due) why.add('Readiness: lighter $inARow times in a row, so last time\'s weights are due today.');
       adjustment = 'Repeat';
       repeat = band == ReadinessBand.green ? 'recovery' : 'readiness';
       why.add('${band == ReadinessBand.green ? 'Recovery' : 'Readiness'}: $cause → repeat last session, each set as you did it '
-          '(${[for (var k = 0; k < n; k++) '${formatKg(weights[k])} × ${reps[k].$1}'].join(', ')}), all $sets sets. The weight is never lowered for readiness.');
+          '(${[for (var k = 0; k < n; k++) '${formatKg(weights[k])} × ${reps[k].$1}'].join(', ')}), all $sets sets.');
       if (band == ReadinessBand.red) {
         redOption = 'Red day: you can also stop 1 rep before failure today, same weight.';
         why.add('Readiness: $redOption');
+      }
       }
     } else {
       why.add('${band == ReadinessBand.green ? 'Recovery' : 'Readiness'}: $cause → no extra change.');
@@ -941,7 +1048,7 @@ class SuggestionEngine {
     // that is not taken to failure (rest and repeat instead).
     final drops = List<DropTarget?>.filled(n, null);
     String? dropNote;
-    if (jumpReady != null && repeat == null && !techniqueDay && kind != SuggestionKind.egoFreeze) {
+    if (jumpReady != null && repeat == null && plan == null && !techniqueDay && kind != SuggestionKind.egoFreeze) {
       if (!input.failureAllowed) {
         dropNote = restAndRepeatNote;
         why.add('Drop set: none here: $restAndRepeatNote');
@@ -961,13 +1068,32 @@ class SuggestionEngine {
       }
     }
 
+    if (plan != null) {
+      for (var k = 0; k < n; k++) {
+        final d = plan.sets[k].drop;
+        if (d == null) continue;
+        drops[k] = DropTarget(
+          weight: d.weight,
+          reps: d.reps,
+          rir: LighterDay.redLeft,
+          pause: plan.sets[k].pause,
+          why: plan.sets[k].pause != null ? 'The rest of the set, after a short pause' : 'The next lighter weight is a big step, so a drop finishes the work',
+        );
+      }
+    }
+    // A set that differs from last time's.
+    bool changed(int k) => plan != null &&
+        (plan.sets[k].drop != null ||
+            plan.sets[k].reps != lastSets[math.min(k, lastSets.length - 1)].reps ||
+            (plan.sets[k].weight - lastSets[math.min(k, lastSets.length - 1)].weight).abs() > 0.01);
     final targets = [
       for (var k = 0; k < n; k++)
         SetTarget(
           weight: weights[k],
           reps: reps[k].$1,
           repsHi: reps[k].$2,
-          rir: input.deload ? deloadRir : efforts[k],
+          rir: input.deload ? deloadRir : changed(k) ? plan!.sets[k].left.clamp(1, 3) : efforts[k],
+          full: changed(k) ? (weight: lastSets[math.min(k, lastSets.length - 1)].weight, reps: lastSets[math.min(k, lastSets.length - 1)].reps, rir: efforts[k]) : null,
           note: notes[k],
           weightNote: weightNotes[k],
           band: single ? range : null,
@@ -979,8 +1105,9 @@ class SuggestionEngine {
       weight: weight,
       reps: reps.first.$1,
       sets: sets,
-      rir: input.deload ? deloadRir : efforts.first,
+      rir: targets.first.rir,
       band: band,
+      lighterDay: lighterDay,
       headline: _headline(targets, adjustment, input.equipment, single ? slot : null),
       why: why,
       techniqueDay: techniqueDay,

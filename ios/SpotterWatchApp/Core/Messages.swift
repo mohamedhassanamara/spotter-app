@@ -6,6 +6,15 @@ public let watchProtocol = 1
 
 public enum SetKind: String, Codable, Sendable { case working, warmup, drop, myo, hold }
 
+/// A set as the day's other plan has it (`WatchExercise.day`). `rest` only where it changes.
+public struct OtherSet: Codable, Equatable, Sendable {
+  public var w: Double
+  public var r: Int
+  public var e: Int?
+  public var rest: Int?
+  public init(w: Double, r: Int, e: Int? = nil, rest: Int? = nil) { self.w = w; self.r = r; self.e = e; self.rest = rest }
+}
+
 public struct WatchSet: Codable, Equatable, Sendable {
   /// The iPhone's id, or the shared name while it has none.
   public var k: String
@@ -25,8 +34,13 @@ public struct WatchSet: Codable, Equatable, Sendable {
   /// Heavier than this and at fewer reps than `short` asks why.
   public var over: Double?
   public var short: Int?
+  /// Yellow and Red days: this set in the other plan. Nil when it stays as it is.
+  public var alt: OtherSet?
+  /// 1 = the drop that finishes a lighter set, 2 = its second half after a short pause. Both belong to the lighter plan only.
+  public var half: Int?
 
-  public init(k: String, a: String, kind: SetKind = .working, w: Double, r: Int, min: Int? = nil, max: Int? = nil, e: Int? = nil, rest: Int = 0, done: Bool? = nil, at: Double? = nil, over: Double? = nil, short: Int? = nil) {
+  public init(k: String, a: String, kind: SetKind = .working, w: Double, r: Int, min: Int? = nil, max: Int? = nil, e: Int? = nil, rest: Int = 0, done: Bool? = nil, at: Double? = nil, over: Double? = nil, short: Int? = nil, alt: OtherSet? = nil, half: Int? = nil) {
+    self.alt = alt; self.half = half
     self.k = k; self.a = a; self.kind = kind; self.w = w; self.r = r; self.min = min; self.max = max; self.e = e
     self.rest = rest; self.done = done; self.at = at; self.over = over; self.short = short
   }
@@ -57,12 +71,17 @@ public struct WatchExercise: Codable, Equatable, Sendable {
   public var grid: [Double]
   public var last: [Load]
   public var sets: [WatchSet]
+  /// A Yellow or Red day: "lighter", or "full" for last time's weights. Nil when there is nothing to choose.
+  public var day: String?
 
-  public init(k: String, a: String, x: String, n: String, ss: String? = nil, tip: String? = nil, grid: [Double] = [], last: [Load] = [], sets: [WatchSet]) {
+  public init(k: String, a: String, x: String, n: String, ss: String? = nil, tip: String? = nil, grid: [Double] = [], last: [Load] = [], sets: [WatchSet], day: String? = nil) {
+    self.day = day
     self.k = k; self.a = a; self.x = x; self.n = n; self.ss = ss; self.tip = tip; self.grid = grid; self.last = last; self.sets = sets
   }
 
   public var isDone: Bool { !sets.contains { !$0.isDone } }
+  /// Open sets can still go to the other plan.
+  public var canSwitch: Bool { day != nil && sets.contains { !$0.isDone && $0.alt != nil } }
 }
 
 public struct WatchSession: Codable, Equatable, Sendable {
@@ -101,6 +120,11 @@ public struct WatchSession: Codable, Equatable, Sendable {
   public var workingSets: [WatchSet] { sets.filter { $0.kind != .warmup } }
   public var doneCount: Int { workingSets.filter { $0.isDone }.count }
   public var openCount: Int { sets.filter { !$0.isDone }.count }
+  /// The open sets of a Yellow or Red day follow last time's weights; nil when there is nothing left to choose.
+  public var feelsGood: Bool? {
+    let open = exercises.filter { $0.canSwitch }
+    return open.isEmpty ? nil : open.allSatisfy { $0.day == "full" }
+  }
   public var volume: Double { workingSets.filter { $0.isDone && $0.kind != .hold }.reduce(0) { $0 + Swift.max(0, $1.w) * Double($1.r) } }
 
   public func position(of key: String) -> (ex: Int, set: Int)? {
@@ -124,7 +148,7 @@ public struct WatchSession: Codable, Equatable, Sendable {
       let same = all.filter { $0.kind == s.kind }
       let n = all[0...set].filter { $0.kind == s.kind }.count
       return "\(s.kind == .warmup ? "Warm-up" : "Set") \(n) of \(same.count)"
-    case .drop: return "Drop set"
+    case .drop: return s.half == 2 ? "Go on, same weight" : "Drop set"
     case .myo: return "Myo-reps"
     case .hold: return "Hold"
     }
@@ -230,7 +254,7 @@ public struct LiveState: Codable, Equatable, Sendable {
 
 /// Something done on the Watch, on its way to the iPhone.
 public struct Command: Codable, Equatable, Sendable {
-  public enum Op: String, Codable, Sendable { case start, log, unlog, edit, addSet, rest, skipRest, finish, discard, recording, record, setting
+  public enum Op: String, Codable, Sendable { case start, log, unlog, edit, addSet, day, rest, skipRest, finish, discard, recording, record, setting
     case cardioStart, cardioPause, cardioResume, cardioSkip, cardioFinish, cardioDiscard }
   public var id: String
   public var seq: Int
@@ -251,6 +275,8 @@ public struct Command: Codable, Equatable, Sendable {
   public var by: Int?
   public var rec: Bool?
   public var saver: Bool?
+  /// `day`: last time's weights (true) or the lighter plan; of exercise `ex`, or of all.
+  public var full: Bool?
   public var run: CardioRun?
   // What was recorded.
   public var saved: Bool?

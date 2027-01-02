@@ -44,8 +44,10 @@ class Guardrail {
 
   /// A working set more than 5 % heavier than the suggestion is an override.
   /// With a bodyweight suggestion (0 kg), any added load is an override.
-  bool isOverride({required double weight, required double? suggested, required bool isWarmup}) {
+  /// [full] is last time's weight on a lighter day: going back to it is no override.
+  bool isOverride({required double weight, required double? suggested, required bool isWarmup, double? full}) {
     if (isWarmup || suggested == null) return false;
+    if (full != null && full > suggested) suggested = full;
     if (suggested <= 0) return weight > 0;
     return weight > suggested * (1 + overrideTolerance) + 1e-9;
   }

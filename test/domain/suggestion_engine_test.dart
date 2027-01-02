@@ -232,16 +232,17 @@ void main() {
       expect(s.kind, SuggestionKind.addReps);
     });
 
-    test('Red, isolation: repeat last session, every set', () {
+    test('Red: about 10 % lighter, more reps, more work', () {
       final s = run(topAtEight, score: 30);
-      expect(s.weight, 80);
-      expect(s.reps, 10);
+      expect(s.weight, 72.5);
+      expect(s.reps, 12);
       expect(s.sets, 3);
-      expect(s.techniqueDay, isFalse, reason: 'a repeat is a normal session for progression');
-      expect(s.headline, 'Repeat: 80 kg × 10, 3 sets, stop at 2 reps in reserve');
+      expect(s.techniqueDay, isFalse);
+      expect(s.lighterDay!.work, greaterThan(80 * 30));
+      expect(s.headline, startsWith('Lighter: 72.5 kg × 12'));
     });
 
-    test('Red, compound: repeat last session, the weight is never lowered', () {
+    test('Red, heavy barbell lift: lighter too, never with a drop set', () {
       final s = const SuggestionEngine().suggest(SuggestionInput(
         range: RepRange.compound,
         targetSets: 3,
@@ -253,11 +254,10 @@ void main() {
         now: now,
         compound: true,
       ));
-      expect(s.weight, 80);
-      expect(s.reps, 10);
+      expect(s.weight, 72.5);
       expect(s.sets, 3);
-      expect(s.headline, startsWith('Repeat: 80 kg'));
-      expect(s.downNote, isNull);
+      expect(s.perSet.every((t) => t.drop == null), isTrue);
+      expect(s.downNote, startsWith('↓ from 80 kg: Red day'));
     });
 
     test('training-load penalty turns a neutral 60 into Yellow (50)', () {
@@ -294,9 +294,10 @@ void main() {
       expect(s.weight, -25);
     });
 
-    test('Red day (isolation input): repeat last session, every set', () {
+    test('Red day: more assistance, more reps', () {
       final s = assisted([log([(-25, 5, 9), (-25, 5, 9)])], score: 30);
-      expect(s.weight, -25);
+      expect(s.weight, lessThan(-25));
+      expect(s.reps, greaterThan(5));
       expect(s.sets, 3);
     });
 

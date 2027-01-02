@@ -146,6 +146,15 @@ public struct Deck: Codable, Equatable, Sendable {
     return session?.exercises[exercise].sets.last?.k
   }
 
+  /// A Yellow or Red day to last time's weights, or back to the lighter plan: every exercise, or only [exercise].
+  public mutating func feelGood(_ full: Bool, exercise: Int? = nil, now: Date = Date()) {
+    guard let s = session, s.run == nil else { return }
+    var c = Command(op: .day, sid: s.id)
+    c.full = full
+    if let i = exercise { guard s.exercises.indices.contains(i) else { return }; c.ex = s.exercises[i].k }
+    add(c, now: now)
+  }
+
   public mutating func adjustRest(by seconds: Int, now: Date = Date()) {
     guard let s = session, s.restEnd != nil else { return }
     var c = Command(op: .rest, sid: s.id)
@@ -206,6 +215,26 @@ public struct Deck: Codable, Equatable, Sendable {
       let name = "\(e.a):s\(n)"
       s.exercises[i].sets.append(WatchSet(k: name, a: name, w: last?.w ?? 0, r: last?.r ?? 8, min: last?.min, max: last?.max, e: last?.e ?? 2, rest: last?.rest ?? 90, over: last?.over, short: last?.short))
       if let before = e.sets.last, let at = s.order.firstIndex(where: { before.matches($0) }) { s.order.insert(name, at: at + 1) } else { s.order.append(name) }
+    case .day:
+      let full = c.full ?? false, to = full ? "full" : "lighter"
+      for i in s.exercises.indices where s.exercises[i].day != nil && s.exercises[i].day != to && (c.ex == nil || s.exercises[i].k == c.ex || s.exercises[i].a == c.ex) {
+        var gone: [WatchSet] = [], open = false
+        for j in s.exercises[i].sets.indices {
+          var x = s.exercises[i].sets[j]
+          if x.kind == .working { open = !x.isDone }
+          // The drop of a lighter set goes with it; the iPhone brings it back with the lighter plan.
+          if full, open, !x.isDone, x.half != nil { gone.append(x) }
+          guard !x.isDone, let o = x.alt else { continue }
+          x.alt = OtherSet(w: x.w, r: x.r, e: x.e)
+          x.w = o.w; x.r = o.r
+          if x.e != nil { x.e = o.e ?? x.e }
+          x.rest = o.rest ?? x.rest
+          s.exercises[i].sets[j] = x
+        }
+        s.exercises[i].sets.removeAll { x in gone.contains { $0.a == x.a } }
+        s.order.removeAll { key in gone.contains { $0.matches(key) } }
+        s.exercises[i].day = to
+      }
     case .rest:
       guard let end = s.restEnd else { return }
       let next = end + Double(c.by ?? 0) * 1000

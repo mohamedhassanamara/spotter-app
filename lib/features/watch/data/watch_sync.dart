@@ -542,6 +542,9 @@ class WatchSync {
       case 'addSet':
         final ex = _exercise(session, c.text('ex'));
         if (ex != null) await _repo.addSet(ex);
+      case 'day':
+        final only = c.text('ex');
+        await _repo.useFullWeights([for (final e in session.exercises) if (only == null || e == _exercise(session, only)) e], full: c.flag('full'));
       case 'rest':
         await rest.adjust(c.integer('by') ?? 0);
       case 'skipRest':

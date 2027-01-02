@@ -127,6 +127,12 @@ data class Deck(
         return next.session?.exercises?.get(exercise)?.sets?.lastOrNull()?.let { next to it.k }
     }
 
+    /** A Yellow or Red day to last time's weights, or back to the lighter plan: every exercise, or only [exercise]. */
+    fun feelGood(full: Boolean, exercise: Int? = null, now: Long): Deck {
+        val s = session?.takeIf { it.run == null } ?: return this
+        return add(Command(Op.Day, s.id, ex = exercise?.let { (s.exercises.getOrNull(it) ?: return this).k }, full = full), now)
+    }
+
     fun adjustRest(seconds: Int, now: Long): Deck {
         val s = session?.takeIf { it.restEnd != null } ?: return this
         return add(Command(Op.Rest, s.id, by = seconds), now)
@@ -172,6 +178,25 @@ private fun WatchSession.after(c: Command): WatchSession = when (c.op) {
                 order = if (at < 0) order + name else order.take(at + 1) + name + order.drop(at + 1),
             )
         }
+    }
+    Op.Day -> {
+        val full = c.full == true
+        val to = if (full) "full" else "lighter"
+        val gone = mutableListOf<WatchSet>()
+        val changed = exercises.map { e ->
+            if (e.day == null || e.day == to || (c.ex != null && e.k != c.ex && e.a != c.ex)) return@map e
+            var open = false
+            val sets = e.sets.mapNotNull { x ->
+                if (x.kind == SetKind.Working) open = !x.isDone
+                // The drop of a lighter set goes with it; the phone brings it back with the lighter plan.
+                if (full && open && !x.isDone && x.half != null) { gone += x; return@mapNotNull null }
+                val o = x.alt
+                if (x.isDone || o == null) x
+                else x.copy(w = o.w, r = o.r, e = if (x.e == null) null else o.e ?: x.e, rest = o.rest ?: x.rest, alt = OtherSet(x.w, x.r, x.e))
+            }
+            e.copy(sets = sets, day = to)
+        }
+        copy(exercises = changed, order = order.filterNot { key -> gone.any { it.matches(key) } })
     }
     Op.Rest -> restEnd?.let { end ->
         val next = (end + (c.by ?: 0) * 1000L).takeIf { it > c.at }

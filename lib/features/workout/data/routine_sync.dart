@@ -67,7 +67,7 @@ Set<int> _stoodIn(List<ActiveExercise> session, Map<int, RoutineExercise> byId) 
 List<PlannedSet>? _targetsOf(ActiveExercise e) {
   final sets = [for (final s in e.sets) if (!s.isWarmup && s.setType == null) s];
   if (sets.isEmpty || sets.any((s) => s.targetRepMin == null || s.targetRepMax == null)) return null;
-  return [for (final s in sets) PlannedSet(s.targetRepMin!, s.targetRepMax!, s.targetRir ?? e.row.targetRir)];
+  return [for (final s in sets) PlannedSet(s.targetRepMin!, s.targetRepMax!, s.fullRir ?? s.targetRir ?? e.row.targetRir)];
 }
 
 /// Compares the session with its routine: exercises added, removed, replaced, reordered; working-set

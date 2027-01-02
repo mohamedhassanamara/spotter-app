@@ -35,6 +35,10 @@ enum class SetKind {
     @SerialName("hold") Hold,
 }
 
+/** A set as the day's other plan has it ([WatchExercise.day]). [rest] only where it changes. */
+@Serializable
+data class OtherSet(val w: Double, val r: Int, val e: Int? = null, val rest: Int? = null)
+
 @Serializable
 data class WatchSet(
     /** The phone's id, or the shared name while it has none. */
@@ -55,6 +59,10 @@ data class WatchSet(
     /** Heavier than this and at fewer reps than [short] asks why. */
     val over: Double? = null,
     val short: Int? = null,
+    /** Yellow and Red days: this set in the other plan. Null when it stays as it is. */
+    val alt: OtherSet? = null,
+    /** 1 = the drop that finishes a lighter set, 2 = its second half after a short pause. Both belong to the lighter plan only. */
+    val half: Int? = null,
 ) {
     val isDone get() = done == true
     fun matches(key: String) = k == key || a == key
@@ -77,8 +85,13 @@ data class WatchExercise(
     val grid: List<Double> = emptyList(),
     val last: List<Load> = emptyList(),
     val sets: List<WatchSet>,
+    /** A Yellow or Red day: "lighter", or "full" for last time's weights. Null when there is nothing to choose. */
+    val day: String? = null,
 ) {
     val isDone get() = sets.none { !it.isDone }
+
+    /** Open sets can still go to the other plan. */
+    val canSwitch get() = day != null && sets.any { !it.isDone && it.alt != null }
 }
 
 data class Position(val ex: Int, val set: Int)
@@ -111,6 +124,9 @@ data class WatchSession(
     val sets get() = exercises.flatMap { it.sets }
     val workingSets get() = sets.filter { it.kind != SetKind.Warmup }
     val doneCount get() = workingSets.count { it.isDone }
+
+    /** The open sets of a Yellow or Red day follow last time's weights; null when there is nothing left to choose. */
+    val feelsGood: Boolean? get() = exercises.filter { it.canSwitch }.takeIf { it.isNotEmpty() }?.all { it.day == "full" }
     val volume get() = workingSets.filter { it.isDone && it.kind != SetKind.Hold }.sumOf { max(0.0, it.w) * it.r }
     val lastDone get() = sets.filter { it.isDone }.maxByOrNull { it.at ?: 0 }
 
@@ -142,7 +158,7 @@ data class WatchSession(
                 val n = all.take(p.set + 1).count { it.kind == s.kind }
                 "${if (s.kind == SetKind.Warmup) "Warm-up" else "Set"} $n of ${all.count { it.kind == s.kind }}"
             }
-            SetKind.Drop -> "Drop set"
+            SetKind.Drop -> if (s.half == 2) "Go on, same weight" else "Drop set"
             SetKind.Myo -> "Myo-reps"
             SetKind.Hold -> "Hold"
         }
@@ -240,6 +256,7 @@ enum class Op {
     @SerialName("unlog") Unlog,
     @SerialName("edit") Edit,
     @SerialName("addSet") AddSet,
+    @SerialName("day") Day,
     @SerialName("rest") Rest,
     @SerialName("skipRest") SkipRest,
     @SerialName("finish") Finish,
@@ -277,6 +294,8 @@ data class Command(
     val by: Int? = null,
     val rec: Boolean? = null,
     val saver: Boolean? = null,
+    /** [Op.Day]: last time's weights (true) or the lighter plan; of exercise [ex], or of all. */
+    val full: Boolean? = null,
     val run: CardioRun? = null,
     // What was recorded. Wear OS has no Health Connect of its own, so the whole of it goes to the phone, which saves it.
     val saved: Boolean? = null,

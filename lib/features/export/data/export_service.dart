@@ -47,6 +47,7 @@ class ExportService {
       'rest_seconds': s.restSeconds,
       'target_rep_min': s.targetRepMin,
       'target_rep_max': s.targetRepMax,
+      if (s.fullWeight != null) ...{'full_weight_kg': s.fullWeight, 'full_reps': s.fullReps, 'full_rir': s.fullRir, 'target_rir': s.targetRir},
       'is_ego_set': s.isOverride && s.targetRepMin != null && s.reps < s.targetRepMin!,
     };
   }

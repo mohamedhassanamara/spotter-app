@@ -34,6 +34,14 @@ const STEPS = [
   },
   {
     n: "04",
+    title: ["Rough night?", "Still ahead."],
+    body: "On a Yellow or Red day the coach takes weight off and adds reps, a drop set or a short pause, so the workout still beats last time. Feel good anyway? One tap brings last time's weights back.",
+    points: ["Your first set stays as last time on Yellow", "See how close you are to beating last time", "Switch the whole workout or one exercise, on your wrist too"],
+    img: "logger-lighter",
+    alt: "Logger on a Red day: the lighter plan with its switch and the line to beat",
+  },
+  {
+    n: "05",
     title: ["Plate math,", "done for you."],
     body: "Tell Spotter what plates your gym has. It shows exactly what goes on each side, and what changes from the last set.",
     points: ["Your own plate inventory and bars", "Smith machine and stack add-ons", "Fewest plate changes between sets"],
@@ -41,7 +49,7 @@ const STEPS = [
     alt: "Plate sheet showing what to load on each side",
   },
   {
-    n: "05",
+    n: "06",
     title: ["A buddy", "between sets."],
     body: "Your Spotter reacts to your sets, cheers PRs and keeps the ego in check. In your headphones, if you want: it can talk.",
     points: ["Rest timer with the last seconds you can feel", "Quiet, Normal or Chatty", "Voice only through headphones"],
@@ -49,7 +57,7 @@ const STEPS = [
     alt: "Logger while resting, with the Spotter's message",
   },
   {
-    n: "06",
+    n: "07",
     title: ["Finish.", "Collect."],
     body: "The last set ends with a moment of its own: your Spotter goes off, the numbers land one by one, ranks move and the coins come in.",
     points: ["Records, volume and effort, counted up", "Rank-ups with a full-screen moment", "XP into your level, credits for the store"],

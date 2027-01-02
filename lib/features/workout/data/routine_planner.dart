@@ -6,6 +6,7 @@ import '../../../app_providers.dart';
 import '../../../core/db/database.dart';
 import '../../../core/domain/training.dart';
 import '../../coach/data/coach_context.dart';
+import '../../coach/domain/suggestion_engine.dart' show Suggestion;
 import '../../library/domain/exercise_info.dart';
 import '../../program/data/program_repository.dart';
 import '../../program/domain/program.dart';
@@ -55,6 +56,12 @@ class RoutinePlanner {
     };
   }
 
+  /// Set [i] of [s]: on a lighter day each has its own weight.
+  (double, int) _setOf(Suggestion s, int i) {
+    if (s.lighterDay == null || i >= s.setTargets.length) return (s.weight, s.reps);
+    return (s.setTargets[i].weight, s.setTargets[i].reps);
+  }
+
   Map<String, Object?> _exercise(RoutineExercise re, ExerciseInfo info, CoachContext coach, Program program, {required bool firstOfDay}) {
     final slots = decodeSlots(re.programSlots);
     final override = re.overrideRepMin != null && re.overrideRepMax != null ? RepRange(re.overrideRepMin!, re.overrideRepMax!) : null;
@@ -75,7 +82,9 @@ class RoutinePlanner {
         groups.last.add(p);
       }
       if (groups.isNotEmpty) {
-        final suggestions = [for (final g in groups) coach.suggest(info, g.first.repRange, g.length, g.first.targetRir ?? 0)];
+        final suggestions = [
+          for (var g = 0; g < groups.length; g++) coach.suggest(info, groups[g].first.repRange, groups[g].length, groups[g].first.targetRir ?? 0, earlierToday: g),
+        ];
         final main = suggestions.first;
         final firstRange = groups.first.first.repRange, firstSlot = own != null ? null : program.slot(groups.first.first.slotId);
         headline = main.headline;
@@ -90,8 +99,9 @@ class RoutinePlanner {
           }
         }
         for (var g = 0; g < groups.length; g++) {
-          for (final p in groups[g]) {
-            sets.add({'w': _q(suggestions[g].weight), 'r': suggestions[g].reps, 'min': p.repRange.min, 'max': p.repRange.max, if (p.targetRir != null) 'rir': p.targetRir});
+          for (final (i, p) in groups[g].indexed) {
+            final t = _setOf(suggestions[g], i);
+            sets.add({'w': _q(t.$1), 'r': t.$2, 'min': p.repRange.min, 'max': p.repRange.max, if (p.targetRir != null) 'rir': p.targetRir});
           }
         }
       } else {
@@ -102,7 +112,8 @@ class RoutinePlanner {
       headline = s.headline;
       rampUp = s.rampUp;
       for (var i = 0; i < s.sets; i++) {
-        sets.add({'w': _q(s.weight), 'r': s.reps, 'min': repMin, 'max': repMax, 'rir': re.targetRir});
+        final t = _setOf(s, i);
+        sets.add({'w': _q(t.$1), 'r': t.$2, 'min': repMin, 'max': repMax, 'rir': re.targetRir});
       }
     }
 

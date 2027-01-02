@@ -229,6 +229,10 @@ class SpotterImportService {
                   // Older files have no per-set target, only whether the reps fell below it.
                   targetRepMin: Value(_i(w['target_rep_min']) ?? (w['is_ego_set'] == true ? (_i(w['reps']) ?? 0) + 1 : null)),
                   targetRepMax: Value(_i(w['target_rep_max'])),
+                  targetRir: Value(_i(w['target_rir'])),
+                  fullWeight: Value(_d(w['full_weight_kg'])),
+                  fullReps: Value(_i(w['full_reps'])),
+                  fullRir: Value(_i(w['full_rir'])),
                   setType: Value(type == 'warmup' || type == 'working' ? null : type),
                   partials: Value(w['partials'] == true),
                   restSeconds: Value(_i(w['rest_seconds'])),

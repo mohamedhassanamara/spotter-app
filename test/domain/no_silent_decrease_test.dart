@@ -14,7 +14,8 @@ import 'package:spotter/features/library/data/exercise_repository.dart';
 import 'package:spotter/features/library/domain/exercise_info.dart';
 
 /// The rule: hitting the top of the rep range at the prescribed effort NEVER leads to a lower weight (either +1 step, or the
-/// same weight with reps extended past the range), whatever the exercise, its weights, the readiness or the recovery. And
+/// same weight with reps extended past the range), whatever the exercise, its weights or the recovery. On a Yellow or Red day the
+/// weight may be lower, never the work, and never the first set of a Yellow day. And
 /// every suggestion below the last working weight carries a stated reason.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -70,6 +71,14 @@ void main() {
                     energy: deficit ? const EnergyContext(avg7: 100, slopePerWeek: -0.5) : EnergyContext.none,
                   ));
                   cases++;
+                  final light = s.lighterDay;
+                  if (light != null) {
+                    expect(score, lessThan(55));
+                    expect(light.work, greaterThanOrEqualTo(light.before - 0.01), reason: info.id);
+                    if (score == 45) expect((s.weight, s.reps), (w, range.max), reason: info.id);
+                    if (s.perSet.any((t) => t.weight < w - 0.01)) expect(s.downNote, contains('day: '), reason: info.id);
+                    continue;
+                  }
                   if (s.weight < w - 0.01) {
                     fail('${info.name} (${info.id}): top of $range at RIR $rir with $w kg → ${s.weight} kg, score $score, '
                         'fatigued $fatigued, deficit $deficit\n${s.why.join('\n')}');
@@ -131,7 +140,8 @@ void main() {
         fatigued: rng.nextBool() ? const ['Chest'] : const [],
       ));
       final last = history.last.workingSets.first.weight; // progression reads from set 1
-      if (s.weight < last - 0.01 && matched) {
+      final lighter = s.perSet.indexed.any((e) => e.$2.weight < math.min(last, history.last.workingSets[math.min(e.$1, history.last.workingSets.length - 1)].weight) - 0.01);
+      if (matched && (s.weight < last - 0.01 || (s.lighterDay != null && lighter))) {
         decreases++;
         expect(s.downNote, isNotNull, reason: 'case $i: ${info.id} $last → ${s.weight}');
         expect(s.downNote, startsWith('↓ from '));

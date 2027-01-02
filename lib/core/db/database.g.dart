@@ -4672,6 +4672,39 @@ class $WorkoutSetsTable extends WorkoutSets
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _fullWeightMeta = const VerificationMeta(
+    'fullWeight',
+  );
+  @override
+  late final GeneratedColumn<double> fullWeight = GeneratedColumn<double>(
+    'full_weight',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _fullRepsMeta = const VerificationMeta(
+    'fullReps',
+  );
+  @override
+  late final GeneratedColumn<int> fullReps = GeneratedColumn<int>(
+    'full_reps',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _fullRirMeta = const VerificationMeta(
+    'fullRir',
+  );
+  @override
+  late final GeneratedColumn<int> fullRir = GeneratedColumn<int>(
+    'full_rir',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _restSecondsMeta = const VerificationMeta(
     'restSeconds',
   );
@@ -4706,6 +4739,9 @@ class $WorkoutSetsTable extends WorkoutSets
     partials,
     adjustedFrom,
     adjustReason,
+    fullWeight,
+    fullReps,
+    fullRir,
     restSeconds,
   ];
   @override
@@ -4874,6 +4910,24 @@ class $WorkoutSetsTable extends WorkoutSets
         ),
       );
     }
+    if (data.containsKey('full_weight')) {
+      context.handle(
+        _fullWeightMeta,
+        fullWeight.isAcceptableOrUnknown(data['full_weight']!, _fullWeightMeta),
+      );
+    }
+    if (data.containsKey('full_reps')) {
+      context.handle(
+        _fullRepsMeta,
+        fullReps.isAcceptableOrUnknown(data['full_reps']!, _fullRepsMeta),
+      );
+    }
+    if (data.containsKey('full_rir')) {
+      context.handle(
+        _fullRirMeta,
+        fullRir.isAcceptableOrUnknown(data['full_rir']!, _fullRirMeta),
+      );
+    }
     if (data.containsKey('rest_seconds')) {
       context.handle(
         _restSecondsMeta,
@@ -4976,6 +5030,18 @@ class $WorkoutSetsTable extends WorkoutSets
         DriftSqlType.string,
         data['${effectivePrefix}adjust_reason'],
       ),
+      fullWeight: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}full_weight'],
+      ),
+      fullReps: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}full_reps'],
+      ),
+      fullRir: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}full_rir'],
+      ),
       restSeconds: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}rest_seconds'],
@@ -5025,6 +5091,12 @@ class WorkoutSet extends DataClass implements Insertable<WorkoutSet> {
   final double? adjustedFrom;
   final String? adjustReason;
 
+  /// v22: a Yellow or Red day planned this set lighter: what it was last time (weight, reps) and the reps in reserve it is normally
+  /// prescribed. Null on every other set. [suggestedWeight] and [targetRir] are today's.
+  final double? fullWeight;
+  final int? fullReps;
+  final int? fullRir;
+
   /// v12: the rest actually taken before this set, in seconds: from the previous set's ✓ to this ✓, or to the moment the rest
   /// timer was skipped. Null for a first set, warm-ups after nothing, or an unticked set.
   final int? restSeconds;
@@ -5050,6 +5122,9 @@ class WorkoutSet extends DataClass implements Insertable<WorkoutSet> {
     required this.partials,
     this.adjustedFrom,
     this.adjustReason,
+    this.fullWeight,
+    this.fullReps,
+    this.fullRir,
     this.restSeconds,
   });
   @override
@@ -5099,6 +5174,15 @@ class WorkoutSet extends DataClass implements Insertable<WorkoutSet> {
     }
     if (!nullToAbsent || adjustReason != null) {
       map['adjust_reason'] = Variable<String>(adjustReason);
+    }
+    if (!nullToAbsent || fullWeight != null) {
+      map['full_weight'] = Variable<double>(fullWeight);
+    }
+    if (!nullToAbsent || fullReps != null) {
+      map['full_reps'] = Variable<int>(fullReps);
+    }
+    if (!nullToAbsent || fullRir != null) {
+      map['full_rir'] = Variable<int>(fullRir);
     }
     if (!nullToAbsent || restSeconds != null) {
       map['rest_seconds'] = Variable<int>(restSeconds);
@@ -5151,6 +5235,15 @@ class WorkoutSet extends DataClass implements Insertable<WorkoutSet> {
       adjustReason: adjustReason == null && nullToAbsent
           ? const Value.absent()
           : Value(adjustReason),
+      fullWeight: fullWeight == null && nullToAbsent
+          ? const Value.absent()
+          : Value(fullWeight),
+      fullReps: fullReps == null && nullToAbsent
+          ? const Value.absent()
+          : Value(fullReps),
+      fullRir: fullRir == null && nullToAbsent
+          ? const Value.absent()
+          : Value(fullRir),
       restSeconds: restSeconds == null && nullToAbsent
           ? const Value.absent()
           : Value(restSeconds),
@@ -5184,6 +5277,9 @@ class WorkoutSet extends DataClass implements Insertable<WorkoutSet> {
       partials: serializer.fromJson<bool>(json['partials']),
       adjustedFrom: serializer.fromJson<double?>(json['adjustedFrom']),
       adjustReason: serializer.fromJson<String?>(json['adjustReason']),
+      fullWeight: serializer.fromJson<double?>(json['fullWeight']),
+      fullReps: serializer.fromJson<int?>(json['fullReps']),
+      fullRir: serializer.fromJson<int?>(json['fullRir']),
       restSeconds: serializer.fromJson<int?>(json['restSeconds']),
     );
   }
@@ -5212,6 +5308,9 @@ class WorkoutSet extends DataClass implements Insertable<WorkoutSet> {
       'partials': serializer.toJson<bool>(partials),
       'adjustedFrom': serializer.toJson<double?>(adjustedFrom),
       'adjustReason': serializer.toJson<String?>(adjustReason),
+      'fullWeight': serializer.toJson<double?>(fullWeight),
+      'fullReps': serializer.toJson<int?>(fullReps),
+      'fullRir': serializer.toJson<int?>(fullRir),
       'restSeconds': serializer.toJson<int?>(restSeconds),
     };
   }
@@ -5238,6 +5337,9 @@ class WorkoutSet extends DataClass implements Insertable<WorkoutSet> {
     bool? partials,
     Value<double?> adjustedFrom = const Value.absent(),
     Value<String?> adjustReason = const Value.absent(),
+    Value<double?> fullWeight = const Value.absent(),
+    Value<int?> fullReps = const Value.absent(),
+    Value<int?> fullRir = const Value.absent(),
     Value<int?> restSeconds = const Value.absent(),
   }) => WorkoutSet(
     id: id ?? this.id,
@@ -5267,6 +5369,9 @@ class WorkoutSet extends DataClass implements Insertable<WorkoutSet> {
     partials: partials ?? this.partials,
     adjustedFrom: adjustedFrom.present ? adjustedFrom.value : this.adjustedFrom,
     adjustReason: adjustReason.present ? adjustReason.value : this.adjustReason,
+    fullWeight: fullWeight.present ? fullWeight.value : this.fullWeight,
+    fullReps: fullReps.present ? fullReps.value : this.fullReps,
+    fullRir: fullRir.present ? fullRir.value : this.fullRir,
     restSeconds: restSeconds.present ? restSeconds.value : this.restSeconds,
   );
   WorkoutSet copyWithCompanion(WorkoutSetsCompanion data) {
@@ -5312,6 +5417,11 @@ class WorkoutSet extends DataClass implements Insertable<WorkoutSet> {
       adjustReason: data.adjustReason.present
           ? data.adjustReason.value
           : this.adjustReason,
+      fullWeight: data.fullWeight.present
+          ? data.fullWeight.value
+          : this.fullWeight,
+      fullReps: data.fullReps.present ? data.fullReps.value : this.fullReps,
+      fullRir: data.fullRir.present ? data.fullRir.value : this.fullRir,
       restSeconds: data.restSeconds.present
           ? data.restSeconds.value
           : this.restSeconds,
@@ -5342,6 +5452,9 @@ class WorkoutSet extends DataClass implements Insertable<WorkoutSet> {
           ..write('partials: $partials, ')
           ..write('adjustedFrom: $adjustedFrom, ')
           ..write('adjustReason: $adjustReason, ')
+          ..write('fullWeight: $fullWeight, ')
+          ..write('fullReps: $fullReps, ')
+          ..write('fullRir: $fullRir, ')
           ..write('restSeconds: $restSeconds')
           ..write(')'))
         .toString();
@@ -5370,6 +5483,9 @@ class WorkoutSet extends DataClass implements Insertable<WorkoutSet> {
     partials,
     adjustedFrom,
     adjustReason,
+    fullWeight,
+    fullReps,
+    fullRir,
     restSeconds,
   ]);
   @override
@@ -5397,6 +5513,9 @@ class WorkoutSet extends DataClass implements Insertable<WorkoutSet> {
           other.partials == this.partials &&
           other.adjustedFrom == this.adjustedFrom &&
           other.adjustReason == this.adjustReason &&
+          other.fullWeight == this.fullWeight &&
+          other.fullReps == this.fullReps &&
+          other.fullRir == this.fullRir &&
           other.restSeconds == this.restSeconds);
 }
 
@@ -5422,6 +5541,9 @@ class WorkoutSetsCompanion extends UpdateCompanion<WorkoutSet> {
   final Value<bool> partials;
   final Value<double?> adjustedFrom;
   final Value<String?> adjustReason;
+  final Value<double?> fullWeight;
+  final Value<int?> fullReps;
+  final Value<int?> fullRir;
   final Value<int?> restSeconds;
   const WorkoutSetsCompanion({
     this.id = const Value.absent(),
@@ -5445,6 +5567,9 @@ class WorkoutSetsCompanion extends UpdateCompanion<WorkoutSet> {
     this.partials = const Value.absent(),
     this.adjustedFrom = const Value.absent(),
     this.adjustReason = const Value.absent(),
+    this.fullWeight = const Value.absent(),
+    this.fullReps = const Value.absent(),
+    this.fullRir = const Value.absent(),
     this.restSeconds = const Value.absent(),
   });
   WorkoutSetsCompanion.insert({
@@ -5469,6 +5594,9 @@ class WorkoutSetsCompanion extends UpdateCompanion<WorkoutSet> {
     this.partials = const Value.absent(),
     this.adjustedFrom = const Value.absent(),
     this.adjustReason = const Value.absent(),
+    this.fullWeight = const Value.absent(),
+    this.fullReps = const Value.absent(),
+    this.fullRir = const Value.absent(),
     this.restSeconds = const Value.absent(),
   }) : sessionExerciseId = Value(sessionExerciseId),
        position = Value(position);
@@ -5494,6 +5622,9 @@ class WorkoutSetsCompanion extends UpdateCompanion<WorkoutSet> {
     Expression<bool>? partials,
     Expression<double>? adjustedFrom,
     Expression<String>? adjustReason,
+    Expression<double>? fullWeight,
+    Expression<int>? fullReps,
+    Expression<int>? fullRir,
     Expression<int>? restSeconds,
   }) {
     return RawValuesInsertable({
@@ -5518,6 +5649,9 @@ class WorkoutSetsCompanion extends UpdateCompanion<WorkoutSet> {
       if (partials != null) 'partials': partials,
       if (adjustedFrom != null) 'adjusted_from': adjustedFrom,
       if (adjustReason != null) 'adjust_reason': adjustReason,
+      if (fullWeight != null) 'full_weight': fullWeight,
+      if (fullReps != null) 'full_reps': fullReps,
+      if (fullRir != null) 'full_rir': fullRir,
       if (restSeconds != null) 'rest_seconds': restSeconds,
     });
   }
@@ -5544,6 +5678,9 @@ class WorkoutSetsCompanion extends UpdateCompanion<WorkoutSet> {
     Value<bool>? partials,
     Value<double?>? adjustedFrom,
     Value<String?>? adjustReason,
+    Value<double?>? fullWeight,
+    Value<int?>? fullReps,
+    Value<int?>? fullRir,
     Value<int?>? restSeconds,
   }) {
     return WorkoutSetsCompanion(
@@ -5568,6 +5705,9 @@ class WorkoutSetsCompanion extends UpdateCompanion<WorkoutSet> {
       partials: partials ?? this.partials,
       adjustedFrom: adjustedFrom ?? this.adjustedFrom,
       adjustReason: adjustReason ?? this.adjustReason,
+      fullWeight: fullWeight ?? this.fullWeight,
+      fullReps: fullReps ?? this.fullReps,
+      fullRir: fullRir ?? this.fullRir,
       restSeconds: restSeconds ?? this.restSeconds,
     );
   }
@@ -5638,6 +5778,15 @@ class WorkoutSetsCompanion extends UpdateCompanion<WorkoutSet> {
     if (adjustReason.present) {
       map['adjust_reason'] = Variable<String>(adjustReason.value);
     }
+    if (fullWeight.present) {
+      map['full_weight'] = Variable<double>(fullWeight.value);
+    }
+    if (fullReps.present) {
+      map['full_reps'] = Variable<int>(fullReps.value);
+    }
+    if (fullRir.present) {
+      map['full_rir'] = Variable<int>(fullRir.value);
+    }
     if (restSeconds.present) {
       map['rest_seconds'] = Variable<int>(restSeconds.value);
     }
@@ -5668,6 +5817,9 @@ class WorkoutSetsCompanion extends UpdateCompanion<WorkoutSet> {
           ..write('partials: $partials, ')
           ..write('adjustedFrom: $adjustedFrom, ')
           ..write('adjustReason: $adjustReason, ')
+          ..write('fullWeight: $fullWeight, ')
+          ..write('fullReps: $fullReps, ')
+          ..write('fullRir: $fullRir, ')
           ..write('restSeconds: $restSeconds')
           ..write(')'))
         .toString();
@@ -16724,6 +16876,9 @@ typedef $$WorkoutSetsTableCreateCompanionBuilder =
       Value<bool> partials,
       Value<double?> adjustedFrom,
       Value<String?> adjustReason,
+      Value<double?> fullWeight,
+      Value<int?> fullReps,
+      Value<int?> fullRir,
       Value<int?> restSeconds,
     });
 typedef $$WorkoutSetsTableUpdateCompanionBuilder =
@@ -16749,6 +16904,9 @@ typedef $$WorkoutSetsTableUpdateCompanionBuilder =
       Value<bool> partials,
       Value<double?> adjustedFrom,
       Value<String?> adjustReason,
+      Value<double?> fullWeight,
+      Value<int?> fullReps,
+      Value<int?> fullRir,
       Value<int?> restSeconds,
     });
 
@@ -16881,6 +17039,21 @@ class $$WorkoutSetsTableFilterComposer
 
   ColumnFilters<String> get adjustReason => $composableBuilder(
     column: $table.adjustReason,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get fullWeight => $composableBuilder(
+    column: $table.fullWeight,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get fullReps => $composableBuilder(
+    column: $table.fullReps,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get fullRir => $composableBuilder(
+    column: $table.fullRir,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -17022,6 +17195,21 @@ class $$WorkoutSetsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<double> get fullWeight => $composableBuilder(
+    column: $table.fullWeight,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get fullReps => $composableBuilder(
+    column: $table.fullReps,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get fullRir => $composableBuilder(
+    column: $table.fullRir,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get restSeconds => $composableBuilder(
     column: $table.restSeconds,
     builder: (column) => ColumnOrderings(column),
@@ -17138,6 +17326,17 @@ class $$WorkoutSetsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<double> get fullWeight => $composableBuilder(
+    column: $table.fullWeight,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get fullReps =>
+      $composableBuilder(column: $table.fullReps, builder: (column) => column);
+
+  GeneratedColumn<int> get fullRir =>
+      $composableBuilder(column: $table.fullRir, builder: (column) => column);
+
   GeneratedColumn<int> get restSeconds => $composableBuilder(
     column: $table.restSeconds,
     builder: (column) => column,
@@ -17216,6 +17415,9 @@ class $$WorkoutSetsTableTableManager
                 Value<bool> partials = const Value.absent(),
                 Value<double?> adjustedFrom = const Value.absent(),
                 Value<String?> adjustReason = const Value.absent(),
+                Value<double?> fullWeight = const Value.absent(),
+                Value<int?> fullReps = const Value.absent(),
+                Value<int?> fullRir = const Value.absent(),
                 Value<int?> restSeconds = const Value.absent(),
               }) => WorkoutSetsCompanion(
                 id: id,
@@ -17239,6 +17441,9 @@ class $$WorkoutSetsTableTableManager
                 partials: partials,
                 adjustedFrom: adjustedFrom,
                 adjustReason: adjustReason,
+                fullWeight: fullWeight,
+                fullReps: fullReps,
+                fullRir: fullRir,
                 restSeconds: restSeconds,
               ),
           createCompanionCallback:
@@ -17264,6 +17469,9 @@ class $$WorkoutSetsTableTableManager
                 Value<bool> partials = const Value.absent(),
                 Value<double?> adjustedFrom = const Value.absent(),
                 Value<String?> adjustReason = const Value.absent(),
+                Value<double?> fullWeight = const Value.absent(),
+                Value<int?> fullReps = const Value.absent(),
+                Value<int?> fullRir = const Value.absent(),
                 Value<int?> restSeconds = const Value.absent(),
               }) => WorkoutSetsCompanion.insert(
                 id: id,
@@ -17287,6 +17495,9 @@ class $$WorkoutSetsTableTableManager
                 partials: partials,
                 adjustedFrom: adjustedFrom,
                 adjustReason: adjustReason,
+                fullWeight: fullWeight,
+                fullReps: fullReps,
+                fullRir: fullRir,
                 restSeconds: restSeconds,
               ),
           withReferenceMapper: (p0) => p0

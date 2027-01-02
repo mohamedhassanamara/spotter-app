@@ -9,12 +9,12 @@ Sources (verified against the code on branch `engine-v2`):
 
 ## 1. Big picture
 
-**Double progression driven by set 1, on the weights that physically exist in your gym, with a target for every working set**, followed by softening layers (readiness, muscle recovery, nutrition) that can only make a day **repeat** and never lower the weight. Every number has a written `why` with stages: `Base → Band → Rule → Overshoot → Sets → Equipment → Readiness → Recovery → Nutrition → Weight`.
+**Double progression driven by set 1, on the weights that physically exist in your gym, with a target for every working set**, followed by softening layers: a Yellow or Red day asks for **less weight but never less work** (4.5), muscle recovery can make a day **repeat**, nutrition only explains. Every number has a written `why` with stages: `Base → Band → Rule → Overshoot → Sets → Equipment → Readiness → Recovery → Nutrition → Weight`.
 
 Guarantees:
 
 - The **number of sets is never changed** by any coaching input (it comes from the routine).
-- The **weight is never lowered by readiness, recovery, nutrition or missed reps.** Every decrease shows `↓ from X kg: reason` and is asserted in debug builds and tests. Documented reasons: ego freeze, calibration seeding, no sets at this slot yet (re-anchor), max load, weight not available, a deload week you accepted, and your own choices.
+- The **weight is never lowered by recovery, nutrition or missed reps**, and on a Yellow or Red day only with at least the work of last time (4.5). Every decrease shows `↓ from X kg: reason` and is asserted in debug builds and tests. Documented reasons: a lighter day, ego freeze, calibration seeding, no sets at this slot yet (re-anchor), max load, weight not available, a deload week you accepted, and your own choices.
 - Only **weights that exist** are suggested (gym grid + weights you logged), for every set.
 
 One suggestion per **program slot**: a 4–6 slot and a 1×20 slot of the same exercise are separate and use only their own history.
@@ -28,7 +28,7 @@ One suggestion per **program slot**: a 4–6 slot and a 1×20 slot of the same e
 | History | Finished sessions of this exercise **at this slot** (2.1) | Base session |
 | Weight grid | Settings → My gym equipment (plates, stack + add-ons, dumbbells), per-exercise overrides, logged weights | Which weights exist |
 | Load model | Same settings (section 6) | Plate loadouts and whether changing weight is easy |
-| Readiness, recovery | HRV/RHR/sleep; fatigue model | Repeat days |
+| Readiness, recovery | HRV/RHR/sleep; fatigue model | Lighter days, Repeat days |
 | Ego freeze, form reset | Ego flags; your choice | The deliberate drop / restart |
 | Deload week | You accept a suggestion | Section 4.8 |
 | Bodyweight | Latest, for bodyweight-loaded lifts | e1RM and percentages |
@@ -111,9 +111,17 @@ Each later set aims from **its own last performance** at its own prescribed effo
 
 **Per-set weights, only when cheap.** After an increase, a set that was at set 1's weight would fall out of the range at the new weight but stays in it at last time's weight: it is suggested at the old weight **only if the change is easy** (4.6/6): a pin move, another pair of dumbbells, or only adding / removing ≤ 2 plates per side. Otherwise every set uses the new weight ("Equipment: … going back is awkward").
 
-### 4.5 Repeat (readiness and recovery days)
+### 4.5 Lighter days (Yellow, Red) and Repeat (recovery)
 
-If the day is not Green, or (when recovery gates) the exercise is Fatigued, the suggestion is a **Repeat: each set as you actually did it last time** (its own weight and reps), never the best reps on every set. The weight is never lowered. On **Red** days it also offers *stopping 1 rep before failure*, same weight. Seeded (re-anchored) targets are not repeated.
+`lib/features/coach/domain/lighter_day.dart`. **Work** = weight × reps over the working sets (bodyweight included). A lighter day asks for about 3 % more work than last time, with more reps in reserve.
+
+- **Yellow:** the first set as last time; the other sets about 6.5 % lighter (2–12 %) with more reps, at least 1 left. A slot that comes later in the same exercise is lighter from its first set. After **2 lighter sessions in a row** a Yellow day repeats last time's weights.
+- **Red:** every set about 10 % lighter (5–12 %) with more reps, 2 left (1 where the work can't be reached otherwise).
+- **The next weight down is over 12 % away, or the work can't be reached:** the weight stays, the set ends earlier (2 left on Yellow, 3 on Red) and a **drop** (about 25 % lighter) finishes the work: on the last set on Yellow, on every set on Red. Never on a heavy barbell lift or one that is not taken to failure: those take a bigger step down (up to 20 %). With **no lighter weight** (pull-ups) the set is split by a 20 s pause.
+- **Red 3 days in a row:** lighter, without asking for more than last time. Deload week, ego freeze and re-anchored targets go first.
+- **Progress:** each lighter set stores last time's set (`fullWeight`, `fullReps`, `fullRir`). A session whose first set was lighter is no base for the next weight; after a Yellow day the first set counts and the lighter ones stand for what they were. Lighter sets count for volume, not for ranks or records. Lifting last time's weight anyway is a normal set: no override, no ego points, no bonus.
+
+Otherwise (the exercise is Fatigued on a Green day and recovery gates, or no lighter plan is possible) the suggestion is a **Repeat: each set as you actually did it last time** (its own weight and reps), never the best reps on every set. On **Red** days it also offers *stopping 1 rep before failure*, same weight. Seeded (re-anchored) targets are not repeated.
 
 ### 4.6 Ego freeze, readiness, recovery, nutrition
 
@@ -190,9 +198,10 @@ Settings → My gym equipment (and the exercise menu → Weight steps…):
 | No sets at this slot | History only at other ranges: re-derived from e1RM (with the high-rep and same-workout corrections) |
 | Max load / weight not available | Cap below last weight / exact weight not on the grid |
 | Deload week | You accepted it: ≈ 87.5 %, 3 reps before failure |
+| Yellow or Red day | Less weight, at least the work of last time (4.5) |
 | Your choice | Lighter option, form reset, a lighter set you log yourself |
 
-Readiness, recovery, nutrition and missed reps **never** lower the weight.
+Recovery, nutrition and missed reps **never** lower the weight.
 
 ## 7. The author's program and the five default routines
 

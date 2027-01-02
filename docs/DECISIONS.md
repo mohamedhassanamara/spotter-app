@@ -1863,7 +1863,8 @@ Cable Wrist Curl 40 → 36, Cable Reverse Wrist Curl 12 → 10, Cable Lateral Ra
 - **Missing reps hold the weight** and try again for the bottom of the range. Only after **3 sessions in a row below the range at the same weight** does the
   exercise show a chip, **"Lighter option: X kg"** (−5 % on the next available weight): tapping it moves the sets not done yet, with the target-changed
   marker; it is never applied automatically. (This removes the −5 % rule, the "no third drop" and "after a jump" special cases, and the plateau deload.)
-- **Red readiness repeats** (last session's weight and reps); the weight is never lowered for readiness, recovery or nutrition.
+- **Red readiness repeats** (last session's weight and reps); the weight is never lowered for readiness, recovery or nutrition. *(Readiness changed on
+  2027-01-02: see "Yellow and Red days: less weight, never less work".)*
 - **No silent decreases:** whenever the target is below last time's weight for that slot, the block shows **"↓ from 10 kg: reason"** inline (no ⓘ needed).
   The only remaining ways down are the ego-flag freeze (5 % below the base, with its days left), a calibration or an exercise with no sets at that rep range
   re-anchoring the load, a max-load cap, and a weight that doesn't exist in the gym. Each states itself; an unexplained one trips a debug assertion, and a 20,000-history
@@ -2372,3 +2373,24 @@ readiness, still reads direct sets, and the sheet names the coach's rule only wh
 - **What went wrong** has one line a session, the most telling one (missed, stopped, not finished, above the range, too hard, below the range). If there is nothing, it says so.
 - **Gains** need something to compare with, and resting heart rate needs three readings in both weeks. Nothing is praised that the numbers do not show.
 - **Coming up** shows the next sessions, and the reasons of the Monday re-plan, which were stored before but never shown.
+
+## Yellow and Red days: less weight, never less work
+
+Repeating last time's weights on a bad day sometimes worked and sometimes felt crushing. Since 2027-01-02 those days are lighter, and still a step forward.
+
+- **Beating last time = work** (weight × reps), about 3 % more, because rounding to whole reps brings it to 3–8 %. More would mean going to failure on a bad day.
+- **Yellow keeps the first set** at last time's weight: it is the set progression reads, and it tells whether the day is really bad. Red lightens every set.
+- **A simple lighter weight first, drop sets second.** Drops only where the next weight is too far away, never on heavy barbell lifts. On my own
+  history (`docs/LIGHTER_DAYS.md`) the first version put drops where a plain lighter set would do and left heavy lifts repeating to failure on Red; trying
+  every lighter weight, and accepting 1 rep in reserve on Red when 2 can't reach the work, fixed both.
+- **Lighter days can't pull the plan down.** Every lighter set remembers the set it replaced (schema v22), so the next Green day starts from the last full
+  session, and two lighter sessions in a row make the next Yellow full again. They raise no rank by themselves and cost none.
+- **The lifter decides.** Last time's weight is never ego lifting on such a day and earns no bonus XP either.
+- Exercises with one set stay as last time on Yellow (the first set is the only one).
+
+**On screen (2027-01-02).** One banner over the workout chooses "Lighter plan" or "I feel good"; the same switch is on each card and on both watches.
+- It changes **open sets only**. Done sets, and sets whose numbers were typed by hand, stay. Going back gives exactly the first plan again.
+- It disappears once no open set can change, so it is never a dead control. Logging a set takes no extra tap.
+- Each card says why it is lighter and shows the work done against last time ("Beat last time 675 / 1,680 kg"), so lighter never looks like less.
+- A lighter set that was clearly easier than planned marks the card's switch ("That was easy") instead of asking in a dialog.
+- A set split by a pause is its own row with "Pause 20 s, then go on", and the rest timer runs those 20 seconds.

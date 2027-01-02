@@ -3,6 +3,7 @@ import '../../../core/domain/training.dart';
 import '../../../core/db/database.dart';
 import '../../coach/domain/guardrail.dart';
 import '../../workout/data/session_repository.dart';
+import '../../workout/domain/lighter_switch.dart';
 import '../../workout/domain/rest_rules.dart';
 import '../../workout/domain/set_kinds.dart';
 import '../../workout/domain/superset_rounds.dart';
@@ -58,7 +59,9 @@ Map<String, Object?> watchSession(
           if ((e.suggestion?.headline ?? '').isNotEmpty) 'tip': e.suggestion!.headline,
           'grid': _grid(gridOf(e.row.exerciseId), e),
           'last': [for (final s in lastOf(e.row.exerciseId).take(8)) {'w': _q(s.weight), 'r': s.reps}],
-          'sets': [for (final s in e.sets) _set(session, e, s, plan)],
+          // A Yellow or Red day: which of its two plans the open sets follow.
+          if (LighterSwitch.of(e) case final l? when l.canSwitch) 'day': l.isFull ? 'full' : 'lighter',
+          'sets': [for (final s in e.sets) _set(session, e, s, plan, LighterSwitch.of(e)?.others[s.id])],
         },
     ],
     // The order sets are done in, supersets alternating.
@@ -76,8 +79,16 @@ List<double> _grid(WeightGrid? grid, ActiveExercise e) {
   return [for (final v in grid.values) if (v.abs() <= cap) _q(v)];
 }
 
-Map<String, Object?> _set(ActiveSession session, ActiveExercise e, WorkoutSet s, bool plan) {
-  final kind = s.kind, suggested = s.suggestedWeight;
+/// The rest after [s] once the lighter plan's drop under it is gone.
+int _restAlone(ActiveSession session, ActiveExercise e, WorkoutSet s) {
+  final i = e.sets.indexWhere((x) => x.id == s.id);
+  final sets = [for (final (j, x) in e.sets.indexed) if (j != i + 1 || !isLighterFollowUp(x)) x];
+  return restAfterSet(session, ActiveExercise(row: e.row, sets: sets, suggestion: e.suggestion), s, assumeRound: true) ?? 0;
+}
+
+Map<String, Object?> _set(ActiveSession session, ActiveExercise e, WorkoutSet s, bool plan, OtherSet? other) {
+  // On a lighter day, last time's weight is no override either.
+  final kind = s.kind, full = s.fullWeight, suggested = s.suggestedWeight == null || full == null || full < s.suggestedWeight! ? s.suggestedWeight : full;
   final rated = kind != SetKind.warmup && kind != SetKind.hold;
   final effort = rated ? (Effort.fromRpe(s.rpe) ?? Effort.fromRir(s.targetRir ?? e.row.targetRir)) : null;
   final judged = suggested != null && kind == SetKind.working;
@@ -90,6 +101,10 @@ Map<String, Object?> _set(ActiveSession session, ActiveExercise e, WorkoutSet s,
     if (kind == SetKind.working) ...{'min': s.targetRepMin ?? e.row.repMin, 'max': s.targetRepMax ?? e.row.repMax},
     if (effort != null) 'e': effort.index,
     'rest': restAfterSet(session, e, s, assumeRound: true) ?? 0,
+    // The same set in the day's other plan, so the Watch can switch on its own.
+    if (other != null) 'alt': {'w': _q(other.weight), 'r': other.reps, 'e': Effort.fromRir(other.rir).index, if (other.full == null) 'rest': _restAlone(session, e, s)},
+    // The lighter plan's drop (1), or the second half of a split set (2).
+    if (isLighterFollowUp(s)) 'half': s.technique == lighterSplitTechnique ? 2 : 1,
     if (s.completed) ...{'done': true, 'at': s.completedAt?.millisecondsSinceEpoch},
     // Too heavy and short of the range asks why, as on the phone (Guardrail).
     if (judged) ...{'over': suggested <= 0 ? 0.0 : _q(suggested * (1 + Guardrail.overrideTolerance)), 'short': (s.targetRepMin ?? e.row.repMin) - LoggedSet.egoRepSlack},
@@ -103,7 +118,7 @@ class WatchCommand {
   final String id;
   final int seq;
 
-  /// start, log, unlog, edit, addSet, rest, skipRest, finish, discard, recording, record, setting;
+  /// start, log, unlog, edit, addSet, day (the lighter plan or last time's weights), rest, skipRest, finish, discard, recording, record, setting;
   /// cardioStart, cardioPause, cardioResume, cardioSkip, cardioFinish, cardioDiscard
   final String op;
   final DateTime at;

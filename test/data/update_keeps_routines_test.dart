@@ -94,6 +94,9 @@ void main() {
       for (final c in ['plan_id', 'plan_key', 'plan_week', 'intensity', 'planned_json', 'completion_pct', 'in_zone_pct', 'above_zone_pct', 'heart_points', 'health_synced']) {
         await db.customStatement('ALTER TABLE imported_sessions DROP COLUMN $c');
       }
+      for (final c in ['full_weight', 'full_reps', 'full_rir']) {
+        await db.customStatement('ALTER TABLE workout_sets DROP COLUMN $c');
+      }
       await db.customStatement('ALTER TABLE exercises ADD COLUMN edb_v1_id TEXT');
       await db.customStatement('PRAGMA user_version = 17');
       await db.close();

@@ -573,6 +573,13 @@ class WatchModel(private val app: Application) {
         deck.addSet(current?.ex ?: s.exercises.lastIndex, now)?.let { (next, key) -> show(next, key) }
     }
 
+    /** Last time's weights, or the lighter plan: the whole workout, or one exercise. */
+    fun feelGood(full: Boolean, exercise: Int? = null) {
+        val s = session ?: return
+        val key = current?.let { s.at(it).k } ?: return
+        show(deck.feelGood(full, exercise, now), key)
+    }
+
     private fun show(next: Deck, key: String) {
         editing?.cancel()
         draft = null

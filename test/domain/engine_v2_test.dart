@@ -226,14 +226,15 @@ void main() {
     });
   });
 
+  // Yellow and Red days with room for a lighter plan: lighter_day_test.dart. Here, the Repeat that stays for the rest.
   group('Repeat on readiness and recovery days', () {
     const yellow = ExerciseReadiness(score: 45, calibrating: false);
     const red = ExerciseReadiness(score: 30, calibrating: false);
 
     test('Repeat is what I did on each set, never the best reps on every set', () {
       final h = [log([(50, 6, 10), (50, 4, 10), (50, 3, 10)])];
-      final s = run(h, efforts: const [0, 0, 0], readiness: yellow);
-      expect(s.repeat, 'readiness');
+      final s = run(h, efforts: const [0, 0, 0], fatigued: const ['Lats']);
+      expect(s.repeat, 'recovery');
       expect(s.perSet.map((t) => t.reps), [6, 4, 3]);
       expect(s.perSet.map((t) => t.weight), [50, 50, 50]);
       expect(s.headline, startsWith('Repeat:'));
@@ -241,25 +242,24 @@ void main() {
 
     test('a Repeat is never harder than last time on any set', () {
       final h = [log([(50, 6, 10), (50, 4, 10)])];
-      for (final r in [yellow, red]) {
-        final s = run(h, readiness: r);
-        for (var i = 0; i < 2; i++) {
-          expect(s.perSet[i].reps, lessThanOrEqualTo(h.single.workingSets[i].reps));
-        }
+      final s = run(h, fatigued: const ['Lats']);
+      for (var i = 0; i < 2; i++) {
+        expect(s.perSet[i].reps, lessThanOrEqualTo(h.single.workingSets[i].reps));
       }
     });
 
-    test('Red: the weight stays, and stopping one rep short is offered', () {
-      final s = run([log([(50, 6, 10), (50, 4, 10)])], readiness: red);
+    test('Red with no lighter plan (the next weight down is far, and no failure on this lift): the weight stays, and stopping one rep short is offered', () {
+      final s = run([log([(50, 6, 10), (50, 4, 10)])], readiness: red, grid: WeightGrid([30, 50, 70]), failureAllowed: false);
       expect(s.weight, 50);
       expect(s.redOption, contains('stop 1 rep before failure'));
       expect(s.why.any((w) => w.contains('stop 1 rep before failure')), isTrue);
       expect(run([log([(50, 6, 10)])], readiness: yellow).redOption, isNull);
     });
 
-    test('readiness never lowers the weight or the sets', () {
+    test('readiness never lowers the work or the sets', () {
       final s = run([log([(50, 4, 10), (50, 4, 10)])], readiness: red, efforts: const [0, 0, 0]);
-      expect(s.weight, greaterThanOrEqualTo(50));
+      expect(s.weight, lessThan(50));
+      expect(s.lighterDay!.work, greaterThan(s.lighterDay!.before));
       expect(s.sets, 3);
     });
   });
@@ -621,13 +621,19 @@ void main() {
       }
     });
 
-    test('readiness, recovery and nutrition never lower the weight (only a deload you accepted does)', () {
+    test('recovery and nutrition never lower the weight; readiness may, but never the work, and it says so', () {
       final h = [log([(50, 6, 10), (50, 5, 10)])];
       for (final r in [ExerciseReadiness.neutral, const ExerciseReadiness(score: 45, calibrating: false), const ExerciseReadiness(score: 20, calibrating: false)]) {
         for (final f in [const <String>[], const ['Lats']]) {
           final s = run(h, readiness: r, fatigued: f, energy: const EnergyContext(avg7: 100, slopePerWeek: -0.5));
-          expect(s.perSet.every((t) => t.weight >= 50), isTrue);
-          expect(s.downNote, isNull);
+          if (s.lighterDay == null) {
+            expect(s.perSet.every((t) => t.weight >= 50), isTrue);
+            expect(s.downNote, isNull);
+          } else {
+            expect(r.score, lessThan(55));
+            expect(s.lighterDay!.work, greaterThanOrEqualTo(s.lighterDay!.before));
+            expect(s.downNote, contains('${s.band.label} day'));
+          }
         }
       }
     });

@@ -192,6 +192,29 @@ class DeckTest {
     }
 }
 
+class LighterDayTest {
+    private val s = json.decodeFromString<WatchSession>(
+        """{"name":"Upper","sid":"7","order":["1","2","3"],"exercises":[{"k":"9","a":"r1","x":"b","n":"Raise","grid":[],"last":[],"day":"lighter","sets":[
+        {"k":"1","a":"r1:s1","kind":"working","w":10,"r":11,"e":3,"rest":90,"done":true,"at":1,"alt":{"w":10,"r":15,"e":0,"rest":90}},
+        {"k":"2","a":"r1:s2","kind":"working","w":10,"r":9,"e":3,"rest":0,"alt":{"w":10,"r":13,"e":0,"rest":90}},
+        {"k":"3","a":"r1:d1","kind":"drop","w":7.5,"r":5,"e":2,"rest":90,"half":1}]}]}""",
+    )
+
+    @Test fun aYellowDaySwitchesHereAtOnceAndOnlyOpenSetsChange() {
+        val deck = Deck(live = LiveState(active = s))
+        assertEquals(false, deck.session!!.feelsGood)
+        val full = deck.feelGood(true, now = 5)
+        val now = full.session!!
+        assertEquals("the done set stays, the drop is gone", listOf(11, 13), now.exercises[0].sets.map { it.r })
+        assertEquals(90, now.exercises[0].sets[1].rest)
+        assertEquals(listOf("1", "2"), now.order)
+        assertEquals(true, now.feelsGood)
+        val back = full.feelGood(false, 0, 6).session!!
+        assertEquals(9, back.exercises[0].sets[1].r)
+        assertEquals(false, back.feelsGood)
+    }
+}
+
 class HeartTest {
     private val zones = listOf(100, 120, 140, 160, 180)
     private val t0 = 1_800_000_000_000L

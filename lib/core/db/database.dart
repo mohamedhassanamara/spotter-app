@@ -60,7 +60,7 @@ class AppDatabase extends _$AppDatabase {
     await File('${dir.path}/spotter-before-$label-$stamp.json').writeAsString(json, flush: true);
   }
 
-  static const latestSchema = 21;
+  static const latestSchema = 22;
 
   @override
   int get schemaVersion => latestSchema;
@@ -93,8 +93,8 @@ class AppDatabase extends _$AppDatabase {
           await _storeIndexes();
         },
         onUpgrade: (m, from, to) async {
-          // Before anything changes: a full export of the app data (the cardio plan feature is removed in v14; v17 converts boosts, v18 adds warm-up sets to routines; v19 adds the plan columns to cardio sessions; v20 adds sets of their own and replacements to routines; v21 drops the links to other people's exercise pictures).
-          if (from < 21 && backup != null) {
+          // Before anything changes: a full export of the app data (the cardio plan feature is removed in v14; v17 converts boosts, v18 adds warm-up sets to routines; v19 adds the plan columns to cardio sessions; v20 adds sets of their own and replacements to routines; v21 drops the links to other people's exercise pictures; v22 adds last time's set to the sets of a lighter day).
+          if (from < 22 && backup != null) {
             try {
               await backup!(from, await exportAllTables());
             } catch (e) {
@@ -198,6 +198,12 @@ class AppDatabase extends _$AppDatabase {
             await customStatement('DROP TABLE IF EXISTS media_matches');
             await customStatement('DROP TABLE IF EXISTS edb_v2_maps');
             if (from >= 7) await customStatement('ALTER TABLE exercises DROP COLUMN edb_v1_id');
+          }
+          if (from < 22) {
+            // Lighter Yellow and Red days: what a set was last time.
+            for (final c in [workoutSets.fullWeight, workoutSets.fullReps, workoutSets.fullRir]) {
+              await m.addColumn(workoutSets, c);
+            }
           }
         },
         beforeOpen: (details) async {

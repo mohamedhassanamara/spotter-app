@@ -1,3 +1,4 @@
+import '../../../core/domain/training.dart';
 import '../../../core/db/database.dart' show WorkoutSet;
 import '../../workout/domain/set_kinds.dart';
 import 'ranks.dart';
@@ -50,9 +51,11 @@ class ExerciseRankState {
 }
 
 /// A set that counts for the rank of its exercise: completed, a working set (no warm-up, drop, myo or hold), with reps,
-/// and not an ego set (heavier than suggested AND below the rep range).
+/// not an ego set (heavier than suggested AND below the rep range) and not a set of a lighter day.
 bool countsForRank(WorkoutSet set) =>
-    set.completed && set.isWorkingSet && set.reps > 0 && !(set.isOverride && set.reps < (set.targetRepMin ?? 0));
+    set.completed && set.isWorkingSet && set.reps > 0 && !(set.isOverride && set.reps < (set.targetRepMin ?? 0)) && !_lighter(set);
+
+bool _lighter(WorkoutSet s) => LoggedSet(weight: s.weight, reps: s.reps, suggestedWeight: s.suggestedWeight, fullWeight: s.fullWeight, fullReps: s.fullReps).isLighter;
 
 /// The best score of [baseline] and the [sets] of the running workout, each scored at [bodyweight]. Null when neither has one.
 RankScore? liveScore({required RankScore? baseline, required StrengthStandard? standard, required double bodyweight, required Iterable<WorkoutSet> sets}) {

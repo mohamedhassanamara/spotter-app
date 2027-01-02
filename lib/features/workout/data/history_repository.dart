@@ -28,6 +28,9 @@ LoggedSet loggedSetFromRow(WorkoutSet s, {int? repMin, int? repMax, int? rir}) =
       targetMax: s.targetRepMax ?? repMax,
       targetRir: s.targetRir ?? rir,
       slotRir: s.targetRir,
+      fullWeight: s.fullWeight,
+      fullReps: s.fullReps,
+      fullRir: s.fullRir,
     );
 
 /// Loads finished sessions into the pure [TrainingHistory] model.

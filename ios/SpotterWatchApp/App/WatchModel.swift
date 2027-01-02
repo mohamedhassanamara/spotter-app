@@ -493,6 +493,15 @@ final class WatchModel {
     changed()
   }
 
+  /// Last time's weights, or the lighter plan: the whole workout, or one exercise.
+  func feelGood(_ full: Bool, exercise: Int? = nil) {
+    deck.feelGood(full, exercise: exercise)
+    draft = nil
+    buzz(.click)
+    push()
+    changed()
+  }
+
   func adjustRest(_ by: Int) {
     deck.adjustRest(by: by)
     buzz(.click)

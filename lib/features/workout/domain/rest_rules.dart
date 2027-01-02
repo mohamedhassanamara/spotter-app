@@ -1,5 +1,7 @@
 import '../../../core/db/database.dart';
 import '../data/session_repository.dart';
+import '../../coach/domain/lighter_day.dart';
+import 'lighter_switch.dart';
 import 'set_kinds.dart';
 import 'superset_rounds.dart';
 
@@ -26,7 +28,8 @@ class WarmupRest {
   }
 }
 
-/// Rest after a set (section 6), in seconds; null for none: none before a drop set or a hold, 5 s before a myo-rep cycle, and in a
+/// Rest after a set (section 6), in seconds; null for none: none before a drop set or a hold, 5 s before a myo-rep cycle, 20 s
+/// before the second half of a split set, and in a
 /// superset none until the round is done (one set of each partner), then the longest rest of the group.
 /// With [assumeRound], the partners are taken as done up to here: the rest this set will have when the workout is done in order.
 int? restAfterSet(ActiveSession session, ActiveExercise ex, WorkoutSet s, {bool assumeRound = false}) {
@@ -37,7 +40,9 @@ int? restAfterSet(ActiveSession session, ActiveExercise ex, WorkoutSet s, {bool 
   }
   final idx = ex.sets.indexWhere((x) => x.id == s.id);
   final nextSet = idx >= 0 && idx + 1 < ex.sets.length ? ex.sets[idx + 1] : null;
-  if (nextSet != null && nextSet.isFollowUp) return nextSet.kind == SetKind.myo ? myoRestSeconds : null;
+  if (nextSet != null && nextSet.isFollowUp) {
+    return nextSet.kind == SetKind.myo ? myoRestSeconds : nextSet.technique == lighterSplitTechnique ? LighterDay.pause : null;
+  }
   final group = ex.row.supersetGroup;
   if (group == null) return ex.row.restSeconds;
   final members = session.exercises.where((e) => e.row.supersetGroup == group).toList();
