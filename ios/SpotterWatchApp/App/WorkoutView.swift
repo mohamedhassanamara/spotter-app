@@ -1,9 +1,9 @@
 import SwiftUI
 import WatchKit
 
-/// The workout: controls on the left, the set in the middle, the heart rate on the right, as in the Workout app.
+/// The workout: controls on the left, the set in the middle, the heart rate and then the music on the right, as in the Workout app.
 struct WorkoutView: View {
-  enum Page { case controls, log, heart }
+  enum Page { case controls, log, heart, music }
   @Environment(WatchModel.self) private var model
   @Environment(\.look) private var look
   @Environment(\.isLuminanceReduced) private var dimmed
@@ -18,9 +18,11 @@ struct WorkoutView: View {
           ControlsPage(page: $page).tag(Page.controls)
           SetPage().tag(Page.log)
           HeartPage().tag(Page.heart)
+          NowPlayingView().tag(Page.music)
         }
         .tabViewStyle(.page(indexDisplayMode: .never))
-        .toolbar { ToolbarItem(placement: .topBarLeading) { HeartBadge() } }
+        // The system's music page has a title of its own.
+        .toolbar { if page != .music { ToolbarItem(placement: .topBarLeading) { HeartBadge() } } }
       }
     }
   }
@@ -442,6 +444,7 @@ private struct ControlsPage: View {
         pad("Undo", "arrow.uturn.backward", .white) { model.undo(); page = .log }.disabled(model.lastDone == nil)
         pad("Lock", "drop.fill", .cyan) { page = .log; WKInterfaceDevice.current().enableWaterLock() }
         pad(model.deck.saver ? "Saver on" : "Saver", "leaf.fill", model.deck.saver ? look.warm : .white) { model.setSaver(!model.deck.saver) }
+        pad("Music", "music.note", .pink) { page = .music }.accessibilityIdentifier("music")
       }
       .padding(.horizontal, 4)
     }

@@ -92,6 +92,7 @@ import kotlin.math.roundToInt
 private const val CONTROLS = 0
 private const val LOG = 1
 private const val HEART = 2
+private const val MEDIA = 3
 
 /** The time now, looked at every [every] milliseconds. */
 @Composable
@@ -113,12 +114,12 @@ fun WorkoutScreen() {
     Paged({ back -> ControlsPage(back) }) { active -> if (model.current == null) AllDone() else if (model.isResting) RestPage() else LogPage(active) }
 }
 
-/** The three pages of anything under way: [controls], [now], and the heart rate. */
+/** The pages of anything under way: [controls], [now], the heart rate, and the music. */
 @Composable
 fun Paged(controls: @Composable (back: () -> Unit) -> Unit, now: @Composable (active: Boolean) -> Unit) {
     val model = LocalModel.current
     val look = LocalLook.current
-    val pager = rememberPagerState(LOG) { 3 }
+    val pager = rememberPagerState(LOG) { 4 }
     val scope = rememberCoroutineScope()
     fun go(page: Int) = scope.launch { if (model.saver.animates) pager.animateScrollToPage(page) else pager.scrollToPage(page) }
     BackHandler(pager.currentPage != LOG) { go(LOG) }
@@ -139,7 +140,8 @@ fun Paged(controls: @Composable (back: () -> Unit) -> Unit, now: @Composable (ac
                 when (page) {
                     CONTROLS -> controls { go(LOG) }
                     LOG -> now(pager.currentPage == LOG)
-                    else -> HeartPage()
+                    HEART -> HeartPage()
+                    else -> MediaPage(pager.currentPage == MEDIA)
                 }
             }
         }

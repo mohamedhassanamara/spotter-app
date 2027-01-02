@@ -22,7 +22,10 @@ import com.hassan.spotter.wear.core.Deck
 import com.hassan.spotter.wear.core.HeartLog
 import com.hassan.spotter.wear.core.LiveState
 import com.hassan.spotter.wear.core.Machine
+import com.hassan.spotter.wear.core.MediaKey
+import com.hassan.spotter.wear.core.MediaTarget
 import com.hassan.spotter.wear.core.Op
+import com.hassan.spotter.wear.core.Player
 import com.hassan.spotter.wear.core.Position
 import com.hassan.spotter.wear.core.Routine
 import com.hassan.spotter.wear.core.RunCoach
@@ -104,7 +107,12 @@ class WatchModel(private val app: Application) {
     private val vibrator = app.getSystemService(Vibrator::class.java)
     private val awake = power.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "spotter:rest").apply { setReferenceCounted(false) }
     private val stepping = power.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "spotter:cardio").apply { setReferenceCounted(false) }
-    private var reachable = false
+    var reachable by mutableStateOf(false)
+        private set
+
+    private val sound = WatchMedia(app)
+    var media by mutableStateOf(MediaTarget())
+        private set
     private var launched = false
     private var mayRecord = false
     private var refused: String? = null
@@ -127,6 +135,23 @@ class WatchModel(private val app: Application) {
     private val bounds get() = tracked?.session?.run?.bounds ?: deck.live.zones
     val zone get() = tracked?.heart?.latest?.let { HeartLog.zone(it, bounds) }
     private val now get() = System.currentTimeMillis()
+
+    // ---- music ----
+
+    /** Called while the music page is open. */
+    fun listen() {
+        media = media.heard(sound.isPlaying)
+    }
+
+    fun press(key: MediaKey) {
+        listen()
+        buzz(Buzz.Click)
+        if (media.player == Player.Watch) sound.press(key) else link.media(key)
+    }
+
+    fun switchPlayer() {
+        media = media.other()
+    }
 
     // ---- life ----
 

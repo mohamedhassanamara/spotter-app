@@ -22,6 +22,7 @@ import '../../ranks/presentation/ladder_pill.dart';
 import 'engine_orb.dart';
 import 'imported_widgets.dart';
 import 'run_widgets.dart';
+import 'week_report_screen.dart';
 
 /// The Cardio tab: what to do today and this week, the Engine, and what was done. The fitness numbers are in the Engine, the phases in the plan.
 class CardioScreen extends ConsumerWidget {
@@ -62,6 +63,7 @@ class _Program extends ConsumerWidget {
           if (running == null) ...[const SizedBox(height: 12), const _QuickCard()],
         ] else ...[
           if (running == null) ...[const _Today(), const SizedBox(height: 12)],
+          const WeekReportCard(),
           _WeekCard(plan: plan),
           if (running == null) ...[const SizedBox(height: 12), const _QuickCard()],
         ],

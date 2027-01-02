@@ -184,7 +184,8 @@ void main() {
         final at = day.add(const Duration(hours: 18));
         await db.into(db.importedSessions).insert(ImportedSessionsCompanion.insert(
               healthWorkoutId: 'site-${s.key}', activityType: 'running', title: sessionTitle(s), startedAt: at, endedAt: at.add(Duration(seconds: s.seconds)), durationSec: s.seconds, importedAt: at, //
-              avgHr: const Value(144), load: Value(s.load), planId: Value(spec.id), planKey: Value(s.key), completionPct: const Value(100), planWeek: Value(s.week), plannedJson: Value(jsonEncode(plannedSessionToJson(s))),
+              avgHr: const Value(144), load: Value(s.load), planId: Value(spec.id), planKey: Value(s.key), completionPct: const Value(100), planWeek: Value(s.week), plannedJson: Value(jsonEncode(plannedSessionToJson(s))), //
+              inZonePct: Value(s.week == 2 && day.weekday == 3 ? 62 : 84), aboveZonePct: Value(s.week == 2 && day.weekday == 3 ? 34 : 6), rating: const Value('justRight'), xpEarned: const Value(45),
             ));
       }
     });
@@ -192,6 +193,10 @@ void main() {
     await d.shot('cardio-plan');
     await d.push(Routes.cardioPlan);
     await d.shot('cardio-weeks');
+    d.router.pop();
+    await d.settle(8);
+    await d.push(Routes.cardioWeek(2));
+    await d.shot('cardio-report');
     d.router.pop();
     await d.settle(8);
     await d.close();

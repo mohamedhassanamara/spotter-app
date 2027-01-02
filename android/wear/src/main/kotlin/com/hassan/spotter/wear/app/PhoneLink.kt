@@ -15,6 +15,7 @@ import com.hassan.spotter.wear.core.Beat
 import com.hassan.spotter.wear.core.Command
 import com.hassan.spotter.wear.core.Commands
 import com.hassan.spotter.wear.core.LiveState
+import com.hassan.spotter.wear.core.MediaKey
 import com.hassan.spotter.wear.core.Plan
 import com.hassan.spotter.wear.core.json
 import com.hassan.spotter.wear.core.pack
@@ -64,6 +65,8 @@ class PhoneLink(private val context: Context, private val scope: CoroutineScope)
 
     fun beat(b: Beat) = wire.message(BEAT, json.encodeToString(Beat.serializer(), b).toByteArray())
 
+    fun media(key: MediaKey) = wire.message(MEDIA, key.word.toByteArray())
+
     fun received(path: String, data: ByteArray) {
         scope.launch {
             try {
@@ -84,6 +87,7 @@ class PhoneLink(private val context: Context, private val scope: CoroutineScope)
         const val COMMANDS = "/spotter/commands"
         const val HELLO = "/spotter/hello"
         const val BEAT = "/spotter/beat"
+        const val MEDIA = "/spotter/media"
 
         /** Emulators cannot be paired without a Google account: a debug build can be told to use a plain socket (src/debug/DebugWire.kt). */
         private fun debugWire(context: Context, scope: CoroutineScope): Wire? {

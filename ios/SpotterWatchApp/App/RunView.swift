@@ -1,9 +1,9 @@
 import SwiftUI
 import WatchKit
 
-/// A cardio session: controls on the left, what to do now in the middle, the heart on the right. The same places as in a workout.
+/// A cardio session: controls on the left, what to do now in the middle, the heart and then the music on the right. The same places as in a workout.
 struct RunView: View {
-  enum Page { case controls, now, heart }
+  enum Page { case controls, now, heart, music }
   let run: CardioRun
   @Environment(\.isLuminanceReduced) private var dimmed
   @State private var page = Page.now
@@ -17,9 +17,11 @@ struct RunView: View {
           RunControls(page: $page).tag(Page.controls)
           NowPage(run: run).tag(Page.now)
           HeartPage().tag(Page.heart)
+          NowPlayingView().tag(Page.music)
         }
         .tabViewStyle(.page(indexDisplayMode: .never))
-        .toolbar { ToolbarItem(placement: .topBarLeading) { Elapsed(run: run) } }
+        // The system's music page has a title of its own.
+        .toolbar { if page != .music { ToolbarItem(placement: .topBarLeading) { Elapsed(run: run) } } }
       }
     }
   }
@@ -227,6 +229,7 @@ private struct RunControls: View {
         Pad(name: "Skip part", icon: "forward.fill", color: look.accent) { model.skipStep(); page = .now }.disabled(run?.at(Date()).isOver ?? true)
         Pad(name: "Lock", icon: "drop.fill", color: .cyan) { page = .now; WKInterfaceDevice.current().enableWaterLock() }
         Pad(name: model.deck.saver ? "Saver on" : "Saver", icon: "leaf.fill", color: model.deck.saver ? look.warm : .white) { model.setSaver(!model.deck.saver) }
+        Pad(name: "Music", icon: "music.note", color: .pink) { page = .music }.accessibilityIdentifier("music")
       }
       .padding(.horizontal, 4)
     }

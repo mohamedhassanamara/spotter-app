@@ -2,10 +2,12 @@ package com.hassan.spotter
 
 import android.content.Context
 import android.content.Intent
+import android.media.AudioManager
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
+import android.view.KeyEvent
 import androidx.wear.remote.interactions.RemoteActivityHelper
 import com.google.android.gms.wearable.CapabilityClient
 import com.google.android.gms.wearable.DataEvent
@@ -125,6 +127,8 @@ class WearHub private constructor(private val context: Context) {
                     keep(unpack(data))
                     wake(mapOf("type" to "inbox"))
                 }
+                // Straight to the player: no Dart, so it also works with the app closed.
+                MEDIA -> press(context, String(data))
                 HELLO -> wake(mapOf("type" to "hello"))
                 BEAT -> {
                     val b = JSONObject(String(data))
@@ -174,6 +178,7 @@ class WearHub private constructor(private val context: Context) {
         const val COMMANDS = "/spotter/commands"
         const val HELLO = "/spotter/hello"
         const val BEAT = "/spotter/beat"
+        const val MEDIA = "/spotter/media"
 
         @Volatile private var one: WearHub? = null
         fun of(context: Context): WearHub = one ?: synchronized(this) { one ?: WearHub(context.applicationContext).also { one = it } }
@@ -186,6 +191,21 @@ class WearHub private constructor(private val context: Context) {
             Class.forName("com.hassan.spotter.DebugWire").getMethod("create", Context::class.java).invoke(null, context) as WearWire?
         }.getOrNull()
     }
+}
+
+/** A button of the watch's music page, as if it were pressed on a headset: whatever plays answers, and no permission is needed. */
+private fun press(context: Context, key: String) {
+    val audio = context.getSystemService(AudioManager::class.java)
+    val code = when (key) {
+        "toggle" -> KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE
+        "next" -> KeyEvent.KEYCODE_MEDIA_NEXT
+        "previous" -> KeyEvent.KEYCODE_MEDIA_PREVIOUS
+        "louder" -> return audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_RAISE, 0)
+        "quieter" -> return audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_LOWER, 0)
+        else -> return
+    }
+    audio.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, code))
+    audio.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_UP, code))
 }
 
 /** Google's Wearable Data Layer. Phones without Google Play services simply have no watch. */

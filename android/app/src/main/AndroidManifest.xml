@@ -250,6 +250,7 @@
                 <data android:scheme="wear" android:host="*" android:pathPrefix="/spotter/commands"/>
                 <data android:scheme="wear" android:host="*" android:pathPrefix="/spotter/hello"/>
                 <data android:scheme="wear" android:host="*" android:pathPrefix="/spotter/beat"/>
+                <data android:scheme="wear" android:host="*" android:pathPrefix="/spotter/media"/>
             </intent-filter>
         </service>
 

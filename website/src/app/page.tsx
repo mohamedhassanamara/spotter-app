@@ -413,6 +413,20 @@ export default function Home() {
             </p>
           </div>
         </div>
+        <div className="wrap split" style={{ marginTop: 90 }}>
+          <div data-reveal>
+            <h3>Every week ends with a report</h3>
+            <p className="lead">
+              What went well, what you gained, what went wrong and what comes next. It only says what your numbers show, and tells you why the next
+              week looks the way it does.
+            </p>
+          </div>
+          <div className="media">
+            <div className="phone sm" style={{ margin: "0 auto" }} data-parallax="-30">
+              <img decoding="async" src={shot("cardio-report")} alt="The report of week 2: sessions, time and heart rate on target, what went well, gains and what went wrong" loading="lazy" />
+            </div>
+          </div>
+        </div>
       </section>
 
       {/* ENGINE */}
@@ -462,7 +476,7 @@ export default function Home() {
             <Lines lines={["The whole workout", <span className="grad" key="w">on your wrist.</span>]} />
             <p className="lead" data-reveal>
               Start, log and finish without touching your phone. The set you&apos;re on, the one after, your rest and your heart rate, in sync with
-              the iPhone both ways. Cardio sessions run on it too.
+              the iPhone both ways. Cardio sessions run on it too, and your music is one swipe away.
             </p>
             <ul className="list" data-reveal>
               <li>

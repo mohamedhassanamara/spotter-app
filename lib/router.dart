@@ -41,6 +41,7 @@ import 'features/cardio/presentation/plan_screen.dart';
 import 'features/cardio/presentation/prep_screen.dart';
 import 'features/cardio/presentation/result_screen.dart';
 import 'features/cardio/presentation/setup_screen.dart';
+import 'features/cardio/presentation/week_report_screen.dart';
 import 'features/history/presentation/duplicate_audit_screen.dart';
 import 'features/workout/presentation/log_past_screen.dart';
 import 'features/workout/presentation/active_workout_screen.dart';
@@ -114,6 +115,7 @@ abstract final class Routes {
   static const cardioEngine = '/cardio/engine';
   static const cardioSetup = '/cardio/setup';
   static const cardioPlan = '/cardio/plan';
+  static String cardioWeek(int week) => '/cardio/week/$week';
   static const cardioLive = '/cardio/live';
 
   /// Before a session: one of the plan, or without [key] an easy one outside it.
@@ -197,6 +199,7 @@ GoRouter buildRouter(ValueListenable<bool> onboarded) {
               GoRoute(path: 'engine', pageBuilder: _screen((_, _) => const InTabPage(child: EngineScreen()))),
               GoRoute(path: 'details/:id', pageBuilder: _screen((_, s) => InTabPage(child: CardioDetailsScreen(id: int.parse(s.pathParameters['id']!))))),
               GoRoute(path: 'plan', pageBuilder: _screen((_, _) => const InTabPage(child: CardioPlanScreen()))),
+              GoRoute(path: 'week/:n', pageBuilder: _screen((_, s) => InTabPage(child: WeekReportScreen(week: int.tryParse(s.pathParameters['n']!) ?? 0)))),
               GoRoute(path: 'setup', parentNavigatorKey: rootNavigatorKey, pageBuilder: _screen((_, s) => CardioSetupScreen(only: s.uri.queryParameters['only']))),
               GoRoute(path: 'prep', parentNavigatorKey: rootNavigatorKey, pageBuilder: _screen((_, s) => CardioPrepScreen(planKey: s.uri.queryParameters['key']))),
               GoRoute(path: 'live', parentNavigatorKey: rootNavigatorKey, pageBuilder: _screen((_, _) => const CardioLiveScreen())),

@@ -2357,3 +2357,18 @@ The table of steps per kind of equipment ignored My gym equipment and the exerci
 least half the work, so traps could be "Recovering" and "Not trained" at once. A helping set now counts as **half a set** in Volume, in the
 map, the list under it (direct solid, helping light) and the muscle's sheet. **Display only**: `TrainingLoad.overloaded`, which lowers
 readiness, still reads direct sets, and the sheet names the coach's rule only when it really applies (`GroupVolume.coachEasesOff`).
+
+## Music on the watch
+
+- The last page of a workout and of a cardio session, after the heart; "Music" in the controls goes there too. It never takes the place of logging.
+- **Apple Watch** shows the system's own page (`NowPlayingView`): title, volume and whichever device plays, with no permission.
+- **Wear OS** has no such page. Ours sends media keys like a headset, which needs no permission either. It starts on whichever device is heard and can be switched.
+  It shows **no song title**: that would need notification access, which means reading every notification, too much to ask for a title.
+
+## The weekly cardio report
+
+- **When**: as soon as nothing in the plan week can be done any more (all done or skipped, or Sunday has passed) and at least one session was done. It stays on the
+  Cardio tab until the first session of the new week; older ones open from the week in the plan (`reportWeek`, `weekHasReport`). Nothing is stored: it is worked out from the sessions.
+- **What went wrong** has one line a session, the most telling one (missed, stopped, not finished, above the range, too hard, below the range). If there is nothing, it says so.
+- **Gains** need something to compare with, and resting heart rate needs three readings in both weeks. Nothing is praised that the numbers do not show.
+- **Coming up** shows the next sessions, and the reasons of the Monday re-plan, which were stored before but never shown.

@@ -13,6 +13,8 @@ import '../domain/cardio_goal.dart';
 import '../domain/schedule.dart';
 import '../domain/session_text.dart';
 import '../domain/week_model.dart';
+import '../domain/week_report.dart';
+import '../../ranks/presentation/ladder_pill.dart';
 import 'run_widgets.dart';
 
 /// The whole plan: where it is, its phases, and every week with its sessions (this week open).
@@ -147,6 +149,11 @@ class _Week extends StatelessWidget {
               : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   if (week.note != null) Padding(padding: const EdgeInsets.only(top: 10), child: Text(week.note!, style: AppType.bodyS.copyWith(color: t.textSecondary))),
                   for (final d in days) SessionLine(day: d, today: today, first: d == days.where((x) => x.openOn(today)).firstOrNull, onTap: startable && d.openOn(today) && !(d.session.isGoalEvent && d.date.isAfter(today)) ? () => context.push(Routes.cardioPrep(d.session.key)) : null),
+                  if (weekHasReport(days, today))
+                    Padding(
+                      padding: const EdgeInsets.only(top: 14),
+                      child: Pressable(key: ValueKey('plan-report-${week.index}'), onTap: () => context.push(Routes.cardioWeek(week.index)), child: const LadderPill(label: 'See the report')),
+                    ),
                 ]),
         ),
       ]),
@@ -179,7 +186,7 @@ class SessionLine extends StatelessWidget {
       key: ValueKey('line-${s.key}'),
       padding: const EdgeInsets.only(top: 14),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        SizedBox(width: 40, child: Text(day.date == today ? 'Today' : dayShort(day.date), style: AppType.bodyS.copyWith(color: t.textSecondary, fontWeight: FontWeight.w600))),
+        SizedBox(width: MediaQuery.textScalerOf(context).scale(40), child: Text(day.date == today ? 'Today' : dayShort(day.date), maxLines: 1, softWrap: false, style: AppType.bodyS.copyWith(color: t.textSecondary, fontWeight: FontWeight.w600))),
         const SizedBox(width: 8),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

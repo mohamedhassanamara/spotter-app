@@ -7,6 +7,7 @@ The iPhone owns the workout. The Watch shows it, changes it and records it; it n
 |---|---|---|
 | iPhone → Watch | `live`: the running workout, rest, what was applied (`acked`), the last result; `plan`: the routines as they would start now | zlib-packed JSON in the application context (the newest replaces the older), and as a message when the Watch app is open |
 | Watch → iPhone | one command per tap: `start`, `log`, `unlog`, `edit`, `addSet`, `rest`, `skipRest`, `finish`, `discard`, `recording`, `record`, `setting`, and for cardio `cardioStart`, `cardioPause`, `cardioResume`, `cardioSkip`, `cardioFinish`, `cardioDiscard` | a message when reachable, otherwise a queued transfer. All unconfirmed commands are sent again until the iPhone confirms them |
+| Watch → phone (Wear OS only) | a press on the music page: toggle, next, previous, louder, quieter | message `/spotter/media`, never repeated |
 | Watch → iPhone | the heart rate of the moment: every reading in cardio (also in battery saver), every 10 s while lifting | messages only; lost ones do not matter |
 
 - A command is applied once (its id is remembered) and in order (`seq`), with the time of the tap: a set logged while the iPhone was away
@@ -55,7 +56,8 @@ ones above; `core` has no UI and is the twin of the Swift `Core` (`./gradlew :we
 
 | | Apple Watch | Wear OS |
 |---|---|---|
-| Carrier | application context, messages, queued transfers | Wearable Data Layer: items `/spotter/live`, `/spotter/plan`, `/spotter/commands`; messages `/spotter/hello`, `/spotter/beat` |
+| Carrier | application context, messages, queued transfers | Wearable Data Layer: items `/spotter/live`, `/spotter/plan`, `/spotter/commands`; messages `/spotter/hello`, `/spotter/beat`, `/spotter/media` |
+| Music page | the system's `NowPlayingView` | our own buttons, sent like the ones on a headset, to the phone or to the watch itself |
 | Phone app closed | iOS wakes the app | `WearLinkService` starts Dart without a screen (`watchMain` in `lib/main.dart`). Opening the app stops it first: only one of the two may have the database |
 | Recording | `HKWorkoutSession` | Health Services in a foreground service, a wake lock during cardio so every part is felt on its second; taken up again when the app was closed or crashed |
 | Health record | saved by the Watch | Health Connect does not exist on watches: the watch sends every reading, the phone writes session with its type, sets, heart rate, calories and distance under fixed ids, so sending twice changes nothing |
